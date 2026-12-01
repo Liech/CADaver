@@ -417,6 +417,8 @@ source_group("Source/Search" FILES ${Search_Files})
 set(Database_Asset_Files
     "Source/CADaverLibrary/Database/Asset/CadAsset.h"
     "Source/CADaverLibrary/Database/Asset/CadAsset.cpp"
+    "Source/CADaverLibrary/Database/Asset/CadaverAssetFactory.h"
+    "Source/CADaverLibrary/Database/Asset/CadaverAssetFactory.cpp"
     "Source/CADaverLibrary/Database/Asset/ProgressBarAsset.h"
     "Source/CADaverLibrary/Database/Asset/ProgressBarAsset.cpp"
     "Source/CADaverLibrary/Database/Asset/SdfAsset.h"

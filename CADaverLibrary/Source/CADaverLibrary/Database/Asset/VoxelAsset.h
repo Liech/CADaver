@@ -25,6 +25,9 @@ class VoxelAsset : public Asset
 
     size_t getSizeInBytes() const override;
 
+    nlohmann::json toJson(CADacomb::Scene::ResourceStore& resourceStore) const override;
+    void           fromJson(const nlohmann::json& json, const CADacomb::Scene::ResourceStore& resourceStore) override;
+
   private:
     std::unique_ptr<CADacomb::SVO<bool>> svo;
     CADacomb::AABB3                      aabb;

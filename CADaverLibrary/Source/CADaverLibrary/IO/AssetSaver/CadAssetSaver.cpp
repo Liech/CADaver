@@ -22,14 +22,13 @@ bool CadAssetSaver::save(const Asset& asset, const Polyglot::Node& destination) 
         return false;
     }
 
-    const auto&             cadAsset       = static_cast<const CadAsset&>(asset);
-    glm::dmat4              transformation = cadAsset.getWorldTransform();
+    const auto&             cadAsset = static_cast<const CadAsset&>(asset);
     CADacomb::CAD::KernelSm kernel;
 
     if (IOValueGrabber::isFunction(destination))
     {
         std::string tempPath = (std::filesystem::temp_directory_path() / ("cadaver_temp_" + CADacomb::GUID::random().toString() + ".step")).string();
-        kernel.saveStepFile(cadAsset.getCadShape(), tempPath, cadAsset.getName(), transformation);
+        kernel.saveStepFile(cadAsset.getCadShape(), tempPath, cadAsset.getName());
         bar.addProgress(1);
         if (bar.isCanceled())
         {
@@ -65,7 +64,7 @@ bool CadAssetSaver::save(const Asset& asset, const Polyglot::Node& destination) 
         {
             targetPath = cadAsset.getName() + ".step";
         }
-        kernel.saveStepFile(cadAsset.getCadShape(), targetPath, cadAsset.getName(), transformation);
+        kernel.saveStepFile(cadAsset.getCadShape(), targetPath, cadAsset.getName());
         bar.addProgress(1);
         if (bar.isCanceled())
         {
@@ -86,7 +85,7 @@ bool CadAssetSaver::save(const Asset& asset, const Polyglot::Node& destination) 
 #include <catch2/catch_test_macros.hpp>
 #include <glm/gtc/matrix_transform.hpp>
 
-TEST_CASE("CadAssetSaver/BakesTransformationIntoStepWithoutMutatingAsset")
+TEST_CASE("CadAssetSaver/SavesStepInLocalCoordinates")
 {
     CADacomb::CAD::KernelSm kernel;
     auto                    box = kernel.createBox(glm::dvec3(0.0, 0.0, 0.0), glm::dvec3(2.0, 2.0, 2.0));
@@ -110,16 +109,13 @@ TEST_CASE("CadAssetSaver/BakesTransformationIntoStepWithoutMutatingAsset")
     REQUIRE(saver.save(*asset, destCallback));
     REQUIRE_FALSE(savedBytes.empty());
 
-    // Source shape remains in local coordinates.
-    CADacomb::AABB3 localBounds = asset->getCadShape().getAABB();
-    CHECK(localBounds.getMin().x == Catch::Approx(0.0).margin(1e-4));
-
     CadAssetLoader loader;
     auto           loaded = std::dynamic_pointer_cast<CadAsset>(loader.load("LoadedBox", Polyglot::Node(savedBytes)));
     REQUIRE(loaded != nullptr);
     CADacomb::AABB3 exportedBounds = loaded->getCadShape().getAABB();
-    CHECK(exportedBounds.getMin().x == Catch::Approx(10.0).margin(1e-4));
-    CHECK(exportedBounds.getMin().y == Catch::Approx(20.0).margin(1e-4));
-    CHECK(exportedBounds.getMin().z == Catch::Approx(30.0).margin(1e-4));
+    CHECK(exportedBounds.getMin().x == Catch::Approx(0.0).margin(1e-4));
+    CHECK(exportedBounds.getMin().y == Catch::Approx(0.0).margin(1e-4));
+    CHECK(exportedBounds.getMin().z == Catch::Approx(0.0).margin(1e-4));
+    CHECK(exportedBounds.getMax().x == Catch::Approx(2.0).margin(1e-4));
 }
 #endif

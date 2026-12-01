@@ -31,6 +31,9 @@ class Asset : public CADacomb::Scene::Asset
     std::shared_ptr<AssetComponent>              getComponent(const CADacomb::GUID& componentGuid) const;
     std::vector<std::shared_ptr<AssetComponent>> getAttachments() const;
 
+    nlohmann::json toJson(CADacomb::Scene::ResourceStore& resourceStore) const override;
+    void           fromJson(const nlohmann::json& json, const CADacomb::Scene::ResourceStore& resourceStore) override;
+
     template<typename T>
     std::shared_ptr<T> addComponent();
 

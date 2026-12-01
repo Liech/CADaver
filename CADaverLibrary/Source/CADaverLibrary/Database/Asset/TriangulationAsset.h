@@ -25,6 +25,9 @@ class TriangulationAsset : public Asset
 
     size_t getSizeInBytes() const override;
 
+    nlohmann::json toJson(CADacomb::Scene::ResourceStore& resourceStore) const override;
+    void           fromJson(const nlohmann::json& json, const CADacomb::Scene::ResourceStore& resourceStore) override;
+
   private:
     std::unique_ptr<CADacomb::Triangulation> triangulation;
     glm::vec3                                meshColor = glm::vec3(0.75f, 0.78f, 0.82f);

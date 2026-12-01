@@ -1,0 +1,145 @@
+﻿#include "Database/Asset/CadaverAssetFactory.h"
+
+#include "Database/Asset/CadAsset.h"
+#include "Database/Asset/SdfAsset.h"
+#include "Database/Asset/TextureAsset.h"
+#include "Database/Asset/TriangulationAsset.h"
+#include "Database/Asset/VectorGraphicsAsset.h"
+#include "Database/Asset/VoxelAsset.h"
+
+CadaverAssetFactory::CadaverAssetFactory()
+{
+    registerAsset("Cad", []() { return std::make_unique<CadAsset>(); });
+    registerAsset("Sdf", []() { return std::make_unique<SdfAsset>(); });
+    registerAsset("Texture", []() { return std::make_unique<TextureAsset>(); });
+    registerAsset("Triangulation", []() { return std::make_unique<TriangulationAsset>(); });
+    registerAsset("VectorGraphics", []() { return std::make_unique<VectorGraphicsAsset>(); });
+    registerAsset("Voxel", []() { return std::make_unique<VoxelAsset>(); });
+}
+
+CadaverAssetFactory::~CadaverAssetFactory() {}
+
+#ifdef ISTESTPROJECT
+#include "CADacomb/CAD/Interface/Solid.h"
+#include "CADacomb/CAD/Sm/KernelSm.h"
+#include "CADacomb/Scene/Asset/AssetRegistry.h"
+#include "CADacomb/Scene/SceneGraph/Port/PortFactory.h"
+#include "CADacomb/Scene/Storage/MemoryResourceStore.h"
+#include "CADacomb/VectorGraphics/Svg/SvgReader.h"
+#include "Database/Component/FaceValuesComponent.h"
+#include "Database/Component/TextNoteComponent.h"
+#include "Database/Project.h"
+
+#include <catch2/catch_approx.hpp>
+#include <catch2/catch_test_macros.hpp>
+#include <glm/gtc/matrix_transform.hpp>
+
+TEST_CASE("CadaverAssetFactory/RegistryRoundTripAllAssetTypes")
+{
+    Project project;
+
+    auto tri      = std::make_unique<CADacomb::Triangulation>();
+    tri->vertices = { glm::dvec3(0.0, 0.0, 0.0), glm::dvec3(1.0, 0.0, 0.0), glm::dvec3(0.0, 1.0, 0.0) };
+    tri->indices  = { 0, 1, 2 };
+    auto triAsset = std::make_shared<TriangulationAsset>();
+    triAsset->setName("TriPart");
+    triAsset->setTriangulation(std::move(tri));
+    triAsset->setMeshColor(glm::vec3(0.2f, 0.4f, 0.6f));
+    triAsset->setVisible(false);
+    auto faceValues = triAsset->addComponent<FaceValuesComponent>();
+    faceValues->setValues({ { { "cluster", 7 } } });
+    faceValues->setFaceValueIndices({ 0 });
+    auto note = triAsset->addComponent<TextNoteComponent>();
+    note->setText("Cluster note");
+    project.addAsset(triAsset);
+    glm::dmat4 triTransform = glm::translate(glm::dmat4(1.0), glm::dvec3(1.0, 2.0, 3.0));
+    REQUIRE(project.setAssetTransformation(triAsset->getId(), triTransform));
+
+    CADacomb::CAD::KernelSm kernel;
+    auto                    cadAsset = std::make_shared<CadAsset>();
+    cadAsset->setName("CadPart");
+    cadAsset->setCadShape(std::shared_ptr<CADacomb::CAD::Shape>(kernel.createBox(glm::dvec3(0.0), glm::dvec3(1.0, 2.0, 3.0))));
+    project.addAsset(cadAsset);
+    glm::dmat4 cadTransform = glm::translate(glm::dmat4(1.0), glm::dvec3(4.0, 5.0, 6.0));
+    REQUIRE(project.setAssetTransformation(cadAsset->getId(), cadTransform));
+
+    auto svo = std::make_unique<CADacomb::SVO<bool>>(8, false);
+    svo->setVoxel(glm::ivec3(1, 2, 3), true);
+    auto voxelAsset = std::make_shared<VoxelAsset>();
+    voxelAsset->setName("VoxelPart");
+    voxelAsset->setSVO(std::move(svo));
+    voxelAsset->setAABB(CADacomb::AABB3(glm::dvec3(0.0), glm::dvec3(8.0)));
+    project.addAsset(voxelAsset);
+
+    auto              sdfAsset = std::make_shared<SdfAsset>();
+    CADacomb::Formula formula;
+    formula.setName("sphereField");
+    formula.setInputCount(3);
+    formula.setOutputCount(1);
+    formula.setExpression("output[0] = length(float3(input[0], input[1], input[2])) - 0.5;");
+    sdfAsset->setName("SdfPart");
+    sdfAsset->setFormula(formula);
+    sdfAsset->setAABB(CADacomb::AABB3(glm::dvec3(-2.0), glm::dvec3(2.0)));
+    project.addAsset(sdfAsset);
+
+    auto texAsset = std::make_shared<TextureAsset>();
+    texAsset->setName("TexturePart");
+    auto tex = std::make_shared<CADacomb::Texture::Texture>(2, 2, glm::u8vec4(10, 20, 30, 255));
+    tex->setPixel(0, 1, glm::u8vec4(255, 0, 128, 255));
+    texAsset->setTexture(tex);
+    project.addAsset(texAsset);
+
+    auto svgAsset = std::make_shared<VectorGraphicsAsset>();
+    svgAsset->setName("SvgPart");
+    svgAsset->setVectorGraphics(std::make_shared<CADacomb::VectorGraphics::VectorGraphics>(
+      CADacomb::VectorGraphics::SvgReader::loadFromString(R"(<svg viewBox="0 0 100 50"><rect x="0" y="0" width="100" height="50"/></svg>)")));
+    project.addAsset(svgAsset);
+
+    CADacomb::Scene::MemoryResourceStore store;
+    nlohmann::json                       registryJson = project.getAssetRegistry().toJson(store);
+
+    CHECK(store.getSizeInBytes() > 0);
+    CHECK(store.exists(triAsset->getId().toString() + ".stl"));
+    CHECK(store.exists(cadAsset->getId().toString() + ".step"));
+    CHECK(store.exists(voxelAsset->getId().toString() + ".cadacombsvo"));
+    CHECK(store.exists(texAsset->getId().toString() + ".png"));
+    CHECK(store.exists(svgAsset->getId().toString() + ".svg"));
+
+    CadaverAssetFactory               factory;
+    CADacomb::SceneGraph::PortFactory portFactory;
+    CADacomb::Scene::AssetRegistry    restoredRegistry;
+    restoredRegistry.fromJson(registryJson, factory, portFactory, store);
+
+    CHECK(restoredRegistry.getAssets().size() == 6);
+
+    auto restoredTri = std::dynamic_pointer_cast<TriangulationAsset>(restoredRegistry.getAsset(triAsset->getId()).lock());
+    REQUIRE(restoredTri != nullptr);
+    CHECK(restoredTri->getVisible() == false);
+    CHECK(restoredTri->getWorldTransform() == triTransform);
+    REQUIRE(restoredTri->getAttachments<FaceValuesComponent>().size() == 1);
+    CHECK(restoredTri->getAttachments<FaceValuesComponent>()[0]->getValues()[0].at("cluster").get<int>() == 7);
+    REQUIRE(restoredTri->getAttachments<TextNoteComponent>().size() == 1);
+    CHECK(restoredTri->getAttachments<TextNoteComponent>()[0]->getText() == "Cluster note");
+
+    auto restoredCad = std::dynamic_pointer_cast<CadAsset>(restoredRegistry.getAsset(cadAsset->getId()).lock());
+    REQUIRE(restoredCad != nullptr);
+    CHECK(restoredCad->getWorldTransform() == cadTransform);
+    CHECK(restoredCad->getCadShape().getAABB().getMax().z == Catch::Approx(3.0).margin(1e-4));
+
+    auto restoredVoxel = std::dynamic_pointer_cast<VoxelAsset>(restoredRegistry.getAsset(voxelAsset->getId()).lock());
+    REQUIRE(restoredVoxel != nullptr);
+    CHECK(restoredVoxel->getSVO().getVoxel(glm::ivec3(1, 2, 3)));
+
+    auto restoredSdf = std::dynamic_pointer_cast<SdfAsset>(restoredRegistry.getAsset(sdfAsset->getId()).lock());
+    REQUIRE(restoredSdf != nullptr);
+    CHECK(restoredSdf->getFormula().getName() == "sphereField");
+
+    auto restoredTex = std::dynamic_pointer_cast<TextureAsset>(restoredRegistry.getAsset(texAsset->getId()).lock());
+    REQUIRE(restoredTex != nullptr);
+    CHECK(restoredTex->getTexture().getPixel(0, 1) == glm::u8vec4(255, 0, 128, 255));
+
+    auto restoredSvg = std::dynamic_pointer_cast<VectorGraphicsAsset>(restoredRegistry.getAsset(svgAsset->getId()).lock());
+    REQUIRE(restoredSvg != nullptr);
+    CHECK_FALSE(restoredSvg->getVectorGraphics().isEmpty());
+}
+#endif

@@ -17,6 +17,9 @@ class SdfAsset : public Asset
     virtual std::string getType() const override;
     virtual size_t      getSizeInBytes() const override;
 
+    nlohmann::json toJson(CADacomb::Scene::ResourceStore& resourceStore) const override;
+    void           fromJson(const nlohmann::json& json, const CADacomb::Scene::ResourceStore& resourceStore) override;
+
     const CADacomb::Sdf& getSdf() const;
     void                 setSdf(const CADacomb::Sdf& sdf);
 

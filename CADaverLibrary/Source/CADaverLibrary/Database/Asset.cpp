@@ -1,5 +1,9 @@
 ﻿#include "Database/Asset.h"
 
+#include "Database/Component/ComponentFactory.h"
+
+#include <stdexcept>
+
 Asset::Asset()
 {
     CADacomb::Scene::Asset::setName("");
@@ -80,7 +84,56 @@ std::vector<std::shared_ptr<AssetComponent>> Asset::getAttachments() const
     return list;
 }
 
+nlohmann::json Asset::toJson(CADacomb::Scene::ResourceStore& resourceStore) const
+{
+    nlohmann::json json = CADacomb::Scene::Asset::toJson(resourceStore);
+
+    nlohmann::json componentsJson = nlohmann::json::array();
+    for (const auto& pair : components)
+    {
+        componentsJson.push_back(pair.second->toJson());
+    }
+
+    json["CadaverAsset"] = {
+        {    "Version",              1 },
+        {    "Visible",        visible },
+        { "Components", componentsJson }
+    };
+    return json;
+}
+
+void Asset::fromJson(const nlohmann::json& json, const CADacomb::Scene::ResourceStore& resourceStore)
+{
+    CADacomb::Scene::Asset::fromJson(json, resourceStore);
+
+    const nlohmann::json& cadaverJson = json.at("CadaverAsset");
+    int                   version     = cadaverJson.at("Version").get<int>();
+    if (version != 1)
+    {
+        throw std::runtime_error("Unsupported CadaverAsset version");
+    }
+
+    visible = cadaverJson.at("Visible").get<bool>();
+
+    components.clear();
+    ComponentFactory factory;
+    for (const nlohmann::json& compJson : cadaverJson.at("Components"))
+    {
+        std::string                     compType  = compJson.at("type").get<std::string>();
+        std::shared_ptr<AssetComponent> component = factory.create(compType);
+        if (!component || !component->isCompatible(getType()))
+        {
+            throw std::runtime_error("Invalid or incompatible AssetComponent type: " + compType);
+        }
+        component->fromJson(compJson);
+        components[component->getGuid()] = std::move(component);
+    }
+
+    markModified();
+}
+
 #ifdef ISTESTPROJECT
+#include "CADacomb/Scene/Storage/MemoryResourceStore.h"
 #include "Database/Component/TextNoteComponent.h"
 
 #include <catch2/catch_test_macros.hpp>
@@ -153,5 +206,33 @@ TEST_CASE("Asset/InheritsCadacombSceneAsset")
     std::vector<std::unique_ptr<CADacomb::SceneGraph::Port>> ports = asset.createPorts();
     REQUIRE(ports.size() == 1);
     CHECK(ports[0]->getName() == "OriginPort");
+}
+
+TEST_CASE("Asset/JsonRoundTripVisibilityAndComponents")
+{
+    MockAsset original;
+    original.setName("AnnotatedPart");
+    original.setVisible(false);
+
+    auto note = original.addComponent<TextNoteComponent>();
+    REQUIRE(note != nullptr);
+    note->setName("DesignNote");
+    note->setText("Check fillet radius");
+
+    CADacomb::Scene::MemoryResourceStore store;
+    nlohmann::json                       json = original.toJson(store);
+
+    MockAsset restored;
+    restored.fromJson(json, store);
+
+    CHECK(restored.getId() == original.getId());
+    CHECK(restored.getName() == "AnnotatedPart");
+    CHECK(restored.getVisible() == false);
+
+    auto restoredNotes = restored.getAttachments<TextNoteComponent>();
+    REQUIRE(restoredNotes.size() == 1);
+    CHECK(restoredNotes[0]->getGuid() == note->getGuid());
+    CHECK(restoredNotes[0]->getName() == "DesignNote");
+    CHECK(restoredNotes[0]->getText() == "Check fillet radius");
 }
 #endif

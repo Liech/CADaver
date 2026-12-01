@@ -19,23 +19,9 @@ bool TriangulationAssetSaver::save(const Asset& asset, const Polyglot::Node& des
         return false;
     }
 
-    const auto&        triAsset       = static_cast<const TriangulationAsset&>(asset);
-    glm::dmat4         transformation = triAsset.getWorldTransform();
+    const auto&        triAsset = static_cast<const TriangulationAsset&>(asset);
     std::ostringstream memStream(std::ios::binary);
-
-    if (transformation == glm::dmat4(1.0))
-    {
-        triAsset.getTriangulation().saveAsSTL(memStream);
-    }
-    else
-    {
-        CADacomb::Triangulation transformed = triAsset.getTriangulation();
-        for (auto& vertex : transformed.vertices)
-        {
-            vertex = glm::dvec3(transformation * glm::dvec4(vertex, 1.0));
-        }
-        transformed.saveAsSTL(memStream);
-    }
+    triAsset.getTriangulation().saveAsSTL(memStream);
 
     bar.addProgress(1);
     if (bar.isCanceled())
@@ -62,7 +48,7 @@ bool TriangulationAssetSaver::save(const Asset& asset, const Polyglot::Node& des
 #include <catch2/catch_test_macros.hpp>
 #include <glm/gtc/matrix_transform.hpp>
 
-TEST_CASE("TriangulationAssetSaver/BakesTransformationIntoStl")
+TEST_CASE("TriangulationAssetSaver/SavesStlInLocalCoordinates")
 {
     auto tri      = std::make_unique<CADacomb::Triangulation>();
     tri->vertices = { glm::dvec3(0.0, 0.0, 0.0), glm::dvec3(1.0, 0.0, 0.0), glm::dvec3(0.0, 1.0, 0.0) };
@@ -90,8 +76,8 @@ TEST_CASE("TriangulationAssetSaver/BakesTransformationIntoStl")
     auto                     loaded = std::dynamic_pointer_cast<TriangulationAsset>(loader.load("TestMesh", Polyglot::Node(savedBytes)));
     REQUIRE(loaded != nullptr);
     REQUIRE(loaded->getTriangulation().vertices.size() >= 3);
-    CHECK(loaded->getTriangulation().vertices[0].x == Catch::Approx(10.0).margin(1e-4));
-    CHECK(loaded->getTriangulation().vertices[0].y == Catch::Approx(20.0).margin(1e-4));
-    CHECK(loaded->getTriangulation().vertices[0].z == Catch::Approx(30.0).margin(1e-4));
+    CHECK(loaded->getTriangulation().vertices[0].x == Catch::Approx(0.0).margin(1e-4));
+    CHECK(loaded->getTriangulation().vertices[0].y == Catch::Approx(0.0).margin(1e-4));
+    CHECK(loaded->getTriangulation().vertices[0].z == Catch::Approx(0.0).margin(1e-4));
 }
 #endif
