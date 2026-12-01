@@ -51,6 +51,7 @@ nlohmann::json RemoveAssetCommand::execute(Database& database)
         return createErrorResponse("AssetNotFound", "Asset not found: " + assetGuid.toString());
     }
 
+    removedTransformation = removedAsset->getWorldTransform();
     database.getProject().removeAsset(assetGuid);
 
     return createResponse({
@@ -68,6 +69,7 @@ void RemoveAssetCommand::undo(Database& database)
     if (removedAsset)
     {
         database.getProject().addAsset(removedAsset);
+        database.getProject().setAssetTransformation(removedAsset->getId(), removedTransformation);
     }
 }
 
@@ -83,3 +85,36 @@ size_t RemoveAssetCommand::getUndoSize() const
 {
     return sizeof(RemoveAssetCommand) + (removedAsset ? removedAsset->getSizeInBytes() : 0);
 }
+
+#ifdef ISTESTPROJECT
+#include "Database/Asset/TriangulationAsset.h"
+
+#include <catch2/catch_test_macros.hpp>
+#include <glm/gtc/matrix_transform.hpp>
+
+TEST_CASE("RemoveAssetCommand/UndoRestoresWorldTransform")
+{
+    Database   database;
+    auto       asset           = std::make_shared<TriangulationAsset>();
+    glm::dmat4 targetTransform = glm::translate(glm::dmat4(1.0), glm::dvec3(4.0, 5.0, 6.0));
+    database.getProject().addAsset(asset);
+    REQUIRE(database.getProject().setAssetTransformation(asset->getId(), targetTransform));
+
+    RemoveAssetCommand cmd;
+    cmd.setInput(Polyglot::Node({
+      {      "type",             "RemoveAsset" },
+      {   "version",                         1 },
+      { "assetGuid", asset->getId().toString() }
+    }));
+    nlohmann::json result = cmd.execute(database);
+    CHECK(result.at("type").get<std::string>() == "RemoveAsset");
+    CHECK_FALSE(database.getProject().hasAsset(asset->getId()));
+
+    cmd.undo(database);
+    REQUIRE(database.getProject().hasAsset(asset->getId()));
+    CHECK(asset->getWorldTransform() == targetTransform);
+
+    cmd.redo(database);
+    CHECK_FALSE(database.getProject().hasAsset(asset->getId()));
+}
+#endif

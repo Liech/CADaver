@@ -65,7 +65,7 @@ nlohmann::json GetProjectAABBCommand::execute(Database& database)
         CADacomb::AABB3 localBounds = picker->getAABB(*asset);
         if (localBounds.getMin().x <= localBounds.getMax().x)
         {
-            CADacomb::AABB3 worldBounds = localBounds.transformed(asset->getTransformation());
+            CADacomb::AABB3 worldBounds = localBounds.transformed(asset->getWorldTransform());
             if (!foundValidBounds)
             {
                 overallBounds    = worldBounds;
@@ -113,9 +113,9 @@ TEST_CASE("GetProjectAABBCommand/CombinedBounds")
     a1->setAABB(CADacomb::AABB3(glm::vec3(-2.0f, -3.0f, -4.0f), glm::vec3(1.0f, 1.0f, 1.0f)));
     auto a2 = std::make_shared<VoxelAsset>();
     a2->setAABB(CADacomb::AABB3(glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(5.0f, 6.0f, 7.0f)));
-    a2->setTransformation(glm::translate(glm::dmat4(1.0), glm::dvec3(2.0, 0.0, 0.0)));
     database.getProject().addAsset(a1);
     database.getProject().addAsset(a2);
+    database.getProject().setAssetTransformation(a2->getId(), glm::translate(glm::dmat4(1.0), glm::dvec3(2.0, 0.0, 0.0)));
 
     GetProjectAABBCommand cmd;
     nlohmann::json        result = cmd.execute(database);

@@ -20,7 +20,7 @@ bool TriangulationAssetSaver::save(const Asset& asset, const Polyglot::Node& des
     }
 
     const auto&        triAsset       = static_cast<const TriangulationAsset&>(asset);
-    const glm::dmat4&  transformation = triAsset.getTransformation();
+    glm::dmat4         transformation = triAsset.getWorldTransform();
     std::ostringstream memStream(std::ios::binary);
 
     if (transformation == glm::dmat4(1.0))
@@ -55,6 +55,7 @@ bool TriangulationAssetSaver::save(const Asset& asset, const Polyglot::Node& des
 }
 
 #ifdef ISTESTPROJECT
+#include "Database/Project.h"
 #include "IO/AssetLoader/TriangulationAssetLoader.h"
 
 #include <catch2/catch_approx.hpp>
@@ -67,21 +68,22 @@ TEST_CASE("TriangulationAssetSaver/BakesTransformationIntoStl")
     tri->vertices = { glm::dvec3(0.0, 0.0, 0.0), glm::dvec3(1.0, 0.0, 0.0), glm::dvec3(0.0, 1.0, 0.0) };
     tri->indices  = { 0, 1, 2 };
 
-    TriangulationAsset asset;
-    asset.setTriangulation(std::move(tri));
-    asset.setTransformation(glm::translate(glm::dmat4(1.0), glm::dvec3(10.0, 20.0, 30.0)));
+    Project project;
+    auto    asset = std::make_shared<TriangulationAsset>();
+    asset->setTriangulation(std::move(tri));
+    project.addAsset(asset);
+    project.setAssetTransformation(asset->getId(), glm::translate(glm::dmat4(1.0), glm::dvec3(10.0, 20.0, 30.0)));
 
     std::vector<uint8_t> savedBytes;
-    Polyglot::Node       destCallback(
-      std::function<Polyglot::Node(const Polyglot::Node&)>(
-        [&savedBytes](const Polyglot::Node& data) -> Polyglot::Node
-        {
-            savedBytes = data.asBinary();
-            return Polyglot::Node(true);
-        }));
+    Polyglot::Node       destCallback(std::function<Polyglot::Node(const Polyglot::Node&)>(
+      [&savedBytes](const Polyglot::Node& data) -> Polyglot::Node
+      {
+          savedBytes = data.asBinary();
+          return Polyglot::Node(true);
+      }));
 
     TriangulationAssetSaver saver;
-    REQUIRE(saver.save(asset, destCallback));
+    REQUIRE(saver.save(*asset, destCallback));
     REQUIRE_FALSE(savedBytes.empty());
 
     TriangulationAssetLoader loader;

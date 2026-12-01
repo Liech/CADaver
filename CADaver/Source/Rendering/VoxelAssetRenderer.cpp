@@ -176,7 +176,7 @@ void VoxelAssetRenderer::render(Renderer& renderer, GatedDatabase& gatedDatabase
                                     renderer.getDepth(),
                                     worldSceneData,
                                     asset->getAABB(),
-                                    asset->getTransformation(),
+                                    asset->getWorldTransform(),
                                     meshColor,
                                     static_cast<float>(svoPrefs.getMinPixelSize()),
                                     maxDepth);
@@ -205,7 +205,7 @@ void VoxelAssetRenderer::render(Renderer& renderer, GatedDatabase& gatedDatabase
                                      renderer.getDepth(),
                                      worldSceneData,
                                      asset->getAABB(),
-                                     asset->getTransformation(),
+                                     asset->getWorldTransform(),
                                      meshColor,
                                      static_cast<float>(svoPrefs.getMinPixelSize()),
                                      maxDepth);
@@ -218,7 +218,7 @@ void VoxelAssetRenderer::render(Renderer& renderer, GatedDatabase& gatedDatabase
         dirty = true;
     }
 
-    glm::mat4                   model          = glm::mat4(asset->getTransformation());
+    glm::mat4                   model          = glm::mat4(asset->getWorldTransform());
     Vulcant::Toolkit::SceneData localSceneData = worldSceneData;
     localSceneData.viewMatrix                  = worldSceneData.viewMatrix * model;
     localSceneData.invViewMatrix               = glm::inverse(localSceneData.viewMatrix);
@@ -263,7 +263,7 @@ void VoxelAssetRenderer::render(Renderer& renderer, GatedDatabase& gatedDatabase
 
     meshParams.params.wireframeColor = glm::vec4(renderPreferences.getWireframeColor(), 1.5f);
     meshParams.params.wireframeMode  = renderPreferences.getWireframeMode();
-    meshParams.setTransformation(asset->getTransformation());
+    meshParams.setTransformation(asset->getWorldTransform());
     meshParamsUbo->uploadToGPU(&meshParams, 1);
 
     int                    strategyType   = svoPrefs.getStrategyType();

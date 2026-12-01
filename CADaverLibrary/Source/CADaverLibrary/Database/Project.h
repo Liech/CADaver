@@ -1,12 +1,15 @@
 ﻿#pragma once
 
+#include "CADacomb/Scene/Asset/AssetRegistry.h"
+#include "CADacomb/Scene/SceneGraph/SceneGraph.h"
 #include "CADacomb/Util/GUID.h"
 #include "Database/Asset.h"
 
+#include <glm/glm.hpp>
 #include <memory>
 #include <vector>
 
-// Headless project model managing assets without rendering dependencies.
+// Headless project model managing assets through CADacomb::Scene::AssetRegistry without rendering dependencies.
 class Project
 {
   public:
@@ -17,13 +20,19 @@ class Project
     void removeAsset(const CADacomb::GUID& guid);
     void clear();
 
-    size_t                                     getAssetCount() const;
-    bool                                       hasAsset(const CADacomb::GUID& guid) const;
-    std::shared_ptr<const Asset>               getAsset(const CADacomb::GUID& guid) const;
-    std::shared_ptr<Asset>                     getAsset(const CADacomb::GUID& guid);
-    std::vector<std::shared_ptr<const Asset>>  getAssets() const;
-    const std::vector<std::shared_ptr<Asset>>& getAssets();
+    bool setAssetTransformation(const CADacomb::GUID& guid, const glm::dmat4& transformation);
+
+    size_t                                    getAssetCount() const;
+    bool                                      hasAsset(const CADacomb::GUID& guid) const;
+    std::shared_ptr<const Asset>              getAsset(const CADacomb::GUID& guid) const;
+    std::shared_ptr<Asset>                    getAsset(const CADacomb::GUID& guid);
+    std::vector<std::shared_ptr<const Asset>> getAssets() const;
+    std::vector<std::shared_ptr<Asset>>       getAssets();
+
+    CADacomb::Scene::AssetRegistry&                       getAssetRegistry();
+    const CADacomb::Scene::AssetRegistry&                 getAssetRegistry() const;
+    std::weak_ptr<const CADacomb::SceneGraph::SceneGraph> getSceneGraph() const;
 
   private:
-    std::vector<std::shared_ptr<Asset>> assets;
+    CADacomb::Scene::AssetRegistry assetRegistry;
 };

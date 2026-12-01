@@ -3,6 +3,7 @@
 #include "CADacomb/Util/GUID.h"
 #include "Execution/Command.h"
 
+#include <glm/glm.hpp>
 #include <memory>
 
 class Asset;
@@ -29,4 +30,5 @@ class RemoveAssetCommand : public Command
   private:
     CADacomb::GUID         assetGuid;
     std::shared_ptr<Asset> removedAsset;
+    glm::dmat4             removedTransformation{ 1.0 };
 };

@@ -3,6 +3,7 @@
 #include "CADacomb/Util/GUID.h"
 #include "Execution/Command.h"
 
+#include <glm/glm.hpp>
 #include <memory>
 #include <string>
 #include <vector>
@@ -33,5 +34,6 @@ class SplitClustersToAssetsCommand : public Command
   private:
     CADacomb::GUID                                   assetGuid;
     CADacomb::GUID                                   componentGuid;
+    glm::dmat4                                       assetTransformation{ 1.0 };
     std::vector<std::shared_ptr<TriangulationAsset>> createdAssets;
 };

@@ -71,6 +71,8 @@ nlohmann::json ConvertSdfToStlCommand::execute(Database& database)
         return createErrorResponse("NotSdfAsset", "Asset is not an SdfAsset");
     }
 
+    assetTransformation = baseAsset->getWorldTransform();
+
     auto stlAsset = AssetConverter::sdfToStl(*sdfAsset, resolution);
     if (!stlAsset || bar.isCanceled())
     {
@@ -80,6 +82,7 @@ nlohmann::json ConvertSdfToStlCommand::execute(Database& database)
     bar.addProgress(1);
 
     database.getProject().addAsset(stlAsset);
+    database.getProject().setAssetTransformation(stlAsset->getId(), assetTransformation);
     createdAsset = stlAsset;
 
     if (deleteOrigin)
@@ -107,6 +110,7 @@ void ConvertSdfToStlCommand::undo(Database& database)
     if (originAsset)
     {
         database.getProject().addAsset(originAsset);
+        database.getProject().setAssetTransformation(originAsset->getId(), assetTransformation);
     }
 }
 
@@ -115,6 +119,7 @@ void ConvertSdfToStlCommand::redo(Database& database)
     if (createdAsset)
     {
         database.getProject().addAsset(createdAsset);
+        database.getProject().setAssetTransformation(createdAsset->getId(), assetTransformation);
     }
     if (originAsset)
     {

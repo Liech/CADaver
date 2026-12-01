@@ -72,6 +72,8 @@ nlohmann::json ConvertStlToSvoCommand::execute(Database& database)
         return createErrorResponse("NotTriangulationAsset", "Asset is not a TriangulationAsset");
     }
 
+    assetTransformation = baseAsset->getWorldTransform();
+
     auto svoAsset = AssetConverter::stlToSvo(*triAsset, dimension);
     if (!svoAsset || bar.isCanceled())
     {
@@ -81,6 +83,7 @@ nlohmann::json ConvertStlToSvoCommand::execute(Database& database)
     bar.addProgress(1);
 
     database.getProject().addAsset(svoAsset);
+    database.getProject().setAssetTransformation(svoAsset->getId(), assetTransformation);
     createdAsset = svoAsset;
 
     if (deleteOrigin)
@@ -108,6 +111,7 @@ void ConvertStlToSvoCommand::undo(Database& database)
     if (deleteOrigin && originAsset)
     {
         database.getProject().addAsset(originAsset);
+        database.getProject().setAssetTransformation(originAsset->getId(), assetTransformation);
     }
 }
 
@@ -120,6 +124,7 @@ void ConvertStlToSvoCommand::redo(Database& database)
     if (createdAsset)
     {
         database.getProject().addAsset(createdAsset);
+        database.getProject().setAssetTransformation(createdAsset->getId(), assetTransformation);
     }
 }
 

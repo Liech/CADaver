@@ -48,7 +48,7 @@ void PhysicsSimulation::step(Project& project, double deltaTime, const CADacomb:
         auto asset = project.getAsset(pair.first);
         if (asset && pair.second && !pair.second->isStatic())
         {
-            asset->setTransformation(pair.second->getTransformation());
+            project.setAssetTransformation(pair.first, pair.second->getTransformation());
             assetRevisions[pair.first] = asset->getRevision();
         }
     }
@@ -58,7 +58,7 @@ void PhysicsSimulation::step(Project& project, double deltaTime, const CADacomb:
         auto triAsset = std::dynamic_pointer_cast<TriangulationAsset>(project.getAsset(pair.first));
         if (triAsset && pair.second)
         {
-            triAsset->setTransformation(pair.second->getTransformation());
+            project.setAssetTransformation(pair.first, pair.second->getTransformation());
             std::vector<glm::dvec3> deformedVertices = pair.second->getDeformedVertices();
             if (deformedVertices.size() == triAsset->getTriangulation().vertices.size())
             {
@@ -98,7 +98,7 @@ void PhysicsSimulation::rebuildWorld(Project& project)
             {
                 const auto& sbComp             = sbAttachments.front();
                 auto        sb                 = physics->createSoftBody(triAsset->getTriangulation(),
-                                                                         triAsset->getTransformation(),
+                                                                         triAsset->getWorldTransform(),
                                                                          sbComp->getMode(),
                                                                          sbComp->getMass(),
                                                                          sbComp->getPressure(),
@@ -126,7 +126,7 @@ void PhysicsSimulation::rebuildWorld(Project& project)
 
         if (auto voxelAsset = std::dynamic_pointer_cast<VoxelAsset>(asset))
         {
-            auto body                      = physics->createRigidBody(voxelAsset->getSVO(), voxelAsset->getAABB(), voxelAsset->getTransformation(), isStatic);
+            auto body                      = physics->createRigidBody(voxelAsset->getSVO(), voxelAsset->getAABB(), voxelAsset->getWorldTransform(), isStatic);
             bodies[voxelAsset->getId()]    = body;
             assetRevisions[asset->getId()] = asset->getRevision();
             continue;
@@ -147,7 +147,7 @@ void PhysicsSimulation::rebuildWorld(Project& project)
             continue;
         }
 
-        auto body                      = physics->createRigidBody(*triangulation, asset->getTransformation(), isStatic);
+        auto body                      = physics->createRigidBody(*triangulation, asset->getWorldTransform(), isStatic);
         bodies[asset->getId()]         = body;
         assetRevisions[asset->getId()] = asset->getRevision();
     }

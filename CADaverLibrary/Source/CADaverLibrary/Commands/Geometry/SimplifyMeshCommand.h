@@ -3,6 +3,7 @@
 #include "CADacomb/Util/GUID.h"
 #include "Execution/Command.h"
 
+#include <glm/glm.hpp>
 #include <memory>
 #include <string>
 
@@ -33,6 +34,7 @@ class SimplifyMeshCommand : public Command
     CADacomb::GUID         assetGuid;
     std::shared_ptr<Asset> originAsset;
     std::shared_ptr<Asset> createdAsset;
+    glm::dmat4             assetTransformation{ 1.0 };
     std::string            mode                = "Percent";
     double                 targetPercent       = 50.0;
     size_t                 targetTriangleCount = 1000;

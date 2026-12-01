@@ -3,6 +3,7 @@
 #include "CADacomb/Util/GUID.h"
 #include "Execution/Command.h"
 
+#include <glm/glm.hpp>
 #include <memory>
 
 class Asset;
@@ -32,6 +33,7 @@ class ConvertSvoToStlCommand : public Command
     CADacomb::GUID         assetGuid;
     std::shared_ptr<Asset> originAsset;
     std::shared_ptr<Asset> createdAsset;
+    glm::dmat4             assetTransformation{ 1.0 };
     int                    targetDepth  = -1;
     bool                   deleteOrigin = false;
 };

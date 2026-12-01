@@ -75,6 +75,8 @@ nlohmann::json SimplifyMeshCommand::execute(Database& database)
         return createErrorResponse("NotTriangulationAsset", "Asset is not a TriangulationAsset");
     }
 
+    assetTransformation = baseAsset->getWorldTransform();
+
     std::shared_ptr<TriangulationAsset> resultAsset;
     if (mode == "Percent")
     {
@@ -97,6 +99,7 @@ nlohmann::json SimplifyMeshCommand::execute(Database& database)
     bar.addProgress(1);
 
     database.getProject().addAsset(resultAsset);
+    database.getProject().setAssetTransformation(resultAsset->getId(), assetTransformation);
     createdAsset = resultAsset;
 
     if (deleteOrigin)
@@ -126,6 +129,7 @@ void SimplifyMeshCommand::undo(Database& database)
     if (deleteOrigin && originAsset)
     {
         database.getProject().addAsset(originAsset);
+        database.getProject().setAssetTransformation(originAsset->getId(), assetTransformation);
     }
 }
 
@@ -138,6 +142,7 @@ void SimplifyMeshCommand::redo(Database& database)
     if (createdAsset)
     {
         database.getProject().addAsset(createdAsset);
+        database.getProject().setAssetTransformation(createdAsset->getId(), assetTransformation);
     }
 }
 

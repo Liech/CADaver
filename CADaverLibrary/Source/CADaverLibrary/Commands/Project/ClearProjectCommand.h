@@ -2,6 +2,7 @@
 
 #include "Execution/Command.h"
 
+#include <glm/glm.hpp>
 #include <memory>
 #include <vector>
 
@@ -27,4 +28,5 @@ class ClearProjectCommand : public Command
 
   private:
     std::vector<std::shared_ptr<Asset>> clearedAssets;
+    std::vector<glm::dmat4>             clearedTransformations;
 };

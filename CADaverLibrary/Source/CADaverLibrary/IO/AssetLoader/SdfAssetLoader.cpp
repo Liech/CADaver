@@ -3,7 +3,6 @@
 #include "CADacomb/Formula/Formula.h"
 #include "Database/Asset/SdfAsset.h"
 #include "Utility/IOValueGrabber.h"
-#include "Utility/MatrixJson.h"
 
 #include <nlohmann/json.hpp>
 #include <stdexcept>
@@ -35,12 +34,9 @@ std::shared_ptr<Asset> SdfAssetLoader::load(const std::string& name, const Polyg
     CADacomb::AABB3       bounds(glm::dvec3(minJson.at(0).get<double>(), minJson.at(1).get<double>(), minJson.at(2).get<double>()),
                                  glm::dvec3(maxJson.at(0).get<double>(), maxJson.at(1).get<double>(), maxJson.at(2).get<double>()));
 
-    glm::dmat4 transformation = MatrixJson::fromJson(json.at("Transformation"));
-
     auto asset = std::make_shared<SdfAsset>();
     asset->setName(name);
     asset->setFormula(formula);
     asset->setAABB(bounds);
-    asset->setTransformation(transformation);
     return asset;
 }

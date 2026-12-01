@@ -3,6 +3,7 @@
 #include "CADacomb/Util/GUID.h"
 #include "Execution/Command.h"
 
+#include <glm/glm.hpp>
 #include <memory>
 #include <string>
 #include <vector>
@@ -38,4 +39,5 @@ class ConvertClusteringToCadCommand : public Command
     double                    stitchTolerance           = 1e-3;
     bool                      tryMakeSolid              = true;
     std::shared_ptr<CadAsset> createdAsset;
+    glm::dmat4                assetTransformation{ 1.0 };
 };

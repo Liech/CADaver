@@ -52,7 +52,6 @@ std::shared_ptr<VoxelAsset> AssetConverter::sdfToSvo(const SdfAsset& asset, uint
     resultAsset->setName(baseName + ".cadacombsvo");
     resultAsset->setSVO(std::move(svo));
     resultAsset->setAABB(asset.getAABB());
-    resultAsset->setTransformation(asset.getTransformation());
     return resultAsset;
 }
 
@@ -75,7 +74,6 @@ std::shared_ptr<TriangulationAsset> AssetConverter::sdfToStl(const SdfAsset& ass
     auto resultAsset = std::make_shared<TriangulationAsset>();
     resultAsset->setName(baseName + ".stl");
     resultAsset->setTriangulation(std::move(triangulation));
-    resultAsset->setTransformation(asset.getTransformation());
     return resultAsset;
 }
 
@@ -113,7 +111,6 @@ std::shared_ptr<TriangulationAsset> AssetConverter::cadToStl(const CadAsset& ass
     auto resultAsset = std::make_shared<TriangulationAsset>();
     resultAsset->setName(newName);
     resultAsset->setTriangulation(std::move(newTri));
-    resultAsset->setTransformation(asset.getTransformation());
     return resultAsset;
 }
 
@@ -173,7 +170,6 @@ std::shared_ptr<VoxelAsset> AssetConverter::stlToSvo(const TriangulationAsset& a
     resultAsset->setName(newName);
     resultAsset->setSVO(std::move(svo));
     resultAsset->setAABB(bounds);
-    resultAsset->setTransformation(asset.getTransformation());
     return resultAsset;
 }
 
@@ -212,7 +208,6 @@ std::shared_ptr<TriangulationAsset> AssetConverter::svoToStlBlocky(const VoxelAs
     auto resultAsset = std::make_shared<TriangulationAsset>();
     resultAsset->setName(newName);
     resultAsset->setTriangulation(std::move(triangulation));
-    resultAsset->setTransformation(asset.getTransformation());
     return resultAsset;
 }
 
@@ -288,7 +283,6 @@ std::shared_ptr<TriangulationAsset> AssetConverter::svoToStlSurfaceNets(const Vo
     auto resultAsset = std::make_shared<TriangulationAsset>();
     resultAsset->setName(newName);
     resultAsset->setTriangulation(std::move(triangulation));
-    resultAsset->setTransformation(asset.getTransformation());
     return resultAsset;
 }
 
@@ -387,7 +381,6 @@ std::shared_ptr<TriangulationAsset> AssetConverter::svoToStlMarchingCubes(const 
     auto resultAsset = std::make_shared<TriangulationAsset>();
     resultAsset->setName(newName);
     resultAsset->setTriangulation(std::move(triangulation));
-    resultAsset->setTransformation(asset.getTransformation());
     return resultAsset;
 }
 
@@ -416,7 +409,6 @@ std::shared_ptr<TriangulationAsset> AssetConverter::simplifyMeshByPercent(const 
     auto resultAsset = std::make_shared<TriangulationAsset>();
     resultAsset->setName(newName);
     resultAsset->setTriangulation(std::move(simplified));
-    resultAsset->setTransformation(asset.getTransformation());
     return resultAsset;
 }
 
@@ -445,6 +437,5 @@ std::shared_ptr<TriangulationAsset> AssetConverter::simplifyMeshByTriangleCount(
     auto resultAsset = std::make_shared<TriangulationAsset>();
     resultAsset->setName(newName);
     resultAsset->setTriangulation(std::move(simplified));
-    resultAsset->setTransformation(asset.getTransformation());
     return resultAsset;
 }

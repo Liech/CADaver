@@ -2,7 +2,6 @@
 
 #include "Database/Asset/SdfAsset.h"
 #include "Utility/IOValueGrabber.h"
-#include "Utility/MatrixJson.h"
 
 #include <nlohmann/json.hpp>
 #include <vector>
@@ -17,11 +16,10 @@ bool SdfAssetSaver::save(const Asset& asset, const Polyglot::Node& destination) 
     const auto& bounds   = sdfAsset.getAABB();
 
     nlohmann::json json;
-    json["Version"]        = 1;
-    json["Formula"]        = sdfAsset.getFormula().toJson();
-    json["BoundsMin"]      = { bounds.getMin().x, bounds.getMin().y, bounds.getMin().z };
-    json["BoundsMax"]      = { bounds.getMax().x, bounds.getMax().y, bounds.getMax().z };
-    json["Transformation"] = MatrixJson::toJson(sdfAsset.getTransformation());
+    json["Version"]   = 1;
+    json["Formula"]   = sdfAsset.getFormula().toJson();
+    json["BoundsMin"] = { bounds.getMin().x, bounds.getMin().y, bounds.getMin().z };
+    json["BoundsMax"] = { bounds.getMax().x, bounds.getMax().y, bounds.getMax().z };
 
     std::string          serialized = json.dump(2);
     std::vector<uint8_t> bytes(serialized.begin(), serialized.end());

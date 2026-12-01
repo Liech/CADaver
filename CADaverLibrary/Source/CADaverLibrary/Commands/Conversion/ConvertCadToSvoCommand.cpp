@@ -74,6 +74,8 @@ nlohmann::json ConvertCadToSvoCommand::execute(Database& database)
         return createErrorResponse("NotCadAsset", "Asset is not a CadAsset");
     }
 
+    assetTransformation = baseAsset->getWorldTransform();
+
     auto svoAsset = AssetConverter::cadToSvo(*cadAsset, precision, dimension);
     if (!svoAsset || bar.isCanceled())
     {
@@ -83,6 +85,7 @@ nlohmann::json ConvertCadToSvoCommand::execute(Database& database)
     bar.addProgress(1);
 
     database.getProject().addAsset(svoAsset);
+    database.getProject().setAssetTransformation(svoAsset->getId(), assetTransformation);
     createdAsset = svoAsset;
 
     if (deleteOrigin)
@@ -110,6 +113,7 @@ void ConvertCadToSvoCommand::undo(Database& database)
     if (deleteOrigin && originAsset)
     {
         database.getProject().addAsset(originAsset);
+        database.getProject().setAssetTransformation(originAsset->getId(), assetTransformation);
     }
 }
 
@@ -122,6 +126,7 @@ void ConvertCadToSvoCommand::redo(Database& database)
     if (createdAsset)
     {
         database.getProject().addAsset(createdAsset);
+        database.getProject().setAssetTransformation(createdAsset->getId(), assetTransformation);
     }
 }
 

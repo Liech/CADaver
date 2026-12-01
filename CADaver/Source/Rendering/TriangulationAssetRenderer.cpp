@@ -320,7 +320,7 @@ void TriangulationAssetRenderer::render(Renderer& renderer, GatedDatabase& gated
 
     meshParams.params.wireframeColor = glm::vec4(renderPreferences.getWireframeColor(), 1.5f);
     meshParams.params.wireframeMode  = renderPreferences.getWireframeMode();
-    meshParams.setTransformation(asset->getTransformation());
+    meshParams.setTransformation(asset->getWorldTransform());
     meshParamsUbo->uploadToGPU(&meshParams, 1);
 
     Polyglot::Node selRes          = gatedDatabase.execute({
@@ -440,7 +440,7 @@ void TriangulationAssetRenderer::renderSelectedSkeleton(Renderer&               
         }
 
         auto modelMatrices = pose.computeModelMatrices(skeleton);
-        skeletonOverlayRenderer->render(renderer, sceneData, asset->getTransformation(), skeleton, modelMatrices);
+        skeletonOverlayRenderer->render(renderer, sceneData, asset->getWorldTransform(), skeleton, modelMatrices);
         return;
     }
 }

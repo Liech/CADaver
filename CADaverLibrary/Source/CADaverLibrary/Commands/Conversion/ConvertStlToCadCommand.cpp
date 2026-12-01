@@ -93,11 +93,13 @@ nlohmann::json ConvertStlToCadCommand::execute(Database& database)
     std::unique_ptr<CADacomb::CAD::Shape>  shape = converter.convert(kernel, triAsset->getTriangulation(), stitchTolerance, tryMakeSolid);
     bar.addProgress(1);
 
+    assetTransformation = triAsset->getWorldTransform();
+
     createdAsset = std::make_shared<CadAsset>();
     createdAsset->setName(triAsset->getName() + "_CAD");
     createdAsset->setCadShape(std::shared_ptr<CADacomb::CAD::Shape>(std::move(shape)));
-    createdAsset->setTransformation(triAsset->getTransformation());
     project.addAsset(createdAsset);
+    project.setAssetTransformation(createdAsset->getId(), assetTransformation);
     bar.addProgress(1);
 
     return createResponse({
@@ -124,6 +126,7 @@ void ConvertStlToCadCommand::redo(Database& database)
     if (createdAsset)
     {
         database.getProject().addAsset(createdAsset);
+        database.getProject().setAssetTransformation(createdAsset->getId(), assetTransformation);
     }
 }
 

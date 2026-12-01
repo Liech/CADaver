@@ -10,6 +10,7 @@
 
 #include <algorithm>
 #include <cassert>
+#include <glm/glm.hpp>
 #include <iostream>
 #include <stdexcept>
 #include <thread>
@@ -193,12 +194,14 @@ std::future<Polyglot::Node> GatedDatabase::executeAsync(const Polyglot::Node& co
 
     auto                                requiredGuids = cmd->getRequiredAssets();
     std::vector<std::shared_ptr<Asset>> abductedAssets;
+    std::vector<glm::dmat4>             abductedTransformations;
     for (const auto& guid : requiredGuids)
     {
         auto asset = database.getProject().getAsset(guid);
         if (asset)
         {
             abductedAssets.push_back(asset);
+            abductedTransformations.push_back(asset->getWorldTransform());
         }
     }
 
@@ -238,15 +241,16 @@ std::future<Polyglot::Node> GatedDatabase::executeAsync(const Polyglot::Node& co
     Selection initialSelection = database.getSelection();
 
     std::thread worker(
-      [this, taskGuid, progressAsset, abductedAssets, cmdHolder, callerPromise, progressPromise, initialSelection]()
+      [this, taskGuid, progressAsset, abductedAssets, abductedTransformations, cmdHolder, callerPromise, progressPromise, initialSelection]()
       {
           CADacomb::ProgressBar::setThreadGuid(taskGuid);
 
           Database isolatedDb;
           isolatedDb.getSelection() = initialSelection;
-          for (const auto& asset : abductedAssets)
+          for (size_t i = 0; i < abductedAssets.size(); i++)
           {
-              isolatedDb.getProject().addAsset(asset);
+              isolatedDb.getProject().addAsset(abductedAssets[i]);
+              isolatedDb.getProject().setAssetTransformation(abductedAssets[i]->getId(), abductedTransformations[i]);
           }
 
           nlohmann::json executionResult;
@@ -274,11 +278,17 @@ std::future<Polyglot::Node> GatedDatabase::executeAsync(const Polyglot::Node& co
           CADacomb::ProgressBar::setThreadGuid(CADacomb::GUID());
 
           std::vector<std::shared_ptr<Asset>> resultAssets;
+          std::vector<glm::dmat4>             resultTransformations;
           Selection                           resultSelection;
           bool                                selectionChanged = false;
           if (success)
           {
-              resultAssets     = isolatedDb.getProject().getAssets();
+              resultAssets = isolatedDb.getProject().getAssets();
+              resultTransformations.reserve(resultAssets.size());
+              for (const auto& asset : resultAssets)
+              {
+                  resultTransformations.push_back(asset->getWorldTransform());
+              }
               resultSelection  = isolatedDb.getSelection();
               selectionChanged = (resultSelection.toJson() != initialSelection.toJson());
           }
@@ -287,16 +297,18 @@ std::future<Polyglot::Node> GatedDatabase::executeAsync(const Polyglot::Node& co
           callerPromise->set_value(resultNode);
           progressPromise->set_value(resultNode);
 
-          auto completion = [this, taskGuid, progressAsset, abductedAssets, resultAssets, resultSelection, selectionChanged, cmdHolder, executionResult, success]()
+          auto completion =
+            [this, taskGuid, progressAsset, abductedAssets, abductedTransformations, resultAssets, resultTransformations, resultSelection, selectionChanged, cmdHolder, executionResult, success]()
           {
               database.getProject().removeAsset(progressAsset->getId());
 
               if (success)
               {
                   std::string operationName = (*cmdHolder)->getType();
-                  for (const auto& asset : resultAssets)
+                  for (size_t i = 0; i < resultAssets.size(); i++)
                   {
-                      database.getProject().addAsset(asset);
+                      database.getProject().addAsset(resultAssets[i]);
+                      database.getProject().setAssetTransformation(resultAssets[i]->getId(), resultTransformations[i]);
                   }
                   if (selectionChanged)
                   {
@@ -313,9 +325,10 @@ std::future<Polyglot::Node> GatedDatabase::executeAsync(const Polyglot::Node& co
               }
               else
               {
-                  for (const auto& orig : abductedAssets)
+                  for (size_t i = 0; i < abductedAssets.size(); i++)
                   {
-                      database.getProject().addAsset(orig);
+                      database.getProject().addAsset(abductedAssets[i]);
+                      database.getProject().setAssetTransformation(abductedAssets[i]->getId(), abductedTransformations[i]);
                   }
 
                   std::string errorType    = executionResult.value("errorType", "");

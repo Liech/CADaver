@@ -4,6 +4,7 @@
 #include "Execution/Command.h"
 
 #include <cstdint>
+#include <glm/glm.hpp>
 #include <memory>
 
 class Asset;
@@ -32,6 +33,7 @@ class ConvertSdfToStlCommand : public Command
     std::shared_ptr<Asset> createdAsset;
     std::shared_ptr<Asset> originAsset;
     CADacomb::GUID         assetGuid;
+    glm::dmat4             assetTransformation{ 1.0 };
     uint32_t               resolution   = 64;
     bool                   deleteOrigin = false;
 };

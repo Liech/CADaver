@@ -23,7 +23,7 @@ bool CadAssetSaver::save(const Asset& asset, const Polyglot::Node& destination) 
     }
 
     const auto&             cadAsset       = static_cast<const CadAsset&>(asset);
-    const glm::dmat4&       transformation = cadAsset.getTransformation();
+    glm::dmat4              transformation = cadAsset.getWorldTransform();
     CADacomb::CAD::KernelSm kernel;
 
     if (IOValueGrabber::isFunction(destination))
@@ -79,6 +79,7 @@ bool CadAssetSaver::save(const Asset& asset, const Polyglot::Node& destination) 
 }
 
 #ifdef ISTESTPROJECT
+#include "Database/Project.h"
 #include "IO/AssetLoader/CadAssetLoader.h"
 
 #include <catch2/catch_approx.hpp>
@@ -90,10 +91,12 @@ TEST_CASE("CadAssetSaver/BakesTransformationIntoStepWithoutMutatingAsset")
     CADacomb::CAD::KernelSm kernel;
     auto                    box = kernel.createBox(glm::dvec3(0.0, 0.0, 0.0), glm::dvec3(2.0, 2.0, 2.0));
 
-    CadAsset asset;
-    asset.setName("Box");
-    asset.setCadShape(std::shared_ptr<CADacomb::CAD::Shape>(std::move(box)));
-    asset.setTransformation(glm::translate(glm::dmat4(1.0), glm::dvec3(10.0, 20.0, 30.0)));
+    Project project;
+    auto    asset = std::make_shared<CadAsset>();
+    asset->setName("Box");
+    asset->setCadShape(std::shared_ptr<CADacomb::CAD::Shape>(std::move(box)));
+    project.addAsset(asset);
+    project.setAssetTransformation(asset->getId(), glm::translate(glm::dmat4(1.0), glm::dvec3(10.0, 20.0, 30.0)));
 
     std::vector<uint8_t> savedBytes;
     Polyglot::Node       destCallback(std::function<Polyglot::Node(const Polyglot::Node&)>(
@@ -104,11 +107,11 @@ TEST_CASE("CadAssetSaver/BakesTransformationIntoStepWithoutMutatingAsset")
       }));
 
     CadAssetSaver saver;
-    REQUIRE(saver.save(asset, destCallback));
+    REQUIRE(saver.save(*asset, destCallback));
     REQUIRE_FALSE(savedBytes.empty());
 
     // Source shape remains in local coordinates.
-    CADacomb::AABB3 localBounds = asset.getCadShape().getAABB();
+    CADacomb::AABB3 localBounds = asset->getCadShape().getAABB();
     CHECK(localBounds.getMin().x == Catch::Approx(0.0).margin(1e-4));
 
     CadAssetLoader loader;

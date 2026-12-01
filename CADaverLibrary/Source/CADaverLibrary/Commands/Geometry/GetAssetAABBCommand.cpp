@@ -90,7 +90,7 @@ nlohmann::json GetAssetAABBCommand::execute(Database& database)
         CADacomb::AABB3 localBounds = picker->getAABB(*foundAsset);
         if (localBounds.getMin().x <= localBounds.getMax().x)
         {
-            worldBounds = localBounds.transformed(foundAsset->getTransformation());
+            worldBounds = localBounds.transformed(foundAsset->getWorldTransform());
         }
     }
 
@@ -129,8 +129,8 @@ TEST_CASE("GetAssetAABBCommand/VoxelAABB")
     auto     voxelAsset = std::make_shared<VoxelAsset>();
     voxelAsset->setName("BoxModel");
     voxelAsset->setAABB(CADacomb::AABB3(glm::vec3(-5, -5, -5), glm::vec3(5, 5, 5)));
-    voxelAsset->setTransformation(glm::translate(glm::dmat4(1.0), glm::dvec3(10.0, 0.0, 0.0)));
     database.getProject().addAsset(voxelAsset);
+    database.getProject().setAssetTransformation(voxelAsset->getId(), glm::translate(glm::dmat4(1.0), glm::dvec3(10.0, 0.0, 0.0)));
 
     GetAssetAABBCommand cmd;
     cmd.setInput({

@@ -4,7 +4,6 @@
 #include "CADacomb/Util/GUID.h"
 #include "Database/AssetComponent.h"
 
-#include <glm/glm.hpp>
 #include <map>
 #include <memory>
 #include <string>
@@ -24,9 +23,6 @@ class Asset : public CADacomb::Scene::Asset
 
     size_t getRevision() const;
 
-    const glm::dmat4& getTransformation() const;
-    void              setTransformation(const glm::dmat4& transformation);
-
     bool getVisible() const;
     void setVisible(bool visible);
 
@@ -41,12 +37,10 @@ class Asset : public CADacomb::Scene::Asset
     template<typename T>
     std::vector<std::shared_ptr<T>> getAttachments() const;
 
-  protected:
     void markModified();
 
   private:
     std::map<CADacomb::GUID, std::shared_ptr<AssetComponent>> components;
-    glm::dmat4                                                transformation{ 1.0 };
     size_t                                                    revision = 0;
     bool                                                      visible  = true;
 };

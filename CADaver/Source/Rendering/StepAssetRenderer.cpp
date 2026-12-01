@@ -281,12 +281,12 @@ void StepAssetRenderer::render(Renderer& renderer, GatedDatabase& gatedDatabase,
 
     meshParams.params.wireframeColor = glm::vec4(renderPreferences.getWireframeColor(), 1.5f);
     meshParams.params.wireframeMode  = renderPreferences.getWireframeMode();
-    meshParams.setTransformation(asset->getTransformation());
+    meshParams.setTransformation(asset->getWorldTransform());
     meshParamsUbo->uploadToGPU(&meshParams, 1);
 
     AssetOutlineParams outlineParams;
     outlineParams.viewportSize = glm::vec2(targetRes);
-    outlineParams.setTransformation(asset->getTransformation());
+    outlineParams.setTransformation(asset->getWorldTransform());
     outlineParamsUbo->uploadToGPU(&outlineParams, 1);
 
     Polyglot::Node selRes          = gatedDatabase.execute({

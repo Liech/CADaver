@@ -63,8 +63,8 @@ nlohmann::json TransformAssetCommand::execute(Database& database)
         return createErrorResponse("AssetNotFound", "Asset not found: " + assetGuid.toString());
     }
 
-    previousTransformation = asset->getTransformation();
-    asset->setTransformation(transformation);
+    previousTransformation = asset->getWorldTransform();
+    database.getProject().setAssetTransformation(assetGuid, transformation);
     return createResponse();
 }
 
@@ -75,12 +75,12 @@ bool TransformAssetCommand::isUndoable() const
 
 void TransformAssetCommand::undo(Database& database)
 {
-    database.getProject().getAsset(assetGuid)->setTransformation(previousTransformation);
+    database.getProject().setAssetTransformation(assetGuid, previousTransformation);
 }
 
 void TransformAssetCommand::redo(Database& database)
 {
-    database.getProject().getAsset(assetGuid)->setTransformation(transformation);
+    database.getProject().setAssetTransformation(assetGuid, transformation);
 }
 
 size_t TransformAssetCommand::getUndoSize() const
@@ -127,14 +127,14 @@ TEST_CASE("TransformAssetCommand/SetsAndRestoresOnUndoRedo")
     size_t         revisionBefore = asset->getRevision();
     nlohmann::json res            = cmd.execute(database);
     CHECK(res.at("type").get<std::string>() == "TransformAsset");
-    CHECK(asset->getTransformation() == target);
+    CHECK(asset->getWorldTransform() == target);
     CHECK(asset->getRevision() > revisionBefore);
 
     cmd.undo(database);
-    CHECK(asset->getTransformation() == glm::dmat4(1.0));
+    CHECK(asset->getWorldTransform() == glm::dmat4(1.0));
 
     cmd.redo(database);
-    CHECK(asset->getTransformation() == target);
+    CHECK(asset->getWorldTransform() == target);
 }
 
 TEST_CASE("TransformAssetCommand/UnknownAssetReturnsError")
@@ -177,9 +177,9 @@ TEST_CASE("TransformAssetCommand/MergePreservesOriginalPreviousAndUpdatesTarget"
     REQUIRE(cmd1.merge(cmd2));
 
     cmd1.undo(database);
-    CHECK(asset->getTransformation() == glm::dmat4(1.0));
+    CHECK(asset->getWorldTransform() == glm::dmat4(1.0));
 
     cmd1.redo(database);
-    CHECK(asset->getTransformation() == t2);
+    CHECK(asset->getWorldTransform() == t2);
 }
 #endif

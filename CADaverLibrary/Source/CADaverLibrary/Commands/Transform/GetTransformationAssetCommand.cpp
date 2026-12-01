@@ -54,7 +54,7 @@ nlohmann::json GetTransformationAssetCommand::execute(Database& database)
     }
 
     return createResponse({
-      { "transformation", MatrixJson::toJson(asset->getTransformation()) }
+      { "transformation", MatrixJson::toJson(asset->getWorldTransform()) }
     });
 }
 

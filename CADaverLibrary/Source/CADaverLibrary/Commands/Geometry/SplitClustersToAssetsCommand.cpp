@@ -129,6 +129,7 @@ nlohmann::json SplitClustersToAssetsCommand::execute(Database& database)
     bar.addProgress(1);
 
     createdAssets.clear();
+    assetTransformation         = triAsset->getWorldTransform();
     nlohmann::json createdGuids = nlohmann::json::array();
 
     {
@@ -172,8 +173,8 @@ nlohmann::json SplitClustersToAssetsCommand::execute(Database& database)
             std::shared_ptr<TriangulationAsset> newAsset = std::make_shared<TriangulationAsset>();
             newAsset->setName(triAsset->getName() + "_" + std::to_string(clusterId));
             newAsset->setTriangulation(std::move(subTri));
-            newAsset->setTransformation(triAsset->getTransformation());
             project.addAsset(newAsset);
+            project.setAssetTransformation(newAsset->getId(), assetTransformation);
 
             createdGuids.push_back(newAsset->getId().toString());
             createdAssets.push_back(std::move(newAsset));
@@ -215,6 +216,7 @@ void SplitClustersToAssetsCommand::redo(Database& database)
         if (created)
         {
             project.addAsset(created);
+            project.setAssetTransformation(created->getId(), assetTransformation);
         }
     }
 }

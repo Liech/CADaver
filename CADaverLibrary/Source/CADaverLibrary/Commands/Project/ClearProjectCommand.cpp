@@ -39,6 +39,12 @@ std::string ClearProjectCommand::getDescription() const
 nlohmann::json ClearProjectCommand::execute(Database& database)
 {
     clearedAssets = database.getProject().getAssets();
+    clearedTransformations.clear();
+    clearedTransformations.reserve(clearedAssets.size());
+    for (const auto& asset : clearedAssets)
+    {
+        clearedTransformations.push_back(asset->getWorldTransform());
+    }
 
     database.getProject().clear();
 
@@ -54,9 +60,10 @@ void ClearProjectCommand::undo(Database& database)
 {
     auto& project = database.getProject();
     project.clear();
-    for (const auto& asset : clearedAssets)
+    for (size_t i = 0; i < clearedAssets.size(); i++)
     {
-        project.addAsset(asset);
+        project.addAsset(clearedAssets[i]);
+        project.setAssetTransformation(clearedAssets[i]->getId(), clearedTransformations[i]);
     }
 }
 
@@ -67,7 +74,7 @@ void ClearProjectCommand::redo(Database& database)
 
 size_t ClearProjectCommand::getUndoSize() const
 {
-    size_t size = sizeof(ClearProjectCommand);
+    size_t size = sizeof(ClearProjectCommand) + clearedTransformations.size() * sizeof(glm::dmat4);
     for (const auto& asset : clearedAssets)
     {
         if (asset)

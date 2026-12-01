@@ -73,7 +73,7 @@ nlohmann::json StepTimeCommand::execute(Database& database)
 
     for (const auto& asset : database.getProject().getAssets())
     {
-        previousTransformations[asset->getId()] = asset->getTransformation();
+        previousTransformations[asset->getId()] = asset->getWorldTransform();
         if (!asset->getAttachments<SoftBodyComponent>().empty())
         {
             if (auto triAsset = std::dynamic_pointer_cast<TriangulationAsset>(asset))
@@ -88,7 +88,7 @@ nlohmann::json StepTimeCommand::execute(Database& database)
 
     for (const auto& asset : database.getProject().getAssets())
     {
-        currentTransformations[asset->getId()] = asset->getTransformation();
+        currentTransformations[asset->getId()] = asset->getWorldTransform();
         if (!asset->getAttachments<SoftBodyComponent>().empty())
         {
             if (auto triAsset = std::dynamic_pointer_cast<TriangulationAsset>(asset))
@@ -115,11 +115,7 @@ void StepTimeCommand::undo(Database& database)
     database.getPhysicsSimulation().reset();
     for (const auto& pair : previousTransformations)
     {
-        auto asset = database.getProject().getAsset(pair.first);
-        if (asset)
-        {
-            asset->setTransformation(pair.second);
-        }
+        database.getProject().setAssetTransformation(pair.first, pair.second);
     }
     for (const auto& pair : previousVertices)
     {
@@ -138,11 +134,7 @@ void StepTimeCommand::redo(Database& database)
     database.getPhysicsSimulation().reset();
     for (const auto& pair : currentTransformations)
     {
-        auto asset = database.getProject().getAsset(pair.first);
-        if (asset)
-        {
-            asset->setTransformation(pair.second);
-        }
+        database.getProject().setAssetTransformation(pair.first, pair.second);
     }
     for (const auto& pair : currentVertices)
     {
@@ -362,17 +354,17 @@ TEST_CASE("StepTimeCommand/CadAssetRigidBodySimulation")
     auto                    floorAsset = std::make_shared<CadAsset>();
     floorAsset->setName("CadFloor");
     floorAsset->setCadShape(std::shared_ptr<CADacomb::CAD::Shape>(std::move(floorSolid)));
-    floorAsset->setTransformation(glm::translate(glm::dmat4(1.0), glm::dvec3(0.0, -1.0, 0.0)));
     floorAsset->addComponent(std::make_shared<RigidBodyComponent>(true));
     db.getProject().addAsset(floorAsset);
+    db.getProject().setAssetTransformation(floorAsset->getId(), glm::translate(glm::dmat4(1.0), glm::dvec3(0.0, -1.0, 0.0)));
 
     auto boxSolid = kernel.createBox(glm::dvec3(-0.5, -0.5, -0.5), glm::dvec3(1.0, 1.0, 1.0));
     auto boxAsset = std::make_shared<CadAsset>();
     boxAsset->setName("CadBox");
     boxAsset->setCadShape(std::shared_ptr<CADacomb::CAD::Shape>(std::move(boxSolid)));
-    boxAsset->setTransformation(glm::translate(glm::dmat4(1.0), glm::dvec3(0.0, 3.0, 0.0)));
     boxAsset->addComponent(std::make_shared<RigidBodyComponent>(false));
     db.getProject().addAsset(boxAsset);
+    db.getProject().setAssetTransformation(boxAsset->getId(), glm::translate(glm::dmat4(1.0), glm::dvec3(0.0, 3.0, 0.0)));
 
     StepTimeCommand stepCmd;
     stepCmd.setInput({
@@ -383,8 +375,8 @@ TEST_CASE("StepTimeCommand/CadAssetRigidBodySimulation")
     nlohmann::json res = stepCmd.execute(db);
     CHECK(res.at("type").get<std::string>() == "StepTime");
     CHECK(res.at("currentTime").get<double>() == Catch::Approx(0.5));
-    CHECK(boxAsset->getTransformation()[3].y < 3.0);
-    CHECK(floorAsset->getTransformation()[3].y == -1.0);
+    CHECK(boxAsset->getWorldTransform()[3].y < 3.0);
+    CHECK(floorAsset->getWorldTransform()[3].y == -1.0);
 }
 
 TEST_CASE("StepTimeCommand/VoxelAssetSVORigidBodyAndDynamicChange")
@@ -411,9 +403,9 @@ TEST_CASE("StepTimeCommand/VoxelAssetSVORigidBodyAndDynamicChange")
     blockAsset->setName("VoxelBlock");
     blockAsset->setSVO(std::move(blockSvo));
     blockAsset->setAABB(CADacomb::AABB3(glm::dvec3(-0.5, -0.5, -0.5), glm::dvec3(0.5, 0.5, 0.5)));
-    blockAsset->setTransformation(glm::translate(glm::dmat4(1.0), glm::dvec3(0.0, 2.0, 0.0)));
     blockAsset->addComponent(std::make_shared<RigidBodyComponent>(false));
     db.getProject().addAsset(blockAsset);
+    db.getProject().setAssetTransformation(blockAsset->getId(), glm::translate(glm::dmat4(1.0), glm::dvec3(0.0, 2.0, 0.0)));
 
     CADacomb::GUID sessionGuid = CADacomb::GUID::random();
 
@@ -426,7 +418,7 @@ TEST_CASE("StepTimeCommand/VoxelAssetSVORigidBodyAndDynamicChange")
     });
     step1.execute(db);
 
-    double restingY = blockAsset->getTransformation()[3].y;
+    double restingY = blockAsset->getWorldTransform()[3].y;
     CHECK(restingY < 1.5);
     CHECK(restingY > -0.2);
 
@@ -448,7 +440,7 @@ TEST_CASE("StepTimeCommand/VoxelAssetSVORigidBodyAndDynamicChange")
     });
     step2.execute(db);
 
-    CHECK(blockAsset->getTransformation()[3].y < -2.0);
+    CHECK(blockAsset->getWorldTransform()[3].y < -2.0);
 }
 
 TEST_CASE("StepTimeCommand/SteppedMultiLeafSVOTerrainCollision")
@@ -492,9 +484,9 @@ TEST_CASE("StepTimeCommand/SteppedMultiLeafSVOTerrainCollision")
     fallingAsset->setName("MultiLeafFalling");
     fallingAsset->setSVO(std::move(fallingSvo));
     fallingAsset->setAABB(CADacomb::AABB3(glm::dvec3(-2.0, -2.0, -2.0), glm::dvec3(2.0, 2.0, 2.0)));
-    fallingAsset->setTransformation(glm::translate(glm::dmat4(1.0), glm::dvec3(0.0, 2.0, 0.0)));
     fallingAsset->addComponent(std::make_shared<RigidBodyComponent>(false));
     db.getProject().addAsset(fallingAsset);
+    db.getProject().setAssetTransformation(fallingAsset->getId(), glm::translate(glm::dmat4(1.0), glm::dvec3(0.0, 2.0, 0.0)));
 
     StepTimeCommand stepCmd;
     stepCmd.setInput({
@@ -504,8 +496,8 @@ TEST_CASE("StepTimeCommand/SteppedMultiLeafSVOTerrainCollision")
     });
     nlohmann::json res = stepCmd.execute(db);
     CHECK(res.at("type").get<std::string>() == "StepTime");
-    CHECK(fallingAsset->getTransformation()[3].y < 2.0);
-    CHECK(fallingAsset->getTransformation()[3].y > -6.0);
+    CHECK(fallingAsset->getWorldTransform()[3].y < 2.0);
+    CHECK(fallingAsset->getWorldTransform()[3].y > -6.0);
 }
 
 TEST_CASE("StepTimeCommand/SoftBodyDeformationUndoRedoAndMerge")
@@ -515,17 +507,17 @@ TEST_CASE("StepTimeCommand/SoftBodyDeformationUndoRedoAndMerge")
     auto floorAsset = std::make_shared<TriangulationAsset>();
     floorAsset->setName("Floor");
     floorAsset->setTriangulation(std::make_unique<CADacomb::Triangulation>(CADacomb::BaseShapeGenerator::box(20.0f, 1.0f, 20.0f)));
-    floorAsset->setTransformation(glm::translate(glm::dmat4(1.0), glm::dvec3(-10.0, -1.0, -10.0)));
     floorAsset->addComponent(std::make_shared<RigidBodyComponent>(true));
     db.getProject().addAsset(floorAsset);
+    db.getProject().setAssetTransformation(floorAsset->getId(), glm::translate(glm::dmat4(1.0), glm::dvec3(-10.0, -1.0, -10.0)));
 
     auto       softAsset = std::make_shared<TriangulationAsset>();
     glm::dmat4 initialTf = glm::translate(glm::dmat4(1.0), glm::dvec3(0.0, 1.8, 0.0));
     softAsset->setName("SoftSphere");
     softAsset->setTriangulation(std::make_unique<CADacomb::Triangulation>(CADacomb::BaseShapeGenerator::sphere(12, 12, 1.0f)));
-    softAsset->setTransformation(initialTf);
     softAsset->addComponent(std::make_shared<SoftBodyComponent>(CADacomb::Physics::SoftBodyMode::Volumetric, 1.0, 0.0, 0.0001, 0.001, 0.0002, 4, 0.25, 0.4, 0.0, 12));
     db.getProject().addAsset(softAsset);
+    db.getProject().setAssetTransformation(softAsset->getId(), initialTf);
 
     std::vector<glm::dvec3> initialVertices = softAsset->getTriangulation().vertices;
     CADacomb::GUID          playGuid        = CADacomb::GUID::random();
@@ -551,19 +543,19 @@ TEST_CASE("StepTimeCommand/SoftBodyDeformationUndoRedoAndMerge")
         }
     }
 
-    glm::dmat4              deformedTf       = softAsset->getTransformation();
+    glm::dmat4              deformedTf       = softAsset->getWorldTransform();
     std::vector<glm::dvec3> deformedVertices = softAsset->getTriangulation().vertices;
     CHECK(deformedTf[3].y < 1.8);
     CHECK(deformedVertices != initialVertices);
     CHECK(db.getCurrentTime() == Catch::Approx(0.5));
 
     mergedStep.undo(db);
-    CHECK(softAsset->getTransformation() == initialTf);
+    CHECK(softAsset->getWorldTransform() == initialTf);
     CHECK(softAsset->getTriangulation().vertices == initialVertices);
     CHECK(db.getCurrentTime() == Catch::Approx(0.0));
 
     mergedStep.redo(db);
-    CHECK(softAsset->getTransformation() == deformedTf);
+    CHECK(softAsset->getWorldTransform() == deformedTf);
     CHECK(softAsset->getTriangulation().vertices == deformedVertices);
     CHECK(db.getCurrentTime() == Catch::Approx(0.5));
 }

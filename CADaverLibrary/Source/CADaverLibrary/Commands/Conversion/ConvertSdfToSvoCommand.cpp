@@ -71,6 +71,8 @@ nlohmann::json ConvertSdfToSvoCommand::execute(Database& database)
         return createErrorResponse("NotSdfAsset", "Asset is not an SdfAsset");
     }
 
+    assetTransformation = baseAsset->getWorldTransform();
+
     auto svoAsset = AssetConverter::sdfToSvo(*sdfAsset, dimension);
     if (!svoAsset || bar.isCanceled())
     {
@@ -80,6 +82,7 @@ nlohmann::json ConvertSdfToSvoCommand::execute(Database& database)
     bar.addProgress(1);
 
     database.getProject().addAsset(svoAsset);
+    database.getProject().setAssetTransformation(svoAsset->getId(), assetTransformation);
     createdAsset = svoAsset;
 
     if (deleteOrigin)
@@ -107,6 +110,7 @@ void ConvertSdfToSvoCommand::undo(Database& database)
     if (originAsset)
     {
         database.getProject().addAsset(originAsset);
+        database.getProject().setAssetTransformation(originAsset->getId(), assetTransformation);
     }
 }
 
@@ -115,6 +119,7 @@ void ConvertSdfToSvoCommand::redo(Database& database)
     if (createdAsset)
     {
         database.getProject().addAsset(createdAsset);
+        database.getProject().setAssetTransformation(createdAsset->getId(), assetTransformation);
     }
     if (originAsset)
     {

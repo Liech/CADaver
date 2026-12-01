@@ -88,7 +88,7 @@ void TextureAssetRenderer::render(Renderer& renderer, GatedDatabase& gatedDataba
 
     quadParams.params.wireframeColor = glm::vec4(1.0f, 0.65f, 0.1f, 1.0f);
     quadParams.params.wireframeMode  = isSelected ? 1 : 0;
-    quadParams.setTransformation(asset->getTransformation());
+    quadParams.setTransformation(asset->getWorldTransform());
     quadParamsUbo->uploadToGPU(&quadParams, 1);
 
     drawCmd->wait();

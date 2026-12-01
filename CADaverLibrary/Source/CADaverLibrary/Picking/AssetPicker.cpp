@@ -31,11 +31,11 @@ PickResult AssetPicker::pickRay(const CADacomb::Ray& ray, const Project& project
             continue;
         }
 
-        const glm::dmat4& model = asset->getTransformation();
-        glm::dmat4        inverseModel = glm::inverse(model);
-        glm::dvec3        localOrigin  = glm::dvec3(inverseModel * glm::dvec4(ray.getOrigin(), 1.0));
-        glm::dvec3        localDir     = glm::dvec3(inverseModel * glm::dvec4(ray.getDirection(), 0.0));
-        CADacomb::Ray     localRay(localOrigin, localDir);
+        glm::dmat4    model        = asset->getWorldTransform();
+        glm::dmat4    inverseModel = glm::inverse(model);
+        glm::dvec3    localOrigin  = glm::dvec3(inverseModel * glm::dvec4(ray.getOrigin(), 1.0));
+        glm::dvec3    localDir     = glm::dvec3(inverseModel * glm::dvec4(ray.getDirection(), 0.0));
+        CADacomb::Ray localRay(localOrigin, localDir);
 
         CADacomb::AABB3 aabb     = typePicker->getAABB(*asset);
         double          aabbDist = 0.0;
@@ -124,10 +124,10 @@ TEST_CASE("AssetPicker/PicksInTransformedAssetSpace")
     svo->setVoxel(glm::ivec3(6, 4, 4), true);
     asset->setSVO(std::move(svo));
     asset->setAABB(CADacomb::AABB3(glm::dvec3(0.0), glm::dvec3(8.0)));
-    asset->setTransformation(glm::translate(glm::dmat4(1.0), glm::dvec3(10.0, 0.0, 0.0)) * glm::rotate(glm::dmat4(1.0), glm::radians(90.0), glm::dvec3(0.0, 0.0, 1.0)));
 
     Project project;
     project.addAsset(asset);
+    project.setAssetTransformation(asset->getId(), glm::translate(glm::dmat4(1.0), glm::dvec3(10.0, 0.0, 0.0)) * glm::rotate(glm::dmat4(1.0), glm::radians(90.0), glm::dvec3(0.0, 0.0, 1.0)));
     AssetPicker picker;
 
     // Rotated 90 degrees about Z: local (6.5, 4.5, 4.5) maps to world (10 - 4.5, 6.5, 4.5).

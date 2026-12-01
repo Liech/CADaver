@@ -72,6 +72,8 @@ nlohmann::json ConvertCadToStlCommand::execute(Database& database)
         return createErrorResponse("NotCadAsset", "Asset is not a CadAsset");
     }
 
+    assetTransformation = baseAsset->getWorldTransform();
+
     auto stlAsset = AssetConverter::cadToStl(*cadAsset, precision);
     if (!stlAsset || bar.isCanceled())
     {
@@ -81,6 +83,7 @@ nlohmann::json ConvertCadToStlCommand::execute(Database& database)
     bar.addProgress(1);
 
     database.getProject().addAsset(stlAsset);
+    database.getProject().setAssetTransformation(stlAsset->getId(), assetTransformation);
     createdAsset = stlAsset;
 
     if (deleteOrigin)
@@ -108,6 +111,7 @@ void ConvertCadToStlCommand::undo(Database& database)
     if (deleteOrigin && originAsset)
     {
         database.getProject().addAsset(originAsset);
+        database.getProject().setAssetTransformation(originAsset->getId(), assetTransformation);
     }
 }
 
@@ -120,6 +124,7 @@ void ConvertCadToStlCommand::redo(Database& database)
     if (createdAsset)
     {
         database.getProject().addAsset(createdAsset);
+        database.getProject().setAssetTransformation(createdAsset->getId(), assetTransformation);
     }
 }
 
