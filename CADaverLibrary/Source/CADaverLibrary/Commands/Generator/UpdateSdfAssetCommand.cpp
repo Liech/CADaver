@@ -140,7 +140,7 @@ TEST_CASE("UpdateSdfAssetCommand/UpdateAndUndoRedo")
     cmd.setInput({
       {      "type",                 "UpdateSdfAsset" },
       {   "version",                                1 },
-      { "assetGuid",   sdfAsset->getGuid().toString() },
+      { "assetGuid",     sdfAsset->getId().toString() },
       {       "sdf", Polyglot::Node(updated.toJson()) }
     });
     nlohmann::json result = cmd.execute(database);

@@ -54,7 +54,7 @@ nlohmann::json RemoveAssetCommand::execute(Database& database)
     database.getProject().removeAsset(assetGuid);
 
     return createResponse({
-        { "assetGuid", assetGuid.toString() }
+      { "assetGuid", assetGuid.toString() }
     });
 }
 
@@ -75,7 +75,7 @@ void RemoveAssetCommand::redo(Database& database)
 {
     if (removedAsset)
     {
-        database.getProject().removeAsset(removedAsset->getGuid());
+        database.getProject().removeAsset(removedAsset->getId());
     }
 }
 

@@ -65,7 +65,7 @@ PickResult VoxelAssetRayPicker::pick(const CADacomb::Ray& ray, const Asset& asse
 
     if (hasHit)
     {
-        result.setHit(asset.getGuid(), asset.getType(), closestDistance, ray.getOrigin() + ray.getDirection() * closestDistance);
+        result.setHit(asset.getId(), asset.getType(), closestDistance, ray.getOrigin() + ray.getDirection() * closestDistance);
     }
 
     return result;

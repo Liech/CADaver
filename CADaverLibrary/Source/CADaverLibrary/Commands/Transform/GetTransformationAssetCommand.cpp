@@ -71,7 +71,7 @@ TEST_CASE("GetTransformationAssetCommand/ReturnsIdentityOrNotFound")
 
     GetTransformationAssetCommand cmd;
     cmd.setInput(Polyglot::Node({
-      { "assetGuid", asset->getGuid().toString() }
+      { "assetGuid", asset->getId().toString() }
     }));
     nlohmann::json res = cmd.execute(database);
     CHECK(res.at("type").get<std::string>() == "GetTransformationAsset");

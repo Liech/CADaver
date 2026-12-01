@@ -89,7 +89,7 @@ nlohmann::json ConvertSdfToStlCommand::execute(Database& database)
     }
 
     return createResponse({
-      { "assetGuid", stlAsset->getGuid().toString() }
+      { "assetGuid", stlAsset->getId().toString() }
     });
 }
 
@@ -102,7 +102,7 @@ void ConvertSdfToStlCommand::undo(Database& database)
 {
     if (createdAsset)
     {
-        database.getProject().removeAsset(createdAsset->getGuid());
+        database.getProject().removeAsset(createdAsset->getId());
     }
     if (originAsset)
     {
@@ -118,7 +118,7 @@ void ConvertSdfToStlCommand::redo(Database& database)
     }
     if (originAsset)
     {
-        database.getProject().removeAsset(originAsset->getGuid());
+        database.getProject().removeAsset(originAsset->getId());
     }
 }
 
@@ -139,11 +139,11 @@ TEST_CASE("ConvertSdfToStlCommand/ConvertAndUndoRedo")
 
     ConvertSdfToStlCommand cmd;
     cmd.setInput({
-      {         "type",              "ConvertSdfToStl" },
-      {      "version",                              1 },
-      {    "assetGuid", sdfAsset->getGuid().toString() },
-      {   "resolution",                             16 },
-      { "deleteOrigin",                          false }
+      {         "type",            "ConvertSdfToStl" },
+      {      "version",                            1 },
+      {    "assetGuid", sdfAsset->getId().toString() },
+      {   "resolution",                           16 },
+      { "deleteOrigin",                        false }
     });
     nlohmann::json result = cmd.execute(database);
     CHECK(result.at("type").get<std::string>() == "ConvertSdfToStl");

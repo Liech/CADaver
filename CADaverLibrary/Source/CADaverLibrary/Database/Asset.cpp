@@ -1,25 +1,15 @@
 ﻿#include "Database/Asset.h"
 
 Asset::Asset()
-  : guid(CADacomb::GUID::random())
 {
+    CADacomb::Scene::Asset::setName("");
 }
 
 Asset::~Asset() {}
 
-const CADacomb::GUID& Asset::getGuid() const
-{
-    return guid;
-}
-
-const std::string& Asset::getName() const
-{
-    return name;
-}
-
 void Asset::setName(const std::string& newName)
 {
-    name = newName;
+    CADacomb::Scene::Asset::setName(newName);
     markModified();
 }
 
@@ -156,5 +146,23 @@ TEST_CASE("Asset/ComponentLifecycle")
     CHECK(removed == true);
     CHECK(asset.getAttachments().empty());
     CHECK(asset.getComponent(note->getGuid()) == nullptr);
+}
+
+TEST_CASE("Asset/InheritsCadacombSceneAsset")
+{
+    MockAsset asset;
+    CHECK_FALSE(asset.getId().toString().empty());
+    CHECK(asset.getName().empty());
+    CHECK(asset.CADacomb::Scene::Asset::getName().empty());
+
+    size_t initialRev = asset.getRevision();
+    asset.setName("PartOne");
+    CHECK(asset.getName() == "PartOne");
+    CHECK(asset.CADacomb::Scene::Asset::getName() == "PartOne");
+    CHECK(asset.getRevision() == initialRev + 1);
+
+    std::vector<std::unique_ptr<CADacomb::SceneGraph::Port>> ports = asset.createPorts();
+    REQUIRE(ports.size() == 1);
+    CHECK(ports[0]->getName() == "OriginPort");
 }
 #endif

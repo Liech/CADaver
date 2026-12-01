@@ -78,7 +78,7 @@ nlohmann::json GenerateFunctionSdfCommand::execute(Database& database)
     createdAsset = sdfAsset;
 
     return createResponse({
-      { "assetGuid", sdfAsset->getGuid().toString() }
+      { "assetGuid", sdfAsset->getId().toString() }
     });
 }
 
@@ -91,7 +91,7 @@ void GenerateFunctionSdfCommand::undo(Database& database)
 {
     if (createdAsset)
     {
-        database.getProject().removeAsset(createdAsset->getGuid());
+        database.getProject().removeAsset(createdAsset->getId());
     }
 }
 

@@ -16,7 +16,7 @@ void Project::addAsset(std::shared_ptr<Asset> asset)
 
 void Project::removeAsset(const CADacomb::GUID& guid)
 {
-    auto it = std::find_if(assets.begin(), assets.end(), [&guid](const std::shared_ptr<Asset>& a) { return a && a->getGuid() == guid; });
+    auto it = std::find_if(assets.begin(), assets.end(), [&guid](const std::shared_ptr<Asset>& a) { return a && a->getId() == guid; });
     if (it != assets.end())
     {
         assets.erase(it);
@@ -42,7 +42,7 @@ std::shared_ptr<const Asset> Project::getAsset(const CADacomb::GUID& guid) const
 {
     for (const auto& asset : assets)
     {
-        if (asset && asset->getGuid() == guid)
+        if (asset && asset->getId() == guid)
         {
             return asset;
         }
@@ -54,7 +54,7 @@ std::shared_ptr<Asset> Project::getAsset(const CADacomb::GUID& guid)
 {
     for (const auto& asset : assets)
     {
-        if (asset && asset->getGuid() == guid)
+        if (asset && asset->getId() == guid)
         {
             return asset;
         }
@@ -83,7 +83,7 @@ TEST_CASE("Project/AddAndGetAssetByGuid")
 
     auto asset = std::make_shared<TriangulationAsset>();
     asset->setName("Cube");
-    CADacomb::GUID guid = asset->getGuid();
+    CADacomb::GUID guid = asset->getId();
     CHECK_FALSE(guid.toString().empty());
 
     project.addAsset(asset);
@@ -104,9 +104,9 @@ TEST_CASE("Project/RemoveAssetByGuid")
     project.addAsset(asset2);
     CHECK(project.getAssetCount() == 2);
 
-    project.removeAsset(asset2->getGuid());
+    project.removeAsset(asset2->getId());
     CHECK(project.getAssetCount() == 1);
-    CHECK_FALSE(project.hasAsset(asset2->getGuid()));
+    CHECK_FALSE(project.hasAsset(asset2->getId()));
 
     project.clear();
     CHECK(project.getAssetCount() == 0);

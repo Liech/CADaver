@@ -3,13 +3,9 @@
 #include "Database/Asset/ProgressBarAsset.h"
 #include "Database/Database.h"
 
-GetTaskStateCommand::GetTaskStateCommand()
-{
-}
+GetTaskStateCommand::GetTaskStateCommand() {}
 
-GetTaskStateCommand::~GetTaskStateCommand()
-{
-}
+GetTaskStateCommand::~GetTaskStateCommand() {}
 
 std::string GetTaskStateCommand::getType() const
 {
@@ -75,7 +71,7 @@ nlohmann::json GetTaskStateCommand::execute(Database& database)
                 foundTask = progressAsset;
                 break;
             }
-            if (!assetGuid.toString().empty() && progressAsset->getGuid() == assetGuid)
+            if (!assetGuid.toString().empty() && progressAsset->getId() == assetGuid)
             {
                 foundTask = progressAsset;
                 break;
@@ -101,12 +97,12 @@ nlohmann::json GetTaskStateCommand::execute(Database& database)
     }
 
     return createResponse({
-        {      "taskGuid", foundTask->getTaskGuid().toString() },
-        {     "assetGuid",    foundTask->getGuid().toString() },
-        { "operationName",        foundTask->getOperationName() },
-        {      "progress",            foundTask->getProgress() },
-        {       "isReady",            foundTask->isReady() },
-        {         "tiers",                          tiersArray }
+      {      "taskGuid", foundTask->getTaskGuid().toString() },
+      {     "assetGuid",       foundTask->getId().toString() },
+      { "operationName",       foundTask->getOperationName() },
+      {      "progress",            foundTask->getProgress() },
+      {       "isReady",                foundTask->isReady() },
+      {         "tiers",                          tiersArray }
     });
 }
 
@@ -118,9 +114,9 @@ TEST_CASE("GetTaskStateCommand/NotFound")
     Database            database;
     GetTaskStateCommand cmd;
     cmd.setInput({
-        {     "type", "GetTaskState" },
-        {  "version",              1 },
-        { "taskGuid",      "invalid" }
+      {     "type", "GetTaskState" },
+      {  "version",              1 },
+      { "taskGuid",      "invalid" }
     });
 
     nlohmann::json result = cmd.execute(database);
@@ -140,9 +136,9 @@ TEST_CASE("GetTaskStateCommand/FoundByGuid")
 
     GetTaskStateCommand cmd;
     cmd.setInput({
-        {     "type",              "GetTaskState" },
-        {  "version",                           1 },
-        { "taskGuid", testTaskGuid.toString() }
+      {     "type",          "GetTaskState" },
+      {  "version",                       1 },
+      { "taskGuid", testTaskGuid.toString() }
     });
 
     nlohmann::json result = cmd.execute(database);

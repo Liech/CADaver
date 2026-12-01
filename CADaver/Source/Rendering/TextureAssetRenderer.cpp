@@ -80,9 +80,9 @@ void TextureAssetRenderer::render(Renderer& renderer, GatedDatabase& gatedDataba
     sceneDataUbo->uploadToGPU(&sceneData, 1);
 
     Polyglot::Node selRes     = gatedDatabase.execute({
-      {      "type",         "GetAssetSelection" },
-      {   "version",                           1 },
-      { "assetGuid", asset->getGuid().toString() }
+      {      "type",       "GetAssetSelection" },
+      {   "version",                         1 },
+      { "assetGuid", asset->getId().toString() }
     });
     bool           isSelected = (selRes.toJson().value("type", "") == "GetAssetSelection");
 

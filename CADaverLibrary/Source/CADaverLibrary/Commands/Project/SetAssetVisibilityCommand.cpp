@@ -63,8 +63,8 @@ nlohmann::json SetAssetVisibilityCommand::execute(Database& database)
     asset->setVisible(visible);
 
     return createResponse({
-        { "assetGuid", assetGuid.toString() },
-        {   "visible",              visible }
+      { "assetGuid", assetGuid.toString() },
+      {   "visible",              visible }
     });
 }
 
@@ -111,14 +111,14 @@ TEST_CASE("SetAssetVisibilityCommand/SetsVisibilityAndSupportsUndoRedo")
 
     SetAssetVisibilityCommand cmd;
     cmd.setInput(Polyglot::Node({
-      { "assetGuid", asset->getGuid().toString() },
-      {   "visible",                       false }
+      { "assetGuid", asset->getId().toString() },
+      {   "visible",                     false }
     }));
 
     size_t         initialRev = asset->getRevision();
     nlohmann::json res        = cmd.execute(database);
     CHECK(res.at("type").get<std::string>() == "SetAssetVisibility");
-    CHECK(res.at("assetGuid").get<std::string>() == asset->getGuid().toString());
+    CHECK(res.at("assetGuid").get<std::string>() == asset->getId().toString());
     CHECK(res.at("visible").get<bool>() == false);
     CHECK(asset->getVisible() == false);
     CHECK(asset->getRevision() > initialRev);

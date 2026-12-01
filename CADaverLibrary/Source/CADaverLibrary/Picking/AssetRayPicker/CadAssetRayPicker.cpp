@@ -21,5 +21,5 @@ CADacomb::AABB3 CadAssetRayPicker::getAABB(const Asset& asset) const
 PickResult CadAssetRayPicker::pick(const CADacomb::Ray& ray, const Asset& asset) const
 {
     const auto& cadAsset = static_cast<const CadAsset&>(asset);
-    return triangulationPicker.pick(ray, cadAsset.getTriangulation(), cadAsset.getGuid(), cadAsset.getType());
+    return triangulationPicker.pick(ray, cadAsset.getTriangulation(), cadAsset.getId(), cadAsset.getType());
 }

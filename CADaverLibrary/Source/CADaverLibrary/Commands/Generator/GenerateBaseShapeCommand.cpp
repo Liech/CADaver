@@ -163,7 +163,7 @@ nlohmann::json GenerateBaseShapeCommand::execute(Database& database)
     bar.addProgress(1);
 
     return createResponse({
-      { "assetGuid", triAsset->getGuid().toString() }
+      { "assetGuid", triAsset->getId().toString() }
     });
 }
 
@@ -176,7 +176,7 @@ void GenerateBaseShapeCommand::undo(Database& database)
 {
     if (createdAsset)
     {
-        database.getProject().removeAsset(createdAsset->getGuid());
+        database.getProject().removeAsset(createdAsset->getId());
     }
 }
 
@@ -199,23 +199,8 @@ size_t GenerateBaseShapeCommand::getUndoSize() const
 
 TEST_CASE("GenerateBaseShapeCommand/AllShapesAndUndoRedo")
 {
-    std::vector<std::string> shapes = {
-        "cube",
-        "box",
-        "pyramid",
-        "cylinder",
-        "cone",
-        "frustum",
-        "sphere",
-        "torus",
-        "capsule",
-        "prism",
-        "octahedron",
-        "cubeWithHole",
-        "lBracket",
-        "steppedBlock",
-        "plateWithHoles"
-    };
+    std::vector<std::string> shapes = { "cube",    "box",   "pyramid",    "cylinder",     "cone",     "frustum",      "sphere",        "torus",
+                                        "capsule", "prism", "octahedron", "cubeWithHole", "lBracket", "steppedBlock", "plateWithHoles" };
 
     Database db;
     for (size_t i = 0; i < shapes.size(); i++)

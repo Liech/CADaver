@@ -139,7 +139,7 @@ nlohmann::json SplitClustersToAssetsCommand::execute(Database& database)
             {
                 for (const auto& created : createdAssets)
                 {
-                    project.removeAsset(created->getGuid());
+                    project.removeAsset(created->getId());
                 }
                 createdAssets.clear();
                 return createErrorResponse("Canceled", "Splitting clusters was canceled");
@@ -175,7 +175,7 @@ nlohmann::json SplitClustersToAssetsCommand::execute(Database& database)
             newAsset->setTransformation(triAsset->getTransformation());
             project.addAsset(newAsset);
 
-            createdGuids.push_back(newAsset->getGuid().toString());
+            createdGuids.push_back(newAsset->getId().toString());
             createdAssets.push_back(std::move(newAsset));
             extractBar.addProgress(1);
         }
@@ -183,9 +183,9 @@ nlohmann::json SplitClustersToAssetsCommand::execute(Database& database)
     bar.addProgress(1);
 
     return createResponse({
-      {         "assetGuid",                      assetGuid.toString() },
-      {     "componentGuid",                  componentGuid.toString() },
-      { "createdAssetGuids",                              createdGuids },
+      {         "assetGuid",                   assetGuid.toString() },
+      {     "componentGuid",               componentGuid.toString() },
+      { "createdAssetGuids",                           createdGuids },
       {      "createdCount", static_cast<int>(createdAssets.size()) }
     });
 }
@@ -202,7 +202,7 @@ void SplitClustersToAssetsCommand::undo(Database& database)
     {
         if (created)
         {
-            project.removeAsset(created->getGuid());
+            project.removeAsset(created->getId());
         }
     }
 }
@@ -239,15 +239,8 @@ TEST_CASE("SplitClustersToAssetsCommand/SplitsTwoClustersIntoSeparateAssets")
 {
     Database                                 db;
     std::unique_ptr<CADacomb::Triangulation> tri = std::make_unique<CADacomb::Triangulation>();
-    tri->vertices                                = {
-        glm::dvec3(0.0, 0.0, 0.0),
-        glm::dvec3(1.0, 0.0, 0.0),
-        glm::dvec3(0.0, 1.0, 0.0),
-        glm::dvec3(5.0, 0.0, 0.0),
-        glm::dvec3(6.0, 0.0, 0.0),
-        glm::dvec3(5.0, 1.0, 0.0)
-    };
-    tri->indices = { 0, 1, 2, 3, 4, 5 };
+    tri->vertices = { glm::dvec3(0.0, 0.0, 0.0), glm::dvec3(1.0, 0.0, 0.0), glm::dvec3(0.0, 1.0, 0.0), glm::dvec3(5.0, 0.0, 0.0), glm::dvec3(6.0, 0.0, 0.0), glm::dvec3(5.0, 1.0, 0.0) };
+    tri->indices  = { 0, 1, 2, 3, 4, 5 };
 
     auto triAsset = std::make_shared<TriangulationAsset>();
     triAsset->setName("TwoTris");
@@ -255,19 +248,16 @@ TEST_CASE("SplitClustersToAssetsCommand/SplitsTwoClustersIntoSeparateAssets")
     db.getProject().addAsset(triAsset);
 
     auto comp = std::make_shared<FaceValuesComponent>();
-    comp->setValues({
-      { { "cluster", 0 } },
-      { { "cluster", 1 } }
-    });
+    comp->setValues({ { { "cluster", 0 } }, { { "cluster", 1 } } });
     comp->setFaceValueIndices({ 0, 1 });
     CADacomb::GUID compGuid = triAsset->addComponent(comp);
 
     SplitClustersToAssetsCommand cmd;
     cmd.setInput({
-      {          "type",        "SplitClustersToAssets" },
-      {       "version",                              1 },
-      {     "assetGuid", triAsset->getGuid().toString() },
-      { "componentGuid",            compGuid.toString() }
+      {          "type",      "SplitClustersToAssets" },
+      {       "version",                            1 },
+      {     "assetGuid", triAsset->getId().toString() },
+      { "componentGuid",          compGuid.toString() }
     });
 
     nlohmann::json result = cmd.execute(db);
@@ -291,12 +281,8 @@ TEST_CASE("SplitClustersToAssetsCommand/UsesFirstFaceValuesComponentWhenOmitted"
 {
     Database                                 db;
     std::unique_ptr<CADacomb::Triangulation> tri = std::make_unique<CADacomb::Triangulation>();
-    tri->vertices                                = {
-        glm::dvec3(0.0, 0.0, 0.0),
-        glm::dvec3(1.0, 0.0, 0.0),
-        glm::dvec3(0.0, 1.0, 0.0)
-    };
-    tri->indices = { 0, 1, 2 };
+    tri->vertices                                = { glm::dvec3(0.0, 0.0, 0.0), glm::dvec3(1.0, 0.0, 0.0), glm::dvec3(0.0, 1.0, 0.0) };
+    tri->indices                                 = { 0, 1, 2 };
 
     auto triAsset = std::make_shared<TriangulationAsset>();
     triAsset->setName("SingleTri");
@@ -310,9 +296,9 @@ TEST_CASE("SplitClustersToAssetsCommand/UsesFirstFaceValuesComponentWhenOmitted"
 
     SplitClustersToAssetsCommand cmd;
     cmd.setInput({
-      {      "type",        "SplitClustersToAssets" },
-      {   "version",                              1 },
-      { "assetGuid", triAsset->getGuid().toString() }
+      {      "type",      "SplitClustersToAssets" },
+      {   "version",                            1 },
+      { "assetGuid", triAsset->getId().toString() }
     });
 
     nlohmann::json result = cmd.execute(db);

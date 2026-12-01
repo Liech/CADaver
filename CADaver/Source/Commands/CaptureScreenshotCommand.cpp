@@ -63,7 +63,7 @@ nlohmann::json CaptureScreenshotCommand::execute(Database& database)
     createdAsset = std::make_shared<TextureAsset>();
     createdAsset->setName(assetName);
     createdAsset->setTexture(texture);
-    createdAssetGuid = createdAsset->getGuid();
+    createdAssetGuid = createdAsset->getId();
     database.getProject().addAsset(createdAsset);
 
     return createResponse({

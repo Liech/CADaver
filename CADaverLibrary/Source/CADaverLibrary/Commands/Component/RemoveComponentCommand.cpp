@@ -130,10 +130,10 @@ TEST_CASE("RemoveComponentCommand/ExecuteAndUndo")
 
     RemoveComponentCommand cmd;
     cmd.setInput({
-      {          "type",           "RemoveComponent" },
-      {       "version",                           1 },
-      { "componentGuid",  note->getGuid().toString() },
-      {     "assetGuid", asset->getGuid().toString() }
+      {          "type",          "RemoveComponent" },
+      {       "version",                          1 },
+      { "componentGuid", note->getGuid().toString() },
+      {     "assetGuid",  asset->getId().toString() }
     });
 
     nlohmann::json result = cmd.execute(database);

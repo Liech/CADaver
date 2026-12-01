@@ -101,8 +101,8 @@ nlohmann::json ConvertStlToCadCommand::execute(Database& database)
     bar.addProgress(1);
 
     return createResponse({
-      {        "assetGuid",              assetGuid.toString() },
-      { "createdAssetGuid", createdAsset->getGuid().toString() }
+      {        "assetGuid",             assetGuid.toString() },
+      { "createdAssetGuid", createdAsset->getId().toString() }
     });
 }
 
@@ -115,7 +115,7 @@ void ConvertStlToCadCommand::undo(Database& database)
 {
     if (createdAsset)
     {
-        database.getProject().removeAsset(createdAsset->getGuid());
+        database.getProject().removeAsset(createdAsset->getId());
     }
 }
 
@@ -148,11 +148,11 @@ TEST_CASE("ConvertStlToCadCommand/CubeToCad")
 
     ConvertStlToCadCommand cmd;
     cmd.setInput(Polyglot::Node(nlohmann::json{
-      {            "type",                  "ConvertStlToCad" },
-      {         "version",                                  1 },
-      {       "assetGuid", triAsset->getGuid().toString() },
-      { "stitchTolerance",                               1e-4 },
-      {    "tryMakeSolid",                               true }
+      {            "type",            "ConvertStlToCad" },
+      {         "version",                            1 },
+      {       "assetGuid", triAsset->getId().toString() },
+      { "stitchTolerance",                         1e-4 },
+      {    "tryMakeSolid",                         true }
     }));
 
     nlohmann::json result = cmd.execute(db);

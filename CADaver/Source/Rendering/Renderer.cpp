@@ -101,14 +101,14 @@ void Renderer::renderAsset(const std::shared_ptr<const Asset>& asset, const Vulc
         return;
     }
 
-    auto it = renderers.find(asset->getGuid());
+    auto it = renderers.find(asset->getId());
     if (it == renderers.end())
     {
         auto newRenderer = AssetRenderFactory::getInstance().create(asset->getType());
         if (newRenderer)
         {
             newRenderer->setAsset(asset);
-            it = renderers.emplace(asset->getGuid(), std::move(newRenderer)).first;
+            it = renderers.emplace(asset->getId(), std::move(newRenderer)).first;
         }
     }
 
@@ -125,7 +125,7 @@ void Renderer::pruneRenderers(const std::vector<std::shared_ptr<const Asset>>& a
     {
         if (a)
         {
-            activeGuids.insert(a->getGuid());
+            activeGuids.insert(a->getId());
         }
     }
 

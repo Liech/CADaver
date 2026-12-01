@@ -3,13 +3,9 @@
 #include "Database/Asset/ProgressBarAsset.h"
 #include "Database/Database.h"
 
-GetActiveTasksCommand::GetActiveTasksCommand()
-{
-}
+GetActiveTasksCommand::GetActiveTasksCommand() {}
 
-GetActiveTasksCommand::~GetActiveTasksCommand()
-{
-}
+GetActiveTasksCommand::~GetActiveTasksCommand() {}
 
 std::string GetActiveTasksCommand::getType() const
 {
@@ -59,17 +55,17 @@ nlohmann::json GetActiveTasksCommand::execute(Database& database)
         if (progressAsset)
         {
             taskList.push_back({
-                {      "taskGuid", progressAsset->getTaskGuid().toString() },
-                {     "assetGuid",    progressAsset->getGuid().toString() },
-                { "operationName",        progressAsset->getOperationName() },
-                {      "progress",            progressAsset->getProgress() },
-                {       "isReady",            progressAsset->isReady() }
+              {      "taskGuid", progressAsset->getTaskGuid().toString() },
+              {     "assetGuid",       progressAsset->getId().toString() },
+              { "operationName",       progressAsset->getOperationName() },
+              {      "progress",            progressAsset->getProgress() },
+              {       "isReady",                progressAsset->isReady() }
             });
         }
     }
 
     return createResponse({
-        { "tasks", taskList }
+      { "tasks", taskList }
     });
 }
 

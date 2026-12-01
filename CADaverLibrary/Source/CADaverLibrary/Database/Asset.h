@@ -1,5 +1,6 @@
 ﻿#pragma once
 
+#include "CADacomb/Scene/Asset/Asset.h"
 #include "CADacomb/Util/GUID.h"
 #include "Database/AssetComponent.h"
 
@@ -11,19 +12,15 @@
 #include <vector>
 
 // Headless base class for project data assets. Must remain decoupled from rendering and graphics APIs.
-class Asset
+class Asset : public CADacomb::Scene::Asset
 {
   public:
     Asset();
     virtual ~Asset();
 
-    const CADacomb::GUID& getGuid() const;
+    void setName(const std::string& name) override;
 
-    const std::string& getName() const;
-    void               setName(const std::string& name);
-
-    virtual std::string getType() const        = 0;
-    virtual size_t      getSizeInBytes() const = 0;
+    virtual size_t getSizeInBytes() const = 0;
 
     size_t getRevision() const;
 
@@ -49,8 +46,6 @@ class Asset
 
   private:
     std::map<CADacomb::GUID, std::shared_ptr<AssetComponent>> components;
-    CADacomb::GUID                                            guid;
-    std::string                                               name;
     glm::dmat4                                                transformation{ 1.0 };
     size_t                                                    revision = 0;
     bool                                                      visible  = true;

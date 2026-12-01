@@ -99,10 +99,10 @@ nlohmann::json GetDocumentationCommand::execute(Database& database)
         const auto& assets = database.getProject().getAssets();
         for (const auto& asset : assets)
         {
-            if (asset && (asset->getName() == name || asset->getGuid().toString() == name))
+            if (asset && (asset->getName() == name || asset->getId().toString() == name))
             {
                 std::string content =
-                  "Asset Name: " + asset->getName() + "\n" + "Type: " + asset->getType() + "\n" + "GUID: " + asset->getGuid().toString() + "\n" + "Revision: " + std::to_string(asset->getRevision());
+                  "Asset Name: " + asset->getName() + "\n" + "Type: " + asset->getType() + "\n" + "GUID: " + asset->getId().toString() + "\n" + "Revision: " + std::to_string(asset->getRevision());
 
                 auto voxel = std::dynamic_pointer_cast<const VoxelAsset>(asset);
                 if (voxel)

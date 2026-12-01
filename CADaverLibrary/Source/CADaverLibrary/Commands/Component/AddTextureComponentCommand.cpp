@@ -184,10 +184,10 @@ TEST_CASE("AddTextureComponentCommand/AttachesFromTextureAssetAndSupportsUndoRed
 
     AddTextureComponentCommand cmd;
     cmd.setInput(Polyglot::Node(nlohmann::json{
-      {             "type",          "AddTextureComponent" },
-      {          "version",                              1 },
-      {        "assetGuid", triAsset->getGuid().toString() },
-      { "textureAssetGuid", texAsset->getGuid().toString() }
+      {             "type",        "AddTextureComponent" },
+      {          "version",                            1 },
+      {        "assetGuid", triAsset->getId().toString() },
+      { "textureAssetGuid", texAsset->getId().toString() }
     }));
 
     nlohmann::json result = cmd.execute(db);
@@ -215,11 +215,11 @@ TEST_CASE("AddTextureComponentCommand/AttachesFromImageSourceBytes")
     std::vector<uint8_t> pngBytes = srcTex.encodeToPngMemory();
 
     Polyglot::Node input = {
-        {      "type",          "AddTextureComponent" },
-        {   "version",                              1 },
-        { "assetGuid", triAsset->getGuid().toString() },
-        {      "name",                    "CustomTex" },
-        {    "source",                       pngBytes }
+        {      "type",        "AddTextureComponent" },
+        {   "version",                            1 },
+        { "assetGuid", triAsset->getId().toString() },
+        {      "name",                  "CustomTex" },
+        {    "source",                     pngBytes }
     };
 
     AddTextureComponentCommand cmd;
@@ -242,9 +242,9 @@ TEST_CASE("AddTextureComponentCommand/RejectsIncompatibleAssetType")
 
     AddTextureComponentCommand cmd;
     cmd.setInput(Polyglot::Node(nlohmann::json{
-      {      "type",            "AddTextureComponent" },
-      {   "version",                                1 },
-      { "assetGuid", voxelAsset->getGuid().toString() }
+      {      "type",          "AddTextureComponent" },
+      {   "version",                              1 },
+      { "assetGuid", voxelAsset->getId().toString() }
     }));
 
     nlohmann::json result = cmd.execute(db);

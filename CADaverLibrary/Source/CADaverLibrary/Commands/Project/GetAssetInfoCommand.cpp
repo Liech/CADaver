@@ -92,7 +92,7 @@ nlohmann::json GetAssetInfoCommand::execute(Database& database)
     }
 
     return createResponse({
-      {      "assetGuid",    foundAsset->getGuid().toString() },
+      {      "assetGuid",      foundAsset->getId().toString() },
       {      "assetName",               foundAsset->getName() },
       {      "assetType",               foundAsset->getType() },
       {    "sizeInBytes",        foundAsset->getSizeInBytes() },
@@ -132,14 +132,14 @@ TEST_CASE("GetAssetInfoCommand/FindByGuid")
 
     GetAssetInfoCommand cmd;
     cmd.setInput({
-      {      "type",              "GetAssetInfo" },
-      {   "version",                           1 },
-      { "assetGuid", asset->getGuid().toString() }
+      {      "type",            "GetAssetInfo" },
+      {   "version",                         1 },
+      { "assetGuid", asset->getId().toString() }
     });
 
     nlohmann::json result = cmd.execute(database);
     CHECK(result.at("type") == "GetAssetInfo");
-    CHECK(result.at("assetGuid") == asset->getGuid().toString());
+    CHECK(result.at("assetGuid") == asset->getId().toString());
     CHECK(result.at("assetName") == "VoxelModel");
     CHECK(result.at("assetType") == "Voxel");
     CHECK(result.at("sizeInBytes") == asset->getSizeInBytes());
@@ -165,7 +165,7 @@ TEST_CASE("GetAssetInfoCommand/FindByName")
 
     nlohmann::json result = cmd.execute(database);
     CHECK(result.at("type") == "GetAssetInfo");
-    CHECK(result.at("assetGuid") == asset->getGuid().toString());
+    CHECK(result.at("assetGuid") == asset->getId().toString());
     CHECK(result.at("assetName") == "NamedModel");
     CHECK(result.at("assetType") == "Voxel");
     CHECK(result.at("dimension") == 32);

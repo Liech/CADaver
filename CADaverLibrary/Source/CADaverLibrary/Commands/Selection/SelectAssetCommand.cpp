@@ -80,7 +80,7 @@ nlohmann::json SelectAssetCommand::execute(Database& database)
     {
         database.getSelection().deselect(assetGuid);
         return createResponse({
-            { "assetGuid", assetGuid.toString() }
+          { "assetGuid", assetGuid.toString() }
         });
     }
 
@@ -113,7 +113,7 @@ nlohmann::json SelectAssetCommand::execute(Database& database)
     }
 
     return createResponse({
-        { "assetGuid", assetGuid.toString() }
+      { "assetGuid", assetGuid.toString() }
     });
 }
 
@@ -133,35 +133,35 @@ TEST_CASE("SelectAssetCommand/ReplaceAddRemoveAndInvalidMode")
 
     SelectAssetCommand cmd;
     cmd.setInput(Polyglot::Node({
-      {  "assetGuid", assetA->getGuid().toString() },
-      {       "mode",                    "Replace" },
-      { "subObjects",                      nullptr }
+      {  "assetGuid", assetA->getId().toString() },
+      {       "mode",                  "Replace" },
+      { "subObjects",                    nullptr }
     }));
     CHECK(cmd.execute(database).at("type").get<std::string>() == "SelectAsset");
-    CHECK(database.getSelection().isSelected(assetA->getGuid()));
+    CHECK(database.getSelection().isSelected(assetA->getId()));
 
     cmd.setInput(Polyglot::Node({
-      {  "assetGuid", assetB->getGuid().toString() },
-      {       "mode",                        "Add" },
-      { "subObjects",                      nullptr }
+      {  "assetGuid", assetB->getId().toString() },
+      {       "mode",                      "Add" },
+      { "subObjects",                    nullptr }
     }));
     CHECK(cmd.execute(database).at("type").get<std::string>() == "SelectAsset");
-    CHECK(database.getSelection().isSelected(assetA->getGuid()));
-    CHECK(database.getSelection().isSelected(assetB->getGuid()));
+    CHECK(database.getSelection().isSelected(assetA->getId()));
+    CHECK(database.getSelection().isSelected(assetB->getId()));
 
     cmd.setInput(Polyglot::Node({
-      {  "assetGuid", assetA->getGuid().toString() },
-      {       "mode",                     "Remove" },
-      { "subObjects",                      nullptr }
+      {  "assetGuid", assetA->getId().toString() },
+      {       "mode",                   "Remove" },
+      { "subObjects",                    nullptr }
     }));
     CHECK(cmd.execute(database).at("type").get<std::string>() == "SelectAsset");
-    CHECK(!database.getSelection().isSelected(assetA->getGuid()));
-    CHECK(database.getSelection().isSelected(assetB->getGuid()));
+    CHECK(!database.getSelection().isSelected(assetA->getId()));
+    CHECK(database.getSelection().isSelected(assetB->getId()));
 
     cmd.setInput(Polyglot::Node({
-      {  "assetGuid", assetB->getGuid().toString() },
-      {       "mode",                    "Unknown" },
-      { "subObjects",                      nullptr }
+      {  "assetGuid", assetB->getId().toString() },
+      {       "mode",                  "Unknown" },
+      { "subObjects",                    nullptr }
     }));
     nlohmann::json invalidRes = cmd.execute(database);
     CHECK(invalidRes.at("type").get<std::string>() == "Error");

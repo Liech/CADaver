@@ -86,7 +86,7 @@ nlohmann::json AddComponentCommand::execute(Database& database)
 
     CADacomb::GUID compGuid = asset->addComponent(addedComponent);
     return createResponse({
-        { "componentGuid", compGuid.toString() }
+      { "componentGuid", compGuid.toString() }
     });
 }
 
@@ -138,9 +138,9 @@ TEST_CASE("AddComponentCommand/AddsCompatibleComponentAndSupportsUndoRedo")
 
     AddComponentCommand cmd;
     cmd.setInput(Polyglot::Node({
-      {     "assetGuid", triAsset->getGuid().toString() },
-      { "componentType",                   "FaceValues" },
-      {          "name",                     "Clusters" }
+      {     "assetGuid", triAsset->getId().toString() },
+      { "componentType",                 "FaceValues" },
+      {          "name",                   "Clusters" }
     }));
 
     nlohmann::json res = cmd.execute(database);
@@ -164,8 +164,8 @@ TEST_CASE("AddComponentCommand/RejectsIncompatibleAssetType")
 
     AddComponentCommand cmd;
     cmd.setInput(Polyglot::Node({
-      {     "assetGuid", cadAsset->getGuid().toString() },
-      { "componentType",                   "FaceValues" }
+      {     "assetGuid", cadAsset->getId().toString() },
+      { "componentType",                 "FaceValues" }
     }));
 
     nlohmann::json res = cmd.execute(database);

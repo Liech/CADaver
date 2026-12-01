@@ -5,13 +5,9 @@
 #include "Picking/AssetRayPicker/AssetRayPicker.h"
 #include "Picking/AssetRayPicker/AssetRayPickerFactory.h"
 
-GetAssetAABBCommand::GetAssetAABBCommand()
-{
-}
+GetAssetAABBCommand::GetAssetAABBCommand() {}
 
-GetAssetAABBCommand::~GetAssetAABBCommand()
-{
-}
+GetAssetAABBCommand::~GetAssetAABBCommand() {}
 
 std::string GetAssetAABBCommand::getType() const
 {
@@ -99,9 +95,9 @@ nlohmann::json GetAssetAABBCommand::execute(Database& database)
     }
 
     return createResponse({
-        { "assetGuid", foundAsset->getGuid().toString() },
-        {       "min", { worldBounds.getMin().x, worldBounds.getMin().y, worldBounds.getMin().z } },
-        {       "max", { worldBounds.getMax().x, worldBounds.getMax().y, worldBounds.getMax().z } }
+      { "assetGuid",                                             foundAsset->getId().toString() },
+      {       "min", { worldBounds.getMin().x, worldBounds.getMin().y, worldBounds.getMin().z } },
+      {       "max", { worldBounds.getMax().x, worldBounds.getMax().y, worldBounds.getMax().z } }
     });
 }
 
@@ -116,9 +112,9 @@ TEST_CASE("GetAssetAABBCommand/NotFound")
     Database            database;
     GetAssetAABBCommand cmd;
     cmd.setInput({
-        {      "type",  "GetAssetAABB" },
-        {   "version",               1 },
-        { "assetName",   "NonExistent" }
+      {      "type", "GetAssetAABB" },
+      {   "version",              1 },
+      { "assetName",  "NonExistent" }
     });
 
     nlohmann::json result = cmd.execute(database);
@@ -138,9 +134,9 @@ TEST_CASE("GetAssetAABBCommand/VoxelAABB")
 
     GetAssetAABBCommand cmd;
     cmd.setInput({
-        {      "type", "GetAssetAABB" },
-        {   "version",              1 },
-        { "assetName",     "BoxModel" }
+      {      "type", "GetAssetAABB" },
+      {   "version",              1 },
+      { "assetName",     "BoxModel" }
     });
 
     nlohmann::json result = cmd.execute(database);

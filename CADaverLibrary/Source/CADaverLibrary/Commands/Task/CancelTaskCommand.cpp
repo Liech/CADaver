@@ -3,13 +3,9 @@
 #include "Database/Asset/ProgressBarAsset.h"
 #include "Database/Database.h"
 
-CancelTaskCommand::CancelTaskCommand()
-{
-}
+CancelTaskCommand::CancelTaskCommand() {}
 
-CancelTaskCommand::~CancelTaskCommand()
-{
-}
+CancelTaskCommand::~CancelTaskCommand() {}
 
 std::string CancelTaskCommand::getType() const
 {
@@ -70,7 +66,7 @@ nlohmann::json CancelTaskCommand::execute(Database& database)
                 foundTask = progressAsset;
                 break;
             }
-            if (!assetGuid.toString().empty() && progressAsset->getGuid() == assetGuid)
+            if (!assetGuid.toString().empty() && progressAsset->getId() == assetGuid)
             {
                 foundTask = progressAsset;
                 break;
@@ -86,7 +82,7 @@ nlohmann::json CancelTaskCommand::execute(Database& database)
     foundTask->cancel();
 
     return createResponse({
-        { "taskGuid", foundTask->getTaskGuid().toString() }
+      { "taskGuid", foundTask->getTaskGuid().toString() }
     });
 }
 
@@ -98,9 +94,9 @@ TEST_CASE("CancelTaskCommand/NotFound")
     Database          database;
     CancelTaskCommand cmd;
     cmd.setInput({
-        {     "type", "CancelTask" },
-        {  "version",            1 },
-        { "taskGuid",    "invalid" }
+      {     "type", "CancelTask" },
+      {  "version",            1 },
+      { "taskGuid",    "invalid" }
     });
 
     nlohmann::json result = cmd.execute(database);
@@ -120,9 +116,9 @@ TEST_CASE("CancelTaskCommand/CancelSuccess")
 
     CancelTaskCommand cmd;
     cmd.setInput({
-        {     "type",         "CancelTask" },
-        {  "version",                    1 },
-        { "taskGuid", testTaskGuid.toString() }
+      {     "type",            "CancelTask" },
+      {  "version",                       1 },
+      { "taskGuid", testTaskGuid.toString() }
     });
 
     nlohmann::json result = cmd.execute(database);

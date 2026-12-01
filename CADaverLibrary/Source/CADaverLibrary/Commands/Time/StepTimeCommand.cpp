@@ -73,12 +73,12 @@ nlohmann::json StepTimeCommand::execute(Database& database)
 
     for (const auto& asset : database.getProject().getAssets())
     {
-        previousTransformations[asset->getGuid()] = asset->getTransformation();
+        previousTransformations[asset->getId()] = asset->getTransformation();
         if (!asset->getAttachments<SoftBodyComponent>().empty())
         {
             if (auto triAsset = std::dynamic_pointer_cast<TriangulationAsset>(asset))
             {
-                previousVertices[asset->getGuid()] = triAsset->getTriangulation().vertices;
+                previousVertices[asset->getId()] = triAsset->getTriangulation().vertices;
             }
         }
     }
@@ -88,12 +88,12 @@ nlohmann::json StepTimeCommand::execute(Database& database)
 
     for (const auto& asset : database.getProject().getAssets())
     {
-        currentTransformations[asset->getGuid()] = asset->getTransformation();
+        currentTransformations[asset->getId()] = asset->getTransformation();
         if (!asset->getAttachments<SoftBodyComponent>().empty())
         {
             if (auto triAsset = std::dynamic_pointer_cast<TriangulationAsset>(asset))
             {
-                currentVertices[asset->getGuid()] = triAsset->getTriangulation().vertices;
+                currentVertices[asset->getId()] = triAsset->getTriangulation().vertices;
             }
         }
     }

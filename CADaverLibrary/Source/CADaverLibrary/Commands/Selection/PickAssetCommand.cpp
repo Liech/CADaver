@@ -69,18 +69,18 @@ nlohmann::json PickAssetCommand::execute(Database& database)
     if (!result.isHit())
     {
         return createResponse({
-            { "hit", false }
+          { "hit", false }
         });
     }
 
     return createResponse({
-        {           "hit", true },
-        {     "assetGuid", result.getAssetGuid().toString() },
-        {     "assetType", result.getAssetType() },
-        {      "distance", result.getDistance() },
-        {      "hitPoint", { result.getHitPoint().x, result.getHitPoint().y, result.getHitPoint().z } },
-        {   "hasTriangle", result.hasTriangle() },
-        { "triangleIndex", result.getTriangleIndex() }
+      {           "hit",                                                                       true },
+      {     "assetGuid",                                           result.getAssetGuid().toString() },
+      {     "assetType",                                                      result.getAssetType() },
+      {      "distance",                                                       result.getDistance() },
+      {      "hitPoint", { result.getHitPoint().x, result.getHitPoint().y, result.getHitPoint().z } },
+      {   "hasTriangle",                                                       result.hasTriangle() },
+      { "triangleIndex",                                                  result.getTriangleIndex() }
     });
 }
 
@@ -94,12 +94,8 @@ nlohmann::json PickAssetCommand::execute(Database& database)
 TEST_CASE("PickAssetCommand/RayHitAndMiss")
 {
     auto tri      = std::make_unique<CADacomb::Triangulation>();
-    tri->vertices = {
-        glm::dvec3(-1.0, -1.0, 0.0),
-        glm::dvec3( 1.0, -1.0, 0.0),
-        glm::dvec3( 0.0,  1.0, 0.0)
-    };
-    tri->indices = { 0, 1, 2 };
+    tri->vertices = { glm::dvec3(-1.0, -1.0, 0.0), glm::dvec3(1.0, -1.0, 0.0), glm::dvec3(0.0, 1.0, 0.0) };
+    tri->indices  = { 0, 1, 2 };
 
     auto asset = std::make_shared<TriangulationAsset>();
     asset->setTriangulation(std::move(tri));
@@ -109,13 +105,13 @@ TEST_CASE("PickAssetCommand/RayHitAndMiss")
 
     PickAssetCommand hitCmd;
     hitCmd.setInput(Polyglot::Node({
-      {    "origin", { 0.0, 0.0, 5.0 } },
+      {    "origin",  { 0.0, 0.0, 5.0 } },
       { "direction", { 0.0, 0.0, -1.0 } }
     }));
     nlohmann::json hitRes = hitCmd.execute(database);
     CHECK(hitRes.at("type").get<std::string>() == "PickAsset");
     CHECK(hitRes.at("hit").get<bool>() == true);
-    CHECK(hitRes.at("assetGuid").get<std::string>() == asset->getGuid().toString());
+    CHECK(hitRes.at("assetGuid").get<std::string>() == asset->getId().toString());
     CHECK(hitRes.at("assetType").get<std::string>() == "Triangulation");
     CHECK(hitRes.at("hasTriangle").get<bool>() == true);
     CHECK(hitRes.at("triangleIndex").get<size_t>() == 0);
@@ -123,7 +119,7 @@ TEST_CASE("PickAssetCommand/RayHitAndMiss")
     PickAssetCommand missCmd;
     missCmd.setInput(Polyglot::Node({
       {    "origin", { 10.0, 10.0, 5.0 } },
-      { "direction", {  0.0,  0.0, -1.0 } }
+      { "direction",  { 0.0, 0.0, -1.0 } }
     }));
     nlohmann::json missRes = missCmd.execute(database);
     CHECK(missRes.at("type").get<std::string>() == "PickAsset");
@@ -133,12 +129,8 @@ TEST_CASE("PickAssetCommand/RayHitAndMiss")
 TEST_CASE("PickAssetCommand/OffsetTriangulationBounds")
 {
     auto tri      = std::make_unique<CADacomb::Triangulation>();
-    tri->vertices = {
-        glm::dvec3(146.0, 63.0, 10.0),
-        glm::dvec3(201.0, 63.0, 10.0),
-        glm::dvec3(173.0, 129.0, 10.0)
-    };
-    tri->indices = { 0, 1, 2 };
+    tri->vertices = { glm::dvec3(146.0, 63.0, 10.0), glm::dvec3(201.0, 63.0, 10.0), glm::dvec3(173.0, 129.0, 10.0) };
+    tri->indices  = { 0, 1, 2 };
 
     auto asset = std::make_shared<TriangulationAsset>();
     asset->setTriangulation(std::move(tri));
@@ -149,11 +141,11 @@ TEST_CASE("PickAssetCommand/OffsetTriangulationBounds")
     PickAssetCommand hitCmd;
     hitCmd.setInput(Polyglot::Node({
       {    "origin", { 173.0, 80.0, 100.0 } },
-      { "direction", {   0.0,  0.0,  -1.0 } }
+      { "direction",     { 0.0, 0.0, -1.0 } }
     }));
     nlohmann::json hitRes = hitCmd.execute(database);
     CHECK(hitRes.at("type").get<std::string>() == "PickAsset");
     CHECK(hitRes.at("hit").get<bool>() == true);
-    CHECK(hitRes.at("assetGuid").get<std::string>() == asset->getGuid().toString());
+    CHECK(hitRes.at("assetGuid").get<std::string>() == asset->getId().toString());
 }
 #endif

@@ -85,9 +85,9 @@ void VectorGraphicsAssetRenderer::render(Renderer& renderer, GatedDatabase& gate
     sceneDataUbo->uploadToGPU(&sceneData, 1);
 
     Polyglot::Node selRes     = gatedDatabase.execute({
-      {      "type",         "GetAssetSelection" },
-      {   "version",                           1 },
-      { "assetGuid", asset->getGuid().toString() }
+      {      "type",       "GetAssetSelection" },
+      {   "version",                         1 },
+      { "assetGuid", asset->getId().toString() }
     });
     bool           isSelected = (selRes.toJson().value("type", "") == "GetAssetSelection");
 

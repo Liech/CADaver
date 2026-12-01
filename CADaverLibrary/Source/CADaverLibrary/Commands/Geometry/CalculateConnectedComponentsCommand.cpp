@@ -177,7 +177,7 @@ size_t CalculateConnectedComponentsCommand::getUndoSize() const
 TEST_CASE("CalculateConnectedComponentsCommand/FindsDisconnectedTrianglesAndSelectsComponent")
 {
     Database database;
-    auto     tri = std::make_unique<CADacomb::Triangulation>();
+    auto     tri  = std::make_unique<CADacomb::Triangulation>();
     tri->vertices = {
         { 0.0, 0.0, 0.0 },
         { 1.0, 0.0, 0.0 },
@@ -187,11 +187,7 @@ TEST_CASE("CalculateConnectedComponentsCommand/FindsDisconnectedTrianglesAndSele
         { 6.0, 0.0, 0.0 },
         { 5.0, 1.0, 0.0 }
     };
-    tri->indices = {
-        0, 1, 2,
-        1, 3, 2,
-        4, 5, 6
-    };
+    tri->indices = { 0, 1, 2, 1, 3, 2, 4, 5, 6 };
 
     auto triAsset = std::make_shared<TriangulationAsset>();
     triAsset->setTriangulation(std::move(tri));
@@ -199,7 +195,7 @@ TEST_CASE("CalculateConnectedComponentsCommand/FindsDisconnectedTrianglesAndSele
 
     CalculateConnectedComponentsCommand cmd;
     cmd.setInput(Polyglot::Node({
-      { "assetGuid", triAsset->getGuid().toString() }
+      { "assetGuid", triAsset->getId().toString() }
     }));
 
     nlohmann::json res = cmd.execute(database);
@@ -230,7 +226,7 @@ TEST_CASE("CalculateConnectedComponentsCommand/RejectsNonTriangulationAsset")
 
     CalculateConnectedComponentsCommand cmd;
     cmd.setInput(Polyglot::Node({
-      { "assetGuid", cadAsset->getGuid().toString() }
+      { "assetGuid", cadAsset->getId().toString() }
     }));
 
     nlohmann::json res = cmd.execute(database);

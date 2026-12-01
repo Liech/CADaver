@@ -171,9 +171,9 @@ nlohmann::json ConvertClusteringToCadCommand::execute(Database& database)
     bar.addProgress(1);
 
     return createResponse({
-      {        "assetGuid",              assetGuid.toString() },
-      {    "componentGuid",          componentGuid.toString() },
-      { "createdAssetGuid", createdAsset->getGuid().toString() }
+      {        "assetGuid",             assetGuid.toString() },
+      {    "componentGuid",         componentGuid.toString() },
+      { "createdAssetGuid", createdAsset->getId().toString() }
     });
 }
 
@@ -186,7 +186,7 @@ void ConvertClusteringToCadCommand::undo(Database& database)
 {
     if (createdAsset)
     {
-        database.getProject().removeAsset(createdAsset->getGuid());
+        database.getProject().removeAsset(createdAsset->getId());
     }
 }
 
@@ -237,10 +237,10 @@ TEST_CASE("ConvertClusteringToCadCommand/BoxToCadAsset")
 
     ConvertClusteringToCadCommand cmd;
     cmd.setInput(Polyglot::Node(nlohmann::json{
-      {          "type",            "ConvertClusteringToCad" },
-      {       "version",                                   1 },
-      {     "assetGuid",    triAsset->getGuid().toString() },
-      { "componentGuid",        comp->getGuid().toString() }
+      {          "type",     "ConvertClusteringToCad" },
+      {       "version",                            1 },
+      {     "assetGuid", triAsset->getId().toString() },
+      { "componentGuid",   comp->getGuid().toString() }
     }));
 
     nlohmann::json res = cmd.execute(db);
@@ -300,10 +300,10 @@ TEST_CASE("ConvertClusteringToCadCommand/CylinderToCadAsset")
 
     ConvertClusteringToCadCommand cmd;
     cmd.setInput(Polyglot::Node(nlohmann::json{
-      {          "type",         "ConvertClusteringToCad" },
-      {       "version",                                1 },
-      {     "assetGuid", triAsset->getGuid().toString() },
-      { "componentGuid",     comp->getGuid().toString() }
+      {          "type",     "ConvertClusteringToCad" },
+      {       "version",                            1 },
+      {     "assetGuid", triAsset->getId().toString() },
+      { "componentGuid",   comp->getGuid().toString() }
     }));
 
     nlohmann::json res = cmd.execute(db);

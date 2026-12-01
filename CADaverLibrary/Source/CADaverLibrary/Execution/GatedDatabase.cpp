@@ -204,7 +204,7 @@ std::future<Polyglot::Node> GatedDatabase::executeAsync(const Polyglot::Node& co
 
     for (const auto& asset : abductedAssets)
     {
-        database.getProject().removeAsset(asset->getGuid());
+        database.getProject().removeAsset(asset->getId());
     }
 
     CADacomb::GUID taskGuid = CADacomb::GUID::random();
@@ -289,7 +289,7 @@ std::future<Polyglot::Node> GatedDatabase::executeAsync(const Polyglot::Node& co
 
           auto completion = [this, taskGuid, progressAsset, abductedAssets, resultAssets, resultSelection, selectionChanged, cmdHolder, executionResult, success]()
           {
-              database.getProject().removeAsset(progressAsset->getGuid());
+              database.getProject().removeAsset(progressAsset->getId());
 
               if (success)
               {

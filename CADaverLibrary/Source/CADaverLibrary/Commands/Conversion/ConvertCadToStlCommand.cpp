@@ -90,7 +90,7 @@ nlohmann::json ConvertCadToStlCommand::execute(Database& database)
     }
 
     return createResponse({
-        { "assetGuid", stlAsset->getGuid().toString() }
+      { "assetGuid", stlAsset->getId().toString() }
     });
 }
 
@@ -103,7 +103,7 @@ void ConvertCadToStlCommand::undo(Database& database)
 {
     if (createdAsset)
     {
-        database.getProject().removeAsset(createdAsset->getGuid());
+        database.getProject().removeAsset(createdAsset->getId());
     }
     if (deleteOrigin && originAsset)
     {
@@ -115,7 +115,7 @@ void ConvertCadToStlCommand::redo(Database& database)
 {
     if (deleteOrigin && originAsset)
     {
-        database.getProject().removeAsset(originAsset->getGuid());
+        database.getProject().removeAsset(originAsset->getId());
     }
     if (createdAsset)
     {

@@ -92,7 +92,7 @@ nlohmann::json ConvertCadToSvoCommand::execute(Database& database)
     }
 
     return createResponse({
-        { "assetGuid", svoAsset->getGuid().toString() }
+      { "assetGuid", svoAsset->getId().toString() }
     });
 }
 
@@ -105,7 +105,7 @@ void ConvertCadToSvoCommand::undo(Database& database)
 {
     if (createdAsset)
     {
-        database.getProject().removeAsset(createdAsset->getGuid());
+        database.getProject().removeAsset(createdAsset->getId());
     }
     if (deleteOrigin && originAsset)
     {
@@ -117,7 +117,7 @@ void ConvertCadToSvoCommand::redo(Database& database)
 {
     if (deleteOrigin && originAsset)
     {
-        database.getProject().removeAsset(originAsset->getGuid());
+        database.getProject().removeAsset(originAsset->getId());
     }
     if (createdAsset)
     {

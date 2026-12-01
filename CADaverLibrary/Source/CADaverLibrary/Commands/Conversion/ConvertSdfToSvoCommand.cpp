@@ -89,7 +89,7 @@ nlohmann::json ConvertSdfToSvoCommand::execute(Database& database)
     }
 
     return createResponse({
-      { "assetGuid", svoAsset->getGuid().toString() }
+      { "assetGuid", svoAsset->getId().toString() }
     });
 }
 
@@ -102,7 +102,7 @@ void ConvertSdfToSvoCommand::undo(Database& database)
 {
     if (createdAsset)
     {
-        database.getProject().removeAsset(createdAsset->getGuid());
+        database.getProject().removeAsset(createdAsset->getId());
     }
     if (originAsset)
     {
@@ -118,7 +118,7 @@ void ConvertSdfToSvoCommand::redo(Database& database)
     }
     if (originAsset)
     {
-        database.getProject().removeAsset(originAsset->getGuid());
+        database.getProject().removeAsset(originAsset->getId());
     }
 }
 
@@ -139,11 +139,11 @@ TEST_CASE("ConvertSdfToSvoCommand/ConvertAndUndoRedo")
 
     ConvertSdfToSvoCommand cmd;
     cmd.setInput({
-      {         "type",              "ConvertSdfToSvo" },
-      {      "version",                              1 },
-      {    "assetGuid", sdfAsset->getGuid().toString() },
-      {    "dimension",                             16 },
-      { "deleteOrigin",                          false }
+      {         "type",            "ConvertSdfToSvo" },
+      {      "version",                            1 },
+      {    "assetGuid", sdfAsset->getId().toString() },
+      {    "dimension",                           16 },
+      { "deleteOrigin",                        false }
     });
     nlohmann::json result = cmd.execute(database);
     CHECK(result.at("type").get<std::string>() == "ConvertSdfToSvo");

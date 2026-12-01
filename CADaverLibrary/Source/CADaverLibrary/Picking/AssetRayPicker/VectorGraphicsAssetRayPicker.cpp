@@ -44,7 +44,7 @@ PickResult VectorGraphicsAssetRayPicker::pick(const CADacomb::Ray& ray, const As
 
     if (hitPoint.x >= -halfW && hitPoint.x <= halfW && hitPoint.y >= -halfH && hitPoint.y <= halfH)
     {
-        result.setHit(vectorAsset.getGuid(), vectorAsset.getType(), t, hitPoint);
+        result.setHit(vectorAsset.getId(), vectorAsset.getType(), t, hitPoint);
     }
 
     return result;

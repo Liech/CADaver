@@ -138,10 +138,10 @@ TEST_CASE("UpdateComponentCommand/UpdatesAndRestoresOnUndoRedo")
 
     UpdateComponentCommand cmd;
     cmd.setInput(Polyglot::Node({
-      {     "assetGuid", triAsset->getGuid().toString() },
-      { "componentGuid",     note->getGuid().toString() },
-      {          "name",                      "Renamed" },
-      {          "data",      { { "Version", 1 }, { "text", "Updated" } } }
+      {     "assetGuid",                triAsset->getId().toString() },
+      { "componentGuid",                  note->getGuid().toString() },
+      {          "name",                                   "Renamed" },
+      {          "data", { { "Version", 1 }, { "text", "Updated" } } }
     }));
 
     nlohmann::json res = cmd.execute(database);

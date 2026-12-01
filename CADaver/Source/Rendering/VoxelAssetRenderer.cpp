@@ -146,14 +146,14 @@ void VoxelAssetRenderer::render(Renderer& renderer, GatedDatabase& gatedDatabase
 
     if (renderMode == 1 || renderMode == 2)
     {
-        Polyglot::Node selRes = gatedDatabase.execute({
-          {      "type",   "GetAssetSelection" },
-          {   "version",                     1 },
-          { "assetGuid", asset->getGuid().toString() }
+        Polyglot::Node selRes    = gatedDatabase.execute({
+          {      "type",       "GetAssetSelection" },
+          {   "version",                         1 },
+          { "assetGuid", asset->getId().toString() }
         });
-        bool      selected  = (selRes.toJson().value("type", "") == "GetAssetSelection");
-        glm::vec3 meshColor = selected ? glm::vec3(1.0f, 0.65f, 0.1f) : glm::vec3(0.6f, 0.75f, 0.9f);
-        uint32_t  maxDepth  = (svoPrefs.getMaxDepth() > 0) ? static_cast<uint32_t>(svoPrefs.getMaxDepth()) : 0u;
+        bool           selected  = (selRes.toJson().value("type", "") == "GetAssetSelection");
+        glm::vec3      meshColor = selected ? glm::vec3(1.0f, 0.65f, 0.1f) : glm::vec3(0.6f, 0.75f, 0.9f);
+        uint32_t       maxDepth  = (svoPrefs.getMaxDepth() > 0) ? static_cast<uint32_t>(svoPrefs.getMaxDepth()) : 0u;
 
         if (renderMode == 1)
         {
@@ -236,7 +236,7 @@ void VoxelAssetRenderer::render(Renderer& renderer, GatedDatabase& gatedDatabase
         return;
     }
 
-    Polyglot::Node renderPrefRes = gatedDatabase.execute({
+    Polyglot::Node    renderPrefRes = gatedDatabase.execute({
       {    "type", "GetRenderPreferences" },
       { "version",                      1 }
     });
@@ -302,13 +302,13 @@ void VoxelAssetRenderer::render(Renderer& renderer, GatedDatabase& gatedDatabase
         activeStrategy = &fixedStrategy;
     }
 
-    Polyglot::Node selRes = gatedDatabase.execute({
-      {      "type",   "GetAssetSelection" },
-      {   "version",                     1 },
-      { "assetGuid", asset->getGuid().toString() }
+    Polyglot::Node selRes    = gatedDatabase.execute({
+      {      "type",       "GetAssetSelection" },
+      {   "version",                         1 },
+      { "assetGuid", asset->getId().toString() }
     });
-    bool      selected  = (selRes.toJson().value("type", "") == "GetAssetSelection");
-    glm::vec3 meshColor = selected ? glm::vec3(1.0f, 0.65f, 0.1f) : glm::vec3(0.6f, 0.75f, 0.9f);
+    bool           selected  = (selRes.toJson().value("type", "") == "GetAssetSelection");
+    glm::vec3      meshColor = selected ? glm::vec3(1.0f, 0.65f, 0.1f) : glm::vec3(0.6f, 0.75f, 0.9f);
     lodMesh->setColor(meshColor);
 
     lodMesh->update(localSceneData, *activeStrategy);

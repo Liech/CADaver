@@ -89,7 +89,7 @@ void StepAssetRenderer::ensurePipelines(Renderer& renderer)
     if (!surfacePipeline)
     {
         std::vector<Vulcant::VulcantShader*> shaders = { surfaceFragShader.get(), surfaceVertShader.get() };
-        Vulcant::VulcantRasterizationConfig   rasterConfig;
+        Vulcant::VulcantRasterizationConfig  rasterConfig;
         rasterConfig.setCullMode(lastCullMode);
         rasterConfig.setClear(false);
         surfacePipeline = device.createVulcanGraphicPipeline(shaders, colorAttachments, &renderer.getDepth(), nullptr, rasterConfig);
@@ -105,7 +105,7 @@ void StepAssetRenderer::ensurePipelines(Renderer& renderer)
     if (!outlinePipeline)
     {
         std::vector<Vulcant::VulcantShader*> shaders = { outlineFragShader.get(), outlineVertShader.get() };
-        Vulcant::VulcantRasterizationConfig   rasterConfig;
+        Vulcant::VulcantRasterizationConfig  rasterConfig;
         rasterConfig.setCullMode(Vulcant::VulcantCullMode::None);
         rasterConfig.setClear(false);
         outlinePipeline = device.createVulcanGraphicPipeline(shaders, colorAttachments, &renderer.getDepth(), nullptr, rasterConfig);
@@ -254,7 +254,7 @@ void StepAssetRenderer::render(Renderer& renderer, GatedDatabase& gatedDatabase,
         dirty = true;
     }
 
-    Polyglot::Node renderPrefRes = gatedDatabase.execute({
+    Polyglot::Node    renderPrefRes = gatedDatabase.execute({
       {    "type", "GetRenderPreferences" },
       { "version",                      1 }
     });
@@ -289,12 +289,12 @@ void StepAssetRenderer::render(Renderer& renderer, GatedDatabase& gatedDatabase,
     outlineParams.setTransformation(asset->getTransformation());
     outlineParamsUbo->uploadToGPU(&outlineParams, 1);
 
-    Polyglot::Node selRes = gatedDatabase.execute({
-      {      "type",   "GetAssetSelection" },
-      {   "version",                     1 },
-      { "assetGuid", asset->getGuid().toString() }
+    Polyglot::Node selRes          = gatedDatabase.execute({
+      {      "type",       "GetAssetSelection" },
+      {   "version",                         1 },
+      { "assetGuid", asset->getId().toString() }
     });
-    bool currentSelected = (selRes.toJson().value("type", "") == "GetAssetSelection");
+    bool           currentSelected = (selRes.toJson().value("type", "") == "GetAssetSelection");
 
     if (dirty || asset->getRevision() != lastRevision || lastColor != asset->getMeshColor() || currentSelected != lastSelected)
     {

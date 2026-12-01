@@ -87,7 +87,7 @@ nlohmann::json GenerateLandscapeCommand::execute(Database& database)
     createdAsset = voxelAsset;
 
     return createResponse({
-      { "assetGuid", voxelAsset->getGuid().toString() }
+      { "assetGuid", voxelAsset->getId().toString() }
     });
 }
 
@@ -100,7 +100,7 @@ void GenerateLandscapeCommand::undo(Database& database)
 {
     if (createdAsset)
     {
-        database.getProject().removeAsset(createdAsset->getGuid());
+        database.getProject().removeAsset(createdAsset->getId());
     }
 }
 

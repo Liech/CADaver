@@ -78,7 +78,7 @@ nlohmann::json GetComponentCommand::execute(Database& database)
     }
 
     return createResponse({
-        { "components", resultList }
+      { "components", resultList }
     });
 }
 
@@ -101,14 +101,14 @@ TEST_CASE("GetComponentCommand/FiltersByTypeAndGuid")
 
     GetComponentCommand getAll;
     getAll.setInput(Polyglot::Node({
-      { "assetGuid", triAsset->getGuid().toString() }
+      { "assetGuid", triAsset->getId().toString() }
     }));
     nlohmann::json allRes = getAll.execute(database);
     CHECK(allRes.at("components").size() == 2);
 
     GetComponentCommand getNotes;
     getNotes.setInput(Polyglot::Node({
-      {     "assetGuid", triAsset->getGuid().toString() },
+      {     "assetGuid", triAsset->getId().toString() },
       { "componentType",                   "TextNote" }
     }));
     nlohmann::json noteRes = getNotes.execute(database);
@@ -117,8 +117,8 @@ TEST_CASE("GetComponentCommand/FiltersByTypeAndGuid")
 
     GetComponentCommand getOne;
     getOne.setInput(Polyglot::Node({
-      {     "assetGuid", triAsset->getGuid().toString() },
-      { "componentGuid",    faces->getGuid().toString() }
+      {     "assetGuid", triAsset->getId().toString() },
+      { "componentGuid",  faces->getGuid().toString() }
     }));
     nlohmann::json oneRes = getOne.execute(database);
     REQUIRE(oneRes.at("components").size() == 1);

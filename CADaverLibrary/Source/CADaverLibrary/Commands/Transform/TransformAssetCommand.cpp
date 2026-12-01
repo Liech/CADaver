@@ -121,8 +121,8 @@ TEST_CASE("TransformAssetCommand/SetsAndRestoresOnUndoRedo")
 
     TransformAssetCommand cmd;
     cmd.setInput(Polyglot::Node({
-      {      "assetGuid", asset->getGuid().toString() },
-      { "transformation",  MatrixJson::toJson(target) }
+      {      "assetGuid",  asset->getId().toString() },
+      { "transformation", MatrixJson::toJson(target) }
     }));
     size_t         revisionBefore = asset->getRevision();
     nlohmann::json res            = cmd.execute(database);
@@ -161,15 +161,15 @@ TEST_CASE("TransformAssetCommand/MergePreservesOriginalPreviousAndUpdatesTarget"
 
     TransformAssetCommand cmd1;
     cmd1.setInput(Polyglot::Node({
-      {      "assetGuid", asset->getGuid().toString() },
-      { "transformation",      MatrixJson::toJson(t1) }
+      {      "assetGuid", asset->getId().toString() },
+      { "transformation",    MatrixJson::toJson(t1) }
     }));
     cmd1.execute(database);
 
     TransformAssetCommand cmd2;
     cmd2.setInput(Polyglot::Node({
-      {      "assetGuid", asset->getGuid().toString() },
-      { "transformation",      MatrixJson::toJson(t2) }
+      {      "assetGuid", asset->getId().toString() },
+      { "transformation",    MatrixJson::toJson(t2) }
     }));
     cmd2.execute(database);
 

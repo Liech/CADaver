@@ -44,7 +44,7 @@ PickResult TextureAssetRayPicker::pick(const CADacomb::Ray& ray, const Asset& as
 
     if (hitPoint.x >= -halfW && hitPoint.x <= halfW && hitPoint.y >= -halfH && hitPoint.y <= halfH)
     {
-        result.setHit(textureAsset.getGuid(), textureAsset.getType(), t, hitPoint);
+        result.setHit(textureAsset.getId(), textureAsset.getType(), t, hitPoint);
     }
 
     return result;

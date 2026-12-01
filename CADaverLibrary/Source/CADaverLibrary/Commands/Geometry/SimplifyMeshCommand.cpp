@@ -107,8 +107,8 @@ nlohmann::json SimplifyMeshCommand::execute(Database& database)
 
     size_t triangleCount = resultAsset->getTriangulation().indices.size() / 3;
     return createResponse({
-      {     "assetGuid", resultAsset->getGuid().toString() },
-      { "triangleCount",                     triangleCount }
+      {     "assetGuid", resultAsset->getId().toString() },
+      { "triangleCount",                   triangleCount }
     });
 }
 
@@ -121,7 +121,7 @@ void SimplifyMeshCommand::undo(Database& database)
 {
     if (createdAsset)
     {
-        database.getProject().removeAsset(createdAsset->getGuid());
+        database.getProject().removeAsset(createdAsset->getId());
     }
     if (deleteOrigin && originAsset)
     {
@@ -133,7 +133,7 @@ void SimplifyMeshCommand::redo(Database& database)
 {
     if (deleteOrigin && originAsset)
     {
-        database.getProject().removeAsset(originAsset->getGuid());
+        database.getProject().removeAsset(originAsset->getId());
     }
     if (createdAsset)
     {
@@ -173,11 +173,11 @@ TEST_CASE("SimplifyMeshCommand/SimplifyByPercentAndCount")
 
     SimplifyMeshCommand pctCmd;
     pctCmd.setInput(Polyglot::Node({
-      {           "assetGuid", triAsset->getGuid().toString() },
-      {                "mode",                      "Percent" },
-      {       "targetPercent",                           50.0 },
-      { "targetTriangleCount",                              0 },
-      {        "deleteOrigin",                          false }
+      {           "assetGuid", triAsset->getId().toString() },
+      {                "mode",                    "Percent" },
+      {       "targetPercent",                         50.0 },
+      { "targetTriangleCount",                            0 },
+      {        "deleteOrigin",                        false }
     }));
 
     nlohmann::json pctRes = pctCmd.execute(database);
@@ -186,11 +186,11 @@ TEST_CASE("SimplifyMeshCommand/SimplifyByPercentAndCount")
 
     SimplifyMeshCommand countCmd;
     countCmd.setInput(Polyglot::Node({
-      {           "assetGuid", triAsset->getGuid().toString() },
-      {                "mode",                "TriangleCount" },
-      {       "targetPercent",                            0.0 },
-      { "targetTriangleCount",                             60 },
-      {        "deleteOrigin",                          false }
+      {           "assetGuid", triAsset->getId().toString() },
+      {                "mode",              "TriangleCount" },
+      {       "targetPercent",                          0.0 },
+      { "targetTriangleCount",                           60 },
+      {        "deleteOrigin",                        false }
     }));
 
     nlohmann::json countRes = countCmd.execute(database);

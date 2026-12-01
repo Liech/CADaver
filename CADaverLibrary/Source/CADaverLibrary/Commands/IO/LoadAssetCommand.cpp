@@ -76,9 +76,9 @@ nlohmann::json LoadAssetCommand::execute(Database& database)
     createdAsset = asset;
 
     return createResponse({
-      { "assetGuid", asset->getGuid().toString() },
-      { "assetType",            asset->getType() },
-      {      "name",                        name }
+      { "assetGuid", asset->getId().toString() },
+      { "assetType",          asset->getType() },
+      {      "name",                      name }
     });
 }
 
@@ -91,7 +91,7 @@ void LoadAssetCommand::undo(Database& database)
 {
     if (createdAsset)
     {
-        database.getProject().removeAsset(createdAsset->getGuid());
+        database.getProject().removeAsset(createdAsset->getId());
     }
 }
 

@@ -11,13 +11,9 @@
 #include <glm/trigonometric.hpp>
 #include <stdexcept>
 
-ClusterByNormalCommand::ClusterByNormalCommand()
-{
-}
+ClusterByNormalCommand::ClusterByNormalCommand() {}
 
-ClusterByNormalCommand::~ClusterByNormalCommand()
-{
-}
+ClusterByNormalCommand::~ClusterByNormalCommand() {}
 
 std::string ClusterByNormalCommand::getType() const
 {
@@ -122,12 +118,8 @@ nlohmann::json ClusterByNormalCommand::execute(Database& database)
     std::vector<bool> inCluster(numTriangles, false);
     glm::dvec3        seedNormal(0.0);
 
-    auto growFunction = [neighborActive = neighborThresholdActive,
-                         overallActive  = overallThresholdActive,
-                         neighborDotThreshold,
-                         overallDotThreshold,
-                         &inCluster,
-                         &seedNormal](size_t currentIndex, size_t candidateIndex, const CADacomb::Triangulation& mesh) -> bool
+    auto growFunction = [neighborActive = neighborThresholdActive, overallActive = overallThresholdActive, neighborDotThreshold, overallDotThreshold, &inCluster, &seedNormal](
+                          size_t currentIndex, size_t candidateIndex, const CADacomb::Triangulation& mesh) -> bool
     {
         if (!inCluster[currentIndex])
         {
@@ -194,7 +186,7 @@ nlohmann::json ClusterByNormalCommand::execute(Database& database)
                 return createErrorResponse("Canceled", "Normal clustering was canceled");
             }
             values.push_back({
-              {   "cluster", static_cast<int>(i) },
+              {   "cluster",                  static_cast<int>(i) },
               { "faceCount", static_cast<int>(clusters[i].size()) }
             });
 
@@ -208,12 +200,12 @@ nlohmann::json ClusterByNormalCommand::execute(Database& database)
     bar.addProgress(1);
 
     nlohmann::json metadata = {
-        { "neighborThresholdActive", neighborThresholdActive },
-        { "neighborThreshold", neighborThreshold },
-        { "overallThresholdActive", overallThresholdActive },
-        { "overallThreshold", overallThreshold },
-        { "withoutHoles", withoutHoles },
-        { "clusterCount", static_cast<int>(clusters.size()) }
+        { "neighborThresholdActive",           neighborThresholdActive },
+        {       "neighborThreshold",                 neighborThreshold },
+        {  "overallThresholdActive",            overallThresholdActive },
+        {        "overallThreshold",                  overallThreshold },
+        {            "withoutHoles",                      withoutHoles },
+        {            "clusterCount", static_cast<int>(clusters.size()) }
     };
 
     addedComponent = std::make_shared<FaceValuesComponent>();
@@ -232,9 +224,9 @@ nlohmann::json ClusterByNormalCommand::execute(Database& database)
     database.getSelection().select(entry);
 
     return createResponse({
-      { "assetGuid", assetGuid.toString() },
-      { "componentGuid", addedComponentGuid.toString() },
-      { "clusterCount", static_cast<int>(clusters.size()) }
+      {     "assetGuid",              assetGuid.toString() },
+      { "componentGuid",     addedComponentGuid.toString() },
+      {  "clusterCount", static_cast<int>(clusters.size()) }
     });
 }
 
@@ -285,20 +277,10 @@ size_t ClusterByNormalCommand::getUndoSize() const
 
 TEST_CASE("ClusterByNormalCommand/SplitsPerpendicularFaces")
 {
-    Database                db;
+    Database                                 db;
     std::unique_ptr<CADacomb::Triangulation> tri = std::make_unique<CADacomb::Triangulation>();
-    tri->vertices                                = {
-        glm::dvec3(0.0, 0.0, 0.0),
-        glm::dvec3(1.0, 0.0, 0.0),
-        glm::dvec3(1.0, 1.0, 0.0),
-        glm::dvec3(0.0, 1.0, 0.0),
-        glm::dvec3(1.0, 0.0, 1.0)
-    };
-    tri->indices = {
-        0, 1, 2,
-        0, 2, 3,
-        1, 4, 2
-    };
+    tri->vertices                                = { glm::dvec3(0.0, 0.0, 0.0), glm::dvec3(1.0, 0.0, 0.0), glm::dvec3(1.0, 1.0, 0.0), glm::dvec3(0.0, 1.0, 0.0), glm::dvec3(1.0, 0.0, 1.0) };
+    tri->indices                                 = { 0, 1, 2, 0, 2, 3, 1, 4, 2 };
 
     std::shared_ptr<TriangulationAsset> triAsset = std::make_shared<TriangulationAsset>();
     triAsset->setTriangulation(std::move(tri));
@@ -307,13 +289,13 @@ TEST_CASE("ClusterByNormalCommand/SplitsPerpendicularFaces")
 
     ClusterByNormalCommand cmd;
     Polyglot::Node         input = {
-        {                    "type",             "ClusterByNormal" },
-        {                 "version",                             1 },
-        {               "assetGuid", triAsset->getGuid().toString() },
-        { "neighborThresholdActive",                          true },
-        {       "neighborThreshold",                          10.0 },
-        {  "overallThresholdActive",                         false },
-        {            "withoutHoles",                         false }
+        {                    "type",            "ClusterByNormal" },
+        {                 "version",                            1 },
+        {               "assetGuid", triAsset->getId().toString() },
+        { "neighborThresholdActive",                         true },
+        {       "neighborThreshold",                         10.0 },
+        {  "overallThresholdActive",                        false },
+        {            "withoutHoles",                        false }
     };
     cmd.setInput(input);
 
@@ -364,13 +346,13 @@ TEST_CASE("ClusterByNormalCommand/WithoutHolesSplitsHoledMesh")
 
     ClusterByNormalCommand cmd;
     Polyglot::Node         input = {
-        {                    "type",             "ClusterByNormal" },
-        {                 "version",                             1 },
-        {               "assetGuid", triAsset->getGuid().toString() },
-        { "neighborThresholdActive",                          true },
-        {       "neighborThreshold",                          30.0 },
-        {  "overallThresholdActive",                         false },
-        {            "withoutHoles",                          true }
+        {                    "type",            "ClusterByNormal" },
+        {                 "version",                            1 },
+        {               "assetGuid", triAsset->getId().toString() },
+        { "neighborThresholdActive",                         true },
+        {       "neighborThreshold",                         30.0 },
+        {  "overallThresholdActive",                        false },
+        {            "withoutHoles",                         true }
     };
     cmd.setInput(input);
 
@@ -409,38 +391,38 @@ TEST_CASE("ClusterByNormalCommand/OverallThresholdSplitsGentleCurve")
 
     ClusterByNormalCommand neighborOnlyCmd;
     neighborOnlyCmd.setInput({
-      {                    "type",             "ClusterByNormal" },
-      {                 "version",                             1 },
-      {               "assetGuid", triAsset->getGuid().toString() },
-      { "neighborThresholdActive",                          true },
-      {       "neighborThreshold",                          25.0 },
-      {  "overallThresholdActive",                         false }
+      {                    "type",            "ClusterByNormal" },
+      {                 "version",                            1 },
+      {               "assetGuid", triAsset->getId().toString() },
+      { "neighborThresholdActive",                         true },
+      {       "neighborThreshold",                         25.0 },
+      {  "overallThresholdActive",                        false }
     });
     nlohmann::json neighborOnlyResult = neighborOnlyCmd.execute(db);
     CHECK(neighborOnlyResult["clusterCount"] == 1);
 
     ClusterByNormalCommand twoStepCmd;
     twoStepCmd.setInput({
-      {                    "type",             "ClusterByNormal" },
-      {                 "version",                             1 },
-      {               "assetGuid", triAsset->getGuid().toString() },
-      { "neighborThresholdActive",                          true },
-      {       "neighborThreshold",                          25.0 },
-      {  "overallThresholdActive",                          true },
-      {        "overallThreshold",                          30.0 }
+      {                    "type",            "ClusterByNormal" },
+      {                 "version",                            1 },
+      {               "assetGuid", triAsset->getId().toString() },
+      { "neighborThresholdActive",                         true },
+      {       "neighborThreshold",                         25.0 },
+      {  "overallThresholdActive",                         true },
+      {        "overallThreshold",                         30.0 }
     });
     nlohmann::json twoStepResult = twoStepCmd.execute(db);
     CHECK(twoStepResult["clusterCount"] == 2);
 
     ClusterByNormalCommand disabledCmd;
     disabledCmd.setInput({
-      {                    "type",             "ClusterByNormal" },
-      {                 "version",                             1 },
-      {               "assetGuid", triAsset->getGuid().toString() },
-      { "neighborThresholdActive",                         false },
-      {       "neighborThreshold",                           1.0 },
-      {  "overallThresholdActive",                         false },
-      {        "overallThreshold",                           1.0 }
+      {                    "type",            "ClusterByNormal" },
+      {                 "version",                            1 },
+      {               "assetGuid", triAsset->getId().toString() },
+      { "neighborThresholdActive",                        false },
+      {       "neighborThreshold",                          1.0 },
+      {  "overallThresholdActive",                        false },
+      {        "overallThreshold",                          1.0 }
     });
     nlohmann::json disabledResult = disabledCmd.execute(db);
     CHECK(disabledResult["clusterCount"] == 1);

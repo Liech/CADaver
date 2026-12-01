@@ -96,22 +96,22 @@ void PhysicsSimulation::rebuildWorld(Project& project)
         {
             if (auto triAsset = std::dynamic_pointer_cast<TriangulationAsset>(asset))
             {
-                const auto& sbComp               = sbAttachments.front();
-                auto        sb                   = physics->createSoftBody(triAsset->getTriangulation(),
-                                                                           triAsset->getTransformation(),
-                                                                           sbComp->getMode(),
-                                                                           sbComp->getMass(),
-                                                                           sbComp->getPressure(),
-                                                                           sbComp->getEdgeCompliance(),
-                                                                           sbComp->getBendCompliance(),
-                                                                           sbComp->getVolumeCompliance(),
-                                                                           sbComp->getInternalResolution(),
-                                                                           sbComp->getDamping(),
-                                                                           sbComp->getFriction(),
-                                                                           sbComp->getRestitution(),
-                                                                           sbComp->getSolverIterations());
-                softBodies[triAsset->getGuid()]  = sb;
-                assetRevisions[asset->getGuid()] = asset->getRevision();
+                const auto& sbComp             = sbAttachments.front();
+                auto        sb                 = physics->createSoftBody(triAsset->getTriangulation(),
+                                                                         triAsset->getTransformation(),
+                                                                         sbComp->getMode(),
+                                                                         sbComp->getMass(),
+                                                                         sbComp->getPressure(),
+                                                                         sbComp->getEdgeCompliance(),
+                                                                         sbComp->getBendCompliance(),
+                                                                         sbComp->getVolumeCompliance(),
+                                                                         sbComp->getInternalResolution(),
+                                                                         sbComp->getDamping(),
+                                                                         sbComp->getFriction(),
+                                                                         sbComp->getRestitution(),
+                                                                         sbComp->getSolverIterations());
+                softBodies[triAsset->getId()]  = sb;
+                assetRevisions[asset->getId()] = asset->getRevision();
                 continue;
             }
         }
@@ -126,9 +126,9 @@ void PhysicsSimulation::rebuildWorld(Project& project)
 
         if (auto voxelAsset = std::dynamic_pointer_cast<VoxelAsset>(asset))
         {
-            auto body                        = physics->createRigidBody(voxelAsset->getSVO(), voxelAsset->getAABB(), voxelAsset->getTransformation(), isStatic);
-            bodies[voxelAsset->getGuid()]    = body;
-            assetRevisions[asset->getGuid()] = asset->getRevision();
+            auto body                      = physics->createRigidBody(voxelAsset->getSVO(), voxelAsset->getAABB(), voxelAsset->getTransformation(), isStatic);
+            bodies[voxelAsset->getId()]    = body;
+            assetRevisions[asset->getId()] = asset->getRevision();
             continue;
         }
 
@@ -147,8 +147,8 @@ void PhysicsSimulation::rebuildWorld(Project& project)
             continue;
         }
 
-        auto body                        = physics->createRigidBody(*triangulation, asset->getTransformation(), isStatic);
-        bodies[asset->getGuid()]         = body;
-        assetRevisions[asset->getGuid()] = asset->getRevision();
+        auto body                      = physics->createRigidBody(*triangulation, asset->getTransformation(), isStatic);
+        bodies[asset->getId()]         = body;
+        assetRevisions[asset->getId()] = asset->getRevision();
     }
 }

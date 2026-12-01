@@ -53,8 +53,8 @@ nlohmann::json GetAssetVisibilityCommand::execute(Database& database)
     }
 
     return createResponse({
-        { "assetGuid", assetGuid.toString() },
-        {   "visible",  asset->getVisible() }
+      { "assetGuid", assetGuid.toString() },
+      {   "visible",  asset->getVisible() }
     });
 }
 
@@ -72,12 +72,12 @@ TEST_CASE("GetAssetVisibilityCommand/ReturnsCurrentVisibility")
 
     GetAssetVisibilityCommand cmd;
     cmd.setInput(Polyglot::Node({
-      { "assetGuid", asset->getGuid().toString() }
+      { "assetGuid", asset->getId().toString() }
     }));
 
     nlohmann::json res = cmd.execute(database);
     CHECK(res.at("type").get<std::string>() == "GetAssetVisibility");
-    CHECK(res.at("assetGuid").get<std::string>() == asset->getGuid().toString());
+    CHECK(res.at("assetGuid").get<std::string>() == asset->getId().toString());
     CHECK(res.at("visible").get<bool>() == true);
 
     asset->setVisible(false);

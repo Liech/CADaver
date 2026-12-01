@@ -102,7 +102,7 @@ PickResult SdfAssetRayPicker::pick(const CADacomb::Ray& ray, const Asset& asset)
         double dist = static_cast<double>(output[0]);
         if (dist <= hitEpsilon)
         {
-            result.setHit(asset.getGuid(), asset.getType(), t, p);
+            result.setHit(asset.getId(), asset.getType(), t, p);
             return result;
         }
 

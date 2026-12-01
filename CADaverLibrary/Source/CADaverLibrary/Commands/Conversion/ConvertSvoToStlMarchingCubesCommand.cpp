@@ -89,7 +89,7 @@ nlohmann::json ConvertSvoToStlMarchingCubesCommand::execute(Database& database)
     }
 
     return createResponse({
-      { "assetGuid", stlAsset->getGuid().toString() }
+      { "assetGuid", stlAsset->getId().toString() }
     });
 }
 
@@ -102,7 +102,7 @@ void ConvertSvoToStlMarchingCubesCommand::undo(Database& database)
 {
     if (createdAsset)
     {
-        database.getProject().removeAsset(createdAsset->getGuid());
+        database.getProject().removeAsset(createdAsset->getId());
     }
     if (deleteOrigin && originAsset)
     {
@@ -114,7 +114,7 @@ void ConvertSvoToStlMarchingCubesCommand::redo(Database& database)
 {
     if (deleteOrigin && originAsset)
     {
-        database.getProject().removeAsset(originAsset->getGuid());
+        database.getProject().removeAsset(originAsset->getId());
     }
     if (createdAsset)
     {
@@ -164,9 +164,9 @@ TEST_CASE("ConvertSvoToStlMarchingCubesCommand/ConvertsAndUndoes")
 
     ConvertSvoToStlMarchingCubesCommand cmd;
     cmd.setInput(Polyglot::Node({
-      {    "assetGuid", voxel->getGuid().toString() },
-      {  "targetDepth",                          -1 },
-      { "deleteOrigin",                       false }
+      {    "assetGuid", voxel->getId().toString() },
+      {  "targetDepth",                        -1 },
+      { "deleteOrigin",                     false }
     }));
 
     nlohmann::json res = cmd.execute(database);
