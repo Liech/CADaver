@@ -149,14 +149,7 @@ void UndoStack::prune()
 
 bool UndoStack::isZeroGuid(const CADacomb::GUID& guid) const
 {
-    for (char c : guid.toString())
-    {
-        if (c != '0' && c != '-')
-        {
-            return false;
-        }
-    }
-    return true;
+    return guid.isEmpty();
 }
 
 #ifdef ISTESTPROJECT

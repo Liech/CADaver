@@ -57,7 +57,7 @@ nlohmann::json GetComponentCommand::execute(Database& database)
 
     nlohmann::json resultList = nlohmann::json::array();
 
-    if (!componentGuid.toString().empty())
+    if (!componentGuid.isEmpty())
     {
         auto component = asset->getComponent(componentGuid);
         if (!component)

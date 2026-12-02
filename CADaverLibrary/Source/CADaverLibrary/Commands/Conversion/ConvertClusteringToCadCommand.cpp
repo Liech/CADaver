@@ -113,7 +113,7 @@ nlohmann::json ConvertClusteringToCadCommand::execute(Database& database)
         {
             continue;
         }
-        if (componentGuid.toString().empty())
+        if (componentGuid.isEmpty())
         {
             faceValues    = candidate;
             componentGuid = candidate->getGuid();

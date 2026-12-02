@@ -39,7 +39,7 @@ bool AssetComboBox::render(GatedDatabase& gatedDatabase)
 
     if (matchingAssets.empty())
     {
-        selectedGuid = CADacomb::GUID("");
+        selectedGuid = CADacomb::GUID();
         ImGui::BeginDisabled();
         if (ImGui::BeginCombo("Target Asset", "No matching assets"))
         {
@@ -119,7 +119,7 @@ TEST_CASE("AssetComboBox/DefaultState")
 {
     AssetComboBox combo("Cad");
     CHECK(combo.getFilterType() == "Cad");
-    CHECK(combo.getSelectedGuid() == CADacomb::GUID(""));
+    CHECK(combo.getSelectedGuid() == CADacomb::GUID());
 
     CADacomb::GUID target = CADacomb::GUID::random();
     combo.setSelectedGuid(target);

@@ -60,12 +60,12 @@ void SoftBodyEditWindow::render()
         handleEscapeClose();
         if (assetComboBox.render(*gatedDatabase))
         {
-            currentComponentGuid = CADacomb::GUID("");
+            currentComponentGuid = CADacomb::GUID();
             needsSync            = true;
         }
         CADacomb::GUID selectedAssetGuid = assetComboBox.getSelectedGuid();
 
-        if (selectedAssetGuid.toString().empty())
+        if (selectedAssetGuid.isEmpty())
         {
             ImGui::Spacing();
             ImGui::TextDisabled("No triangulation assets available.");
@@ -331,7 +331,7 @@ void SoftBodyEditWindow::render()
                   };
                   gatedDatabase->execute(command);
               });
-            currentComponentGuid = CADacomb::GUID("");
+            currentComponentGuid = CADacomb::GUID();
             needsSync            = true;
         }
 

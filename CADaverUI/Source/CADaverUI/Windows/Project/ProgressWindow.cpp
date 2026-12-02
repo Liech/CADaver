@@ -5,13 +5,9 @@
 #include <imgui.h>
 #include <nlohmann/json.hpp>
 
-ProgressWindow::ProgressWindow()
-{
-}
+ProgressWindow::ProgressWindow() {}
 
-ProgressWindow::~ProgressWindow()
-{
-}
+ProgressWindow::~ProgressWindow() {}
 
 std::string ProgressWindow::getType() const
 {
@@ -40,7 +36,7 @@ void ProgressWindow::render()
     {
         handleEscapeClose();
 
-        if (targetAssetGuid.toString().empty())
+        if (targetAssetGuid.isEmpty())
         {
             if (ImGui::Button("Close", ImVec2(120.0f, 0.0f)))
             {
@@ -53,11 +49,11 @@ void ProgressWindow::render()
         else
         {
             Polyglot::Node response = gatedDatabase->execute({
-              {      "type",               "GetTaskState" },
-              {   "version",                            1 },
+              {      "type",             "GetTaskState" },
+              {   "version",                          1 },
               { "assetGuid", targetAssetGuid.toString() }
             });
-            nlohmann::json json = response.toJson();
+            nlohmann::json json     = response.toJson();
 
             if (json.value("type", "") == "Error")
             {

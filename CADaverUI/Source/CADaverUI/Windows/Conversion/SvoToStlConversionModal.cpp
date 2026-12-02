@@ -62,7 +62,7 @@ void SvoToStlConversionModal::render()
         ImGui::Separator();
         ImGui::Spacing();
 
-        bool hasTarget = !assetComboBox.getSelectedGuid().toString().empty();
+        bool hasTarget = !assetComboBox.getSelectedGuid().isEmpty();
         ImGui::BeginDisabled(!hasTarget);
         if (ImGui::Button("Convert", ImVec2(120.0f, 0.0f)))
         {
@@ -109,7 +109,7 @@ void SvoToStlConversionModal::executeConversion()
 
 void SvoToStlConversionModal::updateMaxDepthFromSelectedAsset(bool resetTargetToMax)
 {
-    if (!gatedDatabase || assetComboBox.getSelectedGuid().toString().empty())
+    if (!gatedDatabase || assetComboBox.getSelectedGuid().isEmpty())
     {
         return;
     }

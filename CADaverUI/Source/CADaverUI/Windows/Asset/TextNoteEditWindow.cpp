@@ -53,7 +53,7 @@ void TextNoteEditWindow::render()
         assetComboBox.render(*gatedDatabase);
         CADacomb::GUID selectedAssetGuid = assetComboBox.getSelectedGuid();
 
-        if (selectedAssetGuid.toString().empty())
+        if (selectedAssetGuid.isEmpty())
         {
             ImGui::Spacing();
             ImGui::TextDisabled("No assets available in project.");
@@ -87,11 +87,11 @@ void TextNoteEditWindow::render()
                   [this, selectedAssetGuid]()
                   {
                       Polyglot::Node command = {
-                          {          "type",               "AddComponent" },
-                          {       "version",                            1 },
-                          {     "assetGuid", selectedAssetGuid.toString() },
-                          { "componentType",                   "TextNote" },
-                          {          "name",                       "Note" },
+                          {          "type",                       "AddComponent" },
+                          {       "version",                                    1 },
+                          {     "assetGuid",         selectedAssetGuid.toString() },
+                          { "componentType",                           "TextNote" },
+                          {          "name",                               "Note" },
                           {          "data", { { "Version", 1 }, { "text", "" } } }
                       };
                       gatedDatabase->execute(command);
@@ -187,11 +187,11 @@ void TextNoteEditWindow::render()
               [this, selectedAssetGuid, compToUpdate, updatedName, updatedText]()
               {
                   Polyglot::Node command = {
-                      {          "type",            "UpdateComponent" },
-                      {       "version",                            1 },
-                      {     "assetGuid", selectedAssetGuid.toString() },
-                      { "componentGuid",      compToUpdate.toString() },
-                      {          "name",                  updatedName },
+                      {          "type",                             "UpdateComponent" },
+                      {       "version",                                             1 },
+                      {     "assetGuid",                  selectedAssetGuid.toString() },
+                      { "componentGuid",                       compToUpdate.toString() },
+                      {          "name",                                   updatedName },
                       {          "data", { { "Version", 1 }, { "text", updatedText } } }
                   };
                   gatedDatabase->execute(command);
@@ -205,11 +205,11 @@ void TextNoteEditWindow::render()
               [this, selectedAssetGuid]()
               {
                   Polyglot::Node command = {
-                      {          "type",               "AddComponent" },
-                      {       "version",                            1 },
-                      {     "assetGuid", selectedAssetGuid.toString() },
-                      { "componentType",                   "TextNote" },
-                      {          "name",                   "New Note" },
+                      {          "type",                       "AddComponent" },
+                      {       "version",                                    1 },
+                      {     "assetGuid",         selectedAssetGuid.toString() },
+                      { "componentType",                           "TextNote" },
+                      {          "name",                           "New Note" },
                       {          "data", { { "Version", 1 }, { "text", "" } } }
                   };
                   gatedDatabase->execute(command);
@@ -232,7 +232,7 @@ void TextNoteEditWindow::render()
                   };
                   gatedDatabase->execute(command);
               });
-            currentComponentGuid = CADacomb::GUID("");
+            currentComponentGuid = CADacomb::GUID();
             needsSync            = true;
         }
 

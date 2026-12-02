@@ -9,6 +9,7 @@
 #include "Windows/Windows.h"
 
 #include <imgui.h>
+
 #include <ImGuizmo.h>
 #include <nlohmann/json.hpp>
 
@@ -126,7 +127,7 @@ void ViewportPickingController::update(GatedDatabase& gatedDatabase, UndoStack& 
         }
     }
 
-    if (!contextMenuGuid.toString().empty())
+    if (!contextMenuGuid.isEmpty())
     {
         contextMenuRenderer->renderPopup(gatedDatabase, windows, contextMenuGuid, contextMenuType, "ViewportAssetContextMenu", *gizmoController, contextMenuHitPoint);
     }

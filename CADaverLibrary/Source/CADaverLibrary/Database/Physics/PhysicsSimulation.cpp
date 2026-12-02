@@ -18,7 +18,7 @@ void PhysicsSimulation::reset()
     softBodies.clear();
     assetRevisions.clear();
     physics.reset();
-    activeSessionGuid = CADacomb::GUID("00000000-0000-0000-0000-000000000000");
+    activeSessionGuid = CADacomb::GUID();
 }
 
 void PhysicsSimulation::step(Project& project, double deltaTime, const CADacomb::GUID& sessionMergeGuid)
@@ -72,14 +72,7 @@ void PhysicsSimulation::step(Project& project, double deltaTime, const CADacomb:
 
 bool PhysicsSimulation::isZeroGuid(const CADacomb::GUID& guid) const
 {
-    for (char c : guid.toString())
-    {
-        if (c != '0' && c != '-')
-        {
-            return false;
-        }
-    }
-    return true;
+    return guid.isEmpty();
 }
 
 void PhysicsSimulation::rebuildWorld(Project& project)

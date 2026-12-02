@@ -52,7 +52,7 @@ template<typename T>
 std::shared_ptr<T> Asset::addComponent()
 {
     auto component = std::make_shared<T>();
-    if (!addComponent(component).toString().empty())
+    if (!addComponent(component).isEmpty())
     {
         return component;
     }

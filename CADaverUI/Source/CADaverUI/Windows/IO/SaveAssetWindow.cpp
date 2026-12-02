@@ -71,7 +71,7 @@ void SaveAssetWindow::render()
         ImGui::Separator();
         ImGui::Spacing();
 
-        bool canSave = !assetComboBox.getSelectedGuid().toString().empty() && !filePath.empty();
+        bool canSave = !assetComboBox.getSelectedGuid().isEmpty() && !filePath.empty();
         ImGui::BeginDisabled(!canSave);
         if (ImGui::Button("Save", ImVec2(120.0f, 0.0f)))
         {
@@ -100,7 +100,7 @@ void SaveAssetWindow::browseFile()
 
     std::string defaultName = "model";
     std::string assetType   = "";
-    if (gatedDatabase && !assetComboBox.getSelectedGuid().toString().empty())
+    if (gatedDatabase && !assetComboBox.getSelectedGuid().isEmpty())
     {
         Polyglot::Node infoCmd = {
             {      "type",                             "GetAssetInfo" },
@@ -156,7 +156,7 @@ void SaveAssetWindow::browseFile()
 void SaveAssetWindow::executeSave()
 {
     CADacomb::GUID selectedGuid = assetComboBox.getSelectedGuid();
-    if (!gatedDatabase || !defer || selectedGuid.toString().empty() || filePath.empty())
+    if (!gatedDatabase || !defer || selectedGuid.isEmpty() || filePath.empty())
     {
         return;
     }

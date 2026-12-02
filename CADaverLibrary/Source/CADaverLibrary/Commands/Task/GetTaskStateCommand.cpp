@@ -66,12 +66,12 @@ nlohmann::json GetTaskStateCommand::execute(Database& database)
         auto progressAsset = std::dynamic_pointer_cast<ProgressBarAsset>(asset);
         if (progressAsset)
         {
-            if (!taskGuid.toString().empty() && progressAsset->getTaskGuid() == taskGuid)
+            if (!taskGuid.isEmpty() && progressAsset->getTaskGuid() == taskGuid)
             {
                 foundTask = progressAsset;
                 break;
             }
-            if (!assetGuid.toString().empty() && progressAsset->getId() == assetGuid)
+            if (!assetGuid.isEmpty() && progressAsset->getId() == assetGuid)
             {
                 foundTask = progressAsset;
                 break;
@@ -114,9 +114,9 @@ TEST_CASE("GetTaskStateCommand/NotFound")
     Database            database;
     GetTaskStateCommand cmd;
     cmd.setInput({
-      {     "type", "GetTaskState" },
-      {  "version",              1 },
-      { "taskGuid",      "invalid" }
+      {     "type",                      "GetTaskState" },
+      {  "version",                                   1 },
+      { "taskGuid", CADacomb::GUID::random().toString() }
     });
 
     nlohmann::json result = cmd.execute(database);

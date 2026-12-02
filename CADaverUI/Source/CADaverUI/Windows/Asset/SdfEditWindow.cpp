@@ -36,7 +36,7 @@ std::string SdfEditWindow::getDescription() const
 void SdfEditWindow::setTargetAsset(const CADacomb::GUID& assetGuid)
 {
     assetComboBox.setSelectedGuid(assetGuid);
-    loadedAssetGuid = CADacomb::GUID("");
+    loadedAssetGuid = CADacomb::GUID();
     hasLoaded       = false;
     errorMessage.clear();
 }
@@ -54,7 +54,7 @@ void SdfEditWindow::render()
         assetComboBox.render(*gatedDatabase);
 
         CADacomb::GUID selectedGuid = assetComboBox.getSelectedGuid();
-        if (!selectedGuid.toString().empty() && selectedGuid != loadedAssetGuid)
+        if (!selectedGuid.isEmpty() && selectedGuid != loadedAssetGuid)
         {
             loadFromAsset();
         }
@@ -126,7 +126,7 @@ void SdfEditWindow::loadFromAsset()
     }
 
     CADacomb::GUID selectedGuid = assetComboBox.getSelectedGuid();
-    if (selectedGuid.toString().empty())
+    if (selectedGuid.isEmpty())
     {
         hasLoaded = false;
         return;
@@ -156,7 +156,7 @@ void SdfEditWindow::loadFromAsset()
 
 void SdfEditWindow::applyUpdate()
 {
-    if (!gatedDatabase || loadedAssetGuid.toString().empty())
+    if (!gatedDatabase || loadedAssetGuid.isEmpty())
     {
         return;
     }

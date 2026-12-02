@@ -74,7 +74,7 @@ void CalculateConnectedComponentsWindow::render()
         ImGui::Separator();
         ImGui::Spacing();
 
-        bool canCalculate = !assetComboBox.getSelectedGuid().toString().empty();
+        bool canCalculate = !assetComboBox.getSelectedGuid().isEmpty();
         ImGui::BeginDisabled(!canCalculate);
         if (ImGui::Button("Calculate", ImVec2(120.0f, 0.0f)))
         {
@@ -99,7 +99,7 @@ void CalculateConnectedComponentsWindow::setTargetAsset(const CADacomb::GUID& as
 void CalculateConnectedComponentsWindow::executeCalculate()
 {
     CADacomb::GUID selectedGuid = assetComboBox.getSelectedGuid();
-    if (!gatedDatabase || !defer || selectedGuid.toString().empty())
+    if (!gatedDatabase || !defer || selectedGuid.isEmpty())
     {
         return;
     }

@@ -42,5 +42,5 @@ class Command
     nlohmann::json createErrorResponse(const std::string& errorType, const std::string& message) const;
 
   private:
-    CADacomb::GUID mergeGuid{ "00000000-0000-0000-0000-000000000000" };
+    CADacomb::GUID mergeGuid;
 };

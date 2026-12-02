@@ -32,6 +32,8 @@ set(Source_Files
     "Source/LineEndingStaticTest.cpp"
     "Source/CatchEllipsisStaticTest.h"
     "Source/CatchEllipsisStaticTest.cpp"
+    "Source/FriendKeywordStaticTest.h"
+    "Source/FriendKeywordStaticTest.cpp"
 )
 source_group("Source" FILES ${Source_Files})
 

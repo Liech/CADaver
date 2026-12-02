@@ -143,7 +143,7 @@ TEST_CASE("Project/AddAndGetAssetByGuid")
     auto asset = std::make_shared<TriangulationAsset>();
     asset->setName("Cube");
     CADacomb::GUID guid = asset->getId();
-    CHECK_FALSE(guid.toString().empty());
+    CHECK_FALSE(guid.isEmpty());
 
     project.addAsset(asset);
     CHECK(project.getAssetCount() == 1);

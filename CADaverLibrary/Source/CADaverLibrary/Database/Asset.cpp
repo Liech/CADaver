@@ -193,7 +193,7 @@ TEST_CASE("Asset/ComponentLifecycle")
 TEST_CASE("Asset/InheritsCadacombSceneAsset")
 {
     MockAsset asset;
-    CHECK_FALSE(asset.getId().toString().empty());
+    CHECK_FALSE(asset.getId().isEmpty());
     CHECK(asset.getName().empty());
     CHECK(asset.CADacomb::Scene::Asset::getName().empty());
 

@@ -61,7 +61,7 @@ nlohmann::json GetAssetInfoCommand::execute(Database& database)
 {
     std::shared_ptr<Asset> foundAsset = nullptr;
 
-    if (!assetGuid.toString().empty())
+    if (!assetGuid.isEmpty())
     {
         foundAsset = database.getProject().getAsset(assetGuid);
     }

@@ -5,13 +5,12 @@
 
 #include <imgui.h>
 
-ConvertStlToCadWindow::ConvertStlToCadWindow() : assetComboBox("Triangulation")
+ConvertStlToCadWindow::ConvertStlToCadWindow()
+  : assetComboBox("Triangulation")
 {
 }
 
-ConvertStlToCadWindow::~ConvertStlToCadWindow()
-{
-}
+ConvertStlToCadWindow::~ConvertStlToCadWindow() {}
 
 std::string ConvertStlToCadWindow::getType() const
 {
@@ -51,7 +50,7 @@ void ConvertStlToCadWindow::render()
         ImGui::Separator();
         ImGui::Spacing();
 
-        bool canConvert = !assetComboBox.getSelectedGuid().toString().empty();
+        bool canConvert = !assetComboBox.getSelectedGuid().isEmpty();
         ImGui::BeginDisabled(!canConvert);
         if (ImGui::Button("Convert", ImVec2(120.0f, 0.0f)))
         {
@@ -76,7 +75,7 @@ void ConvertStlToCadWindow::setTargetAsset(const CADacomb::GUID& assetGuid)
 void ConvertStlToCadWindow::executeConvert()
 {
     CADacomb::GUID selectedGuid = assetComboBox.getSelectedGuid();
-    if (!defer || !gatedDatabase || selectedGuid.toString().empty())
+    if (!defer || !gatedDatabase || selectedGuid.isEmpty())
     {
         return;
     }

@@ -60,7 +60,7 @@ void CadToSvoConversionModal::render()
         ImGui::Separator();
         ImGui::Spacing();
 
-        bool hasTarget = !assetComboBox.getSelectedGuid().toString().empty();
+        bool hasTarget = !assetComboBox.getSelectedGuid().isEmpty();
         ImGui::BeginDisabled(!hasTarget);
         if (ImGui::Button("Convert", ImVec2(120.0f, 0.0f)))
         {

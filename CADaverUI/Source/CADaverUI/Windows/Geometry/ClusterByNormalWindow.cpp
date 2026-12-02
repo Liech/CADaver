@@ -6,13 +6,12 @@
 #include <algorithm>
 #include <imgui.h>
 
-ClusterByNormalWindow::ClusterByNormalWindow() : assetComboBox("Triangulation")
+ClusterByNormalWindow::ClusterByNormalWindow()
+  : assetComboBox("Triangulation")
 {
 }
 
-ClusterByNormalWindow::~ClusterByNormalWindow()
-{
-}
+ClusterByNormalWindow::~ClusterByNormalWindow() {}
 
 std::string ClusterByNormalWindow::getType() const
 {
@@ -72,7 +71,7 @@ void ClusterByNormalWindow::render()
         ImGui::Separator();
         ImGui::Spacing();
 
-        bool canCluster = !assetComboBox.getSelectedGuid().toString().empty();
+        bool canCluster = !assetComboBox.getSelectedGuid().isEmpty();
         ImGui::BeginDisabled(!canCluster);
         if (ImGui::Button("Cluster", ImVec2(120.0f, 0.0f)))
         {
@@ -97,29 +96,29 @@ void ClusterByNormalWindow::setTargetAsset(const CADacomb::GUID& assetGuid)
 void ClusterByNormalWindow::executeCluster()
 {
     CADacomb::GUID selectedGuid = assetComboBox.getSelectedGuid();
-    if (!gatedDatabase || !defer || selectedGuid.toString().empty())
+    if (!gatedDatabase || !defer || selectedGuid.isEmpty())
     {
         return;
     }
 
-    GatedDatabase* db                      = gatedDatabase;
-    bool           neighborActive          = neighborThresholdActive;
-    double         neighborAngleDegrees    = static_cast<double>(neighborThreshold);
-    bool           overallActive           = overallThresholdActive;
-    double         overallAngleDegrees     = static_cast<double>(overallThreshold);
-    bool           noHoles                 = withoutHoles;
+    GatedDatabase* db                   = gatedDatabase;
+    bool           neighborActive       = neighborThresholdActive;
+    double         neighborAngleDegrees = static_cast<double>(neighborThreshold);
+    bool           overallActive        = overallThresholdActive;
+    double         overallAngleDegrees  = static_cast<double>(overallThreshold);
+    bool           noHoles              = withoutHoles;
     defer->defer(
       [db, selectedGuid, neighborActive, neighborAngleDegrees, overallActive, overallAngleDegrees, noHoles]()
       {
           Polyglot::Node command = {
-              {                    "type",    "ClusterByNormal" },
-              {                 "version",                    1 },
+              {                    "type",       "ClusterByNormal" },
+              {                 "version",                       1 },
               {               "assetGuid", selectedGuid.toString() },
-              { "neighborThresholdActive",       neighborActive },
-              {       "neighborThreshold", neighborAngleDegrees },
-              {  "overallThresholdActive",        overallActive },
-              {        "overallThreshold",  overallAngleDegrees },
-              {            "withoutHoles",              noHoles }
+              { "neighborThresholdActive",          neighborActive },
+              {       "neighborThreshold",    neighborAngleDegrees },
+              {  "overallThresholdActive",           overallActive },
+              {        "overallThreshold",     overallAngleDegrees },
+              {            "withoutHoles",                 noHoles }
           };
           db->executeAsync(command);
       });

@@ -142,4 +142,57 @@ TEST_CASE("CadaverAssetFactory/RegistryRoundTripAllAssetTypes")
     REQUIRE(restoredSvg != nullptr);
     CHECK_FALSE(restoredSvg->getVectorGraphics().isEmpty());
 }
+
+TEST_CASE("CadaverAssetFactory/UndoSnapshotZeroOneAndAllAssets")
+{
+    Project project;
+
+    auto tri      = std::make_unique<CADacomb::Triangulation>();
+    tri->vertices = { glm::dvec3(0.0, 0.0, 0.0), glm::dvec3(1.0, 0.0, 0.0), glm::dvec3(0.0, 1.0, 0.0) };
+    tri->indices  = { 0, 1, 2 };
+    auto triAsset = std::make_shared<TriangulationAsset>();
+    triAsset->setName("TriOne");
+    triAsset->setTriangulation(std::move(tri));
+    project.addAsset(triAsset);
+
+    CADacomb::CAD::KernelSm kernel;
+    auto                    cadAsset = std::make_shared<CadAsset>();
+    cadAsset->setName("CadTwo");
+    cadAsset->setCadShape(std::shared_ptr<CADacomb::CAD::Shape>(kernel.createBox(glm::dvec3(0.0), glm::dvec3(2.0))));
+    project.addAsset(cadAsset);
+
+    glm::dmat4 initialTriTf = glm::translate(glm::dmat4(1.0), glm::dvec3(1.0, 0.0, 0.0));
+    REQUIRE(project.setAssetTransformation(triAsset->getId(), initialTriTf));
+
+    CADacomb::Scene::AssetRegistry&   registry = project.getAssetRegistry();
+    CadaverAssetFactory               factory;
+    CADacomb::SceneGraph::PortFactory portFactory;
+
+    // 0 assets: graph-only snapshot
+    CADacomb::Scene::UndoSnapshot graphSnapshot = registry.createUndoSnapshot();
+    CHECK(graphSnapshot.getAssetCount() == 0);
+    glm::dmat4 movedTriTf = glm::translate(glm::dmat4(1.0), glm::dvec3(9.0, 8.0, 7.0));
+    REQUIRE(project.setAssetTransformation(triAsset->getId(), movedTriTf));
+    registry.restoreUndoSnapshot(graphSnapshot, factory, portFactory);
+    CHECK(triAsset->getWorldTransform() == initialTriTf);
+
+    // 1 asset: graph + single removed asset
+    CADacomb::Scene::UndoSnapshot singleSnapshot = registry.createUndoSnapshot({ triAsset->getId() });
+    CHECK(singleSnapshot.getAssetCount() == 1);
+    project.removeAsset(triAsset->getId());
+    CHECK_FALSE(project.hasAsset(triAsset->getId()));
+    registry.restoreUndoSnapshot(singleSnapshot, factory, portFactory);
+    REQUIRE(project.hasAsset(triAsset->getId()));
+    CHECK(project.getAsset(triAsset->getId())->getWorldTransform() == initialTriTf);
+    CHECK(project.getAsset(cadAsset->getId()).get() == cadAsset.get());
+
+    // n assets: full snapshot
+    CADacomb::Scene::UndoSnapshot fullSnapshot = registry.createFullUndoSnapshot();
+    CHECK(fullSnapshot.getAssetCount() == 2);
+    project.removeAsset(cadAsset->getId());
+    CHECK(project.getAssetCount() == 1);
+    registry.restoreUndoSnapshot(fullSnapshot, factory, portFactory);
+    CHECK(project.getAssetCount() == 2);
+    CHECK(project.hasAsset(cadAsset->getId()));
+}
 #endif

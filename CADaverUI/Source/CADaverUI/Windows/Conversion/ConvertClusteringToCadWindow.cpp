@@ -6,13 +6,12 @@
 
 #include <imgui.h>
 
-ConvertClusteringToCadWindow::ConvertClusteringToCadWindow() : assetComboBox("Triangulation")
+ConvertClusteringToCadWindow::ConvertClusteringToCadWindow()
+  : assetComboBox("Triangulation")
 {
 }
 
-ConvertClusteringToCadWindow::~ConvertClusteringToCadWindow()
-{
-}
+ConvertClusteringToCadWindow::~ConvertClusteringToCadWindow() {}
 
 std::string ConvertClusteringToCadWindow::getType() const
 {
@@ -57,7 +56,7 @@ void ConvertClusteringToCadWindow::render()
         ImGui::Separator();
         ImGui::Spacing();
 
-        bool canConvert = !assetComboBox.getSelectedGuid().toString().empty() && (!selectedComponentGuid.toString().empty() || useDefaultClustering);
+        bool canConvert = !assetComboBox.getSelectedGuid().isEmpty() && (!selectedComponentGuid.isEmpty() || useDefaultClustering);
         ImGui::BeginDisabled(!canConvert);
         if (ImGui::Button("Convert", ImVec2(120.0f, 0.0f)))
         {
@@ -77,7 +76,7 @@ void ConvertClusteringToCadWindow::render()
 void ConvertClusteringToCadWindow::setTargetAsset(const CADacomb::GUID& assetGuid)
 {
     assetComboBox.setSelectedGuid(assetGuid);
-    selectedComponentGuid = CADacomb::GUID("");
+    selectedComponentGuid = CADacomb::GUID();
     useDefaultClustering  = false;
 }
 
@@ -89,7 +88,7 @@ void ConvertClusteringToCadWindow::startDefault(const CADacomb::GUID& assetGuid)
 void ConvertClusteringToCadWindow::createDefaultClustering()
 {
     CADacomb::GUID selectedGuid = assetComboBox.getSelectedGuid();
-    if (!gatedDatabase || !defer || selectedGuid.toString().empty())
+    if (!gatedDatabase || !defer || selectedGuid.isEmpty())
     {
         return;
     }
@@ -99,8 +98,8 @@ void ConvertClusteringToCadWindow::createDefaultClustering()
       [db, selectedGuid]()
       {
           Polyglot::Node command = {
-              {      "type", "ClusterByNormal" },
-              {   "version",                 1 },
+              {      "type",       "ClusterByNormal" },
+              {   "version",                       1 },
               { "assetGuid", selectedGuid.toString() }
           };
           db->executeAsync(command);
@@ -110,9 +109,9 @@ void ConvertClusteringToCadWindow::createDefaultClustering()
 void ConvertClusteringToCadWindow::renderComponentComboBox()
 {
     CADacomb::GUID selectedAssetGuid = assetComboBox.getSelectedGuid();
-    if (!gatedDatabase || selectedAssetGuid.toString().empty())
+    if (!gatedDatabase || selectedAssetGuid.isEmpty())
     {
-        selectedComponentGuid = CADacomb::GUID("");
+        selectedComponentGuid = CADacomb::GUID();
         useDefaultClustering  = false;
         ImGui::BeginDisabled();
         if (ImGui::BeginCombo("Clustering", "No asset selected"))
@@ -156,7 +155,7 @@ void ConvertClusteringToCadWindow::renderComponentComboBox()
     if (matchingComponents.empty())
     {
         useDefaultClustering  = true;
-        selectedComponentGuid = CADacomb::GUID("");
+        selectedComponentGuid = CADacomb::GUID();
         if (ImGui::BeginCombo("Clustering", "<Default Clustering>"))
         {
             if (ImGui::Selectable("<Default Clustering>", true))
@@ -204,7 +203,7 @@ void ConvertClusteringToCadWindow::renderComponentComboBox()
         if (ImGui::Selectable("<Default Clustering>", isDefaultSelected))
         {
             useDefaultClustering  = true;
-            selectedComponentGuid = CADacomb::GUID("");
+            selectedComponentGuid = CADacomb::GUID();
         }
         if (isDefaultSelected)
         {
@@ -237,12 +236,12 @@ void ConvertClusteringToCadWindow::renderComponentComboBox()
 void ConvertClusteringToCadWindow::executeConvert()
 {
     CADacomb::GUID selectedGuid = assetComboBox.getSelectedGuid();
-    if (!gatedDatabase || !defer || selectedGuid.toString().empty())
+    if (!gatedDatabase || !defer || selectedGuid.isEmpty())
     {
         return;
     }
 
-    if (useDefaultClustering || selectedComponentGuid.toString().empty())
+    if (useDefaultClustering || selectedComponentGuid.isEmpty())
     {
         startDefault(selectedGuid);
         return;
