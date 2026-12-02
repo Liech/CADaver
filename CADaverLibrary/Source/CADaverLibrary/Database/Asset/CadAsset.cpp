@@ -4,8 +4,7 @@
 #include "CADacomb/CAD/Interface/TessellationOptions.h"
 #include "CADacomb/CAD/Sm/KernelSm.h"
 
-#include <filesystem>
-#include <fstream>
+#include <sstream>
 #include <stdexcept>
 
 CadAsset::CadAsset()
@@ -107,24 +106,10 @@ nlohmann::json CadAsset::toJson(CADacomb::Scene::ResourceStore& resourceStore) c
     if (cadShape != nullptr)
     {
         CADacomb::CAD::KernelSm kernel;
-        std::string             tempPath = (std::filesystem::temp_directory_path() / ("cadaver_temp_" + CADacomb::GUID::random().toString() + ".step")).string();
-        kernel.saveStepFile(*cadShape, tempPath, getName());
-
-        std::vector<uint8_t> bytes;
-        {
-            std::ifstream tempIn(tempPath, std::ios::binary | std::ios::ate);
-            if (!tempIn.is_open())
-            {
-                std::filesystem::remove(tempPath);
-                throw std::runtime_error("Failed to read temporary STEP file: " + tempPath);
-            }
-            std::streamsize size = tempIn.tellg();
-            tempIn.seekg(0, std::ios::beg);
-            std::vector<char> buffer(static_cast<size_t>(size));
-            tempIn.read(buffer.data(), size);
-            bytes.assign(buffer.begin(), buffer.end());
-        }
-        std::filesystem::remove(tempPath);
+        std::ostringstream      stream(std::ios::binary);
+        kernel.saveStepStream(*cadShape, stream, getName());
+        std::string          stepStr = stream.str();
+        std::vector<uint8_t> bytes(stepStr.begin(), stepStr.end());
         resourceKey = resourceStore.write(getId().toString() + ".step", bytes);
     }
 
@@ -153,21 +138,10 @@ void CadAsset::fromJson(const nlohmann::json& json, const CADacomb::Scene::Resou
     std::string resourceKey = assetData.at("ResourceKey").get<std::string>();
     if (!resourceKey.empty())
     {
-        std::vector<uint8_t> bytes    = resourceStore.read(resourceKey);
-        std::string          tempPath = (std::filesystem::temp_directory_path() / ("cadaver_temp_" + CADacomb::GUID::random().toString() + ".step")).string();
-        {
-            std::ofstream tempOut(tempPath, std::ios::binary | std::ios::trunc);
-            if (!tempOut.is_open())
-            {
-                throw std::runtime_error("Failed to write temporary STEP file: " + tempPath);
-            }
-            std::string str(bytes.begin(), bytes.end());
-            tempOut.write(str.data(), static_cast<std::streamsize>(str.size()));
-        }
-
+        std::vector<uint8_t>                               bytes = resourceStore.read(resourceKey);
+        std::istringstream                                 stream(std::string(bytes.begin(), bytes.end()), std::ios::binary);
         CADacomb::CAD::KernelSm                            kernel;
-        std::vector<std::unique_ptr<CADacomb::CAD::Shape>> shapes = kernel.loadStepFile(tempPath);
-        std::filesystem::remove(tempPath);
+        std::vector<std::unique_ptr<CADacomb::CAD::Shape>> shapes = kernel.loadStepStream(stream);
 
         if (shapes.empty() || !shapes[0])
         {

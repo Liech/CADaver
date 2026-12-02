@@ -1,13 +1,11 @@
 ﻿#include "IO/AssetSaver/CadAssetSaver.h"
 
 #include "CADacomb/CAD/Sm/KernelSm.h"
-#include "CADacomb/Util/GUID.h"
 #include "CADacomb/Util/ProgressBar.h"
 #include "Database/Asset/CadAsset.h"
 #include "Utility/IOValueGrabber.h"
 
-#include <filesystem>
-#include <fstream>
+#include <sstream>
 #include <vector>
 
 CadAssetSaver::CadAssetSaver() {}
@@ -27,28 +25,16 @@ bool CadAssetSaver::save(const Asset& asset, const Polyglot::Node& destination) 
 
     if (IOValueGrabber::isFunction(destination))
     {
-        std::string tempPath = (std::filesystem::temp_directory_path() / ("cadaver_temp_" + CADacomb::GUID::random().toString() + ".step")).string();
-        kernel.saveStepFile(cadAsset.getCadShape(), tempPath, cadAsset.getName());
+        std::ostringstream stream(std::ios::binary);
+        kernel.saveStepStream(cadAsset.getCadShape(), stream, cadAsset.getName());
         bar.addProgress(1);
         if (bar.isCanceled())
         {
-            std::filesystem::remove(tempPath);
             return false;
         }
 
-        std::vector<uint8_t> bytes;
-        {
-            std::ifstream tempIn(tempPath, std::ios::binary | std::ios::ate);
-            if (tempIn.is_open())
-            {
-                std::streamsize size = tempIn.tellg();
-                tempIn.seekg(0, std::ios::beg);
-                std::vector<char> buffer(static_cast<size_t>(size));
-                tempIn.read(buffer.data(), size);
-                bytes.assign(buffer.begin(), buffer.end());
-            }
-        }
-        std::filesystem::remove(tempPath);
+        std::string          stepStr = stream.str();
+        std::vector<uint8_t> bytes(stepStr.begin(), stepStr.end());
         if (!IOValueGrabber::deliverBytes(destination, bytes))
         {
             return false;

@@ -1,13 +1,11 @@
 ﻿#include "IO/AssetLoader/CadAssetLoader.h"
 
 #include "CADacomb/CAD/Sm/KernelSm.h"
-#include "CADacomb/Util/GUID.h"
 #include "CADacomb/Util/ProgressBar.h"
 #include "Database/Asset/CadAsset.h"
 #include "Utility/IOValueGrabber.h"
 
-#include <filesystem>
-#include <fstream>
+#include <sstream>
 #include <vector>
 
 CadAssetLoader::CadAssetLoader() {}
@@ -32,14 +30,8 @@ std::shared_ptr<Asset> CadAssetLoader::load(const std::string& name, const Polyg
         bar.addProgress(1);
         if (!bytes.empty())
         {
-            std::string tempPath = (std::filesystem::temp_directory_path() / ("cadaver_temp_" + CADacomb::GUID::random().toString() + ".step")).string();
-            {
-                std::ofstream tempOut(tempPath, std::ios::binary);
-                std::string   str(bytes.begin(), bytes.end());
-                tempOut.write(str.data(), static_cast<std::streamsize>(str.size()));
-            }
-            shapes = kernel.loadStepFile(tempPath);
-            std::filesystem::remove(tempPath);
+            std::istringstream stream(std::string(bytes.begin(), bytes.end()), std::ios::binary);
+            shapes = kernel.loadStepStream(stream);
         }
     }
     bar.addProgress(1);
