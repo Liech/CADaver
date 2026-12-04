@@ -1,6 +1,7 @@
 ﻿#include "Commands/IO/LoadAssetCommand.h"
 
 #include "Database/Asset.h"
+#include "Database/Asset/TextureResource.h"
 #include "Database/Database.h"
 #include "IO/AssetLoader/AssetLoader.h"
 #include "IO/AssetLoader/AssetLoaderFactory.h"
@@ -66,46 +67,78 @@ nlohmann::json LoadAssetCommand::execute(Database& database)
         return createErrorResponse("UnsupportedType", "Unsupported asset type: " + resolvedType);
     }
 
-    auto asset = loader->load(name, source);
-    if (!asset)
+    std::vector<std::shared_ptr<Asset>> loadedBundle = loader->loadBundle(name, source);
+    if (loadedBundle.empty() || !loadedBundle.front())
     {
         return createErrorResponse("LoadFailed", "Failed to load asset: " + name);
     }
 
-    database.getProject().addAsset(asset);
-    createdAsset = asset;
+    createdAssets                  = std::move(loadedBundle);
+    std::shared_ptr<Asset> primary = createdAssets.front();
+
+    for (const std::shared_ptr<Asset>& asset : createdAssets)
+    {
+        database.getProject().addAsset(asset);
+    }
+
+    for (size_t i = 1; i < createdAssets.size(); i++)
+    {
+        if (std::dynamic_pointer_cast<TextureResource>(createdAssets[i]))
+        {
+            database.getProject().linkTexture(createdAssets[i]->getId(), primary->getId());
+        }
+    }
 
     return createResponse({
-      { "assetGuid", asset->getId().toString() },
-      { "assetType",          asset->getType() },
-      {      "name",                      name }
+      { "assetGuid", primary->getId().toString() },
+      { "assetType",          primary->getType() },
+      {      "name",                        name }
     });
 }
 
 bool LoadAssetCommand::isUndoable() const
 {
-    return createdAsset != nullptr;
+    return !createdAssets.empty();
 }
 
 void LoadAssetCommand::undo(Database& database)
 {
-    if (createdAsset)
+    for (const std::shared_ptr<Asset>& asset : createdAssets)
     {
-        database.getProject().removeAsset(createdAsset->getId());
+        database.getProject().removeAsset(asset->getId());
     }
 }
 
 void LoadAssetCommand::redo(Database& database)
 {
-    if (createdAsset)
+    if (createdAssets.empty())
     {
-        database.getProject().addAsset(createdAsset);
+        return;
+    }
+
+    for (const std::shared_ptr<Asset>& asset : createdAssets)
+    {
+        database.getProject().addAsset(asset);
+    }
+
+    std::shared_ptr<Asset> primary = createdAssets.front();
+    for (size_t i = 1; i < createdAssets.size(); i++)
+    {
+        if (std::dynamic_pointer_cast<TextureResource>(createdAssets[i]))
+        {
+            database.getProject().linkTexture(createdAssets[i]->getId(), primary->getId());
+        }
     }
 }
 
 size_t LoadAssetCommand::getUndoSize() const
 {
-    return sizeof(LoadAssetCommand) + (createdAsset ? createdAsset->getSizeInBytes() : 0);
+    size_t total = sizeof(LoadAssetCommand);
+    for (const std::shared_ptr<Asset>& asset : createdAssets)
+    {
+        total += asset->getSizeInBytes();
+    }
+    return total;
 }
 
 #ifdef ISTESTPROJECT

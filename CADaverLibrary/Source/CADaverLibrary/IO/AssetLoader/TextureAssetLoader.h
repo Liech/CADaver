@@ -9,5 +9,6 @@ class TextureAssetLoader : public AssetLoader
     TextureAssetLoader();
     virtual ~TextureAssetLoader();
 
-    std::shared_ptr<Asset> load(const std::string& name, const Polyglot::Node& source) const override;
+    std::shared_ptr<Asset>              load(const std::string& name, const Polyglot::Node& source) const override;
+    std::vector<std::shared_ptr<Asset>> loadBundle(const std::string& name, const Polyglot::Node& source) const override;
 };

@@ -12,7 +12,9 @@ namespace Vulcant
     class VulcantImage;
 }
 
-// Surface module uploading per-face-corner UVs and diffuse Texture for TexturedSurfaceModifier.
+class TextureResource;
+
+// Surface module uploading per-face-corner UVs and diffuse Texture from a linked TextureResource.
 class TexturedSurfaceModule : public TriangulationSurfaceModule
 {
   public:
@@ -25,13 +27,18 @@ class TexturedSurfaceModule : public TriangulationSurfaceModule
     void                                                   update(Vulcant::VulcantDevice& device, const TriangulationAsset& asset, const AssetComponent* component) override;
     std::vector<std::shared_ptr<Vulcant::VulcantResource>> getSet1Resources() const override;
 
+    void setTextureResource(std::shared_ptr<const TextureResource> resource);
+    bool consumeResourcesChanged();
+
   private:
+    std::shared_ptr<const TextureResource>  textureResource;
     std::unique_ptr<Vulcant::VulcantBuffer> uvBuffer;
     std::unique_ptr<Vulcant::VulcantImage>  textureImage;
     size_t                                  uvCapacity = 0;
-    CADacomb::GUID                          lastComponentGuid;
-    size_t                                  lastComponentRevision = 0;
+    CADacomb::GUID                          lastTextureGuid;
+    size_t                                  lastTextureRevision = 0;
     CADacomb::GUID                          lastUvComponentGuid;
     size_t                                  lastUvComponentRevision = 0;
     size_t                                  lastAssetRevision       = 0;
+    bool                                    resourcesChanged        = false;
 };

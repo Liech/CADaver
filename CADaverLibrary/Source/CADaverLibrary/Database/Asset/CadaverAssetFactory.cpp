@@ -3,6 +3,7 @@
 #include "Database/Asset/CadAsset.h"
 #include "Database/Asset/SdfAsset.h"
 #include "Database/Asset/TextureAsset.h"
+#include "Database/Asset/TextureResource.h"
 #include "Database/Asset/TriangulationAsset.h"
 #include "Database/Asset/VectorGraphicsAsset.h"
 #include "Database/Asset/VoxelAsset.h"
@@ -12,6 +13,7 @@ CadaverAssetFactory::CadaverAssetFactory()
     registerAsset("Cad", []() { return std::make_unique<CadAsset>(); });
     registerAsset("Sdf", []() { return std::make_unique<SdfAsset>(); });
     registerAsset("Texture", []() { return std::make_unique<TextureAsset>(); });
+    registerAsset("TextureResource", []() { return std::make_unique<TextureResource>(); });
     registerAsset("Triangulation", []() { return std::make_unique<TriangulationAsset>(); });
     registerAsset("VectorGraphics", []() { return std::make_unique<VectorGraphicsAsset>(); });
     registerAsset("Voxel", []() { return std::make_unique<VoxelAsset>(); });
@@ -84,10 +86,16 @@ TEST_CASE("CadaverAssetFactory/RegistryRoundTripAllAssetTypes")
 
     auto texAsset = std::make_shared<TextureAsset>();
     texAsset->setName("TexturePart");
+    texAsset->setWorldSize(glm::dvec2(2.0, 1.0));
+    project.addAsset(texAsset);
+
+    auto texResource = std::make_shared<TextureResource>();
+    texResource->setName("TextureData");
     auto tex = std::make_shared<CADacomb::Texture::Texture>(2, 2, glm::u8vec4(10, 20, 30, 255));
     tex->setPixel(0, 1, glm::u8vec4(255, 0, 128, 255));
-    texAsset->setTexture(tex);
-    project.addAsset(texAsset);
+    texResource->setTexture(tex);
+    project.addAsset(texResource);
+    REQUIRE(project.linkTexture(texResource->getId(), texAsset->getId()));
 
     auto svgAsset = std::make_shared<VectorGraphicsAsset>();
     svgAsset->setName("SvgPart");
@@ -102,7 +110,7 @@ TEST_CASE("CadaverAssetFactory/RegistryRoundTripAllAssetTypes")
     CHECK(store.exists(triAsset->getId().toString() + ".stl"));
     CHECK(store.exists(cadAsset->getId().toString() + ".step"));
     CHECK(store.exists(voxelAsset->getId().toString() + ".cadacombsvo"));
-    CHECK(store.exists(texAsset->getId().toString() + ".png"));
+    CHECK(store.exists(texResource->getId().toString() + ".png"));
     CHECK(store.exists(svgAsset->getId().toString() + ".svg"));
 
     CadaverAssetFactory               factory;
@@ -110,7 +118,7 @@ TEST_CASE("CadaverAssetFactory/RegistryRoundTripAllAssetTypes")
     CADacomb::Scene::AssetRegistry    restoredRegistry;
     restoredRegistry.fromJson(registryJson, factory, portFactory, store);
 
-    CHECK(restoredRegistry.getAssets().size() == 6);
+    CHECK(restoredRegistry.getAssets().size() == 7);
 
     auto restoredTri = std::dynamic_pointer_cast<TriangulationAsset>(restoredRegistry.getAsset(triAsset->getId()).lock());
     REQUIRE(restoredTri != nullptr);
@@ -136,7 +144,11 @@ TEST_CASE("CadaverAssetFactory/RegistryRoundTripAllAssetTypes")
 
     auto restoredTex = std::dynamic_pointer_cast<TextureAsset>(restoredRegistry.getAsset(texAsset->getId()).lock());
     REQUIRE(restoredTex != nullptr);
-    CHECK(restoredTex->getTexture().getPixel(0, 1) == glm::u8vec4(255, 0, 128, 255));
+    CHECK(restoredTex->getWorldSize().x == Catch::Approx(2.0));
+
+    auto restoredTexRes = std::dynamic_pointer_cast<TextureResource>(restoredRegistry.getAsset(texResource->getId()).lock());
+    REQUIRE(restoredTexRes != nullptr);
+    CHECK(restoredTexRes->getTexture().getPixel(0, 1) == glm::u8vec4(255, 0, 128, 255));
 
     auto restoredSvg = std::dynamic_pointer_cast<VectorGraphicsAsset>(restoredRegistry.getAsset(svgAsset->getId()).lock());
     REQUIRE(restoredSvg != nullptr);

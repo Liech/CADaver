@@ -36,13 +36,19 @@ class SceneTreeRenderer
     bool renderVisibilityButton(const std::string& buttonId, bool isVisible);
     void drawPortDot(ImU32 color, bool filled);
     void handleNodeDropTarget(GatedDatabase& gatedDatabase, const SceneGraphViewModel& model, const SceneGraphNodeItem& targetNode);
-    void handlePortDropTarget(GatedDatabase& gatedDatabase, const SceneGraphViewModel& model, const SceneGraphNodeItem& targetNode, const SceneGraphPortItem& targetPort);
+    void handleOutputPortDropTarget(GatedDatabase& gatedDatabase, const SceneGraphViewModel& model, const SceneGraphNodeItem& targetNode, const SceneGraphPortItem& targetPort);
+    void handleInputPortDropTarget(GatedDatabase& gatedDatabase, const SceneGraphViewModel& model, const SceneGraphNodeItem& targetNode, const SceneGraphPortItem& targetPort);
     void handleDetachDropTarget(GatedDatabase& gatedDatabase, const SceneGraphViewModel& model);
-    void connectDraggedToPort(GatedDatabase&             gatedDatabase,
-                              const SceneGraphViewModel& model,
-                              const CADacomb::GUID&      draggedNodeId,
-                              const SceneGraphNodeItem&  targetNode,
-                              const SceneGraphPortItem&  targetPort);
+    void connectDraggedToOutputPort(GatedDatabase&             gatedDatabase,
+                                    const SceneGraphViewModel& model,
+                                    const CADacomb::GUID&      draggedNodeId,
+                                    const SceneGraphNodeItem&  targetNode,
+                                    const SceneGraphPortItem&  targetPort);
+    void connectDraggedToInputPort(GatedDatabase&             gatedDatabase,
+                                   const SceneGraphViewModel& model,
+                                   const CADacomb::GUID&      draggedNodeId,
+                                   const SceneGraphNodeItem&  targetNode,
+                                   const SceneGraphPortItem&  targetPort);
     bool matchesFilterRecursive(const SceneGraphViewModel& model, size_t nodeIndex, std::unordered_set<size_t>& visited) const;
     bool matchesFilter(const SceneGraphNodeItem& node) const;
     bool isAncestor(const SceneGraphViewModel& model, const CADacomb::GUID& potentialAncestorId, const CADacomb::GUID& nodeId) const;

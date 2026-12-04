@@ -266,27 +266,6 @@ void ProjectWindow::render(GatedDatabase& gatedDatabase, Windows& windows)
                                     editWin->setTarget(assetGuid, compGuid);
                                 }
                             }
-                            else if (compType == "UV" && ImGui::MenuItem("Load Texture..."))
-                            {
-                                LoadFileDialog dialog;
-                                dialog.addFilter("Image File", { "png", "jpg", "jpeg", "bmp", "tga" });
-                                dialog.execute();
-
-                                if (!dialog.isCanceled())
-                                {
-                                    std::string    filePath = dialog.getResultPath();
-                                    std::string    texName  = std::filesystem::path(filePath).stem().string();
-                                    Polyglot::Node command  = {
-                                        {      "type", "AddTextureComponent" },
-                                        {   "version",                     1 },
-                                        { "assetGuid",  assetGuid.toString() },
-                                        {      "name",               texName },
-                                        {    "source",              filePath }
-                                    };
-                                    gatedDatabase.execute(command);
-                                }
-                            }
-
                             if (ImGui::MenuItem("Remove Component"))
                             {
                                 Polyglot::Node command = {

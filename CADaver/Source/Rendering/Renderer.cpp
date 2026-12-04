@@ -5,6 +5,7 @@
 #include "AssetRenderFactory.h"
 #include "AssetRenderer.h"
 #include "Database/Asset.h"
+#include "Database/Asset/TextureResource.h"
 #include "Database/Preferences/Preferences.h"
 #include "Database/Preferences/RenderPreferences.h"
 #include "Database/Preferences/UIPreferences.h"
@@ -209,6 +210,11 @@ Vulcant::VulcantImage& Renderer::getNormal() const
 Vulcant::VulcantImage& Renderer::getResult() const
 {
     return *colorImage;
+}
+
+std::shared_ptr<const TextureResource> Renderer::getLinkedTexture(const CADacomb::GUID& assetGuid) const
+{
+    return gatedDatabase.get().getProject().getLinkedTexture(assetGuid);
 }
 
 void Renderer::recordClearPass()

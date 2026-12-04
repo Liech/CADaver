@@ -1,13 +1,15 @@
 ﻿#include "Rendering/TriangulationAssetRenderer.h"
 
+#include "Database/Asset/TextureResource.h"
 #include "Database/Asset/TriangulationAsset.h"
 #include "Database/AssetComponent.h"
 #include "Database/Component/AnimationComponent.h"
 #include "Database/Component/SkeletonComponent.h"
-#include "Database/Component/TextureComponent.h"
 #include "Database/Component/TriangulationSkinningComponent.h"
 #include "Database/Component/UVComponent.h"
+#include "Database/Database.h"
 #include "Database/Preferences/RenderPreferences.h"
+#include "Database/Project.h"
 #include "Execution/GatedDatabase.h"
 #include "Rendering/Renderer.h"
 #include "Rendering/SkeletonOverlayRenderer.h"
@@ -225,7 +227,7 @@ void TriangulationAssetRenderer::ensureModulePipeline(Renderer& renderer, Triang
     }
 }
 
-TriangulationSurfaceModule* TriangulationAssetRenderer::resolveActiveModule(GatedDatabase& gatedDatabase, const AssetComponent*& outComponent) const
+TriangulationSurfaceModule* TriangulationAssetRenderer::resolveActiveModule(const Renderer& renderer, GatedDatabase& gatedDatabase, const AssetComponent*& outComponent) const
 {
     outComponent      = nullptr;
     auto uvComponents = asset->getAttachments<UVComponent>();
@@ -257,17 +259,16 @@ TriangulationSurfaceModule* TriangulationAssetRenderer::resolveActiveModule(Gate
 
     if (hasUVs)
     {
-        for (const auto& textureComponent : asset->getAttachments<TextureComponent>())
+        std::shared_ptr<const TextureResource> linkedTexture = renderer.getLinkedTexture(asset->getId());
+        if (linkedTexture && !linkedTexture->getTexture().isEmpty())
         {
-            if (!textureComponent->getTexture().isEmpty())
+            for (const auto& module : surfaceModules)
             {
-                for (const auto& module : surfaceModules)
+                auto* texturedModule = dynamic_cast<TexturedSurfaceModule*>(module.get());
+                if (texturedModule)
                 {
-                    if (module->isCompatible(textureComponent->getType()))
-                    {
-                        outComponent = textureComponent.get();
-                        return module.get();
-                    }
+                    texturedModule->setTextureResource(linkedTexture);
+                    return texturedModule;
                 }
             }
         }
@@ -383,8 +384,19 @@ void TriangulationAssetRenderer::render(Renderer& renderer, GatedDatabase& gated
     }
 
     const AssetComponent*       activeComponent = nullptr;
-    TriangulationSurfaceModule* activeModule    = resolveActiveModule(gatedDatabase, activeComponent);
+    TriangulationSurfaceModule* activeModule    = resolveActiveModule(renderer, gatedDatabase, activeComponent);
     activeModule->update(renderer.getDevice(), *asset, activeComponent);
+    if (auto* texturedModule = dynamic_cast<TexturedSurfaceModule*>(activeModule))
+    {
+        if (texturedModule->consumeResourcesChanged())
+        {
+            if (drawCmd)
+            {
+                drawCmd->wait();
+            }
+            descriptorSets.erase(texturedModule->getModuleKey());
+        }
+    }
     ensureModulePipeline(renderer, *activeModule);
 
     std::string key = activeModule->getModuleKey();

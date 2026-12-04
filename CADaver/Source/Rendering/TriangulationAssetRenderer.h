@@ -50,7 +50,7 @@ class TriangulationAssetRenderer : public AssetRenderer
     void                                initializeResources(Renderer& renderer);
     void                                ensureModulePipeline(Renderer& renderer, TriangulationSurfaceModule& module);
     void                                invalidatePipelines();
-    TriangulationSurfaceModule*         resolveActiveModule(GatedDatabase& gatedDatabase, const AssetComponent*& outComponent) const;
+    TriangulationSurfaceModule*         resolveActiveModule(const Renderer& renderer, GatedDatabase& gatedDatabase, const AssetComponent*& outComponent) const;
     std::shared_ptr<AnimationComponent> resolveSelectedAnimation(GatedDatabase& gatedDatabase) const;
     void                                rebuildVerticesAtTime(const std::shared_ptr<AnimationComponent>& selectedAnimation, double animationTime);
     void                                renderSelectedSkeleton(Renderer&                                  renderer,

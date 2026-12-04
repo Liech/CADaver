@@ -1,6 +1,7 @@
 ﻿#include "Commands/IO/SaveAssetCommand.h"
 
 #include "Database/Asset.h"
+#include "Database/Asset/TextureResource.h"
 #include "Database/Database.h"
 #include "IO/AssetSaver/AssetSaver.h"
 #include "IO/AssetSaver/AssetSaverFactory.h"
@@ -57,14 +58,24 @@ nlohmann::json SaveAssetCommand::execute(Database& database)
         return createErrorResponse("AssetNotFound", "Asset not found: " + assetGuid.toString());
     }
 
-    AssetSaverFactory factory;
-    auto              saver = factory.create(baseAsset->getType());
-    if (!saver)
+    std::shared_ptr<const Asset> assetToSave = baseAsset;
+    if (baseAsset->getType() == "Texture")
     {
-        return createErrorResponse("UnsupportedType", "Unsupported asset type: " + baseAsset->getType());
+        assetToSave = database.getProject().getLinkedTexture(assetGuid);
+        if (!assetToSave)
+        {
+            return createErrorResponse("TextureNotLinked", "TextureAsset has no linked TextureResource: " + assetGuid.toString());
+        }
     }
 
-    if (!saver->save(*baseAsset, destination))
+    AssetSaverFactory factory;
+    auto              saver = factory.create(assetToSave->getType());
+    if (!saver)
+    {
+        return createErrorResponse("UnsupportedType", "Unsupported asset type: " + assetToSave->getType());
+    }
+
+    if (!saver->save(*assetToSave, destination))
     {
         return createErrorResponse("WriteFailed", "Failed to save asset: " + baseAsset->getName());
     }

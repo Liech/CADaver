@@ -3,6 +3,7 @@
 #include "CADacomb/Texture/Texture.h"
 #include "CADacomb/Util/ProgressBar.h"
 #include "Database/Asset/TextureAsset.h"
+#include "Database/Asset/TextureResource.h"
 #include "Utility/IOValueGrabber.h"
 
 #include <memory>
@@ -14,7 +15,7 @@ TextureAssetLoader::~TextureAssetLoader() {}
 
 std::shared_ptr<Asset> TextureAssetLoader::load(const std::string& name, const Polyglot::Node& source) const
 {
-    CADacomb::ProgressBar bar(3, "Loading PNG texture asset");
+    CADacomb::ProgressBar bar(3, "Loading PNG texture resource");
 
     std::vector<uint8_t> bytes = IOValueGrabber::grabBytes(source);
     bar.addProgress(1);
@@ -32,10 +33,29 @@ std::shared_ptr<Asset> TextureAssetLoader::load(const std::string& name, const P
         return nullptr;
     }
 
-    auto asset = std::make_shared<TextureAsset>();
-    asset->setName(name);
-    asset->setTexture(texture);
+    auto resource = std::make_shared<TextureResource>();
+    resource->setName(name);
+    resource->setTexture(texture);
 
     bar.addProgress(1);
-    return asset;
+    return resource;
+}
+
+std::vector<std::shared_ptr<Asset>> TextureAssetLoader::loadBundle(const std::string& name, const Polyglot::Node& source) const
+{
+    std::shared_ptr<TextureResource> resource = std::dynamic_pointer_cast<TextureResource>(load(name + " (Texture)", source));
+    if (!resource)
+    {
+        return {};
+    }
+
+    auto plane = std::make_shared<TextureAsset>();
+    plane->setName(name);
+    if (resource->getTexture().getHeight() > 0)
+    {
+        double aspect = static_cast<double>(resource->getTexture().getWidth()) / static_cast<double>(resource->getTexture().getHeight());
+        plane->setWorldSize(glm::dvec2(aspect, 1.0));
+    }
+
+    return { plane, resource };
 }

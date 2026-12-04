@@ -2,6 +2,9 @@
 
 #include "CADacombRender/Texture/TextureImageConverter.h"
 #include "Database/Asset/TextureAsset.h"
+#include "Database/Asset/TextureResource.h"
+#include "Database/Database.h"
+#include "Database/Project.h"
 #include "Execution/GatedDatabase.h"
 #include "Rendering/Renderer.h"
 #include "Texture/TextureQuad_frag.h"
@@ -47,7 +50,13 @@ void TextureAssetRenderer::setAsset(const std::shared_ptr<const Asset>& newAsset
 
 void TextureAssetRenderer::render(Renderer& renderer, GatedDatabase& gatedDatabase, const Vulcant::Toolkit::SceneData& sceneData)
 {
-    if (!asset || asset->getTexture().isEmpty())
+    if (!asset)
+    {
+        return;
+    }
+
+    std::shared_ptr<const TextureResource> texResource = renderer.getLinkedTexture(asset->getId());
+    if (!texResource || texResource->getTexture().isEmpty())
     {
         return;
     }
@@ -57,12 +66,15 @@ void TextureAssetRenderer::render(Renderer& renderer, GatedDatabase& gatedDataba
         initializeResources(renderer);
     }
 
-    if (dirty || asset->getRevision() != lastRevision)
+    bool textureChanged = (texResource->getId() != lastTextureGuid) || (texResource->getRevision() != lastTextureRevision);
+    if (dirty || asset->getRevision() != lastRevision || textureChanged)
     {
         uploadQuadVertices();
-        uploadTextureImage(renderer);
-        lastRevision = asset->getRevision();
-        dirty        = false;
+        uploadTextureImage(renderer, *texResource);
+        lastRevision        = asset->getRevision();
+        lastTextureGuid     = texResource->getId();
+        lastTextureRevision = texResource->getRevision();
+        dirty               = false;
     }
 
     glm::ivec2 currentResolution = renderer.getColor().getResolution();
@@ -140,7 +152,7 @@ void TextureAssetRenderer::uploadQuadVertices()
     vertexBuffer->uploadToGPU(vertices.data(), vertices.size(), 0);
 }
 
-void TextureAssetRenderer::uploadTextureImage(Renderer& renderer)
+void TextureAssetRenderer::uploadTextureImage(Renderer& renderer, const TextureResource& resource)
 {
     auto& device = renderer.getDevice();
     if (drawCmd)
@@ -149,7 +161,7 @@ void TextureAssetRenderer::uploadTextureImage(Renderer& renderer)
     }
 
     descriptorSet.reset();
-    textureImage = CADacombRender::TextureImageConverter::toVulcantImage(device, asset->getTexture(), Vulcant::VulcantImageUsage::SampleOnly);
+    textureImage = CADacombRender::TextureImageConverter::toVulcantImage(device, resource.getTexture(), Vulcant::VulcantImageUsage::SampleOnly);
 
     std::vector<std::shared_ptr<Vulcant::VulcantResource>> set0 = { std::shared_ptr<Vulcant::VulcantResource>(sceneDataUbo->asResource()),
                                                                     std::shared_ptr<Vulcant::VulcantResource>(quadParamsUbo->asResource()) };

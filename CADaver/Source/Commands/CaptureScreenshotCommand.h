@@ -8,6 +8,7 @@
 
 class Renderer;
 class TextureAsset;
+class TextureResource;
 
 // Captures the current rendered viewport image and adds it as a TextureAsset to the project.
 class CaptureScreenshotCommand : public Command
@@ -29,8 +30,9 @@ class CaptureScreenshotCommand : public Command
     size_t getUndoSize() const override;
 
   private:
-    Renderer&                     renderer;
-    std::string                   assetName = "Screenshot";
-    std::shared_ptr<TextureAsset> createdAsset;
-    CADacomb::GUID                createdAssetGuid;
+    Renderer&                        renderer;
+    std::string                      assetName = "Screenshot";
+    std::shared_ptr<TextureAsset>    createdAsset;
+    std::shared_ptr<TextureResource> createdResource;
+    CADacomb::GUID                   createdAssetGuid;
 };

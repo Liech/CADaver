@@ -27,12 +27,13 @@ std::unique_ptr<AssetSaver> AssetSaverFactory::create(const std::string& assetTy
 
 void AssetSaverFactory::registerSavers()
 {
-    creators["Cad"]            = []() { return std::make_unique<CadAssetSaver>(); };
-    creators["Sdf"]            = []() { return std::make_unique<SdfAssetSaver>(); };
-    creators["Texture"]        = []() { return std::make_unique<TextureAssetSaver>(); };
-    creators["Triangulation"]  = []() { return std::make_unique<TriangulationAssetSaver>(); };
-    creators["VectorGraphics"] = []() { return std::make_unique<VectorGraphicsAssetSaver>(); };
-    creators["Voxel"]          = []() { return std::make_unique<VoxelAssetSaver>(); };
+    creators["Cad"]             = []() { return std::make_unique<CadAssetSaver>(); };
+    creators["Sdf"]             = []() { return std::make_unique<SdfAssetSaver>(); };
+    creators["Texture"]         = []() { return std::make_unique<TextureAssetSaver>(); };
+    creators["TextureResource"] = []() { return std::make_unique<TextureAssetSaver>(); };
+    creators["Triangulation"]   = []() { return std::make_unique<TriangulationAssetSaver>(); };
+    creators["VectorGraphics"]  = []() { return std::make_unique<VectorGraphicsAssetSaver>(); };
+    creators["Voxel"]           = []() { return std::make_unique<VoxelAssetSaver>(); };
 }
 
 #ifdef ISTESTPROJECT

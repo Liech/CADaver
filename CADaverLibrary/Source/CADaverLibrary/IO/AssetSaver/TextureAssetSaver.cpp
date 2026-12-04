@@ -1,7 +1,7 @@
 ﻿#include "IO/AssetSaver/TextureAssetSaver.h"
 
 #include "CADacomb/Util/ProgressBar.h"
-#include "Database/Asset/TextureAsset.h"
+#include "Database/Asset/TextureResource.h"
 #include "Utility/IOValueGrabber.h"
 
 #include <vector>
@@ -12,14 +12,14 @@ TextureAssetSaver::~TextureAssetSaver() {}
 
 bool TextureAssetSaver::save(const Asset& asset, const Polyglot::Node& destination) const
 {
-    CADacomb::ProgressBar bar(2, "Saving PNG texture asset");
+    CADacomb::ProgressBar bar(2, "Saving PNG texture resource");
     if (bar.isCanceled())
     {
         return false;
     }
 
-    const auto&          textureAsset = static_cast<const TextureAsset&>(asset);
-    std::vector<uint8_t> bytes        = textureAsset.getTexture().encodeToPngMemory();
+    const auto&          textureResource = static_cast<const TextureResource&>(asset);
+    std::vector<uint8_t> bytes           = textureResource.getTexture().encodeToPngMemory();
     bar.addProgress(1);
 
     if (bar.isCanceled())
@@ -46,8 +46,8 @@ TEST_CASE("TextureAssetSaver/RoundTripPng")
     auto tex = std::make_shared<CADacomb::Texture::Texture>(2, 2, glm::u8vec4(10, 20, 30, 255));
     tex->setPixel(1, 1, glm::u8vec4(250, 125, 0, 255));
 
-    TextureAsset asset;
-    asset.setTexture(tex);
+    TextureResource resource;
+    resource.setTexture(tex);
 
     std::vector<uint8_t> savedBytes;
     Polyglot::Node       destCallback(std::function<Polyglot::Node(const Polyglot::Node&)>(
@@ -58,11 +58,11 @@ TEST_CASE("TextureAssetSaver/RoundTripPng")
       }));
 
     TextureAssetSaver saver;
-    REQUIRE(saver.save(asset, destCallback));
+    REQUIRE(saver.save(resource, destCallback));
     REQUIRE_FALSE(savedBytes.empty());
 
     TextureAssetLoader loader;
-    auto               loaded = std::dynamic_pointer_cast<TextureAsset>(loader.load("TestTex", Polyglot::Node(savedBytes)));
+    auto               loaded = std::dynamic_pointer_cast<TextureResource>(loader.load("TestTex", Polyglot::Node(savedBytes)));
     REQUIRE(loaded != nullptr);
     CHECK(loaded->getTexture().getWidth() == 2);
     CHECK(loaded->getTexture().getHeight() == 2);

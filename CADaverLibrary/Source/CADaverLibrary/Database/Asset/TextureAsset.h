@@ -1,24 +1,21 @@
 ﻿#pragma once
 
-#include "CADacomb/Texture/Texture.h"
 #include "Database/Asset.h"
 
 #include <glm/glm.hpp>
 #include <memory>
 #include <string>
+#include <vector>
 
-// Headless data asset holding a 2D Texture placed in 3D space via its Asset transformation.
+// Headless 3D quad asset in world space that links to a TextureResource via TextureTargetPort.
 class TextureAsset : public Asset
 {
   public:
     TextureAsset();
     virtual ~TextureAsset();
 
-    std::string getType() const override;
-
-    const CADacomb::Texture::Texture& getTexture() const;
-    CADacomb::Texture::Texture&       getTexture();
-    void                              setTexture(std::shared_ptr<CADacomb::Texture::Texture> texture);
+    std::string                                              getType() const override;
+    std::vector<std::unique_ptr<CADacomb::SceneGraph::Port>> createPorts() const override;
 
     const glm::dvec2& getWorldSize() const;
     void              setWorldSize(const glm::dvec2& size);
@@ -29,6 +26,5 @@ class TextureAsset : public Asset
     void           fromJson(const nlohmann::json& json, const CADacomb::Scene::ResourceStore& resourceStore) override;
 
   private:
-    std::shared_ptr<CADacomb::Texture::Texture> texture;
-    glm::dvec2                                  worldSize = glm::dvec2(1.0, 1.0);
+    glm::dvec2 worldSize = glm::dvec2(1.0, 1.0);
 };

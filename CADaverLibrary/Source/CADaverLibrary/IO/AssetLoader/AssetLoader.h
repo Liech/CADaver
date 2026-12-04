@@ -4,6 +4,7 @@
 
 #include <memory>
 #include <string>
+#include <vector>
 
 class Asset;
 
@@ -14,5 +15,6 @@ class AssetLoader
     AssetLoader();
     virtual ~AssetLoader();
 
-    virtual std::shared_ptr<Asset> load(const std::string& name, const Polyglot::Node& source) const = 0;
+    virtual std::shared_ptr<Asset>              load(const std::string& name, const Polyglot::Node& source) const = 0;
+    virtual std::vector<std::shared_ptr<Asset>> loadBundle(const std::string& name, const Polyglot::Node& source) const;
 };

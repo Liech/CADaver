@@ -5,6 +5,7 @@
 
 #include <memory>
 #include <string>
+#include <vector>
 
 class Asset;
 
@@ -27,8 +28,8 @@ class LoadAssetCommand : public Command
     virtual size_t getUndoSize() const override;
 
   private:
-    std::string            name;
-    std::string            assetType;
-    Polyglot::Node         source;
-    std::shared_ptr<Asset> createdAsset;
+    std::string                         name;
+    std::string                         assetType;
+    Polyglot::Node                      source;
+    std::vector<std::shared_ptr<Asset>> createdAssets;
 };

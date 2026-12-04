@@ -9,6 +9,8 @@
 #include <memory>
 #include <vector>
 
+class TextureResource;
+
 // Headless project model managing assets through CADacomb::Scene::AssetRegistry without rendering dependencies.
 class Project
 {
@@ -20,7 +22,9 @@ class Project
     void removeAsset(const CADacomb::GUID& guid);
     void clear();
 
-    bool setAssetTransformation(const CADacomb::GUID& guid, const glm::dmat4& transformation);
+    bool                                   setAssetTransformation(const CADacomb::GUID& guid, const glm::dmat4& transformation);
+    bool                                   linkTexture(const CADacomb::GUID& textureResourceId, const CADacomb::GUID& targetAssetId);
+    std::shared_ptr<const TextureResource> getLinkedTexture(const CADacomb::GUID& targetAssetId) const;
 
     size_t                                    getAssetCount() const;
     bool                                      hasAsset(const CADacomb::GUID& guid) const;

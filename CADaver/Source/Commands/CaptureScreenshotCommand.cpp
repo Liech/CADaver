@@ -2,6 +2,7 @@
 
 #include "CADacombRender/Texture/TextureImageConverter.h"
 #include "Database/Asset/TextureAsset.h"
+#include "Database/Asset/TextureResource.h"
 #include "Database/Database.h"
 #include "Database/Project.h"
 #include "Rendering/Renderer.h"
@@ -60,11 +61,22 @@ nlohmann::json CaptureScreenshotCommand::execute(Database& database)
 {
     auto texture = std::make_shared<CADacomb::Texture::Texture>(CADacombRender::TextureImageConverter::fromVulcantImage(renderer.getColor()));
 
+    createdResource = std::make_shared<TextureResource>();
+    createdResource->setName(assetName + " (Texture)");
+    createdResource->setTexture(texture);
+
     createdAsset = std::make_shared<TextureAsset>();
     createdAsset->setName(assetName);
-    createdAsset->setTexture(texture);
+    if (texture->getHeight() > 0)
+    {
+        double aspect = static_cast<double>(texture->getWidth()) / static_cast<double>(texture->getHeight());
+        createdAsset->setWorldSize(glm::dvec2(aspect, 1.0));
+    }
     createdAssetGuid = createdAsset->getId();
+
     database.getProject().addAsset(createdAsset);
+    database.getProject().addAsset(createdResource);
+    database.getProject().linkTexture(createdResource->getId(), createdAsset->getId());
 
     return createResponse({
       { "assetGuid", createdAssetGuid.toString() },
@@ -82,13 +94,19 @@ bool CaptureScreenshotCommand::isUndoable() const
 void CaptureScreenshotCommand::undo(Database& database)
 {
     database.getProject().removeAsset(createdAssetGuid);
+    if (createdResource)
+    {
+        database.getProject().removeAsset(createdResource->getId());
+    }
 }
 
 void CaptureScreenshotCommand::redo(Database& database)
 {
-    if (createdAsset)
+    if (createdAsset && createdResource)
     {
         database.getProject().addAsset(createdAsset);
+        database.getProject().addAsset(createdResource);
+        database.getProject().linkTexture(createdResource->getId(), createdAsset->getId());
     }
 }
 
@@ -98,6 +116,10 @@ size_t CaptureScreenshotCommand::getUndoSize() const
     if (createdAsset)
     {
         size += createdAsset->getSizeInBytes();
+    }
+    if (createdResource)
+    {
+        size += createdResource->getSizeInBytes();
     }
     return size;
 }

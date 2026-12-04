@@ -2,6 +2,7 @@
 
 #include "AssetMeshParams.h"
 #include "AssetRenderer.h"
+#include "CADacomb/Util/GUID.h"
 #include "Vulcant/Toolkit/MeshRenderer.h"
 #include "Vulcant/Toolkit/SceneData.h"
 
@@ -21,6 +22,7 @@ namespace Vulcant
 
 class Renderer;
 class TextureAsset;
+class TextureResource;
 
 // Renders TextureAsset instances as double-sided textured quads in 3D space.
 class TextureAssetRenderer : public AssetRenderer
@@ -36,7 +38,7 @@ class TextureAssetRenderer : public AssetRenderer
   private:
     void initializeResources(Renderer& renderer);
     void uploadQuadVertices();
-    void uploadTextureImage(Renderer& renderer);
+    void uploadTextureImage(Renderer& renderer, const TextureResource& resource);
     void rebuildPipeline(Renderer& renderer);
 
     std::shared_ptr<const TextureAsset>              asset;
@@ -53,5 +55,7 @@ class TextureAssetRenderer : public AssetRenderer
     AssetMeshParams                                  quadParams{};
     glm::ivec2                                       lastResolution = glm::ivec2(0, 0);
     size_t                                           lastRevision   = 0;
-    bool                                             dirty          = true;
+    CADacomb::GUID                                   lastTextureGuid;
+    size_t                                           lastTextureRevision = 0;
+    bool                                             dirty               = true;
 };

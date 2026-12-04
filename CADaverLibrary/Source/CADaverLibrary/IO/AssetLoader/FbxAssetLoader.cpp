@@ -4,10 +4,10 @@
 #include "CADacomb/IO/FbxSceneData.h"
 #include "CADacomb/Triangle/Triangulation.h"
 #include "CADacomb/Util/ProgressBar.h"
+#include "Database/Asset/TextureResource.h"
 #include "Database/Asset/TriangulationAsset.h"
 #include "Database/Component/AnimationComponent.h"
 #include "Database/Component/SkeletonComponent.h"
-#include "Database/Component/TextureComponent.h"
 #include "Database/Component/TriangulationSkinningComponent.h"
 #include "Database/Component/UVComponent.h"
 #include "Utility/IOValueGrabber.h"
@@ -20,6 +20,16 @@ FbxAssetLoader::FbxAssetLoader() {}
 FbxAssetLoader::~FbxAssetLoader() {}
 
 std::shared_ptr<Asset> FbxAssetLoader::load(const std::string& name, const Polyglot::Node& source) const
+{
+    std::vector<std::shared_ptr<Asset>> bundle = loadBundle(name, source);
+    if (bundle.empty())
+    {
+        return nullptr;
+    }
+    return bundle.front();
+}
+
+std::vector<std::shared_ptr<Asset>> FbxAssetLoader::loadBundle(const std::string& name, const Polyglot::Node& source) const
 {
     CADacomb::ProgressBar bar(3, "Loading FBX asset");
 
@@ -47,7 +57,7 @@ std::shared_ptr<Asset> FbxAssetLoader::load(const std::string& name, const Polyg
 
     if (!sceneData || !sceneData->hasTriangulation() || bar.isCanceled())
     {
-        return nullptr;
+        return {};
     }
 
     auto asset = std::make_shared<TriangulationAsset>();
@@ -62,12 +72,15 @@ std::shared_ptr<Asset> FbxAssetLoader::load(const std::string& name, const Polyg
         asset->addComponent(uvComponent);
     }
 
+    std::vector<std::shared_ptr<Asset>> result;
+    result.push_back(asset);
+
     if (sceneData->hasDiffuseTexture())
     {
-        auto texComponent = std::make_shared<TextureComponent>();
-        texComponent->setName("Texture");
-        texComponent->setTexture(std::shared_ptr<CADacomb::Texture::Texture>(sceneData->takeDiffuseTexture()));
-        asset->addComponent(texComponent);
+        auto textureResource = std::make_shared<TextureResource>();
+        textureResource->setName(name + " (Texture)");
+        textureResource->setTexture(std::shared_ptr<CADacomb::Texture::Texture>(sceneData->takeDiffuseTexture()));
+        result.push_back(textureResource);
     }
 
     if (sceneData->hasSkeleton())
@@ -98,7 +111,7 @@ std::shared_ptr<Asset> FbxAssetLoader::load(const std::string& name, const Polyg
     }
 
     bar.addProgress(1);
-    return asset;
+    return result;
 }
 
 #ifdef ISTESTPROJECT
@@ -212,7 +225,7 @@ TEST_CASE("FbxReader/ExtractsUVsAndExternalPngTexture")
 
     auto           sceneData = CADacomb::IO::FbxReader::loadSceneFromFile(fbxPath.string());
     FbxAssetLoader loader;
-    auto           loadedAsset = std::dynamic_pointer_cast<TriangulationAsset>(loader.load("TexturedTri", Polyglot::Node(fbxPath.string())));
+    auto           loadedBundle = loader.loadBundle("TexturedTri", Polyglot::Node(fbxPath.string()));
     std::filesystem::remove_all(tempDir);
 
     REQUIRE(sceneData != nullptr);
@@ -229,14 +242,16 @@ TEST_CASE("FbxReader/ExtractsUVsAndExternalPngTexture")
     CHECK(sceneData->getDiffuseTexture()->getHeight() == 2);
     CHECK(sceneData->getDiffuseTexture()->getPixel(1, 0) == glm::u8vec4(250, 10, 20, 255));
 
+    REQUIRE(loadedBundle.size() == 2);
+    auto loadedAsset = std::dynamic_pointer_cast<TriangulationAsset>(loadedBundle[0]);
     REQUIRE(loadedAsset != nullptr);
     auto attachedUVs = loadedAsset->getAttachments<UVComponent>();
     REQUIRE(attachedUVs.size() == 1);
     CHECK(attachedUVs[0]->getUVs().getCornerCount() == 3);
 
-    auto attachedTextures = loadedAsset->getAttachments<TextureComponent>();
-    REQUIRE(attachedTextures.size() == 1);
-    CHECK(attachedTextures[0]->getTexture().getPixel(1, 0) == glm::u8vec4(250, 10, 20, 255));
+    auto loadedTextureResource = std::dynamic_pointer_cast<TextureResource>(loadedBundle[1]);
+    REQUIRE(loadedTextureResource != nullptr);
+    CHECK(loadedTextureResource->getTexture().getPixel(1, 0) == glm::u8vec4(250, 10, 20, 255));
 }
 
 TEST_CASE("FbxReader/ExtractsSkeletonSkinningAndAnimationClips")
