@@ -10,7 +10,7 @@
 class GatedDatabase;
 class UndoStack;
 
-// Drives an ImGuizmo transform handle for a single asset. Each drag frame executes a TransformAsset command with a shared merge GUID so one drag is merged into one undo step.
+// Drives an ImGuizmo transform handle for a single asset. Each drag frame executes an UpdateConnectionParameters command with a shared merge GUID so one drag is merged into one undo step.
 class AssetGizmoController
 {
   public:
@@ -29,18 +29,20 @@ class AssetGizmoController
 
     GizmoOverlay   overlay;
     CADacomb::GUID assetGuid;
+    CADacomb::GUID parentAttachmentGuid;
     CADacomb::GUID dragMergeGuid;
-    glm::dvec3     hitPointWorld   = glm::dvec3(0.0);
-    glm::dvec3     localHitPoint   = glm::dvec3(0.0);
-    glm::dvec3     aabbCenter      = glm::dvec3(0.0);
-    glm::dmat4     assetTransform  = glm::dmat4(1.0);
-    glm::dmat4     gizmoStart      = glm::dmat4(1.0);
-    glm::dmat4     gizmoCurrent    = glm::dmat4(1.0);
-    glm::dmat4     assetStart      = glm::dmat4(1.0);
-    size_t         undoCount       = 0;
-    size_t         redoCount       = 0;
-    bool           active          = false;
-    bool           needsRefresh    = false;
-    bool           localHitPending = false;
-    bool           dragging        = false;
+    glm::dvec3     hitPointWorld        = glm::dvec3(0.0);
+    glm::dvec3     localHitPoint        = glm::dvec3(0.0);
+    glm::dvec3     aabbCenter           = glm::dvec3(0.0);
+    glm::dmat4     assetTransform       = glm::dmat4(1.0);
+    glm::dmat4     parentWorldTransform = glm::dmat4(1.0);
+    glm::dmat4     gizmoStart           = glm::dmat4(1.0);
+    glm::dmat4     gizmoCurrent         = glm::dmat4(1.0);
+    glm::dmat4     assetStart           = glm::dmat4(1.0);
+    size_t         undoCount            = 0;
+    size_t         redoCount            = 0;
+    bool           active               = false;
+    bool           needsRefresh         = false;
+    bool           localHitPending      = false;
+    bool           dragging             = false;
 };

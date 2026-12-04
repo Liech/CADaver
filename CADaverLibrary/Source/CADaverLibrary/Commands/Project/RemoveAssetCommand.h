@@ -1,14 +1,17 @@
 ﻿#pragma once
 
+#include "CADacomb/Scene/Asset/UndoSnapshot.h"
 #include "CADacomb/Util/GUID.h"
 #include "Execution/Command.h"
 
-#include <glm/glm.hpp>
-#include <memory>
+#include <vector>
 
-class Asset;
+namespace CADacomb::SceneGraph
+{
+    class SceneGraph;
+}
 
-// Command to remove an asset from the project by GUID.
+// Command to remove an asset and its attached subtree from the project.
 class RemoveAssetCommand : public Command
 {
   public:
@@ -28,7 +31,10 @@ class RemoveAssetCommand : public Command
     virtual size_t getUndoSize() const override;
 
   private:
-    CADacomb::GUID         assetGuid;
-    std::shared_ptr<Asset> removedAsset;
-    glm::dmat4             removedTransformation{ 1.0 };
+    static std::vector<CADacomb::GUID> collectSubtree(const CADacomb::SceneGraph::SceneGraph& graph, const CADacomb::GUID& rootId);
+
+    CADacomb::GUID                assetGuid;
+    std::vector<CADacomb::GUID>   removedAssetIds;
+    CADacomb::Scene::UndoSnapshot undoSnapshot;
+    size_t                        undoByteSize = 0;
 };

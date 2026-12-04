@@ -117,8 +117,12 @@ source_group("Source/IO/AssetSaver" FILES ${IO_AssetSaver_Files})
 set(Command_Project_Files
     "Source/CADaverLibrary/Commands/Project/ClearProjectCommand.h"
     "Source/CADaverLibrary/Commands/Project/ClearProjectCommand.cpp"
+    "Source/CADaverLibrary/Commands/Project/DuplicateAssetCommand.h"
+    "Source/CADaverLibrary/Commands/Project/DuplicateAssetCommand.cpp"
     "Source/CADaverLibrary/Commands/Project/RemoveAssetCommand.h"
     "Source/CADaverLibrary/Commands/Project/RemoveAssetCommand.cpp"
+    "Source/CADaverLibrary/Commands/Project/RenameAssetCommand.h"
+    "Source/CADaverLibrary/Commands/Project/RenameAssetCommand.cpp"
     "Source/CADaverLibrary/Commands/Project/GetAssetNamesCommand.h"
     "Source/CADaverLibrary/Commands/Project/GetAssetNamesCommand.cpp"
     "Source/CADaverLibrary/Commands/Project/GetAssetsCommand.h"
@@ -367,10 +371,6 @@ set(Utility_Files
     "Source/CADaverLibrary/Utility/LuaSVOField.cpp"
     "Source/CADaverLibrary/Utility/MatrixJson.h"
     "Source/CADaverLibrary/Utility/MatrixJson.cpp"
-    "Source/CADaverLibrary/Commands/Transform/TransformAssetCommand.h"
-    "Source/CADaverLibrary/Commands/Transform/TransformAssetCommand.cpp"
-    "Source/CADaverLibrary/Commands/Transform/GetTransformationAssetCommand.h"
-    "Source/CADaverLibrary/Commands/Transform/GetTransformationAssetCommand.cpp"
 )
 source_group("Source/Utility" FILES ${Utility_Files})
 

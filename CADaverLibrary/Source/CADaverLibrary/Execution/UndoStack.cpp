@@ -174,12 +174,20 @@ TEST_CASE("UndoStack/MergesTransformCommandsWithSameMergeGuid")
     GatedDatabase gatedDatabase;
     UndoStack     stack(gatedDatabase);
 
-    Polyglot::Node genRes    = gatedDatabase.execute({
+    Polyglot::Node genRes         = gatedDatabase.execute({
       {    "type", "GenerateBaseShape" },
       { "version",                   1 },
       {   "shape",              "cube" }
     });
-    std::string    assetGuid = genRes["assetGuid"].asString();
+    std::string    assetGuid      = genRes["assetGuid"].asString();
+    nlohmann::json connsRes       = gatedDatabase
+                                      .execute({
+                                        {    "type", "GetNodeConnections" },
+                                        { "version",                    1 },
+                                        {    "node",            assetGuid }
+    })
+                                      .toJson();
+    std::string    connectionGuid = connsRes.at("connections")[0].at("Id").get<std::string>();
     stack.clear();
 
     CADacomb::GUID mergeGuid = CADacomb::GUID::random();
@@ -187,37 +195,39 @@ TEST_CASE("UndoStack/MergesTransformCommandsWithSameMergeGuid")
     glm::dmat4     t2        = glm::translate(glm::dmat4(1.0), glm::dvec3(5.0, 0.0, 0.0));
 
     gatedDatabase.execute({
-      {           "type",       "TransformAsset" },
-      {        "version",                      1 },
-      {      "assetGuid",              assetGuid },
-      { "transformation", MatrixJson::toJson(t1) },
-      {      "mergeGuid",   mergeGuid.toString() }
+      {             "type", "UpdateConnectionParameters" },
+      {          "version",                            1 },
+      {       "connection",               connectionGuid },
+      { "parentParameters",       MatrixJson::toJson(t1) },
+      {  "childParameters",      nlohmann::json::array() },
+      {        "mergeGuid",         mergeGuid.toString() }
     });
     gatedDatabase.execute({
-      {           "type",       "TransformAsset" },
-      {        "version",                      1 },
-      {      "assetGuid",              assetGuid },
-      { "transformation", MatrixJson::toJson(t2) },
-      {      "mergeGuid",   mergeGuid.toString() }
+      {             "type", "UpdateConnectionParameters" },
+      {          "version",                            1 },
+      {       "connection",               connectionGuid },
+      { "parentParameters",       MatrixJson::toJson(t2) },
+      {  "childParameters",      nlohmann::json::array() },
+      {        "mergeGuid",         mergeGuid.toString() }
     });
 
     REQUIRE(stack.getUndoHistory().size() == 1);
 
     stack.undo();
     Polyglot::Node afterUndo = gatedDatabase.execute({
-      {      "type", "GetTransformationAsset" },
-      {   "version",                        1 },
-      { "assetGuid",                assetGuid }
+      {    "type", "GetTransform" },
+      { "version",              1 },
+      {    "node",      assetGuid }
     });
-    CHECK(MatrixJson::fromJson(afterUndo["transformation"].toJson()) == glm::dmat4(1.0));
+    CHECK(MatrixJson::fromJson(afterUndo["transform"].toJson()) == glm::dmat4(1.0));
 
     stack.redo();
     Polyglot::Node afterRedo = gatedDatabase.execute({
-      {      "type", "GetTransformationAsset" },
-      {   "version",                        1 },
-      { "assetGuid",                assetGuid }
+      {    "type", "GetTransform" },
+      { "version",              1 },
+      {    "node",      assetGuid }
     });
-    CHECK(MatrixJson::fromJson(afterRedo["transformation"].toJson()) == t2);
+    CHECK(MatrixJson::fromJson(afterRedo["transform"].toJson()) == t2);
 }
 
 TEST_CASE("UndoStack/DoesNotMergeWithZeroOrDifferentMergeGuid")
@@ -225,12 +235,20 @@ TEST_CASE("UndoStack/DoesNotMergeWithZeroOrDifferentMergeGuid")
     GatedDatabase gatedDatabase;
     UndoStack     stack(gatedDatabase);
 
-    Polyglot::Node genRes    = gatedDatabase.execute({
+    Polyglot::Node genRes         = gatedDatabase.execute({
       {    "type", "GenerateBaseShape" },
       { "version",                   1 },
       {   "shape",              "cube" }
     });
-    std::string    assetGuid = genRes["assetGuid"].asString();
+    std::string    assetGuid      = genRes["assetGuid"].asString();
+    nlohmann::json connsRes       = gatedDatabase
+                                      .execute({
+                                        {    "type", "GetNodeConnections" },
+                                        { "version",                    1 },
+                                        {    "node",            assetGuid }
+    })
+                                      .toJson();
+    std::string    connectionGuid = connsRes.at("connections")[0].at("Id").get<std::string>();
     stack.clear();
 
     glm::dmat4 t1 = glm::translate(glm::dmat4(1.0), glm::dvec3(1.0, 0.0, 0.0));
@@ -238,25 +256,28 @@ TEST_CASE("UndoStack/DoesNotMergeWithZeroOrDifferentMergeGuid")
     glm::dmat4 t3 = glm::translate(glm::dmat4(1.0), glm::dvec3(3.0, 0.0, 0.0));
 
     gatedDatabase.execute({
-      {           "type",                       "TransformAsset" },
-      {        "version",                                      1 },
-      {      "assetGuid",                              assetGuid },
-      { "transformation",                 MatrixJson::toJson(t1) },
-      {      "mergeGuid", "00000000-0000-0000-0000-000000000000" }
+      {             "type",           "UpdateConnectionParameters" },
+      {          "version",                                      1 },
+      {       "connection",                         connectionGuid },
+      { "parentParameters",                 MatrixJson::toJson(t1) },
+      {  "childParameters",                nlohmann::json::array() },
+      {        "mergeGuid", "00000000-0000-0000-0000-000000000000" }
     });
     gatedDatabase.execute({
-      {           "type",                       "TransformAsset" },
-      {        "version",                                      1 },
-      {      "assetGuid",                              assetGuid },
-      { "transformation",                 MatrixJson::toJson(t2) },
-      {      "mergeGuid", "00000000-0000-0000-0000-000000000000" }
+      {             "type",           "UpdateConnectionParameters" },
+      {          "version",                                      1 },
+      {       "connection",                         connectionGuid },
+      { "parentParameters",                 MatrixJson::toJson(t2) },
+      {  "childParameters",                nlohmann::json::array() },
+      {        "mergeGuid", "00000000-0000-0000-0000-000000000000" }
     });
     gatedDatabase.execute({
-      {           "type",                    "TransformAsset" },
-      {        "version",                                   1 },
-      {      "assetGuid",                           assetGuid },
-      { "transformation",              MatrixJson::toJson(t3) },
-      {      "mergeGuid", CADacomb::GUID::random().toString() }
+      {             "type",        "UpdateConnectionParameters" },
+      {          "version",                                   1 },
+      {       "connection",                      connectionGuid },
+      { "parentParameters",              MatrixJson::toJson(t3) },
+      {  "childParameters",             nlohmann::json::array() },
+      {        "mergeGuid", CADacomb::GUID::random().toString() }
     });
 
     CHECK(stack.getUndoHistory().size() == 3);

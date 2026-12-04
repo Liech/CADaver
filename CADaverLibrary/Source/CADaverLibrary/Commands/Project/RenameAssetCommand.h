@@ -3,14 +3,14 @@
 #include "CADacomb/Util/GUID.h"
 #include "Execution/Command.h"
 
-#include <glm/glm.hpp>
+#include <string>
 
-// Command to set the absolute transformation matrix of an asset.
-class TransformAssetCommand : public Command
+// Command to rename an asset in the project.
+class RenameAssetCommand : public Command
 {
   public:
-    TransformAssetCommand();
-    virtual ~TransformAssetCommand();
+    RenameAssetCommand();
+    virtual ~RenameAssetCommand();
 
     virtual std::string getType() const override;
     virtual int         getVersion() const override;
@@ -26,11 +26,8 @@ class TransformAssetCommand : public Command
     virtual void   redo(Database& database) override;
     virtual size_t getUndoSize() const override;
 
-    virtual bool isMergeable() const override;
-    virtual bool merge(const Command& other) override;
-
   private:
-    CADacomb::GUID assetGuid;
-    glm::dmat4     transformation{ 1.0 };
-    glm::dmat4     previousTransformation{ 1.0 };
+    CADacomb::GUID asset;
+    std::string    name;
+    std::string    previousName;
 };

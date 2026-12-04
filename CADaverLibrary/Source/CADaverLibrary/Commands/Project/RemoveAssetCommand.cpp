@@ -1,6 +1,9 @@
 ﻿#include "Commands/Project/RemoveAssetCommand.h"
 
+#include "CADacomb/Scene/SceneGraph/Port/PortFactory.h"
+#include "CADacomb/Scene/SceneGraph/SceneGraph.h"
 #include "Database/Asset.h"
+#include "Database/Asset/CadaverAssetFactory.h"
 #include "Database/Database.h"
 
 RemoveAssetCommand::RemoveAssetCommand() {}
@@ -21,7 +24,7 @@ std::string RemoveAssetCommand::getDescription() const
 {
     return "Command: RemoveAsset\n"
            "Version: 1\n"
-           "Purpose: Removes an asset from the project by GUID.\n\n"
+           "Purpose: Removes an asset and its attached subtree from the project.\n\n"
            "Input Syntax (JSON):\n"
            "{\n"
            "  \"type\": \"RemoveAsset\",\n"
@@ -40,19 +43,36 @@ std::string RemoveAssetCommand::getDescription() const
 
 void RemoveAssetCommand::setInput(const Polyglot::Node& node)
 {
-    assetGuid = node["assetGuid"].asString();
+    assetGuid = CADacomb::GUID(node["assetGuid"].asString());
 }
 
 nlohmann::json RemoveAssetCommand::execute(Database& database)
 {
-    removedAsset = database.getProject().getAsset(assetGuid);
-    if (!removedAsset)
+    if (!database.getProject().hasAsset(assetGuid))
     {
         return createErrorResponse("AssetNotFound", "Asset not found: " + assetGuid.toString());
     }
 
-    removedTransformation = removedAsset->getWorldTransform();
-    database.getProject().removeAsset(assetGuid);
+    CADacomb::Scene::AssetRegistry&                         registry = database.getProject().getAssetRegistry();
+    std::shared_ptr<const CADacomb::SceneGraph::SceneGraph> graph    = registry.getSceneGraph().lock();
+
+    removedAssetIds = collectSubtree(*graph, assetGuid);
+    undoByteSize    = 0;
+    for (const CADacomb::GUID& id : removedAssetIds)
+    {
+        std::shared_ptr<Asset> target = database.getProject().getAsset(id);
+        if (target)
+        {
+            undoByteSize += target->getSizeInBytes();
+        }
+    }
+
+    undoSnapshot = registry.createUndoSnapshot(removedAssetIds);
+
+    for (const CADacomb::GUID& id : removedAssetIds)
+    {
+        database.getProject().removeAsset(id);
+    }
 
     return createResponse({
       { "assetGuid", assetGuid.toString() }
@@ -61,60 +81,109 @@ nlohmann::json RemoveAssetCommand::execute(Database& database)
 
 bool RemoveAssetCommand::isUndoable() const
 {
-    return removedAsset != nullptr;
+    return !removedAssetIds.empty();
 }
 
 void RemoveAssetCommand::undo(Database& database)
 {
-    if (removedAsset)
+    if (!removedAssetIds.empty())
     {
-        database.getProject().addAsset(removedAsset);
-        database.getProject().setAssetTransformation(removedAsset->getId(), removedTransformation);
+        CadaverAssetFactory               assetFactory;
+        CADacomb::SceneGraph::PortFactory portFactory;
+        database.getProject().getAssetRegistry().restoreUndoSnapshot(undoSnapshot, assetFactory, portFactory);
     }
 }
 
 void RemoveAssetCommand::redo(Database& database)
 {
-    if (removedAsset)
+    for (const CADacomb::GUID& id : removedAssetIds)
     {
-        database.getProject().removeAsset(removedAsset->getId());
+        database.getProject().removeAsset(id);
     }
 }
 
 size_t RemoveAssetCommand::getUndoSize() const
 {
-    return sizeof(RemoveAssetCommand) + (removedAsset ? removedAsset->getSizeInBytes() : 0);
+    return sizeof(RemoveAssetCommand) + undoByteSize;
+}
+
+std::vector<CADacomb::GUID> RemoveAssetCommand::collectSubtree(const CADacomb::SceneGraph::SceneGraph& graph, const CADacomb::GUID& rootId)
+{
+    std::vector<CADacomb::GUID> result;
+    result.push_back(rootId);
+
+    for (size_t i = 0; i < result.size(); i++)
+    {
+        for (const std::weak_ptr<const CADacomb::SceneGraph::PortConnection>& weakChild : graph.getChildAttachments(result[i]))
+        {
+            std::shared_ptr<const CADacomb::SceneGraph::PortConnection> childConn = weakChild.lock();
+            if (childConn)
+            {
+                result.push_back(childConn->getChildNodeId());
+            }
+        }
+    }
+
+    return result;
 }
 
 #ifdef ISTESTPROJECT
+#include "CADacomb/Scene/SceneGraph/Port/MatrixPort.h"
 #include "Database/Asset/TriangulationAsset.h"
 
 #include <catch2/catch_test_macros.hpp>
 #include <glm/gtc/matrix_transform.hpp>
 
-TEST_CASE("RemoveAssetCommand/UndoRestoresWorldTransform")
+TEST_CASE("RemoveAssetCommand/UndoRestoresWorldTransformAndSubtree")
 {
     Database   database;
-    auto       asset           = std::make_shared<TriangulationAsset>();
+    auto       parentAsset     = std::make_shared<TriangulationAsset>();
+    auto       childAsset      = std::make_shared<TriangulationAsset>();
     glm::dmat4 targetTransform = glm::translate(glm::dmat4(1.0), glm::dvec3(4.0, 5.0, 6.0));
-    database.getProject().addAsset(asset);
-    REQUIRE(database.getProject().setAssetTransformation(asset->getId(), targetTransform));
+    database.getProject().addAsset(parentAsset);
+    database.getProject().addAsset(childAsset);
+
+    CADacomb::Scene::AssetRegistry&                         registry = database.getProject().getAssetRegistry();
+    std::shared_ptr<const CADacomb::SceneGraph::SceneGraph> graph    = registry.getSceneGraph().lock();
+
+    std::shared_ptr<const CADacomb::SceneGraph::PortConnection> parentRootAttach = graph->getParentAttachment(parentAsset->getId()).lock();
+    REQUIRE(registry.updateConnectionParameters(parentRootAttach->getId(), CADacomb::SceneGraph::MatrixPort::toParameters(targetTransform), {}));
+
+    auto           parentMatrixPort   = std::make_unique<CADacomb::SceneGraph::MatrixPort>();
+    CADacomb::GUID parentMatrixPortId = parentMatrixPort->getId();
+    REQUIRE(registry.addPort(parentAsset->getId(), std::move(parentMatrixPort)));
+
+    std::shared_ptr<const CADacomb::SceneGraph::PortConnection> childRootAttach = graph->getParentAttachment(childAsset->getId()).lock();
+    REQUIRE(registry.disconnect(childRootAttach->getId()));
+
+    std::shared_ptr<const CADacomb::SceneGraph::SceneNode> childNode = childAsset->getSceneNode().lock();
+    CADacomb::SceneGraph::PortConnection                   attachConn;
+    attachConn.setMode(CADacomb::SceneGraph::ConnectionMode::Attach);
+    attachConn.setParentNodeId(parentAsset->getId());
+    attachConn.setParentPortId(parentMatrixPortId);
+    attachConn.setParentParameters(CADacomb::SceneGraph::MatrixPort::toParameters(glm::dmat4(1.0)));
+    attachConn.setChildNodeId(childAsset->getId());
+    attachConn.setChildPortId(childNode->getPorts()[0]->getId());
+    REQUIRE(registry.connect(attachConn));
 
     RemoveAssetCommand cmd;
     cmd.setInput(Polyglot::Node({
-      {      "type",             "RemoveAsset" },
-      {   "version",                         1 },
-      { "assetGuid", asset->getId().toString() }
+      {      "type",                   "RemoveAsset" },
+      {   "version",                               1 },
+      { "assetGuid", parentAsset->getId().toString() }
     }));
     nlohmann::json result = cmd.execute(database);
     CHECK(result.at("type").get<std::string>() == "RemoveAsset");
-    CHECK_FALSE(database.getProject().hasAsset(asset->getId()));
+    CHECK_FALSE(database.getProject().hasAsset(parentAsset->getId()));
+    CHECK_FALSE(database.getProject().hasAsset(childAsset->getId()));
 
     cmd.undo(database);
-    REQUIRE(database.getProject().hasAsset(asset->getId()));
-    CHECK(asset->getWorldTransform() == targetTransform);
+    REQUIRE(database.getProject().hasAsset(parentAsset->getId()));
+    REQUIRE(database.getProject().hasAsset(childAsset->getId()));
+    CHECK(database.getProject().getAsset(parentAsset->getId())->getWorldTransform() == targetTransform);
 
     cmd.redo(database);
-    CHECK_FALSE(database.getProject().hasAsset(asset->getId()));
+    CHECK_FALSE(database.getProject().hasAsset(parentAsset->getId()));
+    CHECK_FALSE(database.getProject().hasAsset(childAsset->getId()));
 }
 #endif

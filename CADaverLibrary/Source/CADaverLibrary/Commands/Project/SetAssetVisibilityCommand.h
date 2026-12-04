@@ -3,7 +3,15 @@
 #include "CADacomb/Util/GUID.h"
 #include "Execution/Command.h"
 
-// Command to set the visibility state of an asset.
+#include <utility>
+#include <vector>
+
+namespace CADacomb::SceneGraph
+{
+    class SceneGraph;
+}
+
+// Command to set the visibility state of an asset and optionally its attached subtree.
 class SetAssetVisibilityCommand : public Command
 {
   public:
@@ -25,7 +33,10 @@ class SetAssetVisibilityCommand : public Command
     virtual size_t getUndoSize() const override;
 
   private:
-    CADacomb::GUID assetGuid;
-    bool           visible         = true;
-    bool           previousVisible = true;
+    static std::vector<CADacomb::GUID> collectSubtree(const CADacomb::SceneGraph::SceneGraph& graph, const CADacomb::GUID& rootId);
+
+    CADacomb::GUID                               assetGuid;
+    bool                                         visible   = true;
+    bool                                         recursive = false;
+    std::vector<std::pair<CADacomb::GUID, bool>> previousVisibilities;
 };

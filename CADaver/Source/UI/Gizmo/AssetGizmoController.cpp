@@ -104,13 +104,16 @@ void AssetGizmoController::render(GatedDatabase& gatedDatabase, UndoStack& undoS
     glm::dmat4 current(gizmoMatrix);
     if (isUsing && (manipulated || current != gizmoCurrent))
     {
-        gizmoCurrent = current;
+        gizmoCurrent            = current;
+        glm::dmat4 desiredWorld = ComposeAssetTransform(gizmoCurrent, gizmoStart, assetStart);
+        glm::dmat4 desiredLocal = glm::inverse(parentWorldTransform) * desiredWorld;
         gatedDatabase.execute({
-          { "type", "TransformAsset" },
-          { "version", 1 },
-          { "assetGuid", assetGuid.toString() },
-          { "transformation", MatrixJson::toJson(ComposeAssetTransform(gizmoCurrent, gizmoStart, assetStart)) },
-          { "mergeGuid", dragMergeGuid.toString() }
+          {             "type",     "UpdateConnectionParameters" },
+          {          "version",                                1 },
+          {       "connection",  parentAttachmentGuid.toString() },
+          { "parentParameters", MatrixJson::toJson(desiredLocal) },
+          {  "childParameters",          nlohmann::json::array() },
+          {        "mergeGuid",         dragMergeGuid.toString() }
         });
         recordUndoSizes(undoStack);
     }
@@ -142,16 +145,59 @@ glm::dmat4 AssetGizmoController::ComposeAssetTransform(const glm::dmat4& gizmoCu
 void AssetGizmoController::refresh(GatedDatabase& gatedDatabase, UndoStack& undoStack)
 {
     Polyglot::Node transformResult = gatedDatabase.execute({
-      {      "type", "GetTransformationAsset" },
-      {   "version",                        1 },
-      { "assetGuid",     assetGuid.toString() }
+      {    "type",       "GetTransform" },
+      { "version",                    1 },
+      {    "node", assetGuid.toString() }
     });
-    if (transformResult["type"].asString() != "GetTransformationAsset")
+    if (transformResult["type"].asString() != "GetTransform")
     {
         active = false;
         return;
     }
-    assetTransform = MatrixJson::fromJson(transformResult["transformation"].toJson());
+    assetTransform = MatrixJson::fromJson(transformResult["transform"].toJson());
+
+    nlohmann::json connectionsRes = gatedDatabase
+                                      .execute({
+                                        {    "type", "GetNodeConnections" },
+                                        { "version",                    1 },
+                                        {    "node", assetGuid.toString() }
+    })
+                                      .toJson();
+    if (connectionsRes.at("type").get<std::string>() != "GetNodeConnections")
+    {
+        active = false;
+        return;
+    }
+
+    parentAttachmentGuid = CADacomb::GUID();
+    CADacomb::GUID parentNodeGuid;
+    for (const nlohmann::json& conn : connectionsRes.at("connections"))
+    {
+        if (conn.at("Mode").get<std::string>() == "Attach" && conn.at("ChildNodeId").get<std::string>() == assetGuid.toString())
+        {
+            parentAttachmentGuid = CADacomb::GUID(conn.at("Id").get<std::string>());
+            parentNodeGuid       = CADacomb::GUID(conn.at("ParentNodeId").get<std::string>());
+            break;
+        }
+    }
+
+    if (parentAttachmentGuid.isEmpty())
+    {
+        active = false;
+        return;
+    }
+
+    Polyglot::Node parentTransformResult = gatedDatabase.execute({
+      {    "type",            "GetTransform" },
+      { "version",                         1 },
+      {    "node", parentNodeGuid.toString() }
+    });
+    if (parentTransformResult["type"].asString() != "GetTransform")
+    {
+        active = false;
+        return;
+    }
+    parentWorldTransform = MatrixJson::fromJson(parentTransformResult["transform"].toJson());
 
     nlohmann::json aabb = gatedDatabase
                             .execute({

@@ -40,12 +40,14 @@
 #include "Commands/Preferences/UpdateSdfPreferencesCommand.h"
 #include "Commands/Preferences/UpdateUIPreferencesCommand.h"
 #include "Commands/Project/ClearProjectCommand.h"
+#include "Commands/Project/DuplicateAssetCommand.h"
 #include "Commands/Project/GetAssetCountCommand.h"
 #include "Commands/Project/GetAssetInfoCommand.h"
 #include "Commands/Project/GetAssetNamesCommand.h"
 #include "Commands/Project/GetAssetVisibilityCommand.h"
 #include "Commands/Project/GetAssetsCommand.h"
 #include "Commands/Project/RemoveAssetCommand.h"
+#include "Commands/Project/RenameAssetCommand.h"
 #include "Commands/Project/SetAssetVisibilityCommand.h"
 #include "Commands/SceneGraph/CanConnectPortsCommand.h"
 #include "Commands/SceneGraph/ConnectPortsCommand.h"
@@ -67,8 +69,6 @@
 #include "Commands/Task/GetTaskStateCommand.h"
 #include "Commands/Time/GetCurrentTimeCommand.h"
 #include "Commands/Time/StepTimeCommand.h"
-#include "Commands/Transform/GetTransformationAssetCommand.h"
-#include "Commands/Transform/TransformAssetCommand.h"
 
 #include <algorithm>
 
@@ -125,6 +125,8 @@ void CommandFactory::registerCommands()
     registerCommand("UpdateComponent", []() { return std::make_unique<UpdateComponentCommand>(); });
     registerCommand("RemoveComponent", []() { return std::make_unique<RemoveComponentCommand>(); });
     registerCommand("RemoveAsset", []() { return std::make_unique<RemoveAssetCommand>(); });
+    registerCommand("RenameAsset", []() { return std::make_unique<RenameAssetCommand>(); });
+    registerCommand("DuplicateAsset", []() { return std::make_unique<DuplicateAssetCommand>(); });
     registerCommand("ClearProject", []() { return std::make_unique<ClearProjectCommand>(); });
     registerCommand("ConvertCadToStl", []() { return std::make_unique<ConvertCadToStlCommand>(); });
     registerCommand("ConvertCadToSvo", []() { return std::make_unique<ConvertCadToSvoCommand>(); });
@@ -174,8 +176,6 @@ void CommandFactory::registerCommands()
     registerCommand("SelectAsset", []() { return std::make_unique<SelectAssetCommand>(); });
     registerCommand("ClearSelection", []() { return std::make_unique<ClearSelectionCommand>(); });
     registerCommand("GetAssetSelection", []() { return std::make_unique<GetAssetSelectionCommand>(); });
-    registerCommand("TransformAsset", []() { return std::make_unique<TransformAssetCommand>(); });
-    registerCommand("GetTransformationAsset", []() { return std::make_unique<GetTransformationAssetCommand>(); });
     registerCommand("GetSelectedAssets", []() { return std::make_unique<GetSelectedAssetsCommand>(); });
     registerCommand("PickAsset", []() { return std::make_unique<PickAssetCommand>(); });
     registerCommand("StepTime", []() { return std::make_unique<StepTimeCommand>(); });
@@ -198,6 +198,8 @@ TEST_CASE("CommandFactory/DefaultRegisteredCommands")
     CommandFactory factory;
     CHECK(factory.create("NonExistent") == nullptr);
     CHECK(factory.create("RemoveAsset") != nullptr);
+    CHECK(factory.create("RenameAsset") != nullptr);
+    CHECK(factory.create("DuplicateAsset") != nullptr);
     CHECK(factory.create("ClearProject") != nullptr);
     CHECK(factory.create("GetAssetCount") != nullptr);
     CHECK(factory.create("GetAssetInfo") != nullptr);
@@ -239,8 +241,6 @@ TEST_CASE("CommandFactory/DefaultRegisteredCommands")
     CHECK(factory.create("SelectAsset") != nullptr);
     CHECK(factory.create("ClearSelection") != nullptr);
     CHECK(factory.create("GetAssetSelection") != nullptr);
-    CHECK(factory.create("TransformAsset") != nullptr);
-    CHECK(factory.create("GetTransformationAsset") != nullptr);
     CHECK(factory.create("GetSelectedAssets") != nullptr);
     CHECK(factory.create("PickAsset") != nullptr);
     CHECK(factory.create("CalculateConnectedComponents") != nullptr);

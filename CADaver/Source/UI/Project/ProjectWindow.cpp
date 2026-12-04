@@ -130,7 +130,8 @@ void ProjectWindow::render(GatedDatabase& gatedDatabase, Windows& windows)
                       {      "type", "SetAssetVisibility" },
                       {   "version",                    1 },
                       { "assetGuid", assetGuid.toString() },
-                      {   "visible",           !isVisible }
+                      {   "visible",           !isVisible },
+                      { "recursive",                false }
                     });
                 }
                 ImGui::SameLine();

@@ -220,12 +220,19 @@ TEST_CASE("StepTimeCommand/MergedInteractiveRunMatchesSingleHeadlessCommand")
         });
         floorGuidOut            = floorRes["assetGuid"].asString();
 
-        glm::dmat4 floorTf = glm::translate(glm::dmat4(1.0), glm::dvec3(0.0, -1.0, 0.0));
+        glm::dmat4     floorTf    = glm::translate(glm::dmat4(1.0), glm::dvec3(0.0, -1.0, 0.0));
+        nlohmann::json floorConns = db.execute({
+                                                 {    "type", "GetNodeConnections" },
+                                                 { "version",                    1 },
+                                                 {    "node",         floorGuidOut }
+        })
+                                      .toJson();
         db.execute({
-          {           "type",            "TransformAsset" },
-          {        "version",                           1 },
-          {      "assetGuid",                floorGuidOut },
-          { "transformation", MatrixJson::toJson(floorTf) }
+          {             "type",                                "UpdateConnectionParameters" },
+          {          "version",                                                           1 },
+          {       "connection", floorConns.at("connections")[0].at("Id").get<std::string>() },
+          { "parentParameters",                                 MatrixJson::toJson(floorTf) },
+          {  "childParameters",                                     nlohmann::json::array() }
         });
         db.execute({
           {          "type",                             "AddComponent" },
@@ -243,12 +250,19 @@ TEST_CASE("StepTimeCommand/MergedInteractiveRunMatchesSingleHeadlessCommand")
         });
         cubeGuidOut            = cubeRes["assetGuid"].asString();
 
-        glm::dmat4 cubeTf = glm::translate(glm::dmat4(1.0), glm::dvec3(0.0, 3.0, 0.0));
+        glm::dmat4     cubeTf    = glm::translate(glm::dmat4(1.0), glm::dvec3(0.0, 3.0, 0.0));
+        nlohmann::json cubeConns = db.execute({
+                                                {    "type", "GetNodeConnections" },
+                                                { "version",                    1 },
+                                                {    "node",          cubeGuidOut }
+        })
+                                     .toJson();
         db.execute({
-          {           "type",           "TransformAsset" },
-          {        "version",                          1 },
-          {      "assetGuid",                cubeGuidOut },
-          { "transformation", MatrixJson::toJson(cubeTf) }
+          {             "type",                               "UpdateConnectionParameters" },
+          {          "version",                                                          1 },
+          {       "connection", cubeConns.at("connections")[0].at("Id").get<std::string>() },
+          { "parentParameters",                                 MatrixJson::toJson(cubeTf) },
+          {  "childParameters",                                    nlohmann::json::array() }
         });
         db.execute({
           {          "type",                              "AddComponent" },
@@ -289,11 +303,11 @@ TEST_CASE("StepTimeCommand/MergedInteractiveRunMatchesSingleHeadlessCommand")
     CHECK(timeAfterSteps["currentTime"].asDouble() == Catch::Approx(static_cast<double>(steps) * dt));
 
     Polyglot::Node incTransformRes   = interactiveDb.execute({
-      {      "type", "GetTransformationAsset" },
-      {   "version",                        1 },
-      { "assetGuid",              incCubeGuid }
+      {    "type", "GetTransform" },
+      { "version",              1 },
+      {    "node",    incCubeGuid }
     });
-    glm::dmat4     incFinalTransform = MatrixJson::fromJson(incTransformRes["transformation"].toJson());
+    glm::dmat4     incFinalTransform = MatrixJson::fromJson(incTransformRes["transform"].toJson());
     CHECK(incFinalTransform[3].y < 3.0);
 
     GatedDatabase headlessDb;
@@ -308,11 +322,11 @@ TEST_CASE("StepTimeCommand/MergedInteractiveRunMatchesSingleHeadlessCommand")
     });
 
     Polyglot::Node headlessTransformRes   = headlessDb.execute({
-      {      "type", "GetTransformationAsset" },
-      {   "version",                        1 },
-      { "assetGuid",         headlessCubeGuid }
+      {    "type",   "GetTransform" },
+      { "version",                1 },
+      {    "node", headlessCubeGuid }
     });
-    glm::dmat4     headlessFinalTransform = MatrixJson::fromJson(headlessTransformRes["transformation"].toJson());
+    glm::dmat4     headlessFinalTransform = MatrixJson::fromJson(headlessTransformRes["transform"].toJson());
 
     CHECK(incFinalTransform == headlessFinalTransform);
 
@@ -324,11 +338,11 @@ TEST_CASE("StepTimeCommand/MergedInteractiveRunMatchesSingleHeadlessCommand")
     CHECK(timeAfterUndo["currentTime"].asDouble() == Catch::Approx(0.0));
 
     Polyglot::Node undoneRes = interactiveDb.execute({
-      {      "type", "GetTransformationAsset" },
-      {   "version",                        1 },
-      { "assetGuid",              incCubeGuid }
+      {    "type", "GetTransform" },
+      { "version",              1 },
+      {    "node",    incCubeGuid }
     });
-    CHECK(MatrixJson::fromJson(undoneRes["transformation"].toJson()) == glm::translate(glm::dmat4(1.0), glm::dvec3(0.0, 3.0, 0.0)));
+    CHECK(MatrixJson::fromJson(undoneRes["transform"].toJson()) == glm::translate(glm::dmat4(1.0), glm::dvec3(0.0, 3.0, 0.0)));
 
     interactiveUndo.redo();
     Polyglot::Node timeAfterRedo = interactiveDb.execute({
@@ -338,11 +352,11 @@ TEST_CASE("StepTimeCommand/MergedInteractiveRunMatchesSingleHeadlessCommand")
     CHECK(timeAfterRedo["currentTime"].asDouble() == Catch::Approx(static_cast<double>(steps) * dt));
 
     Polyglot::Node redoneRes = interactiveDb.execute({
-      {      "type", "GetTransformationAsset" },
-      {   "version",                        1 },
-      { "assetGuid",              incCubeGuid }
+      {    "type", "GetTransform" },
+      { "version",              1 },
+      {    "node",    incCubeGuid }
     });
-    CHECK(MatrixJson::fromJson(redoneRes["transformation"].toJson()) == incFinalTransform);
+    CHECK(MatrixJson::fromJson(redoneRes["transform"].toJson()) == incFinalTransform);
 }
 
 TEST_CASE("StepTimeCommand/CadAssetRigidBodySimulation")

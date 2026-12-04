@@ -1,5 +1,6 @@
 ﻿#include "Commands/Project/SetAssetVisibilityCommand.h"
 
+#include "CADacomb/Scene/SceneGraph/SceneGraph.h"
 #include "Database/Asset.h"
 #include "Database/Database.h"
 
@@ -21,13 +22,14 @@ std::string SetAssetVisibilityCommand::getDescription() const
 {
     return "Command: SetAssetVisibility\n"
            "Version: 1\n"
-           "Purpose: Sets the visibility state of an asset.\n\n"
+           "Purpose: Sets the visibility state of an asset and optionally its attached subtree.\n\n"
            "Input Syntax (JSON):\n"
            "{\n"
            "  \"type\": \"SetAssetVisibility\",\n"
            "  \"version\": 1,\n"
            "  \"assetGuid\": <string>,\n"
-           "  \"visible\": <bool>\n"
+           "  \"visible\": <bool>,\n"
+           "  \"recursive\": <bool>\n"
            "}\n\n"
            "Input Stream: None\n"
            "Output Stream: None\n\n"
@@ -49,18 +51,38 @@ void SetAssetVisibilityCommand::setInput(const Polyglot::Node& node)
 {
     assetGuid = CADacomb::GUID(node["assetGuid"].asString());
     visible   = node["visible"].asBool();
+    recursive = node["recursive"].asBool();
 }
 
 nlohmann::json SetAssetVisibilityCommand::execute(Database& database)
 {
-    auto asset = database.getProject().getAsset(assetGuid);
-    if (!asset)
+    std::shared_ptr<Asset> rootAsset = database.getProject().getAsset(assetGuid);
+    if (!rootAsset)
     {
         return createErrorResponse("AssetNotFound", "Asset not found: " + assetGuid.toString());
     }
 
-    previousVisible = asset->getVisible();
-    asset->setVisible(visible);
+    previousVisibilities.clear();
+    std::vector<CADacomb::GUID> targets;
+    if (recursive)
+    {
+        std::shared_ptr<const CADacomb::SceneGraph::SceneGraph> graph = database.getProject().getSceneGraph().lock();
+        targets                                                       = collectSubtree(*graph, assetGuid);
+    }
+    else
+    {
+        targets.push_back(assetGuid);
+    }
+
+    for (const CADacomb::GUID& id : targets)
+    {
+        std::shared_ptr<Asset> target = database.getProject().getAsset(id);
+        if (target)
+        {
+            previousVisibilities.emplace_back(id, target->getVisible());
+            target->setVisible(visible);
+        }
+    }
 
     return createResponse({
       { "assetGuid", assetGuid.toString() },
@@ -75,28 +97,55 @@ bool SetAssetVisibilityCommand::isUndoable() const
 
 void SetAssetVisibilityCommand::undo(Database& database)
 {
-    auto asset = database.getProject().getAsset(assetGuid);
-    if (asset)
+    for (const std::pair<CADacomb::GUID, bool>& entry : previousVisibilities)
     {
-        asset->setVisible(previousVisible);
+        std::shared_ptr<Asset> target = database.getProject().getAsset(entry.first);
+        if (target)
+        {
+            target->setVisible(entry.second);
+        }
     }
 }
 
 void SetAssetVisibilityCommand::redo(Database& database)
 {
-    auto asset = database.getProject().getAsset(assetGuid);
-    if (asset)
+    for (const std::pair<CADacomb::GUID, bool>& entry : previousVisibilities)
     {
-        asset->setVisible(visible);
+        std::shared_ptr<Asset> target = database.getProject().getAsset(entry.first);
+        if (target)
+        {
+            target->setVisible(visible);
+        }
     }
 }
 
 size_t SetAssetVisibilityCommand::getUndoSize() const
 {
-    return sizeof(SetAssetVisibilityCommand);
+    return sizeof(SetAssetVisibilityCommand) + previousVisibilities.size() * sizeof(std::pair<CADacomb::GUID, bool>);
+}
+
+std::vector<CADacomb::GUID> SetAssetVisibilityCommand::collectSubtree(const CADacomb::SceneGraph::SceneGraph& graph, const CADacomb::GUID& rootId)
+{
+    std::vector<CADacomb::GUID> result;
+    result.push_back(rootId);
+
+    for (size_t i = 0; i < result.size(); i++)
+    {
+        for (const std::weak_ptr<const CADacomb::SceneGraph::PortConnection>& weakChild : graph.getChildAttachments(result[i]))
+        {
+            std::shared_ptr<const CADacomb::SceneGraph::PortConnection> childConn = weakChild.lock();
+            if (childConn)
+            {
+                result.push_back(childConn->getChildNodeId());
+            }
+        }
+    }
+
+    return result;
 }
 
 #ifdef ISTESTPROJECT
+#include "CADacomb/Scene/SceneGraph/Port/MatrixPort.h"
 #include "Database/Asset/TriangulationAsset.h"
 #include "Polyglot/Node.h"
 
@@ -112,7 +161,8 @@ TEST_CASE("SetAssetVisibilityCommand/SetsVisibilityAndSupportsUndoRedo")
     SetAssetVisibilityCommand cmd;
     cmd.setInput(Polyglot::Node({
       { "assetGuid", asset->getId().toString() },
-      {   "visible",                     false }
+      {   "visible",                     false },
+      { "recursive",                     false }
     }));
 
     size_t         initialRev = asset->getRevision();
@@ -130,13 +180,59 @@ TEST_CASE("SetAssetVisibilityCommand/SetsVisibilityAndSupportsUndoRedo")
     CHECK(asset->getVisible() == false);
 }
 
+TEST_CASE("SetAssetVisibilityCommand/RecursiveUpdatesSubtree")
+{
+    Database database;
+    auto     parentAsset = std::make_shared<TriangulationAsset>();
+    auto     childAsset  = std::make_shared<TriangulationAsset>();
+    database.getProject().addAsset(parentAsset);
+    database.getProject().addAsset(childAsset);
+
+    CADacomb::Scene::AssetRegistry&                         registry = database.getProject().getAssetRegistry();
+    std::shared_ptr<const CADacomb::SceneGraph::SceneGraph> graph    = registry.getSceneGraph().lock();
+
+    auto           parentMatrixPort   = std::make_unique<CADacomb::SceneGraph::MatrixPort>();
+    CADacomb::GUID parentMatrixPortId = parentMatrixPort->getId();
+    REQUIRE(registry.addPort(parentAsset->getId(), std::move(parentMatrixPort)));
+
+    std::shared_ptr<const CADacomb::SceneGraph::PortConnection> childRootAttach = graph->getParentAttachment(childAsset->getId()).lock();
+    REQUIRE(registry.disconnect(childRootAttach->getId()));
+
+    std::shared_ptr<const CADacomb::SceneGraph::SceneNode> childNode = childAsset->getSceneNode().lock();
+    CADacomb::SceneGraph::PortConnection                   attachConn;
+    attachConn.setMode(CADacomb::SceneGraph::ConnectionMode::Attach);
+    attachConn.setParentNodeId(parentAsset->getId());
+    attachConn.setParentPortId(parentMatrixPortId);
+    attachConn.setParentParameters(CADacomb::SceneGraph::MatrixPort::toParameters(glm::dmat4(1.0)));
+    attachConn.setChildNodeId(childAsset->getId());
+    attachConn.setChildPortId(childNode->getPorts()[0]->getId());
+    REQUIRE(registry.connect(attachConn));
+
+    SetAssetVisibilityCommand cmd;
+    cmd.setInput(Polyglot::Node({
+      { "assetGuid", parentAsset->getId().toString() },
+      {   "visible",                           false },
+      { "recursive",                            true }
+    }));
+
+    nlohmann::json res = cmd.execute(database);
+    CHECK(res.at("type").get<std::string>() == "SetAssetVisibility");
+    CHECK_FALSE(parentAsset->getVisible());
+    CHECK_FALSE(childAsset->getVisible());
+
+    cmd.undo(database);
+    CHECK(parentAsset->getVisible());
+    CHECK(childAsset->getVisible());
+}
+
 TEST_CASE("SetAssetVisibilityCommand/AssetNotFound")
 {
     Database                  database;
     SetAssetVisibilityCommand cmd;
     cmd.setInput(Polyglot::Node({
       { "assetGuid", CADacomb::GUID::random().toString() },
-      {   "visible",                               false }
+      {   "visible",                               false },
+      { "recursive",                               false }
     }));
 
     nlohmann::json res = cmd.execute(database);
