@@ -28,6 +28,12 @@
 #include "Commands/Geometry/SplitClustersToAssetsCommand.h"
 #include "Commands/IO/LoadAssetCommand.h"
 #include "Commands/IO/SaveAssetCommand.h"
+#include "Commands/Physics/CreateRigidBodyCommand.h"
+#include "Commands/Physics/CreateSoftBodyCommand.h"
+#include "Commands/Physics/GetRigidBodyCommand.h"
+#include "Commands/Physics/GetSoftBodyCommand.h"
+#include "Commands/Physics/UpdateRigidBodyCommand.h"
+#include "Commands/Physics/UpdateSoftBodyCommand.h"
 #include "Commands/Preferences/Query/GetCameraPreferencesCommand.h"
 #include "Commands/Preferences/Query/GetRenderPreferencesCommand.h"
 #include "Commands/Preferences/Query/GetSVOPreferencesCommand.h"
@@ -161,6 +167,12 @@ void CommandFactory::registerCommands()
     registerCommand("CreateTextNote", []() { return std::make_unique<CreateTextNoteCommand>(); });
     registerCommand("GetTextNote", []() { return std::make_unique<GetTextNoteCommand>(); });
     registerCommand("UpdateTextNote", []() { return std::make_unique<UpdateTextNoteCommand>(); });
+    registerCommand("CreateRigidBody", []() { return std::make_unique<CreateRigidBodyCommand>(); });
+    registerCommand("GetRigidBody", []() { return std::make_unique<GetRigidBodyCommand>(); });
+    registerCommand("UpdateRigidBody", []() { return std::make_unique<UpdateRigidBodyCommand>(); });
+    registerCommand("CreateSoftBody", []() { return std::make_unique<CreateSoftBodyCommand>(); });
+    registerCommand("GetSoftBody", []() { return std::make_unique<GetSoftBodyCommand>(); });
+    registerCommand("UpdateSoftBody", []() { return std::make_unique<UpdateSoftBodyCommand>(); });
     registerCommand("GetCameraPreferences", []() { return std::make_unique<GetCameraPreferencesCommand>(); });
     registerCommand("GetRenderPreferences", []() { return std::make_unique<GetRenderPreferencesCommand>(); });
     registerCommand("GetSVOPreferences", []() { return std::make_unique<GetSVOPreferencesCommand>(); });
@@ -271,6 +283,12 @@ TEST_CASE("CommandFactory/DefaultRegisteredCommands")
     CHECK(factory.create("CreateTextNote") != nullptr);
     CHECK(factory.create("GetTextNote") != nullptr);
     CHECK(factory.create("UpdateTextNote") != nullptr);
-    CHECK(factory.getAllCommands().size() == 71);
+    CHECK(factory.create("CreateRigidBody") != nullptr);
+    CHECK(factory.create("GetRigidBody") != nullptr);
+    CHECK(factory.create("UpdateRigidBody") != nullptr);
+    CHECK(factory.create("CreateSoftBody") != nullptr);
+    CHECK(factory.create("GetSoftBody") != nullptr);
+    CHECK(factory.create("UpdateSoftBody") != nullptr);
+    CHECK(factory.getAllCommands().size() == 77);
 }
 #endif

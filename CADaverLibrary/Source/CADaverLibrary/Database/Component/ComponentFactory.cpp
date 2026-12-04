@@ -2,9 +2,7 @@
 
 #include "Database/Component/AnimationComponent.h"
 #include "Database/Component/FaceValuesComponent.h"
-#include "Database/Component/RigidBodyComponent.h"
 #include "Database/Component/SkeletonComponent.h"
-#include "Database/Component/SoftBodyComponent.h"
 #include "Database/Component/TriangulationSkinningComponent.h"
 #include "Database/Component/UVComponent.h"
 
@@ -44,8 +42,6 @@ void ComponentFactory::registerComponent(const std::string& type, std::function<
 void ComponentFactory::registerComponents()
 {
     registerComponent("FaceValues", []() { return std::make_shared<FaceValuesComponent>(); });
-    registerComponent("RigidBody", []() { return std::make_shared<RigidBodyComponent>(); });
-    registerComponent("SoftBody", []() { return std::make_shared<SoftBodyComponent>(); });
     registerComponent("UV", []() { return std::make_shared<UVComponent>(); });
     registerComponent("Skeleton", []() { return std::make_shared<SkeletonComponent>(); });
     registerComponent("TriangulationSkinning", []() { return std::make_shared<TriangulationSkinningComponent>(); });
@@ -63,14 +59,6 @@ TEST_CASE("ComponentFactory/CreateRegisteredComponents")
     auto faceValues = factory.create("FaceValues");
     REQUIRE(faceValues != nullptr);
     CHECK(faceValues->getType() == "FaceValues");
-
-    auto rigidBody = factory.create("RigidBody");
-    REQUIRE(rigidBody != nullptr);
-    CHECK(rigidBody->getType() == "RigidBody");
-
-    auto softBody = factory.create("SoftBody");
-    REQUIRE(softBody != nullptr);
-    CHECK(softBody->getType() == "SoftBody");
 
     auto uv = factory.create("UV");
     REQUIRE(uv != nullptr);

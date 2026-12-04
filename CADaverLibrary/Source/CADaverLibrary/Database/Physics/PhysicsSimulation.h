@@ -9,9 +9,10 @@
 #include <map>
 #include <memory>
 
+class Asset;
 class Project;
 
-// Manages the active physics engine session for stepping project assets with RigidBody or SoftBody components.
+// Manages the active physics engine session for stepping project assets linked to RigidBodyResource or SoftBodyResource.
 class PhysicsSimulation
 {
   public:
@@ -22,8 +23,9 @@ class PhysicsSimulation
     void step(Project& project, double deltaTime, const CADacomb::GUID& sessionMergeGuid);
 
   private:
-    bool isZeroGuid(const CADacomb::GUID& guid) const;
-    void rebuildWorld(Project& project);
+    bool                         isZeroGuid(const CADacomb::GUID& guid) const;
+    void                         rebuildWorld(Project& project);
+    std::shared_ptr<const Asset> getLinkedPhysicsResource(const Project& project, const CADacomb::GUID& assetId) const;
 
     std::unique_ptr<CADacomb::Physics::Physics>                             physics;
     std::map<CADacomb::GUID, std::shared_ptr<CADacomb::Physics::RigidBody>> bodies;

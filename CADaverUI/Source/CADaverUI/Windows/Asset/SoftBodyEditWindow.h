@@ -1,12 +1,11 @@
 ﻿#pragma once
 
 #include "CADacomb/Util/GUID.h"
-#include "Component/AssetComboBox.h"
 #include "Windows/Window.h"
 
 #include <string>
 
-// Window for configuring a SoftBodyComponent attached to a TriangulationAsset.
+// Window for configuring a SoftBodyResource in the project.
 class SoftBodyEditWindow : public Window
 {
   public:
@@ -17,14 +16,12 @@ class SoftBodyEditWindow : public Window
     std::string getDescription() const override;
     void        render() override;
 
-    void setTarget(const CADacomb::GUID& targetAssetGuid, const CADacomb::GUID& targetComponentGuid);
+    void setTarget(const CADacomb::GUID& targetBodyGuid);
 
   private:
-    void dispatchUpdate(const CADacomb::GUID& selectedAssetGuid);
+    void dispatchUpdate();
 
-    AssetComboBox  assetComboBox;
-    CADacomb::GUID currentComponentGuid;
-    std::string    cachedName;
+    CADacomb::GUID currentBodyGuid;
     std::string    cachedMode               = "Volumetric";
     float          cachedMass               = 1.0f;
     float          cachedPressure           = 2000.0f;

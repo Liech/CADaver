@@ -1,6 +1,7 @@
 ﻿#include "Database/Asset/VoxelAsset.h"
 
 #include "CADacomb/Volume/SVO/SVOFile.h"
+#include "Database/Port/PhysicsTargetPort.h"
 
 #include <sstream>
 #include <stdexcept>
@@ -12,6 +13,13 @@ VoxelAsset::~VoxelAsset() {}
 std::string VoxelAsset::getType() const
 {
     return "Voxel";
+}
+
+std::vector<std::unique_ptr<CADacomb::SceneGraph::Port>> VoxelAsset::createPorts() const
+{
+    std::vector<std::unique_ptr<CADacomb::SceneGraph::Port>> ports = Asset::createPorts();
+    ports.push_back(std::make_unique<PhysicsTargetPort>());
+    return ports;
 }
 
 const CADacomb::SVO<bool>& VoxelAsset::getSVO() const

@@ -14,7 +14,8 @@ class VoxelAsset : public Asset
     VoxelAsset();
     virtual ~VoxelAsset();
 
-    std::string getType() const override;
+    std::string                                              getType() const override;
+    std::vector<std::unique_ptr<CADacomb::SceneGraph::Port>> createPorts() const override;
 
     const CADacomb::SVO<bool>& getSVO() const;
     CADacomb::SVO<bool>&       getSVO();

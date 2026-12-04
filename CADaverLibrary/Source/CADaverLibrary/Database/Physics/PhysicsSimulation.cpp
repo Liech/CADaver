@@ -1,11 +1,13 @@
 ﻿#include "Database/Physics/PhysicsSimulation.h"
 
 #include "CADacomb/Physics/Jolt/PhysicsJ.h"
+#include "CADacomb/Scene/SceneGraph/ConnectionMode.h"
+#include "CADacomb/Scene/SceneGraph/PortConnection.h"
 #include "Database/Asset/CadAsset.h"
+#include "Database/Asset/RigidBodyResource.h"
+#include "Database/Asset/SoftBodyResource.h"
 #include "Database/Asset/TriangulationAsset.h"
 #include "Database/Asset/VoxelAsset.h"
-#include "Database/Component/RigidBodyComponent.h"
-#include "Database/Component/SoftBodyComponent.h"
 #include "Database/Project.h"
 
 PhysicsSimulation::PhysicsSimulation() {}
@@ -84,38 +86,42 @@ void PhysicsSimulation::rebuildWorld(Project& project)
 
     for (const auto& asset : project.getAssets())
     {
-        auto sbAttachments = asset->getAttachments<SoftBodyComponent>();
-        if (!sbAttachments.empty())
-        {
-            if (auto triAsset = std::dynamic_pointer_cast<TriangulationAsset>(asset))
-            {
-                const auto& sbComp             = sbAttachments.front();
-                auto        sb                 = physics->createSoftBody(triAsset->getTriangulation(),
-                                                                         triAsset->getWorldTransform(),
-                                                                         sbComp->getMode(),
-                                                                         sbComp->getMass(),
-                                                                         sbComp->getPressure(),
-                                                                         sbComp->getEdgeCompliance(),
-                                                                         sbComp->getBendCompliance(),
-                                                                         sbComp->getVolumeCompliance(),
-                                                                         sbComp->getInternalResolution(),
-                                                                         sbComp->getDamping(),
-                                                                         sbComp->getFriction(),
-                                                                         sbComp->getRestitution(),
-                                                                         sbComp->getSolverIterations());
-                softBodies[triAsset->getId()]  = sb;
-                assetRevisions[asset->getId()] = asset->getRevision();
-                continue;
-            }
-        }
-
-        auto rbAttachments = asset->getAttachments<RigidBodyComponent>();
-        if (rbAttachments.empty())
+        std::shared_ptr<const Asset> physicsRes = getLinkedPhysicsResource(project, asset->getId());
+        if (!physicsRes)
         {
             continue;
         }
 
-        bool isStatic = rbAttachments.front()->isStatic();
+        if (auto sbRes = std::dynamic_pointer_cast<const SoftBodyResource>(physicsRes))
+        {
+            if (auto triAsset = std::dynamic_pointer_cast<TriangulationAsset>(asset))
+            {
+                auto sb                        = physics->createSoftBody(triAsset->getTriangulation(),
+                                                                         triAsset->getWorldTransform(),
+                                                                         sbRes->getMode(),
+                                                                         sbRes->getMass(),
+                                                                         sbRes->getPressure(),
+                                                                         sbRes->getEdgeCompliance(),
+                                                                         sbRes->getBendCompliance(),
+                                                                         sbRes->getVolumeCompliance(),
+                                                                         sbRes->getInternalResolution(),
+                                                                         sbRes->getDamping(),
+                                                                         sbRes->getFriction(),
+                                                                         sbRes->getRestitution(),
+                                                                         sbRes->getSolverIterations());
+                softBodies[triAsset->getId()]  = sb;
+                assetRevisions[asset->getId()] = asset->getRevision();
+            }
+            continue;
+        }
+
+        auto rbRes = std::dynamic_pointer_cast<const RigidBodyResource>(physicsRes);
+        if (!rbRes)
+        {
+            continue;
+        }
+
+        bool isStatic = rbRes->isStatic();
 
         if (auto voxelAsset = std::dynamic_pointer_cast<VoxelAsset>(asset))
         {
@@ -144,4 +150,22 @@ void PhysicsSimulation::rebuildWorld(Project& project)
         bodies[asset->getId()]         = body;
         assetRevisions[asset->getId()] = asset->getRevision();
     }
+}
+
+std::shared_ptr<const Asset> PhysicsSimulation::getLinkedPhysicsResource(const Project& project, const CADacomb::GUID& assetId) const
+{
+    std::shared_ptr<const CADacomb::SceneGraph::SceneGraph> graph = project.getSceneGraph().lock();
+    for (const std::weak_ptr<const CADacomb::SceneGraph::PortConnection>& weakConn : graph->getConnections(assetId))
+    {
+        std::shared_ptr<const CADacomb::SceneGraph::PortConnection> conn = weakConn.lock();
+        if (conn && conn->getMode() == CADacomb::SceneGraph::ConnectionMode::Link && conn->getParentNodeId() == assetId)
+        {
+            std::shared_ptr<const Asset> linked = project.getAsset(conn->getChildNodeId());
+            if (std::dynamic_pointer_cast<const RigidBodyResource>(linked) || std::dynamic_pointer_cast<const SoftBodyResource>(linked))
+            {
+                return linked;
+            }
+        }
+    }
+    return nullptr;
 }

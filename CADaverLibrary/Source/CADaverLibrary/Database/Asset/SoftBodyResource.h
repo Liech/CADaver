@@ -1,35 +1,31 @@
 ﻿#pragma once
 
 #include "CADacomb/Physics/SoftBodyMode.h"
-#include "Database/AssetComponent.h"
+#include "Database/Asset.h"
 
 #include <string>
 
-// SoftBody component attached to a TriangulationAsset to enable deformable soft body physics simulation.
-class SoftBodyComponent : public AssetComponent
+// Headless physics resource providing 1:1 soft body properties via a PhysicsSourcePort.
+class SoftBodyResource : public Asset
 {
   public:
-    SoftBodyComponent();
-    SoftBodyComponent(CADacomb::Physics::SoftBodyMode mode,
-                      double                          mass,
-                      double                          pressure,
-                      double                          edgeCompliance,
-                      double                          bendCompliance,
-                      double                          volumeCompliance,
-                      int                             internalResolution,
-                      double                          damping,
-                      double                          friction,
-                      double                          restitution,
-                      int                             solverIterations);
-    virtual ~SoftBodyComponent();
+    SoftBodyResource();
+    SoftBodyResource(CADacomb::Physics::SoftBodyMode mode,
+                     double                          mass,
+                     double                          pressure,
+                     double                          edgeCompliance,
+                     double                          bendCompliance,
+                     double                          volumeCompliance,
+                     int                             internalResolution,
+                     double                          damping,
+                     double                          friction,
+                     double                          restitution,
+                     int                             solverIterations);
+    virtual ~SoftBodyResource();
 
-    std::string getType() const override;
-    std::string getDescription() const override;
-    size_t      getSizeInBytes() const override;
-    bool        isCompatible(const std::string& assetType) const override;
-
-    nlohmann::json toDataJson() const override;
-    void           fromDataJson(const nlohmann::json& jsonObject) override;
+    std::string                                              getType() const override;
+    std::vector<std::unique_ptr<CADacomb::SceneGraph::Port>> createPorts() const override;
+    size_t                                                   getSizeInBytes() const override;
 
     CADacomb::Physics::SoftBodyMode getMode() const;
     void                            setMode(CADacomb::Physics::SoftBodyMode mode);
@@ -54,10 +50,13 @@ class SoftBodyComponent : public AssetComponent
     int                             getSolverIterations() const;
     void                            setSolverIterations(int solverIterations);
 
-  private:
     static std::string                     modeToString(CADacomb::Physics::SoftBodyMode mode);
     static CADacomb::Physics::SoftBodyMode modeFromString(const std::string& modeName);
 
+    nlohmann::json toJson(CADacomb::Scene::ResourceStore& resourceStore) const override;
+    void           fromJson(const nlohmann::json& json, const CADacomb::Scene::ResourceStore& resourceStore) override;
+
+  private:
     CADacomb::Physics::SoftBodyMode modeValue               = CADacomb::Physics::SoftBodyMode::Volumetric;
     double                          massValue               = 1.0;
     double                          pressureValue           = 2000.0;

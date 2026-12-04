@@ -3,6 +3,7 @@
 #include "CADacomb/CAD/Interface/Shape.h"
 #include "CADacomb/CAD/Interface/TessellationOptions.h"
 #include "CADacomb/CAD/Sm/KernelSm.h"
+#include "Database/Port/PhysicsTargetPort.h"
 
 #include <sstream>
 #include <stdexcept>
@@ -17,6 +18,13 @@ CadAsset::~CadAsset() {}
 std::string CadAsset::getType() const
 {
     return "Cad";
+}
+
+std::vector<std::unique_ptr<CADacomb::SceneGraph::Port>> CadAsset::createPorts() const
+{
+    std::vector<std::unique_ptr<CADacomb::SceneGraph::Port>> ports = Asset::createPorts();
+    ports.push_back(std::make_unique<PhysicsTargetPort>());
+    return ports;
 }
 
 const CADacomb::CAD::Shape& CadAsset::getCadShape() const

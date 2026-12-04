@@ -7,6 +7,8 @@
 #include <map>
 #include <vector>
 
+class Project;
+
 // Command to step the project time forward, updating time-dependent systems with undo and command merging support.
 class StepTimeCommand : public Command
 {
@@ -32,6 +34,8 @@ class StepTimeCommand : public Command
     double getDeltaTime() const;
 
   private:
+    bool hasLinkedSoftBody(const Project& project, const CADacomb::GUID& assetId) const;
+
     double                                            deltaTime    = 1.0 / 60.0;
     double                                            previousTime = 0.0;
     double                                            currentTime  = 0.0;

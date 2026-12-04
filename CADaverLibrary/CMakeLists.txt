@@ -148,6 +148,22 @@ set(Command_TextNote_Files
 )
 source_group("Source/Commands/TextNote" FILES ${Command_TextNote_Files})
 
+set(Command_Physics_Files
+    "Source/CADaverLibrary/Commands/Physics/CreateRigidBodyCommand.h"
+    "Source/CADaverLibrary/Commands/Physics/CreateRigidBodyCommand.cpp"
+    "Source/CADaverLibrary/Commands/Physics/GetRigidBodyCommand.h"
+    "Source/CADaverLibrary/Commands/Physics/GetRigidBodyCommand.cpp"
+    "Source/CADaverLibrary/Commands/Physics/UpdateRigidBodyCommand.h"
+    "Source/CADaverLibrary/Commands/Physics/UpdateRigidBodyCommand.cpp"
+    "Source/CADaverLibrary/Commands/Physics/CreateSoftBodyCommand.h"
+    "Source/CADaverLibrary/Commands/Physics/CreateSoftBodyCommand.cpp"
+    "Source/CADaverLibrary/Commands/Physics/GetSoftBodyCommand.h"
+    "Source/CADaverLibrary/Commands/Physics/GetSoftBodyCommand.cpp"
+    "Source/CADaverLibrary/Commands/Physics/UpdateSoftBodyCommand.h"
+    "Source/CADaverLibrary/Commands/Physics/UpdateSoftBodyCommand.cpp"
+)
+source_group("Source/Commands/Physics" FILES ${Command_Physics_Files})
+
 set(Command_SceneGraph_Files
     "Source/CADaverLibrary/Commands/SceneGraph/CanConnectPortsCommand.h"
     "Source/CADaverLibrary/Commands/SceneGraph/CanConnectPortsCommand.cpp"
@@ -315,10 +331,6 @@ set(Database_Files
     "Source/CADaverLibrary/Database/Component/ComponentFactory.cpp"
     "Source/CADaverLibrary/Database/Component/FaceValuesComponent.h"
     "Source/CADaverLibrary/Database/Component/FaceValuesComponent.cpp"
-    "Source/CADaverLibrary/Database/Component/RigidBodyComponent.h"
-    "Source/CADaverLibrary/Database/Component/RigidBodyComponent.cpp"
-    "Source/CADaverLibrary/Database/Component/SoftBodyComponent.h"
-    "Source/CADaverLibrary/Database/Component/SoftBodyComponent.cpp"
     "Source/CADaverLibrary/Database/Component/AnimationComponent.h"
     "Source/CADaverLibrary/Database/Component/AnimationComponent.cpp"
     "Source/CADaverLibrary/Database/Component/SkeletonComponent.h"
@@ -335,6 +347,10 @@ source_group("Source/Database" FILES ${Database_Files})
 set(Database_Port_Files
     "Source/CADaverLibrary/Database/Port/CadaverPorts.h"
     "Source/CADaverLibrary/Database/Port/CadaverPorts.cpp"
+    "Source/CADaverLibrary/Database/Port/PhysicsSourcePort.h"
+    "Source/CADaverLibrary/Database/Port/PhysicsSourcePort.cpp"
+    "Source/CADaverLibrary/Database/Port/PhysicsTargetPort.h"
+    "Source/CADaverLibrary/Database/Port/PhysicsTargetPort.cpp"
     "Source/CADaverLibrary/Database/Port/TextSourcePort.h"
     "Source/CADaverLibrary/Database/Port/TextSourcePort.cpp"
     "Source/CADaverLibrary/Database/Port/TextureSourcePort.h"
@@ -457,8 +473,12 @@ set(Database_Asset_Files
     "Source/CADaverLibrary/Database/Asset/CadaverAssetFactory.cpp"
     "Source/CADaverLibrary/Database/Asset/ProgressBarAsset.h"
     "Source/CADaverLibrary/Database/Asset/ProgressBarAsset.cpp"
+    "Source/CADaverLibrary/Database/Asset/RigidBodyResource.h"
+    "Source/CADaverLibrary/Database/Asset/RigidBodyResource.cpp"
     "Source/CADaverLibrary/Database/Asset/SdfAsset.h"
     "Source/CADaverLibrary/Database/Asset/SdfAsset.cpp"
+    "Source/CADaverLibrary/Database/Asset/SoftBodyResource.h"
+    "Source/CADaverLibrary/Database/Asset/SoftBodyResource.cpp"
     "Source/CADaverLibrary/Database/Asset/TextNoteAsset.h"
     "Source/CADaverLibrary/Database/Asset/TextNoteAsset.cpp"
     "Source/CADaverLibrary/Database/Asset/TextureAsset.h"
@@ -485,6 +505,7 @@ set(ALL_FILES
     ${IO_AssetSaver_Files}
     ${Command_Project_Files}
     ${Command_TextNote_Files}
+    ${Command_Physics_Files}
     ${Command_SceneGraph_Files}
     ${Command_Component_Files}
     ${Command_Preferences_Files}

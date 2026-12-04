@@ -169,10 +169,7 @@ void SceneGraphViewModel::refresh(GatedDatabase& gatedDatabase)
         }
 
         CADacomb::SceneGraph::ConnectionMode mode = CADacomb::SceneGraph::connectionModeFromString(connJson.at("Mode").get<std::string>());
-        if (mode == CADacomb::SceneGraph::ConnectionMode::Attach)
-        {
-            attachedChildren.insert(childStr);
-        }
+        attachedChildren.insert(childStr);
 
         SceneGraphConnectionItem connItem;
         connItem.setConnection(CADacomb::GUID(connJson.at("Id").get<std::string>()));
@@ -329,5 +326,32 @@ TEST_CASE("SceneGraphViewModel/AttachedTextNoteIsNotFree")
     CHECK_FALSE(model.getNodes()[model.getNodeIndex(noteGuid)].getIsFree());
     CHECK(model.getFreeRootIndices().empty());
     CHECK(model.getAttachedChildren(model.getNodeIndex(cubeGuid)).size() == 1);
+}
+
+TEST_CASE("SceneGraphViewModel/LinkedPhysicsResourceIsNotFree")
+{
+    GatedDatabase  gatedDatabase;
+    Polyglot::Node cubeRes = gatedDatabase.execute({
+      {    "type", "GenerateBaseShape" },
+      { "version",                   1 },
+      {   "shape",              "cube" }
+    });
+    CADacomb::GUID cubeGuid(cubeRes["assetGuid"].asString());
+
+    Polyglot::Node rbRes = gatedDatabase.execute({
+      {     "type",   "CreateRigidBody" },
+      {  "version",                   1 },
+      {     "name",         "RigidBody" },
+      { "isStatic",               false },
+      {   "target", cubeGuid.toString() }
+    });
+    CADacomb::GUID rbGuid(rbRes["asset"].asString());
+
+    SceneGraphViewModel model;
+    model.refresh(gatedDatabase);
+
+    REQUIRE(model.hasNode(rbGuid));
+    CHECK_FALSE(model.getNodes()[model.getNodeIndex(rbGuid)].getIsFree());
+    CHECK(model.getFreeRootIndices().empty());
 }
 #endif

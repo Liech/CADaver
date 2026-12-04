@@ -1,7 +1,9 @@
 ﻿#include "Database/Asset/CadaverAssetFactory.h"
 
 #include "Database/Asset/CadAsset.h"
+#include "Database/Asset/RigidBodyResource.h"
 #include "Database/Asset/SdfAsset.h"
+#include "Database/Asset/SoftBodyResource.h"
 #include "Database/Asset/TextNoteAsset.h"
 #include "Database/Asset/TextureAsset.h"
 #include "Database/Asset/TextureResource.h"
@@ -12,7 +14,9 @@
 CadaverAssetFactory::CadaverAssetFactory()
 {
     registerAsset("Cad", []() { return std::make_unique<CadAsset>(); });
+    registerAsset("RigidBodyResource", []() { return std::make_unique<RigidBodyResource>(); });
     registerAsset("Sdf", []() { return std::make_unique<SdfAsset>(); });
+    registerAsset("SoftBodyResource", []() { return std::make_unique<SoftBodyResource>(); });
     registerAsset("TextNote", []() { return std::make_unique<TextNoteAsset>(); });
     registerAsset("Texture", []() { return std::make_unique<TextureAsset>(); });
     registerAsset("TextureResource", []() { return std::make_unique<TextureResource>(); });

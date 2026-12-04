@@ -4,6 +4,7 @@
 #include "Execution/GatedDatabase.h"
 
 #include <imgui.h>
+#include <vector>
 
 RigidBodyEditWindow::RigidBodyEditWindow() {}
 
@@ -18,18 +19,17 @@ std::string RigidBodyEditWindow::getDescription() const
 {
     return "Window: RigidBodyEdit\n"
            "Title: RigidBody\n"
-           "Purpose: Small dialog for viewing and editing the RigidBody physics component attached to a triangulation or CAD asset, including a checkbox for whether the body is static.\n\n"
+           "Purpose: Small dialog for viewing and editing RigidBodyResource instances, including whether the body is static.\n\n"
            "Parameters:\n"
-           "  - Target Asset: ComboBox selecting the asset within the project\n"
+           "  - RigidBody: ComboBox selecting the RigidBodyResource within the project\n"
            "  - Static: Checkbox controlling whether the rigid body is static (immovable) or dynamic\n\n"
-           "Dispatched Commands: AddComponent, UpdateComponent, RemoveComponent";
+           "Dispatched Commands: CreateRigidBody, GetRigidBody, UpdateRigidBody, RemoveAsset";
 }
 
-void RigidBodyEditWindow::setTarget(const CADacomb::GUID& targetAssetGuid, const CADacomb::GUID& targetComponentGuid)
+void RigidBodyEditWindow::setTarget(const CADacomb::GUID& targetBodyGuid)
 {
-    assetComboBox.setSelectedGuid(targetAssetGuid);
-    currentComponentGuid = targetComponentGuid;
-    needsSync            = true;
+    currentBodyGuid = targetBodyGuid;
+    needsSync       = true;
 }
 
 void RigidBodyEditWindow::render()
@@ -43,57 +43,54 @@ void RigidBodyEditWindow::render()
     if (ImGui::Begin("RigidBody", &openState))
     {
         handleEscapeClose();
-        if (assetComboBox.render(*gatedDatabase))
-        {
-            currentComponentGuid = CADacomb::GUID();
-            needsSync            = true;
-        }
-        CADacomb::GUID selectedAssetGuid = assetComboBox.getSelectedGuid();
 
-        if (selectedAssetGuid.isEmpty())
-        {
-            ImGui::Spacing();
-            ImGui::TextDisabled("No assets available.");
-            ImGui::End();
-            return;
-        }
-
-        Polyglot::Node compResponse = gatedDatabase->execute({
-          {          "type",               "GetComponent" },
-          {       "version",                            1 },
-          {     "assetGuid", selectedAssetGuid.toString() },
-          { "componentType",                  "RigidBody" }
-        });
-        nlohmann::json compJson     = compResponse.toJson();
-        if (compJson.value("type", "") != "GetComponent")
+        nlohmann::json assetsJson = gatedDatabase
+                                      ->execute({
+                                        {    "type", "GetAssets" },
+                                        { "version",           1 }
+        })
+                                      .toJson();
+        if (assetsJson.at("type").get<std::string>() != "GetAssets")
         {
             ImGui::End();
             return;
         }
 
-        const auto& components = compJson["components"];
-        if (components.empty())
+        std::vector<nlohmann::json> bodies;
+        for (const nlohmann::json& asset : assetsJson.at("assets"))
+        {
+            if (asset.at("type").get<std::string>() == "RigidBodyResource")
+            {
+                bodies.push_back(asset);
+            }
+        }
+
+        if (bodies.empty())
         {
             ImGui::Spacing();
-            ImGui::TextDisabled("No RigidBody attached to this asset.");
+            ImGui::TextDisabled("No RigidBody resources in project.");
             ImGui::Spacing();
 
-            if (ImGui::Button("Add RigidBody", ImVec2(130.0f, 0.0f)))
+            if (ImGui::Button("New RigidBody", ImVec2(130.0f, 0.0f)))
             {
                 defer->defer(
-                  [this, selectedAssetGuid]()
+                  [this]()
                   {
-                      Polyglot::Node command = {
-                          {          "type",                              "AddComponent" },
-                          {       "version",                                           1 },
-                          {     "assetGuid",                selectedAssetGuid.toString() },
-                          { "componentType",                                 "RigidBody" },
-                          {          "name",                                 "RigidBody" },
-                          {          "data", { { "Version", 1 }, { "isStatic", false } } }
-                      };
-                      gatedDatabase->execute(command);
+                      nlohmann::json res = gatedDatabase
+                                             ->execute({
+                                               {     "type", "CreateRigidBody" },
+                                               {  "version",                 1 },
+                                               {     "name",       "RigidBody" },
+                                               { "isStatic",             false },
+                                               {   "target",                "" }
+                      })
+                                             .toJson();
+                      if (res.at("type").get<std::string>() == "CreateRigidBody")
+                      {
+                          currentBodyGuid = CADacomb::GUID(res.at("asset").get<std::string>());
+                          needsSync       = true;
+                      }
                   });
-                needsSync = true;
             }
 
             ImGui::End();
@@ -101,9 +98,9 @@ void RigidBodyEditWindow::render()
         }
 
         int activeIdx = -1;
-        for (size_t i = 0; i < components.size(); i++)
+        for (size_t i = 0; i < bodies.size(); i++)
         {
-            if (CADacomb::GUID(components[i].value("componentGuid", "")) == currentComponentGuid)
+            if (CADacomb::GUID(bodies[i].at("assetGuid").get<std::string>()) == currentBodyGuid)
             {
                 activeIdx = static_cast<int>(i);
                 break;
@@ -112,37 +109,64 @@ void RigidBodyEditWindow::render()
 
         if (activeIdx < 0)
         {
-            activeIdx            = 0;
-            currentComponentGuid = CADacomb::GUID(components[0].value("componentGuid", ""));
-            needsSync            = true;
+            activeIdx       = 0;
+            currentBodyGuid = CADacomb::GUID(bodies[0].at("assetGuid").get<std::string>());
+            needsSync       = true;
         }
 
-        const auto& activeComp = components[static_cast<size_t>(activeIdx)];
+        const nlohmann::json& activeBody  = bodies[static_cast<size_t>(activeIdx)];
+        std::string           previewName = activeBody.at("name").get<std::string>();
+        if (previewName.empty())
+        {
+            previewName = "RigidBody";
+        }
+        if (ImGui::BeginCombo("RigidBody", previewName.c_str()))
+        {
+            for (const nlohmann::json& body : bodies)
+            {
+                CADacomb::GUID bodyGuid   = CADacomb::GUID(body.at("assetGuid").get<std::string>());
+                std::string    bodyName   = body.at("name").get<std::string>();
+                bool           isSelected = (bodyGuid == currentBodyGuid);
+                std::string    itemLabel  = (bodyName.empty() ? "RigidBody" : bodyName) + "##" + bodyGuid.toString();
+                if (ImGui::Selectable(itemLabel.c_str(), isSelected))
+                {
+                    currentBodyGuid = bodyGuid;
+                    needsSync       = true;
+                }
+            }
+            ImGui::EndCombo();
+        }
+
         if (needsSync)
         {
-            cachedName   = activeComp.value("name", "RigidBody");
-            cachedStatic = activeComp.contains("data") ? activeComp["data"].value("isStatic", false) : false;
-            needsSync    = false;
+            nlohmann::json bodyRes = gatedDatabase
+                                       ->execute({
+                                         {    "type",             "GetRigidBody" },
+                                         { "version",                          1 },
+                                         {   "asset", currentBodyGuid.toString() }
+            })
+                                       .toJson();
+            if (bodyRes.at("type").get<std::string>() == "GetRigidBody")
+            {
+                cachedStatic = bodyRes.at("isStatic").get<bool>();
+            }
+            needsSync = false;
         }
 
         ImGui::Spacing();
         if (ImGui::Checkbox("Static", &cachedStatic))
         {
-            CADacomb::GUID compToUpdate = currentComponentGuid;
-            std::string    updatedName  = cachedName.empty() ? "RigidBody" : cachedName;
+            CADacomb::GUID bodyToUpdate = currentBodyGuid;
             bool           updatedStat  = cachedStatic;
             defer->defer(
-              [this, selectedAssetGuid, compToUpdate, updatedName, updatedStat]()
+              [this, bodyToUpdate, updatedStat]()
               {
-                  Polyglot::Node command = {
-                      {          "type",                                 "UpdateComponent" },
-                      {       "version",                                                 1 },
-                      {     "assetGuid",                      selectedAssetGuid.toString() },
-                      { "componentGuid",                           compToUpdate.toString() },
-                      {          "name",                                       updatedName },
-                      {          "data", { { "Version", 1 }, { "isStatic", updatedStat } } }
-                  };
-                  gatedDatabase->execute(command);
+                  gatedDatabase->execute({
+                    {     "type",       "UpdateRigidBody" },
+                    {  "version",                       1 },
+                    {    "asset", bodyToUpdate.toString() },
+                    { "isStatic",             updatedStat }
+                  });
               });
         }
 
@@ -152,20 +176,18 @@ void RigidBodyEditWindow::render()
 
         if (ImGui::Button("Remove", ImVec2(90.0f, 0.0f)))
         {
-            CADacomb::GUID compToDelete = currentComponentGuid;
+            CADacomb::GUID bodyToDelete = currentBodyGuid;
             defer->defer(
-              [this, compToDelete, selectedAssetGuid]()
+              [this, bodyToDelete]()
               {
-                  Polyglot::Node command = {
-                      {          "type",            "RemoveComponent" },
-                      {       "version",                            1 },
-                      { "componentGuid",      compToDelete.toString() },
-                      {     "assetGuid", selectedAssetGuid.toString() }
-                  };
-                  gatedDatabase->execute(command);
+                  gatedDatabase->execute({
+                    {      "type",           "RemoveAsset" },
+                    {   "version",                       1 },
+                    { "assetGuid", bodyToDelete.toString() }
+                  });
               });
-            currentComponentGuid = CADacomb::GUID();
-            needsSync            = true;
+            currentBodyGuid = CADacomb::GUID();
+            needsSync       = true;
         }
 
         ImGui::SameLine();

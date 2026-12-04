@@ -2,6 +2,8 @@
 
 #include "CADacomb/Scene/SceneGraph/ConnectionMode.h"
 #include "Execution/GatedDatabase.h"
+#include "Windows/Asset/RigidBodyEditWindow.h"
+#include "Windows/Asset/SoftBodyEditWindow.h"
 #include "Windows/Asset/TextNoteEditWindow.h"
 #include "Windows/Windows.h"
 
@@ -126,6 +128,24 @@ void ProjectWindowNew::renderContextMenu()
     {
         windows->open("TextNoteEdit");
         auto editWindow = std::dynamic_pointer_cast<TextNoteEditWindow>(windows->get("TextNoteEdit"));
+        if (editWindow)
+        {
+            editWindow->setTarget(contextNode);
+        }
+    }
+    if (node.getAssetType() == "RigidBodyResource" && windows && ImGui::MenuItem("Edit RigidBody..."))
+    {
+        windows->open("RigidBodyEdit");
+        auto editWindow = std::dynamic_pointer_cast<RigidBodyEditWindow>(windows->get("RigidBodyEdit"));
+        if (editWindow)
+        {
+            editWindow->setTarget(contextNode);
+        }
+    }
+    if (node.getAssetType() == "SoftBodyResource" && windows && ImGui::MenuItem("Edit SoftBody..."))
+    {
+        windows->open("SoftBodyEdit");
+        auto editWindow = std::dynamic_pointer_cast<SoftBodyEditWindow>(windows->get("SoftBodyEdit"));
         if (editWindow)
         {
             editWindow->setTarget(contextNode);

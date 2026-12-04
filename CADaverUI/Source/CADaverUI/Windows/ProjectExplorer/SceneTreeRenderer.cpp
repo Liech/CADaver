@@ -267,7 +267,27 @@ void SceneTreeRenderer::renderNodePorts(GatedDatabase& gatedDatabase, const Scen
                     });
                 }
                 ImGui::SameLine();
-                ImGui::TextDisabled("%s", ("Link -> " + linkedChild.getName()).c_str());
+                std::string linkLabel = "Link -> " + linkedChild.getName() + " [" + linkedChild.getAssetType() + "]##LinkItem_" + conn->getConnection().toString();
+                if (ImGui::Selectable(linkLabel.c_str(), linkedChild.getSelected()))
+                {
+                    gatedDatabase.execute({
+                      {      "type",                    "SelectAsset" },
+                      {   "version",                                1 },
+                      { "assetGuid", linkedChild.getNode().toString() }
+                    });
+                }
+                if (ImGui::IsItemClicked(ImGuiMouseButton_Right))
+                {
+                    rightClickNode = linkedChild.getNode();
+                    hasRightClick  = true;
+                }
+                if (ImGui::BeginDragDropSource(ImGuiDragDropFlags_SourceAllowNullID))
+                {
+                    std::string childIdStr = linkedChild.getNode().toString();
+                    ImGui::SetDragDropPayload("SCENEGRAPH_NODE", childIdStr.c_str(), childIdStr.size() + 1);
+                    ImGui::TextUnformatted(("Link: " + linkedChild.getName()).c_str());
+                    ImGui::EndDragDropSource();
+                }
             }
             ImGui::TreePop();
         }

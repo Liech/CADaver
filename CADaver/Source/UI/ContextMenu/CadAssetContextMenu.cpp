@@ -51,22 +51,22 @@ void CadAssetContextMenu::render(GatedDatabase& gatedDatabase, Windows& windows,
 
     if (ImGui::MenuItem("Add RigidBody..."))
     {
-        Polyglot::Node command = {
-            {          "type",                              "AddComponent" },
-            {       "version",                                           1 },
-            {     "assetGuid",                        assetGuid.toString() },
-            { "componentType",                                 "RigidBody" },
-            {          "name",                                 "RigidBody" },
-            {          "data", { { "Version", 1 }, { "isStatic", false } } }
-        };
-        Polyglot::Node result = gatedDatabase.execute(command);
-        if (result["type"].asString() == "AddComponent")
+        nlohmann::json result = gatedDatabase
+                                  .execute({
+                                    {     "type",    "CreateRigidBody" },
+                                    {  "version",                    1 },
+                                    {     "name",          "RigidBody" },
+                                    { "isStatic",                false },
+                                    {   "target", assetGuid.toString() }
+        })
+                                  .toJson();
+        if (result.at("type").get<std::string>() == "CreateRigidBody")
         {
             windows.open("RigidBodyEdit");
             auto editWindow = std::dynamic_pointer_cast<RigidBodyEditWindow>(windows.get("RigidBodyEdit"));
             if (editWindow)
             {
-                editWindow->setTarget(assetGuid, CADacomb::GUID(result["componentGuid"].asString()));
+                editWindow->setTarget(CADacomb::GUID(result.at("asset").get<std::string>()));
             }
         }
     }

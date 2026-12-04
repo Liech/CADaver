@@ -1,8 +1,10 @@
 ﻿#include "Commands/Time/StepTimeCommand.h"
 
+#include "CADacomb/Scene/SceneGraph/ConnectionMode.h"
+#include "CADacomb/Scene/SceneGraph/PortConnection.h"
 #include "Database/Asset.h"
+#include "Database/Asset/SoftBodyResource.h"
 #include "Database/Asset/TriangulationAsset.h"
-#include "Database/Component/SoftBodyComponent.h"
 #include "Database/Database.h"
 #include "Database/Project.h"
 
@@ -74,7 +76,7 @@ nlohmann::json StepTimeCommand::execute(Database& database)
     for (const auto& asset : database.getProject().getAssets())
     {
         previousTransformations[asset->getId()] = asset->getWorldTransform();
-        if (!asset->getAttachments<SoftBodyComponent>().empty())
+        if (hasLinkedSoftBody(database.getProject(), asset->getId()))
         {
             if (auto triAsset = std::dynamic_pointer_cast<TriangulationAsset>(asset))
             {
@@ -89,7 +91,7 @@ nlohmann::json StepTimeCommand::execute(Database& database)
     for (const auto& asset : database.getProject().getAssets())
     {
         currentTransformations[asset->getId()] = asset->getWorldTransform();
-        if (!asset->getAttachments<SoftBodyComponent>().empty())
+        if (hasLinkedSoftBody(database.getProject(), asset->getId()))
         {
             if (auto triAsset = std::dynamic_pointer_cast<TriangulationAsset>(asset))
             {
@@ -192,12 +194,31 @@ double StepTimeCommand::getDeltaTime() const
     return deltaTime;
 }
 
+bool StepTimeCommand::hasLinkedSoftBody(const Project& project, const CADacomb::GUID& assetId) const
+{
+    std::shared_ptr<const CADacomb::SceneGraph::SceneGraph> graph = project.getSceneGraph().lock();
+    for (const std::weak_ptr<const CADacomb::SceneGraph::PortConnection>& weakConn : graph->getConnections(assetId))
+    {
+        std::shared_ptr<const CADacomb::SceneGraph::PortConnection> conn = weakConn.lock();
+        if (conn && conn->getMode() == CADacomb::SceneGraph::ConnectionMode::Link && conn->getParentNodeId() == assetId)
+        {
+            if (std::dynamic_pointer_cast<const SoftBodyResource>(project.getAsset(conn->getChildNodeId())))
+            {
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
 #ifdef ISTESTPROJECT
 #include "CADacomb/CAD/Sm/KernelSm.h"
 #include "CADacomb/Triangle/BaseShapeGenerator.h"
+#include "Commands/Physics/CreateRigidBodyCommand.h"
+#include "Commands/Physics/CreateSoftBodyCommand.h"
 #include "Database/Asset/CadAsset.h"
+#include "Database/Asset/RigidBodyResource.h"
 #include "Database/Asset/VoxelAsset.h"
-#include "Database/Component/RigidBodyComponent.h"
 #include "Execution/GatedDatabase.h"
 #include "Execution/UndoStack.h"
 #include "Utility/MatrixJson.h"
@@ -235,12 +256,11 @@ TEST_CASE("StepTimeCommand/MergedInteractiveRunMatchesSingleHeadlessCommand")
           {  "childParameters",                                     nlohmann::json::array() }
         });
         db.execute({
-          {          "type",                             "AddComponent" },
-          {       "version",                                          1 },
-          {     "assetGuid",                               floorGuidOut },
-          { "componentType",                                "RigidBody" },
-          {          "name",                                "RigidBody" },
-          {          "data", { { "Version", 1 }, { "isStatic", true } } }
+          {     "type", "CreateRigidBody" },
+          {  "version",                 1 },
+          {     "name",       "RigidBody" },
+          { "isStatic",              true },
+          {   "target",      floorGuidOut }
         });
 
         Polyglot::Node cubeRes = db.execute({
@@ -265,12 +285,11 @@ TEST_CASE("StepTimeCommand/MergedInteractiveRunMatchesSingleHeadlessCommand")
           {  "childParameters",                                    nlohmann::json::array() }
         });
         db.execute({
-          {          "type",                              "AddComponent" },
-          {       "version",                                           1 },
-          {     "assetGuid",                                 cubeGuidOut },
-          { "componentType",                                 "RigidBody" },
-          {          "name",                                 "RigidBody" },
-          {          "data", { { "Version", 1 }, { "isStatic", false } } }
+          {     "type", "CreateRigidBody" },
+          {  "version",                 1 },
+          {     "name",       "RigidBody" },
+          { "isStatic",             false },
+          {   "target",       cubeGuidOut }
         });
     };
 
@@ -368,17 +387,29 @@ TEST_CASE("StepTimeCommand/CadAssetRigidBodySimulation")
     auto                    floorAsset = std::make_shared<CadAsset>();
     floorAsset->setName("CadFloor");
     floorAsset->setCadShape(std::shared_ptr<CADacomb::CAD::Shape>(std::move(floorSolid)));
-    floorAsset->addComponent(std::make_shared<RigidBodyComponent>(true));
     db.getProject().addAsset(floorAsset);
     db.getProject().setAssetTransformation(floorAsset->getId(), glm::translate(glm::dmat4(1.0), glm::dvec3(0.0, -1.0, 0.0)));
+    CreateRigidBodyCommand floorRbCmd;
+    floorRbCmd.setInput({
+      {     "name",                      "FloorRB" },
+      { "isStatic",                           true },
+      {   "target", floorAsset->getId().toString() }
+    });
+    floorRbCmd.execute(db);
 
     auto boxSolid = kernel.createBox(glm::dvec3(-0.5, -0.5, -0.5), glm::dvec3(1.0, 1.0, 1.0));
     auto boxAsset = std::make_shared<CadAsset>();
     boxAsset->setName("CadBox");
     boxAsset->setCadShape(std::shared_ptr<CADacomb::CAD::Shape>(std::move(boxSolid)));
-    boxAsset->addComponent(std::make_shared<RigidBodyComponent>(false));
     db.getProject().addAsset(boxAsset);
     db.getProject().setAssetTransformation(boxAsset->getId(), glm::translate(glm::dmat4(1.0), glm::dvec3(0.0, 3.0, 0.0)));
+    CreateRigidBodyCommand boxRbCmd;
+    boxRbCmd.setInput({
+      {     "name",                      "BoxRB" },
+      { "isStatic",                        false },
+      {   "target", boxAsset->getId().toString() }
+    });
+    boxRbCmd.execute(db);
 
     StepTimeCommand stepCmd;
     stepCmd.setInput({
@@ -409,17 +440,29 @@ TEST_CASE("StepTimeCommand/VoxelAssetSVORigidBodyAndDynamicChange")
     floorAsset->setName("VoxelFloor");
     floorAsset->setSVO(std::move(floorSvo));
     floorAsset->setAABB(CADacomb::AABB3(glm::dvec3(-8.0, -8.0, -8.0), glm::dvec3(8.0, 8.0, 8.0)));
-    floorAsset->addComponent(std::make_shared<RigidBodyComponent>(true));
     db.getProject().addAsset(floorAsset);
+    CreateRigidBodyCommand floorRbCmd;
+    floorRbCmd.setInput({
+      {     "name",                      "FloorRB" },
+      { "isStatic",                           true },
+      {   "target", floorAsset->getId().toString() }
+    });
+    floorRbCmd.execute(db);
 
     auto blockSvo   = std::make_unique<CADacomb::SVO<bool>>(4, true);
     auto blockAsset = std::make_shared<VoxelAsset>();
     blockAsset->setName("VoxelBlock");
     blockAsset->setSVO(std::move(blockSvo));
     blockAsset->setAABB(CADacomb::AABB3(glm::dvec3(-0.5, -0.5, -0.5), glm::dvec3(0.5, 0.5, 0.5)));
-    blockAsset->addComponent(std::make_shared<RigidBodyComponent>(false));
     db.getProject().addAsset(blockAsset);
     db.getProject().setAssetTransformation(blockAsset->getId(), glm::translate(glm::dmat4(1.0), glm::dvec3(0.0, 2.0, 0.0)));
+    CreateRigidBodyCommand blockRbCmd;
+    blockRbCmd.setInput({
+      {     "name",                      "BlockRB" },
+      { "isStatic",                          false },
+      {   "target", blockAsset->getId().toString() }
+    });
+    blockRbCmd.execute(db);
 
     CADacomb::GUID sessionGuid = CADacomb::GUID::random();
 
@@ -477,8 +520,14 @@ TEST_CASE("StepTimeCommand/SteppedMultiLeafSVOTerrainCollision")
     terrainAsset->setName("SteppedTerrain");
     terrainAsset->setSVO(std::move(terrainSvo));
     terrainAsset->setAABB(CADacomb::AABB3(glm::dvec3(-16.0, -16.0, -16.0), glm::dvec3(16.0, 16.0, 16.0)));
-    terrainAsset->addComponent(std::make_shared<RigidBodyComponent>(true));
     db.getProject().addAsset(terrainAsset);
+    CreateRigidBodyCommand terrainRbCmd;
+    terrainRbCmd.setInput({
+      {     "name",                      "TerrainRB" },
+      { "isStatic",                             true },
+      {   "target", terrainAsset->getId().toString() }
+    });
+    terrainRbCmd.execute(db);
 
     auto fallingSvo = std::make_unique<CADacomb::SVO<bool>>(8, false);
     for (int x = 1; x < 7; x++)
@@ -498,9 +547,15 @@ TEST_CASE("StepTimeCommand/SteppedMultiLeafSVOTerrainCollision")
     fallingAsset->setName("MultiLeafFalling");
     fallingAsset->setSVO(std::move(fallingSvo));
     fallingAsset->setAABB(CADacomb::AABB3(glm::dvec3(-2.0, -2.0, -2.0), glm::dvec3(2.0, 2.0, 2.0)));
-    fallingAsset->addComponent(std::make_shared<RigidBodyComponent>(false));
     db.getProject().addAsset(fallingAsset);
     db.getProject().setAssetTransformation(fallingAsset->getId(), glm::translate(glm::dmat4(1.0), glm::dvec3(0.0, 2.0, 0.0)));
+    CreateRigidBodyCommand fallingRbCmd;
+    fallingRbCmd.setInput({
+      {     "name",                      "FallingRB" },
+      { "isStatic",                            false },
+      {   "target", fallingAsset->getId().toString() }
+    });
+    fallingRbCmd.execute(db);
 
     StepTimeCommand stepCmd;
     stepCmd.setInput({
@@ -521,17 +576,39 @@ TEST_CASE("StepTimeCommand/SoftBodyDeformationUndoRedoAndMerge")
     auto floorAsset = std::make_shared<TriangulationAsset>();
     floorAsset->setName("Floor");
     floorAsset->setTriangulation(std::make_unique<CADacomb::Triangulation>(CADacomb::BaseShapeGenerator::box(20.0f, 1.0f, 20.0f)));
-    floorAsset->addComponent(std::make_shared<RigidBodyComponent>(true));
     db.getProject().addAsset(floorAsset);
     db.getProject().setAssetTransformation(floorAsset->getId(), glm::translate(glm::dmat4(1.0), glm::dvec3(-10.0, -1.0, -10.0)));
+    CreateRigidBodyCommand floorRbCmd;
+    floorRbCmd.setInput({
+      {     "name",                      "FloorRB" },
+      { "isStatic",                           true },
+      {   "target", floorAsset->getId().toString() }
+    });
+    floorRbCmd.execute(db);
 
     auto       softAsset = std::make_shared<TriangulationAsset>();
     glm::dmat4 initialTf = glm::translate(glm::dmat4(1.0), glm::dvec3(0.0, 1.8, 0.0));
     softAsset->setName("SoftSphere");
     softAsset->setTriangulation(std::make_unique<CADacomb::Triangulation>(CADacomb::BaseShapeGenerator::sphere(12, 12, 1.0f)));
-    softAsset->addComponent(std::make_shared<SoftBodyComponent>(CADacomb::Physics::SoftBodyMode::Volumetric, 1.0, 0.0, 0.0001, 0.001, 0.0002, 4, 0.25, 0.4, 0.0, 12));
     db.getProject().addAsset(softAsset);
     db.getProject().setAssetTransformation(softAsset->getId(), initialTf);
+    CreateSoftBodyCommand softSbCmd;
+    softSbCmd.setInput({
+      {               "name",                      "SoftSB" },
+      {               "mode",                  "Volumetric" },
+      {               "mass",                           1.0 },
+      {           "pressure",                           0.0 },
+      {     "edgeCompliance",                        0.0001 },
+      {     "bendCompliance",                         0.001 },
+      {   "volumeCompliance",                        0.0002 },
+      { "internalResolution",                             4 },
+      {            "damping",                          0.25 },
+      {           "friction",                           0.4 },
+      {        "restitution",                           0.0 },
+      {   "solverIterations",                            12 },
+      {             "target", softAsset->getId().toString() }
+    });
+    softSbCmd.execute(db);
 
     std::vector<glm::dvec3> initialVertices = softAsset->getTriangulation().vertices;
     CADacomb::GUID          playGuid        = CADacomb::GUID::random();
