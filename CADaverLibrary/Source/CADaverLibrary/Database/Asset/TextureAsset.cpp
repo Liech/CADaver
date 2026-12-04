@@ -1,6 +1,6 @@
 ﻿#include "Database/Asset/TextureAsset.h"
 
-#include "CADacomb/Scene/SceneGraph/Port/TextureTargetPort.h"
+#include "Database/Port/TextureTargetPort.h"
 
 #include <stdexcept>
 
@@ -16,7 +16,7 @@ std::string TextureAsset::getType() const
 std::vector<std::unique_ptr<CADacomb::SceneGraph::Port>> TextureAsset::createPorts() const
 {
     std::vector<std::unique_ptr<CADacomb::SceneGraph::Port>> ports = Asset::createPorts();
-    ports.push_back(std::make_unique<CADacomb::SceneGraph::TextureTargetPort>());
+    ports.push_back(std::make_unique<TextureTargetPort>());
     return ports;
 }
 

@@ -259,7 +259,7 @@ TriangulationSurfaceModule* TriangulationAssetRenderer::resolveActiveModule(cons
 
     if (hasUVs)
     {
-        std::shared_ptr<const TextureResource> linkedTexture = renderer.getLinkedTexture(asset->getId());
+        std::shared_ptr<const TextureResource> linkedTexture = renderer.getProject().getLinkedTexture(asset->getId());
         if (linkedTexture && !linkedTexture->getTexture().isEmpty())
         {
             for (const auto& module : surfaceModules)

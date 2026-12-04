@@ -55,7 +55,7 @@ void TextureAssetRenderer::render(Renderer& renderer, GatedDatabase& gatedDataba
         return;
     }
 
-    std::shared_ptr<const TextureResource> texResource = renderer.getLinkedTexture(asset->getId());
+    std::shared_ptr<const TextureResource> texResource = renderer.getProject().getLinkedTexture(asset->getId());
     if (!texResource || texResource->getTexture().isEmpty())
     {
         return;

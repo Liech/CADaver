@@ -2,12 +2,17 @@
 
 #include "CADacomb/Scene/SceneGraph/ConnectionMode.h"
 #include "CADacomb/Scene/SceneGraph/Port/Port.h"
+#include "Database/Port/CadaverPorts.h"
 #include "Execution/GatedDatabase.h"
 
 #include <nlohmann/json.hpp>
 #include <unordered_set>
 
-SceneGraphViewModel::SceneGraphViewModel() {}
+SceneGraphViewModel::SceneGraphViewModel()
+  : portFactory(CadaverPorts::createPortFactory())
+  , portColors(CadaverPorts::createPortColorRegistry())
+{
+}
 
 SceneGraphViewModel::~SceneGraphViewModel() {}
 

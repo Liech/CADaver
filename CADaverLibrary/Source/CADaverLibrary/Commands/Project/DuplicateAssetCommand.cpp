@@ -1,12 +1,12 @@
 ﻿#include "Commands/Project/DuplicateAssetCommand.h"
 
-#include "CADacomb/Scene/SceneGraph/Port/PortFactory.h"
 #include "CADacomb/Scene/SceneGraph/PortConnection.h"
 #include "CADacomb/Scene/SceneGraph/SceneGraph.h"
 #include "CADacomb/Scene/Storage/MemoryResourceStore.h"
 #include "Database/Asset.h"
 #include "Database/Asset/CadaverAssetFactory.h"
 #include "Database/Database.h"
+#include "Database/Port/CadaverPorts.h"
 #include "Database/Project.h"
 
 #include <limits>
@@ -65,7 +65,7 @@ nlohmann::json DuplicateAssetCommand::execute(Database& database)
 
     CADacomb::Scene::MemoryResourceStore     resourceStore;
     CadaverAssetFactory                      assetFactory;
-    CADacomb::SceneGraph::PortFactory        portFactory;
+    CADacomb::SceneGraph::PortFactory        portFactory = CadaverPorts::createPortFactory();
     std::map<CADacomb::GUID, CADacomb::GUID> nodeMap;
     std::map<CADacomb::GUID, CADacomb::GUID> portMap;
     createdAssets.clear();
@@ -171,7 +171,7 @@ void DuplicateAssetCommand::undo(Database& database)
 void DuplicateAssetCommand::redo(Database& database)
 {
     CadaverAssetFactory               assetFactory;
-    CADacomb::SceneGraph::PortFactory portFactory;
+    CADacomb::SceneGraph::PortFactory portFactory = CadaverPorts::createPortFactory();
     database.getProject().getAssetRegistry().restoreUndoSnapshot(redoSnapshot, assetFactory, portFactory);
 }
 

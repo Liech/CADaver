@@ -13,7 +13,7 @@
 class Asset;
 class AssetRenderer;
 class GatedDatabase;
-class TextureResource;
+class Project;
 
 namespace Vulcant
 {
@@ -36,12 +36,12 @@ class Renderer
     void render(const Vulcant::Toolkit::SceneData& sceneData);
     void beginUiFrame();
 
-    Vulcant::VulcantDevice&                getDevice() const;
-    Vulcant::VulcantImage&                 getColor() const;
-    Vulcant::VulcantImage&                 getDepth() const;
-    Vulcant::VulcantImage&                 getNormal() const;
-    Vulcant::VulcantImage&                 getResult() const;
-    std::shared_ptr<const TextureResource> getLinkedTexture(const CADacomb::GUID& assetGuid) const;
+    Vulcant::VulcantDevice& getDevice() const;
+    Vulcant::VulcantImage&  getColor() const;
+    Vulcant::VulcantImage&  getDepth() const;
+    Vulcant::VulcantImage&  getNormal() const;
+    Vulcant::VulcantImage&  getResult() const;
+    const Project&          getProject() const;
 
   private:
     glm::vec4 getClearColor() const;

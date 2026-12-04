@@ -1,10 +1,10 @@
 ﻿#include "Commands/Project/RemoveAssetCommand.h"
 
-#include "CADacomb/Scene/SceneGraph/Port/PortFactory.h"
 #include "CADacomb/Scene/SceneGraph/SceneGraph.h"
 #include "Database/Asset.h"
 #include "Database/Asset/CadaverAssetFactory.h"
 #include "Database/Database.h"
+#include "Database/Port/CadaverPorts.h"
 
 RemoveAssetCommand::RemoveAssetCommand() {}
 
@@ -89,7 +89,7 @@ void RemoveAssetCommand::undo(Database& database)
     if (!removedAssetIds.empty())
     {
         CadaverAssetFactory               assetFactory;
-        CADacomb::SceneGraph::PortFactory portFactory;
+        CADacomb::SceneGraph::PortFactory portFactory = CadaverPorts::createPortFactory();
         database.getProject().getAssetRegistry().restoreUndoSnapshot(undoSnapshot, assetFactory, portFactory);
     }
 }

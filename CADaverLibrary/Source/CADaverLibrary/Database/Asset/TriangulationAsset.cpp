@@ -1,6 +1,6 @@
 ﻿#include "Database/Asset/TriangulationAsset.h"
 
-#include "CADacomb/Scene/SceneGraph/Port/TextureTargetPort.h"
+#include "Database/Port/TextureTargetPort.h"
 
 #include <sstream>
 #include <stdexcept>
@@ -20,7 +20,7 @@ std::string TriangulationAsset::getType() const
 std::vector<std::unique_ptr<CADacomb::SceneGraph::Port>> TriangulationAsset::createPorts() const
 {
     std::vector<std::unique_ptr<CADacomb::SceneGraph::Port>> ports = Asset::createPorts();
-    ports.push_back(std::make_unique<CADacomb::SceneGraph::TextureTargetPort>());
+    ports.push_back(std::make_unique<TextureTargetPort>());
     return ports;
 }
 

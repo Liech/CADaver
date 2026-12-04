@@ -30,6 +30,7 @@ CadaverAssetFactory::~CadaverAssetFactory() {}
 #include "CADacomb/VectorGraphics/Svg/SvgReader.h"
 #include "Database/Component/FaceValuesComponent.h"
 #include "Database/Component/TextNoteComponent.h"
+#include "Database/Port/CadaverPorts.h"
 #include "Database/Project.h"
 
 #include <catch2/catch_approx.hpp>
@@ -114,7 +115,7 @@ TEST_CASE("CadaverAssetFactory/RegistryRoundTripAllAssetTypes")
     CHECK(store.exists(svgAsset->getId().toString() + ".svg"));
 
     CadaverAssetFactory               factory;
-    CADacomb::SceneGraph::PortFactory portFactory;
+    CADacomb::SceneGraph::PortFactory portFactory = CadaverPorts::createPortFactory();
     CADacomb::Scene::AssetRegistry    restoredRegistry;
     restoredRegistry.fromJson(registryJson, factory, portFactory, store);
 
@@ -178,7 +179,7 @@ TEST_CASE("CadaverAssetFactory/UndoSnapshotZeroOneAndAllAssets")
 
     CADacomb::Scene::AssetRegistry&   registry = project.getAssetRegistry();
     CadaverAssetFactory               factory;
-    CADacomb::SceneGraph::PortFactory portFactory;
+    CADacomb::SceneGraph::PortFactory portFactory = CadaverPorts::createPortFactory();
 
     // 0 assets: graph-only snapshot
     CADacomb::Scene::UndoSnapshot graphSnapshot = registry.createUndoSnapshot();

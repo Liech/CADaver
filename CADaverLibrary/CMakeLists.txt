@@ -324,6 +324,16 @@ set(Database_Files
 )
 source_group("Source/Database" FILES ${Database_Files})
 
+set(Database_Port_Files
+    "Source/CADaverLibrary/Database/Port/CadaverPorts.h"
+    "Source/CADaverLibrary/Database/Port/CadaverPorts.cpp"
+    "Source/CADaverLibrary/Database/Port/TextureSourcePort.h"
+    "Source/CADaverLibrary/Database/Port/TextureSourcePort.cpp"
+    "Source/CADaverLibrary/Database/Port/TextureTargetPort.h"
+    "Source/CADaverLibrary/Database/Port/TextureTargetPort.cpp"
+)
+source_group("Source/Database/Port" FILES ${Database_Port_Files})
+
 set(Database_Selection_Files
     "Source/CADaverLibrary/Database/Selection/Selection.h"
     "Source/CADaverLibrary/Database/Selection/Selection.cpp"
@@ -477,6 +487,7 @@ set(ALL_FILES
     ${Search_Files}
     ${Database_Preferences_Files}
     ${Database_Files}
+    ${Database_Port_Files}
     ${Database_Selection_Files}
     ${Database_Asset_Files}
     ${Execution_Files}
