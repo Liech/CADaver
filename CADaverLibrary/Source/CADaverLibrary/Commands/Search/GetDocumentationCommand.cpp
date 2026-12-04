@@ -5,9 +5,9 @@
 #include "Database/Asset.h"
 #include "Database/Asset/CadAsset.h"
 #include "Database/Asset/ProgressBarAsset.h"
+#include "Database/Asset/TextNoteAsset.h"
 #include "Database/Asset/TriangulationAsset.h"
 #include "Database/Asset/VoxelAsset.h"
-#include "Database/Component/TextNoteComponent.h"
 #include "Database/Database.h"
 #include "Database/Project.h"
 #include "Execution/Command.h"
@@ -127,17 +127,10 @@ nlohmann::json GetDocumentationCommand::execute(Database& database)
                     content += "\nTriangles: " + std::to_string(triCount);
                 }
 
-                auto notes = asset->getAttachments<TextNoteComponent>();
-                if (!notes.empty())
+                auto note = std::dynamic_pointer_cast<const TextNoteAsset>(asset);
+                if (note)
                 {
-                    content += "\nAttached Notes (" + std::to_string(notes.size()) + "):";
-                    for (const auto& note : notes)
-                    {
-                        if (note)
-                        {
-                            content += "\n - [" + note->getName() + "] (GUID: " + note->getGuid().toString() + "):\n" + note->getText();
-                        }
-                    }
+                    content += "\nContent:\n" + note->getText();
                 }
 
                 return createResponse({
@@ -156,23 +149,15 @@ nlohmann::json GetDocumentationCommand::execute(Database& database)
         const auto& assets = database.getProject().getAssets();
         for (const auto& asset : assets)
         {
-            if (!asset)
+            auto note = std::dynamic_pointer_cast<const TextNoteAsset>(asset);
+            if (note && (note->getName() == name || note->getId().toString() == name))
             {
-                continue;
-            }
-            auto notes = asset->getAttachments<TextNoteComponent>();
-            for (const auto& note : notes)
-            {
-                if (note && (note->getName() == name || note->getGuid().toString() == name))
-                {
-                    std::string content = "Parent Asset: " + asset->getName() + " (" + asset->getType() + ")\n" + "Note Name: " + note->getName() + "\n" + "Note GUID: " + note->getGuid().toString() +
-                                          "\n\n" + "Content:\n" + note->getText();
-                    return createResponse({
-                      { "category", category },
-                      {     "name",     name },
-                      {  "content",  content }
-                    });
-                }
+                std::string content = "Note Name: " + note->getName() + "\n" + "Note GUID: " + note->getId().toString() + "\n\n" + "Content:\n" + note->getText();
+                return createResponse({
+                  { "category", category },
+                  {     "name",     name },
+                  {  "content",  content }
+                });
             }
         }
 

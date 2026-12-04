@@ -2,6 +2,8 @@
 
 #include "CADacomb/Scene/SceneGraph/ConnectionMode.h"
 #include "Execution/GatedDatabase.h"
+#include "Windows/Asset/TextNoteEditWindow.h"
+#include "Windows/Windows.h"
 
 #include <cstring>
 #include <imgui.h>
@@ -118,6 +120,16 @@ void ProjectWindowNew::renderContextMenu()
         ImGui::TextDisabled("Scene Root");
         ImGui::EndPopup();
         return;
+    }
+
+    if (node.getAssetType() == "TextNote" && windows && ImGui::MenuItem("Edit Note..."))
+    {
+        windows->open("TextNoteEdit");
+        auto editWindow = std::dynamic_pointer_cast<TextNoteEditWindow>(windows->get("TextNoteEdit"));
+        if (editWindow)
+        {
+            editWindow->setTarget(contextNode);
+        }
     }
 
     if (ImGui::MenuItem("Rename..."))

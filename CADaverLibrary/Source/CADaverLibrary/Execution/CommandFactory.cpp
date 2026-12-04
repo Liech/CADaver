@@ -66,6 +66,9 @@
 #include "Commands/Task/CancelTaskCommand.h"
 #include "Commands/Task/GetActiveTasksCommand.h"
 #include "Commands/Task/GetTaskStateCommand.h"
+#include "Commands/TextNote/CreateTextNoteCommand.h"
+#include "Commands/TextNote/GetTextNoteCommand.h"
+#include "Commands/TextNote/UpdateTextNoteCommand.h"
 #include "Commands/Time/GetCurrentTimeCommand.h"
 #include "Commands/Time/StepTimeCommand.h"
 
@@ -155,6 +158,9 @@ void CommandFactory::registerCommands()
     registerCommand("GetAssetVisibility", []() { return std::make_unique<GetAssetVisibilityCommand>(); });
     registerCommand("GetAssets", []() { return std::make_unique<GetAssetsCommand>(); });
     registerCommand("SetAssetVisibility", []() { return std::make_unique<SetAssetVisibilityCommand>(); });
+    registerCommand("CreateTextNote", []() { return std::make_unique<CreateTextNoteCommand>(); });
+    registerCommand("GetTextNote", []() { return std::make_unique<GetTextNoteCommand>(); });
+    registerCommand("UpdateTextNote", []() { return std::make_unique<UpdateTextNoteCommand>(); });
     registerCommand("GetCameraPreferences", []() { return std::make_unique<GetCameraPreferencesCommand>(); });
     registerCommand("GetRenderPreferences", []() { return std::make_unique<GetRenderPreferencesCommand>(); });
     registerCommand("GetSVOPreferences", []() { return std::make_unique<GetSVOPreferencesCommand>(); });
@@ -262,6 +268,9 @@ TEST_CASE("CommandFactory/DefaultRegisteredCommands")
     CHECK(factory.create("GetNodeConnections") != nullptr);
     CHECK(factory.create("CanConnectPorts") != nullptr);
     CHECK(factory.create("GetTransform") != nullptr);
-    CHECK(factory.getAllCommands().size() == 68);
+    CHECK(factory.create("CreateTextNote") != nullptr);
+    CHECK(factory.create("GetTextNote") != nullptr);
+    CHECK(factory.create("UpdateTextNote") != nullptr);
+    CHECK(factory.getAllCommands().size() == 71);
 }
 #endif

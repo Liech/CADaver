@@ -88,10 +88,10 @@ public RasterizerOutput shadeSurface<TModifier : ISurfaceModifier>(Triangulation
     float  ambient      = 0.25;
     float  lighting     = ambient + 0.75 * diff;
 
-    // Keep Set 0 binding 0 (scene) active in fragment SPIR-V reflection.
+    // Keep Set 0 binding 0 (scene) and shared vertex outputs active in fragment SPIR-V reflection.
     if (scene.projectionMatrix[3][3] > 1e30)
     {
-        albedo += float3(0.00001);
+        albedo += float3(0.00001) * float(input.faceID + input.vertexID + 1u);
     }
 
     float4 surfaceColor = float4(albedo * lighting, 1.0);

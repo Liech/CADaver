@@ -99,8 +99,6 @@ size_t RemoveComponentCommand::getUndoSize() const
 }
 
 #ifdef ISTESTPROJECT
-#include "Database/Component/TextNoteComponent.h"
-
 #include <catch2/catch_test_macros.hpp>
 
 class MockAssetForRemove : public Asset
@@ -119,20 +117,53 @@ class MockAssetForRemove : public Asset
     }
 };
 
+class MockComponentForRemove : public AssetComponent
+{
+  public:
+    MockComponentForRemove() {}
+    virtual ~MockComponentForRemove() {}
+
+    std::string getType() const override
+    {
+        return "Mock";
+    }
+    std::string getDescription() const override
+    {
+        return "";
+    }
+    size_t getSizeInBytes() const override
+    {
+        return sizeof(MockComponentForRemove);
+    }
+    bool isCompatible(const std::string&) const override
+    {
+        return true;
+    }
+    nlohmann::json toDataJson() const override
+    {
+        return {
+            { "Version", 1 }
+        };
+    }
+    void fromDataJson(const nlohmann::json& jsonObject) override
+    {
+        jsonObject.at("Version").get<int>();
+    }
+};
+
 TEST_CASE("RemoveComponentCommand/ExecuteAndUndo")
 {
     Database database;
     auto     asset = std::make_shared<MockAssetForRemove>();
     database.getProject().addAsset(asset);
 
-    auto note = asset->addComponent<TextNoteComponent>();
-    note->setText("Remove me");
+    auto comp = asset->addComponent<MockComponentForRemove>();
 
     RemoveComponentCommand cmd;
     cmd.setInput({
       {          "type",          "RemoveComponent" },
       {       "version",                          1 },
-      { "componentGuid", note->getGuid().toString() },
+      { "componentGuid", comp->getGuid().toString() },
       {     "assetGuid",  asset->getId().toString() }
     });
 

@@ -72,24 +72,34 @@ void AssetContextMenuRenderer::renderMenuContents(GatedDatabase&        gatedDat
         ImGui::EndMenu();
     }
 
+    if (assetType == "TextNote" && ImGui::MenuItem("Edit Note..."))
+    {
+        windows.open("TextNoteEdit");
+        auto editWindow = std::dynamic_pointer_cast<TextNoteEditWindow>(windows.get("TextNoteEdit"));
+        if (editWindow)
+        {
+            editWindow->setTarget(assetGuid);
+        }
+    }
+
     if (ImGui::MenuItem("Add Note..."))
     {
-        Polyglot::Node command = {
-            {          "type",                       "AddComponent" },
-            {       "version",                                    1 },
-            {     "assetGuid",                 assetGuid.toString() },
-            { "componentType",                           "TextNote" },
-            {          "name",                               "Note" },
-            {          "data", { { "Version", 1 }, { "text", "" } } }
-        };
-        Polyglot::Node result = gatedDatabase.execute(command);
-        if (result["type"].asString() == "AddComponent")
+        nlohmann::json result = gatedDatabase
+                                  .execute({
+                                    {    "type",     "CreateTextNote" },
+                                    { "version",                    1 },
+                                    {    "name",               "Note" },
+                                    {    "text",                   "" },
+                                    {  "parent", assetGuid.toString() }
+        })
+                                  .toJson();
+        if (result.at("type").get<std::string>() == "CreateTextNote")
         {
             windows.open("TextNoteEdit");
             auto editWindow = std::dynamic_pointer_cast<TextNoteEditWindow>(windows.get("TextNoteEdit"));
             if (editWindow)
             {
-                editWindow->setTarget(assetGuid, CADacomb::GUID(result["componentGuid"].asString()));
+                editWindow->setTarget(CADacomb::GUID(result.at("asset").get<std::string>()));
             }
         }
     }

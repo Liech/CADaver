@@ -138,6 +138,16 @@ set(Command_Project_Files
 )
 source_group("Source/Commands/Project" FILES ${Command_Project_Files})
 
+set(Command_TextNote_Files
+    "Source/CADaverLibrary/Commands/TextNote/CreateTextNoteCommand.h"
+    "Source/CADaverLibrary/Commands/TextNote/CreateTextNoteCommand.cpp"
+    "Source/CADaverLibrary/Commands/TextNote/GetTextNoteCommand.h"
+    "Source/CADaverLibrary/Commands/TextNote/GetTextNoteCommand.cpp"
+    "Source/CADaverLibrary/Commands/TextNote/UpdateTextNoteCommand.h"
+    "Source/CADaverLibrary/Commands/TextNote/UpdateTextNoteCommand.cpp"
+)
+source_group("Source/Commands/TextNote" FILES ${Command_TextNote_Files})
+
 set(Command_SceneGraph_Files
     "Source/CADaverLibrary/Commands/SceneGraph/CanConnectPortsCommand.h"
     "Source/CADaverLibrary/Commands/SceneGraph/CanConnectPortsCommand.cpp"
@@ -309,8 +319,6 @@ set(Database_Files
     "Source/CADaverLibrary/Database/Component/RigidBodyComponent.cpp"
     "Source/CADaverLibrary/Database/Component/SoftBodyComponent.h"
     "Source/CADaverLibrary/Database/Component/SoftBodyComponent.cpp"
-    "Source/CADaverLibrary/Database/Component/TextNoteComponent.h"
-    "Source/CADaverLibrary/Database/Component/TextNoteComponent.cpp"
     "Source/CADaverLibrary/Database/Component/AnimationComponent.h"
     "Source/CADaverLibrary/Database/Component/AnimationComponent.cpp"
     "Source/CADaverLibrary/Database/Component/SkeletonComponent.h"
@@ -327,6 +335,8 @@ source_group("Source/Database" FILES ${Database_Files})
 set(Database_Port_Files
     "Source/CADaverLibrary/Database/Port/CadaverPorts.h"
     "Source/CADaverLibrary/Database/Port/CadaverPorts.cpp"
+    "Source/CADaverLibrary/Database/Port/TextSourcePort.h"
+    "Source/CADaverLibrary/Database/Port/TextSourcePort.cpp"
     "Source/CADaverLibrary/Database/Port/TextureSourcePort.h"
     "Source/CADaverLibrary/Database/Port/TextureSourcePort.cpp"
     "Source/CADaverLibrary/Database/Port/TextureTargetPort.h"
@@ -449,6 +459,8 @@ set(Database_Asset_Files
     "Source/CADaverLibrary/Database/Asset/ProgressBarAsset.cpp"
     "Source/CADaverLibrary/Database/Asset/SdfAsset.h"
     "Source/CADaverLibrary/Database/Asset/SdfAsset.cpp"
+    "Source/CADaverLibrary/Database/Asset/TextNoteAsset.h"
+    "Source/CADaverLibrary/Database/Asset/TextNoteAsset.cpp"
     "Source/CADaverLibrary/Database/Asset/TextureAsset.h"
     "Source/CADaverLibrary/Database/Asset/TextureAsset.cpp"
     "Source/CADaverLibrary/Database/Asset/TextureResource.h"
@@ -472,6 +484,7 @@ set(ALL_FILES
     ${IO_AssetLoader_Files}
     ${IO_AssetSaver_Files}
     ${Command_Project_Files}
+    ${Command_TextNote_Files}
     ${Command_SceneGraph_Files}
     ${Command_Component_Files}
     ${Command_Preferences_Files}

@@ -302,4 +302,32 @@ TEST_CASE("SceneGraphViewModel/RefreshesRootAttachedAndFreeNodes")
     CHECK(model.getNodes()[model.getNodeIndex(dupGuid)].getIsFree());
     CHECK(model.getFreeRootIndices().size() == 1);
 }
+
+TEST_CASE("SceneGraphViewModel/AttachedTextNoteIsNotFree")
+{
+    GatedDatabase  gatedDatabase;
+    Polyglot::Node cubeRes = gatedDatabase.execute({
+      {    "type", "GenerateBaseShape" },
+      { "version",                   1 },
+      {   "shape",              "cube" }
+    });
+    CADacomb::GUID cubeGuid(cubeRes["assetGuid"].asString());
+
+    Polyglot::Node noteRes = gatedDatabase.execute({
+      {    "type",    "CreateTextNote" },
+      { "version",                   1 },
+      {    "name",              "Note" },
+      {    "text",             "Hello" },
+      {  "parent", cubeGuid.toString() }
+    });
+    CADacomb::GUID noteGuid(noteRes["asset"].asString());
+
+    SceneGraphViewModel model;
+    model.refresh(gatedDatabase);
+
+    REQUIRE(model.hasNode(noteGuid));
+    CHECK_FALSE(model.getNodes()[model.getNodeIndex(noteGuid)].getIsFree());
+    CHECK(model.getFreeRootIndices().empty());
+    CHECK(model.getAttachedChildren(model.getNodeIndex(cubeGuid)).size() == 1);
+}
 #endif

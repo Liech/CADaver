@@ -1,12 +1,11 @@
 ﻿#pragma once
 
 #include "CADacomb/Util/GUID.h"
-#include "Component/AssetComboBox.h"
 #include "Windows/Window.h"
 
 #include <string>
 
-// Window for viewing, creating, and editing TextNoteComponent instances attached to project assets.
+// Window for viewing, creating, and editing TextNoteAsset instances in the project.
 class TextNoteEditWindow : public Window
 {
   public:
@@ -17,11 +16,10 @@ class TextNoteEditWindow : public Window
     std::string getDescription() const override;
     void        render() override;
 
-    void setTarget(const CADacomb::GUID& targetAssetGuid, const CADacomb::GUID& targetComponentGuid);
+    void setTarget(const CADacomb::GUID& targetNoteGuid);
 
   private:
-    AssetComboBox  assetComboBox;
-    CADacomb::GUID currentComponentGuid;
+    CADacomb::GUID currentNoteGuid;
     std::string    cachedText;
     std::string    cachedName;
     bool           needsSync = true;

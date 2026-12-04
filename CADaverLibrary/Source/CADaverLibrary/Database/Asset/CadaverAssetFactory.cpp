@@ -2,6 +2,7 @@
 
 #include "Database/Asset/CadAsset.h"
 #include "Database/Asset/SdfAsset.h"
+#include "Database/Asset/TextNoteAsset.h"
 #include "Database/Asset/TextureAsset.h"
 #include "Database/Asset/TextureResource.h"
 #include "Database/Asset/TriangulationAsset.h"
@@ -12,6 +13,7 @@ CadaverAssetFactory::CadaverAssetFactory()
 {
     registerAsset("Cad", []() { return std::make_unique<CadAsset>(); });
     registerAsset("Sdf", []() { return std::make_unique<SdfAsset>(); });
+    registerAsset("TextNote", []() { return std::make_unique<TextNoteAsset>(); });
     registerAsset("Texture", []() { return std::make_unique<TextureAsset>(); });
     registerAsset("TextureResource", []() { return std::make_unique<TextureResource>(); });
     registerAsset("Triangulation", []() { return std::make_unique<TriangulationAsset>(); });
@@ -29,7 +31,6 @@ CadaverAssetFactory::~CadaverAssetFactory() {}
 #include "CADacomb/Scene/Storage/MemoryResourceStore.h"
 #include "CADacomb/VectorGraphics/Svg/SvgReader.h"
 #include "Database/Component/FaceValuesComponent.h"
-#include "Database/Component/TextNoteComponent.h"
 #include "Database/Port/CadaverPorts.h"
 #include "Database/Project.h"
 
@@ -52,8 +53,6 @@ TEST_CASE("CadaverAssetFactory/RegistryRoundTripAllAssetTypes")
     auto faceValues = triAsset->addComponent<FaceValuesComponent>();
     faceValues->setValues({ { { "cluster", 7 } } });
     faceValues->setFaceValueIndices({ 0 });
-    auto note = triAsset->addComponent<TextNoteComponent>();
-    note->setText("Cluster note");
     project.addAsset(triAsset);
     glm::dmat4 triTransform = glm::translate(glm::dmat4(1.0), glm::dvec3(1.0, 2.0, 3.0));
     REQUIRE(project.setAssetTransformation(triAsset->getId(), triTransform));
@@ -104,6 +103,11 @@ TEST_CASE("CadaverAssetFactory/RegistryRoundTripAllAssetTypes")
       CADacomb::VectorGraphics::SvgReader::loadFromString(R"(<svg viewBox="0 0 100 50"><rect x="0" y="0" width="100" height="50"/></svg>)")));
     project.addAsset(svgAsset);
 
+    auto noteAsset = std::make_shared<TextNoteAsset>();
+    noteAsset->setName("ClusterNote");
+    noteAsset->setText("Cluster note");
+    project.addAsset(noteAsset);
+
     CADacomb::Scene::MemoryResourceStore store;
     nlohmann::json                       registryJson = project.getAssetRegistry().toJson(store);
 
@@ -119,7 +123,7 @@ TEST_CASE("CadaverAssetFactory/RegistryRoundTripAllAssetTypes")
     CADacomb::Scene::AssetRegistry    restoredRegistry;
     restoredRegistry.fromJson(registryJson, factory, portFactory, store);
 
-    CHECK(restoredRegistry.getAssets().size() == 7);
+    CHECK(restoredRegistry.getAssets().size() == 8);
 
     auto restoredTri = std::dynamic_pointer_cast<TriangulationAsset>(restoredRegistry.getAsset(triAsset->getId()).lock());
     REQUIRE(restoredTri != nullptr);
@@ -127,8 +131,10 @@ TEST_CASE("CadaverAssetFactory/RegistryRoundTripAllAssetTypes")
     CHECK(restoredTri->getWorldTransform() == triTransform);
     REQUIRE(restoredTri->getAttachments<FaceValuesComponent>().size() == 1);
     CHECK(restoredTri->getAttachments<FaceValuesComponent>()[0]->getValues()[0].at("cluster").get<int>() == 7);
-    REQUIRE(restoredTri->getAttachments<TextNoteComponent>().size() == 1);
-    CHECK(restoredTri->getAttachments<TextNoteComponent>()[0]->getText() == "Cluster note");
+
+    auto restoredNote = std::dynamic_pointer_cast<TextNoteAsset>(restoredRegistry.getAsset(noteAsset->getId()).lock());
+    REQUIRE(restoredNote != nullptr);
+    CHECK(restoredNote->getText() == "Cluster note");
 
     auto restoredCad = std::dynamic_pointer_cast<CadAsset>(restoredRegistry.getAsset(cadAsset->getId()).lock());
     REQUIRE(restoredCad != nullptr);

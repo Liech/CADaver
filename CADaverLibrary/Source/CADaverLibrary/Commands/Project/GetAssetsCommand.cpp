@@ -122,8 +122,42 @@ nlohmann::json GetAssetsCommand::execute(Database& database)
 
 #ifdef ISTESTPROJECT
 #include "Database/Asset/VoxelAsset.h"
-#include "Database/Component/TextNoteComponent.h"
+#include "Database/AssetComponent.h"
 #include <catch2/catch_test_macros.hpp>
+
+class MockComponentForGetAssets : public AssetComponent
+{
+  public:
+    MockComponentForGetAssets() {}
+    virtual ~MockComponentForGetAssets() {}
+
+    std::string getType() const override
+    {
+        return "Mock";
+    }
+    std::string getDescription() const override
+    {
+        return "";
+    }
+    size_t getSizeInBytes() const override
+    {
+        return sizeof(MockComponentForGetAssets);
+    }
+    bool isCompatible(const std::string&) const override
+    {
+        return true;
+    }
+    nlohmann::json toDataJson() const override
+    {
+        return {
+            { "Version", 1 }
+        };
+    }
+    void fromDataJson(const nlohmann::json& jsonObject) override
+    {
+        jsonObject.at("Version").get<int>();
+    }
+};
 
 TEST_CASE("GetAssetsCommand/EmptyProject")
 {
@@ -140,9 +174,9 @@ TEST_CASE("GetAssetsCommand/WithAssetAndComponent")
     Database database;
     auto     asset = std::make_shared<VoxelAsset>();
     asset->setName("Terrain");
-    auto note = std::make_shared<TextNoteComponent>();
-    note->setName("Info");
-    asset->addComponent(note);
+    auto comp = std::make_shared<MockComponentForGetAssets>();
+    comp->setName("Info");
+    asset->addComponent(comp);
     database.getProject().addAsset(asset);
 
     GetAssetsCommand cmd;

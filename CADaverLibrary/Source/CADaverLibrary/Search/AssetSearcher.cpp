@@ -3,9 +3,9 @@
 #include "Database/Asset.h"
 #include "Database/Asset/CadAsset.h"
 #include "Database/Asset/ProgressBarAsset.h"
+#include "Database/Asset/TextNoteAsset.h"
 #include "Database/Asset/TriangulationAsset.h"
 #include "Database/Asset/VoxelAsset.h"
-#include "Database/Component/TextNoteComponent.h"
 #include "Database/Database.h"
 #include "Database/Project.h"
 
@@ -34,6 +34,18 @@ std::vector<SearchResult> AssetSearcher::search(const std::string& query)
             continue;
         }
 
+        auto note = std::dynamic_pointer_cast<const TextNoteAsset>(asset);
+        if (note)
+        {
+            if (matcher.matchesAny(query, note->getName(), note->getText()))
+            {
+                std::string noteTitle = "Note: " + note->getName();
+                std::string noteDesc  = "Name: " + note->getName() + "\nType: " + note->getType() + "\nContent: " + note->getText();
+                results.emplace_back(noteTitle, "Note", noteDesc, nullptr);
+            }
+            continue;
+        }
+
         std::string summary    = buildAssetSummary(asset);
         bool        assetMatch = matcher.matchesAny(query, asset->getName() + " " + asset->getType(), summary);
 
@@ -41,22 +53,6 @@ std::vector<SearchResult> AssetSearcher::search(const std::string& query)
         {
             std::string title = asset->getName() + " (" + asset->getType() + ")";
             results.emplace_back(title, "Asset", summary, nullptr);
-        }
-
-        auto notes = asset->getAttachments<TextNoteComponent>();
-        for (const auto& note : notes)
-        {
-            if (!note)
-            {
-                continue;
-            }
-
-            if (matcher.matchesAny(query, note->getName(), note->getText()))
-            {
-                std::string noteTitle = asset->getName() + " -> Note: " + note->getName();
-                std::string noteDesc  = "Asset: " + asset->getName() + " (" + asset->getType() + ")\nNote: " + note->getName() + "\nContent: " + note->getText();
-                results.emplace_back(noteTitle, "Note", noteDesc, nullptr);
-            }
         }
     }
 
@@ -97,17 +93,10 @@ std::string AssetSearcher::buildAssetSummary(const std::shared_ptr<const Asset>&
         summary += "\nTask: " + progress->getOperationName() + " (" + std::to_string(pct) + "%)";
     }
 
-    auto notes = asset->getAttachments<TextNoteComponent>();
-    if (!notes.empty())
+    auto note = std::dynamic_pointer_cast<const TextNoteAsset>(asset);
+    if (note)
     {
-        summary += "\nNotes (" + std::to_string(notes.size()) + "):";
-        for (const auto& note : notes)
-        {
-            if (note)
-            {
-                summary += "\n - " + note->getName() + ": " + note->getText();
-            }
-        }
+        summary += "\nContent: " + note->getText();
     }
 
     return summary;

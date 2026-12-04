@@ -85,17 +85,50 @@ nlohmann::json GetComponentCommand::execute(Database& database)
 #ifdef ISTESTPROJECT
 #include "Database/Asset/TriangulationAsset.h"
 #include "Database/Component/FaceValuesComponent.h"
-#include "Database/Component/TextNoteComponent.h"
 
 #include <catch2/catch_test_macros.hpp>
+
+class MockComponentForGet : public AssetComponent
+{
+  public:
+    MockComponentForGet() {}
+    virtual ~MockComponentForGet() {}
+
+    std::string getType() const override
+    {
+        return "Mock";
+    }
+    std::string getDescription() const override
+    {
+        return "";
+    }
+    size_t getSizeInBytes() const override
+    {
+        return sizeof(MockComponentForGet);
+    }
+    bool isCompatible(const std::string&) const override
+    {
+        return true;
+    }
+    nlohmann::json toDataJson() const override
+    {
+        return {
+            { "Version", 1 }
+        };
+    }
+    void fromDataJson(const nlohmann::json& jsonObject) override
+    {
+        jsonObject.at("Version").get<int>();
+    }
+};
 
 TEST_CASE("GetComponentCommand/FiltersByTypeAndGuid")
 {
     Database database;
     auto     triAsset = std::make_shared<TriangulationAsset>();
-    auto     note     = std::make_shared<TextNoteComponent>("Hello");
+    auto     mock     = std::make_shared<MockComponentForGet>();
     auto     faces    = std::make_shared<FaceValuesComponent>();
-    triAsset->addComponent(note);
+    triAsset->addComponent(mock);
     triAsset->addComponent(faces);
     database.getProject().addAsset(triAsset);
 
@@ -106,14 +139,14 @@ TEST_CASE("GetComponentCommand/FiltersByTypeAndGuid")
     nlohmann::json allRes = getAll.execute(database);
     CHECK(allRes.at("components").size() == 2);
 
-    GetComponentCommand getNotes;
-    getNotes.setInput(Polyglot::Node({
+    GetComponentCommand getMocks;
+    getMocks.setInput(Polyglot::Node({
       {     "assetGuid", triAsset->getId().toString() },
-      { "componentType",                   "TextNote" }
+      { "componentType",                       "Mock" }
     }));
-    nlohmann::json noteRes = getNotes.execute(database);
-    REQUIRE(noteRes.at("components").size() == 1);
-    CHECK(noteRes.at("components")[0].at("type").get<std::string>() == "TextNote");
+    nlohmann::json mockRes = getMocks.execute(database);
+    REQUIRE(mockRes.at("components").size() == 1);
+    CHECK(mockRes.at("components")[0].at("type").get<std::string>() == "Mock");
 
     GetComponentCommand getOne;
     getOne.setInput(Polyglot::Node({

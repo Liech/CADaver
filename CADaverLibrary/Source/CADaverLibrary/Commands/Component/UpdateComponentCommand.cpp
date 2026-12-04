@@ -123,38 +123,84 @@ size_t UpdateComponentCommand::getUndoSize() const
 
 #ifdef ISTESTPROJECT
 #include "Database/Asset/TriangulationAsset.h"
-#include "Database/Component/TextNoteComponent.h"
 
 #include <catch2/catch_test_macros.hpp>
+
+class MockComponentForUpdate : public AssetComponent
+{
+  public:
+    MockComponentForUpdate(const std::string& initialValue)
+      : value(initialValue)
+    {
+    }
+    virtual ~MockComponentForUpdate() {}
+
+    std::string getType() const override
+    {
+        return "Mock";
+    }
+    std::string getDescription() const override
+    {
+        return "";
+    }
+    size_t getSizeInBytes() const override
+    {
+        return sizeof(MockComponentForUpdate);
+    }
+    bool isCompatible(const std::string&) const override
+    {
+        return true;
+    }
+    nlohmann::json toDataJson() const override
+    {
+        return {
+            { "Version",     1 },
+            {   "value", value }
+        };
+    }
+    void fromDataJson(const nlohmann::json& jsonObject) override
+    {
+        jsonObject.at("Version").get<int>();
+        value = jsonObject.at("value").get<std::string>();
+    }
+
+    const std::string& getValue() const
+    {
+        return value;
+    }
+
+  private:
+    std::string value;
+};
 
 TEST_CASE("UpdateComponentCommand/UpdatesAndRestoresOnUndoRedo")
 {
     Database database;
     auto     triAsset = std::make_shared<TriangulationAsset>();
-    auto     note     = std::make_shared<TextNoteComponent>("Initial");
-    note->setName("Original");
-    triAsset->addComponent(note);
+    auto     comp     = std::make_shared<MockComponentForUpdate>("Initial");
+    comp->setName("Original");
+    triAsset->addComponent(comp);
     database.getProject().addAsset(triAsset);
 
     UpdateComponentCommand cmd;
     cmd.setInput(Polyglot::Node({
-      {     "assetGuid",                triAsset->getId().toString() },
-      { "componentGuid",                  note->getGuid().toString() },
-      {          "name",                                   "Renamed" },
-      {          "data", { { "Version", 1 }, { "text", "Updated" } } }
+      {     "assetGuid",                 triAsset->getId().toString() },
+      { "componentGuid",                   comp->getGuid().toString() },
+      {          "name",                                    "Renamed" },
+      {          "data", { { "Version", 1 }, { "value", "Updated" } } }
     }));
 
     nlohmann::json res = cmd.execute(database);
     CHECK(res.at("type").get<std::string>() == "UpdateComponent");
-    CHECK(note->getName() == "Renamed");
-    CHECK(note->getText() == "Updated");
+    CHECK(comp->getName() == "Renamed");
+    CHECK(comp->getValue() == "Updated");
 
     cmd.undo(database);
-    CHECK(note->getName() == "Original");
-    CHECK(note->getText() == "Initial");
+    CHECK(comp->getName() == "Original");
+    CHECK(comp->getValue() == "Initial");
 
     cmd.redo(database);
-    CHECK(note->getName() == "Renamed");
-    CHECK(note->getText() == "Updated");
+    CHECK(comp->getName() == "Renamed");
+    CHECK(comp->getValue() == "Updated");
 }
 #endif

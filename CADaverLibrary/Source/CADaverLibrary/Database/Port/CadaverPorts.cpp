@@ -1,5 +1,6 @@
 ﻿#include "Database/Port/CadaverPorts.h"
 
+#include "Database/Port/TextSourcePort.h"
 #include "Database/Port/TextureSourcePort.h"
 #include "Database/Port/TextureTargetPort.h"
 
@@ -12,6 +13,7 @@ CADacomb::SceneGraph::PortFactory CadaverPorts::createPortFactory()
     CADacomb::SceneGraph::PortFactory factory;
     factory.registerPort("TextureSourcePort", []() { return std::make_unique<TextureSourcePort>(); });
     factory.registerPort("TextureTargetPort", []() { return std::make_unique<TextureTargetPort>(); });
+    factory.registerPort("TextSourcePort", []() { return std::make_unique<TextSourcePort>(); });
     return factory;
 }
 
@@ -19,6 +21,7 @@ CADacomb::SceneGraph::PortColorRegistry CadaverPorts::createPortColorRegistry()
 {
     CADacomb::SceneGraph::PortColorRegistry registry;
     registry.registerColor("Texture", glm::u8vec4(199, 199, 41, 255));
+    registry.registerColor("Text", glm::u8vec4(112, 178, 255, 255));
     return registry;
 }
 

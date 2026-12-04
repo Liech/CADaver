@@ -7,7 +7,6 @@
 #include "UI/ContextMenu/ProgressAssetContextMenu.h"
 #include "Windows/Asset/RigidBodyEditWindow.h"
 #include "Windows/Asset/SoftBodyEditWindow.h"
-#include "Windows/Asset/TextNoteEditWindow.h"
 #include "Windows/Project/TaskNotificationModal.h"
 #include "Windows/Windows.h"
 
@@ -207,16 +206,7 @@ void ProjectWindow::render(GatedDatabase& gatedDatabase, Windows& windows)
 
                         if (ImGui::IsItemHovered() && ImGui::IsMouseDoubleClicked(0))
                         {
-                            if (compType == "TextNote")
-                            {
-                                windows.open("TextNoteEdit");
-                                auto editWin = std::dynamic_pointer_cast<TextNoteEditWindow>(windows.get("TextNoteEdit"));
-                                if (editWin)
-                                {
-                                    editWin->setTarget(assetGuid, compGuid);
-                                }
-                            }
-                            else if (compType == "RigidBody")
+                            if (compType == "RigidBody")
                             {
                                 windows.open("RigidBodyEdit");
                                 auto editWin = std::dynamic_pointer_cast<RigidBodyEditWindow>(windows.get("RigidBodyEdit"));
@@ -239,16 +229,7 @@ void ProjectWindow::render(GatedDatabase& gatedDatabase, Windows& windows)
                         std::string compContextId = "ComponentContext##" + compGuid.toString();
                         if (ImGui::BeginPopupContextItem(compContextId.c_str()))
                         {
-                            if (compType == "TextNote" && ImGui::MenuItem("Edit Note..."))
-                            {
-                                windows.open("TextNoteEdit");
-                                auto editWin = std::dynamic_pointer_cast<TextNoteEditWindow>(windows.get("TextNoteEdit"));
-                                if (editWin)
-                                {
-                                    editWin->setTarget(assetGuid, compGuid);
-                                }
-                            }
-                            else if (compType == "RigidBody" && ImGui::MenuItem("Edit RigidBody..."))
+                            if (compType == "RigidBody" && ImGui::MenuItem("Edit RigidBody..."))
                             {
                                 windows.open("RigidBodyEdit");
                                 auto editWin = std::dynamic_pointer_cast<RigidBodyEditWindow>(windows.get("RigidBodyEdit"));

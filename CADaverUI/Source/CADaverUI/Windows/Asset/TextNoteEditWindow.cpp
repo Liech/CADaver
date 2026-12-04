@@ -1,14 +1,11 @@
 ﻿#include "Windows/Asset/TextNoteEditWindow.h"
 
-#include "Database/Asset.h"
-#include "Database/Component/TextNoteComponent.h"
-#include "Database/Database.h"
-#include "Database/Project.h"
 #include "Execution/Defer.h"
 #include "Execution/GatedDatabase.h"
 
 #include <cstring>
 #include <imgui.h>
+#include <vector>
 
 TextNoteEditWindow::TextNoteEditWindow() {}
 
@@ -23,20 +20,18 @@ std::string TextNoteEditWindow::getDescription() const
 {
     return "Window: TextNoteEdit\n"
            "Title: Edit Text Note\n"
-           "Purpose: Self-sufficient dialog for selecting project assets and viewing, authoring, and managing their attached text notes and metadata annotations.\n\n"
+           "Purpose: Self-sufficient dialog for selecting, creating, authoring, and managing TextNote assets.\n\n"
            "Parameters:\n"
-           "  - Target Asset: ComboBox selecting the parent asset within the project\n"
-           "  - Note: ComboBox selecting the active note component attached to the chosen asset\n"
-           "  - Title: Input field defining the note label\n"
+           "  - Note: ComboBox selecting the active TextNote asset in the project\n"
+           "  - Title: Input field defining the note asset name\n"
            "  - Body: Multi-line text editor for authoring note content\n\n"
-           "Dispatched Commands: AddComponent, UpdateComponent, RemoveComponent";
+           "Dispatched Commands: CreateTextNote, GetTextNote, UpdateTextNote, RenameAsset, RemoveAsset";
 }
 
-void TextNoteEditWindow::setTarget(const CADacomb::GUID& targetAssetGuid, const CADacomb::GUID& targetComponentGuid)
+void TextNoteEditWindow::setTarget(const CADacomb::GUID& targetNoteGuid)
 {
-    assetComboBox.setSelectedGuid(targetAssetGuid);
-    currentComponentGuid = targetComponentGuid;
-    needsSync            = true;
+    currentNoteGuid = targetNoteGuid;
+    needsSync       = true;
 }
 
 void TextNoteEditWindow::render()
@@ -50,53 +45,54 @@ void TextNoteEditWindow::render()
     if (ImGui::Begin("Edit Text Note", &openState))
     {
         handleEscapeClose();
-        assetComboBox.render(*gatedDatabase);
-        CADacomb::GUID selectedAssetGuid = assetComboBox.getSelectedGuid();
 
-        if (selectedAssetGuid.isEmpty())
-        {
-            ImGui::Spacing();
-            ImGui::TextDisabled("No assets available in project.");
-            ImGui::End();
-            return;
-        }
-
-        Polyglot::Node notesResponse = gatedDatabase->execute({
-          {          "type",               "GetComponent" },
-          {       "version",                            1 },
-          {     "assetGuid", selectedAssetGuid.toString() },
-          { "componentType",                   "TextNote" }
-        });
-        nlohmann::json notesJson     = notesResponse.toJson();
-        if (notesJson.value("type", "") != "GetComponent")
+        nlohmann::json assetsJson = gatedDatabase
+                                      ->execute({
+                                        {    "type", "GetAssets" },
+                                        { "version",           1 }
+        })
+                                      .toJson();
+        if (assetsJson.at("type").get<std::string>() != "GetAssets")
         {
             ImGui::End();
             return;
         }
 
-        const auto& notes = notesJson["components"];
+        std::vector<nlohmann::json> notes;
+        for (const nlohmann::json& asset : assetsJson.at("assets"))
+        {
+            if (asset.at("type").get<std::string>() == "TextNote")
+            {
+                notes.push_back(asset);
+            }
+        }
+
         if (notes.empty())
         {
             ImGui::Spacing();
-            ImGui::TextDisabled("No notes attached to this asset.");
+            ImGui::TextDisabled("No text notes in project.");
             ImGui::Spacing();
 
-            if (ImGui::Button("Add Note", ImVec2(120.0f, 0.0f)))
+            if (ImGui::Button("New Note", ImVec2(120.0f, 0.0f)))
             {
                 defer->defer(
-                  [this, selectedAssetGuid]()
+                  [this]()
                   {
-                      Polyglot::Node command = {
-                          {          "type",                       "AddComponent" },
-                          {       "version",                                    1 },
-                          {     "assetGuid",         selectedAssetGuid.toString() },
-                          { "componentType",                           "TextNote" },
-                          {          "name",                               "Note" },
-                          {          "data", { { "Version", 1 }, { "text", "" } } }
-                      };
-                      gatedDatabase->execute(command);
+                      nlohmann::json res = gatedDatabase
+                                             ->execute({
+                                               {    "type", "CreateTextNote" },
+                                               { "version",                1 },
+                                               {    "name",           "Note" },
+                                               {    "text",               "" },
+                                               {  "parent",               "" }
+                      })
+                                             .toJson();
+                      if (res.at("type").get<std::string>() == "CreateTextNote")
+                      {
+                          currentNoteGuid = CADacomb::GUID(res.at("asset").get<std::string>());
+                          needsSync       = true;
+                      }
                   });
-                needsSync = true;
             }
 
             ImGui::End();
@@ -106,7 +102,7 @@ void TextNoteEditWindow::render()
         int activeNoteIdx = -1;
         for (size_t i = 0; i < notes.size(); i++)
         {
-            if (CADacomb::GUID(notes[i].value("componentGuid", "")) == currentComponentGuid)
+            if (CADacomb::GUID(notes[i].at("assetGuid").get<std::string>()) == currentNoteGuid)
             {
                 activeNoteIdx = static_cast<int>(i);
                 break;
@@ -115,26 +111,26 @@ void TextNoteEditWindow::render()
 
         if (activeNoteIdx < 0)
         {
-            activeNoteIdx        = 0;
-            currentComponentGuid = CADacomb::GUID(notes[0].value("componentGuid", ""));
-            needsSync            = true;
+            activeNoteIdx   = 0;
+            currentNoteGuid = CADacomb::GUID(notes[0].at("assetGuid").get<std::string>());
+            needsSync       = true;
         }
 
-        const auto& activeNote      = notes[static_cast<size_t>(activeNoteIdx)];
-        std::string activeNoteName  = activeNote.value("name", "");
-        std::string previewNoteName = activeNoteName.empty() ? "Untitled Note" : activeNoteName;
+        const nlohmann::json& activeNote      = notes[static_cast<size_t>(activeNoteIdx)];
+        std::string           activeNoteName  = activeNote.at("name").get<std::string>();
+        std::string           previewNoteName = activeNoteName.empty() ? "Untitled Note" : activeNoteName;
         if (ImGui::BeginCombo("Note", previewNoteName.c_str()))
         {
-            for (const auto& note : notes)
+            for (const nlohmann::json& note : notes)
             {
-                CADacomb::GUID noteGuid   = CADacomb::GUID(note.value("componentGuid", ""));
-                std::string    noteName   = note.value("name", "");
-                bool           isSelected = (noteGuid == currentComponentGuid);
+                CADacomb::GUID noteGuid   = CADacomb::GUID(note.at("assetGuid").get<std::string>());
+                std::string    noteName   = note.at("name").get<std::string>();
+                bool           isSelected = (noteGuid == currentNoteGuid);
                 std::string    itemLabel  = (noteName.empty() ? "Untitled Note" : noteName) + "##" + noteGuid.toString();
                 if (ImGui::Selectable(itemLabel.c_str(), isSelected))
                 {
-                    currentComponentGuid = noteGuid;
-                    needsSync            = true;
+                    currentNoteGuid = noteGuid;
+                    needsSync       = true;
                 }
             }
             ImGui::EndCombo();
@@ -142,14 +138,17 @@ void TextNoteEditWindow::render()
 
         if (needsSync)
         {
-            for (const auto& note : notes)
+            nlohmann::json noteRes = gatedDatabase
+                                       ->execute({
+                                         {    "type",              "GetTextNote" },
+                                         { "version",                          1 },
+                                         {   "asset", currentNoteGuid.toString() }
+            })
+                                       .toJson();
+            if (noteRes.at("type").get<std::string>() == "GetTextNote")
             {
-                if (CADacomb::GUID(note.value("componentGuid", "")) == currentComponentGuid)
-                {
-                    cachedName = note.value("name", "");
-                    cachedText = note.contains("data") ? note["data"].value("text", "") : "";
-                    break;
-                }
+                cachedName = noteRes.at("name").get<std::string>();
+                cachedText = noteRes.at("text").get<std::string>();
             }
             needsSync = false;
         }
@@ -180,21 +179,24 @@ void TextNoteEditWindow::render()
 
         if (ImGui::Button("Save", ImVec2(90.0f, 0.0f)))
         {
-            CADacomb::GUID compToUpdate = currentComponentGuid;
+            CADacomb::GUID noteToUpdate = currentNoteGuid;
             std::string    updatedName  = cachedName;
             std::string    updatedText  = cachedText;
             defer->defer(
-              [this, selectedAssetGuid, compToUpdate, updatedName, updatedText]()
+              [this, noteToUpdate, updatedName, updatedText]()
               {
-                  Polyglot::Node command = {
-                      {          "type",                             "UpdateComponent" },
-                      {       "version",                                             1 },
-                      {     "assetGuid",                  selectedAssetGuid.toString() },
-                      { "componentGuid",                       compToUpdate.toString() },
-                      {          "name",                                   updatedName },
-                      {          "data", { { "Version", 1 }, { "text", updatedText } } }
-                  };
-                  gatedDatabase->execute(command);
+                  gatedDatabase->execute({
+                    {    "type",           "RenameAsset" },
+                    { "version",                       1 },
+                    {   "asset", noteToUpdate.toString() },
+                    {    "name",             updatedName }
+                  });
+                  gatedDatabase->execute({
+                    {    "type",        "UpdateTextNote" },
+                    { "version",                       1 },
+                    {   "asset", noteToUpdate.toString() },
+                    {    "text",             updatedText }
+                  });
               });
         }
 
@@ -202,38 +204,40 @@ void TextNoteEditWindow::render()
         if (ImGui::Button("New", ImVec2(90.0f, 0.0f)))
         {
             defer->defer(
-              [this, selectedAssetGuid]()
+              [this]()
               {
-                  Polyglot::Node command = {
-                      {          "type",                       "AddComponent" },
-                      {       "version",                                    1 },
-                      {     "assetGuid",         selectedAssetGuid.toString() },
-                      { "componentType",                           "TextNote" },
-                      {          "name",                           "New Note" },
-                      {          "data", { { "Version", 1 }, { "text", "" } } }
-                  };
-                  gatedDatabase->execute(command);
+                  nlohmann::json res = gatedDatabase
+                                         ->execute({
+                                           {    "type", "CreateTextNote" },
+                                           { "version",                1 },
+                                           {    "name",       "New Note" },
+                                           {    "text",               "" },
+                                           {  "parent",               "" }
+                  })
+                                         .toJson();
+                  if (res.at("type").get<std::string>() == "CreateTextNote")
+                  {
+                      currentNoteGuid = CADacomb::GUID(res.at("asset").get<std::string>());
+                      needsSync       = true;
+                  }
               });
-            needsSync = true;
         }
 
         ImGui::SameLine();
         if (ImGui::Button("Delete", ImVec2(100.0f, 0.0f)))
         {
-            CADacomb::GUID compToDelete = currentComponentGuid;
+            CADacomb::GUID noteToDelete = currentNoteGuid;
             defer->defer(
-              [this, compToDelete, selectedAssetGuid]()
+              [this, noteToDelete]()
               {
-                  Polyglot::Node command = {
-                      {          "type",            "RemoveComponent" },
-                      {       "version",                            1 },
-                      { "componentGuid",      compToDelete.toString() },
-                      {     "assetGuid", selectedAssetGuid.toString() }
-                  };
-                  gatedDatabase->execute(command);
+                  gatedDatabase->execute({
+                    {      "type",           "RemoveAsset" },
+                    {   "version",                       1 },
+                    { "assetGuid", noteToDelete.toString() }
+                  });
               });
-            currentComponentGuid = CADacomb::GUID();
-            needsSync            = true;
+            currentNoteGuid = CADacomb::GUID();
+            needsSync       = true;
         }
 
         ImGui::SameLine();
@@ -253,6 +257,6 @@ TEST_CASE("TextNoteEditWindow/TypeAndDescription")
     TextNoteEditWindow window;
     CHECK(window.getType() == "TextNoteEdit");
     CHECK(window.getDescription().find("Window: TextNoteEdit") != std::string::npos);
-    CHECK(window.getDescription().find("AddComponent, UpdateComponent, RemoveComponent") != std::string::npos);
+    CHECK(window.getDescription().find("CreateTextNote, GetTextNote, UpdateTextNote, RenameAsset, RemoveAsset") != std::string::npos);
 }
 #endif

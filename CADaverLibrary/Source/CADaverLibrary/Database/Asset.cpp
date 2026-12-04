@@ -134,7 +134,7 @@ void Asset::fromJson(const nlohmann::json& json, const CADacomb::Scene::Resource
 
 #ifdef ISTESTPROJECT
 #include "CADacomb/Scene/Storage/MemoryResourceStore.h"
-#include "Database/Component/TextNoteComponent.h"
+#include "Database/Component/FaceValuesComponent.h"
 
 #include <catch2/catch_test_macros.hpp>
 
@@ -146,11 +146,45 @@ class MockAsset : public Asset
 
     std::string getType() const override
     {
-        return "Mock";
+        return "Triangulation";
     }
     size_t getSizeInBytes() const override
     {
         return sizeof(MockAsset);
+    }
+};
+
+class MockAssetComponent : public AssetComponent
+{
+  public:
+    MockAssetComponent() {}
+    virtual ~MockAssetComponent() {}
+
+    std::string getType() const override
+    {
+        return "Mock";
+    }
+    std::string getDescription() const override
+    {
+        return "";
+    }
+    size_t getSizeInBytes() const override
+    {
+        return sizeof(MockAssetComponent);
+    }
+    bool isCompatible(const std::string&) const override
+    {
+        return true;
+    }
+    nlohmann::json toDataJson() const override
+    {
+        return {
+            { "Version", 1 }
+        };
+    }
+    void fromDataJson(const nlohmann::json& jsonObject) override
+    {
+        jsonObject.at("Version").get<int>();
     }
 };
 
@@ -174,20 +208,20 @@ TEST_CASE("Asset/ComponentLifecycle")
     MockAsset asset;
     CHECK(asset.getAttachments().empty());
 
-    auto note = asset.addComponent<TextNoteComponent>();
-    REQUIRE(note != nullptr);
-    note->setText("Test Note");
+    auto comp = asset.addComponent<MockAssetComponent>();
+    REQUIRE(comp != nullptr);
+    comp->setName("MockComp");
     CHECK(asset.getAttachments().size() == 1);
-    CHECK(asset.getComponent(note->getGuid()) == note);
+    CHECK(asset.getComponent(comp->getGuid()) == comp);
 
-    auto notes = asset.getAttachments<TextNoteComponent>();
-    CHECK(notes.size() == 1);
-    CHECK(notes[0]->getText() == "Test Note");
+    auto comps = asset.getAttachments<MockAssetComponent>();
+    CHECK(comps.size() == 1);
+    CHECK(comps[0]->getName() == "MockComp");
 
-    bool removed = asset.removeComponent(note->getGuid());
+    bool removed = asset.removeComponent(comp->getGuid());
     CHECK(removed == true);
     CHECK(asset.getAttachments().empty());
-    CHECK(asset.getComponent(note->getGuid()) == nullptr);
+    CHECK(asset.getComponent(comp->getGuid()) == nullptr);
 }
 
 TEST_CASE("Asset/InheritsCadacombSceneAsset")
@@ -215,10 +249,10 @@ TEST_CASE("Asset/JsonRoundTripVisibilityAndComponents")
     original.setName("AnnotatedPart");
     original.setVisible(false);
 
-    auto note = original.addComponent<TextNoteComponent>();
-    REQUIRE(note != nullptr);
-    note->setName("DesignNote");
-    note->setText("Check fillet radius");
+    auto faces = original.addComponent<FaceValuesComponent>();
+    REQUIRE(faces != nullptr);
+    faces->setName("Clusters");
+    faces->setValues({ { { "cluster", 3 } } });
 
     CADacomb::Scene::MemoryResourceStore store;
     nlohmann::json                       json = original.toJson(store);
@@ -230,10 +264,10 @@ TEST_CASE("Asset/JsonRoundTripVisibilityAndComponents")
     CHECK(restored.getName() == "AnnotatedPart");
     CHECK(restored.getVisible() == false);
 
-    auto restoredNotes = restored.getAttachments<TextNoteComponent>();
-    REQUIRE(restoredNotes.size() == 1);
-    CHECK(restoredNotes[0]->getGuid() == note->getGuid());
-    CHECK(restoredNotes[0]->getName() == "DesignNote");
-    CHECK(restoredNotes[0]->getText() == "Check fillet radius");
+    auto restoredFaces = restored.getAttachments<FaceValuesComponent>();
+    REQUIRE(restoredFaces.size() == 1);
+    CHECK(restoredFaces[0]->getGuid() == faces->getGuid());
+    CHECK(restoredFaces[0]->getName() == "Clusters");
+    CHECK(restoredFaces[0]->getValues()[0].at("cluster").get<int>() == 3);
 }
 #endif
