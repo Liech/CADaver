@@ -1,0 +1,27 @@
+﻿#pragma once
+
+#include "CADacomb/Scene/SceneGraph/ConnectionMode.h"
+#include "CADacomb/Util/GUID.h"
+#include "Execution/Command.h"
+
+// Command to check whether a PortConnection between two ports is valid in the SceneGraph.
+class CanConnectPortsCommand : public Command
+{
+  public:
+    CanConnectPortsCommand();
+    virtual ~CanConnectPortsCommand();
+
+    virtual std::string getType() const override;
+    virtual int         getVersion() const override;
+    virtual std::string getDescription() const override;
+
+    virtual void           setInput(const Polyglot::Node& node) override;
+    virtual nlohmann::json execute(Database& database) override;
+
+  private:
+    CADacomb::SceneGraph::ConnectionMode mode = CADacomb::SceneGraph::ConnectionMode::Attach;
+    CADacomb::GUID                       parent;
+    CADacomb::GUID                       parentPort;
+    CADacomb::GUID                       child;
+    CADacomb::GUID                       childPort;
+};

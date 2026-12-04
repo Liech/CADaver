@@ -134,6 +134,26 @@ set(Command_Project_Files
 )
 source_group("Source/Commands/Project" FILES ${Command_Project_Files})
 
+set(Command_SceneGraph_Files
+    "Source/CADaverLibrary/Commands/SceneGraph/CanConnectPortsCommand.h"
+    "Source/CADaverLibrary/Commands/SceneGraph/CanConnectPortsCommand.cpp"
+    "Source/CADaverLibrary/Commands/SceneGraph/ConnectPortsCommand.h"
+    "Source/CADaverLibrary/Commands/SceneGraph/ConnectPortsCommand.cpp"
+    "Source/CADaverLibrary/Commands/SceneGraph/DisconnectPortsCommand.h"
+    "Source/CADaverLibrary/Commands/SceneGraph/DisconnectPortsCommand.cpp"
+    "Source/CADaverLibrary/Commands/SceneGraph/GetNodeConnectionsCommand.h"
+    "Source/CADaverLibrary/Commands/SceneGraph/GetNodeConnectionsCommand.cpp"
+    "Source/CADaverLibrary/Commands/SceneGraph/GetNodePortsCommand.h"
+    "Source/CADaverLibrary/Commands/SceneGraph/GetNodePortsCommand.cpp"
+    "Source/CADaverLibrary/Commands/SceneGraph/GetSceneGraphCommand.h"
+    "Source/CADaverLibrary/Commands/SceneGraph/GetSceneGraphCommand.cpp"
+    "Source/CADaverLibrary/Commands/SceneGraph/GetTransformCommand.h"
+    "Source/CADaverLibrary/Commands/SceneGraph/GetTransformCommand.cpp"
+    "Source/CADaverLibrary/Commands/SceneGraph/UpdateConnectionParametersCommand.h"
+    "Source/CADaverLibrary/Commands/SceneGraph/UpdateConnectionParametersCommand.cpp"
+)
+source_group("Source/Commands/SceneGraph" FILES ${Command_SceneGraph_Files})
+
 set(Command_Component_Files
     "Source/CADaverLibrary/Commands/Component/AddComponentCommand.h"
     "Source/CADaverLibrary/Commands/Component/AddComponentCommand.cpp"
@@ -444,6 +464,7 @@ set(ALL_FILES
     ${IO_AssetLoader_Files}
     ${IO_AssetSaver_Files}
     ${Command_Project_Files}
+    ${Command_SceneGraph_Files}
     ${Command_Component_Files}
     ${Command_Preferences_Files}
     ${Command_Preferences_Query_Files}

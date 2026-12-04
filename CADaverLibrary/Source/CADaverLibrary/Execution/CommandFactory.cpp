@@ -47,6 +47,14 @@
 #include "Commands/Project/GetAssetsCommand.h"
 #include "Commands/Project/RemoveAssetCommand.h"
 #include "Commands/Project/SetAssetVisibilityCommand.h"
+#include "Commands/SceneGraph/CanConnectPortsCommand.h"
+#include "Commands/SceneGraph/ConnectPortsCommand.h"
+#include "Commands/SceneGraph/DisconnectPortsCommand.h"
+#include "Commands/SceneGraph/GetNodeConnectionsCommand.h"
+#include "Commands/SceneGraph/GetNodePortsCommand.h"
+#include "Commands/SceneGraph/GetSceneGraphCommand.h"
+#include "Commands/SceneGraph/GetTransformCommand.h"
+#include "Commands/SceneGraph/UpdateConnectionParametersCommand.h"
 #include "Commands/Search/GetDocumentationCommand.h"
 #include "Commands/Search/SearchCommand.h"
 #include "Commands/Selection/ClearSelectionCommand.h"
@@ -172,6 +180,14 @@ void CommandFactory::registerCommands()
     registerCommand("PickAsset", []() { return std::make_unique<PickAssetCommand>(); });
     registerCommand("StepTime", []() { return std::make_unique<StepTimeCommand>(); });
     registerCommand("GetCurrentTime", []() { return std::make_unique<GetCurrentTimeCommand>(); });
+    registerCommand("ConnectPorts", []() { return std::make_unique<ConnectPortsCommand>(); });
+    registerCommand("DisconnectPorts", []() { return std::make_unique<DisconnectPortsCommand>(); });
+    registerCommand("UpdateConnectionParameters", []() { return std::make_unique<UpdateConnectionParametersCommand>(); });
+    registerCommand("GetSceneGraph", []() { return std::make_unique<GetSceneGraphCommand>(); });
+    registerCommand("GetNodePorts", []() { return std::make_unique<GetNodePortsCommand>(); });
+    registerCommand("GetNodeConnections", []() { return std::make_unique<GetNodeConnectionsCommand>(); });
+    registerCommand("CanConnectPorts", []() { return std::make_unique<CanConnectPortsCommand>(); });
+    registerCommand("GetTransform", []() { return std::make_unique<GetTransformCommand>(); });
 }
 
 #ifdef ISTESTPROJECT
@@ -241,6 +257,14 @@ TEST_CASE("CommandFactory/DefaultRegisteredCommands")
     CHECK(factory.create("ConvertSdfToSvo") != nullptr);
     CHECK(factory.create("StepTime") != nullptr);
     CHECK(factory.create("GetCurrentTime") != nullptr);
-    CHECK(factory.getAllCommands().size() == 61);
+    CHECK(factory.create("ConnectPorts") != nullptr);
+    CHECK(factory.create("DisconnectPorts") != nullptr);
+    CHECK(factory.create("UpdateConnectionParameters") != nullptr);
+    CHECK(factory.create("GetSceneGraph") != nullptr);
+    CHECK(factory.create("GetNodePorts") != nullptr);
+    CHECK(factory.create("GetNodeConnections") != nullptr);
+    CHECK(factory.create("CanConnectPorts") != nullptr);
+    CHECK(factory.create("GetTransform") != nullptr);
+    CHECK(factory.getAllCommands().size() == 69);
 }
 #endif
