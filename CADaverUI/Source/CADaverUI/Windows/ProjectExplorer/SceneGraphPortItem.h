@@ -26,6 +26,10 @@ class SceneGraphPortItem
     void                             setGender(CADacomb::SceneGraph::PortGender gender);
     ImU32                            getColor() const;
     void                             setColor(ImU32 color);
+    size_t                           getMaxAttachments() const;
+    void                             setMaxAttachments(size_t maxAttachments);
+    size_t                           getMaxLinks() const;
+    void                             setMaxLinks(size_t maxLinks);
     const std::vector<double>&       getDefaultParameters() const;
     void                             setDefaultParameters(const std::vector<double>& defaultParameters);
 
@@ -34,7 +38,9 @@ class SceneGraphPortItem
     std::string                      name;
     std::string                      className;
     std::string                      type;
-    CADacomb::SceneGraph::PortGender gender = CADacomb::SceneGraph::PortGender::Neutral;
-    ImU32                            color  = IM_COL32(128, 128, 128, 255);
+    CADacomb::SceneGraph::PortGender gender         = CADacomb::SceneGraph::PortGender::Neutral;
+    ImU32                            color          = IM_COL32(128, 128, 128, 255);
+    size_t                           maxAttachments = 0;
+    size_t                           maxLinks       = 0;
     std::vector<double>              defaultParameters;
 };

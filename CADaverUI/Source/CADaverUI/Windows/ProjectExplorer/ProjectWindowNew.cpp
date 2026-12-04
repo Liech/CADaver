@@ -23,12 +23,10 @@ std::string ProjectWindowNew::getDescription() const
 {
     return "Window: ProjectWindowNew\n"
            "Title: Project Explorer (New)\n"
-           "Purpose: Classic tree-view SceneGraph explorer displaying the Scene hierarchy, unattached free nodes, ports, and links.\n\n"
+           "Purpose: Card-based SceneGraph explorer displaying the Scene hierarchy, unattached nodes, flow-layout port tags, and nested active links.\n\n"
            "Controls:\n"
            "  - Filter: Substring search across asset names and types\n"
-           "  - Show Ports: Toggles inline colored port slots and Link entries\n"
-           "  - Drag Mode (Attach / Link): Controls connection mode when dragging assets onto nodes or ports\n"
-           "  - Right-Click Node: Rename, Duplicate, Visibility (single/subtree), Detach, Remove (subtree)\n\n"
+           "  - Right-Click Node: Edit, Rename, Duplicate, Visibility (single/subtree), Detach, Remove (subtree)\n\n"
            "Dispatched Commands: GetSceneGraph, GetAssets, GetSelectedAssets, CanConnectPorts, ConnectPorts, DisconnectPorts, RenameAsset, DuplicateAsset, RemoveAsset, SetAssetVisibility, "
            "SelectAsset";
 }
@@ -79,27 +77,6 @@ void ProjectWindowNew::renderToolbar()
     {
         filterBuffer = std::string(buffer);
         treeRenderer.setFilter(filterBuffer);
-    }
-
-    bool showPorts = treeRenderer.getShowPorts();
-    if (ImGui::Checkbox("Ports", &showPorts))
-    {
-        treeRenderer.setShowPorts(showPorts);
-    }
-
-    ImGui::SameLine();
-    ImGui::TextDisabled("|");
-    ImGui::SameLine();
-
-    bool isAttachMode = treeRenderer.getConnectMode() == CADacomb::SceneGraph::ConnectionMode::Attach;
-    if (ImGui::RadioButton("Attach", isAttachMode))
-    {
-        treeRenderer.setConnectMode(CADacomb::SceneGraph::ConnectionMode::Attach);
-    }
-    ImGui::SameLine();
-    if (ImGui::RadioButton("Link", !isAttachMode))
-    {
-        treeRenderer.setConnectMode(CADacomb::SceneGraph::ConnectionMode::Link);
     }
 }
 

@@ -106,6 +106,8 @@ void SceneGraphViewModel::refresh(GatedDatabase& gatedDatabase)
             portItem.setType(portObj->getType());
             portItem.setGender(portObj->getGender());
             portItem.setColor(toImU32(portColors.getColor(portObj->getType())));
+            portItem.setMaxAttachments(portObj->getMaxAttachments());
+            portItem.setMaxLinks(portObj->getMaxLinks());
             portItem.setDefaultParameters(portObj->getDefaultParameters());
 
             if (portObj->getGender() == CADacomb::SceneGraph::PortGender::Male)

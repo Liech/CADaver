@@ -267,6 +267,12 @@ set(Commands_Files
 source_group("Source/Commands" FILES ${Commands_Files})
 
 set(Windows_ProjectExplorer_Files
+    "Source/CADaverUI/Windows/ProjectExplorer/AssetCard.h"
+    "Source/CADaverUI/Windows/ProjectExplorer/AssetCard.cpp"
+    "Source/CADaverUI/Windows/ProjectExplorer/AssetCardFactory.h"
+    "Source/CADaverUI/Windows/ProjectExplorer/AssetCardFactory.cpp"
+    "Source/CADaverUI/Windows/ProjectExplorer/PortTagRenderer.h"
+    "Source/CADaverUI/Windows/ProjectExplorer/PortTagRenderer.cpp"
     "Source/CADaverUI/Windows/ProjectExplorer/ProjectWindowNew.h"
     "Source/CADaverUI/Windows/ProjectExplorer/ProjectWindowNew.cpp"
     "Source/CADaverUI/Windows/ProjectExplorer/SceneGraphConnectionItem.h"
@@ -279,6 +285,8 @@ set(Windows_ProjectExplorer_Files
     "Source/CADaverUI/Windows/ProjectExplorer/SceneGraphViewModel.cpp"
     "Source/CADaverUI/Windows/ProjectExplorer/SceneTreeRenderer.h"
     "Source/CADaverUI/Windows/ProjectExplorer/SceneTreeRenderer.cpp"
+    "Source/CADaverUI/Windows/ProjectExplorer/SvgIconRenderer.h"
+    "Source/CADaverUI/Windows/ProjectExplorer/SvgIconRenderer.cpp"
 )
 source_group("Source/Windows/ProjectExplorer" FILES ${Windows_ProjectExplorer_Files})
 

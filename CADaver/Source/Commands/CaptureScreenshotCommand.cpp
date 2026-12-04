@@ -62,7 +62,7 @@ nlohmann::json CaptureScreenshotCommand::execute(Database& database)
     auto texture = std::make_shared<CADacomb::Texture::Texture>(CADacombRender::TextureImageConverter::fromVulcantImage(renderer.getColor()));
 
     createdResource = std::make_shared<TextureResource>();
-    createdResource->setName(assetName + " (Texture)");
+    createdResource->setName(assetName);
     createdResource->setTexture(texture);
 
     createdAsset = std::make_shared<TextureAsset>();

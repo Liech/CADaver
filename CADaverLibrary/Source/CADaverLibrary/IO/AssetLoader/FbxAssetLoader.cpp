@@ -78,7 +78,7 @@ std::vector<std::shared_ptr<Asset>> FbxAssetLoader::loadBundle(const std::string
     if (sceneData->hasDiffuseTexture())
     {
         auto textureResource = std::make_shared<TextureResource>();
-        textureResource->setName(name + " (Texture)");
+        textureResource->setName(name);
         textureResource->setTexture(std::shared_ptr<CADacomb::Texture::Texture>(sceneData->takeDiffuseTexture()));
         result.push_back(textureResource);
     }

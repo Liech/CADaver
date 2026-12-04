@@ -303,6 +303,9 @@ add_custom_command(TARGET CadaverExe POST_BUILD
     COMMAND ${CMAKE_COMMAND} -E copy_directory
         "$<TARGET_FILE_DIR:Polyglot>/lua"
         "$<TARGET_FILE_DIR:CadaverExe>/lua"
+    COMMAND ${CMAKE_COMMAND} -E copy_directory
+        "${CMAKE_CURRENT_SOURCE_DIR}/../CADaverUI/Icons"
+        "$<TARGET_FILE_DIR:CadaverExe>/Icons"
 )
 
 set_property(TARGET CadaverExe PROPERTY VS_DEBUGGER_WORKING_DIRECTORY "$<TARGET_FILE_DIR:CadaverExe>")

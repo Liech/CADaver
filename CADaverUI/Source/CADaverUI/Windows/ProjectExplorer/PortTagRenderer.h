@@ -1,0 +1,39 @@
+﻿#pragma once
+
+#include "CADacomb/Util/GUID.h"
+
+#include <functional>
+#include <imgui.h>
+#include <string>
+
+class SceneGraphNodeItem;
+class SceneGraphPortItem;
+class SceneGraphViewModel;
+
+// Renders non-full ports of a SceneGraphNodeItem as wrapping bubbled tags in a flow layout with drop targets.
+class PortTagRenderer
+{
+  public:
+    PortTagRenderer();
+    virtual ~PortTagRenderer();
+
+    void render(const SceneGraphViewModel&                                                   model,
+                const SceneGraphNodeItem&                                                    node,
+                float                                                                        startX,
+                float                                                                        maxWidth,
+                const std::function<void(const CADacomb::GUID&, const SceneGraphPortItem&)>& onDropOnOutputPort,
+                const std::function<void(const CADacomb::GUID&, const SceneGraphPortItem&)>& onDropOnInputPort) const;
+
+  private:
+    size_t      countOutputConnections(const SceneGraphViewModel& model, const SceneGraphNodeItem& node, const SceneGraphPortItem& port) const;
+    size_t      countInputConnections(const SceneGraphViewModel& model, const SceneGraphNodeItem& node, const SceneGraphPortItem& port) const;
+    bool        isPortFull(const SceneGraphPortItem& port, size_t connectionCount, bool isOutput) const;
+    std::string buildPortLabel(const SceneGraphPortItem& port, size_t connectionCount) const;
+    ImU32       computeContrastingTextColor(ImU32 backgroundColor) const;
+    void        renderPill(const std::string&                                                           pillId,
+                           const std::string&                                                           label,
+                           ImU32                                                                        color,
+                           const SceneGraphNodeItem&                                                    node,
+                           const SceneGraphPortItem&                                                    port,
+                           const std::function<void(const CADacomb::GUID&, const SceneGraphPortItem&)>& onDrop) const;
+};

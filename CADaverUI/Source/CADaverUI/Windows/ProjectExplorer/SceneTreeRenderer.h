@@ -1,7 +1,9 @@
 ﻿#pragma once
 
-#include "CADacomb/Scene/SceneGraph/ConnectionMode.h"
 #include "CADacomb/Util/GUID.h"
+#include "Windows/ProjectExplorer/AssetCardFactory.h"
+#include "Windows/ProjectExplorer/PortTagRenderer.h"
+#include "Windows/ProjectExplorer/SvgIconRenderer.h"
 
 #include <cstddef>
 #include <imgui.h>
@@ -13,7 +15,7 @@ class SceneGraphNodeItem;
 class SceneGraphPortItem;
 class SceneGraphViewModel;
 
-// Renders the SceneGraph forest (Root hierarchy and Unattached free nodes) as a classic ImGui tree view.
+// Renders the SceneGraph forest (Scene hierarchy and Unattached nodes) using AssetCard widgets and flow-layout port tags.
 class SceneTreeRenderer
 {
   public:
@@ -22,23 +24,20 @@ class SceneTreeRenderer
 
     void render(GatedDatabase& gatedDatabase, const SceneGraphViewModel& model);
 
-    bool                                 getShowPorts() const;
-    void                                 setShowPorts(bool showPorts);
-    CADacomb::SceneGraph::ConnectionMode getConnectMode() const;
-    void                                 setConnectMode(CADacomb::SceneGraph::ConnectionMode connectMode);
-    const std::string&                   getFilter() const;
-    void                                 setFilter(const std::string& filter);
-    bool                                 consumeRightClickNode(CADacomb::GUID& outNodeId);
+    const std::string& getFilter() const;
+    void               setFilter(const std::string& filter);
+    bool               consumeRightClickNode(CADacomb::GUID& outNodeId);
 
   private:
-    void renderNodeSubtree(GatedDatabase& gatedDatabase, const SceneGraphViewModel& model, size_t nodeIndex, std::unordered_set<size_t>& visited);
-    void renderNodePorts(GatedDatabase& gatedDatabase, const SceneGraphViewModel& model, size_t nodeIndex, std::unordered_set<size_t>& visited);
-    bool renderVisibilityButton(const std::string& buttonId, bool isVisible);
-    void drawPortDot(ImU32 color, bool filled);
-    void handleNodeDropTarget(GatedDatabase& gatedDatabase, const SceneGraphViewModel& model, const SceneGraphNodeItem& targetNode);
-    void handleOutputPortDropTarget(GatedDatabase& gatedDatabase, const SceneGraphViewModel& model, const SceneGraphNodeItem& targetNode, const SceneGraphPortItem& targetPort);
-    void handleInputPortDropTarget(GatedDatabase& gatedDatabase, const SceneGraphViewModel& model, const SceneGraphNodeItem& targetNode, const SceneGraphPortItem& targetPort);
+    void renderNodeCard(GatedDatabase&              gatedDatabase,
+                        const SceneGraphViewModel&  model,
+                        size_t                      nodeIndex,
+                        ImU32                       borderColor,
+                        const CADacomb::GUID&       disconnectLinkId,
+                        std::unordered_set<size_t>& activePath);
+    void handleSceneHeaderDropTarget(GatedDatabase& gatedDatabase, const SceneGraphViewModel& model);
     void handleDetachDropTarget(GatedDatabase& gatedDatabase, const SceneGraphViewModel& model);
+    void handleDropOnNode(GatedDatabase& gatedDatabase, const SceneGraphViewModel& model, const CADacomb::GUID& draggedNodeId, const SceneGraphNodeItem& targetNode);
     void connectDraggedToOutputPort(GatedDatabase&             gatedDatabase,
                                     const SceneGraphViewModel& model,
                                     const CADacomb::GUID&      draggedNodeId,
@@ -53,9 +52,11 @@ class SceneTreeRenderer
     bool matchesFilter(const SceneGraphNodeItem& node) const;
     bool isAncestor(const SceneGraphViewModel& model, const CADacomb::GUID& potentialAncestorId, const CADacomb::GUID& nodeId) const;
 
-    bool                                 showPorts   = false;
-    CADacomb::SceneGraph::ConnectionMode connectMode = CADacomb::SceneGraph::ConnectionMode::Attach;
-    std::string                          filter;
-    CADacomb::GUID                       rightClickNode;
-    bool                                 hasRightClick = false;
+    SvgIconRenderer                 iconRenderer;
+    PortTagRenderer                 portTagRenderer;
+    AssetCardFactory                cardFactory;
+    std::unordered_set<std::string> collapsedNodes;
+    std::string                     filter;
+    CADacomb::GUID                  rightClickNode;
+    bool                            hasRightClick = false;
 };

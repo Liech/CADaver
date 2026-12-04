@@ -43,7 +43,7 @@ std::shared_ptr<Asset> TextureAssetLoader::load(const std::string& name, const P
 
 std::vector<std::shared_ptr<Asset>> TextureAssetLoader::loadBundle(const std::string& name, const Polyglot::Node& source) const
 {
-    std::shared_ptr<TextureResource> resource = std::dynamic_pointer_cast<TextureResource>(load(name + " (Texture)", source));
+    std::shared_ptr<TextureResource> resource = std::dynamic_pointer_cast<TextureResource>(load(name, source));
     if (!resource)
     {
         return {};

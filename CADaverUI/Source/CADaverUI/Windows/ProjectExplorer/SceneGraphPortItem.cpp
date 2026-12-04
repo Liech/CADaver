@@ -64,6 +64,26 @@ void SceneGraphPortItem::setColor(ImU32 color)
     this->color = color;
 }
 
+size_t SceneGraphPortItem::getMaxAttachments() const
+{
+    return maxAttachments;
+}
+
+void SceneGraphPortItem::setMaxAttachments(size_t maxAttachments)
+{
+    this->maxAttachments = maxAttachments;
+}
+
+size_t SceneGraphPortItem::getMaxLinks() const
+{
+    return maxLinks;
+}
+
+void SceneGraphPortItem::setMaxLinks(size_t maxLinks)
+{
+    this->maxLinks = maxLinks;
+}
+
 const std::vector<double>& SceneGraphPortItem::getDefaultParameters() const
 {
     return defaultParameters;
