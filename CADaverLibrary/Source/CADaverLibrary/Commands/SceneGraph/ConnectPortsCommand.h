@@ -1,6 +1,7 @@
 ﻿#pragma once
 
 #include "CADacomb/Scene/SceneGraph/ConnectionMode.h"
+#include "CADacomb/Scene/SceneGraph/PortConnection.h"
 #include "CADacomb/Util/GUID.h"
 #include "Execution/Command.h"
 
@@ -33,4 +34,5 @@ class ConnectPortsCommand : public Command
     CADacomb::GUID                       child;
     CADacomb::GUID                       childPort;
     std::vector<double>                  childParameters;
+    CADacomb::SceneGraph::PortConnection createdConnection;
 };

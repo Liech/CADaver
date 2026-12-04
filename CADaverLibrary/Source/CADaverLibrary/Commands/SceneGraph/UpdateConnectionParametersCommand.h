@@ -29,6 +29,9 @@ class UpdateConnectionParametersCommand : public Command
 
   private:
     CADacomb::GUID      connection;
+    CADacomb::GUID      childNode;
     std::vector<double> parentParameters;
     std::vector<double> childParameters;
+    std::vector<double> previousParentParameters;
+    std::vector<double> previousChildParameters;
 };

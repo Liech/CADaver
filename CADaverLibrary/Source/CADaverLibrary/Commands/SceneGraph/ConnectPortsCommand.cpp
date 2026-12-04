@@ -1,6 +1,8 @@
 ﻿#include "Commands/SceneGraph/ConnectPortsCommand.h"
 
-#include <stdexcept>
+#include "Database/Asset.h"
+#include "Database/Database.h"
+#include "Database/Project.h"
 
 ConnectPortsCommand::ConnectPortsCommand() {}
 
@@ -43,33 +45,44 @@ std::string ConnectPortsCommand::getDescription() const
            "}";
 }
 
-void ConnectPortsCommand::setInput(const Polyglot::Node& node)
+void ConnectPortsCommand::setInput(const Polyglot::Node& input)
 {
-    std::string modeName = node["mode"].asString();
-    if (modeName == "Attach")
-    {
-        mode = CADacomb::SceneGraph::ConnectionMode::Attach;
-    }
-    else if (modeName == "Link")
-    {
-        mode = CADacomb::SceneGraph::ConnectionMode::Link;
-    }
-    else
-    {
-        throw std::runtime_error("Unknown ConnectionMode: " + modeName);
-    }
-
-    parent           = CADacomb::GUID(node["parent"].asString());
-    parentPort       = CADacomb::GUID(node["parentPort"].asString());
-    parentParameters = node["parentParameters"].toJson().get<std::vector<double>>();
-    child            = CADacomb::GUID(node["child"].asString());
-    childPort        = CADacomb::GUID(node["childPort"].asString());
-    childParameters  = node["childParameters"].toJson().get<std::vector<double>>();
+    mode             = CADacomb::SceneGraph::connectionModeFromString(input["mode"].asString());
+    parent           = CADacomb::GUID(input["parent"].asString());
+    parentPort       = CADacomb::GUID(input["parentPort"].asString());
+    parentParameters = input["parentParameters"].toJson().get<std::vector<double>>();
+    child            = CADacomb::GUID(input["child"].asString());
+    childPort        = CADacomb::GUID(input["childPort"].asString());
+    childParameters  = input["childParameters"].toJson().get<std::vector<double>>();
 }
 
-nlohmann::json ConnectPortsCommand::execute(Database&)
+nlohmann::json ConnectPortsCommand::execute(Database& database)
 {
-    return createErrorResponse("NotImplemented", "ConnectPorts is not implemented yet");
+    CADacomb::SceneGraph::PortConnection portConnection;
+    portConnection.setMode(mode);
+    portConnection.setParentNodeId(parent);
+    portConnection.setParentPortId(parentPort);
+    portConnection.setParentParameters(parentParameters);
+    portConnection.setChildNodeId(child);
+    portConnection.setChildPortId(childPort);
+    portConnection.setChildParameters(childParameters);
+
+    if (!database.getProject().getAssetRegistry().connect(portConnection))
+    {
+        return createErrorResponse("CannotConnect", "Unable to connect the specified ports");
+    }
+
+    createdConnection = portConnection;
+
+    std::shared_ptr<Asset> childAsset = database.getProject().getAsset(child);
+    if (childAsset)
+    {
+        childAsset->markModified();
+    }
+
+    return createResponse({
+      { "connection", createdConnection.getId().toString() }
+    });
 }
 
 bool ConnectPortsCommand::isUndoable() const
@@ -77,11 +90,80 @@ bool ConnectPortsCommand::isUndoable() const
     return true;
 }
 
-void ConnectPortsCommand::undo(Database&) {}
+void ConnectPortsCommand::undo(Database& database)
+{
+    database.getProject().getAssetRegistry().disconnect(createdConnection.getId());
 
-void ConnectPortsCommand::redo(Database&) {}
+    std::shared_ptr<Asset> childAsset = database.getProject().getAsset(child);
+    if (childAsset)
+    {
+        childAsset->markModified();
+    }
+}
+
+void ConnectPortsCommand::redo(Database& database)
+{
+    database.getProject().getAssetRegistry().connect(createdConnection);
+
+    std::shared_ptr<Asset> childAsset = database.getProject().getAsset(child);
+    if (childAsset)
+    {
+        childAsset->markModified();
+    }
+}
 
 size_t ConnectPortsCommand::getUndoSize() const
 {
-    return sizeof(ConnectPortsCommand);
+    return sizeof(ConnectPortsCommand) + (parentParameters.size() + childParameters.size()) * sizeof(double);
 }
+
+#ifdef ISTESTPROJECT
+#include "CADacomb/Scene/SceneGraph/Port/MatrixPort.h"
+#include "Database/Asset/TriangulationAsset.h"
+
+#include <catch2/catch_test_macros.hpp>
+#include <glm/gtc/matrix_transform.hpp>
+
+TEST_CASE("ConnectPortsCommand/ConnectUndoAndRedo")
+{
+    Database database;
+    auto     asset = std::make_shared<TriangulationAsset>();
+    database.getProject().addAsset(asset);
+
+    std::shared_ptr<const CADacomb::SceneGraph::SceneGraph>     graph      = database.getProject().getSceneGraph().lock();
+    std::shared_ptr<const CADacomb::SceneGraph::SceneNode>      root       = graph->getRootNode().lock();
+    std::shared_ptr<const CADacomb::SceneGraph::SceneNode>      node       = asset->getSceneNode().lock();
+    std::shared_ptr<const CADacomb::SceneGraph::PortConnection> attachment = graph->getParentAttachment(asset->getId()).lock();
+
+    REQUIRE(database.getProject().getAssetRegistry().disconnect(attachment->getId()));
+    CHECK(graph->getParentAttachment(asset->getId()).expired());
+
+    glm::dmat4          translation = glm::translate(glm::dmat4(1.0), glm::dvec3(4.0, 5.0, 6.0));
+    std::vector<double> params      = CADacomb::SceneGraph::MatrixPort::toParameters(translation);
+
+    ConnectPortsCommand cmd;
+    cmd.setInput(Polyglot::Node({
+      {             "mode",                                "Attach" },
+      {           "parent",                root->getId().toString() },
+      {       "parentPort", root->getPorts()[0]->getId().toString() },
+      { "parentParameters",                                  params },
+      {            "child",               asset->getId().toString() },
+      {        "childPort", node->getPorts()[0]->getId().toString() },
+      {  "childParameters",                 nlohmann::json::array() }
+    }));
+
+    nlohmann::json res = cmd.execute(database);
+    CHECK(res.at("type").get<std::string>() == "ConnectPorts");
+    CADacomb::GUID createdId(res.at("connection").get<std::string>());
+    CHECK_FALSE(createdId.isEmpty());
+    CHECK(asset->getWorldTransform() == translation);
+
+    cmd.undo(database);
+    CHECK(graph->getConnection(createdId).expired());
+    CHECK(graph->getParentAttachment(asset->getId()).expired());
+
+    cmd.redo(database);
+    CHECK_FALSE(graph->getConnection(createdId).expired());
+    CHECK(asset->getWorldTransform() == translation);
+}
+#endif

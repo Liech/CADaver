@@ -1,5 +1,6 @@
 ﻿#pragma once
 
+#include "CADacomb/Scene/SceneGraph/PortConnection.h"
 #include "CADacomb/Util/GUID.h"
 #include "Execution/Command.h"
 
@@ -23,5 +24,6 @@ class DisconnectPortsCommand : public Command
     virtual size_t getUndoSize() const override;
 
   private:
-    CADacomb::GUID connection;
+    CADacomb::GUID                       connection;
+    CADacomb::SceneGraph::PortConnection removedConnection;
 };

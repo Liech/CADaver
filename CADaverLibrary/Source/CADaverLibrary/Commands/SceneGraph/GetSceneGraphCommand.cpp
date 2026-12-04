@@ -1,5 +1,9 @@
 ﻿#include "Commands/SceneGraph/GetSceneGraphCommand.h"
 
+#include "CADacomb/Scene/SceneGraph/SceneGraph.h"
+#include "Database/Database.h"
+#include "Database/Project.h"
+
 GetSceneGraphCommand::GetSceneGraphCommand() {}
 
 GetSceneGraphCommand::~GetSceneGraphCommand() {}
@@ -18,7 +22,7 @@ std::string GetSceneGraphCommand::getDescription() const
 {
     return "Command: GetSceneGraph\n"
            "Version: 1\n"
-           "Purpose: Queries the complete SceneGraph including root, all nodes with their ports, and all connections.\n\n"
+           "Purpose: Queries the complete SceneGraph serialized via SceneGraph::toJson().\n\n"
            "Input Syntax (JSON):\n"
            "{\n"
            "  \"type\": \"GetSceneGraph\",\n"
@@ -30,41 +34,70 @@ std::string GetSceneGraphCommand::getDescription() const
            "{\n"
            "  \"type\": \"GetSceneGraph\",\n"
            "  \"version\": 1,\n"
-           "  \"root\": <string>,\n"
-           "  \"nodes\": [\n"
-           "    {\n"
-           "      \"node\": <string>,\n"
-           "      \"ports\": [\n"
-           "        {\n"
-           "          \"port\": <string>,\n"
-           "          \"name\": <string>,\n"
-           "          \"className\": <string>,\n"
-           "          \"type\": <string>,\n"
-           "          \"gender\": \"Male\" | \"Female\" | \"Neutral\",\n"
-           "          \"dimensionCount\": <size_t>,\n"
-           "          \"maxAttachments\": <size_t>,\n"
-           "          \"maxLinks\": <size_t>,\n"
-           "          \"defaultParameters\": [<double>, ...]\n"
-           "        }\n"
-           "      ]\n"
-           "    }\n"
-           "  ],\n"
-           "  \"connections\": [\n"
-           "    {\n"
-           "      \"connection\": <string>,\n"
-           "      \"mode\": \"Attach\" | \"Link\",\n"
-           "      \"parent\": <string>,\n"
-           "      \"parentPort\": <string>,\n"
-           "      \"parentParameters\": [<double>, ...],\n"
-           "      \"child\": <string>,\n"
-           "      \"childPort\": <string>,\n"
-           "      \"childParameters\": [<double>, ...]\n"
-           "    }\n"
-           "  ]\n"
+           "  \"sceneGraph\": {\n"
+           "    \"Version\": 1,\n"
+           "    \"RootNodeId\": <string>,\n"
+           "    \"Nodes\": [\n"
+           "      {\n"
+           "        \"Version\": 1,\n"
+           "        \"Id\": <string>,\n"
+           "        \"Ports\": [\n"
+           "          {\n"
+           "            \"Version\": 1,\n"
+           "            \"ClassName\": <string>,\n"
+           "            \"Id\": <string>,\n"
+           "            \"Name\": <string>\n"
+           "          }\n"
+           "        ]\n"
+           "      }\n"
+           "    ],\n"
+           "    \"Connections\": [\n"
+           "      {\n"
+           "        \"Version\": 1,\n"
+           "        \"Id\": <string>,\n"
+           "        \"Mode\": \"Attach\" | \"Link\",\n"
+           "        \"ParentNodeId\": <string>,\n"
+           "        \"ParentPortId\": <string>,\n"
+           "        \"ParentParameters\": [<double>, ...],\n"
+           "        \"ChildNodeId\": <string>,\n"
+           "        \"ChildPortId\": <string>,\n"
+           "        \"ChildParameters\": [<double>, ...]\n"
+           "      }\n"
+           "    ]\n"
+           "  }\n"
            "}";
 }
 
-nlohmann::json GetSceneGraphCommand::execute(Database&)
+nlohmann::json GetSceneGraphCommand::execute(Database& database)
 {
-    return createErrorResponse("NotImplemented", "GetSceneGraph is not implemented yet");
+    std::shared_ptr<const CADacomb::SceneGraph::SceneGraph> graph = database.getProject().getSceneGraph().lock();
+    return createResponse({
+      { "sceneGraph", graph->toJson() }
+    });
 }
+
+#ifdef ISTESTPROJECT
+#include "Database/Asset/TriangulationAsset.h"
+
+#include <catch2/catch_test_macros.hpp>
+
+TEST_CASE("GetSceneGraphCommand/ReturnsRootNodesAndConnections")
+{
+    Database database;
+    auto     asset = std::make_shared<TriangulationAsset>();
+    database.getProject().addAsset(asset);
+
+    GetSceneGraphCommand cmd;
+    nlohmann::json       res   = cmd.execute(database);
+    const nlohmann::json graph = res.at("sceneGraph");
+
+    CHECK(res.at("type").get<std::string>() == "GetSceneGraph");
+    CHECK(res.at("version").get<int>() == 1);
+    CHECK(graph.at("Version").get<int>() == 1);
+    CHECK_FALSE(graph.at("RootNodeId").get<std::string>().empty());
+    CHECK(graph.at("Nodes").size() == 2);
+    CHECK(graph.at("Connections").size() == 1);
+    CHECK(graph.at("Connections")[0].at("Mode").get<std::string>() == "Attach");
+    CHECK(graph.at("Connections")[0].at("ChildNodeId").get<std::string>() == asset->getId().toString());
+}
+#endif

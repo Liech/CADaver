@@ -1,5 +1,10 @@
 ﻿#include "Commands/SceneGraph/GetTransformCommand.h"
 
+#include "CADacomb/Scene/SceneGraph/SceneGraph.h"
+#include "Database/Database.h"
+#include "Database/Project.h"
+#include "Utility/MatrixJson.h"
+
 GetTransformCommand::GetTransformCommand() {}
 
 GetTransformCommand::~GetTransformCommand() {}
@@ -40,7 +45,49 @@ void GetTransformCommand::setInput(const Polyglot::Node& input)
     node = CADacomb::GUID(input["node"].asString());
 }
 
-nlohmann::json GetTransformCommand::execute(Database&)
+nlohmann::json GetTransformCommand::execute(Database& database)
 {
-    return createErrorResponse("NotImplemented", "GetTransform is not implemented yet");
+    std::shared_ptr<const CADacomb::SceneGraph::SceneGraph> graph     = database.getProject().getSceneGraph().lock();
+    std::shared_ptr<const CADacomb::SceneGraph::SceneNode>  sceneNode = graph->getNode(node).lock();
+    if (!sceneNode)
+    {
+        return createErrorResponse("NodeNotFound", "Node not found: " + node.toString());
+    }
+
+    return createResponse({
+      { "transform", MatrixJson::toJson(graph->getWorldTransform(node)) }
+    });
 }
+
+#ifdef ISTESTPROJECT
+#include "Database/Asset/TriangulationAsset.h"
+
+#include <catch2/catch_test_macros.hpp>
+#include <glm/gtc/matrix_transform.hpp>
+
+TEST_CASE("GetTransformCommand/ReturnsWorldTransformOrNodeNotFound")
+{
+    Database database;
+    auto     asset = std::make_shared<TriangulationAsset>();
+    database.getProject().addAsset(asset);
+
+    glm::dmat4 expected = glm::translate(glm::dmat4(1.0), glm::dvec3(1.0, 2.0, 3.0));
+    REQUIRE(database.getProject().setAssetTransformation(asset->getId(), expected));
+
+    GetTransformCommand cmd;
+    cmd.setInput(Polyglot::Node({
+      { "node", asset->getId().toString() }
+    }));
+    nlohmann::json res = cmd.execute(database);
+    CHECK(res.at("type").get<std::string>() == "GetTransform");
+    CHECK(MatrixJson::fromJson(res.at("transform")) == expected);
+
+    GetTransformCommand missing;
+    missing.setInput(Polyglot::Node({
+      { "node", CADacomb::GUID::random().toString() }
+    }));
+    nlohmann::json err = missing.execute(database);
+    CHECK(err.at("type").get<std::string>() == "Error");
+    CHECK(err.at("errorType").get<std::string>() == "NodeNotFound");
+}
+#endif

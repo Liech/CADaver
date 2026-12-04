@@ -1,6 +1,9 @@
 ﻿#include "Commands/SceneGraph/CanConnectPortsCommand.h"
 
-#include <stdexcept>
+#include "CADacomb/Scene/SceneGraph/PortConnection.h"
+#include "CADacomb/Scene/SceneGraph/SceneGraph.h"
+#include "Database/Database.h"
+#include "Database/Project.h"
 
 CanConnectPortsCommand::CanConnectPortsCommand() {}
 
@@ -43,27 +46,85 @@ std::string CanConnectPortsCommand::getDescription() const
 
 void CanConnectPortsCommand::setInput(const Polyglot::Node& input)
 {
-    std::string modeName = input["mode"].asString();
-    if (modeName == "Attach")
-    {
-        mode = CADacomb::SceneGraph::ConnectionMode::Attach;
-    }
-    else if (modeName == "Link")
-    {
-        mode = CADacomb::SceneGraph::ConnectionMode::Link;
-    }
-    else
-    {
-        throw std::runtime_error("Unknown ConnectionMode: " + modeName);
-    }
-
+    mode       = CADacomb::SceneGraph::connectionModeFromString(input["mode"].asString());
     parent     = CADacomb::GUID(input["parent"].asString());
     parentPort = CADacomb::GUID(input["parentPort"].asString());
     child      = CADacomb::GUID(input["child"].asString());
     childPort  = CADacomb::GUID(input["childPort"].asString());
 }
 
-nlohmann::json CanConnectPortsCommand::execute(Database&)
+nlohmann::json CanConnectPortsCommand::execute(Database& database)
 {
-    return createErrorResponse("NotImplemented", "CanConnectPorts is not implemented yet");
+    std::shared_ptr<const CADacomb::SceneGraph::SceneGraph> graph      = database.getProject().getSceneGraph().lock();
+    std::shared_ptr<const CADacomb::SceneGraph::SceneNode>  parentNode = graph->getNode(parent).lock();
+    std::shared_ptr<const CADacomb::SceneGraph::SceneNode>  childNode  = graph->getNode(child).lock();
+    if (!parentNode || !childNode)
+    {
+        return createResponse({
+          { "canConnect", false }
+        });
+    }
+
+    std::shared_ptr<const CADacomb::SceneGraph::Port> parentPortPtr = parentNode->getPort(parentPort).lock();
+    std::shared_ptr<const CADacomb::SceneGraph::Port> childPortPtr  = childNode->getPort(childPort).lock();
+    if (!parentPortPtr || !childPortPtr)
+    {
+        return createResponse({
+          { "canConnect", false }
+        });
+    }
+
+    CADacomb::SceneGraph::PortConnection candidate;
+    candidate.setMode(mode);
+    candidate.setParentNodeId(parent);
+    candidate.setParentPortId(parentPort);
+    candidate.setParentParameters(parentPortPtr->getDefaultParameters());
+    candidate.setChildNodeId(child);
+    candidate.setChildPortId(childPort);
+    candidate.setChildParameters(childPortPtr->getDefaultParameters());
+
+    bool valid = database.getProject().getAssetRegistry().canConnect(candidate);
+    return createResponse({
+      { "canConnect", valid }
+    });
 }
+
+#ifdef ISTESTPROJECT
+#include "Database/Asset/TriangulationAsset.h"
+
+#include <catch2/catch_test_macros.hpp>
+
+TEST_CASE("CanConnectPortsCommand/ValidatesAttachedAndFreeNode")
+{
+    Database database;
+    auto     asset = std::make_shared<TriangulationAsset>();
+    database.getProject().addAsset(asset);
+
+    std::shared_ptr<const CADacomb::SceneGraph::SceneGraph>     graph            = database.getProject().getSceneGraph().lock();
+    std::shared_ptr<const CADacomb::SceneGraph::SceneNode>      root             = graph->getRootNode().lock();
+    std::shared_ptr<const CADacomb::SceneGraph::SceneNode>      node             = asset->getSceneNode().lock();
+    std::shared_ptr<const CADacomb::SceneGraph::PortConnection> parentAttachment = graph->getParentAttachment(asset->getId()).lock();
+
+    CanConnectPortsCommand alreadyAttached;
+    alreadyAttached.setInput(Polyglot::Node({
+      {       "mode",                                "Attach" },
+      {     "parent",                root->getId().toString() },
+      { "parentPort", root->getPorts()[0]->getId().toString() },
+      {      "child",               asset->getId().toString() },
+      {  "childPort", node->getPorts()[0]->getId().toString() }
+    }));
+    CHECK_FALSE(alreadyAttached.execute(database).at("canConnect").get<bool>());
+
+    REQUIRE(database.getProject().getAssetRegistry().disconnect(parentAttachment->getId()));
+
+    CanConnectPortsCommand freeNode;
+    freeNode.setInput(Polyglot::Node({
+      {       "mode",                                "Attach" },
+      {     "parent",                root->getId().toString() },
+      { "parentPort", root->getPorts()[0]->getId().toString() },
+      {      "child",               asset->getId().toString() },
+      {  "childPort", node->getPorts()[0]->getId().toString() }
+    }));
+    CHECK(freeNode.execute(database).at("canConnect").get<bool>());
+}
+#endif
