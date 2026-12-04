@@ -204,8 +204,9 @@ TEST_CASE("Asset/InheritsCadacombSceneAsset")
     CHECK(asset.getRevision() == initialRev + 1);
 
     std::vector<std::unique_ptr<CADacomb::SceneGraph::Port>> ports = asset.createPorts();
-    REQUIRE(ports.size() == 1);
-    CHECK(ports[0]->getName() == "OriginPort");
+    REQUIRE(ports.size() == 2);
+    CHECK(ports[0]->getName() == "Origin");
+    CHECK(ports[1]->getName() == "Children");
 }
 
 TEST_CASE("Asset/JsonRoundTripVisibilityAndComponents")

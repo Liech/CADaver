@@ -266,6 +266,22 @@ set(Commands_Files
 )
 source_group("Source/Commands" FILES ${Commands_Files})
 
+set(Windows_ProjectExplorer_Files
+    "Source/CADaverUI/Windows/ProjectExplorer/ProjectWindowNew.h"
+    "Source/CADaverUI/Windows/ProjectExplorer/ProjectWindowNew.cpp"
+    "Source/CADaverUI/Windows/ProjectExplorer/SceneGraphConnectionItem.h"
+    "Source/CADaverUI/Windows/ProjectExplorer/SceneGraphConnectionItem.cpp"
+    "Source/CADaverUI/Windows/ProjectExplorer/SceneGraphNodeItem.h"
+    "Source/CADaverUI/Windows/ProjectExplorer/SceneGraphNodeItem.cpp"
+    "Source/CADaverUI/Windows/ProjectExplorer/SceneGraphPortItem.h"
+    "Source/CADaverUI/Windows/ProjectExplorer/SceneGraphPortItem.cpp"
+    "Source/CADaverUI/Windows/ProjectExplorer/SceneGraphViewModel.h"
+    "Source/CADaverUI/Windows/ProjectExplorer/SceneGraphViewModel.cpp"
+    "Source/CADaverUI/Windows/ProjectExplorer/SceneTreeRenderer.h"
+    "Source/CADaverUI/Windows/ProjectExplorer/SceneTreeRenderer.cpp"
+)
+source_group("Source/Windows/ProjectExplorer" FILES ${Windows_ProjectExplorer_Files})
+
 set(ALL_FILES
     ${Source_Files}
     ${Component_Files}
@@ -280,6 +296,7 @@ set(ALL_FILES
     ${Windows_Script_Files}
     ${Windows_Console_Files}
     ${Windows_Project_Files}
+    ${Windows_ProjectExplorer_Files}
     ${UIElement_Files}
     ${UIElement_Menu_Files}
     ${UIElement_Menu_File_Files}

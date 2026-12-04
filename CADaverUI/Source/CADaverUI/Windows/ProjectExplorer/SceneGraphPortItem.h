@@ -1,0 +1,40 @@
+﻿#pragma once
+
+#include "CADacomb/Scene/SceneGraph/Port/PortGender.h"
+#include "CADacomb/Util/GUID.h"
+
+#include <imgui.h>
+#include <string>
+#include <vector>
+
+// View-model data describing a single SceneNode port for ProjectWindowNew.
+class SceneGraphPortItem
+{
+  public:
+    SceneGraphPortItem();
+    virtual ~SceneGraphPortItem();
+
+    const CADacomb::GUID&            getPort() const;
+    void                             setPort(const CADacomb::GUID& port);
+    const std::string&               getName() const;
+    void                             setName(const std::string& name);
+    const std::string&               getClassName() const;
+    void                             setClassName(const std::string& className);
+    const std::string&               getType() const;
+    void                             setType(const std::string& type);
+    CADacomb::SceneGraph::PortGender getGender() const;
+    void                             setGender(CADacomb::SceneGraph::PortGender gender);
+    ImU32                            getColor() const;
+    void                             setColor(ImU32 color);
+    const std::vector<double>&       getDefaultParameters() const;
+    void                             setDefaultParameters(const std::vector<double>& defaultParameters);
+
+  private:
+    CADacomb::GUID                   port;
+    std::string                      name;
+    std::string                      className;
+    std::string                      type;
+    CADacomb::SceneGraph::PortGender gender = CADacomb::SceneGraph::PortGender::Neutral;
+    ImU32                            color  = IM_COL32(128, 128, 128, 255);
+    std::vector<double>              defaultParameters;
+};

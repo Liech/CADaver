@@ -50,16 +50,16 @@ Renderer::~Renderer()
 
 void Renderer::setResolution(const glm::ivec2& newResolution)
 {
+    renderers.clear();
+    clearRenderer.reset();
+    if (drawCmd)
+    {
+        drawCmd->wait();
+        drawCmd.reset();
+    }
+
     if (resolution != newResolution || !colorImage)
     {
-        renderers.clear();
-        clearRenderer.reset();
-        if (drawCmd)
-        {
-            drawCmd->wait();
-            drawCmd.reset();
-        }
-
         resolution = newResolution;
         if (resolution.x > 0 && resolution.y > 0)
         {
@@ -67,8 +67,9 @@ void Renderer::setResolution(const glm::ivec2& newResolution)
             normalImage = device.createImage(resolution.x, resolution.y, 1, Vulcant::VulcantImageFormat::R16G16B16A16_SFLOAT);
             depthImage  = device.createImage(resolution.x, resolution.y, 1, Vulcant::VulcantImageFormat::D32_SFLOAT);
         }
-        recordUiCommand();
     }
+
+    recordUiCommand();
 }
 
 void Renderer::render(const Vulcant::Toolkit::SceneData& sceneData)
