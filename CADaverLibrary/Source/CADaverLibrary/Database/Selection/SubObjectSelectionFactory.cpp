@@ -1,5 +1,6 @@
 ﻿#include "Database/Selection/SubObjectSelectionFactory.h"
 
+#include "Database/Selection/CadFaceSubObjectSelection.h"
 #include "Database/Selection/SubObjectSelection.h"
 #include "Database/Selection/TriangleSubObjectSelection.h"
 #include "Database/Selection/VoxelSubObjectSelection.h"
@@ -16,7 +17,8 @@ std::shared_ptr<SubObjectSelection> SubObjectSelectionFactory::fromJson(const nl
 {
     static const std::map<std::string, std::function<std::shared_ptr<SubObjectSelection>()>> creators = {
         { "Triangle", []() { return std::make_shared<TriangleSubObjectSelection>(); } },
-        {    "Voxel",    []() { return std::make_shared<VoxelSubObjectSelection>(); } }
+        {    "Voxel",    []() { return std::make_shared<VoxelSubObjectSelection>(); } },
+        {  "CadFace",  []() { return std::make_shared<CadFaceSubObjectSelection>(); } }
     };
 
     std::string type = jsonObject.at("type").get<std::string>();

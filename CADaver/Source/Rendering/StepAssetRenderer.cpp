@@ -9,8 +9,12 @@
 #include "CADacomb/CAD/Interface/Wire.h"
 #include "Database/Asset/CadAsset.h"
 #include "Database/Preferences/RenderPreferences.h"
+#include "Database/Selection/CadFaceSubObjectSelection.h"
+#include "Database/Selection/Selection.h"
+#include "Database/Selection/SelectionEntry.h"
 #include "Execution/GatedDatabase.h"
 #include "Rendering/Renderer.h"
+#include "Selection/SelectionMask_frag.h"
 #include "Triangulation/Triangulation_Default_frag.h"
 #include "Triangulation/Triangulation_vert.h"
 #include "Vulcant/Interface/VulcantBuffer.h"
@@ -43,6 +47,9 @@ StepAssetRenderer::~StepAssetRenderer()
     surfacePipeline.reset();
     outlineDescriptorSet.reset();
     outlinePipeline.reset();
+    selectionMaskDescriptorSet.reset();
+    selectionMaskPipeline.reset();
+    selectionMaskFragShader.reset();
 }
 
 void StepAssetRenderer::setAsset(const std::shared_ptr<const Asset>& newAsset)
@@ -79,6 +86,46 @@ void StepAssetRenderer::invalidatePipelines()
     surfacePipeline.reset();
     outlineDescriptorSet.reset();
     outlinePipeline.reset();
+    selectionMaskDescriptorSet.reset();
+    selectionMaskPipeline.reset();
+    lastMaskImage = nullptr;
+}
+
+void StepAssetRenderer::ensureSelectionMaskPipeline(Renderer& renderer, Vulcant::VulcantImage& maskImage)
+{
+    Vulcant::VulcantDevice& device = renderer.getDevice();
+
+    if (!selectionMaskFragShader)
+    {
+        auto maskFragSpirv      = std::vector<uint32_t>(SelectionMask_frag_spirv, SelectionMask_frag_spirv + SelectionMask_frag_spirv_sizeInBytes / sizeof(uint32_t));
+        selectionMaskFragShader = device.createShader(maskFragSpirv);
+    }
+
+    if (lastMaskImage != &maskImage)
+    {
+        selectionMaskPipeline.reset();
+        selectionMaskDescriptorSet.reset();
+        lastMaskImage = &maskImage;
+    }
+
+    if (!selectionMaskPipeline)
+    {
+        std::vector<Vulcant::VulcantShader*> shaders          = { selectionMaskFragShader.get(), surfaceVertShader.get() };
+        std::vector<Vulcant::VulcantImage*>  colorAttachments = { &maskImage };
+
+        Vulcant::VulcantRasterizationConfig rasterConfig;
+        rasterConfig.setCullMode(lastCullMode);
+        rasterConfig.setClear(false);
+
+        selectionMaskPipeline = device.createVulcanGraphicPipeline(shaders, colorAttachments, nullptr, nullptr, rasterConfig);
+    }
+
+    if (!selectionMaskDescriptorSet)
+    {
+        std::vector<std::vector<std::shared_ptr<Vulcant::VulcantResource>>> sets;
+        sets.push_back({ sceneDataUbo->asResource(), meshParamsUbo->asResource() });
+        selectionMaskDescriptorSet = device.createSet(sets, *selectionMaskFragShader);
+    }
 }
 
 void StepAssetRenderer::ensurePipelines(Renderer& renderer)
@@ -183,7 +230,7 @@ void StepAssetRenderer::collectShapeOutlines(const CADacomb::CAD::Shape& shape)
     }
 }
 
-void StepAssetRenderer::rebuildGeometry()
+void StepAssetRenderer::rebuildGeometry(const CadFaceSubObjectSelection* faceSelection)
 {
     cachedSurfaceVertices.clear();
     cachedOutlineVertices.clear();
@@ -196,8 +243,9 @@ void StepAssetRenderer::rebuildGeometry()
     }
 
     const auto& triangulation = asset->getTriangulation();
+    const auto& faceIndices   = asset->getTriangleFaceIndices();
     lastColor                 = asset->getMeshColor();
-    glm::vec3 renderColor     = lastSelected ? glm::mix(lastColor, glm::vec3(1.0f, 0.65f, 0.1f), 0.65f) : lastColor;
+    glm::vec3 highlightColor  = glm::mix(lastColor, glm::vec3(1.0f, 0.55f, 0.05f), 0.78f);
 
     if (!triangulation.indices.empty())
     {
@@ -228,6 +276,10 @@ void StepAssetRenderer::rebuildGeometry()
             {
                 normal = glm::vec3(0.0f, 1.0f, 0.0f);
             }
+
+            size_t    triIdx      = i / 3;
+            bool      isSelected  = faceSelection && (triIdx < faceIndices.size()) && faceSelection->contains(faceIndices[triIdx]);
+            glm::vec3 renderColor = isSelected ? highlightColor : lastColor;
 
             cachedSurfaceVertices.push_back({ p0, normal, renderColor });
             cachedSurfaceVertices.push_back({ p1, normal, renderColor });
@@ -289,18 +341,29 @@ void StepAssetRenderer::render(Renderer& renderer, GatedDatabase& gatedDatabase,
     outlineParams.setTransformation(asset->getWorldTransform());
     outlineParamsUbo->uploadToGPU(&outlineParams, 1);
 
-    Polyglot::Node selRes          = gatedDatabase.execute({
-      {      "type",       "GetAssetSelection" },
-      {   "version",                         1 },
-      { "assetGuid", asset->getId().toString() }
-    });
-    bool           currentSelected = (selRes.toJson().value("type", "") == "GetAssetSelection");
+    const Selection& selection                = renderer.getSelection();
+    size_t           currentSelectionRevision = selection.getRevision();
 
-    if (dirty || asset->getRevision() != lastRevision || lastColor != asset->getMeshColor() || currentSelected != lastSelected)
+    if (dirty || asset->getRevision() != lastRevision || lastColor != asset->getMeshColor() || currentSelectionRevision != lastSelectionRevision)
     {
-        lastColor    = asset->getMeshColor();
-        lastSelected = currentSelected;
-        rebuildGeometry();
+        lastColor             = asset->getMeshColor();
+        lastSelectionRevision = currentSelectionRevision;
+
+        const CadFaceSubObjectSelection* faceSelection  = nullptr;
+        const SelectionEntry*            selectionEntry = selection.findEntry(asset->getId());
+        if (selectionEntry)
+        {
+            for (const auto& subObj : selectionEntry->getSubObjects())
+            {
+                if (auto cadFaceSub = dynamic_cast<const CadFaceSubObjectSelection*>(subObj.get()))
+                {
+                    faceSelection = cadFaceSub;
+                    break;
+                }
+            }
+        }
+
+        rebuildGeometry(faceSelection);
 
         if (surfaceVertexCount > 0)
         {
@@ -361,4 +424,34 @@ void StepAssetRenderer::render(Renderer& renderer, GatedDatabase& gatedDatabase,
         drawCmd->runAsync();
         drawCmd->wait();
     }
+}
+
+void StepAssetRenderer::renderSelectionMask(Renderer& renderer, Vulcant::VulcantImage& maskImage, const Vulcant::Toolkit::SceneData& sceneData)
+{
+    if (!asset || surfaceVertexCount == 0 || !surfaceVertexBuffer || !drawCmd || !surfaceVertShader)
+    {
+        return;
+    }
+
+    glm::ivec2 targetRes = maskImage.getResolution();
+    if (targetRes.x <= 0 || targetRes.y <= 0)
+    {
+        return;
+    }
+
+    sceneDataUbo->uploadToGPU(&sceneData, 1);
+    meshParams.setTransformation(asset->getWorldTransform());
+    meshParamsUbo->uploadToGPU(&meshParams, 1);
+
+    ensureSelectionMaskPipeline(renderer, maskImage);
+
+    drawCmd->wait();
+    drawCmd->startRecord();
+    drawCmd->beginRendering(*selectionMaskPipeline);
+    drawCmd->setViewportAndScissor(glm::uvec2(targetRes.x, targetRes.y));
+    drawCmd->drawIndirect(*surfaceIndirectBuffer, selectionMaskDescriptorSet.get(), surfaceVertexBuffer.get());
+    drawCmd->endRendering();
+    drawCmd->endRecord();
+    drawCmd->runAsync();
+    drawCmd->wait();
 }

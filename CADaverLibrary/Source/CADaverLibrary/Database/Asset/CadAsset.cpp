@@ -56,7 +56,13 @@ CADacomb::Triangulation& CadAsset::getTriangulation()
 void CadAsset::setTriangulation(std::unique_ptr<CADacomb::Triangulation> tri)
 {
     triangulation = std::move(tri);
+    triangleFaceIndices.clear();
     markModified();
+}
+
+const std::vector<size_t>& CadAsset::getTriangleFaceIndices() const
+{
+    return triangleFaceIndices;
 }
 
 const glm::vec3& CadAsset::getMeshColor() const
@@ -92,12 +98,13 @@ size_t CadAsset::getSizeInBytes() const
 
 void CadAsset::triangulateShape()
 {
+    triangleFaceIndices.clear();
     if (cadShape)
     {
         CADacomb::CAD::KernelSm            kernel;
         CADacomb::CAD::TessellationOptions options;
         options.setChordHeightTolerance(0.1);
-        triangulation = kernel.tessellate(*cadShape, options);
+        triangulation = kernel.tessellateWithFaceIndices(*cadShape, options, triangleFaceIndices);
     }
     else
     {

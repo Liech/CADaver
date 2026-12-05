@@ -29,6 +29,7 @@ class CadAsset : public Asset
     const CADacomb::Triangulation& getTriangulation() const;
     CADacomb::Triangulation&       getTriangulation();
     void                           setTriangulation(std::unique_ptr<CADacomb::Triangulation> tri);
+    const std::vector<size_t>&     getTriangleFaceIndices() const;
 
     const glm::vec3& getMeshColor() const;
     void             setMeshColor(const glm::vec3& color);
@@ -43,5 +44,6 @@ class CadAsset : public Asset
 
     std::shared_ptr<CADacomb::CAD::Shape>    cadShape;
     std::unique_ptr<CADacomb::Triangulation> triangulation;
+    std::vector<size_t>                      triangleFaceIndices;
     glm::vec3                                meshColor = glm::vec3(0.68f, 0.78f, 0.90f);
 };
