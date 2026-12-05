@@ -28,6 +28,7 @@ void AssetCard::render(GatedDatabase&                                           
                        const std::function<void(const CADacomb::GUID&, const SceneGraphNodeItem&)>& onDropOnNode,
                        const std::function<void(const CADacomb::GUID&, const SceneGraphPortItem&)>& onDropOnOutputPort,
                        const std::function<void(const CADacomb::GUID&, const SceneGraphPortItem&)>& onDropOnInputPort,
+                       const std::function<void(const CADacomb::GUID&, const SceneGraphPortItem&)>& onClickOutputPort,
                        const std::function<void(size_t, ImU32, const CADacomb::GUID&)>&             onRenderChildCard) const
 {
     const SceneGraphNodeItem& node      = model.getNodes()[nodeIndex];
@@ -123,10 +124,13 @@ void AssetCard::render(GatedDatabase&                                           
         {
             if (!node.getIsRoot())
             {
+                const ImGuiIO& io = ImGui::GetIO();
                 gatedDatabase.execute({
-                  {      "type", "SelectAsset" },
-                  {   "version",             1 },
-                  { "assetGuid",     nodeIdStr }
+                  {       "type",                                             "SelectAsset" },
+                  {    "version",                                                         1 },
+                  {  "assetGuid",                                                 nodeIdStr },
+                  {       "mode", io.KeyCtrl ? "Remove" : (io.KeyShift ? "Add" : "Replace") },
+                  { "subObjects",                                                   nullptr }
                 });
             }
         }
@@ -178,7 +182,7 @@ void AssetCard::render(GatedDatabase&                                           
         renderCustomBody(gatedDatabase, node);
 
         float availWidth = ImGui::GetContentRegionAvail().x - (nameStartX - ImGui::GetCursorPosX());
-        portTagRenderer.render(model, node, nameStartX, availWidth, onDropOnOutputPort, onDropOnInputPort);
+        portTagRenderer.render(model, node, nameStartX, availWidth, onDropOnOutputPort, onDropOnInputPort, onClickOutputPort);
 
         if (hasSubtree && isExpanded)
         {
@@ -233,6 +237,8 @@ bool AssetCard::renderContextMenu(GatedDatabase&, Windows*, const SceneGraphNode
 {
     return false;
 }
+
+void AssetCard::renderContextMenuItems(GatedDatabase&, Windows*, const SceneGraphViewModel&, const SceneGraphNodeItem&) const {}
 
 void AssetCard::renderCustomBody(GatedDatabase&, const SceneGraphNodeItem&) const {}
 

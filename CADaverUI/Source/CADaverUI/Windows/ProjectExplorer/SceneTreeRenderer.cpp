@@ -54,9 +54,13 @@ void SceneTreeRenderer::render(GatedDatabase& gatedDatabase, const SceneGraphVie
     {
         if (freeRoots.empty())
         {
-            ImGui::Indent();
-            ImGui::TextDisabled("Drop an asset here to detach");
-            ImGui::Unindent();
+            ImVec2 avail   = ImGui::GetContentRegionAvail();
+            float  dropW   = avail.x > 40.0f ? avail.x : 40.0f;
+            float  dropH   = avail.y > 40.0f ? avail.y : 40.0f;
+            ImVec2 dropPos = ImGui::GetCursorScreenPos();
+            ImGui::InvisibleButton("##UnattachedDropZone", ImVec2(dropW, dropH));
+            handleDetachDropTarget(gatedDatabase, model);
+            ImGui::GetWindowDrawList()->AddText(ImVec2(dropPos.x + 12.0f, dropPos.y + 6.0f), ImGui::GetColorU32(ImGuiCol_TextDisabled), "Drop an asset here to detach");
         }
         else
         {
@@ -66,6 +70,12 @@ void SceneTreeRenderer::render(GatedDatabase& gatedDatabase, const SceneGraphVie
                 renderNodeCard(gatedDatabase, model, freeIndex, IM_COL32(60, 65, 75, 220), CADacomb::GUID(), activePath);
                 ImGui::Spacing();
             }
+
+            ImVec2 avail = ImGui::GetContentRegionAvail();
+            float  dropW = avail.x > 40.0f ? avail.x : 40.0f;
+            float  dropH = avail.y > 32.0f ? avail.y : 32.0f;
+            ImGui::InvisibleButton("##UnattachedDropZoneTail", ImVec2(dropW, dropH));
+            handleDetachDropTarget(gatedDatabase, model);
         }
     }
 }
@@ -88,6 +98,18 @@ bool SceneTreeRenderer::consumeRightClickNode(CADacomb::GUID& outNodeId)
     }
     hasRightClick = false;
     outNodeId     = rightClickNode;
+    return true;
+}
+
+bool SceneTreeRenderer::consumePortClick(CADacomb::GUID& outNodeId, std::string& outPortType)
+{
+    if (!hasPortClick)
+    {
+        return false;
+    }
+    hasPortClick = false;
+    outNodeId    = clickedPortNode;
+    outPortType  = clickedPortType;
     return true;
 }
 
@@ -139,6 +161,12 @@ void SceneTreeRenderer::renderNodeCard(GatedDatabase&              gatedDatabase
       [this, &gatedDatabase, &model](const CADacomb::GUID& draggedId, const SceneGraphNodeItem& targetNode) { handleDropOnNode(gatedDatabase, model, draggedId, targetNode); },
       [this, &gatedDatabase, &model, &node](const CADacomb::GUID& draggedId, const SceneGraphPortItem& targetPort) { connectDraggedToOutputPort(gatedDatabase, model, draggedId, node, targetPort); },
       [this, &gatedDatabase, &model, &node](const CADacomb::GUID& draggedId, const SceneGraphPortItem& targetPort) { connectDraggedToInputPort(gatedDatabase, model, draggedId, node, targetPort); },
+      [this](const CADacomb::GUID& clickedNodeId, const SceneGraphPortItem& clickedPort)
+      {
+          clickedPortNode = clickedNodeId;
+          clickedPortType = clickedPort.getType();
+          hasPortClick    = true;
+      },
       [this, &gatedDatabase, &model, &activePath](size_t childIndex, ImU32 childBorderColor, const CADacomb::GUID& childLinkId)
       { renderNodeCard(gatedDatabase, model, childIndex, childBorderColor, childLinkId, activePath); });
 
@@ -186,6 +214,20 @@ void SceneTreeRenderer::handleDetachDropTarget(GatedDatabase& gatedDatabase, con
               {    "version",                         1 },
               { "connection", existingAttach.toString() }
             });
+        }
+        else
+        {
+            for (const SceneGraphConnectionItem& conn : model.getConnections())
+            {
+                if (conn.getMode() == CADacomb::SceneGraph::ConnectionMode::Link && conn.getChild() == draggedId)
+                {
+                    gatedDatabase.execute({
+                      {       "type",               "DisconnectPorts" },
+                      {    "version",                               1 },
+                      { "connection", conn.getConnection().toString() }
+                    });
+                }
+            }
         }
     }
 
@@ -300,7 +342,7 @@ void SceneTreeRenderer::connectDraggedToOutputPort(GatedDatabase&             ga
             });
         }
     }
-    else
+    else if (targetPort.getMaxLinks() == 1)
     {
         for (const SceneGraphConnectionItem& conn : model.getConnections())
         {

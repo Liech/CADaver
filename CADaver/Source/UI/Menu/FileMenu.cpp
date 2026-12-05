@@ -52,6 +52,7 @@ void FileMenu::render(GatedDatabase& gatedDatabase, UndoStack& undoStack, Window
 
     if (ImGui::BeginMenu("File"))
     {
+        get("NewProject").render();
         get("LoadAsset").render();
 
         ImGui::Separator();

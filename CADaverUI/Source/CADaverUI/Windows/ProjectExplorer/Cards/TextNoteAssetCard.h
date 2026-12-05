@@ -1,0 +1,13 @@
+﻿#pragma once
+
+#include "Windows/ProjectExplorer/AssetCard.h"
+
+// Specialized AssetCard providing the Edit Note menu item for TextNote assets.
+class TextNoteAssetCard : public AssetCard
+{
+  public:
+    TextNoteAssetCard();
+    virtual ~TextNoteAssetCard();
+
+    void renderContextMenuItems(GatedDatabase& gatedDatabase, Windows* windows, const SceneGraphViewModel& model, const SceneGraphNodeItem& node) const override;
+};

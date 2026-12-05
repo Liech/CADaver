@@ -50,13 +50,11 @@ void ProjectWindow::render(GatedDatabase& gatedDatabase, Windows& windows)
     ImGui::SetNextWindowSizeConstraints(ImVec2(minWidth, viewport->WorkSize.y), ImVec2(maxWidth, viewport->WorkSize.y));
     ImGui::SetNextWindowSize(ImVec2(width, viewport->WorkSize.y), ImGuiCond_FirstUseEver);
 
-    ImGuiWindowFlags windowFlags = ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoBringToFrontOnFocus | ImGuiWindowFlags_MenuBar;
+    ImGuiWindowFlags windowFlags = ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoBringToFrontOnFocus;
 
     if (ImGui::Begin("Project", nullptr, windowFlags))
     {
         width = ImGui::GetWindowWidth();
-
-        renderMenuBar(!assetsJson.empty(), windows);
 
         if (assetsJson.empty())
         {
@@ -162,22 +160,6 @@ void ProjectWindow::render(GatedDatabase& gatedDatabase, Windows& windows)
         }
     }
     ImGui::End();
-}
-
-void ProjectWindow::renderMenuBar(bool hasAssets, Windows& windows)
-{
-    if (ImGui::BeginMenuBar())
-    {
-        if (ImGui::BeginMenu("File"))
-        {
-            if (ImGui::MenuItem("Clear Project...", nullptr, false, hasAssets))
-            {
-                windows.open("ClearProject");
-            }
-            ImGui::EndMenu();
-        }
-        ImGui::EndMenuBar();
-    }
 }
 
 bool ProjectWindow::renderVisibilityButton(const std::string& buttonId, bool isVisible)

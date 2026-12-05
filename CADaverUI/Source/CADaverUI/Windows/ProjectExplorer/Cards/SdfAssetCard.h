@@ -1,0 +1,13 @@
+﻿#pragma once
+
+#include "Windows/ProjectExplorer/AssetCard.h"
+
+// Specialized AssetCard providing SDF edit, save, and converter menu items.
+class SdfAssetCard : public AssetCard
+{
+  public:
+    SdfAssetCard();
+    virtual ~SdfAssetCard();
+
+    void renderContextMenuItems(GatedDatabase& gatedDatabase, Windows* windows, const SceneGraphViewModel& model, const SceneGraphNodeItem& node) const override;
+};

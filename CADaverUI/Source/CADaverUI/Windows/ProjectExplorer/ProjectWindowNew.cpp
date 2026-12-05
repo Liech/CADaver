@@ -2,9 +2,6 @@
 
 #include "CADacomb/Scene/SceneGraph/ConnectionMode.h"
 #include "Execution/GatedDatabase.h"
-#include "Windows/Asset/RigidBodyEditWindow.h"
-#include "Windows/Asset/SoftBodyEditWindow.h"
-#include "Windows/Asset/TextNoteEditWindow.h"
 #include "Windows/Windows.h"
 
 #include <cstring>
@@ -58,7 +55,21 @@ void ProjectWindowNew::render()
                 ImGui::OpenPopup("ProjectWindowNewContextMenu");
             }
 
+            CADacomb::GUID clickedPortNodeId;
+            std::string    clickedPortType;
+            if (treeRenderer.consumePortClick(clickedPortNodeId, clickedPortType) && viewModel.hasNode(clickedPortNodeId))
+            {
+                const SceneGraphNodeItem& clickedPortNode = viewModel.getNodes()[viewModel.getNodeIndex(clickedPortNodeId)];
+                if (portContextMenu.hasItems(clickedPortType, clickedPortNode.getAssetType()))
+                {
+                    contextPortNode = clickedPortNodeId;
+                    contextPortType = clickedPortType;
+                    ImGui::OpenPopup("ProjectWindowNewPortMenu");
+                }
+            }
+
             renderContextMenu();
+            renderPortContextMenu();
             renderRenamePopup();
         }
         ImGui::EndChild();
@@ -101,39 +112,14 @@ void ProjectWindowNew::renderContextMenu()
         return;
     }
 
-    if (treeRenderer.getCardFactory().getCard(node.getAssetType()).renderContextMenu(*gatedDatabase, windows, node))
+    const AssetCard& card = treeRenderer.getCardFactory().getCard(node.getAssetType());
+    if (card.renderContextMenu(*gatedDatabase, windows, node))
     {
         ImGui::EndPopup();
         return;
     }
 
-    if (node.getAssetType() == "TextNote" && windows && ImGui::MenuItem("Edit Note..."))
-    {
-        windows->open("TextNoteEdit");
-        auto editWindow = std::dynamic_pointer_cast<TextNoteEditWindow>(windows->get("TextNoteEdit"));
-        if (editWindow)
-        {
-            editWindow->setTarget(contextNode);
-        }
-    }
-    if (node.getAssetType() == "RigidBodyResource" && windows && ImGui::MenuItem("Edit RigidBody..."))
-    {
-        windows->open("RigidBodyEdit");
-        auto editWindow = std::dynamic_pointer_cast<RigidBodyEditWindow>(windows->get("RigidBodyEdit"));
-        if (editWindow)
-        {
-            editWindow->setTarget(contextNode);
-        }
-    }
-    if (node.getAssetType() == "SoftBodyResource" && windows && ImGui::MenuItem("Edit SoftBody..."))
-    {
-        windows->open("SoftBodyEdit");
-        auto editWindow = std::dynamic_pointer_cast<SoftBodyEditWindow>(windows->get("SoftBodyEdit"));
-        if (editWindow)
-        {
-            editWindow->setTarget(contextNode);
-        }
-    }
+    card.renderContextMenuItems(*gatedDatabase, windows, viewModel, node);
 
     if (ImGui::MenuItem("Rename..."))
     {
@@ -150,26 +136,29 @@ void ProjectWindowNew::renderContextMenu()
         });
     }
 
-    if (ImGui::MenuItem(node.getVisible() ? "Hide" : "Show"))
+    if (node.getHasVisualRepresentation())
     {
-        gatedDatabase->execute({
-          {      "type",   "SetAssetVisibility" },
-          {   "version",                      1 },
-          { "assetGuid", contextNode.toString() },
-          {   "visible",     !node.getVisible() },
-          { "recursive",                  false }
-        });
-    }
+        if (ImGui::MenuItem(node.getVisible() ? "Hide" : "Show"))
+        {
+            gatedDatabase->execute({
+              {      "type",   "SetAssetVisibility" },
+              {   "version",                      1 },
+              { "assetGuid", contextNode.toString() },
+              {   "visible",     !node.getVisible() },
+              { "recursive",                  false }
+            });
+        }
 
-    if (ImGui::MenuItem(node.getVisible() ? "Hide Subtree" : "Show Subtree"))
-    {
-        gatedDatabase->execute({
-          {      "type",   "SetAssetVisibility" },
-          {   "version",                      1 },
-          { "assetGuid", contextNode.toString() },
-          {   "visible",     !node.getVisible() },
-          { "recursive",                   true }
-        });
+        if (ImGui::MenuItem(node.getVisible() ? "Hide Subtree" : "Show Subtree"))
+        {
+            gatedDatabase->execute({
+              {      "type",   "SetAssetVisibility" },
+              {   "version",                      1 },
+              { "assetGuid", contextNode.toString() },
+              {   "visible",     !node.getVisible() },
+              { "recursive",                   true }
+            });
+        }
     }
 
     CADacomb::GUID parentAttach = viewModel.findParentAttachment(contextNode);
@@ -191,6 +180,22 @@ void ProjectWindowNew::renderContextMenu()
           {   "version",                      1 },
           { "assetGuid", contextNode.toString() }
         });
+    }
+
+    ImGui::EndPopup();
+}
+
+void ProjectWindowNew::renderPortContextMenu()
+{
+    if (!ImGui::BeginPopup("ProjectWindowNewPortMenu"))
+    {
+        return;
+    }
+
+    if (viewModel.hasNode(contextPortNode))
+    {
+        const SceneGraphNodeItem& node = viewModel.getNodes()[viewModel.getNodeIndex(contextPortNode)];
+        portContextMenu.render(*gatedDatabase, windows, contextPortNode, node.getAssetType(), contextPortType);
     }
 
     ImGui::EndPopup();

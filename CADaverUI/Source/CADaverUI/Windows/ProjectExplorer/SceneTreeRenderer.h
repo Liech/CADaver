@@ -27,6 +27,7 @@ class SceneTreeRenderer
     const std::string& getFilter() const;
     void               setFilter(const std::string& filter);
     bool               consumeRightClickNode(CADacomb::GUID& outNodeId);
+    bool               consumePortClick(CADacomb::GUID& outNodeId, std::string& outPortType);
     AssetCardFactory&  getCardFactory();
 
   private:
@@ -60,4 +61,7 @@ class SceneTreeRenderer
     std::string                     filter;
     CADacomb::GUID                  rightClickNode;
     bool                            hasRightClick = false;
+    CADacomb::GUID                  clickedPortNode;
+    std::string                     clickedPortType;
+    bool                            hasPortClick = false;
 };

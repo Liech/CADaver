@@ -10,6 +10,7 @@
 #include "UIElement/Menu/Edit/UndoMenuEntry.h"
 #include "UIElement/Menu/File/BaseShapeMenuEntry.h"
 #include "UIElement/Menu/File/LoadAssetMenuEntry.h"
+#include "UIElement/Menu/File/NewProjectMenuEntry.h"
 #include "UIElement/Menu/File/QuitMenuEntry.h"
 #include "UIElement/Menu/Help/AboutMenuEntry.h"
 #include "UIElement/Menu/Help/CommandsInfoMenuEntry.h"
@@ -71,6 +72,7 @@ void UIElementFactory::registerDefaults(GatedDatabase& gatedDatabase, UndoStack&
     registerElement("NewShapeGenerator",
                     [&gatedDatabase, &undoStack, &windows]()
                     { return std::make_shared<BaseShapeMenuEntry>("", "NewShapeGenerator", "Shape Generator...", "File/New/Shape Generator...", gatedDatabase, undoStack, windows); });
+    registerElement("NewProject", [&gatedDatabase, &undoStack, &windows]() { return std::make_shared<NewProjectMenuEntry>(gatedDatabase, undoStack, windows); });
     registerElement("LoadAsset", [&gatedDatabase, &undoStack, &windows]() { return std::make_shared<LoadAssetMenuEntry>(gatedDatabase, undoStack, windows); });
     registerElement("Preferences", [&gatedDatabase, &undoStack, &windows]() { return std::make_shared<PreferencesMenuEntry>(gatedDatabase, undoStack, windows); });
     registerElement("Quit", [&gatedDatabase, &undoStack, &windows, &quitRequested]() { return std::make_shared<QuitMenuEntry>(gatedDatabase, undoStack, windows, quitRequested); });
@@ -157,6 +159,7 @@ TEST_CASE("UIElementFactory/Defaults")
     UIElementFactory factory;
     factory.registerDefaults(db, us, windows, quitFlag);
 
+    REQUIRE(factory.create("NewProject") != nullptr);
     REQUIRE(factory.create("LoadAsset") != nullptr);
     REQUIRE(factory.create("Preferences") != nullptr);
     REQUIRE(factory.create("Quit") != nullptr);
@@ -177,6 +180,6 @@ TEST_CASE("UIElementFactory/Defaults")
     REQUIRE(factory.create("NewCube") != nullptr);
     REQUIRE(factory.create("NewShapeGenerator") != nullptr);
     REQUIRE(factory.create("Unknown") == nullptr);
-    REQUIRE(factory.getAllElements().size() == 41);
+    REQUIRE(factory.getAllElements().size() == 42);
 }
 #endif

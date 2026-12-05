@@ -17,7 +17,8 @@ void PortTagRenderer::render(const SceneGraphViewModel&                         
                              float                                                                        startX,
                              float                                                                        maxWidth,
                              const std::function<void(const CADacomb::GUID&, const SceneGraphPortItem&)>& onDropOnOutputPort,
-                             const std::function<void(const CADacomb::GUID&, const SceneGraphPortItem&)>& onDropOnInputPort) const
+                             const std::function<void(const CADacomb::GUID&, const SceneGraphPortItem&)>& onDropOnInputPort,
+                             const std::function<void(const CADacomb::GUID&, const SceneGraphPortItem&)>& onClickOutputPort) const
 {
     float spacingX   = 5.0f;
     float padX       = 8.0f;
@@ -50,7 +51,7 @@ void PortTagRenderer::render(const SceneGraphViewModel&                         
             currentX = 0.0f;
         }
 
-        renderPill("##OutPill_" + port.getPort().toString(), label, port.getColor(), node, port, onDropOnOutputPort);
+        renderPill("##OutPill_" + port.getPort().toString(), label, port.getColor(), node, port, onDropOnOutputPort, onClickOutputPort);
         currentX += pillWidth;
         hasAnyPill = true;
     }
@@ -86,7 +87,7 @@ void PortTagRenderer::render(const SceneGraphViewModel&                         
             currentX = 0.0f;
         }
 
-        renderPill("##InPill_" + port.getPort().toString(), label, port.getColor(), node, port, onDropOnInputPort);
+        renderPill("##InPill_" + port.getPort().toString(), label, port.getColor(), node, port, onDropOnInputPort, nullptr);
         currentX += pillWidth;
         hasAnyPill = true;
     }
@@ -157,7 +158,8 @@ void PortTagRenderer::renderPill(const std::string&                             
                                  ImU32                                                                        color,
                                  const SceneGraphNodeItem&                                                    node,
                                  const SceneGraphPortItem&                                                    port,
-                                 const std::function<void(const CADacomb::GUID&, const SceneGraphPortItem&)>& onDrop) const
+                                 const std::function<void(const CADacomb::GUID&, const SceneGraphPortItem&)>& onDrop,
+                                 const std::function<void(const CADacomb::GUID&, const SceneGraphPortItem&)>& onClick) const
 {
     float  padX     = 8.0f;
     float  padY     = 2.0f;
@@ -165,8 +167,12 @@ void PortTagRenderer::renderPill(const std::string&                             
     ImVec2 pillSize(textSize.x + padX * 2.0f, textSize.y + padY * 2.0f);
     ImVec2 pos = ImGui::GetCursorScreenPos();
 
-    ImGui::InvisibleButton(pillId.c_str(), pillSize);
+    bool clicked = ImGui::InvisibleButton(pillId.c_str(), pillSize);
     bool hovered = ImGui::IsItemHovered();
+    if ((clicked || ImGui::IsItemClicked(ImGuiMouseButton_Right)) && onClick)
+    {
+        onClick(node.getNode(), port);
+    }
 
     ImDrawList* draw     = ImGui::GetWindowDrawList();
     float       rounding = pillSize.y * 0.5f;

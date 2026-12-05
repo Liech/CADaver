@@ -22,7 +22,8 @@ class PortTagRenderer
                 float                                                                        startX,
                 float                                                                        maxWidth,
                 const std::function<void(const CADacomb::GUID&, const SceneGraphPortItem&)>& onDropOnOutputPort,
-                const std::function<void(const CADacomb::GUID&, const SceneGraphPortItem&)>& onDropOnInputPort) const;
+                const std::function<void(const CADacomb::GUID&, const SceneGraphPortItem&)>& onDropOnInputPort,
+                const std::function<void(const CADacomb::GUID&, const SceneGraphPortItem&)>& onClickOutputPort) const;
 
   private:
     size_t      countOutputConnections(const SceneGraphViewModel& model, const SceneGraphNodeItem& node, const SceneGraphPortItem& port) const;
@@ -35,5 +36,6 @@ class PortTagRenderer
                            ImU32                                                                        color,
                            const SceneGraphNodeItem&                                                    node,
                            const SceneGraphPortItem&                                                    port,
-                           const std::function<void(const CADacomb::GUID&, const SceneGraphPortItem&)>& onDrop) const;
+                           const std::function<void(const CADacomb::GUID&, const SceneGraphPortItem&)>& onDrop,
+                           const std::function<void(const CADacomb::GUID&, const SceneGraphPortItem&)>& onClick) const;
 };

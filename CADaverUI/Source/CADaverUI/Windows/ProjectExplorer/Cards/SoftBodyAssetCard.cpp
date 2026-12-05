@@ -1,0 +1,27 @@
+﻿#include "Windows/ProjectExplorer/Cards/SoftBodyAssetCard.h"
+
+#include "Windows/Asset/SoftBodyEditWindow.h"
+#include "Windows/ProjectExplorer/SceneGraphNodeItem.h"
+#include "Windows/Windows.h"
+
+#include <imgui.h>
+#include <memory>
+
+SoftBodyAssetCard::SoftBodyAssetCard() {}
+
+SoftBodyAssetCard::~SoftBodyAssetCard() {}
+
+void SoftBodyAssetCard::renderContextMenuItems(GatedDatabase&, Windows* windows, const SceneGraphViewModel&, const SceneGraphNodeItem& node) const
+{
+    if (windows && ImGui::MenuItem("Edit SoftBody..."))
+    {
+        windows->open("SoftBodyEdit");
+        auto editWindow = std::dynamic_pointer_cast<SoftBodyEditWindow>(windows->get("SoftBodyEdit"));
+        if (editWindow)
+        {
+            editWindow->setTarget(node.getNode());
+        }
+    }
+
+    ImGui::Separator();
+}

@@ -20,7 +20,6 @@ class ProjectWindow
     void  setWidth(float width);
 
   private:
-    void renderMenuBar(bool hasAssets, Windows& windows);
     bool renderVisibilityButton(const std::string& buttonId, bool isVisible);
 
     std::unique_ptr<AssetContextMenuRenderer> contextMenuRenderer;
