@@ -27,6 +27,7 @@ class SceneTreeRenderer
     const std::string& getFilter() const;
     void               setFilter(const std::string& filter);
     bool               consumeRightClickNode(CADacomb::GUID& outNodeId);
+    AssetCardFactory&  getCardFactory();
 
   private:
     void renderNodeCard(GatedDatabase&              gatedDatabase,

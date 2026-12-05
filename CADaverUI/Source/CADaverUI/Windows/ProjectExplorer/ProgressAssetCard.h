@@ -1,0 +1,16 @@
+﻿#pragma once
+
+#include "Windows/ProjectExplorer/AssetCard.h"
+
+// Specialized AssetCard rendering an in-progress task progress bar and task context menu.
+class ProgressAssetCard : public AssetCard
+{
+  public:
+    ProgressAssetCard();
+    virtual ~ProgressAssetCard();
+
+    bool renderContextMenu(GatedDatabase& gatedDatabase, Windows* windows, const SceneGraphNodeItem& node) const override;
+
+  protected:
+    void renderCustomBody(GatedDatabase& gatedDatabase, const SceneGraphNodeItem& node) const override;
+};

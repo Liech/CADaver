@@ -229,6 +229,11 @@ void AssetCard::render(GatedDatabase&                                           
     ImGui::PopStyleColor(2);
 }
 
+bool AssetCard::renderContextMenu(GatedDatabase&, Windows*, const SceneGraphNodeItem&) const
+{
+    return false;
+}
+
 void AssetCard::renderCustomBody(GatedDatabase&, const SceneGraphNodeItem&) const {}
 
 ImU32 AssetCard::findPortColor(const SceneGraphNodeItem& node, const CADacomb::GUID& portId) const

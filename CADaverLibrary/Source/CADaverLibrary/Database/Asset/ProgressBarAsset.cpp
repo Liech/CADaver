@@ -13,6 +13,16 @@ std::string ProgressBarAsset::getType() const
     return "Progress";
 }
 
+std::vector<std::unique_ptr<CADacomb::SceneGraph::Port>> ProgressBarAsset::createPorts() const
+{
+    return {};
+}
+
+bool ProgressBarAsset::hasVisualRepresentation() const
+{
+    return false;
+}
+
 const CADacomb::GUID& ProgressBarAsset::getTaskGuid() const
 {
     return taskGuid;

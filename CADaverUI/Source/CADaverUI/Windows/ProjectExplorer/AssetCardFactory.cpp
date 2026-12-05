@@ -1,6 +1,11 @@
 ﻿#include "Windows/ProjectExplorer/AssetCardFactory.h"
 
-AssetCardFactory::AssetCardFactory() {}
+#include "Windows/ProjectExplorer/ProgressAssetCard.h"
+
+AssetCardFactory::AssetCardFactory()
+{
+    registerCard("Progress", []() { return std::make_unique<ProgressAssetCard>(); });
+}
 
 AssetCardFactory::~AssetCardFactory() {}
 

@@ -91,6 +91,11 @@ bool SceneTreeRenderer::consumeRightClickNode(CADacomb::GUID& outNodeId)
     return true;
 }
 
+AssetCardFactory& SceneTreeRenderer::getCardFactory()
+{
+    return cardFactory;
+}
+
 void SceneTreeRenderer::renderNodeCard(GatedDatabase&              gatedDatabase,
                                        const SceneGraphViewModel&  model,
                                        size_t                      nodeIndex,

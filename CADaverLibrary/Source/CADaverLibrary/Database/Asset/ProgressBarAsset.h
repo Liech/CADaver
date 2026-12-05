@@ -17,7 +17,9 @@ class ProgressBarAsset : public Asset
     ProgressBarAsset();
     virtual ~ProgressBarAsset();
 
-    std::string getType() const override;
+    std::string                                              getType() const override;
+    std::vector<std::unique_ptr<CADacomb::SceneGraph::Port>> createPorts() const override;
+    bool                                                     hasVisualRepresentation() const override;
 
     const CADacomb::GUID& getTaskGuid() const;
     void                  setTaskGuid(const CADacomb::GUID& taskGuid);

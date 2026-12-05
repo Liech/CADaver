@@ -12,6 +12,7 @@ class SceneGraphNodeItem;
 class SceneGraphPortItem;
 class SceneGraphViewModel;
 class SvgIconRenderer;
+class Windows;
 
 // Base UI widget rendering a single SceneGraph asset card with icon, flow-layout port tags, and collapsible subtree.
 class AssetCard
@@ -33,6 +34,8 @@ class AssetCard
                 const std::function<void(const CADacomb::GUID&, const SceneGraphPortItem&)>& onDropOnOutputPort,
                 const std::function<void(const CADacomb::GUID&, const SceneGraphPortItem&)>& onDropOnInputPort,
                 const std::function<void(size_t, ImU32, const CADacomb::GUID&)>&             onRenderChildCard) const;
+
+    virtual bool renderContextMenu(GatedDatabase& gatedDatabase, Windows* windows, const SceneGraphNodeItem& node) const;
 
   protected:
     virtual void renderCustomBody(GatedDatabase& gatedDatabase, const SceneGraphNodeItem& node) const;

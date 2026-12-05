@@ -101,6 +101,12 @@ void ProjectWindowNew::renderContextMenu()
         return;
     }
 
+    if (treeRenderer.getCardFactory().getCard(node.getAssetType()).renderContextMenu(*gatedDatabase, windows, node))
+    {
+        ImGui::EndPopup();
+        return;
+    }
+
     if (node.getAssetType() == "TextNote" && windows && ImGui::MenuItem("Edit Note..."))
     {
         windows->open("TextNoteEdit");

@@ -1,0 +1,75 @@
+﻿#include "Windows/ProjectExplorer/ProgressAssetCard.h"
+
+#include "Execution/GatedDatabase.h"
+#include "Windows/Project/ProgressWindow.h"
+#include "Windows/Project/TaskNotificationModal.h"
+#include "Windows/ProjectExplorer/SceneGraphNodeItem.h"
+#include "Windows/Windows.h"
+
+#include <imgui.h>
+#include <memory>
+#include <nlohmann/json.hpp>
+
+ProgressAssetCard::ProgressAssetCard() {}
+
+ProgressAssetCard::~ProgressAssetCard() {}
+
+bool ProgressAssetCard::renderContextMenu(GatedDatabase& gatedDatabase, Windows* windows, const SceneGraphNodeItem& node) const
+{
+    const CADacomb::GUID& assetGuid = node.getNode();
+
+    if (windows && ImGui::MenuItem("Show Progress..."))
+    {
+        windows->open("Progress");
+        auto window = std::dynamic_pointer_cast<ProgressWindow>(windows->get("Progress"));
+        if (window)
+        {
+            window->setTargetAsset(assetGuid);
+        }
+    }
+
+    if (ImGui::MenuItem("Cancel"))
+    {
+        nlohmann::json stateRes      = gatedDatabase
+                                         .execute({
+                                           {      "type",       "GetTaskState" },
+                                           {   "version",                    1 },
+                                           { "assetGuid", assetGuid.toString() }
+        })
+                                         .toJson();
+        std::string    operationName = stateRes.value("operationName", node.getName());
+
+        gatedDatabase.execute({
+          {      "type",         "CancelTask" },
+          {   "version",                    1 },
+          { "assetGuid", assetGuid.toString() }
+        });
+
+        if (windows)
+        {
+            windows->open("TaskNotification");
+            auto modal = std::dynamic_pointer_cast<TaskNotificationModal>(windows->get("TaskNotification"));
+            if (modal)
+            {
+                modal->setMessage("Operation '" + operationName + "' was canceled.");
+            }
+        }
+    }
+
+    return true;
+}
+
+void ProgressAssetCard::renderCustomBody(GatedDatabase& gatedDatabase, const SceneGraphNodeItem& node) const
+{
+    nlohmann::json stateRes = gatedDatabase
+                                .execute({
+                                  {      "type",            "GetTaskState" },
+                                  {   "version",                         1 },
+                                  { "assetGuid", node.getNode().toString() }
+    })
+                                .toJson();
+    float          progress = stateRes.value("progress", 0.0f);
+
+    ImGui::Spacing();
+    ImGui::ProgressBar(progress, ImVec2(-1.0f, 14.0f));
+}
