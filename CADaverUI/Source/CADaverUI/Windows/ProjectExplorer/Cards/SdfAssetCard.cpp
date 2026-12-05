@@ -14,19 +14,14 @@ SdfAssetCard::SdfAssetCard() {}
 
 SdfAssetCard::~SdfAssetCard() {}
 
-void SdfAssetCard::renderContextMenuItems(GatedDatabase&, Windows* windows, const SceneGraphViewModel&, const SceneGraphNodeItem& node) const
+void SdfAssetCard::renderContextMenuItems(GatedDatabase&, Windows& windows, const SceneGraphViewModel&, const SceneGraphNodeItem& node) const
 {
-    if (!windows)
-    {
-        return;
-    }
-
     const CADacomb::GUID& assetGuid = node.getNode();
 
     if (ImGui::MenuItem("Edit SDF..."))
     {
-        windows->open("SdfEdit");
-        auto window = std::dynamic_pointer_cast<SdfEditWindow>(windows->get("SdfEdit"));
+        windows.open("SdfEdit");
+        auto window = std::dynamic_pointer_cast<SdfEditWindow>(windows.get("SdfEdit"));
         if (window)
         {
             window->setTargetAsset(assetGuid);
@@ -35,8 +30,8 @@ void SdfAssetCard::renderContextMenuItems(GatedDatabase&, Windows* windows, cons
 
     if (ImGui::MenuItem("Save..."))
     {
-        windows->open("SaveAsset");
-        auto window = std::dynamic_pointer_cast<SaveAssetWindow>(windows->get("SaveAsset"));
+        windows.open("SaveAsset");
+        auto window = std::dynamic_pointer_cast<SaveAssetWindow>(windows.get("SaveAsset"));
         if (window)
         {
             window->setTargetAsset(assetGuid);
@@ -47,8 +42,8 @@ void SdfAssetCard::renderContextMenuItems(GatedDatabase&, Windows* windows, cons
     {
         if (ImGui::MenuItem("SVO..."))
         {
-            windows->open("SdfToSvoConversion");
-            auto modal = std::dynamic_pointer_cast<SdfToSvoConversionModal>(windows->get("SdfToSvoConversion"));
+            windows.open("SdfToSvoConversion");
+            auto modal = std::dynamic_pointer_cast<SdfToSvoConversionModal>(windows.get("SdfToSvoConversion"));
             if (modal)
             {
                 modal->setTargetAsset(assetGuid);
@@ -56,8 +51,8 @@ void SdfAssetCard::renderContextMenuItems(GatedDatabase&, Windows* windows, cons
         }
         if (ImGui::MenuItem("STL (SurfaceNets)..."))
         {
-            windows->open("SdfToStlConversion");
-            auto modal = std::dynamic_pointer_cast<SdfToStlConversionModal>(windows->get("SdfToStlConversion"));
+            windows.open("SdfToStlConversion");
+            auto modal = std::dynamic_pointer_cast<SdfToStlConversionModal>(windows.get("SdfToStlConversion"));
             if (modal)
             {
                 modal->setTargetAsset(assetGuid);
@@ -67,4 +62,15 @@ void SdfAssetCard::renderContextMenuItems(GatedDatabase&, Windows* windows, cons
     }
 
     ImGui::Separator();
+}
+
+void SdfAssetCard::onDoubleClick(GatedDatabase&, Windows& windows, const SceneGraphNodeItem& node) const
+{
+
+    windows.open("SdfEdit");
+    auto window = std::dynamic_pointer_cast<SdfEditWindow>(windows.get("SdfEdit"));
+    if (window)
+    {
+        window->setTargetAsset(node.getNode());
+    }
 }

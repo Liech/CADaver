@@ -14,14 +14,14 @@ ProgressAssetCard::ProgressAssetCard() {}
 
 ProgressAssetCard::~ProgressAssetCard() {}
 
-bool ProgressAssetCard::renderContextMenu(GatedDatabase& gatedDatabase, Windows* windows, const SceneGraphNodeItem& node) const
+bool ProgressAssetCard::renderContextMenu(GatedDatabase& gatedDatabase, Windows& windows, const SceneGraphNodeItem& node) const
 {
     const CADacomb::GUID& assetGuid = node.getNode();
 
-    if (windows && ImGui::MenuItem("Show Progress..."))
+    if (ImGui::MenuItem("Show Progress..."))
     {
-        windows->open("Progress");
-        auto window = std::dynamic_pointer_cast<ProgressWindow>(windows->get("Progress"));
+        windows.open("Progress");
+        auto window = std::dynamic_pointer_cast<ProgressWindow>(windows.get("Progress"));
         if (window)
         {
             window->setTargetAsset(assetGuid);
@@ -45,18 +45,25 @@ bool ProgressAssetCard::renderContextMenu(GatedDatabase& gatedDatabase, Windows*
           { "assetGuid", assetGuid.toString() }
         });
 
-        if (windows)
+        windows.open("TaskNotification");
+        auto modal = std::dynamic_pointer_cast<TaskNotificationModal>(windows.get("TaskNotification"));
+        if (modal)
         {
-            windows->open("TaskNotification");
-            auto modal = std::dynamic_pointer_cast<TaskNotificationModal>(windows->get("TaskNotification"));
-            if (modal)
-            {
-                modal->setMessage("Operation '" + operationName + "' was canceled.");
-            }
+            modal->setMessage("Operation '" + operationName + "' was canceled.");
         }
     }
 
     return true;
+}
+
+void ProgressAssetCard::onDoubleClick(GatedDatabase&, Windows& windows, const SceneGraphNodeItem& node) const
+{
+    windows.open("Progress");
+    auto window = std::dynamic_pointer_cast<ProgressWindow>(windows.get("Progress"));
+    if (window)
+    {
+        window->setTargetAsset(node.getNode());
+    }
 }
 
 void ProgressAssetCard::renderCustomBody(GatedDatabase& gatedDatabase, const SceneGraphNodeItem& node) const

@@ -7,7 +7,7 @@
 #include <string>
 #include <vector>
 
-// View-model data describing a single SceneNode port for ProjectWindowNew.
+// View-model data describing a single SceneNode port for ProjectWindow.
 class SceneGraphPortItem
 {
   public:

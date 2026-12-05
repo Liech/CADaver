@@ -17,6 +17,7 @@ AssetCard::AssetCard() {}
 AssetCard::~AssetCard() {}
 
 void AssetCard::render(GatedDatabase&                                                               gatedDatabase,
+                       Windows&                                                                     windows,
                        const SceneGraphViewModel&                                                   model,
                        size_t                                                                       nodeIndex,
                        ImU32                                                                        borderColor,
@@ -120,7 +121,7 @@ void AssetCard::render(GatedDatabase&                                           
             nameWidth -= 24.0f;
         }
         std::string nameLabel = node.getName() + "##Name_" + nodeIdStr + "_" + disconnectLinkId.toString();
-        if (ImGui::Selectable(nameLabel.c_str(), node.getSelected(), ImGuiSelectableFlags_None, ImVec2(nameWidth > 20.0f ? nameWidth : 20.0f, 0.0f)))
+        if (ImGui::Selectable(nameLabel.c_str(), node.getSelected(), ImGuiSelectableFlags_AllowDoubleClick, ImVec2(nameWidth > 20.0f ? nameWidth : 20.0f, 0.0f)))
         {
             if (!node.getIsRoot())
             {
@@ -132,6 +133,11 @@ void AssetCard::render(GatedDatabase&                                           
                   {       "mode", io.KeyCtrl ? "Remove" : (io.KeyShift ? "Add" : "Replace") },
                   { "subObjects",                                                   nullptr }
                 });
+
+                if (ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left))
+                {
+                    onDoubleClick(gatedDatabase, windows, node);
+                }
             }
         }
 
@@ -168,8 +174,7 @@ void AssetCard::render(GatedDatabase&                                           
         if (!disconnectLinkId.isEmpty())
         {
             ImGui::SameLine();
-            std::string delId = "x##Unlink_" + disconnectLinkId.toString();
-            if (ImGui::SmallButton(delId.c_str()))
+            if (iconRenderer.renderUnlinkButton("##Unlink_" + disconnectLinkId.toString()))
             {
                 gatedDatabase.execute({
                   {       "type",           "DisconnectPorts" },
@@ -233,12 +238,14 @@ void AssetCard::render(GatedDatabase&                                           
     ImGui::PopStyleColor(2);
 }
 
-bool AssetCard::renderContextMenu(GatedDatabase&, Windows*, const SceneGraphNodeItem&) const
+bool AssetCard::renderContextMenu(GatedDatabase&, Windows&, const SceneGraphNodeItem&) const
 {
     return false;
 }
 
-void AssetCard::renderContextMenuItems(GatedDatabase&, Windows*, const SceneGraphViewModel&, const SceneGraphNodeItem&) const {}
+void AssetCard::renderContextMenuItems(GatedDatabase&, Windows&, const SceneGraphViewModel&, const SceneGraphNodeItem&) const {}
+
+void AssetCard::onDoubleClick(GatedDatabase&, Windows&, const SceneGraphNodeItem&) const {}
 
 void AssetCard::renderCustomBody(GatedDatabase&, const SceneGraphNodeItem&) const {}
 

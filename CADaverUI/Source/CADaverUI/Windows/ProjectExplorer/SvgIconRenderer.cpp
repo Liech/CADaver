@@ -35,6 +35,35 @@ bool SvgIconRenderer::renderVisibilityButton(const std::string& buttonId, bool v
     return clicked;
 }
 
+bool SvgIconRenderer::renderUnlinkButton(const std::string& buttonId)
+{
+    float  size    = ImGui::GetTextLineHeight();
+    ImVec2 pos     = ImGui::GetCursorScreenPos();
+    bool   clicked = ImGui::InvisibleButton(buttonId.c_str(), ImVec2(size, size));
+    bool   hovered = ImGui::IsItemHovered();
+
+    ImDrawList* draw   = ImGui::GetWindowDrawList();
+    ImVec2      center = ImVec2(pos.x + size * 0.5f, pos.y + size * 0.5f);
+    float       radius = size * 0.5f;
+
+    if (hovered)
+    {
+        draw->AddCircleFilled(center, radius, IM_COL32(200, 70, 70, 210), 16);
+        ImGui::SetTooltip("Unlink");
+    }
+    else
+    {
+        draw->AddCircleFilled(center, radius, IM_COL32(65, 70, 82, 130), 16);
+    }
+
+    float  iconSize = size * 0.72f;
+    ImVec2 iconMin(center.x - iconSize * 0.5f, center.y - iconSize * 0.5f);
+    ImU32  iconColor = hovered ? IM_COL32(255, 255, 255, 255) : IM_COL32(205, 212, 225, 210);
+    drawDocument(draw, getOrLoadIcon("Unlink"), iconMin, iconSize, iconColor);
+
+    return clicked;
+}
+
 bool SvgIconRenderer::renderCollapseButton(const std::string& buttonId, bool expanded, bool hasContent) const
 {
     float  size    = ImGui::GetTextLineHeight();

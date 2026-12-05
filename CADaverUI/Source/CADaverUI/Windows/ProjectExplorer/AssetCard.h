@@ -22,6 +22,7 @@ class AssetCard
     virtual ~AssetCard();
 
     void render(GatedDatabase&                                                               gatedDatabase,
+                Windows&                                                                     windows,
                 const SceneGraphViewModel&                                                   model,
                 size_t                                                                       nodeIndex,
                 ImU32                                                                        borderColor,
@@ -36,8 +37,9 @@ class AssetCard
                 const std::function<void(const CADacomb::GUID&, const SceneGraphPortItem&)>& onClickOutputPort,
                 const std::function<void(size_t, ImU32, const CADacomb::GUID&)>&             onRenderChildCard) const;
 
-    virtual bool renderContextMenu(GatedDatabase& gatedDatabase, Windows* windows, const SceneGraphNodeItem& node) const;
-    virtual void renderContextMenuItems(GatedDatabase& gatedDatabase, Windows* windows, const SceneGraphViewModel& model, const SceneGraphNodeItem& node) const;
+    virtual bool renderContextMenu(GatedDatabase& gatedDatabase, Windows& windows, const SceneGraphNodeItem& node) const;
+    virtual void renderContextMenuItems(GatedDatabase& gatedDatabase, Windows& windows, const SceneGraphViewModel& model, const SceneGraphNodeItem& node) const;
+    virtual void onDoubleClick(GatedDatabase& gatedDatabase, Windows& windows, const SceneGraphNodeItem& node) const;
 
   protected:
     virtual void renderCustomBody(GatedDatabase& gatedDatabase, const SceneGraphNodeItem& node) const;

@@ -11,12 +11,12 @@ SoftBodyAssetCard::SoftBodyAssetCard() {}
 
 SoftBodyAssetCard::~SoftBodyAssetCard() {}
 
-void SoftBodyAssetCard::renderContextMenuItems(GatedDatabase&, Windows* windows, const SceneGraphViewModel&, const SceneGraphNodeItem& node) const
+void SoftBodyAssetCard::renderContextMenuItems(GatedDatabase&, Windows& windows, const SceneGraphViewModel&, const SceneGraphNodeItem& node) const
 {
-    if (windows && ImGui::MenuItem("Edit SoftBody..."))
+    if (ImGui::MenuItem("Edit SoftBody..."))
     {
-        windows->open("SoftBodyEdit");
-        auto editWindow = std::dynamic_pointer_cast<SoftBodyEditWindow>(windows->get("SoftBodyEdit"));
+        windows.open("SoftBodyEdit");
+        auto editWindow = std::dynamic_pointer_cast<SoftBodyEditWindow>(windows.get("SoftBodyEdit"));
         if (editWindow)
         {
             editWindow->setTarget(node.getNode());
@@ -24,4 +24,15 @@ void SoftBodyAssetCard::renderContextMenuItems(GatedDatabase&, Windows* windows,
     }
 
     ImGui::Separator();
+}
+
+void SoftBodyAssetCard::onDoubleClick(GatedDatabase&, Windows& windows, const SceneGraphNodeItem& node) const
+{
+
+    windows.open("SoftBodyEdit");
+    auto editWindow = std::dynamic_pointer_cast<SoftBodyEditWindow>(windows.get("SoftBodyEdit"));
+    if (editWindow)
+    {
+        editWindow->setTarget(node.getNode());
+    }
 }

@@ -15,5 +15,5 @@ class PortContextMenu
     virtual ~PortContextMenu();
 
     bool hasItems(const std::string& portType, const std::string& assetType) const;
-    void render(GatedDatabase& gatedDatabase, Windows* windows, const CADacomb::GUID& nodeId, const std::string& assetType, const std::string& portType) const;
+    void render(GatedDatabase& gatedDatabase, Windows& windows, const CADacomb::GUID& nodeId, const std::string& assetType, const std::string& portType) const;
 };

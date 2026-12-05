@@ -15,6 +15,7 @@ class SvgIconRenderer
 
     void renderIcon(const std::string& iconName, float size, ImU32 color);
     bool renderVisibilityButton(const std::string& buttonId, bool visible);
+    bool renderUnlinkButton(const std::string& buttonId);
     bool renderCollapseButton(const std::string& buttonId, bool expanded, bool hasContent) const;
 
   private:

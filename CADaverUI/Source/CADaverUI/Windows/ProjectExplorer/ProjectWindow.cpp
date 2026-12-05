@@ -66,7 +66,7 @@ void ProjectWindow::render()
 
         if (ImGui::BeginChild("ProjectExplorerTree", ImVec2(0.0f, 0.0f), false))
         {
-            treeRenderer.render(*gatedDatabase, viewModel);
+            treeRenderer.render(*gatedDatabase, *windows, viewModel);
 
             CADacomb::GUID clickedNode;
             if (treeRenderer.consumeRightClickNode(clickedNode))
@@ -133,13 +133,13 @@ void ProjectWindow::renderContextMenu()
     }
 
     const AssetCard& card = treeRenderer.getCardFactory().getCard(node.getAssetType());
-    if (card.renderContextMenu(*gatedDatabase, windows, node))
+    if (card.renderContextMenu(*gatedDatabase, *windows, node))
     {
         ImGui::EndPopup();
         return;
     }
 
-    card.renderContextMenuItems(*gatedDatabase, windows, viewModel, node);
+    card.renderContextMenuItems(*gatedDatabase, *windows, viewModel, node);
 
     if (ImGui::MenuItem("Rename..."))
     {
@@ -215,7 +215,7 @@ void ProjectWindow::renderPortContextMenu()
     if (viewModel.hasNode(contextPortNode))
     {
         const SceneGraphNodeItem& node = viewModel.getNodes()[viewModel.getNodeIndex(contextPortNode)];
-        portContextMenu.render(*gatedDatabase, windows, contextPortNode, node.getAssetType(), contextPortType);
+        portContextMenu.render(*gatedDatabase, *windows, contextPortNode, node.getAssetType(), contextPortType);
     }
 
     ImGui::EndPopup();

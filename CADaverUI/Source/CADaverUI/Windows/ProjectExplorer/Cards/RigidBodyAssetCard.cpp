@@ -11,12 +11,12 @@ RigidBodyAssetCard::RigidBodyAssetCard() {}
 
 RigidBodyAssetCard::~RigidBodyAssetCard() {}
 
-void RigidBodyAssetCard::renderContextMenuItems(GatedDatabase&, Windows* windows, const SceneGraphViewModel&, const SceneGraphNodeItem& node) const
+void RigidBodyAssetCard::renderContextMenuItems(GatedDatabase&, Windows& windows, const SceneGraphViewModel&, const SceneGraphNodeItem& node) const
 {
-    if (windows && ImGui::MenuItem("Edit RigidBody..."))
+    if (ImGui::MenuItem("Edit RigidBody..."))
     {
-        windows->open("RigidBodyEdit");
-        auto editWindow = std::dynamic_pointer_cast<RigidBodyEditWindow>(windows->get("RigidBodyEdit"));
+        windows.open("RigidBodyEdit");
+        auto editWindow = std::dynamic_pointer_cast<RigidBodyEditWindow>(windows.get("RigidBodyEdit"));
         if (editWindow)
         {
             editWindow->setTarget(node.getNode());
@@ -24,4 +24,15 @@ void RigidBodyAssetCard::renderContextMenuItems(GatedDatabase&, Windows* windows
     }
 
     ImGui::Separator();
+}
+
+void RigidBodyAssetCard::onDoubleClick(GatedDatabase&, Windows& windows, const SceneGraphNodeItem& node) const
+{
+
+    windows.open("RigidBodyEdit");
+    auto editWindow = std::dynamic_pointer_cast<RigidBodyEditWindow>(windows.get("RigidBodyEdit"));
+    if (editWindow)
+    {
+        editWindow->setTarget(node.getNode());
+    }
 }

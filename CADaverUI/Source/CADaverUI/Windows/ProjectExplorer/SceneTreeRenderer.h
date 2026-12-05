@@ -14,6 +14,7 @@ class GatedDatabase;
 class SceneGraphNodeItem;
 class SceneGraphPortItem;
 class SceneGraphViewModel;
+class Windows;
 
 // Renders the SceneGraph forest (Scene hierarchy and Unattached nodes) using AssetCard widgets and flow-layout port tags.
 class SceneTreeRenderer
@@ -22,7 +23,7 @@ class SceneTreeRenderer
     SceneTreeRenderer();
     virtual ~SceneTreeRenderer();
 
-    void render(GatedDatabase& gatedDatabase, const SceneGraphViewModel& model);
+    void render(GatedDatabase& gatedDatabase, Windows& windows, const SceneGraphViewModel& model);
 
     const std::string& getFilter() const;
     void               setFilter(const std::string& filter);
@@ -32,6 +33,7 @@ class SceneTreeRenderer
 
   private:
     void renderNodeCard(GatedDatabase&              gatedDatabase,
+                        Windows&                    windows,
                         const SceneGraphViewModel&  model,
                         size_t                      nodeIndex,
                         ImU32                       borderColor,

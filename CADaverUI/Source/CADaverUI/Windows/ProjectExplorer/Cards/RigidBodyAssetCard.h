@@ -9,5 +9,6 @@ class RigidBodyAssetCard : public AssetCard
     RigidBodyAssetCard();
     virtual ~RigidBodyAssetCard();
 
-    void renderContextMenuItems(GatedDatabase& gatedDatabase, Windows* windows, const SceneGraphViewModel& model, const SceneGraphNodeItem& node) const override;
+    void renderContextMenuItems(GatedDatabase& gatedDatabase, Windows& windows, const SceneGraphViewModel& model, const SceneGraphNodeItem& node) const override;
+    void onDoubleClick(GatedDatabase& gatedDatabase, Windows& windows, const SceneGraphNodeItem& node) const override;
 };

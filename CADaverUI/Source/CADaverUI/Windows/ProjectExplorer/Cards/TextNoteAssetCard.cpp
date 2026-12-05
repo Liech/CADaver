@@ -11,12 +11,12 @@ TextNoteAssetCard::TextNoteAssetCard() {}
 
 TextNoteAssetCard::~TextNoteAssetCard() {}
 
-void TextNoteAssetCard::renderContextMenuItems(GatedDatabase&, Windows* windows, const SceneGraphViewModel&, const SceneGraphNodeItem& node) const
+void TextNoteAssetCard::renderContextMenuItems(GatedDatabase&, Windows& windows, const SceneGraphViewModel&, const SceneGraphNodeItem& node) const
 {
-    if (windows && ImGui::MenuItem("Edit Note..."))
+    if (ImGui::MenuItem("Edit Note..."))
     {
-        windows->open("TextNoteEdit");
-        auto editWindow = std::dynamic_pointer_cast<TextNoteEditWindow>(windows->get("TextNoteEdit"));
+        windows.open("TextNoteEdit");
+        auto editWindow = std::dynamic_pointer_cast<TextNoteEditWindow>(windows.get("TextNoteEdit"));
         if (editWindow)
         {
             editWindow->setTarget(node.getNode());
@@ -24,4 +24,15 @@ void TextNoteAssetCard::renderContextMenuItems(GatedDatabase&, Windows* windows,
     }
 
     ImGui::Separator();
+}
+
+void TextNoteAssetCard::onDoubleClick(GatedDatabase&, Windows& windows, const SceneGraphNodeItem& node) const
+{
+
+    windows.open("TextNoteEdit");
+    auto editWindow = std::dynamic_pointer_cast<TextNoteEditWindow>(windows.get("TextNoteEdit"));
+    if (editWindow)
+    {
+        editWindow->setTarget(node.getNode());
+    }
 }

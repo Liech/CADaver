@@ -13,19 +13,14 @@ CadAssetCard::CadAssetCard() {}
 
 CadAssetCard::~CadAssetCard() {}
 
-void CadAssetCard::renderContextMenuItems(GatedDatabase&, Windows* windows, const SceneGraphViewModel&, const SceneGraphNodeItem& node) const
+void CadAssetCard::renderContextMenuItems(GatedDatabase&, Windows& windows, const SceneGraphViewModel&, const SceneGraphNodeItem& node) const
 {
-    if (!windows)
-    {
-        return;
-    }
-
     const CADacomb::GUID& assetGuid = node.getNode();
 
     if (ImGui::MenuItem("Save..."))
     {
-        windows->open("SaveAsset");
-        auto window = std::dynamic_pointer_cast<SaveAssetWindow>(windows->get("SaveAsset"));
+        windows.open("SaveAsset");
+        auto window = std::dynamic_pointer_cast<SaveAssetWindow>(windows.get("SaveAsset"));
         if (window)
         {
             window->setTargetAsset(assetGuid);
@@ -36,8 +31,8 @@ void CadAssetCard::renderContextMenuItems(GatedDatabase&, Windows* windows, cons
     {
         if (ImGui::MenuItem("STL..."))
         {
-            windows->open("CadToStlConversion");
-            auto modal = std::dynamic_pointer_cast<CadToStlConversionModal>(windows->get("CadToStlConversion"));
+            windows.open("CadToStlConversion");
+            auto modal = std::dynamic_pointer_cast<CadToStlConversionModal>(windows.get("CadToStlConversion"));
             if (modal)
             {
                 modal->setTargetAsset(assetGuid);
@@ -45,8 +40,8 @@ void CadAssetCard::renderContextMenuItems(GatedDatabase&, Windows* windows, cons
         }
         if (ImGui::MenuItem("SVO..."))
         {
-            windows->open("CadToSvoConversion");
-            auto modal = std::dynamic_pointer_cast<CadToSvoConversionModal>(windows->get("CadToSvoConversion"));
+            windows.open("CadToSvoConversion");
+            auto modal = std::dynamic_pointer_cast<CadToSvoConversionModal>(windows.get("CadToSvoConversion"));
             if (modal)
             {
                 modal->setTargetAsset(assetGuid);

@@ -17,7 +17,7 @@ SceneTreeRenderer::SceneTreeRenderer() {}
 
 SceneTreeRenderer::~SceneTreeRenderer() {}
 
-void SceneTreeRenderer::render(GatedDatabase& gatedDatabase, const SceneGraphViewModel& model)
+void SceneTreeRenderer::render(GatedDatabase& gatedDatabase, Windows& windows, const SceneGraphViewModel& model)
 {
     bool sceneOpen = ImGui::CollapsingHeader("Scene", ImGuiTreeNodeFlags_DefaultOpen);
     handleSceneHeaderDropTarget(gatedDatabase, model);
@@ -37,7 +37,7 @@ void SceneTreeRenderer::render(GatedDatabase& gatedDatabase, const SceneGraphVie
             std::unordered_set<size_t> activePath;
             for (size_t childIndex : rootChildren)
             {
-                renderNodeCard(gatedDatabase, model, childIndex, IM_COL32(60, 65, 75, 220), CADacomb::GUID(), activePath);
+                renderNodeCard(gatedDatabase, windows, model, childIndex, IM_COL32(60, 65, 75, 220), CADacomb::GUID(), activePath);
                 ImGui::Spacing();
             }
         }
@@ -67,7 +67,7 @@ void SceneTreeRenderer::render(GatedDatabase& gatedDatabase, const SceneGraphVie
             std::unordered_set<size_t> activePath;
             for (size_t freeIndex : freeRoots)
             {
-                renderNodeCard(gatedDatabase, model, freeIndex, IM_COL32(60, 65, 75, 220), CADacomb::GUID(), activePath);
+                renderNodeCard(gatedDatabase, windows, model, freeIndex, IM_COL32(60, 65, 75, 220), CADacomb::GUID(), activePath);
                 ImGui::Spacing();
             }
 
@@ -119,6 +119,7 @@ AssetCardFactory& SceneTreeRenderer::getCardFactory()
 }
 
 void SceneTreeRenderer::renderNodeCard(GatedDatabase&              gatedDatabase,
+                                       Windows&                    windows,
                                        const SceneGraphViewModel&  model,
                                        size_t                      nodeIndex,
                                        ImU32                       borderColor,
@@ -146,6 +147,7 @@ void SceneTreeRenderer::renderNodeCard(GatedDatabase&              gatedDatabase
 
     card.render(
       gatedDatabase,
+      windows,
       model,
       nodeIndex,
       borderColor,
@@ -167,8 +169,8 @@ void SceneTreeRenderer::renderNodeCard(GatedDatabase&              gatedDatabase
           clickedPortType = clickedPort.getType();
           hasPortClick    = true;
       },
-      [this, &gatedDatabase, &model, &activePath](size_t childIndex, ImU32 childBorderColor, const CADacomb::GUID& childLinkId)
-      { renderNodeCard(gatedDatabase, model, childIndex, childBorderColor, childLinkId, activePath); });
+      [this, &gatedDatabase, &windows, &model, &activePath](size_t childIndex, ImU32 childBorderColor, const CADacomb::GUID& childLinkId)
+      { renderNodeCard(gatedDatabase, windows, model, childIndex, childBorderColor, childLinkId, activePath); });
 
     activePath.erase(nodeIndex);
 }

@@ -9,7 +9,8 @@ class ProgressAssetCard : public AssetCard
     ProgressAssetCard();
     virtual ~ProgressAssetCard();
 
-    bool renderContextMenu(GatedDatabase& gatedDatabase, Windows* windows, const SceneGraphNodeItem& node) const override;
+    bool renderContextMenu(GatedDatabase& gatedDatabase, Windows& windows, const SceneGraphNodeItem& node) const override;
+    void onDoubleClick(GatedDatabase& gatedDatabase, Windows& windows, const SceneGraphNodeItem& node) const override;
 
   protected:
     void renderCustomBody(GatedDatabase& gatedDatabase, const SceneGraphNodeItem& node) const override;

@@ -9,5 +9,5 @@ class CadAssetCard : public AssetCard
     CadAssetCard();
     virtual ~CadAssetCard();
 
-    void renderContextMenuItems(GatedDatabase& gatedDatabase, Windows* windows, const SceneGraphViewModel& model, const SceneGraphNodeItem& node) const override;
+    void renderContextMenuItems(GatedDatabase& gatedDatabase, Windows& windows, const SceneGraphViewModel& model, const SceneGraphNodeItem& node) const override;
 };

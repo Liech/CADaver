@@ -21,7 +21,7 @@ bool PortContextMenu::hasItems(const std::string& portType, const std::string&) 
     return portType == "Physics" || portType == "FaceValues" || portType == "Base";
 }
 
-void PortContextMenu::render(GatedDatabase& gatedDatabase, Windows* windows, const CADacomb::GUID& nodeId, const std::string& assetType, const std::string& portType) const
+void PortContextMenu::render(GatedDatabase& gatedDatabase, Windows& windows, const CADacomb::GUID& nodeId, const std::string& assetType, const std::string& portType) const
 {
     if (portType == "Physics")
     {
@@ -36,10 +36,10 @@ void PortContextMenu::render(GatedDatabase& gatedDatabase, Windows* windows, con
                                         {   "target", nodeId.toString() }
             })
                                       .toJson();
-            if (windows && result.at("type").get<std::string>() == "CreateRigidBody")
+            if (result.at("type").get<std::string>() == "CreateRigidBody")
             {
-                windows->open("RigidBodyEdit");
-                auto editWindow = std::dynamic_pointer_cast<RigidBodyEditWindow>(windows->get("RigidBodyEdit"));
+                windows.open("RigidBodyEdit");
+                auto editWindow = std::dynamic_pointer_cast<RigidBodyEditWindow>(windows.get("RigidBodyEdit"));
                 if (editWindow)
                 {
                     editWindow->setTarget(CADacomb::GUID(result.at("asset").get<std::string>()));
@@ -68,10 +68,10 @@ void PortContextMenu::render(GatedDatabase& gatedDatabase, Windows* windows, con
                                         {             "target", nodeId.toString() }
             })
                                       .toJson();
-            if (windows && result.at("type").get<std::string>() == "CreateSoftBody")
+            if (result.at("type").get<std::string>() == "CreateSoftBody")
             {
-                windows->open("SoftBodyEdit");
-                auto editWindow = std::dynamic_pointer_cast<SoftBodyEditWindow>(windows->get("SoftBodyEdit"));
+                windows.open("SoftBodyEdit");
+                auto editWindow = std::dynamic_pointer_cast<SoftBodyEditWindow>(windows.get("SoftBodyEdit"));
                 if (editWindow)
                 {
                     editWindow->setTarget(CADacomb::GUID(result.at("asset").get<std::string>()));
@@ -81,20 +81,20 @@ void PortContextMenu::render(GatedDatabase& gatedDatabase, Windows* windows, con
     }
     else if (portType == "FaceValues")
     {
-        if (windows && ImGui::MenuItem("Calculate Connected Components..."))
+        if (ImGui::MenuItem("Calculate Connected Components..."))
         {
-            windows->open("CalculateConnectedComponents");
-            auto window = std::dynamic_pointer_cast<CalculateConnectedComponentsWindow>(windows->get("CalculateConnectedComponents"));
+            windows.open("CalculateConnectedComponents");
+            auto window = std::dynamic_pointer_cast<CalculateConnectedComponentsWindow>(windows.get("CalculateConnectedComponents"));
             if (window)
             {
                 window->setTargetAsset(nodeId);
             }
         }
 
-        if (windows && ImGui::MenuItem("Cluster by Normal..."))
+        if (ImGui::MenuItem("Cluster by Normal..."))
         {
-            windows->open("ClusterByNormal");
-            auto window = std::dynamic_pointer_cast<ClusterByNormalWindow>(windows->get("ClusterByNormal"));
+            windows.open("ClusterByNormal");
+            auto window = std::dynamic_pointer_cast<ClusterByNormalWindow>(windows.get("ClusterByNormal"));
             if (window)
             {
                 window->setTargetAsset(nodeId);
@@ -114,10 +114,10 @@ void PortContextMenu::render(GatedDatabase& gatedDatabase, Windows* windows, con
                                         {  "parent", nodeId.toString() }
             })
                                       .toJson();
-            if (windows && result.at("type").get<std::string>() == "CreateTextNote")
+            if (result.at("type").get<std::string>() == "CreateTextNote")
             {
-                windows->open("TextNoteEdit");
-                auto editWindow = std::dynamic_pointer_cast<TextNoteEditWindow>(windows->get("TextNoteEdit"));
+                windows.open("TextNoteEdit");
+                auto editWindow = std::dynamic_pointer_cast<TextNoteEditWindow>(windows.get("TextNoteEdit"));
                 if (editWindow)
                 {
                     editWindow->setTarget(CADacomb::GUID(result.at("asset").get<std::string>()));

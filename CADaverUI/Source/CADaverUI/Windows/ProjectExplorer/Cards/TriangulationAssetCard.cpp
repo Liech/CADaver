@@ -15,19 +15,14 @@ TriangulationAssetCard::TriangulationAssetCard() {}
 
 TriangulationAssetCard::~TriangulationAssetCard() {}
 
-void TriangulationAssetCard::renderContextMenuItems(GatedDatabase&, Windows* windows, const SceneGraphViewModel&, const SceneGraphNodeItem& node) const
+void TriangulationAssetCard::renderContextMenuItems(GatedDatabase&, Windows& windows, const SceneGraphViewModel&, const SceneGraphNodeItem& node) const
 {
-    if (!windows)
-    {
-        return;
-    }
-
     const CADacomb::GUID& assetGuid = node.getNode();
 
     if (ImGui::MenuItem("Save..."))
     {
-        windows->open("SaveAsset");
-        auto window = std::dynamic_pointer_cast<SaveAssetWindow>(windows->get("SaveAsset"));
+        windows.open("SaveAsset");
+        auto window = std::dynamic_pointer_cast<SaveAssetWindow>(windows.get("SaveAsset"));
         if (window)
         {
             window->setTargetAsset(assetGuid);
@@ -36,8 +31,8 @@ void TriangulationAssetCard::renderContextMenuItems(GatedDatabase&, Windows* win
 
     if (ImGui::MenuItem("Simplify Mesh..."))
     {
-        windows->open("SimplifyMesh");
-        auto window = std::dynamic_pointer_cast<SimplifyMeshWindow>(windows->get("SimplifyMesh"));
+        windows.open("SimplifyMesh");
+        auto window = std::dynamic_pointer_cast<SimplifyMeshWindow>(windows.get("SimplifyMesh"));
         if (window)
         {
             window->setTargetAsset(assetGuid);
@@ -48,8 +43,8 @@ void TriangulationAssetCard::renderContextMenuItems(GatedDatabase&, Windows* win
     {
         if (ImGui::MenuItem("SVO..."))
         {
-            windows->open("StlToSvoConversion");
-            auto modal = std::dynamic_pointer_cast<StlToSvoConversionModal>(windows->get("StlToSvoConversion"));
+            windows.open("StlToSvoConversion");
+            auto modal = std::dynamic_pointer_cast<StlToSvoConversionModal>(windows.get("StlToSvoConversion"));
             if (modal)
             {
                 modal->setTargetAsset(assetGuid);
@@ -57,8 +52,8 @@ void TriangulationAssetCard::renderContextMenuItems(GatedDatabase&, Windows* win
         }
         if (ImGui::MenuItem("CAD (from Clustering)..."))
         {
-            windows->open("ConvertClusteringToCad");
-            auto window = std::dynamic_pointer_cast<ConvertClusteringToCadWindow>(windows->get("ConvertClusteringToCad"));
+            windows.open("ConvertClusteringToCad");
+            auto window = std::dynamic_pointer_cast<ConvertClusteringToCadWindow>(windows.get("ConvertClusteringToCad"));
             if (window)
             {
                 window->setTargetAsset(assetGuid);
@@ -66,8 +61,8 @@ void TriangulationAssetCard::renderContextMenuItems(GatedDatabase&, Windows* win
         }
         if (ImGui::MenuItem("CAD (Naive)..."))
         {
-            windows->open("ConvertStlToCad");
-            auto window = std::dynamic_pointer_cast<ConvertStlToCadWindow>(windows->get("ConvertStlToCad"));
+            windows.open("ConvertStlToCad");
+            auto window = std::dynamic_pointer_cast<ConvertStlToCadWindow>(windows.get("ConvertStlToCad"));
             if (window)
             {
                 window->setTargetAsset(assetGuid);

@@ -11,12 +11,12 @@ SaveableAssetCard::SaveableAssetCard() {}
 
 SaveableAssetCard::~SaveableAssetCard() {}
 
-void SaveableAssetCard::renderContextMenuItems(GatedDatabase&, Windows* windows, const SceneGraphViewModel&, const SceneGraphNodeItem& node) const
+void SaveableAssetCard::renderContextMenuItems(GatedDatabase&, Windows& windows, const SceneGraphViewModel&, const SceneGraphNodeItem& node) const
 {
-    if (windows && ImGui::MenuItem("Save..."))
+    if (ImGui::MenuItem("Save..."))
     {
-        windows->open("SaveAsset");
-        auto window = std::dynamic_pointer_cast<SaveAssetWindow>(windows->get("SaveAsset"));
+        windows.open("SaveAsset");
+        auto window = std::dynamic_pointer_cast<SaveAssetWindow>(windows.get("SaveAsset"));
         if (window)
         {
             window->setTargetAsset(node.getNode());

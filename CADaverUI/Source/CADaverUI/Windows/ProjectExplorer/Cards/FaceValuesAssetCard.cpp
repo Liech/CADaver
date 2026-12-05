@@ -15,7 +15,7 @@ FaceValuesAssetCard::FaceValuesAssetCard() {}
 
 FaceValuesAssetCard::~FaceValuesAssetCard() {}
 
-void FaceValuesAssetCard::renderContextMenuItems(GatedDatabase& gatedDatabase, Windows* windows, const SceneGraphViewModel& model, const SceneGraphNodeItem& node) const
+void FaceValuesAssetCard::renderContextMenuItems(GatedDatabase& gatedDatabase, Windows& windows, const SceneGraphViewModel& model, const SceneGraphNodeItem& node) const
 {
     CADacomb::GUID parentTriangulation;
     for (const SceneGraphConnectionItem& conn : model.getConnections())
@@ -32,10 +32,10 @@ void FaceValuesAssetCard::renderContextMenuItems(GatedDatabase& gatedDatabase, W
         return;
     }
 
-    if (windows && ImGui::MenuItem("Convert to CAD..."))
+    if (ImGui::MenuItem("Convert to CAD..."))
     {
-        windows->open("ConvertClusteringToCad");
-        auto window = std::dynamic_pointer_cast<ConvertClusteringToCadWindow>(windows->get("ConvertClusteringToCad"));
+        windows.open("ConvertClusteringToCad");
+        auto window = std::dynamic_pointer_cast<ConvertClusteringToCadWindow>(windows.get("ConvertClusteringToCad"));
         if (window)
         {
             window->setTargetAsset(parentTriangulation);
