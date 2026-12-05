@@ -88,6 +88,7 @@ std::vector<std::shared_ptr<Asset>> FbxAssetLoader::loadBundle(const std::string
         auto skeletonAsset = std::make_shared<SkeletonAsset>();
         skeletonAsset->setName(name + " Skeleton");
         skeletonAsset->setSkeleton(*sceneData->getSkeleton());
+        skeletonAsset->setVisible(false);
         result.push_back(skeletonAsset);
     }
 
@@ -101,11 +102,13 @@ std::vector<std::shared_ptr<Asset>> FbxAssetLoader::loadBundle(const std::string
 
     if (sceneData->hasAnimationClips())
     {
-        for (const auto& clip : sceneData->getAnimationClips())
+        const auto& clips = sceneData->getAnimationClips();
+        for (size_t i = 0; i < clips.size(); i++)
         {
             auto animationResource = std::make_shared<AnimationResource>();
-            animationResource->setName(clip.getName().empty() ? "Animation" : clip.getName());
-            animationResource->setClip(clip);
+            animationResource->setName(clips[i].getName().empty() ? "Animation" : clips[i].getName());
+            animationResource->setClip(clips[i]);
+            animationResource->setVisible(i == 0);
             result.push_back(animationResource);
         }
     }

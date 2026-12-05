@@ -22,12 +22,13 @@ class Project
     void removeAsset(const CADacomb::GUID& guid);
     void clear();
 
-    bool                                   setAssetTransformation(const CADacomb::GUID& guid, const glm::dmat4& transformation);
-    bool                                   linkResource(const CADacomb::GUID& parentAssetId, const CADacomb::GUID& childAssetId, const std::string& portType);
-    std::shared_ptr<const Asset>           getLinkedAsset(const CADacomb::GUID& parentAssetId, const std::string& portType) const;
-    std::shared_ptr<Asset>                 getLinkedAsset(const CADacomb::GUID& parentAssetId, const std::string& portType);
-    bool                                   linkTexture(const CADacomb::GUID& textureResourceId, const CADacomb::GUID& targetAssetId);
-    std::shared_ptr<const TextureResource> getLinkedTexture(const CADacomb::GUID& targetAssetId) const;
+    bool                                      setAssetTransformation(const CADacomb::GUID& guid, const glm::dmat4& transformation);
+    bool                                      linkResource(const CADacomb::GUID& parentAssetId, const CADacomb::GUID& childAssetId, const std::string& portType);
+    std::shared_ptr<const Asset>              getLinkedAsset(const CADacomb::GUID& parentAssetId, const std::string& portType) const;
+    std::shared_ptr<Asset>                    getLinkedAsset(const CADacomb::GUID& parentAssetId, const std::string& portType);
+    std::vector<std::shared_ptr<const Asset>> getLinkedAssets(const CADacomb::GUID& parentAssetId, const std::string& portType) const;
+    bool                                      linkTexture(const CADacomb::GUID& textureResourceId, const CADacomb::GUID& targetAssetId);
+    std::shared_ptr<const TextureResource>    getLinkedTexture(const CADacomb::GUID& targetAssetId) const;
 
     size_t                                    getAssetCount() const;
     bool                                      hasAsset(const CADacomb::GUID& guid) const;

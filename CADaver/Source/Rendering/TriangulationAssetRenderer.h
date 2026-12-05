@@ -52,17 +52,13 @@ class TriangulationAssetRenderer : public AssetRenderer
     void                                     initializeResources(Renderer& renderer);
     void                                     ensureModulePipeline(Renderer& renderer, TriangulationSurfaceModule& module);
     void                                     invalidatePipelines();
-    TriangulationSurfaceModule*              resolveActiveModule(const Renderer& renderer, GatedDatabase& gatedDatabase, const Asset*& outResource) const;
-    std::shared_ptr<const AnimationResource> resolveSelectedAnimation(const Renderer& renderer, GatedDatabase& gatedDatabase) const;
+    TriangulationSurfaceModule*              resolveActiveModule(const Renderer& renderer, const Asset*& outResource) const;
+    std::shared_ptr<const AnimationResource> resolveActiveAnimation(const Renderer& renderer) const;
     void                                     rebuildVerticesAtTime(const std::shared_ptr<const TriangulationSkinningResource>& skinning,
                                                                    const std::shared_ptr<const SkeletonAsset>&                 skeleton,
-                                                                   const std::shared_ptr<const AnimationResource>&             selectedAnimation,
+                                                                   const std::shared_ptr<const AnimationResource>&             activeAnimation,
                                                                    double                                                      animationTime);
-    void                                     renderSelectedSkeleton(Renderer&                                       renderer,
-                                                                    GatedDatabase&                                  gatedDatabase,
-                                                                    const Vulcant::Toolkit::SceneData&              sceneData,
-                                                                    const std::shared_ptr<const AnimationResource>& selectedAnimation,
-                                                                    double                                          currentTime);
+    void renderSkeletonOverlay(Renderer& renderer, const Vulcant::Toolkit::SceneData& sceneData, const std::shared_ptr<const AnimationResource>& activeAnimation, double currentTime);
 
     std::shared_ptr<const TriangulationAsset>                               asset;
     std::vector<std::unique_ptr<TriangulationSurfaceModule>>                surfaceModules;

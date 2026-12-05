@@ -1,5 +1,7 @@
 ﻿#include "Database/Port/AnimationTargetPort.h"
 
+#include <limits>
+
 AnimationTargetPort::AnimationTargetPort()
 {
     setName("Animation");
@@ -34,7 +36,7 @@ size_t AnimationTargetPort::getMaxAttachments() const
 
 size_t AnimationTargetPort::getMaxLinks() const
 {
-    return 1;
+    return std::numeric_limits<size_t>::max();
 }
 
 glm::dmat4 AnimationTargetPort::evaluate(const std::vector<double>&) const

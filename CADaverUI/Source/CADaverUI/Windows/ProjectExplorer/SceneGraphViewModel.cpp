@@ -86,6 +86,7 @@ void SceneGraphViewModel::refresh(GatedDatabase& gatedDatabase)
                 item.setName(it->second.at("name").get<std::string>());
                 item.setAssetType(it->second.at("type").get<std::string>());
                 item.setVisible(it->second.at("visible").get<bool>());
+                item.setHasVisualRepresentation(it->second.at("hasVisualRepresentation").get<bool>());
             }
             else
             {

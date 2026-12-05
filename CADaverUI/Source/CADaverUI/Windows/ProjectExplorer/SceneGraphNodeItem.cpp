@@ -54,6 +54,16 @@ void SceneGraphNodeItem::setVisible(bool visible)
     this->visible = visible;
 }
 
+bool SceneGraphNodeItem::getHasVisualRepresentation() const
+{
+    return hasVisualRepresentation;
+}
+
+void SceneGraphNodeItem::setHasVisualRepresentation(bool hasVisualRepresentation)
+{
+    this->hasVisualRepresentation = hasVisualRepresentation;
+}
+
 bool SceneGraphNodeItem::getSelected() const
 {
     return selected;

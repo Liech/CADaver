@@ -129,11 +129,11 @@ void LoadAssetCommand::linkBundle(Database& database) const
         return;
     }
 
-    Project&               project = database.getProject();
-    std::shared_ptr<Asset> primary = createdAssets.front();
-    std::shared_ptr<Asset> skinningAsset;
-    std::shared_ptr<Asset> skeletonAsset;
-    std::shared_ptr<Asset> firstAnimationAsset;
+    Project&                            project = database.getProject();
+    std::shared_ptr<Asset>              primary = createdAssets.front();
+    std::shared_ptr<Asset>              skinningAsset;
+    std::shared_ptr<Asset>              skeletonAsset;
+    std::vector<std::shared_ptr<Asset>> animationAssets;
 
     for (size_t i = 1; i < createdAssets.size(); i++)
     {
@@ -157,10 +157,7 @@ void LoadAssetCommand::linkBundle(Database& database) const
         }
         else if (std::dynamic_pointer_cast<AnimationResource>(asset))
         {
-            if (!firstAnimationAsset)
-            {
-                firstAnimationAsset = asset;
-            }
+            animationAssets.push_back(asset);
         }
     }
 
@@ -169,9 +166,12 @@ void LoadAssetCommand::linkBundle(Database& database) const
         project.linkResource(skinningAsset->getId(), skeletonAsset->getId(), "Skeleton");
     }
 
-    if (skeletonAsset && firstAnimationAsset)
+    if (skeletonAsset)
     {
-        project.linkResource(skeletonAsset->getId(), firstAnimationAsset->getId(), "Animation");
+        for (const std::shared_ptr<Asset>& animationAsset : animationAssets)
+        {
+            project.linkResource(skeletonAsset->getId(), animationAsset->getId(), "Animation");
+        }
     }
 }
 

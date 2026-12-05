@@ -31,6 +31,11 @@ void Asset::setVisible(bool newVisible)
     markModified();
 }
 
+bool Asset::hasVisualRepresentation() const
+{
+    return true;
+}
+
 void Asset::markModified()
 {
     revision++;

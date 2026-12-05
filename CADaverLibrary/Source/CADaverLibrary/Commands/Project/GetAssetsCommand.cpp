@@ -59,11 +59,12 @@ nlohmann::json GetAssetsCommand::execute(Database& database)
         }
 
         nlohmann::json assetJson = {
-            { "assetGuid", asset->getId().toString() },
-            {      "name",          asset->getName() },
-            {      "type",          asset->getType() },
-            {  "revision",      asset->getRevision() },
-            {   "visible",       asset->getVisible() }
+            {               "assetGuid",        asset->getId().toString() },
+            {                    "name",                 asset->getName() },
+            {                    "type",                 asset->getType() },
+            {                "revision",             asset->getRevision() },
+            {                 "visible",              asset->getVisible() },
+            { "hasVisualRepresentation", asset->hasVisualRepresentation() }
         };
 
         auto progressAsset = std::dynamic_pointer_cast<const ProgressBarAsset>(asset);

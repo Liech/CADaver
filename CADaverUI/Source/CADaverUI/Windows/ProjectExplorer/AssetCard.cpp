@@ -84,7 +84,7 @@ void AssetCard::render(GatedDatabase&                                           
             ImGui::SameLine(0.0f, 4.0f);
         }
 
-        if (!node.getIsRoot())
+        if (!node.getIsRoot() && node.getHasVisualRepresentation())
         {
             if (iconRenderer.renderVisibilityButton("##Vis_" + nodeIdStr, node.getVisible()))
             {
@@ -100,13 +100,14 @@ void AssetCard::render(GatedDatabase&                                           
             ImGui::SameLine(0.0f, 5.0f);
         }
 
-        ImU32 iconColor = node.getVisible() ? IM_COL32(235, 240, 248, 255) : IM_COL32(125, 130, 140, 180);
+        bool  isDimmed  = node.getHasVisualRepresentation() && !node.getVisible();
+        ImU32 iconColor = isDimmed ? IM_COL32(125, 130, 140, 180) : IM_COL32(235, 240, 248, 255);
         iconRenderer.renderIcon(node.getAssetType(), ImGui::GetTextLineHeight(), iconColor);
         ImGui::SameLine(0.0f, 6.0f);
 
         float nameStartX = ImGui::GetCursorPosX();
 
-        bool pushedDim = !node.getVisible();
+        bool pushedDim = isDimmed;
         if (pushedDim)
         {
             ImGui::PushStyleColor(ImGuiCol_Text, ImGui::GetStyleColorVec4(ImGuiCol_TextDisabled));

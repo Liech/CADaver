@@ -18,8 +18,9 @@ class Asset : public CADacomb::Scene::Asset
 
     size_t getRevision() const;
 
-    bool getVisible() const;
-    void setVisible(bool visible);
+    bool         getVisible() const;
+    void         setVisible(bool visible);
+    virtual bool hasVisualRepresentation() const;
 
     nlohmann::json toJson(CADacomb::Scene::ResourceStore& resourceStore) const override;
     void           fromJson(const nlohmann::json& json, const CADacomb::Scene::ResourceStore& resourceStore) override;

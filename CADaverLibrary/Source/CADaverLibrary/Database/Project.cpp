@@ -175,6 +175,35 @@ std::shared_ptr<Asset> Project::getLinkedAsset(const CADacomb::GUID& parentAsset
     return nullptr;
 }
 
+std::vector<std::shared_ptr<const Asset>> Project::getLinkedAssets(const CADacomb::GUID& parentAssetId, const std::string& portType) const
+{
+    std::vector<std::shared_ptr<const Asset>>               result;
+    std::shared_ptr<const CADacomb::SceneGraph::SceneGraph> graph      = assetRegistry.getSceneGraph().lock();
+    std::shared_ptr<const CADacomb::SceneGraph::SceneNode>  parentNode = graph->getNode(parentAssetId).lock();
+    if (!parentNode)
+    {
+        return result;
+    }
+
+    for (const std::weak_ptr<const CADacomb::SceneGraph::PortConnection>& weakConn : graph->getConnections(parentAssetId))
+    {
+        std::shared_ptr<const CADacomb::SceneGraph::PortConnection> conn = weakConn.lock();
+        if (conn && conn->getMode() == CADacomb::SceneGraph::ConnectionMode::Link && conn->getParentNodeId() == parentAssetId)
+        {
+            std::shared_ptr<const CADacomb::SceneGraph::Port> parentPort = parentNode->getPort(conn->getParentPortId()).lock();
+            if (parentPort && parentPort->getType() == portType)
+            {
+                std::shared_ptr<const Asset> child = getAsset(conn->getChildNodeId());
+                if (child)
+                {
+                    result.push_back(child);
+                }
+            }
+        }
+    }
+    return result;
+}
+
 bool Project::linkTexture(const CADacomb::GUID& textureResourceId, const CADacomb::GUID& targetAssetId)
 {
     return linkResource(targetAssetId, textureResourceId, "Texture");

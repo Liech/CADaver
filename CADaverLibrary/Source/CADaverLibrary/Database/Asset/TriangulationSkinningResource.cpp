@@ -54,6 +54,11 @@ size_t TriangulationSkinningResource::getSizeInBytes() const
     return sizeof(TriangulationSkinningResource) + skinning.getVertexCount() * sizeof(CADacomb::Animation::VertexSkinWeights);
 }
 
+bool TriangulationSkinningResource::hasVisualRepresentation() const
+{
+    return false;
+}
+
 const CADacomb::Animation::TriangulationSkinning& TriangulationSkinningResource::getSkinning() const
 {
     return skinning;

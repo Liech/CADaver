@@ -23,6 +23,8 @@ class SceneGraphNodeItem
     void                                   setIsRoot(bool isRoot);
     bool                                   getVisible() const;
     void                                   setVisible(bool visible);
+    bool                                   getHasVisualRepresentation() const;
+    void                                   setHasVisualRepresentation(bool hasVisualRepresentation);
     bool                                   getSelected() const;
     void                                   setSelected(bool selected);
     bool                                   getIsFree() const;
@@ -36,10 +38,11 @@ class SceneGraphNodeItem
     CADacomb::GUID                  node;
     std::string                     name;
     std::string                     assetType;
-    bool                            isRoot   = false;
-    bool                            visible  = true;
-    bool                            selected = false;
-    bool                            isFree   = false;
+    bool                            isRoot                  = false;
+    bool                            visible                 = true;
+    bool                            hasVisualRepresentation = true;
+    bool                            selected                = false;
+    bool                            isFree                  = false;
     std::vector<SceneGraphPortItem> inputPorts;
     std::vector<SceneGraphPortItem> outputPorts;
 };

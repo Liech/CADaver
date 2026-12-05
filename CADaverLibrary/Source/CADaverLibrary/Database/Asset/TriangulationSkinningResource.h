@@ -16,6 +16,7 @@ class TriangulationSkinningResource : public Asset
     std::vector<std::unique_ptr<CADacomb::SceneGraph::Port>> createPorts() const override;
     bool                                                     canConnect(const CADacomb::SceneGraph::PortConnection& connection, const CADacomb::Scene::Asset& otherAsset) const override;
     size_t                                                   getSizeInBytes() const override;
+    bool                                                     hasVisualRepresentation() const override;
 
     const CADacomb::Animation::TriangulationSkinning& getSkinning() const;
     CADacomb::Animation::TriangulationSkinning&       getSkinning();

@@ -55,6 +55,11 @@ size_t SoftBodyResource::getSizeInBytes() const
     return sizeof(SoftBodyResource);
 }
 
+bool SoftBodyResource::hasVisualRepresentation() const
+{
+    return false;
+}
+
 CADacomb::Physics::SoftBodyMode SoftBodyResource::getMode() const
 {
     return modeValue;

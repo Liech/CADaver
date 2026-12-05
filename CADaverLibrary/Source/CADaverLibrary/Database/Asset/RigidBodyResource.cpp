@@ -30,6 +30,11 @@ size_t RigidBodyResource::getSizeInBytes() const
     return sizeof(RigidBodyResource);
 }
 
+bool RigidBodyResource::hasVisualRepresentation() const
+{
+    return false;
+}
+
 bool RigidBodyResource::isStatic() const
 {
     return staticBody;
