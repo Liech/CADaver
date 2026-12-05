@@ -364,6 +364,8 @@ set(Database_Port_Files
 source_group("Source/Database/Port" FILES ${Database_Port_Files})
 
 set(Database_Selection_Files
+    "Source/CADaverLibrary/Database/Selection/AnyTrueMergeStrategy.h"
+    "Source/CADaverLibrary/Database/Selection/AnyTrueMergeStrategy.cpp"
     "Source/CADaverLibrary/Database/Selection/Selection.h"
     "Source/CADaverLibrary/Database/Selection/Selection.cpp"
     "Source/CADaverLibrary/Database/Selection/SelectionEntry.h"

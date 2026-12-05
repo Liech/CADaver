@@ -16,6 +16,8 @@ class SelectionVisibilityBuffer
     virtual ~SelectionVisibilityBuffer();
 
     void             rasterizeTriangle(const SelectionFrustum& localFrustum, const glm::dvec3& v0, const glm::dvec3& v1, const glm::dvec3& v2, uint32_t assetIndex, size_t subObjectIndex);
+    void             setPixel(int x, int y, double depth, uint32_t assetIndex, size_t subObjectIndex);
+    int              getResolution() const;
     std::set<size_t> collectVisibleSubObjects(uint32_t assetIndex) const;
 
   private:

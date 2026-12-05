@@ -80,7 +80,7 @@ void SelectionVisibilityBuffer::rasterizeTriangle(const SelectionFrustum& localF
             }
 
             double depth = w0 * ndc0.z + w1 * ndc1.z + w2 * ndc2.z;
-            if (depth < 0.0 || depth > 1.0)
+            if (depth < -1.0 || depth > 1.0)
             {
                 continue;
             }
@@ -94,6 +94,27 @@ void SelectionVisibilityBuffer::rasterizeTriangle(const SelectionFrustum& localF
             }
         }
     }
+}
+
+void SelectionVisibilityBuffer::setPixel(int x, int y, double depth, uint32_t assetIndex, size_t subObjectIndex)
+{
+    if (x < 0 || x >= resolution || y < 0 || y >= resolution || depth < -1.0 || depth > 1.0)
+    {
+        return;
+    }
+
+    size_t pixelIdx = static_cast<size_t>(y) * static_cast<size_t>(resolution) + static_cast<size_t>(x);
+    if (depth < depthBuffer[pixelIdx])
+    {
+        depthBuffer[pixelIdx]       = depth;
+        assetIdBuffer[pixelIdx]     = assetIndex;
+        subObjectIdBuffer[pixelIdx] = subObjectIndex;
+    }
+}
+
+int SelectionVisibilityBuffer::getResolution() const
+{
+    return resolution;
 }
 
 std::set<size_t> SelectionVisibilityBuffer::collectVisibleSubObjects(uint32_t assetIndex) const

@@ -1,7 +1,7 @@
 ﻿#include "Picking/SelectionFrustum.h"
 
 #include <algorithm>
-#include <vector>
+#include <array>
 
 SelectionFrustum::SelectionFrustum()
 {
@@ -70,23 +70,59 @@ bool SelectionFrustum::containsTriangle(const glm::dvec3& v0, const glm::dvec3& 
 
 bool SelectionFrustum::intersectsTriangle(const glm::dvec3& v0, const glm::dvec3& v1, const glm::dvec3& v2) const
 {
-    std::vector<glm::dvec3> polygon = { v0, v1, v2 };
-    std::vector<glm::dvec3> clipped;
-    clipped.reserve(9);
+    bool v0Inside = true;
+    bool v1Inside = true;
+    bool v2Inside = true;
 
     for (const glm::dvec4& plane : planes)
     {
-        clipped.clear();
-        if (polygon.empty())
+        double d0 = plane.x * v0.x + plane.y * v0.y + plane.z * v0.z + plane.w;
+        double d1 = plane.x * v1.x + plane.y * v1.y + plane.z * v1.z + plane.w;
+        double d2 = plane.x * v2.x + plane.y * v2.y + plane.z * v2.z + plane.w;
+
+        if (d0 < 0.0 && d1 < 0.0 && d2 < 0.0)
         {
             return false;
         }
 
-        size_t count = polygon.size();
-        for (size_t i = 0; i < count; i++)
+        if (d0 < 0.0)
+        {
+            v0Inside = false;
+        }
+        if (d1 < 0.0)
+        {
+            v1Inside = false;
+        }
+        if (d2 < 0.0)
+        {
+            v2Inside = false;
+        }
+    }
+
+    if (v0Inside || v1Inside || v2Inside)
+    {
+        return true;
+    }
+
+    std::array<glm::dvec3, 12> polygon;
+    std::array<glm::dvec3, 12> clipped;
+    polygon[0]          = v0;
+    polygon[1]          = v1;
+    polygon[2]          = v2;
+    size_t polygonCount = 3;
+
+    for (const glm::dvec4& plane : planes)
+    {
+        size_t clippedCount = 0;
+        if (polygonCount == 0)
+        {
+            return false;
+        }
+
+        for (size_t i = 0; i < polygonCount; i++)
         {
             const glm::dvec3& current = polygon[i];
-            const glm::dvec3& next    = polygon[(i + 1) % count];
+            const glm::dvec3& next    = polygon[(i + 1) % polygonCount];
 
             double dCur  = plane.x * current.x + plane.y * current.y + plane.z * current.z + plane.w;
             double dNext = plane.x * next.x + plane.y * next.y + plane.z * next.z + plane.w;
@@ -94,26 +130,27 @@ bool SelectionFrustum::intersectsTriangle(const glm::dvec3& v0, const glm::dvec3
             bool curInside  = (dCur >= 0.0);
             bool nextInside = (dNext >= 0.0);
 
-            if (curInside)
+            if (curInside && clippedCount < clipped.size())
             {
-                clipped.push_back(current);
+                clipped[clippedCount++] = current;
             }
 
-            if (curInside != nextInside)
+            if (curInside != nextInside && clippedCount < clipped.size())
             {
                 double denom = dCur - dNext;
                 if (glm::abs(denom) > 1e-12)
                 {
-                    double t = dCur / denom;
-                    clipped.push_back(current + t * (next - current));
+                    double t                = dCur / denom;
+                    clipped[clippedCount++] = current + t * (next - current);
                 }
             }
         }
 
         polygon.swap(clipped);
+        polygonCount = clippedCount;
     }
 
-    return !polygon.empty();
+    return polygonCount > 0;
 }
 
 const glm::dmat4& SelectionFrustum::getViewProjection() const
@@ -142,7 +179,7 @@ void SelectionFrustum::extractPlanes()
     planes[1] = rectNdcMax.x * row3 - row0;
     planes[2] = row1 - rectNdcMin.y * row3;
     planes[3] = rectNdcMax.y * row3 - row1;
-    planes[4] = row2;
+    planes[4] = row3 + row2;
     planes[5] = row3 - row2;
 
     for (glm::dvec4& plane : planes)
@@ -162,14 +199,12 @@ void SelectionFrustum::extractPlanes()
 TEST_CASE("SelectionFrustum/ClassifyAndTriangleContainment")
 {
     glm::dmat4 view = glm::lookAt(glm::dvec3(0.0, 0.0, 5.0), glm::dvec3(0.0, 0.0, 0.0), glm::dvec3(0.0, 1.0, 0.0));
-    glm::dmat4 proj = glm::ortho(-2.0, 2.0, -2.0, 2.0, 0.1, 20.0);
-    // Vulkan clip space Z in [0, 1]
-    proj[2][2] = -1.0 / (20.0 - 0.1);
-    proj[3][2] = -0.1 / (20.0 - 0.1);
+    glm::dmat4 proj = glm::ortho(-2.0, 2.0, -2.0, 2.0, -20.0, 20.0);
 
     SelectionFrustum frustum(proj * view, glm::dvec2(-0.5, -0.5), glm::dvec2(0.5, 0.5));
 
     CHECK(frustum.containsPoint(glm::dvec3(0.0, 0.0, 0.0)));
+    CHECK(frustum.containsPoint(glm::dvec3(0.0, 0.0, 2.0)));
     CHECK_FALSE(frustum.containsPoint(glm::dvec3(1.5, 0.0, 0.0)));
 
     CHECK(frustum.classifyAABB(CADacomb::AABB3(glm::dvec3(-0.5, -0.5, -0.5), glm::dvec3(0.5, 0.5, 0.5))) == FrustumContainment::Inside);
@@ -180,5 +215,19 @@ TEST_CASE("SelectionFrustum/ClassifyAndTriangleContainment")
     CHECK_FALSE(frustum.containsTriangle(glm::dvec3(-0.2, -0.2, 0.0), glm::dvec3(1.5, -0.2, 0.0), glm::dvec3(0.0, 0.2, 0.0)));
     CHECK(frustum.intersectsTriangle(glm::dvec3(-0.2, -0.2, 0.0), glm::dvec3(1.5, -0.2, 0.0), glm::dvec3(0.0, 0.2, 0.0)));
     CHECK_FALSE(frustum.intersectsTriangle(glm::dvec3(1.2, -0.2, 0.0), glm::dvec3(1.8, -0.2, 0.0), glm::dvec3(1.5, 0.2, 0.0)));
+}
+
+TEST_CASE("SelectionFrustum/PerspectiveCameraInsideAABB")
+{
+    glm::dmat4 view = glm::lookAt(glm::dvec3(0.0, 0.0, 0.0), glm::dvec3(0.0, 0.0, -1.0), glm::dvec3(0.0, 1.0, 0.0));
+    glm::dmat4 proj = glm::perspective(glm::radians(60.0), 1.0, 0.1, 100.0);
+    proj[1][1] *= -1.0;
+
+    SelectionFrustum frustum(proj * view, glm::dvec2(-0.5, -0.5), glm::dvec2(0.5, 0.5));
+    CADacomb::AABB3  largeBox(glm::dvec3(-10.0, -10.0, -10.0), glm::dvec3(10.0, 10.0, 10.0));
+
+    CHECK(frustum.classifyAABB(largeBox) == FrustumContainment::Intersecting);
+    CHECK(frustum.containsPoint(glm::dvec3(0.0, 0.0, -2.0)));
+    CHECK_FALSE(frustum.containsPoint(glm::dvec3(0.0, 0.0, 2.0)));
 }
 #endif

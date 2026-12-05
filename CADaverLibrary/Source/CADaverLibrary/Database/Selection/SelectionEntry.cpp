@@ -180,9 +180,9 @@ TEST_CASE("SelectionEntry/JsonRoundTripAndMultipleSubObjects")
     triSub->add(5);
     entry.addSubObject(triSub);
 
-    auto voxelSub = std::make_shared<VoxelSubObjectSelection>();
-    voxelSub->add(10);
-    voxelSub->add(11);
+    auto voxelSub = std::make_shared<VoxelSubObjectSelection>(16);
+    voxelSub->setVoxel(glm::ivec3(1, 2, 3), true);
+    voxelSub->setVoxel(glm::ivec3(4, 5, 6), true);
     entry.addSubObject(voxelSub);
 
     nlohmann::json serialized = entry.toJson();

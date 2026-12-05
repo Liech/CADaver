@@ -146,8 +146,8 @@ TEST_CASE("Selection/SelectAddDeselectAndJson")
     CHECK(selection.getEntries().size() == 1);
     CHECK(selection.isSelected(guidA));
 
-    auto voxelSub = std::make_shared<VoxelSubObjectSelection>();
-    voxelSub->add(12);
+    auto voxelSub = std::make_shared<VoxelSubObjectSelection>(16);
+    voxelSub->setVoxel(glm::ivec3(1, 2, 3), true);
     SelectionEntry entryB;
     entryB.setTargetGuid(guidB);
     entryB.addSubObject(voxelSub);

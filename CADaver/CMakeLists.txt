@@ -49,6 +49,7 @@ set(Shader_Files
     "Shaders/Cad/CadOutline_frag.exe.slang"
     "Shaders/Texture/TextureQuad_vert.exe.slang"
     "Shaders/Texture/TextureQuad_frag.exe.slang"
+    "Shaders/Selection/SelectionHighlight_vert.exe.slang"
     "Shaders/Selection/SelectionMask_frag.exe.slang"
     "Shaders/Selection/SelectionMaskClear_comp.exe.slang"
     "Shaders/Selection/SelectionOutline_comp.exe.slang"
