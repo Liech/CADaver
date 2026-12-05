@@ -11,14 +11,13 @@ class AssetGizmoController;
 class GatedDatabase;
 class Windows;
 
-// Renders asset context menus inline or as named popups using AssetContextMenuFactory.
+// Renders viewport asset context menus as named popups using AssetContextMenuFactory.
 class AssetContextMenuRenderer
 {
   public:
     AssetContextMenuRenderer();
     virtual ~AssetContextMenuRenderer();
 
-    void render(GatedDatabase& gatedDatabase, Windows& windows, const CADacomb::GUID& assetGuid, const std::string& assetType);
     void renderPopup(GatedDatabase&        gatedDatabase,
                      Windows&              windows,
                      const CADacomb::GUID& assetGuid,

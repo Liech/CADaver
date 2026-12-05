@@ -6,7 +6,7 @@
 #include <string>
 #include <vector>
 
-// View-model data describing a SceneNode and its associated Asset metadata for ProjectWindowNew.
+// View-model data describing a SceneNode and its associated Asset metadata for ProjectWindow.
 class SceneGraphNodeItem
 {
   public:

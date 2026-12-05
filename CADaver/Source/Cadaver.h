@@ -16,7 +16,6 @@ namespace Vulcant
     enum class VulcantInputValue : short;
 }
 
-class ProjectWindow;
 class Renderer;
 class TopMenu;
 class ViewController;
@@ -58,7 +57,6 @@ class Cadaver
     std::unique_ptr<Renderer>                  renderer;
     std::unique_ptr<ViewController>            viewController;
     std::unique_ptr<TopMenu>                   topMenu;
-    std::unique_ptr<ProjectWindow>             projectWindow;
     std::unique_ptr<ViewportPickingController> pickingController;
     size_t                                     lastAssetCount = 0;
     glm::ivec2                                 resolution;

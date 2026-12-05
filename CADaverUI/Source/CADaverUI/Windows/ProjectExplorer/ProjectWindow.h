@@ -8,16 +8,19 @@
 
 #include <string>
 
-// Classic tree-view SceneGraph explorer displaying Root hierarchy, free nodes, ports, and links.
-class ProjectWindowNew : public Window
+// Left-docked SceneGraph project explorer displaying the Scene hierarchy, unattached nodes, ports, and links.
+class ProjectWindow : public Window
 {
   public:
-    ProjectWindowNew();
-    virtual ~ProjectWindowNew();
+    ProjectWindow();
+    virtual ~ProjectWindow();
 
     virtual std::string getType() const override;
     virtual std::string getDescription() const override;
     virtual void        render() override;
+
+    float getWidth() const;
+    void  setWidth(float width);
 
   private:
     void renderToolbar();
@@ -33,5 +36,6 @@ class ProjectWindowNew : public Window
     std::string         contextPortType;
     std::string         filterBuffer;
     std::string         renameBuffer;
+    float               width           = 340.0f;
     bool                openRenamePopup = false;
 };

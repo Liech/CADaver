@@ -32,7 +32,7 @@
 #include "Windows/Project/ProgressWindow.h"
 #include "Windows/Project/RemoveAssetModal.h"
 #include "Windows/Project/TaskNotificationModal.h"
-#include "Windows/ProjectExplorer/ProjectWindowNew.h"
+#include "Windows/ProjectExplorer/ProjectWindow.h"
 #include "Windows/Script/ScriptWindow.h"
 #include "Windows/Window.h"
 
@@ -118,7 +118,7 @@ void WindowFactory::registerWindows()
     registerWindow("SoftBodyEdit", []() { return std::make_shared<SoftBodyEditWindow>(); });
     registerWindow("Script", []() { return std::make_shared<ScriptWindow>(); });
     registerWindow("Console", []() { return std::make_shared<ConsoleWindow>(); });
-    registerWindow("ProjectWindowNew", []() { return std::make_shared<ProjectWindowNew>(); });
+    registerWindow("Project", []() { return std::make_shared<ProjectWindow>(); });
 }
 
 #ifdef ISTESTPROJECT
@@ -160,7 +160,7 @@ TEST_CASE("WindowFactory/DefaultRegisteredWindows")
     CHECK(factory.create("BaseShapeGenerator") != nullptr);
     CHECK(factory.create("FunctionAssetGenerator") != nullptr);
     CHECK(factory.create("Console") != nullptr);
-    CHECK(factory.create("ProjectWindowNew") != nullptr);
+    CHECK(factory.create("Project") != nullptr);
     CHECK(factory.getAllWindows().size() == 34);
 }
 #endif

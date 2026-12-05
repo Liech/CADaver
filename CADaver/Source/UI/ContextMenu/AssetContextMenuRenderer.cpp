@@ -17,16 +17,6 @@ AssetContextMenuRenderer::AssetContextMenuRenderer()
 
 AssetContextMenuRenderer::~AssetContextMenuRenderer() {}
 
-void AssetContextMenuRenderer::render(GatedDatabase& gatedDatabase, Windows& windows, const CADacomb::GUID& assetGuid, const std::string& assetType)
-{
-    std::string popupId = "AssetContextMenu##" + assetGuid.toString();
-    if (ImGui::BeginPopupContextItem(popupId.c_str()))
-    {
-        renderMenuContents(gatedDatabase, windows, assetGuid, assetType, nullptr, glm::dvec3(0.0));
-        ImGui::EndPopup();
-    }
-}
-
 void AssetContextMenuRenderer::renderPopup(GatedDatabase&        gatedDatabase,
                                            Windows&              windows,
                                            const CADacomb::GUID& assetGuid,

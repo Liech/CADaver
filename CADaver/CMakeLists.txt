@@ -176,8 +176,6 @@ set(UI_ContextMenu_Files
     "Source/UI/ContextMenu/CadAssetContextMenu.cpp"
     "Source/UI/ContextMenu/VoxelAssetContextMenu.h"
     "Source/UI/ContextMenu/VoxelAssetContextMenu.cpp"
-    "Source/UI/ContextMenu/ProgressAssetContextMenu.h"
-    "Source/UI/ContextMenu/ProgressAssetContextMenu.cpp"
     "Source/UI/ContextMenu/SdfAssetContextMenu.h"
     "Source/UI/ContextMenu/SdfAssetContextMenu.cpp"
     "Source/UI/ContextMenu/TextureAssetContextMenu.h"
@@ -200,21 +198,9 @@ set(UI_Gizmo_Files
 )
 source_group("Source/UI/Gizmo" FILES ${UI_Gizmo_Files})
 
-set(UI_Project_Files
-    "Source/UI/Project/ProjectWindow.h"
-    "Source/UI/Project/ProjectWindow.cpp"
-)
-source_group("Source/UI/Project" FILES ${UI_Project_Files})
-
 set(UI_Menu_Files
     "Source/UI/Menu/TopMenu.h"
     "Source/UI/Menu/TopMenu.cpp"
-    "Source/UI/Menu/FileMenu.h"
-    "Source/UI/Menu/FileMenu.cpp"
-    "Source/UI/Menu/EditMenu.h"
-    "Source/UI/Menu/EditMenu.cpp"
-    "Source/UI/Menu/CreateMenu.h"
-    "Source/UI/Menu/CreateMenu.cpp"
 )
 source_group("Source/UI/Menu" FILES ${UI_Menu_Files})
 
@@ -250,7 +236,6 @@ set(ALL_FILES
     ${UI_ViewCube_Files}
     ${UI_ContextMenu_Files}
     ${UI_Gizmo_Files}
-    ${UI_Project_Files}
     ${Shader_Files}
     ${GENERATED_SHADER_HEADERS}
 )

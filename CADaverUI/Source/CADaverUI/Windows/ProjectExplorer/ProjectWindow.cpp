@@ -1,4 +1,4 @@
-﻿#include "Windows/ProjectExplorer/ProjectWindowNew.h"
+﻿#include "Windows/ProjectExplorer/ProjectWindow.h"
 
 #include "CADacomb/Scene/SceneGraph/ConnectionMode.h"
 #include "Execution/GatedDatabase.h"
@@ -7,38 +7,58 @@
 #include <cstring>
 #include <imgui.h>
 
-ProjectWindowNew::ProjectWindowNew() {}
+ProjectWindow::ProjectWindow() {}
 
-ProjectWindowNew::~ProjectWindowNew() {}
+ProjectWindow::~ProjectWindow() {}
 
-std::string ProjectWindowNew::getType() const
+std::string ProjectWindow::getType() const
 {
-    return "ProjectWindowNew";
+    return "Project";
 }
 
-std::string ProjectWindowNew::getDescription() const
+std::string ProjectWindow::getDescription() const
 {
-    return "Window: ProjectWindowNew\n"
-           "Title: Project Explorer (New)\n"
-           "Purpose: Card-based SceneGraph explorer displaying the Scene hierarchy, unattached nodes, flow-layout port tags, and nested active links.\n\n"
+    return "Window: Project\n"
+           "Title: Project\n"
+           "Purpose: Left-docked card-based SceneGraph explorer displaying the Scene hierarchy, unattached nodes, flow-layout port tags, and nested active links.\n\n"
            "Controls:\n"
            "  - Filter: Substring search across asset names and types\n"
-           "  - Right-Click Node: Edit, Rename, Duplicate, Visibility (single/subtree), Detach, Remove (subtree)\n\n"
+           "  - Right-Click Node: Asset-specific actions, Rename, Duplicate, Visibility (single/subtree), Detach, Remove (subtree)\n"
+           "  - Click Port Pill: Port-specific creation and computation actions\n\n"
            "Dispatched Commands: GetSceneGraph, GetAssets, GetSelectedAssets, CanConnectPorts, ConnectPorts, DisconnectPorts, RenameAsset, DuplicateAsset, RemoveAsset, SetAssetVisibility, "
            "SelectAsset";
 }
 
-void ProjectWindowNew::render()
+float ProjectWindow::getWidth() const
+{
+    return width;
+}
+
+void ProjectWindow::setWidth(float newWidth)
+{
+    width = newWidth;
+}
+
+void ProjectWindow::render()
 {
     if (!openState)
     {
         return;
     }
 
-    ImGui::SetNextWindowSize(ImVec2(340.0f, 640.0f), ImGuiCond_FirstUseEver);
-    if (ImGui::Begin("Project Explorer (New)", &openState))
+    const ImGuiViewport* viewport = ImGui::GetMainViewport();
+    ImGui::SetNextWindowPos(viewport->WorkPos, ImGuiCond_Always);
+
+    float minWidth = 200.0f;
+    float maxWidth = viewport->WorkSize.x * 0.8f;
+    ImGui::SetNextWindowSizeConstraints(ImVec2(minWidth, viewport->WorkSize.y), ImVec2(maxWidth, viewport->WorkSize.y));
+    ImGui::SetNextWindowSize(ImVec2(width, viewport->WorkSize.y), ImGuiCond_FirstUseEver);
+
+    ImGuiWindowFlags windowFlags = ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoBringToFrontOnFocus;
+
+    if (ImGui::Begin("Project", nullptr, windowFlags))
     {
-        handleEscapeClose();
+        width = ImGui::GetWindowWidth();
         renderToolbar();
         ImGui::Separator();
 
@@ -52,7 +72,7 @@ void ProjectWindowNew::render()
             if (treeRenderer.consumeRightClickNode(clickedNode))
             {
                 contextNode = clickedNode;
-                ImGui::OpenPopup("ProjectWindowNewContextMenu");
+                ImGui::OpenPopup("ProjectWindowContextMenu");
             }
 
             CADacomb::GUID clickedPortNodeId;
@@ -64,7 +84,7 @@ void ProjectWindowNew::render()
                 {
                     contextPortNode = clickedPortNodeId;
                     contextPortType = clickedPortType;
-                    ImGui::OpenPopup("ProjectWindowNewPortMenu");
+                    ImGui::OpenPopup("ProjectWindowPortMenu");
                 }
             }
 
@@ -77,7 +97,7 @@ void ProjectWindowNew::render()
     ImGui::End();
 }
 
-void ProjectWindowNew::renderToolbar()
+void ProjectWindow::renderToolbar()
 {
     char buffer[256];
     std::strncpy(buffer, filterBuffer.c_str(), sizeof(buffer) - 1);
@@ -91,9 +111,9 @@ void ProjectWindowNew::renderToolbar()
     }
 }
 
-void ProjectWindowNew::renderContextMenu()
+void ProjectWindow::renderContextMenu()
 {
-    if (!ImGui::BeginPopup("ProjectWindowNewContextMenu"))
+    if (!ImGui::BeginPopup("ProjectWindowContextMenu"))
     {
         return;
     }
@@ -185,9 +205,9 @@ void ProjectWindowNew::renderContextMenu()
     ImGui::EndPopup();
 }
 
-void ProjectWindowNew::renderPortContextMenu()
+void ProjectWindow::renderPortContextMenu()
 {
-    if (!ImGui::BeginPopup("ProjectWindowNewPortMenu"))
+    if (!ImGui::BeginPopup("ProjectWindowPortMenu"))
     {
         return;
     }
@@ -201,15 +221,15 @@ void ProjectWindowNew::renderPortContextMenu()
     ImGui::EndPopup();
 }
 
-void ProjectWindowNew::renderRenamePopup()
+void ProjectWindow::renderRenamePopup()
 {
     if (openRenamePopup)
     {
-        ImGui::OpenPopup("Rename Asset##ProjectWindowNew");
+        ImGui::OpenPopup("Rename Asset##ProjectWindow");
         openRenamePopup = false;
     }
 
-    if (!ImGui::BeginPopupModal("Rename Asset##ProjectWindowNew", nullptr, ImGuiWindowFlags_AlwaysAutoResize))
+    if (!ImGui::BeginPopupModal("Rename Asset##ProjectWindow", nullptr, ImGuiWindowFlags_AlwaysAutoResize))
     {
         return;
     }

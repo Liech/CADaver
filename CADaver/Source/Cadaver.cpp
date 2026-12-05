@@ -6,7 +6,6 @@
 #include "Picking/ViewportPickingController.h"
 #include "Rendering/Renderer.h"
 #include "UI/Menu/TopMenu.h"
-#include "UI/Project/ProjectWindow.h"
 #include "Vulcant/Interface/VulcantDevice.h"
 #include "Vulcant/Interface/VulcantInput.h"
 #include "Vulcant/Interface/VulcantInputValue.h"
@@ -185,11 +184,11 @@ void Cadaver::prepare()
       });
 
     windows.setInput(gatedDatabase, defer);
+    windows.open("Project");
 
     renderer = std::make_unique<Renderer>(device, *window, resolution, gatedDatabase);
     gatedDatabase.getCommandFactory().registerCommand("CaptureScreenshot", [this]() { return std::make_unique<CaptureScreenshotCommand>(*renderer); });
 
-    projectWindow     = std::make_unique<ProjectWindow>();
     topMenu           = std::make_unique<TopMenu>();
     pickingController = std::make_unique<ViewportPickingController>();
 
@@ -275,11 +274,6 @@ void Cadaver::renderImGui()
                                                viewController->getCamera()->setOrthographic(ortho);
                                            }
                                        });
-    }
-
-    if (projectWindow)
-    {
-        projectWindow->render(gatedDatabase, windows);
     }
 
     pickingController->update(gatedDatabase, undoStack, windows, viewController->getCameraController(), viewController->getSceneData());
