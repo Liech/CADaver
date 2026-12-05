@@ -70,7 +70,7 @@ void ViewportPickingController::update(GatedDatabase& gatedDatabase, UndoStack& 
                       {    "version",                                                         1 },
                       {  "assetGuid",               pickJson.at("assetGuid").get<std::string>() },
                       {       "mode", io.KeyCtrl ? "Remove" : (io.KeyShift ? "Add" : "Replace") },
-                      { "subObjects",                                                   nullptr }
+                      { "subObjects",                                  pickJson.at("subObject") }
                     });
                 }
                 else if (!io.KeyShift && !io.KeyCtrl)
@@ -117,7 +117,7 @@ void ViewportPickingController::update(GatedDatabase& gatedDatabase, UndoStack& 
                           {    "version",                          1 },
                           {  "assetGuid", contextMenuGuid.toString() },
                           {       "mode",                  "Replace" },
-                          { "subObjects",                    nullptr }
+                          { "subObjects",   pickJson.at("subObject") }
                         });
                     }
 

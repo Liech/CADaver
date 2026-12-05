@@ -9,6 +9,46 @@ std::string TriangleSubObjectSelection::getType() const
     return "Triangle";
 }
 
+std::shared_ptr<SubObjectSelection> TriangleSubObjectSelection::clone() const
+{
+    auto copy             = std::make_shared<TriangleSubObjectSelection>();
+    copy->triangleIndices = triangleIndices;
+    return copy;
+}
+
+bool TriangleSubObjectSelection::isEmpty() const
+{
+    return triangleIndices.empty();
+}
+
+void TriangleSubObjectSelection::merge(const SubObjectSelection& other)
+{
+    const auto* otherTri = dynamic_cast<const TriangleSubObjectSelection*>(&other);
+    if (!otherTri)
+    {
+        return;
+    }
+
+    for (size_t index : otherTri->triangleIndices)
+    {
+        triangleIndices.insert(index);
+    }
+}
+
+void TriangleSubObjectSelection::subtract(const SubObjectSelection& other)
+{
+    const auto* otherTri = dynamic_cast<const TriangleSubObjectSelection*>(&other);
+    if (!otherTri)
+    {
+        return;
+    }
+
+    for (size_t index : otherTri->triangleIndices)
+    {
+        triangleIndices.erase(index);
+    }
+}
+
 nlohmann::json TriangleSubObjectSelection::toJson() const
 {
     nlohmann::json indicesJson = nlohmann::json::array();

@@ -14,6 +14,7 @@ class Asset;
 class AssetRenderer;
 class GatedDatabase;
 class Project;
+class SelectionOutlineRenderer;
 
 namespace Vulcant
 {
@@ -47,6 +48,7 @@ class Renderer
     glm::vec4 getClearColor() const;
     void      clear();
     void      renderAsset(const std::shared_ptr<const Asset>& asset, const Vulcant::Toolkit::SceneData& sceneData);
+    void      renderSelectionOutlines(const Vulcant::Toolkit::SceneData& sceneData);
     void      pruneRenderers(const std::vector<std::shared_ptr<const Asset>>& activeAssets);
     void      renderUi();
     void      recordClearPass();
@@ -63,5 +65,6 @@ class Renderer
     std::unique_ptr<Vulcant::VulcantImage>                   depthImage;
     std::unique_ptr<Vulcant::VulcantImage>                   normalImage;
     std::unique_ptr<Vulcant::Toolkit::MeshRenderer>          clearRenderer;
+    std::unique_ptr<SelectionOutlineRenderer>                selectionOutlineRenderer;
     std::map<CADacomb::GUID, std::shared_ptr<AssetRenderer>> renderers;
 };

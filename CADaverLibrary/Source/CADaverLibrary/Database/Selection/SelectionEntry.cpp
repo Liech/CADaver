@@ -31,12 +31,28 @@ std::vector<std::shared_ptr<const SubObjectSelection>> SelectionEntry::getSubObj
     return result;
 }
 
+bool SelectionEntry::hasSubObjects() const
+{
+    return !subObjects.empty();
+}
+
 void SelectionEntry::addSubObject(std::shared_ptr<SubObjectSelection> subObject)
 {
-    if (subObject)
+    if (!subObject || subObject->isEmpty())
     {
-        subObjects.push_back(std::move(subObject));
+        return;
     }
+
+    for (auto& existing : subObjects)
+    {
+        if (existing && existing->getType() == subObject->getType())
+        {
+            existing->merge(*subObject);
+            return;
+        }
+    }
+
+    subObjects.push_back(std::move(subObject));
 }
 
 void SelectionEntry::removeSubObject(const std::string& type)
@@ -57,6 +73,58 @@ void SelectionEntry::removeSubObject(const std::string& type)
 void SelectionEntry::clearSubObjects()
 {
     subObjects.clear();
+}
+
+void SelectionEntry::merge(const SelectionEntry& other)
+{
+    for (const auto& otherSub : other.subObjects)
+    {
+        if (!otherSub || otherSub->isEmpty())
+        {
+            continue;
+        }
+
+        bool merged = false;
+        for (auto& existing : subObjects)
+        {
+            if (existing && existing->getType() == otherSub->getType())
+            {
+                existing->merge(*otherSub);
+                merged = true;
+                break;
+            }
+        }
+
+        if (!merged)
+        {
+            subObjects.push_back(otherSub->clone());
+        }
+    }
+}
+
+void SelectionEntry::subtract(const SelectionEntry& other)
+{
+    for (const auto& otherSub : other.subObjects)
+    {
+        if (!otherSub)
+        {
+            continue;
+        }
+
+        for (auto it = subObjects.begin(); it != subObjects.end();)
+        {
+            if (*it && (*it)->getType() == otherSub->getType())
+            {
+                (*it)->subtract(*otherSub);
+                if ((*it)->isEmpty())
+                {
+                    it = subObjects.erase(it);
+                    continue;
+                }
+            }
+            it++;
+        }
+    }
 }
 
 nlohmann::json SelectionEntry::toJson() const

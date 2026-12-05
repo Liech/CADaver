@@ -17,6 +17,7 @@
 #include "Rendering/Triangulation/IndexedFaceColorModule.h"
 #include "Rendering/Triangulation/TexturedSurfaceModule.h"
 #include "Rendering/Triangulation/TriangulationSurfaceModule.h"
+#include "Selection/SelectionMask_frag.h"
 #include "Triangulation/Triangulation_vert.h"
 #include "Vulcant/Interface/VulcantBuffer.h"
 #include "Vulcant/Interface/VulcantDevice.h"
@@ -51,6 +52,9 @@ TriangulationAssetRenderer::~TriangulationAssetRenderer()
         drawCmd.reset();
     }
     skeletonOverlayRenderer.reset();
+    selectionMaskDescriptorSet.reset();
+    selectionMaskPipeline.reset();
+    selectionMaskFragShader.reset();
     descriptorSets.clear();
     pipelines.clear();
     fragShaders.clear();
@@ -128,8 +132,8 @@ void TriangulationAssetRenderer::rebuildVerticesAtTime(const std::shared_ptr<con
         vertexPositions          = &skinnedPositions;
     }
 
-    lastColor             = asset->getMeshColor();
-    glm::vec3 renderColor = lastSelected ? glm::mix(lastColor, glm::vec3(1.0f, 0.65f, 0.1f), 0.65f) : lastColor;
+    lastColor                = asset->getMeshColor();
+    glm::vec3 highlightColor = glm::mix(lastColor, glm::vec3(1.0f, 0.55f, 0.05f), 0.78f);
     cachedVertices.reserve(triangulation.indices.size());
 
     for (size_t i = 0; i + 2 < triangulation.indices.size(); i += 3)
@@ -158,6 +162,9 @@ void TriangulationAssetRenderer::rebuildVerticesAtTime(const std::shared_ptr<con
             normal = glm::vec3(0.0f, 1.0f, 0.0f);
         }
 
+        size_t    triIndex    = i / 3;
+        glm::vec3 renderColor = (lastSelectedTriangles.find(triIndex) != lastSelectedTriangles.end()) ? highlightColor : lastColor;
+
         cachedVertices.push_back({ p0, normal, renderColor });
         cachedVertices.push_back({ p1, normal, renderColor });
         cachedVertices.push_back({ p2, normal, renderColor });
@@ -183,6 +190,46 @@ void TriangulationAssetRenderer::invalidatePipelines()
     descriptorSets.clear();
     pipelines.clear();
     lastSet1Resources.clear();
+    selectionMaskDescriptorSet.reset();
+    selectionMaskPipeline.reset();
+    lastMaskImage = nullptr;
+}
+
+void TriangulationAssetRenderer::ensureSelectionMaskPipeline(Renderer& renderer, Vulcant::VulcantImage& maskImage)
+{
+    Vulcant::VulcantDevice& device = renderer.getDevice();
+
+    if (!selectionMaskFragShader)
+    {
+        auto maskFragSpirv      = std::vector<uint32_t>(SelectionMask_frag_spirv, SelectionMask_frag_spirv + SelectionMask_frag_spirv_sizeInBytes / sizeof(uint32_t));
+        selectionMaskFragShader = device.createShader(maskFragSpirv);
+    }
+
+    if (lastMaskImage != &maskImage)
+    {
+        selectionMaskPipeline.reset();
+        selectionMaskDescriptorSet.reset();
+        lastMaskImage = &maskImage;
+    }
+
+    if (!selectionMaskPipeline)
+    {
+        std::vector<Vulcant::VulcantShader*> shaders          = { selectionMaskFragShader.get(), vertShader.get() };
+        std::vector<Vulcant::VulcantImage*>  colorAttachments = { &maskImage };
+
+        Vulcant::VulcantRasterizationConfig rasterConfig;
+        rasterConfig.setCullMode(lastCullMode);
+        rasterConfig.setClear(false);
+
+        selectionMaskPipeline = device.createVulcanGraphicPipeline(shaders, colorAttachments, nullptr, nullptr, rasterConfig);
+    }
+
+    if (!selectionMaskDescriptorSet)
+    {
+        std::vector<std::vector<std::shared_ptr<Vulcant::VulcantResource>>> sets;
+        sets.push_back({ sceneDataUbo->asResource(), meshParamsUbo->asResource() });
+        selectionMaskDescriptorSet = device.createSet(sets, *selectionMaskFragShader);
+    }
 }
 
 void TriangulationAssetRenderer::ensureModulePipeline(Renderer& renderer, TriangulationSurfaceModule& module)
@@ -318,12 +365,27 @@ void TriangulationAssetRenderer::render(Renderer& renderer, GatedDatabase& gated
     meshParams.setTransformation(asset->getWorldTransform());
     meshParamsUbo->uploadToGPU(&meshParams, 1);
 
-    Polyglot::Node selRes          = gatedDatabase.execute({
+    Polyglot::Node   selRes  = gatedDatabase.execute({
       {      "type",       "GetAssetSelection" },
       {   "version",                         1 },
       { "assetGuid", asset->getId().toString() }
     });
-    bool           currentSelected = (selRes.toJson().value("type", "") == "GetAssetSelection");
+    nlohmann::json   selJson = selRes.toJson();
+    std::set<size_t> currentSelectedTriangles;
+    if (selJson.value("type", "") == "GetAssetSelection")
+    {
+        const nlohmann::json& subObjects = selJson.at("selection").at("subObjects");
+        for (const auto& subObject : subObjects)
+        {
+            if (subObject.at("type").get<std::string>() == "Triangle")
+            {
+                for (const auto& idx : subObject.at("indices"))
+                {
+                    currentSelectedTriangles.insert(idx.get<size_t>());
+                }
+            }
+        }
+    }
 
     auto           activeAnimation = resolveActiveAnimation(renderer);
     CADacomb::GUID activeAnimGuid  = activeAnimation ? activeAnimation->getId() : CADacomb::GUID();
@@ -341,10 +403,10 @@ void TriangulationAssetRenderer::render(Renderer& renderer, GatedDatabase& gated
     }
 
     bool animationChanged = (activeAnimGuid != lastAnimationGuid) || (activeAnimation && currentTime != lastAnimationTime);
-    if (dirty || asset->getRevision() != lastRevision || lastColor != asset->getMeshColor() || currentSelected != lastSelected || animationChanged || !vertexBuffer)
+    if (dirty || asset->getRevision() != lastRevision || lastColor != asset->getMeshColor() || currentSelectedTriangles != lastSelectedTriangles || animationChanged || !vertexBuffer)
     {
         lastColor                       = asset->getMeshColor();
-        lastSelected                    = currentSelected;
+        lastSelectedTriangles           = currentSelectedTriangles;
         lastAnimationGuid               = activeAnimGuid;
         lastAnimationTime               = currentTime;
         const Project& project          = renderer.getProject();
@@ -408,6 +470,36 @@ void TriangulationAssetRenderer::render(Renderer& renderer, GatedDatabase& gated
     drawCmd->wait();
 
     renderSkeletonOverlay(renderer, sceneData, activeAnimation, currentTime);
+}
+
+void TriangulationAssetRenderer::renderSelectionMask(Renderer& renderer, Vulcant::VulcantImage& maskImage, const Vulcant::Toolkit::SceneData& sceneData)
+{
+    if (!asset || vertexCount == 0 || !vertexBuffer || !drawCmd || !vertShader)
+    {
+        return;
+    }
+
+    glm::ivec2 targetRes = maskImage.getResolution();
+    if (targetRes.x <= 0 || targetRes.y <= 0)
+    {
+        return;
+    }
+
+    sceneDataUbo->uploadToGPU(&sceneData, 1);
+    meshParams.setTransformation(asset->getWorldTransform());
+    meshParamsUbo->uploadToGPU(&meshParams, 1);
+
+    ensureSelectionMaskPipeline(renderer, maskImage);
+
+    drawCmd->wait();
+    drawCmd->startRecord();
+    drawCmd->beginRendering(*selectionMaskPipeline);
+    drawCmd->setViewportAndScissor(glm::uvec2(targetRes.x, targetRes.y));
+    drawCmd->drawIndirect(*indirectBuffer, selectionMaskDescriptorSet.get(), vertexBuffer.get());
+    drawCmd->endRendering();
+    drawCmd->endRecord();
+    drawCmd->runAsync();
+    drawCmd->wait();
 }
 
 void TriangulationAssetRenderer::renderSkeletonOverlay(Renderer&                                       renderer,

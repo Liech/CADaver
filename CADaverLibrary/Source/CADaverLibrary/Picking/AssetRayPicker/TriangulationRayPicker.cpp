@@ -1,8 +1,10 @@
 ﻿#include "Picking/AssetRayPicker/TriangulationRayPicker.h"
 
 #include "CADacomb/Triangle/Triangulation.h"
+#include "Database/Selection/TriangleSubObjectSelection.h"
 
 #include <limits>
+#include <memory>
 
 TriangulationRayPicker::TriangulationRayPicker() {}
 
@@ -54,7 +56,9 @@ PickResult TriangulationRayPicker::pick(const CADacomb::Ray& ray, const CADacomb
     if (anyHit)
     {
         result.setHit(assetGuid, assetType, closestDistance, ray.getOrigin() + ray.getDirection() * closestDistance);
-        result.setTriangleIndex(closestTriIndex);
+        auto triSelection = std::make_shared<TriangleSubObjectSelection>();
+        triSelection->add(closestTriIndex);
+        result.setSubObject(triSelection);
     }
 
     return result;

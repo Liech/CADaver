@@ -16,6 +16,7 @@ class Selection
 
     void select(const SelectionEntry& entry);
     void addSelection(const SelectionEntry& entry);
+    void removeSelection(const SelectionEntry& entry);
     void deselect(const CADacomb::GUID& targetGuid);
     void clear();
 

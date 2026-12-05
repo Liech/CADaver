@@ -2,6 +2,7 @@
 
 #include "CADacomb/Util/Ray.h"
 #include "Database/Database.h"
+#include "Database/Selection/SubObjectSelection.h"
 #include "Picking/AssetPicker.h"
 #include "Picking/PickResult.h"
 
@@ -42,8 +43,7 @@ std::string PickAssetCommand::getDescription() const
            "  \"assetType\": <string>,\n"
            "  \"distance\": <number>,\n"
            "  \"hitPoint\": [x, y, z],\n"
-           "  \"hasTriangle\": <bool>,\n"
-           "  \"triangleIndex\": <integer>\n"
+           "  \"subObject\": <object|null>\n"
            "}";
 }
 
@@ -73,14 +73,19 @@ nlohmann::json PickAssetCommand::execute(Database& database)
         });
     }
 
+    nlohmann::json subObjectJson = nullptr;
+    if (result.hasSubObject())
+    {
+        subObjectJson = result.getSubObject()->toJson();
+    }
+
     return createResponse({
-      {           "hit",                                                                       true },
-      {     "assetGuid",                                           result.getAssetGuid().toString() },
-      {     "assetType",                                                      result.getAssetType() },
-      {      "distance",                                                       result.getDistance() },
-      {      "hitPoint", { result.getHitPoint().x, result.getHitPoint().y, result.getHitPoint().z } },
-      {   "hasTriangle",                                                       result.hasTriangle() },
-      { "triangleIndex",                                                  result.getTriangleIndex() }
+      {       "hit",                                                                       true },
+      { "assetGuid",                                           result.getAssetGuid().toString() },
+      { "assetType",                                                      result.getAssetType() },
+      {  "distance",                                                       result.getDistance() },
+      {  "hitPoint", { result.getHitPoint().x, result.getHitPoint().y, result.getHitPoint().z } },
+      { "subObject",                                                              subObjectJson }
     });
 }
 
@@ -113,8 +118,10 @@ TEST_CASE("PickAssetCommand/RayHitAndMiss")
     CHECK(hitRes.at("hit").get<bool>() == true);
     CHECK(hitRes.at("assetGuid").get<std::string>() == asset->getId().toString());
     CHECK(hitRes.at("assetType").get<std::string>() == "Triangulation");
-    CHECK(hitRes.at("hasTriangle").get<bool>() == true);
-    CHECK(hitRes.at("triangleIndex").get<size_t>() == 0);
+    REQUIRE(hitRes.at("subObject").is_object());
+    CHECK(hitRes.at("subObject").at("type").get<std::string>() == "Triangle");
+    REQUIRE(hitRes.at("subObject").at("indices").size() == 1);
+    CHECK(hitRes.at("subObject").at("indices").at(0).get<size_t>() == 0);
 
     PickAssetCommand missCmd;
     missCmd.setInput(Polyglot::Node({

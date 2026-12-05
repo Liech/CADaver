@@ -49,6 +49,9 @@ set(Shader_Files
     "Shaders/Cad/CadOutline_frag.exe.slang"
     "Shaders/Texture/TextureQuad_vert.exe.slang"
     "Shaders/Texture/TextureQuad_frag.exe.slang"
+    "Shaders/Selection/SelectionMask_frag.exe.slang"
+    "Shaders/Selection/SelectionMaskClear_comp.exe.slang"
+    "Shaders/Selection/SelectionOutline_comp.exe.slang"
 )
 source_group("Shaders" FILES ${Shader_Files})
 
@@ -110,6 +113,8 @@ set(Rendering_Files
     "Source/Rendering/Renderer.cpp"
     "Source/Rendering/AssetRenderer.h"
     "Source/Rendering/AssetRenderer.cpp"
+    "Source/Rendering/SelectionOutlineRenderer.h"
+    "Source/Rendering/SelectionOutlineRenderer.cpp"
     "Source/Rendering/SkeletonOverlayRenderer.h"
     "Source/Rendering/SkeletonOverlayRenderer.cpp"
     "Source/Rendering/TriangulationAssetRenderer.h"

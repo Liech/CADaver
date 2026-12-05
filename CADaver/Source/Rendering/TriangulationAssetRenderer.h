@@ -11,6 +11,7 @@
 #include <glm/glm.hpp>
 #include <map>
 #include <memory>
+#include <set>
 #include <string>
 #include <vector>
 
@@ -45,12 +46,14 @@ class TriangulationAssetRenderer : public AssetRenderer
 
     void setAsset(const std::shared_ptr<const Asset>& asset) override;
     void render(Renderer& renderer, GatedDatabase& gatedDatabase, const Vulcant::Toolkit::SceneData& sceneData) override;
+    void renderSelectionMask(Renderer& renderer, Vulcant::VulcantImage& maskImage, const Vulcant::Toolkit::SceneData& sceneData) override;
 
     void rebuildVertices();
 
   private:
     void                                     initializeResources(Renderer& renderer);
     void                                     ensureModulePipeline(Renderer& renderer, TriangulationSurfaceModule& module);
+    void                                     ensureSelectionMaskPipeline(Renderer& renderer, Vulcant::VulcantImage& maskImage);
     void                                     invalidatePipelines();
     TriangulationSurfaceModule*              resolveActiveModule(const Renderer& renderer, const Asset*& outResource) const;
     std::shared_ptr<const AnimationResource> resolveActiveAnimation(const Renderer& renderer) const;
@@ -64,6 +67,9 @@ class TriangulationAssetRenderer : public AssetRenderer
     std::vector<std::unique_ptr<TriangulationSurfaceModule>>                surfaceModules;
     std::unique_ptr<SkeletonOverlayRenderer>                                skeletonOverlayRenderer;
     std::unique_ptr<Vulcant::VulcantShader>                                 vertShader;
+    std::unique_ptr<Vulcant::VulcantShader>                                 selectionMaskFragShader;
+    std::unique_ptr<Vulcant::VulcantGraphicPipeline>                        selectionMaskPipeline;
+    std::unique_ptr<Vulcant::VulcantSet>                                    selectionMaskDescriptorSet;
     std::map<std::string, std::unique_ptr<Vulcant::VulcantShader>>          fragShaders;
     std::map<std::string, std::unique_ptr<Vulcant::VulcantGraphicPipeline>> pipelines;
     std::map<std::string, std::unique_ptr<Vulcant::VulcantSet>>             descriptorSets;
@@ -77,13 +83,14 @@ class TriangulationAssetRenderer : public AssetRenderer
     AssetMeshParams                                                         meshParams{};
     glm::ivec2                                                              lastResolution = glm::ivec2(0, 0);
     const Vulcant::VulcantImage*                                            lastColorImage = nullptr;
+    const Vulcant::VulcantImage*                                            lastMaskImage  = nullptr;
     Vulcant::VulcantCullMode                                                lastCullMode   = Vulcant::VulcantCullMode::None;
     glm::vec3                                                               lastColor      = glm::vec3(0.0f);
-    size_t                                                                  lastRevision   = 0;
+    std::set<size_t>                                                        lastSelectedTriangles;
+    size_t                                                                  lastRevision = 0;
     CADacomb::GUID                                                          lastAnimationGuid;
     double                                                                  lastAnimationTime    = -1.0;
     uint32_t                                                                vertexCount          = 0;
     uint32_t                                                                vertexBufferCapacity = 0;
-    bool                                                                    lastSelected         = false;
     bool                                                                    dirty                = true;
 };

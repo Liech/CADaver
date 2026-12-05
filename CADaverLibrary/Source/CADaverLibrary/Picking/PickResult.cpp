@@ -1,5 +1,9 @@
 ﻿#include "Picking/PickResult.h"
 
+#include "Database/Selection/SubObjectSelection.h"
+
+#include <utility>
+
 PickResult::PickResult() {}
 
 PickResult::~PickResult() {}
@@ -29,14 +33,14 @@ const glm::dvec3& PickResult::getHitPoint() const
     return hitPoint;
 }
 
-bool PickResult::hasTriangle() const
+bool PickResult::hasSubObject() const
 {
-    return hasTriangleIndex;
+    return subObject != nullptr;
 }
 
-size_t PickResult::getTriangleIndex() const
+std::shared_ptr<const SubObjectSelection> PickResult::getSubObject() const
 {
-    return triangleIndex;
+    return subObject;
 }
 
 void PickResult::setHit(const CADacomb::GUID& guid, const std::string& type, double dist, const glm::dvec3& point)
@@ -48,8 +52,7 @@ void PickResult::setHit(const CADacomb::GUID& guid, const std::string& type, dou
     hitPoint  = point;
 }
 
-void PickResult::setTriangleIndex(size_t index)
+void PickResult::setSubObject(std::shared_ptr<SubObjectSelection> selection)
 {
-    hasTriangleIndex = true;
-    triangleIndex    = index;
+    subObject = std::move(selection);
 }

@@ -15,7 +15,11 @@ class TriangleSubObjectSelection : public SubObjectSelection
     TriangleSubObjectSelection();
     virtual ~TriangleSubObjectSelection();
 
-    virtual std::string getType() const override;
+    virtual std::string                         getType() const override;
+    virtual std::shared_ptr<SubObjectSelection> clone() const override;
+    virtual bool                                isEmpty() const override;
+    virtual void                                merge(const SubObjectSelection& other) override;
+    virtual void                                subtract(const SubObjectSelection& other) override;
 
     virtual nlohmann::json toJson() const override;
     virtual void           fromJson(const nlohmann::json& jsonObject) override;

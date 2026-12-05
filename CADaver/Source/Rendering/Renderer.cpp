@@ -8,7 +8,9 @@
 #include "Database/Preferences/Preferences.h"
 #include "Database/Preferences/RenderPreferences.h"
 #include "Database/Preferences/UIPreferences.h"
+#include "Database/Selection/Selection.h"
 #include "Execution/GatedDatabase.h"
+#include "Rendering/SelectionOutlineRenderer.h"
 #include "Vulcant/Interface/VulcantDevice.h"
 #include "Vulcant/Interface/VulcantGraphicCommand.h"
 #include "Vulcant/Interface/VulcantImage.h"
@@ -25,6 +27,7 @@ Renderer::Renderer(Vulcant::VulcantDevice& device, Vulcant::VulcantWindow& windo
   , window(window)
   , resolution(resolution)
   , gatedDatabase(gatedDatabase)
+  , selectionOutlineRenderer(std::make_unique<SelectionOutlineRenderer>(device))
 {
     ui = device.createUi(window, Vulcant::VulcantImageFormat::R32G32B32A32_SFLOAT, false);
     setResolution(resolution);
@@ -33,6 +36,7 @@ Renderer::Renderer(Vulcant::VulcantDevice& device, Vulcant::VulcantWindow& windo
 Renderer::~Renderer()
 {
     renderers.clear();
+    selectionOutlineRenderer.reset();
 
     if (uiCmdG)
     {
@@ -87,7 +91,60 @@ void Renderer::render(const Vulcant::Toolkit::SceneData& sceneData)
         }
     }
 
+    renderSelectionOutlines(sceneData);
+
     renderUi();
+}
+
+void Renderer::renderSelectionOutlines(const Vulcant::Toolkit::SceneData& sceneData)
+{
+    if (!selectionOutlineRenderer || !colorImage || resolution.x <= 0 || resolution.y <= 0)
+    {
+        return;
+    }
+
+    const auto& selectionEntries = gatedDatabase.get().getSelection().getEntries();
+    if (selectionEntries.empty())
+    {
+        return;
+    }
+
+    const auto&                                 project = gatedDatabase.get().getProject();
+    std::vector<std::shared_ptr<AssetRenderer>> selectedRenderers;
+    for (const auto& entry : selectionEntries)
+    {
+        const CADacomb::GUID& guid = entry.getTargetGuid();
+        if (!project.hasAsset(guid))
+        {
+            continue;
+        }
+        auto asset = project.getAsset(guid);
+        if (!asset || !asset->getVisible())
+        {
+            continue;
+        }
+        auto it = renderers.find(guid);
+        if (it != renderers.end() && it->second)
+        {
+            selectedRenderers.push_back(it->second);
+        }
+    }
+
+    if (selectedRenderers.empty())
+    {
+        return;
+    }
+
+    selectionOutlineRenderer->ensureResources(resolution, *colorImage);
+    selectionOutlineRenderer->clearMask();
+
+    Vulcant::VulcantImage& maskImage = selectionOutlineRenderer->getMaskImage();
+    for (const auto& assetRenderer : selectedRenderers)
+    {
+        assetRenderer->renderSelectionMask(*this, maskImage, sceneData);
+    }
+
+    selectionOutlineRenderer->applyOutline(*colorImage);
 }
 
 void Renderer::clear()

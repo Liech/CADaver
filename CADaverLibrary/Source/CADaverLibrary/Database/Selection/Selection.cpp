@@ -12,7 +12,36 @@ void Selection::select(const SelectionEntry& entry)
 
 void Selection::addSelection(const SelectionEntry& entry)
 {
-    entries[entry.getTargetGuid()] = entry;
+    auto it = entries.find(entry.getTargetGuid());
+    if (it != entries.end())
+    {
+        it->second.merge(entry);
+    }
+    else
+    {
+        entries.emplace(entry.getTargetGuid(), entry);
+    }
+}
+
+void Selection::removeSelection(const SelectionEntry& entry)
+{
+    auto it = entries.find(entry.getTargetGuid());
+    if (it == entries.end())
+    {
+        return;
+    }
+
+    if (!entry.hasSubObjects() || !it->second.hasSubObjects())
+    {
+        entries.erase(it);
+        return;
+    }
+
+    it->second.subtract(entry);
+    if (!it->second.hasSubObjects())
+    {
+        entries.erase(it);
+    }
 }
 
 void Selection::deselect(const CADacomb::GUID& targetGuid)
@@ -71,6 +100,7 @@ void Selection::fromJson(const nlohmann::json& jsonObject)
 }
 
 #ifdef ISTESTPROJECT
+#include "Database/Selection/TriangleSubObjectSelection.h"
 #include "Database/Selection/VoxelSubObjectSelection.h"
 
 #include <catch2/catch_test_macros.hpp>
@@ -124,5 +154,55 @@ TEST_CASE("Selection/SelectAddDeselectAndJson")
 
     restored.clear();
     CHECK(restored.getEntries().empty());
+}
+
+TEST_CASE("Selection/MergeAndRemoveSubObjects")
+{
+    Selection      selection;
+    CADacomb::GUID guid = CADacomb::GUID::random();
+
+    auto tri1 = std::make_shared<TriangleSubObjectSelection>();
+    tri1->add(1);
+    SelectionEntry entry1;
+    entry1.setTargetGuid(guid);
+    entry1.addSubObject(tri1);
+    selection.select(entry1);
+
+    auto tri2 = std::make_shared<TriangleSubObjectSelection>();
+    tri2->add(2);
+    tri2->add(3);
+    SelectionEntry entry2;
+    entry2.setTargetGuid(guid);
+    entry2.addSubObject(tri2);
+    selection.addSelection(entry2);
+
+    REQUIRE(selection.getEntries().size() == 1);
+    REQUIRE(selection.getEntries()[0].getSubObjects().size() == 1);
+    auto mergedTri = std::dynamic_pointer_cast<const TriangleSubObjectSelection>(selection.getEntries()[0].getSubObjects()[0]);
+    REQUIRE(mergedTri != nullptr);
+    CHECK(mergedTri->getIndices() == std::set<size_t>{ 1, 2, 3 });
+
+    auto triRemove = std::make_shared<TriangleSubObjectSelection>();
+    triRemove->add(2);
+    SelectionEntry removeEntry;
+    removeEntry.setTargetGuid(guid);
+    removeEntry.addSubObject(triRemove);
+    selection.removeSelection(removeEntry);
+
+    REQUIRE(selection.isSelected(guid));
+    auto afterRemove = std::dynamic_pointer_cast<const TriangleSubObjectSelection>(selection.getEntries()[0].getSubObjects()[0]);
+    REQUIRE(afterRemove != nullptr);
+    CHECK(afterRemove->getIndices() == std::set<size_t>{ 1, 3 });
+
+    auto triRemoveAll = std::make_shared<TriangleSubObjectSelection>();
+    triRemoveAll->add(1);
+    triRemoveAll->add(3);
+    SelectionEntry removeAllEntry;
+    removeAllEntry.setTargetGuid(guid);
+    removeAllEntry.addSubObject(triRemoveAll);
+    selection.removeSelection(removeAllEntry);
+
+    CHECK(!selection.isSelected(guid));
+    CHECK(selection.getEntries().empty());
 }
 #endif

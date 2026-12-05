@@ -63,15 +63,7 @@ nlohmann::json SelectAssetCommand::execute(Database& database)
         return createErrorResponse("AssetNotFound", "Asset not found: " + assetGuid.toString());
     }
 
-    if (mode == "Remove")
-    {
-        database.getSelection().deselect(assetGuid);
-        return createResponse({
-          { "assetGuid", assetGuid.toString() }
-        });
-    }
-
-    if (mode != "Replace" && mode != "Add")
+    if (mode != "Replace" && mode != "Add" && mode != "Remove")
     {
         return createErrorResponse("InvalidMode", "Invalid selection mode: " + mode);
     }
@@ -90,7 +82,11 @@ nlohmann::json SelectAssetCommand::execute(Database& database)
         entry.addSubObject(SubObjectSelectionFactory::fromJson(subObjectsJson));
     }
 
-    if (mode == "Add")
+    if (mode == "Remove")
+    {
+        database.getSelection().removeSelection(entry);
+    }
+    else if (mode == "Add")
     {
         database.getSelection().addSelection(entry);
     }
@@ -154,5 +150,46 @@ TEST_CASE("SelectAssetCommand/ReplaceAddRemoveAndInvalidMode")
     CHECK(invalidRes.at("type").get<std::string>() == "Error");
     CHECK(invalidRes.at("command").get<std::string>() == "SelectAsset");
     CHECK(invalidRes.at("errorType").get<std::string>() == "InvalidMode");
+}
+
+TEST_CASE("SelectAssetCommand/SubObjectAddAndRemove")
+{
+    Database database;
+    auto     asset = std::make_shared<TriangulationAsset>();
+    database.getProject().addAsset(asset);
+
+    SelectAssetCommand cmd;
+    cmd.setInput(Polyglot::Node({
+      {  "assetGuid",                                          asset->getId().toString() },
+      {       "mode",                                                          "Replace" },
+      { "subObjects", { { "Version", 1 }, { "type", "Triangle" }, { "indices", { 4 } } } }
+    }));
+    CHECK(cmd.execute(database).at("type").get<std::string>() == "SelectAsset");
+
+    cmd.setInput(Polyglot::Node({
+      {  "assetGuid",                                          asset->getId().toString() },
+      {       "mode",                                                              "Add" },
+      { "subObjects", { { "Version", 1 }, { "type", "Triangle" }, { "indices", { 7 } } } }
+    }));
+    CHECK(cmd.execute(database).at("type").get<std::string>() == "SelectAsset");
+    REQUIRE(database.getSelection().getEntries().size() == 1);
+    CHECK(database.getSelection().getEntries()[0].toJson().at("subObjects").at(0).at("indices").size() == 2);
+
+    cmd.setInput(Polyglot::Node({
+      {  "assetGuid",                                          asset->getId().toString() },
+      {       "mode",                                                           "Remove" },
+      { "subObjects", { { "Version", 1 }, { "type", "Triangle" }, { "indices", { 4 } } } }
+    }));
+    CHECK(cmd.execute(database).at("type").get<std::string>() == "SelectAsset");
+    REQUIRE(database.getSelection().isSelected(asset->getId()));
+    CHECK(database.getSelection().getEntries()[0].toJson().at("subObjects").at(0).at("indices").size() == 1);
+
+    cmd.setInput(Polyglot::Node({
+      {  "assetGuid",                                          asset->getId().toString() },
+      {       "mode",                                                           "Remove" },
+      { "subObjects", { { "Version", 1 }, { "type", "Triangle" }, { "indices", { 7 } } } }
+    }));
+    CHECK(cmd.execute(database).at("type").get<std::string>() == "SelectAsset");
+    CHECK(!database.getSelection().isSelected(asset->getId()));
 }
 #endif

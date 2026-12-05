@@ -9,6 +9,46 @@ std::string VoxelSubObjectSelection::getType() const
     return "Voxel";
 }
 
+std::shared_ptr<SubObjectSelection> VoxelSubObjectSelection::clone() const
+{
+    auto copy          = std::make_shared<VoxelSubObjectSelection>();
+    copy->voxelIndices = voxelIndices;
+    return copy;
+}
+
+bool VoxelSubObjectSelection::isEmpty() const
+{
+    return voxelIndices.empty();
+}
+
+void VoxelSubObjectSelection::merge(const SubObjectSelection& other)
+{
+    const auto* otherVoxel = dynamic_cast<const VoxelSubObjectSelection*>(&other);
+    if (!otherVoxel)
+    {
+        return;
+    }
+
+    for (size_t index : otherVoxel->voxelIndices)
+    {
+        voxelIndices.insert(index);
+    }
+}
+
+void VoxelSubObjectSelection::subtract(const SubObjectSelection& other)
+{
+    const auto* otherVoxel = dynamic_cast<const VoxelSubObjectSelection*>(&other);
+    if (!otherVoxel)
+    {
+        return;
+    }
+
+    for (size_t index : otherVoxel->voxelIndices)
+    {
+        voxelIndices.erase(index);
+    }
+}
+
 nlohmann::json VoxelSubObjectSelection::toJson() const
 {
     nlohmann::json indicesJson = nlohmann::json::array();
