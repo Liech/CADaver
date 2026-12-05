@@ -40,8 +40,7 @@ std::string GetAssetInfoCommand::getDescription() const
            "  \"assetName\": <string>,\n"
            "  \"assetType\": <string>,\n"
            "  \"sizeInBytes\": <size_t>,\n"
-           "  \"revision\": <size_t>,\n"
-           "  \"componentCount\": <size_t>\n"
+           "  \"revision\": <size_t>\n"
            "}";
 }
 
@@ -92,13 +91,12 @@ nlohmann::json GetAssetInfoCommand::execute(Database& database)
     }
 
     return createResponse({
-      {      "assetGuid",      foundAsset->getId().toString() },
-      {      "assetName",               foundAsset->getName() },
-      {      "assetType",               foundAsset->getType() },
-      {    "sizeInBytes",        foundAsset->getSizeInBytes() },
-      {       "revision",           foundAsset->getRevision() },
-      { "componentCount", foundAsset->getAttachments().size() },
-      {      "dimension",                           dimension }
+      {   "assetGuid", foundAsset->getId().toString() },
+      {   "assetName",          foundAsset->getName() },
+      {   "assetType",          foundAsset->getType() },
+      { "sizeInBytes",   foundAsset->getSizeInBytes() },
+      {    "revision",      foundAsset->getRevision() },
+      {   "dimension",                      dimension }
     });
 }
 
@@ -144,7 +142,6 @@ TEST_CASE("GetAssetInfoCommand/FindByGuid")
     CHECK(result.at("assetType") == "Voxel");
     CHECK(result.at("sizeInBytes") == asset->getSizeInBytes());
     CHECK(result.at("revision") == asset->getRevision());
-    CHECK(result.at("componentCount") == 0);
     CHECK(result.at("dimension") == 16);
 }
 

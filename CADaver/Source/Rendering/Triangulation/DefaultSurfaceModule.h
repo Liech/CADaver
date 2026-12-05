@@ -11,7 +11,7 @@ class DefaultSurfaceModule : public TriangulationSurfaceModule
 
     std::string                                            getModuleKey() const override;
     std::vector<uint32_t>                                  getFragmentSpirv() const override;
-    bool                                                   isCompatible(const std::string& componentType) const override;
-    void                                                   update(Vulcant::VulcantDevice& device, const TriangulationAsset& asset, const AssetComponent* component) override;
+    bool                                                   isCompatible(const std::string& resourceType) const override;
+    void                                                   update(Vulcant::VulcantDevice& device, const TriangulationAsset& asset, const Asset* resource) override;
     std::vector<std::shared_ptr<Vulcant::VulcantResource>> getSet1Resources() const override;
 };

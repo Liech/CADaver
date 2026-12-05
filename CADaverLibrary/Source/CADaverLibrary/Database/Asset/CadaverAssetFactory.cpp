@@ -1,26 +1,36 @@
 ﻿#include "Database/Asset/CadaverAssetFactory.h"
 
+#include "Database/Asset/AnimationResource.h"
 #include "Database/Asset/CadAsset.h"
+#include "Database/Asset/FaceValuesResource.h"
 #include "Database/Asset/RigidBodyResource.h"
 #include "Database/Asset/SdfAsset.h"
+#include "Database/Asset/SkeletonAsset.h"
 #include "Database/Asset/SoftBodyResource.h"
 #include "Database/Asset/TextNoteAsset.h"
 #include "Database/Asset/TextureAsset.h"
 #include "Database/Asset/TextureResource.h"
 #include "Database/Asset/TriangulationAsset.h"
+#include "Database/Asset/TriangulationSkinningResource.h"
+#include "Database/Asset/UVResource.h"
 #include "Database/Asset/VectorGraphicsAsset.h"
 #include "Database/Asset/VoxelAsset.h"
 
 CadaverAssetFactory::CadaverAssetFactory()
 {
+    registerAsset("AnimationResource", []() { return std::make_unique<AnimationResource>(); });
     registerAsset("Cad", []() { return std::make_unique<CadAsset>(); });
+    registerAsset("FaceValuesResource", []() { return std::make_unique<FaceValuesResource>(); });
     registerAsset("RigidBodyResource", []() { return std::make_unique<RigidBodyResource>(); });
     registerAsset("Sdf", []() { return std::make_unique<SdfAsset>(); });
+    registerAsset("Skeleton", []() { return std::make_unique<SkeletonAsset>(); });
     registerAsset("SoftBodyResource", []() { return std::make_unique<SoftBodyResource>(); });
     registerAsset("TextNote", []() { return std::make_unique<TextNoteAsset>(); });
     registerAsset("Texture", []() { return std::make_unique<TextureAsset>(); });
     registerAsset("TextureResource", []() { return std::make_unique<TextureResource>(); });
     registerAsset("Triangulation", []() { return std::make_unique<TriangulationAsset>(); });
+    registerAsset("TriangulationSkinningResource", []() { return std::make_unique<TriangulationSkinningResource>(); });
+    registerAsset("UVResource", []() { return std::make_unique<UVResource>(); });
     registerAsset("VectorGraphics", []() { return std::make_unique<VectorGraphicsAsset>(); });
     registerAsset("Voxel", []() { return std::make_unique<VoxelAsset>(); });
 }
@@ -34,7 +44,6 @@ CadaverAssetFactory::~CadaverAssetFactory() {}
 #include "CADacomb/Scene/SceneGraph/Port/PortFactory.h"
 #include "CADacomb/Scene/Storage/MemoryResourceStore.h"
 #include "CADacomb/VectorGraphics/Svg/SvgReader.h"
-#include "Database/Component/FaceValuesComponent.h"
 #include "Database/Port/CadaverPorts.h"
 #include "Database/Project.h"
 
@@ -54,12 +63,16 @@ TEST_CASE("CadaverAssetFactory/RegistryRoundTripAllAssetTypes")
     triAsset->setTriangulation(std::move(tri));
     triAsset->setMeshColor(glm::vec3(0.2f, 0.4f, 0.6f));
     triAsset->setVisible(false);
-    auto faceValues = triAsset->addComponent<FaceValuesComponent>();
-    faceValues->setValues({ { { "cluster", 7 } } });
-    faceValues->setFaceValueIndices({ 0 });
     project.addAsset(triAsset);
     glm::dmat4 triTransform = glm::translate(glm::dmat4(1.0), glm::dvec3(1.0, 2.0, 3.0));
     REQUIRE(project.setAssetTransformation(triAsset->getId(), triTransform));
+
+    auto faceValues = std::make_shared<FaceValuesResource>();
+    faceValues->setName("Clusters");
+    faceValues->setValues({ { { "cluster", 7 } } });
+    faceValues->setFaceValueIndices({ 0 });
+    project.addAsset(faceValues);
+    REQUIRE(project.linkResource(triAsset->getId(), faceValues->getId(), "FaceValues"));
 
     CADacomb::CAD::KernelSm kernel;
     auto                    cadAsset = std::make_shared<CadAsset>();
@@ -127,14 +140,16 @@ TEST_CASE("CadaverAssetFactory/RegistryRoundTripAllAssetTypes")
     CADacomb::Scene::AssetRegistry    restoredRegistry;
     restoredRegistry.fromJson(registryJson, factory, portFactory, store);
 
-    CHECK(restoredRegistry.getAssets().size() == 8);
+    CHECK(restoredRegistry.getAssets().size() == 9);
 
     auto restoredTri = std::dynamic_pointer_cast<TriangulationAsset>(restoredRegistry.getAsset(triAsset->getId()).lock());
     REQUIRE(restoredTri != nullptr);
     CHECK(restoredTri->getVisible() == false);
     CHECK(restoredTri->getWorldTransform() == triTransform);
-    REQUIRE(restoredTri->getAttachments<FaceValuesComponent>().size() == 1);
-    CHECK(restoredTri->getAttachments<FaceValuesComponent>()[0]->getValues()[0].at("cluster").get<int>() == 7);
+
+    auto restoredFaceValues = std::dynamic_pointer_cast<FaceValuesResource>(restoredRegistry.getAsset(faceValues->getId()).lock());
+    REQUIRE(restoredFaceValues != nullptr);
+    CHECK(restoredFaceValues->getValues()[0].at("cluster").get<int>() == 7);
 
     auto restoredNote = std::dynamic_pointer_cast<TextNoteAsset>(restoredRegistry.getAsset(noteAsset->getId()).lock());
     REQUIRE(restoredNote != nullptr);

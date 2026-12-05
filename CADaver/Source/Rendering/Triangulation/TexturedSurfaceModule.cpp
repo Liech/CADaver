@@ -3,7 +3,7 @@
 #include "CADacombRender/Texture/TextureImageConverter.h"
 #include "Database/Asset/TextureResource.h"
 #include "Database/Asset/TriangulationAsset.h"
-#include "Database/Component/UVComponent.h"
+#include "Database/Asset/UVResource.h"
 #include "Triangulation/Triangulation_Textured_frag.h"
 #include "Vulcant/Interface/VulcantBuffer.h"
 #include "Vulcant/Interface/VulcantDevice.h"
@@ -29,14 +29,19 @@ std::vector<uint32_t> TexturedSurfaceModule::getFragmentSpirv() const
     return std::vector<uint32_t>(Triangulation_Textured_frag_spirv, Triangulation_Textured_frag_spirv + Triangulation_Textured_frag_spirv_sizeInBytes / sizeof(uint32_t));
 }
 
-bool TexturedSurfaceModule::isCompatible(const std::string& componentType) const
+bool TexturedSurfaceModule::isCompatible(const std::string& resourceType) const
 {
-    return componentType == "Texture";
+    return resourceType == "TextureResource";
 }
 
 void TexturedSurfaceModule::setTextureResource(std::shared_ptr<const TextureResource> resource)
 {
     textureResource = std::move(resource);
+}
+
+void TexturedSurfaceModule::setUVResource(std::shared_ptr<const UVResource> resource)
+{
+    uvResource = std::move(resource);
 }
 
 bool TexturedSurfaceModule::consumeResourcesChanged()
@@ -46,23 +51,21 @@ bool TexturedSurfaceModule::consumeResourcesChanged()
     return changed;
 }
 
-void TexturedSurfaceModule::update(Vulcant::VulcantDevice& device, const TriangulationAsset& asset, const AssetComponent*)
+void TexturedSurfaceModule::update(Vulcant::VulcantDevice& device, const TriangulationAsset& asset, const Asset*)
 {
-    auto uvComponents = asset.getAttachments<UVComponent>();
-    if (!textureResource || textureResource->getTexture().isEmpty() || uvComponents.empty())
+    if (!textureResource || textureResource->getTexture().isEmpty() || !uvResource || uvResource->getUVs().getCornerCount() == 0)
     {
         return;
     }
 
-    const auto& uvComponent = uvComponents.front();
-    if (uvBuffer && textureImage && lastTextureGuid == textureResource->getId() && lastTextureRevision == textureResource->getRevision() && lastUvComponentGuid == uvComponent->getGuid() &&
-        lastUvComponentRevision == uvComponent->getRevision() && lastAssetRevision == asset.getRevision())
+    if (uvBuffer && textureImage && lastTextureGuid == textureResource->getId() && lastTextureRevision == textureResource->getRevision() && lastUvResourceGuid == uvResource->getId() &&
+        lastUvResourceRevision == uvResource->getRevision() && lastAssetRevision == asset.getRevision())
     {
         return;
     }
 
     size_t                 requiredCorners = std::max<size_t>(asset.getTriangulation().indices.size(), 3);
-    const auto&            rawUVs          = uvComponent->getUVs().getAllUVs();
+    const auto&            rawUVs          = uvResource->getUVs().getAllUVs();
     std::vector<glm::vec2> gpuUVs(requiredCorners, glm::vec2(0.0f, 0.0f));
     size_t                 copyCount = std::min(rawUVs.size(), requiredCorners);
     for (size_t i = 0; i < copyCount; i++)
@@ -79,12 +82,12 @@ void TexturedSurfaceModule::update(Vulcant::VulcantDevice& device, const Triangu
 
     textureImage = CADacombRender::TextureImageConverter::toVulcantImage(device, textureResource->getTexture(), Vulcant::VulcantImageUsage::SampleOnly);
 
-    lastTextureGuid         = textureResource->getId();
-    lastTextureRevision     = textureResource->getRevision();
-    lastUvComponentGuid     = uvComponent->getGuid();
-    lastUvComponentRevision = uvComponent->getRevision();
-    lastAssetRevision       = asset.getRevision();
-    resourcesChanged        = true;
+    lastTextureGuid        = textureResource->getId();
+    lastTextureRevision    = textureResource->getRevision();
+    lastUvResourceGuid     = uvResource->getId();
+    lastUvResourceRevision = uvResource->getRevision();
+    lastAssetRevision      = asset.getRevision();
+    resourcesChanged       = true;
 }
 
 std::vector<std::shared_ptr<Vulcant::VulcantResource>> TexturedSurfaceModule::getSet1Resources() const

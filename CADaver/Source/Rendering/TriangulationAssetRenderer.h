@@ -26,11 +26,13 @@ namespace Vulcant
     class VulcantShader;
 }
 
-class AnimationComponent;
-class AssetComponent;
+class AnimationResource;
+class Asset;
 class Renderer;
+class SkeletonAsset;
 class SkeletonOverlayRenderer;
 class TriangulationAsset;
+class TriangulationSkinningResource;
 class TriangulationSurfaceModule;
 
 // Renders TriangulationAsset instances using modular Slang surface modifiers.
@@ -47,17 +49,20 @@ class TriangulationAssetRenderer : public AssetRenderer
     void rebuildVertices();
 
   private:
-    void                                initializeResources(Renderer& renderer);
-    void                                ensureModulePipeline(Renderer& renderer, TriangulationSurfaceModule& module);
-    void                                invalidatePipelines();
-    TriangulationSurfaceModule*         resolveActiveModule(const Renderer& renderer, GatedDatabase& gatedDatabase, const AssetComponent*& outComponent) const;
-    std::shared_ptr<AnimationComponent> resolveSelectedAnimation(GatedDatabase& gatedDatabase) const;
-    void                                rebuildVerticesAtTime(const std::shared_ptr<AnimationComponent>& selectedAnimation, double animationTime);
-    void                                renderSelectedSkeleton(Renderer&                                  renderer,
-                                                               GatedDatabase&                             gatedDatabase,
-                                                               const Vulcant::Toolkit::SceneData&         sceneData,
-                                                               const std::shared_ptr<AnimationComponent>& selectedAnimation,
-                                                               double                                     currentTime);
+    void                                     initializeResources(Renderer& renderer);
+    void                                     ensureModulePipeline(Renderer& renderer, TriangulationSurfaceModule& module);
+    void                                     invalidatePipelines();
+    TriangulationSurfaceModule*              resolveActiveModule(const Renderer& renderer, GatedDatabase& gatedDatabase, const Asset*& outResource) const;
+    std::shared_ptr<const AnimationResource> resolveSelectedAnimation(const Renderer& renderer, GatedDatabase& gatedDatabase) const;
+    void                                     rebuildVerticesAtTime(const std::shared_ptr<const TriangulationSkinningResource>& skinning,
+                                                                   const std::shared_ptr<const SkeletonAsset>&                 skeleton,
+                                                                   const std::shared_ptr<const AnimationResource>&             selectedAnimation,
+                                                                   double                                                      animationTime);
+    void                                     renderSelectedSkeleton(Renderer&                                       renderer,
+                                                                    GatedDatabase&                                  gatedDatabase,
+                                                                    const Vulcant::Toolkit::SceneData&              sceneData,
+                                                                    const std::shared_ptr<const AnimationResource>& selectedAnimation,
+                                                                    double                                          currentTime);
 
     std::shared_ptr<const TriangulationAsset>                               asset;
     std::vector<std::unique_ptr<TriangulationSurfaceModule>>                surfaceModules;

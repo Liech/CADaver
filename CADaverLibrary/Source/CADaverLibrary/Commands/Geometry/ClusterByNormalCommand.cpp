@@ -3,8 +3,8 @@
 #include "CADacomb/Triangle/Clustering.h"
 #include "CADacomb/Triangle/Triangulation.h"
 #include "CADacomb/Util/ProgressBar.h"
+#include "Database/Asset/FaceValuesResource.h"
 #include "Database/Asset/TriangulationAsset.h"
-#include "Database/Component/FaceValuesComponent.h"
 #include "Database/Database.h"
 
 #include <cmath>
@@ -208,24 +208,25 @@ nlohmann::json ClusterByNormalCommand::execute(Database& database)
         {            "clusterCount", static_cast<int>(clusters.size()) }
     };
 
-    addedComponent = std::make_shared<FaceValuesComponent>();
-    addedComponent->setName(componentName);
-    addedComponent->setValues(values);
-    addedComponent->setFaceValueIndices(faceValueIndices);
-    addedComponent->setMetadata(metadata);
-    addedComponent->setLuaScript(FaceValuesComponent::getDefaultLuaScript());
+    addedResource = std::make_shared<FaceValuesResource>();
+    addedResource->setName(componentName);
+    addedResource->setValues(values);
+    addedResource->setFaceValueIndices(faceValueIndices);
+    addedResource->setMetadata(metadata);
+    addedResource->setLuaScript(FaceValuesResource::getDefaultLuaScript());
 
-    addedComponentGuid = addedComponent->getGuid();
-    previousSelection  = database.getSelection().getEntries();
+    addedResourceGuid = addedResource->getId();
+    previousSelection = database.getSelection().getEntries();
 
-    triAsset->addComponent(addedComponent);
+    project.addAsset(addedResource);
+    project.linkResource(assetGuid, addedResourceGuid, "FaceValues");
     SelectionEntry entry;
-    entry.setTargetGuid(addedComponentGuid);
+    entry.setTargetGuid(addedResourceGuid);
     database.getSelection().select(entry);
 
     return createResponse({
       {     "assetGuid",              assetGuid.toString() },
-      { "componentGuid",     addedComponentGuid.toString() },
+      { "componentGuid",      addedResourceGuid.toString() },
       {  "clusterCount", static_cast<int>(clusters.size()) }
     });
 }
@@ -237,12 +238,7 @@ bool ClusterByNormalCommand::isUndoable() const
 
 void ClusterByNormalCommand::undo(Database& database)
 {
-    Project&                            project  = database.getProject();
-    std::shared_ptr<TriangulationAsset> triAsset = std::dynamic_pointer_cast<TriangulationAsset>(project.getAsset(assetGuid));
-    if (triAsset)
-    {
-        triAsset->removeComponent(addedComponentGuid);
-    }
+    database.getProject().removeAsset(addedResourceGuid);
     database.getSelection().clear();
     for (const SelectionEntry& entry : previousSelection)
     {
@@ -252,22 +248,22 @@ void ClusterByNormalCommand::undo(Database& database)
 
 void ClusterByNormalCommand::redo(Database& database)
 {
-    Project&                            project  = database.getProject();
-    std::shared_ptr<TriangulationAsset> triAsset = std::dynamic_pointer_cast<TriangulationAsset>(project.getAsset(assetGuid));
-    if (triAsset && addedComponent)
+    Project& project = database.getProject();
+    if (project.hasAsset(assetGuid) && addedResource)
     {
-        triAsset->addComponent(addedComponent);
+        project.addAsset(addedResource);
+        project.linkResource(assetGuid, addedResourceGuid, "FaceValues");
         SelectionEntry entry;
-        entry.setTargetGuid(addedComponentGuid);
+        entry.setTargetGuid(addedResourceGuid);
         database.getSelection().select(entry);
     }
 }
 
 size_t ClusterByNormalCommand::getUndoSize() const
 {
-    if (addedComponent)
+    if (addedResource)
     {
-        return sizeof(*this) + addedComponent->getSizeInBytes();
+        return sizeof(*this) + addedResource->getSizeInBytes();
     }
     return sizeof(*this);
 }
@@ -302,14 +298,14 @@ TEST_CASE("ClusterByNormalCommand/SplitsPerpendicularFaces")
     nlohmann::json result = cmd.execute(db);
     CHECK(result["type"] == "ClusterByNormal");
     CHECK(result["clusterCount"] == 2);
-    CHECK(triAsset->getAttachments().size() == 1);
+    CHECK(db.getProject().getLinkedAsset(triAsset->getId(), "FaceValues") != nullptr);
     CHECK(db.getSelection().isSelected(CADacomb::GUID(result["componentGuid"].get<std::string>())));
 
     cmd.undo(db);
-    CHECK(triAsset->getAttachments().empty());
+    CHECK(db.getProject().getLinkedAsset(triAsset->getId(), "FaceValues") == nullptr);
 
     cmd.redo(db);
-    CHECK(triAsset->getAttachments().size() == 1);
+    CHECK(db.getProject().getLinkedAsset(triAsset->getId(), "FaceValues") != nullptr);
 }
 
 TEST_CASE("ClusterByNormalCommand/WithoutHolesSplitsHoledMesh")

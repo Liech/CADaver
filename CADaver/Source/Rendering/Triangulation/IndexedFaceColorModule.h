@@ -14,9 +14,9 @@ namespace Vulcant
     class VulcantBuffer;
 }
 
-class FaceValuesComponent;
+class FaceValuesResource;
 
-// Surface module evaluating FaceValuesComponent via Lua and uploading Set 1 buffers.
+// Surface module evaluating FaceValuesResource via Lua and uploading Set 1 buffers.
 class IndexedFaceColorModule : public TriangulationSurfaceModule
 {
   public:
@@ -25,17 +25,17 @@ class IndexedFaceColorModule : public TriangulationSurfaceModule
 
     std::string                                            getModuleKey() const override;
     std::vector<uint32_t>                                  getFragmentSpirv() const override;
-    bool                                                   isCompatible(const std::string& componentType) const override;
-    void                                                   update(Vulcant::VulcantDevice& device, const TriangulationAsset& asset, const AssetComponent* component) override;
+    bool                                                   isCompatible(const std::string& resourceType) const override;
+    void                                                   update(Vulcant::VulcantDevice& device, const TriangulationAsset& asset, const Asset* resource) override;
     std::vector<std::shared_ptr<Vulcant::VulcantResource>> getSet1Resources() const override;
-    std::vector<glm::vec4>                                 evaluatePalette(const FaceValuesComponent& faceValues) const;
+    std::vector<glm::vec4>                                 evaluatePalette(const FaceValuesResource& faceValues) const;
 
   private:
     std::unique_ptr<Vulcant::VulcantBuffer> faceValueIndicesBuffer;
     std::unique_ptr<Vulcant::VulcantBuffer> paletteColorsBuffer;
-    CADacomb::GUID                          lastComponentGuid;
-    size_t                                  lastComponentRevision = 0;
-    size_t                                  lastAssetRevision     = 0;
-    size_t                                  faceIndexCapacity     = 0;
-    size_t                                  paletteCapacity       = 0;
+    CADacomb::GUID                          lastResourceGuid;
+    size_t                                  lastResourceRevision = 0;
+    size_t                                  lastAssetRevision    = 0;
+    size_t                                  faceIndexCapacity    = 0;
+    size_t                                  paletteCapacity      = 0;
 };

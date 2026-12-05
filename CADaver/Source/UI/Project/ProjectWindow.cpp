@@ -133,21 +133,16 @@ void ProjectWindow::render(GatedDatabase& gatedDatabase, Windows& windows)
                 }
                 ImGui::SameLine();
 
-                nlohmann::json     components = assetItem.value("components", nlohmann::json::array());
-                ImGuiTreeNodeFlags nodeFlags  = ImGuiTreeNodeFlags_OpenOnArrow | ImGuiTreeNodeFlags_OpenOnDoubleClick | ImGuiTreeNodeFlags_SpanAvailWidth;
+                ImGuiTreeNodeFlags nodeFlags = ImGuiTreeNodeFlags_Leaf | ImGuiTreeNodeFlags_NoTreePushOnOpen | ImGuiTreeNodeFlags_SpanAvailWidth;
                 if (isSelected)
                 {
                     nodeFlags |= ImGuiTreeNodeFlags_Selected;
                 }
-                if (components.empty())
-                {
-                    nodeFlags |= ImGuiTreeNodeFlags_Leaf | ImGuiTreeNodeFlags_NoTreePushOnOpen;
-                }
 
                 std::string assetLabel = assetName + " [" + assetType + "]##" + assetGuid.toString();
-                bool        nodeOpen   = ImGui::TreeNodeEx(assetLabel.c_str(), nodeFlags);
+                ImGui::TreeNodeEx(assetLabel.c_str(), nodeFlags);
 
-                if (ImGui::IsItemClicked(ImGuiMouseButton_Left) && (components.empty() || !ImGui::IsItemToggledOpen()))
+                if (ImGui::IsItemClicked(ImGuiMouseButton_Left))
                 {
                     const ImGuiIO& io = ImGui::GetIO();
                     gatedDatabase.execute({
@@ -162,63 +157,6 @@ void ProjectWindow::render(GatedDatabase& gatedDatabase, Windows& windows)
                 if (contextMenuRenderer)
                 {
                     contextMenuRenderer->render(gatedDatabase, windows, assetGuid, assetType);
-                }
-
-                if (nodeOpen && !components.empty())
-                {
-                    for (const auto& compItem : components)
-                    {
-                        CADacomb::GUID compGuid(compItem.value("componentGuid", ""));
-                        std::string    compName = compItem.value("name", "");
-                        std::string    compType = compItem.value("type", "");
-
-                        bool compSelected = false;
-                        for (const auto& selGuid : selectedArr)
-                        {
-                            if (selGuid.get<std::string>() == compGuid.toString())
-                            {
-                                compSelected = true;
-                                break;
-                            }
-                        }
-
-                        std::string        compLabel = compName + " (" + compType + ")##" + compGuid.toString();
-                        ImGuiTreeNodeFlags leafFlags = ImGuiTreeNodeFlags_Leaf | ImGuiTreeNodeFlags_NoTreePushOnOpen | ImGuiTreeNodeFlags_SpanAvailWidth;
-                        if (compSelected)
-                        {
-                            leafFlags |= ImGuiTreeNodeFlags_Selected;
-                        }
-                        ImGui::TreeNodeEx(compLabel.c_str(), leafFlags);
-
-                        if (ImGui::IsItemClicked(ImGuiMouseButton_Left))
-                        {
-                            const ImGuiIO& io = ImGui::GetIO();
-                            gatedDatabase.execute({
-                              {       "type",                                             "SelectAsset" },
-                              {    "version",                                                         1 },
-                              {  "assetGuid",                                       compGuid.toString() },
-                              {       "mode", io.KeyCtrl ? "Remove" : (io.KeyShift ? "Add" : "Replace") },
-                              { "subObjects",                                                   nullptr }
-                            });
-                        }
-
-                        std::string compContextId = "ComponentContext##" + compGuid.toString();
-                        if (ImGui::BeginPopupContextItem(compContextId.c_str()))
-                        {
-                            if (ImGui::MenuItem("Remove Component"))
-                            {
-                                Polyglot::Node command = {
-                                    {          "type",    "RemoveComponent" },
-                                    {       "version",                    1 },
-                                    { "componentGuid",  compGuid.toString() },
-                                    {     "assetGuid", assetGuid.toString() }
-                                };
-                                gatedDatabase.execute(command);
-                            }
-                            ImGui::EndPopup();
-                        }
-                    }
-                    ImGui::TreePop();
                 }
             }
         }

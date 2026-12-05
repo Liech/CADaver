@@ -28,6 +28,8 @@ class LoadAssetCommand : public Command
     virtual size_t getUndoSize() const override;
 
   private:
+    void linkBundle(Database& database) const;
+
     std::string                         name;
     std::string                         assetType;
     Polyglot::Node                      source;

@@ -2,8 +2,8 @@
 
 #include "CADacomb/Triangle/Triangulation.h"
 #include "CADacomb/Util/ProgressBar.h"
+#include "Database/Asset/FaceValuesResource.h"
 #include "Database/Asset/TriangulationAsset.h"
-#include "Database/Component/FaceValuesComponent.h"
 #include "Database/Database.h"
 
 #include <map>
@@ -48,6 +48,10 @@ std::string SplitClustersToAssetsCommand::getDescription() const
 
 std::vector<CADacomb::GUID> SplitClustersToAssetsCommand::getRequiredAssets() const
 {
+    if (!componentGuid.isEmpty())
+    {
+        return { assetGuid, componentGuid };
+    }
     return { assetGuid };
 }
 
@@ -79,30 +83,23 @@ nlohmann::json SplitClustersToAssetsCommand::execute(Database& database)
         return createErrorResponse("IncompatibleAsset", "Asset is not a TriangulationAsset: " + assetGuid.toString());
     }
 
-    std::shared_ptr<FaceValuesComponent> faceValues;
-    for (const auto& attachment : triAsset->getAttachments())
+    std::shared_ptr<FaceValuesResource> faceValues;
+    if (componentGuid.isEmpty())
     {
-        auto candidate = std::dynamic_pointer_cast<FaceValuesComponent>(attachment);
-        if (!candidate)
+        faceValues = std::dynamic_pointer_cast<FaceValuesResource>(project.getLinkedAsset(assetGuid, "FaceValues"));
+        if (faceValues)
         {
-            continue;
+            componentGuid = faceValues->getId();
         }
-        if (componentGuid.isEmpty())
-        {
-            faceValues    = candidate;
-            componentGuid = candidate->getGuid();
-            break;
-        }
-        if (candidate->getGuid() == componentGuid)
-        {
-            faceValues = candidate;
-            break;
-        }
+    }
+    else
+    {
+        faceValues = std::dynamic_pointer_cast<FaceValuesResource>(project.getAsset(componentGuid));
     }
 
     if (!faceValues)
     {
-        return createErrorResponse("ComponentNotFound", "FaceValuesComponent not found on asset: " + assetGuid.toString());
+        return createErrorResponse("ComponentNotFound", "FaceValuesResource not found for asset: " + assetGuid.toString());
     }
 
     const CADacomb::Triangulation& tri              = triAsset->getTriangulation();
@@ -249,10 +246,12 @@ TEST_CASE("SplitClustersToAssetsCommand/SplitsTwoClustersIntoSeparateAssets")
     triAsset->setTriangulation(std::move(tri));
     db.getProject().addAsset(triAsset);
 
-    auto comp = std::make_shared<FaceValuesComponent>();
+    auto comp = std::make_shared<FaceValuesResource>();
     comp->setValues({ { { "cluster", 0 } }, { { "cluster", 1 } } });
     comp->setFaceValueIndices({ 0, 1 });
-    CADacomb::GUID compGuid = triAsset->addComponent(comp);
+    db.getProject().addAsset(comp);
+    db.getProject().linkResource(triAsset->getId(), comp->getId(), "FaceValues");
+    CADacomb::GUID compGuid = comp->getId();
 
     SplitClustersToAssetsCommand cmd;
     cmd.setInput({
@@ -265,7 +264,7 @@ TEST_CASE("SplitClustersToAssetsCommand/SplitsTwoClustersIntoSeparateAssets")
     nlohmann::json result = cmd.execute(db);
     CHECK(result.at("type") == "SplitClustersToAssets");
     CHECK(result.at("createdCount") == 2);
-    CHECK(db.getProject().getAssets().size() == 3);
+    CHECK(db.getProject().getAssets().size() == 4);
 
     auto firstSplit = std::dynamic_pointer_cast<TriangulationAsset>(db.getProject().getAsset(CADacomb::GUID(result.at("createdAssetGuids")[0].get<std::string>())));
     REQUIRE(firstSplit != nullptr);
@@ -273,10 +272,10 @@ TEST_CASE("SplitClustersToAssetsCommand/SplitsTwoClustersIntoSeparateAssets")
     CHECK(firstSplit->getTriangulation().indices.size() == 3);
 
     cmd.undo(db);
-    CHECK(db.getProject().getAssets().size() == 1);
+    CHECK(db.getProject().getAssets().size() == 2);
 
     cmd.redo(db);
-    CHECK(db.getProject().getAssets().size() == 3);
+    CHECK(db.getProject().getAssets().size() == 4);
 }
 
 TEST_CASE("SplitClustersToAssetsCommand/UsesFirstFaceValuesComponentWhenOmitted")
@@ -291,10 +290,11 @@ TEST_CASE("SplitClustersToAssetsCommand/UsesFirstFaceValuesComponentWhenOmitted"
     triAsset->setTriangulation(std::move(tri));
     db.getProject().addAsset(triAsset);
 
-    auto comp = std::make_shared<FaceValuesComponent>();
+    auto comp = std::make_shared<FaceValuesResource>();
     comp->setValues({ { { "cluster", 0 } } });
     comp->setFaceValueIndices({ 0 });
-    triAsset->addComponent(comp);
+    db.getProject().addAsset(comp);
+    db.getProject().linkResource(triAsset->getId(), comp->getId(), "FaceValues");
 
     SplitClustersToAssetsCommand cmd;
     cmd.setInput({
@@ -306,6 +306,6 @@ TEST_CASE("SplitClustersToAssetsCommand/UsesFirstFaceValuesComponentWhenOmitted"
     nlohmann::json result = cmd.execute(db);
     CHECK(result.at("type") == "SplitClustersToAssets");
     CHECK(result.at("createdCount") == 1);
-    CHECK(db.getProject().getAssets().size() == 2);
+    CHECK(db.getProject().getAssets().size() == 3);
 }
 #endif

@@ -1,7 +1,7 @@
 ﻿#include "Rendering/Triangulation/IndexedFaceColorModule.h"
 
+#include "Database/Asset/FaceValuesResource.h"
 #include "Database/Asset/TriangulationAsset.h"
-#include "Database/Component/FaceValuesComponent.h"
 #include "Polyglot/Lua/LuaEngine.h"
 #include "Polyglot/Node.h"
 #include "Triangulation/Triangulation_IndexedFaceColor_frag.h"
@@ -26,12 +26,12 @@ std::vector<uint32_t> IndexedFaceColorModule::getFragmentSpirv() const
     return std::vector<uint32_t>(Triangulation_IndexedFaceColor_frag_spirv, Triangulation_IndexedFaceColor_frag_spirv + Triangulation_IndexedFaceColor_frag_spirv_sizeInBytes / sizeof(uint32_t));
 }
 
-bool IndexedFaceColorModule::isCompatible(const std::string& componentType) const
+bool IndexedFaceColorModule::isCompatible(const std::string& resourceType) const
 {
-    return componentType == "FaceValues";
+    return resourceType == "FaceValuesResource";
 }
 
-std::vector<glm::vec4> IndexedFaceColorModule::evaluatePalette(const FaceValuesComponent& faceValues) const
+std::vector<glm::vec4> IndexedFaceColorModule::evaluatePalette(const FaceValuesResource& faceValues) const
 {
     const auto&            entries = faceValues.getValues();
     std::vector<glm::vec4> palette;
@@ -79,15 +79,15 @@ std::vector<glm::vec4> IndexedFaceColorModule::evaluatePalette(const FaceValuesC
     return palette;
 }
 
-void IndexedFaceColorModule::update(Vulcant::VulcantDevice& device, const TriangulationAsset& asset, const AssetComponent* component)
+void IndexedFaceColorModule::update(Vulcant::VulcantDevice& device, const TriangulationAsset& asset, const Asset* resource)
 {
-    const auto* faceValues = dynamic_cast<const FaceValuesComponent*>(component);
+    const auto* faceValues = dynamic_cast<const FaceValuesResource*>(resource);
     if (!faceValues)
     {
         return;
     }
 
-    if (faceValueIndicesBuffer && paletteColorsBuffer && lastComponentGuid == faceValues->getGuid() && lastComponentRevision == faceValues->getRevision() && lastAssetRevision == asset.getRevision())
+    if (faceValueIndicesBuffer && paletteColorsBuffer && lastResourceGuid == faceValues->getId() && lastResourceRevision == faceValues->getRevision() && lastAssetRevision == asset.getRevision())
     {
         return;
     }
@@ -119,9 +119,9 @@ void IndexedFaceColorModule::update(Vulcant::VulcantDevice& device, const Triang
     }
     faceValueIndicesBuffer->uploadToGPU(safeIndices.data(), safeIndices.size(), 0);
 
-    lastComponentGuid     = faceValues->getGuid();
-    lastComponentRevision = faceValues->getRevision();
-    lastAssetRevision     = asset.getRevision();
+    lastResourceGuid     = faceValues->getId();
+    lastResourceRevision = faceValues->getRevision();
+    lastAssetRevision    = asset.getRevision();
 }
 
 std::vector<std::shared_ptr<Vulcant::VulcantResource>> IndexedFaceColorModule::getSet1Resources() const
@@ -139,7 +139,7 @@ std::vector<std::shared_ptr<Vulcant::VulcantResource>> IndexedFaceColorModule::g
 
 TEST_CASE("IndexedFaceColorModule/EvaluatesDefaultLuaPalette")
 {
-    FaceValuesComponent faceValues;
+    FaceValuesResource faceValues;
     faceValues.setValues({
       { { "cluster", 0 }, { "faceCount", 2 } },
       { { "cluster", 1 }, { "faceCount", 1 } }

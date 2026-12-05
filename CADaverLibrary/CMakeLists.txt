@@ -184,18 +184,6 @@ set(Command_SceneGraph_Files
 )
 source_group("Source/Commands/SceneGraph" FILES ${Command_SceneGraph_Files})
 
-set(Command_Component_Files
-    "Source/CADaverLibrary/Commands/Component/AddComponentCommand.h"
-    "Source/CADaverLibrary/Commands/Component/AddComponentCommand.cpp"
-    "Source/CADaverLibrary/Commands/Component/GetComponentCommand.h"
-    "Source/CADaverLibrary/Commands/Component/GetComponentCommand.cpp"
-    "Source/CADaverLibrary/Commands/Component/UpdateComponentCommand.h"
-    "Source/CADaverLibrary/Commands/Component/UpdateComponentCommand.cpp"
-    "Source/CADaverLibrary/Commands/Component/RemoveComponentCommand.h"
-    "Source/CADaverLibrary/Commands/Component/RemoveComponentCommand.cpp"
-)
-source_group("Source/Commands/Component" FILES ${Command_Component_Files})
-
 set(Command_Preferences_Files
     "Source/CADaverLibrary/Commands/Preferences/UpdateCameraPreferencesCommand.h"
     "Source/CADaverLibrary/Commands/Preferences/UpdateCameraPreferencesCommand.cpp"
@@ -325,38 +313,44 @@ set(Database_Files
     "Source/CADaverLibrary/Database/Project.cpp"
     "Source/CADaverLibrary/Database/Asset.h"
     "Source/CADaverLibrary/Database/Asset.cpp"
-    "Source/CADaverLibrary/Database/AssetComponent.h"
-    "Source/CADaverLibrary/Database/AssetComponent.cpp"
-    "Source/CADaverLibrary/Database/Component/ComponentFactory.h"
-    "Source/CADaverLibrary/Database/Component/ComponentFactory.cpp"
-    "Source/CADaverLibrary/Database/Component/FaceValuesComponent.h"
-    "Source/CADaverLibrary/Database/Component/FaceValuesComponent.cpp"
-    "Source/CADaverLibrary/Database/Component/AnimationComponent.h"
-    "Source/CADaverLibrary/Database/Component/AnimationComponent.cpp"
-    "Source/CADaverLibrary/Database/Component/SkeletonComponent.h"
-    "Source/CADaverLibrary/Database/Component/SkeletonComponent.cpp"
-    "Source/CADaverLibrary/Database/Component/TriangulationSkinningComponent.h"
-    "Source/CADaverLibrary/Database/Component/TriangulationSkinningComponent.cpp"
-    "Source/CADaverLibrary/Database/Component/UVComponent.h"
-    "Source/CADaverLibrary/Database/Component/UVComponent.cpp"
     "Source/CADaverLibrary/Database/Physics/PhysicsSimulation.h"
     "Source/CADaverLibrary/Database/Physics/PhysicsSimulation.cpp"
 )
 source_group("Source/Database" FILES ${Database_Files})
 
 set(Database_Port_Files
+    "Source/CADaverLibrary/Database/Port/AnimationSourcePort.h"
+    "Source/CADaverLibrary/Database/Port/AnimationSourcePort.cpp"
+    "Source/CADaverLibrary/Database/Port/AnimationTargetPort.h"
+    "Source/CADaverLibrary/Database/Port/AnimationTargetPort.cpp"
     "Source/CADaverLibrary/Database/Port/CadaverPorts.h"
     "Source/CADaverLibrary/Database/Port/CadaverPorts.cpp"
+    "Source/CADaverLibrary/Database/Port/FaceValuesSourcePort.h"
+    "Source/CADaverLibrary/Database/Port/FaceValuesSourcePort.cpp"
+    "Source/CADaverLibrary/Database/Port/FaceValuesTargetPort.h"
+    "Source/CADaverLibrary/Database/Port/FaceValuesTargetPort.cpp"
     "Source/CADaverLibrary/Database/Port/PhysicsSourcePort.h"
     "Source/CADaverLibrary/Database/Port/PhysicsSourcePort.cpp"
     "Source/CADaverLibrary/Database/Port/PhysicsTargetPort.h"
     "Source/CADaverLibrary/Database/Port/PhysicsTargetPort.cpp"
+    "Source/CADaverLibrary/Database/Port/SkeletonSourcePort.h"
+    "Source/CADaverLibrary/Database/Port/SkeletonSourcePort.cpp"
+    "Source/CADaverLibrary/Database/Port/SkeletonTargetPort.h"
+    "Source/CADaverLibrary/Database/Port/SkeletonTargetPort.cpp"
+    "Source/CADaverLibrary/Database/Port/SkinningSourcePort.h"
+    "Source/CADaverLibrary/Database/Port/SkinningSourcePort.cpp"
+    "Source/CADaverLibrary/Database/Port/SkinningTargetPort.h"
+    "Source/CADaverLibrary/Database/Port/SkinningTargetPort.cpp"
     "Source/CADaverLibrary/Database/Port/TextSourcePort.h"
     "Source/CADaverLibrary/Database/Port/TextSourcePort.cpp"
     "Source/CADaverLibrary/Database/Port/TextureSourcePort.h"
     "Source/CADaverLibrary/Database/Port/TextureSourcePort.cpp"
     "Source/CADaverLibrary/Database/Port/TextureTargetPort.h"
     "Source/CADaverLibrary/Database/Port/TextureTargetPort.cpp"
+    "Source/CADaverLibrary/Database/Port/UVSourcePort.h"
+    "Source/CADaverLibrary/Database/Port/UVSourcePort.cpp"
+    "Source/CADaverLibrary/Database/Port/UVTargetPort.h"
+    "Source/CADaverLibrary/Database/Port/UVTargetPort.cpp"
 )
 source_group("Source/Database/Port" FILES ${Database_Port_Files})
 
@@ -467,16 +461,22 @@ set(Search_Files
 source_group("Source/Search" FILES ${Search_Files})
 
 set(Database_Asset_Files
+    "Source/CADaverLibrary/Database/Asset/AnimationResource.h"
+    "Source/CADaverLibrary/Database/Asset/AnimationResource.cpp"
     "Source/CADaverLibrary/Database/Asset/CadAsset.h"
     "Source/CADaverLibrary/Database/Asset/CadAsset.cpp"
     "Source/CADaverLibrary/Database/Asset/CadaverAssetFactory.h"
     "Source/CADaverLibrary/Database/Asset/CadaverAssetFactory.cpp"
+    "Source/CADaverLibrary/Database/Asset/FaceValuesResource.h"
+    "Source/CADaverLibrary/Database/Asset/FaceValuesResource.cpp"
     "Source/CADaverLibrary/Database/Asset/ProgressBarAsset.h"
     "Source/CADaverLibrary/Database/Asset/ProgressBarAsset.cpp"
     "Source/CADaverLibrary/Database/Asset/RigidBodyResource.h"
     "Source/CADaverLibrary/Database/Asset/RigidBodyResource.cpp"
     "Source/CADaverLibrary/Database/Asset/SdfAsset.h"
     "Source/CADaverLibrary/Database/Asset/SdfAsset.cpp"
+    "Source/CADaverLibrary/Database/Asset/SkeletonAsset.h"
+    "Source/CADaverLibrary/Database/Asset/SkeletonAsset.cpp"
     "Source/CADaverLibrary/Database/Asset/SoftBodyResource.h"
     "Source/CADaverLibrary/Database/Asset/SoftBodyResource.cpp"
     "Source/CADaverLibrary/Database/Asset/TextNoteAsset.h"
@@ -485,10 +485,14 @@ set(Database_Asset_Files
     "Source/CADaverLibrary/Database/Asset/TextureAsset.cpp"
     "Source/CADaverLibrary/Database/Asset/TextureResource.h"
     "Source/CADaverLibrary/Database/Asset/TextureResource.cpp"
-    "Source/CADaverLibrary/Database/Asset/VectorGraphicsAsset.h"
-    "Source/CADaverLibrary/Database/Asset/VectorGraphicsAsset.cpp"
     "Source/CADaverLibrary/Database/Asset/TriangulationAsset.h"
     "Source/CADaverLibrary/Database/Asset/TriangulationAsset.cpp"
+    "Source/CADaverLibrary/Database/Asset/TriangulationSkinningResource.h"
+    "Source/CADaverLibrary/Database/Asset/TriangulationSkinningResource.cpp"
+    "Source/CADaverLibrary/Database/Asset/UVResource.h"
+    "Source/CADaverLibrary/Database/Asset/UVResource.cpp"
+    "Source/CADaverLibrary/Database/Asset/VectorGraphicsAsset.h"
+    "Source/CADaverLibrary/Database/Asset/VectorGraphicsAsset.cpp"
     "Source/CADaverLibrary/Database/Asset/VoxelAsset.h"
     "Source/CADaverLibrary/Database/Asset/VoxelAsset.cpp"
 )
@@ -507,7 +511,6 @@ set(ALL_FILES
     ${Command_TextNote_Files}
     ${Command_Physics_Files}
     ${Command_SceneGraph_Files}
-    ${Command_Component_Files}
     ${Command_Preferences_Files}
     ${Command_Preferences_Query_Files}
     ${Command_Task_Files}

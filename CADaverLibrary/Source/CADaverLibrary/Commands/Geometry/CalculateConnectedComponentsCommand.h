@@ -7,9 +7,9 @@
 #include <memory>
 #include <string>
 
-class FaceValuesComponent;
+class FaceValuesResource;
 
-// Calculates connected components on a TriangulationAsset and attaches a FaceValuesComponent.
+// Calculates connected components on a TriangulationAsset and links a FaceValuesResource.
 class CalculateConnectedComponentsCommand : public Command
 {
   public:
@@ -31,8 +31,8 @@ class CalculateConnectedComponentsCommand : public Command
     size_t getUndoSize() const override;
 
   private:
-    CADacomb::GUID                       assetGuid;
-    std::string                          name;
-    std::shared_ptr<FaceValuesComponent> addedComponent;
-    Selection                            previousSelection;
+    CADacomb::GUID                      assetGuid;
+    std::string                         name;
+    std::shared_ptr<FaceValuesResource> addedResource;
+    Selection                           previousSelection;
 };

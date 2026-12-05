@@ -45,6 +45,11 @@ std::vector<std::unique_ptr<CADacomb::SceneGraph::Port>> SoftBodyResource::creat
     return ports;
 }
 
+bool SoftBodyResource::canConnect(const CADacomb::SceneGraph::PortConnection&, const CADacomb::Scene::Asset& otherAsset) const
+{
+    return otherAsset.getType() == "Triangulation";
+}
+
 size_t SoftBodyResource::getSizeInBytes() const
 {
     return sizeof(SoftBodyResource);

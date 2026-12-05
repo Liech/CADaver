@@ -1,0 +1,43 @@
+﻿#include "Database/Port/SkinningTargetPort.h"
+
+SkinningTargetPort::SkinningTargetPort()
+{
+    setName("Skinning");
+}
+
+SkinningTargetPort::~SkinningTargetPort() {}
+
+std::string SkinningTargetPort::getClassName() const
+{
+    return "SkinningTargetPort";
+}
+
+std::string SkinningTargetPort::getType() const
+{
+    return "Skinning";
+}
+
+size_t SkinningTargetPort::getDimensionCount() const
+{
+    return 0;
+}
+
+CADacomb::SceneGraph::PortGender SkinningTargetPort::getGender() const
+{
+    return CADacomb::SceneGraph::PortGender::Female;
+}
+
+size_t SkinningTargetPort::getMaxAttachments() const
+{
+    return 0;
+}
+
+size_t SkinningTargetPort::getMaxLinks() const
+{
+    return 1;
+}
+
+glm::dmat4 SkinningTargetPort::evaluate(const std::vector<double>&) const
+{
+    return glm::dmat4(1.0);
+}

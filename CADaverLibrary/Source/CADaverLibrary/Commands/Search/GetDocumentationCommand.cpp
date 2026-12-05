@@ -179,7 +179,7 @@ TEST_CASE("GetDocumentationCommand/CommandAndConcept")
         {     "type", "GetDocumentation" },
         {  "version",                  1 },
         { "category",          "Command" },
-        {     "name",     "AddComponent" }
+        {     "name",   "CreateTextNote" }
     };
     cmd.setInput(cmdInput);
     auto cmdRes = cmd.execute(db);

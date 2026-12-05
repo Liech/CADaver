@@ -4,12 +4,12 @@
 #include "CADacomb/IO/FbxSceneData.h"
 #include "CADacomb/Triangle/Triangulation.h"
 #include "CADacomb/Util/ProgressBar.h"
+#include "Database/Asset/AnimationResource.h"
+#include "Database/Asset/SkeletonAsset.h"
 #include "Database/Asset/TextureResource.h"
 #include "Database/Asset/TriangulationAsset.h"
-#include "Database/Component/AnimationComponent.h"
-#include "Database/Component/SkeletonComponent.h"
-#include "Database/Component/TriangulationSkinningComponent.h"
-#include "Database/Component/UVComponent.h"
+#include "Database/Asset/TriangulationSkinningResource.h"
+#include "Database/Asset/UVResource.h"
 #include "Utility/IOValueGrabber.h"
 
 #include <memory>
@@ -64,16 +64,16 @@ std::vector<std::shared_ptr<Asset>> FbxAssetLoader::loadBundle(const std::string
     asset->setName(name);
     asset->setTriangulation(sceneData->takeTriangulation());
 
-    if (sceneData->hasUVs())
-    {
-        auto uvComponent = std::make_shared<UVComponent>();
-        uvComponent->setName("UV");
-        uvComponent->setUVs(*sceneData->getUVs());
-        asset->addComponent(uvComponent);
-    }
-
     std::vector<std::shared_ptr<Asset>> result;
     result.push_back(asset);
+
+    if (sceneData->hasUVs())
+    {
+        auto uvResource = std::make_shared<UVResource>();
+        uvResource->setName(name + " UV");
+        uvResource->setUVs(*sceneData->getUVs());
+        result.push_back(uvResource);
+    }
 
     if (sceneData->hasDiffuseTexture())
     {
@@ -85,28 +85,28 @@ std::vector<std::shared_ptr<Asset>> FbxAssetLoader::loadBundle(const std::string
 
     if (sceneData->hasSkeleton())
     {
-        auto skeletonComponent = std::make_shared<SkeletonComponent>();
-        skeletonComponent->setName("Skeleton");
-        skeletonComponent->setSkeleton(*sceneData->getSkeleton());
-        asset->addComponent(skeletonComponent);
+        auto skeletonAsset = std::make_shared<SkeletonAsset>();
+        skeletonAsset->setName(name + " Skeleton");
+        skeletonAsset->setSkeleton(*sceneData->getSkeleton());
+        result.push_back(skeletonAsset);
     }
 
     if (sceneData->hasSkinning())
     {
-        auto skinningComponent = std::make_shared<TriangulationSkinningComponent>();
-        skinningComponent->setName("TriangulationSkinning");
-        skinningComponent->setSkinning(*sceneData->getSkinning());
-        asset->addComponent(skinningComponent);
+        auto skinningResource = std::make_shared<TriangulationSkinningResource>();
+        skinningResource->setName(name + " Skinning");
+        skinningResource->setSkinning(*sceneData->getSkinning());
+        result.push_back(skinningResource);
     }
 
     if (sceneData->hasAnimationClips())
     {
         for (const auto& clip : sceneData->getAnimationClips())
         {
-            auto animationComponent = std::make_shared<AnimationComponent>();
-            animationComponent->setName(clip.getName().empty() ? "Animation" : clip.getName());
-            animationComponent->setClip(clip);
-            asset->addComponent(animationComponent);
+            auto animationResource = std::make_shared<AnimationResource>();
+            animationResource->setName(clip.getName().empty() ? "Animation" : clip.getName());
+            animationResource->setClip(clip);
+            result.push_back(animationResource);
         }
     }
 
@@ -242,14 +242,14 @@ TEST_CASE("FbxReader/ExtractsUVsAndExternalPngTexture")
     CHECK(sceneData->getDiffuseTexture()->getHeight() == 2);
     CHECK(sceneData->getDiffuseTexture()->getPixel(1, 0) == glm::u8vec4(250, 10, 20, 255));
 
-    REQUIRE(loadedBundle.size() == 2);
+    REQUIRE(loadedBundle.size() == 3);
     auto loadedAsset = std::dynamic_pointer_cast<TriangulationAsset>(loadedBundle[0]);
     REQUIRE(loadedAsset != nullptr);
-    auto attachedUVs = loadedAsset->getAttachments<UVComponent>();
-    REQUIRE(attachedUVs.size() == 1);
-    CHECK(attachedUVs[0]->getUVs().getCornerCount() == 3);
+    auto loadedUVResource = std::dynamic_pointer_cast<UVResource>(loadedBundle[1]);
+    REQUIRE(loadedUVResource != nullptr);
+    CHECK(loadedUVResource->getUVs().getCornerCount() == 3);
 
-    auto loadedTextureResource = std::dynamic_pointer_cast<TextureResource>(loadedBundle[1]);
+    auto loadedTextureResource = std::dynamic_pointer_cast<TextureResource>(loadedBundle[2]);
     REQUIRE(loadedTextureResource != nullptr);
     CHECK(loadedTextureResource->getTexture().getPixel(1, 0) == glm::u8vec4(250, 10, 20, 255));
 }
@@ -395,14 +395,19 @@ TEST_CASE("FbxReader/ExtractsSkeletonSkinningAndAnimationClips")
     CHECK(skinnedEnd[0].y == Catch::Approx(2.0).margin(1e-4));
 
     FbxAssetLoader loader;
-    auto           loadedAsset = std::dynamic_pointer_cast<TriangulationAsset>(loader.load("RiggedTri", Polyglot::Node(bytes)));
+    auto           loadedBundle = loader.loadBundle("RiggedTri", Polyglot::Node(bytes));
+    REQUIRE(loadedBundle.size() == 4);
+    auto loadedAsset = std::dynamic_pointer_cast<TriangulationAsset>(loadedBundle[0]);
     REQUIRE(loadedAsset != nullptr);
-    REQUIRE(loadedAsset->getAttachments<SkeletonComponent>().size() == 1);
-    CHECK(loadedAsset->getAttachments<SkeletonComponent>()[0]->getSkeleton().getJointCount() == 2);
-    REQUIRE(loadedAsset->getAttachments<TriangulationSkinningComponent>().size() == 1);
-    CHECK(loadedAsset->getAttachments<TriangulationSkinningComponent>()[0]->getSkinning().getVertexCount() == 3);
-    REQUIRE(loadedAsset->getAttachments<AnimationComponent>().size() == 1);
-    CHECK(loadedAsset->getAttachments<AnimationComponent>()[0]->getName() == "Lift");
-    CHECK(loadedAsset->getAttachments<AnimationComponent>()[0]->getClip().getName() == "Lift");
+    auto loadedSkeleton = std::dynamic_pointer_cast<SkeletonAsset>(loadedBundle[1]);
+    REQUIRE(loadedSkeleton != nullptr);
+    CHECK(loadedSkeleton->getSkeleton().getJointCount() == 2);
+    auto loadedSkinning = std::dynamic_pointer_cast<TriangulationSkinningResource>(loadedBundle[2]);
+    REQUIRE(loadedSkinning != nullptr);
+    CHECK(loadedSkinning->getSkinning().getVertexCount() == 3);
+    auto loadedAnimation = std::dynamic_pointer_cast<AnimationResource>(loadedBundle[3]);
+    REQUIRE(loadedAnimation != nullptr);
+    CHECK(loadedAnimation->getName() == "Lift");
+    CHECK(loadedAnimation->getClip().getName() == "Lift");
 }
 #endif

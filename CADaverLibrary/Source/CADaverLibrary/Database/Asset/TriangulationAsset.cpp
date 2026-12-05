@@ -1,7 +1,10 @@
 ﻿#include "Database/Asset/TriangulationAsset.h"
 
+#include "Database/Port/FaceValuesTargetPort.h"
 #include "Database/Port/PhysicsTargetPort.h"
+#include "Database/Port/SkinningTargetPort.h"
 #include "Database/Port/TextureTargetPort.h"
+#include "Database/Port/UVTargetPort.h"
 
 #include <sstream>
 #include <stdexcept>
@@ -22,7 +25,10 @@ std::vector<std::unique_ptr<CADacomb::SceneGraph::Port>> TriangulationAsset::cre
 {
     std::vector<std::unique_ptr<CADacomb::SceneGraph::Port>> ports = Asset::createPorts();
     ports.push_back(std::make_unique<TextureTargetPort>());
+    ports.push_back(std::make_unique<UVTargetPort>());
+    ports.push_back(std::make_unique<FaceValuesTargetPort>());
     ports.push_back(std::make_unique<PhysicsTargetPort>());
+    ports.push_back(std::make_unique<SkinningTargetPort>());
     return ports;
 }
 

@@ -8,9 +8,9 @@
 #include <string>
 #include <vector>
 
-class FaceValuesComponent;
+class FaceValuesResource;
 
-// Clusters triangulation faces by normal angle threshold and attaches a FaceValuesComponent.
+// Clusters triangulation faces by normal angle threshold and links a FaceValuesResource.
 class ClusterByNormalCommand : public Command
 {
   public:
@@ -32,14 +32,14 @@ class ClusterByNormalCommand : public Command
     size_t getUndoSize() const override;
 
   private:
-    CADacomb::GUID                       assetGuid;
-    bool                                 neighborThresholdActive = true;
-    double                               neighborThreshold       = 35.0;
-    bool                                 overallThresholdActive  = false;
-    double                               overallThreshold        = 45.0;
-    bool                                 withoutHoles            = false;
-    std::string                          componentName           = "Normal Clusters";
-    std::shared_ptr<FaceValuesComponent> addedComponent;
-    CADacomb::GUID                       addedComponentGuid;
-    std::vector<SelectionEntry>          previousSelection;
+    CADacomb::GUID                      assetGuid;
+    bool                                neighborThresholdActive = true;
+    double                              neighborThreshold       = 35.0;
+    bool                                overallThresholdActive  = false;
+    double                              overallThreshold        = 45.0;
+    bool                                withoutHoles            = false;
+    std::string                         componentName           = "Normal Clusters";
+    std::shared_ptr<FaceValuesResource> addedResource;
+    CADacomb::GUID                      addedResourceGuid;
+    std::vector<SelectionEntry>         previousSelection;
 };

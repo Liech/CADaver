@@ -1,12 +1,12 @@
 ﻿#include "Rendering/TriangulationAssetRenderer.h"
 
+#include "Database/Asset/AnimationResource.h"
+#include "Database/Asset/FaceValuesResource.h"
+#include "Database/Asset/SkeletonAsset.h"
 #include "Database/Asset/TextureResource.h"
 #include "Database/Asset/TriangulationAsset.h"
-#include "Database/AssetComponent.h"
-#include "Database/Component/AnimationComponent.h"
-#include "Database/Component/SkeletonComponent.h"
-#include "Database/Component/TriangulationSkinningComponent.h"
-#include "Database/Component/UVComponent.h"
+#include "Database/Asset/TriangulationSkinningResource.h"
+#include "Database/Asset/UVResource.h"
 #include "Database/Database.h"
 #include "Database/Preferences/RenderPreferences.h"
 #include "Database/Project.h"
@@ -64,32 +64,40 @@ void TriangulationAssetRenderer::setAsset(const std::shared_ptr<const Asset>& ne
     dirty = true;
 }
 
-std::shared_ptr<AnimationComponent> TriangulationAssetRenderer::resolveSelectedAnimation(GatedDatabase& gatedDatabase) const
+std::shared_ptr<const AnimationResource> TriangulationAssetRenderer::resolveSelectedAnimation(const Renderer& renderer, GatedDatabase& gatedDatabase) const
 {
     if (!asset)
     {
         return nullptr;
     }
 
-    auto skeletons  = asset->getAttachments<SkeletonComponent>();
-    auto skinnings  = asset->getAttachments<TriangulationSkinningComponent>();
-    auto animations = asset->getAttachments<AnimationComponent>();
-    if (skeletons.empty() || skinnings.empty() || animations.empty())
+    const Project& project  = renderer.getProject();
+    auto           skinning = std::dynamic_pointer_cast<const TriangulationSkinningResource>(project.getLinkedAsset(asset->getId(), "Skinning"));
+    if (!skinning)
     {
         return nullptr;
     }
 
-    for (const auto& animComp : animations)
+    auto skeleton = std::dynamic_pointer_cast<const SkeletonAsset>(project.getLinkedAsset(skinning->getId(), "Skeleton"));
+    if (!skeleton)
     {
-        Polyglot::Node selRes = gatedDatabase.execute({
-          {      "type",            "GetAssetSelection" },
-          {   "version",                              1 },
-          { "assetGuid", animComp->getGuid().toString() }
-        });
-        if (selRes.toJson().value("type", "") == "GetAssetSelection")
-        {
-            return animComp;
-        }
+        return nullptr;
+    }
+
+    auto animation = std::dynamic_pointer_cast<const AnimationResource>(project.getLinkedAsset(skeleton->getId(), "Animation"));
+    if (!animation)
+    {
+        return nullptr;
+    }
+
+    Polyglot::Node selRes = gatedDatabase.execute({
+      {      "type",           "GetAssetSelection" },
+      {   "version",                             1 },
+      { "assetGuid", animation->getId().toString() }
+    });
+    if (selRes.toJson().value("type", "") == "GetAssetSelection")
+    {
+        return animation;
     }
 
     return nullptr;
@@ -97,10 +105,13 @@ std::shared_ptr<AnimationComponent> TriangulationAssetRenderer::resolveSelectedA
 
 void TriangulationAssetRenderer::rebuildVertices()
 {
-    rebuildVerticesAtTime(nullptr, 0.0);
+    rebuildVerticesAtTime(nullptr, nullptr, nullptr, 0.0);
 }
 
-void TriangulationAssetRenderer::rebuildVerticesAtTime(const std::shared_ptr<AnimationComponent>& selectedAnimation, double animationTime)
+void TriangulationAssetRenderer::rebuildVerticesAtTime(const std::shared_ptr<const TriangulationSkinningResource>& skinningResource,
+                                                       const std::shared_ptr<const SkeletonAsset>&                 skeletonAsset,
+                                                       const std::shared_ptr<const AnimationResource>&             selectedAnimation,
+                                                       double                                                      animationTime)
 {
     cachedVertices.clear();
     if (!asset || asset->getTriangulation().indices.empty())
@@ -113,12 +124,10 @@ void TriangulationAssetRenderer::rebuildVerticesAtTime(const std::shared_ptr<Ani
     const std::vector<glm::dvec3>* vertexPositions = &triangulation.vertices;
     std::vector<glm::dvec3>        skinnedPositions;
 
-    if (selectedAnimation)
+    if (selectedAnimation && skinningResource && skeletonAsset)
     {
-        auto        skeletonComp = asset->getAttachments<SkeletonComponent>().front();
-        auto        skinningComp = asset->getAttachments<TriangulationSkinningComponent>().front();
-        const auto& skeleton     = skeletonComp->getSkeleton();
-        const auto& skinning     = skinningComp->getSkinning();
+        const auto& skeleton     = skeletonAsset->getSkeleton();
+        const auto& skinning     = skinningResource->getSkinning();
         const auto& clip         = selectedAnimation->getClip();
         auto        pose         = clip.evaluate(skeleton, animationTime, selectedAnimation->isLooping());
         auto        skinMatrices = pose.computeSkinningMatrices(skeleton);
@@ -227,39 +236,38 @@ void TriangulationAssetRenderer::ensureModulePipeline(Renderer& renderer, Triang
     }
 }
 
-TriangulationSurfaceModule* TriangulationAssetRenderer::resolveActiveModule(const Renderer& renderer, GatedDatabase& gatedDatabase, const AssetComponent*& outComponent) const
+TriangulationSurfaceModule* TriangulationAssetRenderer::resolveActiveModule(const Renderer& renderer, GatedDatabase& gatedDatabase, const Asset*& outResource) const
 {
-    outComponent      = nullptr;
-    auto uvComponents = asset->getAttachments<UVComponent>();
-    bool hasUVs       = !uvComponents.empty() && uvComponents.front()->getUVs().getCornerCount() > 0;
+    outResource            = nullptr;
+    const Project& project = renderer.getProject();
 
-    for (const auto& component : asset->getAttachments())
+    std::shared_ptr<const FaceValuesResource> linkedFaceValues = std::dynamic_pointer_cast<const FaceValuesResource>(project.getLinkedAsset(asset->getId(), "FaceValues"));
+    if (linkedFaceValues)
     {
-        Polyglot::Node compSel = gatedDatabase.execute({
-          {      "type",             "GetAssetSelection" },
-          {   "version",                               1 },
-          { "assetGuid", component->getGuid().toString() }
+        Polyglot::Node sel = gatedDatabase.execute({
+          {      "type",                  "GetAssetSelection" },
+          {   "version",                                    1 },
+          { "assetGuid", linkedFaceValues->getId().toString() }
         });
-        if (compSel.toJson().value("type", "") == "GetAssetSelection")
+        if (sel.toJson().value("type", "") == "GetAssetSelection")
         {
-            if (component->getType() == "Texture" && !hasUVs)
-            {
-                continue;
-            }
             for (const auto& module : surfaceModules)
             {
-                if (module->isCompatible(component->getType()))
+                if (module->isCompatible(linkedFaceValues->getType()))
                 {
-                    outComponent = component.get();
+                    outResource = linkedFaceValues.get();
                     return module.get();
                 }
             }
         }
     }
 
+    std::shared_ptr<const UVResource> linkedUV = std::dynamic_pointer_cast<const UVResource>(project.getLinkedAsset(asset->getId(), "UV"));
+    bool                              hasUVs   = linkedUV && linkedUV->getUVs().getCornerCount() > 0;
+
     if (hasUVs)
     {
-        std::shared_ptr<const TextureResource> linkedTexture = renderer.getProject().getLinkedTexture(asset->getId());
+        std::shared_ptr<const TextureResource> linkedTexture = project.getLinkedTexture(asset->getId());
         if (linkedTexture && !linkedTexture->getTexture().isEmpty())
         {
             for (const auto& module : surfaceModules)
@@ -268,6 +276,7 @@ TriangulationSurfaceModule* TriangulationAssetRenderer::resolveActiveModule(cons
                 if (texturedModule)
                 {
                     texturedModule->setTextureResource(linkedTexture);
+                    texturedModule->setUVResource(linkedUV);
                     return texturedModule;
                 }
             }
@@ -331,8 +340,8 @@ void TriangulationAssetRenderer::render(Renderer& renderer, GatedDatabase& gated
     });
     bool           currentSelected = (selRes.toJson().value("type", "") == "GetAssetSelection");
 
-    auto           selectedAnimation = resolveSelectedAnimation(gatedDatabase);
-    CADacomb::GUID activeAnimGuid    = selectedAnimation ? selectedAnimation->getGuid() : CADacomb::GUID();
+    auto           selectedAnimation = resolveSelectedAnimation(renderer, gatedDatabase);
+    CADacomb::GUID activeAnimGuid    = selectedAnimation ? selectedAnimation->getId() : CADacomb::GUID();
     double         currentTime       = 0.0;
     if (selectedAnimation)
     {
@@ -349,11 +358,14 @@ void TriangulationAssetRenderer::render(Renderer& renderer, GatedDatabase& gated
     bool animationChanged = (activeAnimGuid != lastAnimationGuid) || (selectedAnimation && currentTime != lastAnimationTime);
     if (dirty || asset->getRevision() != lastRevision || lastColor != asset->getMeshColor() || currentSelected != lastSelected || animationChanged || !vertexBuffer)
     {
-        lastColor         = asset->getMeshColor();
-        lastSelected      = currentSelected;
-        lastAnimationGuid = activeAnimGuid;
-        lastAnimationTime = currentTime;
-        rebuildVerticesAtTime(selectedAnimation, currentTime);
+        lastColor                       = asset->getMeshColor();
+        lastSelected                    = currentSelected;
+        lastAnimationGuid               = activeAnimGuid;
+        lastAnimationTime               = currentTime;
+        const Project& project          = renderer.getProject();
+        auto           skinningResource = std::dynamic_pointer_cast<const TriangulationSkinningResource>(project.getLinkedAsset(asset->getId(), "Skinning"));
+        auto           skeletonAsset    = skinningResource ? std::dynamic_pointer_cast<const SkeletonAsset>(project.getLinkedAsset(skinningResource->getId(), "Skeleton")) : nullptr;
+        rebuildVerticesAtTime(skinningResource, skeletonAsset, selectedAnimation, currentTime);
         if (vertexCount > 0)
         {
             if (drawCmd)
@@ -383,9 +395,9 @@ void TriangulationAssetRenderer::render(Renderer& renderer, GatedDatabase& gated
         return;
     }
 
-    const AssetComponent*       activeComponent = nullptr;
-    TriangulationSurfaceModule* activeModule    = resolveActiveModule(renderer, gatedDatabase, activeComponent);
-    activeModule->update(renderer.getDevice(), *asset, activeComponent);
+    const Asset*                activeResource = nullptr;
+    TriangulationSurfaceModule* activeModule   = resolveActiveModule(renderer, gatedDatabase, activeResource);
+    activeModule->update(renderer.getDevice(), *asset, activeResource);
     if (auto* texturedModule = dynamic_cast<TexturedSurfaceModule*>(activeModule))
     {
         if (texturedModule->consumeResourcesChanged())
@@ -413,46 +425,49 @@ void TriangulationAssetRenderer::render(Renderer& renderer, GatedDatabase& gated
     renderSelectedSkeleton(renderer, gatedDatabase, sceneData, selectedAnimation, currentTime);
 }
 
-void TriangulationAssetRenderer::renderSelectedSkeleton(Renderer&                                  renderer,
-                                                        GatedDatabase&                             gatedDatabase,
-                                                        const Vulcant::Toolkit::SceneData&         sceneData,
-                                                        const std::shared_ptr<AnimationComponent>& selectedAnimation,
-                                                        double                                     currentTime)
+void TriangulationAssetRenderer::renderSelectedSkeleton(Renderer&                                       renderer,
+                                                        GatedDatabase&                                  gatedDatabase,
+                                                        const Vulcant::Toolkit::SceneData&              sceneData,
+                                                        const std::shared_ptr<const AnimationResource>& selectedAnimation,
+                                                        double                                          currentTime)
 {
-    auto skeletons = asset->getAttachments<SkeletonComponent>();
-    if (skeletons.empty())
+    const Project& project  = renderer.getProject();
+    auto           skinning = std::dynamic_pointer_cast<const TriangulationSkinningResource>(project.getLinkedAsset(asset->getId(), "Skinning"));
+    if (!skinning)
     {
         return;
     }
 
-    for (const auto& skeletonComp : skeletons)
+    auto skeletonAsset = std::dynamic_pointer_cast<const SkeletonAsset>(project.getLinkedAsset(skinning->getId(), "Skeleton"));
+    if (!skeletonAsset)
     {
-        Polyglot::Node selRes = gatedDatabase.execute({
-          {      "type",                "GetAssetSelection" },
-          {   "version",                                  1 },
-          { "assetGuid", skeletonComp->getGuid().toString() }
-        });
-        if (selRes.toJson().value("type", "") != "GetAssetSelection")
-        {
-            continue;
-        }
-
-        const auto& skeleton = skeletonComp->getSkeleton();
-        auto        pose     = skeleton.createRestPose();
-
-        if (selectedAnimation)
-        {
-            const auto& clip = selectedAnimation->getClip();
-            pose             = clip.evaluate(skeleton, currentTime, selectedAnimation->isLooping());
-        }
-
-        if (!skeletonOverlayRenderer)
-        {
-            skeletonOverlayRenderer = std::make_unique<SkeletonOverlayRenderer>();
-        }
-
-        auto modelMatrices = pose.computeModelMatrices(skeleton);
-        skeletonOverlayRenderer->render(renderer, sceneData, asset->getWorldTransform(), skeleton, modelMatrices);
         return;
     }
+
+    Polyglot::Node selRes = gatedDatabase.execute({
+      {      "type",               "GetAssetSelection" },
+      {   "version",                                 1 },
+      { "assetGuid", skeletonAsset->getId().toString() }
+    });
+    if (selRes.toJson().value("type", "") != "GetAssetSelection")
+    {
+        return;
+    }
+
+    const auto& skeleton = skeletonAsset->getSkeleton();
+    auto        pose     = skeleton.createRestPose();
+
+    if (selectedAnimation)
+    {
+        const auto& clip = selectedAnimation->getClip();
+        pose             = clip.evaluate(skeleton, currentTime, selectedAnimation->isLooping());
+    }
+
+    if (!skeletonOverlayRenderer)
+    {
+        skeletonOverlayRenderer = std::make_unique<SkeletonOverlayRenderer>();
+    }
+
+    auto modelMatrices = pose.computeModelMatrices(skeleton);
+    skeletonOverlayRenderer->render(renderer, sceneData, asset->getWorldTransform(), skeleton, modelMatrices);
 }

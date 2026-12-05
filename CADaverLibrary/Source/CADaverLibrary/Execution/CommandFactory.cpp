@@ -1,9 +1,5 @@
 ﻿#include "Execution/CommandFactory.h"
 
-#include "Commands/Component/AddComponentCommand.h"
-#include "Commands/Component/GetComponentCommand.h"
-#include "Commands/Component/RemoveComponentCommand.h"
-#include "Commands/Component/UpdateComponentCommand.h"
 #include "Commands/Conversion/ConvertCadToStlCommand.h"
 #include "Commands/Conversion/ConvertCadToSvoCommand.h"
 #include "Commands/Conversion/ConvertClusteringToCadCommand.h"
@@ -127,10 +123,6 @@ void CommandFactory::registerCommand(const std::string& name, std::function<std:
 
 void CommandFactory::registerCommands()
 {
-    registerCommand("AddComponent", []() { return std::make_unique<AddComponentCommand>(); });
-    registerCommand("GetComponent", []() { return std::make_unique<GetComponentCommand>(); });
-    registerCommand("UpdateComponent", []() { return std::make_unique<UpdateComponentCommand>(); });
-    registerCommand("RemoveComponent", []() { return std::make_unique<RemoveComponentCommand>(); });
     registerCommand("RemoveAsset", []() { return std::make_unique<RemoveAssetCommand>(); });
     registerCommand("RenameAsset", []() { return std::make_unique<RenameAssetCommand>(); });
     registerCommand("DuplicateAsset", []() { return std::make_unique<DuplicateAssetCommand>(); });
@@ -247,10 +239,6 @@ TEST_CASE("CommandFactory/DefaultRegisteredCommands")
     CHECK(factory.create("UpdateRenderPreferences") != nullptr);
     CHECK(factory.create("UpdateSVOPreferences") != nullptr);
     CHECK(factory.create("UpdateSdfPreferences") != nullptr);
-    CHECK(factory.create("AddComponent") != nullptr);
-    CHECK(factory.create("GetComponent") != nullptr);
-    CHECK(factory.create("UpdateComponent") != nullptr);
-    CHECK(factory.create("RemoveComponent") != nullptr);
     CHECK(factory.create("Search") != nullptr);
     CHECK(factory.create("GetDocumentation") != nullptr);
     CHECK(factory.create("SelectAsset") != nullptr);
@@ -289,6 +277,6 @@ TEST_CASE("CommandFactory/DefaultRegisteredCommands")
     CHECK(factory.create("CreateSoftBody") != nullptr);
     CHECK(factory.create("GetSoftBody") != nullptr);
     CHECK(factory.create("UpdateSoftBody") != nullptr);
-    CHECK(factory.getAllCommands().size() == 77);
+    CHECK(factory.getAllCommands().size() == 73);
 }
 #endif

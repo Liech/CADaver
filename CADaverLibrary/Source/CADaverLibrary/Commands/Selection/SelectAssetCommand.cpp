@@ -58,20 +58,7 @@ void SelectAssetCommand::setInput(const Polyglot::Node& node)
 
 nlohmann::json SelectAssetCommand::execute(Database& database)
 {
-    bool targetExists = database.getProject().hasAsset(assetGuid);
-    if (!targetExists)
-    {
-        for (const auto& asset : database.getProject().getAssets())
-        {
-            if (asset && asset->getComponent(assetGuid))
-            {
-                targetExists = true;
-                break;
-            }
-        }
-    }
-
-    if (!targetExists)
+    if (!database.getProject().hasAsset(assetGuid))
     {
         return createErrorResponse("AssetNotFound", "Asset not found: " + assetGuid.toString());
     }

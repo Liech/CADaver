@@ -11,7 +11,7 @@ namespace Vulcant
     class VulcantResource;
 }
 
-class AssetComponent;
+class Asset;
 class TriangulationAsset;
 
 // Abstract C++ counterpart to Slang ISurfaceModifier modules for triangulation rendering.
@@ -21,9 +21,9 @@ class TriangulationSurfaceModule
     TriangulationSurfaceModule();
     virtual ~TriangulationSurfaceModule();
 
-    virtual std::string                                    getModuleKey() const                                                                                       = 0;
-    virtual std::vector<uint32_t>                          getFragmentSpirv() const                                                                                   = 0;
-    virtual bool                                           isCompatible(const std::string& componentType) const                                                       = 0;
-    virtual void                                           update(Vulcant::VulcantDevice& device, const TriangulationAsset& asset, const AssetComponent* component) = 0;
-    virtual std::vector<std::shared_ptr<Vulcant::VulcantResource>> getSet1Resources() const                                                                           = 0;
+    virtual std::string                                            getModuleKey() const                                                                           = 0;
+    virtual std::vector<uint32_t>                                  getFragmentSpirv() const                                                                       = 0;
+    virtual bool                                                   isCompatible(const std::string& resourceType) const                                            = 0;
+    virtual void                                                   update(Vulcant::VulcantDevice& device, const TriangulationAsset& asset, const Asset* resource) = 0;
+    virtual std::vector<std::shared_ptr<Vulcant::VulcantResource>> getSet1Resources() const                                                                       = 0;
 };

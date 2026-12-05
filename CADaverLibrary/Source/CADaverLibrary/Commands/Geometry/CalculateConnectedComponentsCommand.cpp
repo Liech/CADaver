@@ -3,8 +3,8 @@
 #include "CADacomb/Triangle/Clustering.h"
 #include "CADacomb/Triangle/Triangulation.h"
 #include "CADacomb/Util/ProgressBar.h"
+#include "Database/Asset/FaceValuesResource.h"
 #include "Database/Asset/TriangulationAsset.h"
-#include "Database/Component/FaceValuesComponent.h"
 #include "Database/Database.h"
 #include "Database/Project.h"
 #include "Database/Selection/SelectionEntry.h"
@@ -109,16 +109,20 @@ nlohmann::json CalculateConnectedComponentsCommand::execute(Database& database)
     }
     bar.addProgress(1);
 
-    addedComponent = std::make_shared<FaceValuesComponent>();
-    addedComponent->setName(name.empty() ? "Connected Components" : name);
-    addedComponent->setValues(values);
-    addedComponent->setFaceValueIndices(faceValueIndices);
-    addedComponent->setMetadata({
+    addedResource = std::make_shared<FaceValuesResource>();
+    addedResource->setName(name.empty() ? "Connected Components" : name);
+    addedResource->setValues(values);
+    addedResource->setFaceValueIndices(faceValueIndices);
+    addedResource->setMetadata({
       { "componentCount", patches.size() },
       {      "faceCount",   numTriangles }
     });
 
-    CADacomb::GUID compGuid = triAsset->addComponent(addedComponent);
+    Project& project = database.getProject();
+    project.addAsset(addedResource);
+    project.linkResource(assetGuid, addedResource->getId(), "FaceValues");
+
+    CADacomb::GUID compGuid = addedResource->getId();
 
     previousSelection = database.getSelection();
     SelectionEntry entry;
@@ -138,27 +142,24 @@ bool CalculateConnectedComponentsCommand::isUndoable() const
 
 void CalculateConnectedComponentsCommand::undo(Database& database)
 {
-    if (addedComponent)
+    if (addedResource)
     {
-        auto asset = database.getProject().getAsset(assetGuid);
-        if (asset)
-        {
-            asset->removeComponent(addedComponent->getGuid());
-        }
+        database.getProject().removeAsset(addedResource->getId());
         database.getSelection() = previousSelection;
     }
 }
 
 void CalculateConnectedComponentsCommand::redo(Database& database)
 {
-    if (addedComponent)
+    if (addedResource)
     {
-        auto asset = database.getProject().getAsset(assetGuid);
-        if (asset)
+        Project& project = database.getProject();
+        if (project.hasAsset(assetGuid))
         {
-            asset->addComponent(addedComponent);
+            project.addAsset(addedResource);
+            project.linkResource(assetGuid, addedResource->getId(), "FaceValues");
             SelectionEntry entry;
-            entry.setTargetGuid(addedComponent->getGuid());
+            entry.setTargetGuid(addedResource->getId());
             database.getSelection().select(entry);
         }
     }
@@ -166,7 +167,7 @@ void CalculateConnectedComponentsCommand::redo(Database& database)
 
 size_t CalculateConnectedComponentsCommand::getUndoSize() const
 {
-    return sizeof(CalculateConnectedComponentsCommand) + (addedComponent ? addedComponent->getSizeInBytes() : 0);
+    return sizeof(CalculateConnectedComponentsCommand) + (addedResource ? addedResource->getSizeInBytes() : 0);
 }
 
 #ifdef ISTESTPROJECT
@@ -203,18 +204,21 @@ TEST_CASE("CalculateConnectedComponentsCommand/FindsDisconnectedTrianglesAndSele
     CHECK(res.at("componentCount").get<size_t>() == 2);
 
     CADacomb::GUID compGuid(res.at("componentGuid").get<std::string>());
-    auto           comp = std::dynamic_pointer_cast<FaceValuesComponent>(triAsset->getComponent(compGuid));
+    auto           comp = std::dynamic_pointer_cast<FaceValuesResource>(database.getProject().getLinkedAsset(triAsset->getId(), "FaceValues"));
     REQUIRE(comp != nullptr);
+    CHECK(comp->getId() == compGuid);
     CHECK(comp->getValues().size() == 2);
     CHECK(comp->getFaceValueIndices() == std::vector<uint32_t>{ 0, 0, 1 });
     CHECK(database.getSelection().isSelected(compGuid) == true);
 
     cmd.undo(database);
-    CHECK(triAsset->getComponent(compGuid) == nullptr);
+    CHECK(database.getProject().getAsset(compGuid) == nullptr);
+    CHECK(database.getProject().getLinkedAsset(triAsset->getId(), "FaceValues") == nullptr);
     CHECK(database.getSelection().isSelected(compGuid) == false);
 
     cmd.redo(database);
-    CHECK(triAsset->getComponent(compGuid) != nullptr);
+    CHECK(database.getProject().getAsset(compGuid) != nullptr);
+    CHECK(database.getProject().getLinkedAsset(triAsset->getId(), "FaceValues") != nullptr);
     CHECK(database.getSelection().isSelected(compGuid) == true);
 }
 

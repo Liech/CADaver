@@ -1,7 +1,11 @@
 ﻿#include "Commands/IO/LoadAssetCommand.h"
 
 #include "Database/Asset.h"
+#include "Database/Asset/AnimationResource.h"
+#include "Database/Asset/SkeletonAsset.h"
 #include "Database/Asset/TextureResource.h"
+#include "Database/Asset/TriangulationSkinningResource.h"
+#include "Database/Asset/UVResource.h"
 #include "Database/Database.h"
 #include "IO/AssetLoader/AssetLoader.h"
 #include "IO/AssetLoader/AssetLoaderFactory.h"
@@ -81,13 +85,7 @@ nlohmann::json LoadAssetCommand::execute(Database& database)
         database.getProject().addAsset(asset);
     }
 
-    for (size_t i = 1; i < createdAssets.size(); i++)
-    {
-        if (std::dynamic_pointer_cast<TextureResource>(createdAssets[i]))
-        {
-            database.getProject().linkTexture(createdAssets[i]->getId(), primary->getId());
-        }
-    }
+    linkBundle(database);
 
     return createResponse({
       { "assetGuid", primary->getId().toString() },
@@ -121,13 +119,59 @@ void LoadAssetCommand::redo(Database& database)
         database.getProject().addAsset(asset);
     }
 
+    linkBundle(database);
+}
+
+void LoadAssetCommand::linkBundle(Database& database) const
+{
+    if (createdAssets.size() <= 1)
+    {
+        return;
+    }
+
+    Project&               project = database.getProject();
     std::shared_ptr<Asset> primary = createdAssets.front();
+    std::shared_ptr<Asset> skinningAsset;
+    std::shared_ptr<Asset> skeletonAsset;
+    std::shared_ptr<Asset> firstAnimationAsset;
+
     for (size_t i = 1; i < createdAssets.size(); i++)
     {
-        if (std::dynamic_pointer_cast<TextureResource>(createdAssets[i]))
+        const std::shared_ptr<Asset>& asset = createdAssets[i];
+        if (std::dynamic_pointer_cast<TextureResource>(asset))
         {
-            database.getProject().linkTexture(createdAssets[i]->getId(), primary->getId());
+            project.linkResource(primary->getId(), asset->getId(), "Texture");
         }
+        else if (std::dynamic_pointer_cast<UVResource>(asset))
+        {
+            project.linkResource(primary->getId(), asset->getId(), "UV");
+        }
+        else if (std::dynamic_pointer_cast<TriangulationSkinningResource>(asset))
+        {
+            project.linkResource(primary->getId(), asset->getId(), "Skinning");
+            skinningAsset = asset;
+        }
+        else if (std::dynamic_pointer_cast<SkeletonAsset>(asset))
+        {
+            skeletonAsset = asset;
+        }
+        else if (std::dynamic_pointer_cast<AnimationResource>(asset))
+        {
+            if (!firstAnimationAsset)
+            {
+                firstAnimationAsset = asset;
+            }
+        }
+    }
+
+    if (skinningAsset && skeletonAsset)
+    {
+        project.linkResource(skinningAsset->getId(), skeletonAsset->getId(), "Skeleton");
+    }
+
+    if (skeletonAsset && firstAnimationAsset)
+    {
+        project.linkResource(skeletonAsset->getId(), firstAnimationAsset->getId(), "Animation");
     }
 }
 

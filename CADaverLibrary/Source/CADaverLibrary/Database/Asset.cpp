@@ -1,7 +1,5 @@
 ﻿#include "Database/Asset.h"
 
-#include "Database/Component/ComponentFactory.h"
-
 #include <stdexcept>
 
 Asset::Asset()
@@ -38,66 +36,13 @@ void Asset::markModified()
     revision++;
 }
 
-CADacomb::GUID Asset::addComponent(std::shared_ptr<AssetComponent> component)
-{
-    if (!component || !component->isCompatible(getType()))
-    {
-        return CADacomb::GUID();
-    }
-
-    CADacomb::GUID componentGuid = component->getGuid();
-    components[componentGuid]    = std::move(component);
-    markModified();
-    return componentGuid;
-}
-
-bool Asset::removeComponent(const CADacomb::GUID& componentGuid)
-{
-    auto it = components.find(componentGuid);
-    if (it != components.end())
-    {
-        components.erase(it);
-        markModified();
-        return true;
-    }
-    return false;
-}
-
-std::shared_ptr<AssetComponent> Asset::getComponent(const CADacomb::GUID& componentGuid) const
-{
-    auto it = components.find(componentGuid);
-    if (it != components.end())
-    {
-        return it->second;
-    }
-    return nullptr;
-}
-
-std::vector<std::shared_ptr<AssetComponent>> Asset::getAttachments() const
-{
-    std::vector<std::shared_ptr<AssetComponent>> list;
-    list.reserve(components.size());
-    for (const auto& pair : components)
-    {
-        list.push_back(pair.second);
-    }
-    return list;
-}
-
 nlohmann::json Asset::toJson(CADacomb::Scene::ResourceStore& resourceStore) const
 {
     nlohmann::json json = CADacomb::Scene::Asset::toJson(resourceStore);
 
-    nlohmann::json componentsJson = nlohmann::json::array();
-    for (const auto& pair : components)
-    {
-        componentsJson.push_back(pair.second->toJson());
-    }
-
     json["CadaverAsset"] = {
-        {    "Version",              1 },
-        {    "Visible",        visible },
-        { "Components", componentsJson }
+        { "Version",       1 },
+        { "Visible", visible }
     };
     return json;
 }
@@ -114,27 +59,11 @@ void Asset::fromJson(const nlohmann::json& json, const CADacomb::Scene::Resource
     }
 
     visible = cadaverJson.at("Visible").get<bool>();
-
-    components.clear();
-    ComponentFactory factory;
-    for (const nlohmann::json& compJson : cadaverJson.at("Components"))
-    {
-        std::string                     compType  = compJson.at("type").get<std::string>();
-        std::shared_ptr<AssetComponent> component = factory.create(compType);
-        if (!component || !component->isCompatible(getType()))
-        {
-            throw std::runtime_error("Invalid or incompatible AssetComponent type: " + compType);
-        }
-        component->fromJson(compJson);
-        components[component->getGuid()] = std::move(component);
-    }
-
     markModified();
 }
 
 #ifdef ISTESTPROJECT
 #include "CADacomb/Scene/Storage/MemoryResourceStore.h"
-#include "Database/Component/FaceValuesComponent.h"
 
 #include <catch2/catch_test_macros.hpp>
 
@@ -154,40 +83,6 @@ class MockAsset : public Asset
     }
 };
 
-class MockAssetComponent : public AssetComponent
-{
-  public:
-    MockAssetComponent() {}
-    virtual ~MockAssetComponent() {}
-
-    std::string getType() const override
-    {
-        return "Mock";
-    }
-    std::string getDescription() const override
-    {
-        return "";
-    }
-    size_t getSizeInBytes() const override
-    {
-        return sizeof(MockAssetComponent);
-    }
-    bool isCompatible(const std::string&) const override
-    {
-        return true;
-    }
-    nlohmann::json toDataJson() const override
-    {
-        return {
-            { "Version", 1 }
-        };
-    }
-    void fromDataJson(const nlohmann::json& jsonObject) override
-    {
-        jsonObject.at("Version").get<int>();
-    }
-};
-
 TEST_CASE("Asset/VisibilityGetterAndSetter")
 {
     MockAsset asset;
@@ -201,27 +96,6 @@ TEST_CASE("Asset/VisibilityGetterAndSetter")
     asset.setVisible(true);
     CHECK(asset.getVisible() == true);
     CHECK(asset.getRevision() == initialRev + 2);
-}
-
-TEST_CASE("Asset/ComponentLifecycle")
-{
-    MockAsset asset;
-    CHECK(asset.getAttachments().empty());
-
-    auto comp = asset.addComponent<MockAssetComponent>();
-    REQUIRE(comp != nullptr);
-    comp->setName("MockComp");
-    CHECK(asset.getAttachments().size() == 1);
-    CHECK(asset.getComponent(comp->getGuid()) == comp);
-
-    auto comps = asset.getAttachments<MockAssetComponent>();
-    CHECK(comps.size() == 1);
-    CHECK(comps[0]->getName() == "MockComp");
-
-    bool removed = asset.removeComponent(comp->getGuid());
-    CHECK(removed == true);
-    CHECK(asset.getAttachments().empty());
-    CHECK(asset.getComponent(comp->getGuid()) == nullptr);
 }
 
 TEST_CASE("Asset/InheritsCadacombSceneAsset")
@@ -243,16 +117,11 @@ TEST_CASE("Asset/InheritsCadacombSceneAsset")
     CHECK(ports[1]->getName() == "Children");
 }
 
-TEST_CASE("Asset/JsonRoundTripVisibilityAndComponents")
+TEST_CASE("Asset/JsonRoundTripVisibility")
 {
     MockAsset original;
     original.setName("AnnotatedPart");
     original.setVisible(false);
-
-    auto faces = original.addComponent<FaceValuesComponent>();
-    REQUIRE(faces != nullptr);
-    faces->setName("Clusters");
-    faces->setValues({ { { "cluster", 3 } } });
 
     CADacomb::Scene::MemoryResourceStore store;
     nlohmann::json                       json = original.toJson(store);
@@ -263,11 +132,5 @@ TEST_CASE("Asset/JsonRoundTripVisibilityAndComponents")
     CHECK(restored.getId() == original.getId());
     CHECK(restored.getName() == "AnnotatedPart");
     CHECK(restored.getVisible() == false);
-
-    auto restoredFaces = restored.getAttachments<FaceValuesComponent>();
-    REQUIRE(restoredFaces.size() == 1);
-    CHECK(restoredFaces[0]->getGuid() == faces->getGuid());
-    CHECK(restoredFaces[0]->getName() == "Clusters");
-    CHECK(restoredFaces[0]->getValues()[0].at("cluster").get<int>() == 3);
 }
 #endif

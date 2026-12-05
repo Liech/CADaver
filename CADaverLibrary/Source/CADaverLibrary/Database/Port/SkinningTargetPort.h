@@ -1,0 +1,19 @@
+﻿#pragma once
+
+#include "CADacomb/Scene/SceneGraph/Port/Port.h"
+
+// Female zero-dimensional Skinning port accepting a single 1:1 Link connection from a TriangulationSkinningResource.
+class SkinningTargetPort : public CADacomb::SceneGraph::Port
+{
+  public:
+    SkinningTargetPort();
+    virtual ~SkinningTargetPort();
+
+    std::string                      getClassName() const override;
+    std::string                      getType() const override;
+    size_t                           getDimensionCount() const override;
+    CADacomb::SceneGraph::PortGender getGender() const override;
+    size_t                           getMaxAttachments() const override;
+    size_t                           getMaxLinks() const override;
+    glm::dmat4                       evaluate(const std::vector<double>& parameters) const override;
+};
