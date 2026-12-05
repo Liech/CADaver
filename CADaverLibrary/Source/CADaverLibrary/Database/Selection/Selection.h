@@ -21,11 +21,14 @@ class Selection
     void clear();
 
     bool                        isSelected(const CADacomb::GUID& targetGuid) const;
+    const SelectionEntry*       findEntry(const CADacomb::GUID& targetGuid) const;
     std::vector<SelectionEntry> getEntries() const;
+    size_t                      getRevision() const;
 
     nlohmann::json toJson() const;
     void           fromJson(const nlohmann::json& jsonObject);
 
   private:
     std::map<CADacomb::GUID, SelectionEntry> entries;
+    size_t                                   revision = 0;
 };

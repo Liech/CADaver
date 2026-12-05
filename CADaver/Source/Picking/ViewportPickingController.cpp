@@ -4,6 +4,9 @@
 #include "Camera/CameraController.h"
 #include "Execution/GatedDatabase.h"
 #include "Execution/UndoStack.h"
+#include "Picking/RectSelectionContainment.h"
+#include "Picking/RectSelectionVisibility.h"
+#include "Picking/SelectionRectOverlay.h"
 #include "UI/ContextMenu/AssetContextMenuRenderer.h"
 #include "UI/Gizmo/AssetGizmoController.h"
 #include "Windows/Windows.h"
@@ -11,11 +14,13 @@
 #include <imgui.h>
 
 #include <ImGuizmo.h>
+#include <algorithm>
 #include <nlohmann/json.hpp>
 
 ViewportPickingController::ViewportPickingController()
   : contextMenuRenderer(std::make_unique<AssetContextMenuRenderer>())
   , gizmoController(std::make_unique<AssetGizmoController>())
+  , rectOverlay(std::make_unique<SelectionRectOverlay>())
 {
 }
 
@@ -30,8 +35,15 @@ void ViewportPickingController::update(GatedDatabase& gatedDatabase, UndoStack& 
 
     if (!io.WantCaptureMouse && !ImGuizmo::IsOver() && !ImGuizmo::IsUsing())
     {
+        if (ImGui::IsMouseClicked(ImGuiMouseButton_Left))
+        {
+            rectDragActive = true;
+            rectDragStart  = mousePos;
+        }
+
         if (ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left))
         {
+            rectDragActive          = false;
             CADacomb::Ray  ray      = CADacomb::Ray::fromScreen(mousePos, sceneData.resolution, sceneData.invViewMatrix, sceneData.invProjectionMatrix);
             Polyglot::Node pickRes  = gatedDatabase.execute(Polyglot::Node(nlohmann::json{
               {      "type",                                                          "PickAsset" },
@@ -46,40 +58,6 @@ void ViewportPickingController::update(GatedDatabase& gatedDatabase, UndoStack& 
                 auto       hitPointJson = pickJson.at("hitPoint");
                 glm::dvec3 hitPoint(hitPointJson.at(0).get<double>(), hitPointJson.at(1).get<double>(), hitPointJson.at(2).get<double>());
                 cameraController.setFocusPoint(hitPoint);
-            }
-        }
-
-        if (ImGui::IsMouseReleased(ImGuiMouseButton_Left))
-        {
-            ImVec2 delta = ImGui::GetMouseDragDelta(ImGuiMouseButton_Left, 0.0f);
-            if (delta.x * delta.x + delta.y * delta.y <= dragThreshold * dragThreshold)
-            {
-                CADacomb::Ray  ray      = CADacomb::Ray::fromScreen(mousePos, sceneData.resolution, sceneData.invViewMatrix, sceneData.invProjectionMatrix);
-                Polyglot::Node pickRes  = gatedDatabase.execute(Polyglot::Node(nlohmann::json{
-                  {      "type",                                                          "PickAsset" },
-                  {   "version",                                                                    1 },
-                  {    "origin",          { ray.getOrigin().x, ray.getOrigin().y, ray.getOrigin().z } },
-                  { "direction", { ray.getDirection().x, ray.getDirection().y, ray.getDirection().z } }
-                }));
-                nlohmann::json pickJson = pickRes.toJson();
-
-                if (pickJson.value("hit", false))
-                {
-                    gatedDatabase.execute({
-                      {       "type",                                             "SelectAsset" },
-                      {    "version",                                                         1 },
-                      {  "assetGuid",               pickJson.at("assetGuid").get<std::string>() },
-                      {       "mode", io.KeyCtrl ? "Remove" : (io.KeyShift ? "Add" : "Replace") },
-                      { "subObjects",                                  pickJson.at("subObject") }
-                    });
-                }
-                else if (!io.KeyShift && !io.KeyCtrl)
-                {
-                    gatedDatabase.execute({
-                      {    "type", "ClearSelection" },
-                      { "version",                1 }
-                    });
-                }
             }
         }
 
@@ -124,6 +102,97 @@ void ViewportPickingController::update(GatedDatabase& gatedDatabase, UndoStack& 
                     ImGui::OpenPopup("ViewportAssetContextMenu");
                 }
             }
+        }
+    }
+
+    if (rectDragActive)
+    {
+        glm::vec2 delta  = mousePos - rectDragStart;
+        bool      isDrag = (delta.x * delta.x + delta.y * delta.y) > (dragThreshold * dragThreshold);
+
+        if (ImGui::IsMouseDown(ImGuiMouseButton_Left))
+        {
+            if (isDrag)
+            {
+                RectSelectionContainment containment = (delta.y >= 0.0f) ? RectSelectionContainment::Include : RectSelectionContainment::Touch;
+                RectSelectionVisibility  visibility  = (delta.x >= 0.0f) ? RectSelectionVisibility::XRay : RectSelectionVisibility::VisibleSurface;
+                rectOverlay->render(rectDragStart, mousePos, glm::vec2(viewport->Pos.x, viewport->Pos.y), containment, visibility);
+            }
+        }
+        else if (ImGui::IsMouseReleased(ImGuiMouseButton_Left))
+        {
+            rectDragActive = false;
+
+            if (isDrag)
+            {
+                if (sceneData.resolution.x > 0.0f && sceneData.resolution.y > 0.0f)
+                {
+                    glm::dvec2 ndcStart((2.0 * static_cast<double>(rectDragStart.x)) / static_cast<double>(sceneData.resolution.x) - 1.0,
+                                        (2.0 * static_cast<double>(rectDragStart.y)) / static_cast<double>(sceneData.resolution.y) - 1.0);
+                    glm::dvec2 ndcEnd((2.0 * static_cast<double>(mousePos.x)) / static_cast<double>(sceneData.resolution.x) - 1.0,
+                                      (2.0 * static_cast<double>(mousePos.y)) / static_cast<double>(sceneData.resolution.y) - 1.0);
+                    glm::dvec2 rectMin(std::min(ndcStart.x, ndcEnd.x), std::min(ndcStart.y, ndcEnd.y));
+                    glm::dvec2 rectMax(std::max(ndcStart.x, ndcEnd.x), std::max(ndcStart.y, ndcEnd.y));
+
+                    glm::dmat4     vp     = glm::dmat4(sceneData.projectionMatrix) * glm::dmat4(sceneData.viewMatrix);
+                    nlohmann::json vpJson = nlohmann::json::array();
+                    for (int col = 0; col < 4; col++)
+                    {
+                        for (int row = 0; row < 4; row++)
+                        {
+                            vpJson.push_back(vp[col][row]);
+                        }
+                    }
+
+                    std::string containmentStr = (delta.y >= 0.0f) ? "Include" : "Touch";
+                    std::string visibilityStr  = (delta.x >= 0.0f) ? "XRay" : "VisibleSurface";
+                    std::string modeStr        = io.KeyCtrl ? "Remove" : (io.KeyShift ? "Add" : "Replace");
+
+                    gatedDatabase.execute(Polyglot::Node(nlohmann::json{
+                      {           "type",           "SelectByRect" },
+                      {        "version",                        1 },
+                      { "viewProjection",                   vpJson },
+                      {        "rectMin", { rectMin.x, rectMin.y } },
+                      {        "rectMax", { rectMax.x, rectMax.y } },
+                      {    "containment",           containmentStr },
+                      {     "visibility",            visibilityStr },
+                      {           "mode",                  modeStr }
+                    }));
+                }
+            }
+            else if (!io.WantCaptureMouse && !ImGuizmo::IsOver() && !ImGuizmo::IsUsing())
+            {
+                CADacomb::Ray  ray      = CADacomb::Ray::fromScreen(mousePos, sceneData.resolution, sceneData.invViewMatrix, sceneData.invProjectionMatrix);
+                Polyglot::Node pickRes  = gatedDatabase.execute(Polyglot::Node(nlohmann::json{
+                  {      "type",                                                          "PickAsset" },
+                  {   "version",                                                                    1 },
+                  {    "origin",          { ray.getOrigin().x, ray.getOrigin().y, ray.getOrigin().z } },
+                  { "direction", { ray.getDirection().x, ray.getDirection().y, ray.getDirection().z } }
+                }));
+                nlohmann::json pickJson = pickRes.toJson();
+
+                if (pickJson.value("hit", false))
+                {
+                    gatedDatabase.execute({
+                      {       "type",                                             "SelectAsset" },
+                      {    "version",                                                         1 },
+                      {  "assetGuid",               pickJson.at("assetGuid").get<std::string>() },
+                      {       "mode", io.KeyCtrl ? "Remove" : (io.KeyShift ? "Add" : "Replace") },
+                      { "subObjects",                                  pickJson.at("subObject") }
+                    });
+                }
+                else if (!io.KeyShift && !io.KeyCtrl)
+                {
+                    gatedDatabase.execute({
+                      {    "type", "ClearSelection" },
+                      { "version",                1 }
+                    });
+                }
+            }
+        }
+        else
+        {
+            rectDragActive = false;
         }
     }
 

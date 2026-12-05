@@ -9,9 +9,9 @@
 #include "Vulcant/Toolkit/SceneData.h"
 
 #include <glm/glm.hpp>
+#include <limits>
 #include <map>
 #include <memory>
-#include <set>
 #include <string>
 #include <vector>
 
@@ -32,6 +32,7 @@ class Asset;
 class Renderer;
 class SkeletonAsset;
 class SkeletonOverlayRenderer;
+class TriangleSubObjectSelection;
 class TriangulationAsset;
 class TriangulationSkinningResource;
 class TriangulationSurfaceModule;
@@ -60,7 +61,8 @@ class TriangulationAssetRenderer : public AssetRenderer
     void                                     rebuildVerticesAtTime(const std::shared_ptr<const TriangulationSkinningResource>& skinning,
                                                                    const std::shared_ptr<const SkeletonAsset>&                 skeleton,
                                                                    const std::shared_ptr<const AnimationResource>&             activeAnimation,
-                                                                   double                                                      animationTime);
+                                                                   double                                                      animationTime,
+                                                                   const TriangleSubObjectSelection*                           triangleSelection);
     void renderSkeletonOverlay(Renderer& renderer, const Vulcant::Toolkit::SceneData& sceneData, const std::shared_ptr<const AnimationResource>& activeAnimation, double currentTime);
 
     std::shared_ptr<const TriangulationAsset>                               asset;
@@ -81,13 +83,13 @@ class TriangulationAssetRenderer : public AssetRenderer
     std::unique_ptr<Vulcant::VulcantGraphicCommand>                         drawCmd;
     std::vector<Vulcant::Toolkit::MeshVertex>                               cachedVertices;
     AssetMeshParams                                                         meshParams{};
-    glm::ivec2                                                              lastResolution = glm::ivec2(0, 0);
-    const Vulcant::VulcantImage*                                            lastColorImage = nullptr;
-    const Vulcant::VulcantImage*                                            lastMaskImage  = nullptr;
-    Vulcant::VulcantCullMode                                                lastCullMode   = Vulcant::VulcantCullMode::None;
-    glm::vec3                                                               lastColor      = glm::vec3(0.0f);
-    std::set<size_t>                                                        lastSelectedTriangles;
-    size_t                                                                  lastRevision = 0;
+    glm::ivec2                                                              lastResolution        = glm::ivec2(0, 0);
+    const Vulcant::VulcantImage*                                            lastColorImage        = nullptr;
+    const Vulcant::VulcantImage*                                            lastMaskImage         = nullptr;
+    Vulcant::VulcantCullMode                                                lastCullMode          = Vulcant::VulcantCullMode::None;
+    glm::vec3                                                               lastColor             = glm::vec3(0.0f);
+    size_t                                                                  lastSelectionRevision = std::numeric_limits<size_t>::max();
+    size_t                                                                  lastRevision          = 0;
     CADacomb::GUID                                                          lastAnimationGuid;
     double                                                                  lastAnimationTime    = -1.0;
     uint32_t                                                                vertexCount          = 0;

@@ -10,6 +10,7 @@ class AssetContextMenuRenderer;
 class AssetGizmoController;
 class CameraController;
 class GatedDatabase;
+class SelectionRectOverlay;
 class UndoStack;
 class Windows;
 
@@ -25,7 +26,10 @@ class ViewportPickingController
   private:
     std::unique_ptr<AssetContextMenuRenderer> contextMenuRenderer;
     std::unique_ptr<AssetGizmoController>     gizmoController;
+    std::unique_ptr<SelectionRectOverlay>     rectOverlay;
     CADacomb::GUID                            contextMenuGuid;
     std::string                               contextMenuType;
     glm::dvec3                                contextMenuHitPoint = glm::dvec3(0.0);
+    glm::vec2                                 rectDragStart       = glm::vec2(0.0f);
+    bool                                      rectDragActive      = false;
 };

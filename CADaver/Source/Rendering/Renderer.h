@@ -14,6 +14,7 @@ class Asset;
 class AssetRenderer;
 class GatedDatabase;
 class Project;
+class Selection;
 class SelectionOutlineRenderer;
 
 namespace Vulcant
@@ -43,6 +44,7 @@ class Renderer
     Vulcant::VulcantImage&  getNormal() const;
     Vulcant::VulcantImage&  getResult() const;
     const Project&          getProject() const;
+    const Selection&        getSelection() const;
 
   private:
     glm::vec4 getClearColor() const;

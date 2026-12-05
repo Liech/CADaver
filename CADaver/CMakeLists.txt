@@ -218,6 +218,8 @@ set(Camera_Files
 source_group("Source/Camera" FILES ${Camera_Files})
 
 set(Picking_Files
+    "Source/Picking/SelectionRectOverlay.h"
+    "Source/Picking/SelectionRectOverlay.cpp"
     "Source/Picking/ViewportPickingController.h"
     "Source/Picking/ViewportPickingController.cpp"
 )

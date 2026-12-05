@@ -273,6 +273,11 @@ const Project& Renderer::getProject() const
     return gatedDatabase.get().getProject();
 }
 
+const Selection& Renderer::getSelection() const
+{
+    return gatedDatabase.get().getSelection();
+}
+
 void Renderer::recordClearPass()
 {
     if (!colorImage || !depthImage || !normalImage)

@@ -17,3 +17,29 @@ PickResult TriangulationAssetRayPicker::pick(const CADacomb::Ray& ray, const Ass
     const auto& triAsset = static_cast<const TriangulationAsset&>(asset);
     return triangulationPicker.pick(ray, triAsset.getTriangulation(), triAsset.getId(), triAsset.getType());
 }
+
+bool TriangulationAssetRayPicker::supportsSubObjectFrustumPicking() const
+{
+    return true;
+}
+
+std::shared_ptr<SubObjectSelection> TriangulationAssetRayPicker::pickFrustum(const SelectionFrustum& localFrustum, const Asset& asset, RectSelectionContainment containment) const
+{
+    const auto& triAsset = static_cast<const TriangulationAsset&>(asset);
+    return triangulationPicker.pickFrustum(localFrustum, triAsset.getTriangulation(), containment);
+}
+
+void TriangulationAssetRayPicker::rasterizeForVisibility(const SelectionFrustum& localFrustum, const Asset& asset, uint32_t assetIndex, SelectionVisibilityBuffer& visibilityBuffer) const
+{
+    const auto& triAsset = static_cast<const TriangulationAsset&>(asset);
+    triangulationPicker.rasterizeForVisibility(localFrustum, triAsset.getTriangulation(), assetIndex, visibilityBuffer);
+}
+
+std::shared_ptr<SubObjectSelection> TriangulationAssetRayPicker::buildVisibleSelection(const SelectionFrustum&  localFrustum,
+                                                                                       const Asset&             asset,
+                                                                                       RectSelectionContainment containment,
+                                                                                       const std::set<size_t>&  visibleSubObjects) const
+{
+    const auto& triAsset = static_cast<const TriangulationAsset&>(asset);
+    return triangulationPicker.buildVisibleSelection(localFrustum, triAsset.getTriangulation(), containment, visibleSubObjects);
+}

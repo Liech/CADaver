@@ -249,14 +249,23 @@ set(Command_Selection_Files
     "Source/CADaverLibrary/Commands/Selection/PickAssetCommand.cpp"
     "Source/CADaverLibrary/Commands/Selection/SelectAssetCommand.h"
     "Source/CADaverLibrary/Commands/Selection/SelectAssetCommand.cpp"
+    "Source/CADaverLibrary/Commands/Selection/SelectByRectCommand.h"
+    "Source/CADaverLibrary/Commands/Selection/SelectByRectCommand.cpp"
 )
 source_group("Source/Commands/Selection" FILES ${Command_Selection_Files})
 
 set(Picking_Files
     "Source/CADaverLibrary/Picking/AssetPicker.h"
     "Source/CADaverLibrary/Picking/AssetPicker.cpp"
+    "Source/CADaverLibrary/Picking/FrustumContainment.h"
     "Source/CADaverLibrary/Picking/PickResult.h"
     "Source/CADaverLibrary/Picking/PickResult.cpp"
+    "Source/CADaverLibrary/Picking/RectSelectionContainment.h"
+    "Source/CADaverLibrary/Picking/RectSelectionVisibility.h"
+    "Source/CADaverLibrary/Picking/SelectionFrustum.h"
+    "Source/CADaverLibrary/Picking/SelectionFrustum.cpp"
+    "Source/CADaverLibrary/Picking/SelectionVisibilityBuffer.h"
+    "Source/CADaverLibrary/Picking/SelectionVisibilityBuffer.cpp"
 )
 source_group("Source/Picking" FILES ${Picking_Files})
 

@@ -65,6 +65,7 @@
 #include "Commands/Selection/GetSelectedAssetsCommand.h"
 #include "Commands/Selection/PickAssetCommand.h"
 #include "Commands/Selection/SelectAssetCommand.h"
+#include "Commands/Selection/SelectByRectCommand.h"
 #include "Commands/Task/CancelTaskCommand.h"
 #include "Commands/Task/GetActiveTasksCommand.h"
 #include "Commands/Task/GetTaskStateCommand.h"
@@ -182,6 +183,7 @@ void CommandFactory::registerCommands()
     registerCommand("Search", []() { return std::make_unique<SearchCommand>(); });
     registerCommand("GetDocumentation", []() { return std::make_unique<GetDocumentationCommand>(); });
     registerCommand("SelectAsset", []() { return std::make_unique<SelectAssetCommand>(); });
+    registerCommand("SelectByRect", []() { return std::make_unique<SelectByRectCommand>(); });
     registerCommand("ClearSelection", []() { return std::make_unique<ClearSelectionCommand>(); });
     registerCommand("GetAssetSelection", []() { return std::make_unique<GetAssetSelectionCommand>(); });
     registerCommand("GetSelectedAssets", []() { return std::make_unique<GetSelectedAssetsCommand>(); });
@@ -277,6 +279,7 @@ TEST_CASE("CommandFactory/DefaultRegisteredCommands")
     CHECK(factory.create("CreateSoftBody") != nullptr);
     CHECK(factory.create("GetSoftBody") != nullptr);
     CHECK(factory.create("UpdateSoftBody") != nullptr);
-    CHECK(factory.getAllCommands().size() == 73);
+    CHECK(factory.create("SelectByRect") != nullptr);
+    CHECK(factory.getAllCommands().size() == 74);
 }
 #endif

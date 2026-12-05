@@ -2,7 +2,10 @@
 
 #include "Database/Asset.h"
 #include "Database/Project.h"
+#include "Database/Selection/SubObjectSelection.h"
 #include "Picking/AssetRayPicker/AssetRayPicker.h"
+#include "Picking/SelectionFrustum.h"
+#include "Picking/SelectionVisibilityBuffer.h"
 
 #include <glm/gtc/matrix_inverse.hpp>
 
@@ -67,6 +70,127 @@ PickResult AssetPicker::pickRay(const CADacomb::Ray& ray, const Project& project
     }
 
     return bestResult;
+}
+
+std::vector<SelectionEntry> AssetPicker::pickFrustum(const SelectionFrustum& worldFrustum, const Project& project, RectSelectionContainment containment, RectSelectionVisibility visibility) const
+{
+    std::vector<SelectionEntry> result;
+
+    if (visibility == RectSelectionVisibility::XRay)
+    {
+        for (const auto& asset : project.getAssets())
+        {
+            if (!asset || !asset->getVisible())
+            {
+                continue;
+            }
+
+            auto typePicker = factory.create(asset->getType());
+            if (!typePicker)
+            {
+                continue;
+            }
+
+            SelectionFrustum   localFrustum = worldFrustum.transformed(asset->getWorldTransform());
+            CADacomb::AABB3    aabb         = typePicker->getAABB(*asset);
+            FrustumContainment aabbClass    = localFrustum.classifyAABB(aabb);
+            if (aabbClass == FrustumContainment::Outside)
+            {
+                continue;
+            }
+
+            if (typePicker->supportsSubObjectFrustumPicking())
+            {
+                auto subSelection = typePicker->pickFrustum(localFrustum, *asset, containment);
+                if (subSelection && !subSelection->isEmpty())
+                {
+                    SelectionEntry entry;
+                    entry.setTargetGuid(asset->getId());
+                    entry.addSubObject(subSelection);
+                    result.push_back(std::move(entry));
+                }
+            }
+            else if (containment == RectSelectionContainment::Touch || aabbClass == FrustumContainment::Inside)
+            {
+                SelectionEntry entry;
+                entry.setTargetGuid(asset->getId());
+                result.push_back(std::move(entry));
+            }
+        }
+
+        return result;
+    }
+
+    std::vector<std::shared_ptr<const Asset>>    candidateAssets;
+    std::vector<std::unique_ptr<AssetRayPicker>> candidatePickers;
+    std::vector<SelectionFrustum>                candidateFrustums;
+    std::vector<FrustumContainment>              candidateContainment;
+    SelectionVisibilityBuffer                    visibilityBuffer(256);
+
+    for (const auto& asset : project.getAssets())
+    {
+        if (!asset || !asset->getVisible())
+        {
+            continue;
+        }
+
+        auto typePicker = factory.create(asset->getType());
+        if (!typePicker)
+        {
+            continue;
+        }
+
+        SelectionFrustum   localFrustum = worldFrustum.transformed(asset->getWorldTransform());
+        CADacomb::AABB3    aabb         = typePicker->getAABB(*asset);
+        FrustumContainment aabbClass    = localFrustum.classifyAABB(aabb);
+        if (aabbClass == FrustumContainment::Outside)
+        {
+            continue;
+        }
+
+        uint32_t candidateIndex = static_cast<uint32_t>(candidateAssets.size());
+        if (typePicker->supportsSubObjectFrustumPicking())
+        {
+            typePicker->rasterizeForVisibility(localFrustum, *asset, candidateIndex, visibilityBuffer);
+        }
+
+        candidateAssets.push_back(asset);
+        candidatePickers.push_back(std::move(typePicker));
+        candidateFrustums.push_back(localFrustum);
+        candidateContainment.push_back(aabbClass);
+    }
+
+    for (size_t i = 0; i < candidateAssets.size(); i++)
+    {
+        const auto& asset      = candidateAssets[i];
+        const auto& typePicker = candidatePickers[i];
+
+        if (typePicker->supportsSubObjectFrustumPicking())
+        {
+            std::set<size_t> visibleIds = visibilityBuffer.collectVisibleSubObjects(static_cast<uint32_t>(i));
+            if (visibleIds.empty())
+            {
+                continue;
+            }
+
+            auto subSelection = typePicker->buildVisibleSelection(candidateFrustums[i], *asset, containment, visibleIds);
+            if (subSelection && !subSelection->isEmpty())
+            {
+                SelectionEntry entry;
+                entry.setTargetGuid(asset->getId());
+                entry.addSubObject(subSelection);
+                result.push_back(std::move(entry));
+            }
+        }
+        else if (containment == RectSelectionContainment::Touch || candidateContainment[i] == FrustumContainment::Inside)
+        {
+            SelectionEntry entry;
+            entry.setTargetGuid(asset->getId());
+            result.push_back(std::move(entry));
+        }
+    }
+
+    return result;
 }
 
 bool AssetPicker::intersectAABB(const CADacomb::Ray& ray, const CADacomb::AABB3& aabb, double& outDistance)

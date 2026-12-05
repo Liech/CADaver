@@ -10,6 +10,9 @@
 #include "Database/Database.h"
 #include "Database/Preferences/RenderPreferences.h"
 #include "Database/Project.h"
+#include "Database/Selection/Selection.h"
+#include "Database/Selection/SelectionEntry.h"
+#include "Database/Selection/TriangleSubObjectSelection.h"
 #include "Execution/GatedDatabase.h"
 #include "Rendering/Renderer.h"
 #include "Rendering/SkeletonOverlayRenderer.h"
@@ -102,13 +105,14 @@ std::shared_ptr<const AnimationResource> TriangulationAssetRenderer::resolveActi
 
 void TriangulationAssetRenderer::rebuildVertices()
 {
-    rebuildVerticesAtTime(nullptr, nullptr, nullptr, 0.0);
+    rebuildVerticesAtTime(nullptr, nullptr, nullptr, 0.0, nullptr);
 }
 
 void TriangulationAssetRenderer::rebuildVerticesAtTime(const std::shared_ptr<const TriangulationSkinningResource>& skinningResource,
                                                        const std::shared_ptr<const SkeletonAsset>&                 skeletonAsset,
                                                        const std::shared_ptr<const AnimationResource>&             selectedAnimation,
-                                                       double                                                      animationTime)
+                                                       double                                                      animationTime,
+                                                       const TriangleSubObjectSelection*                           triangleSelection)
 {
     cachedVertices.clear();
     if (!asset || asset->getTriangulation().indices.empty())
@@ -163,7 +167,7 @@ void TriangulationAssetRenderer::rebuildVerticesAtTime(const std::shared_ptr<con
         }
 
         size_t    triIndex    = i / 3;
-        glm::vec3 renderColor = (lastSelectedTriangles.find(triIndex) != lastSelectedTriangles.end()) ? highlightColor : lastColor;
+        glm::vec3 renderColor = (triangleSelection && triangleSelection->contains(triIndex)) ? highlightColor : lastColor;
 
         cachedVertices.push_back({ p0, normal, renderColor });
         cachedVertices.push_back({ p1, normal, renderColor });
@@ -365,27 +369,8 @@ void TriangulationAssetRenderer::render(Renderer& renderer, GatedDatabase& gated
     meshParams.setTransformation(asset->getWorldTransform());
     meshParamsUbo->uploadToGPU(&meshParams, 1);
 
-    Polyglot::Node   selRes  = gatedDatabase.execute({
-      {      "type",       "GetAssetSelection" },
-      {   "version",                         1 },
-      { "assetGuid", asset->getId().toString() }
-    });
-    nlohmann::json   selJson = selRes.toJson();
-    std::set<size_t> currentSelectedTriangles;
-    if (selJson.value("type", "") == "GetAssetSelection")
-    {
-        const nlohmann::json& subObjects = selJson.at("selection").at("subObjects");
-        for (const auto& subObject : subObjects)
-        {
-            if (subObject.at("type").get<std::string>() == "Triangle")
-            {
-                for (const auto& idx : subObject.at("indices"))
-                {
-                    currentSelectedTriangles.insert(idx.get<size_t>());
-                }
-            }
-        }
-    }
+    const Selection& selection                = renderer.getSelection();
+    size_t           currentSelectionRevision = selection.getRevision();
 
     auto           activeAnimation = resolveActiveAnimation(renderer);
     CADacomb::GUID activeAnimGuid  = activeAnimation ? activeAnimation->getId() : CADacomb::GUID();
@@ -403,16 +388,31 @@ void TriangulationAssetRenderer::render(Renderer& renderer, GatedDatabase& gated
     }
 
     bool animationChanged = (activeAnimGuid != lastAnimationGuid) || (activeAnimation && currentTime != lastAnimationTime);
-    if (dirty || asset->getRevision() != lastRevision || lastColor != asset->getMeshColor() || currentSelectedTriangles != lastSelectedTriangles || animationChanged || !vertexBuffer)
+    if (dirty || asset->getRevision() != lastRevision || lastColor != asset->getMeshColor() || currentSelectionRevision != lastSelectionRevision || animationChanged || !vertexBuffer)
     {
         lastColor                       = asset->getMeshColor();
-        lastSelectedTriangles           = currentSelectedTriangles;
+        lastSelectionRevision           = currentSelectionRevision;
         lastAnimationGuid               = activeAnimGuid;
         lastAnimationTime               = currentTime;
         const Project& project          = renderer.getProject();
         auto           skinningResource = std::dynamic_pointer_cast<const TriangulationSkinningResource>(project.getLinkedAsset(asset->getId(), "Skinning"));
         auto           skeletonAsset    = skinningResource ? std::dynamic_pointer_cast<const SkeletonAsset>(project.getLinkedAsset(skinningResource->getId(), "Skeleton")) : nullptr;
-        rebuildVerticesAtTime(skinningResource, skeletonAsset, activeAnimation, currentTime);
+
+        const TriangleSubObjectSelection* triangleSelection = nullptr;
+        const SelectionEntry*             selectionEntry    = selection.findEntry(asset->getId());
+        if (selectionEntry)
+        {
+            for (const auto& subObj : selectionEntry->getSubObjects())
+            {
+                if (auto triSub = dynamic_cast<const TriangleSubObjectSelection*>(subObj.get()))
+                {
+                    triangleSelection = triSub;
+                    break;
+                }
+            }
+        }
+
+        rebuildVerticesAtTime(skinningResource, skeletonAsset, activeAnimation, currentTime, triangleSelection);
         if (vertexCount > 0)
         {
             if (drawCmd)

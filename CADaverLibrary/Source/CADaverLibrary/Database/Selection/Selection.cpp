@@ -8,6 +8,7 @@ void Selection::select(const SelectionEntry& entry)
 {
     entries.clear();
     entries.emplace(entry.getTargetGuid(), entry);
+    revision++;
 }
 
 void Selection::addSelection(const SelectionEntry& entry)
@@ -21,6 +22,7 @@ void Selection::addSelection(const SelectionEntry& entry)
     {
         entries.emplace(entry.getTargetGuid(), entry);
     }
+    revision++;
 }
 
 void Selection::removeSelection(const SelectionEntry& entry)
@@ -34,6 +36,7 @@ void Selection::removeSelection(const SelectionEntry& entry)
     if (!entry.hasSubObjects() || !it->second.hasSubObjects())
     {
         entries.erase(it);
+        revision++;
         return;
     }
 
@@ -42,21 +45,39 @@ void Selection::removeSelection(const SelectionEntry& entry)
     {
         entries.erase(it);
     }
+    revision++;
 }
 
 void Selection::deselect(const CADacomb::GUID& targetGuid)
 {
-    entries.erase(targetGuid);
+    if (entries.erase(targetGuid) > 0)
+    {
+        revision++;
+    }
 }
 
 void Selection::clear()
 {
-    entries.clear();
+    if (!entries.empty())
+    {
+        entries.clear();
+        revision++;
+    }
 }
 
 bool Selection::isSelected(const CADacomb::GUID& targetGuid) const
 {
     return entries.find(targetGuid) != entries.end();
+}
+
+const SelectionEntry* Selection::findEntry(const CADacomb::GUID& targetGuid) const
+{
+    auto it = entries.find(targetGuid);
+    if (it == entries.end())
+    {
+        return nullptr;
+    }
+    return &it->second;
 }
 
 std::vector<SelectionEntry> Selection::getEntries() const
@@ -68,6 +89,11 @@ std::vector<SelectionEntry> Selection::getEntries() const
         result.push_back(pair.second);
     }
     return result;
+}
+
+size_t Selection::getRevision() const
+{
+    return revision;
 }
 
 nlohmann::json Selection::toJson() const
@@ -97,6 +123,7 @@ void Selection::fromJson(const nlohmann::json& jsonObject)
             entries.emplace(entry.getTargetGuid(), std::move(entry));
         }
     }
+    revision++;
 }
 
 #ifdef ISTESTPROJECT
@@ -204,5 +231,7 @@ TEST_CASE("Selection/MergeAndRemoveSubObjects")
 
     CHECK(!selection.isSelected(guid));
     CHECK(selection.getEntries().empty());
+    CHECK(selection.findEntry(guid) == nullptr);
+    CHECK(selection.getRevision() >= 4);
 }
 #endif
