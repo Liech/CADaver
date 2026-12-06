@@ -89,8 +89,8 @@ nlohmann::json ExtrudeCadFacesCommand::execute(Database& database)
     try
     {
         CADacomb::CAD::KernelSm kernel;
-        previousShape = std::shared_ptr<CADacomb::CAD::Shape>(kernel.extrudeFaces(cadAsset->getCadShape(), {}, 0.0));
-        extrudedShape = std::shared_ptr<CADacomb::CAD::Shape>(kernel.extrudeFaces(cadAsset->getCadShape(), faceIndices, distance));
+        previousShape = std::shared_ptr<CADacomb::CAD::Shape>(kernel.getOperations().extrudeFaces(cadAsset->getCadShape(), {}, 0.0));
+        extrudedShape = std::shared_ptr<CADacomb::CAD::Shape>(kernel.getOperations().extrudeFaces(cadAsset->getCadShape(), faceIndices, distance));
         cadAsset->setCadShape(extrudedShape);
         database.getSelection().clear();
     }
@@ -154,7 +154,7 @@ size_t ExtrudeCadFacesCommand::getUndoSize() const
 TEST_CASE("ExtrudeCadFacesCommand/ExtrudeBoxFaceAndUndoRedo")
 {
     CADacomb::CAD::KernelSm kernel;
-    auto                    box = kernel.createBox(glm::dvec3(0.0, 0.0, 0.0), glm::dvec3(2.0, 2.0, 2.0));
+    auto                    box = kernel.getShapeBuilder().createBox(glm::dvec3(0.0, 0.0, 0.0), glm::dvec3(2.0, 2.0, 2.0));
 
     auto asset = std::make_shared<CadAsset>();
     asset->setCadShape(std::shared_ptr<CADacomb::CAD::Shape>(std::move(box)));
@@ -194,7 +194,7 @@ TEST_CASE("ExtrudeCadFacesCommand/ExtrudeBoxFaceAndUndoRedo")
 TEST_CASE("ExtrudeCadFacesCommand/CutEntireSolidReturnsErrorAndKeepsAssetIntact")
 {
     CADacomb::CAD::KernelSm kernel;
-    auto                    box = kernel.createBox(glm::dvec3(0.0, 0.0, 0.0), glm::dvec3(2.0, 2.0, 2.0));
+    auto                    box = kernel.getShapeBuilder().createBox(glm::dvec3(0.0, 0.0, 0.0), glm::dvec3(2.0, 2.0, 2.0));
 
     auto asset = std::make_shared<CadAsset>();
     asset->setCadShape(std::shared_ptr<CADacomb::CAD::Shape>(std::move(box)));

@@ -26,7 +26,7 @@ bool CadAssetSaver::save(const Asset& asset, const Polyglot::Node& destination) 
     if (IOValueGrabber::isFunction(destination))
     {
         std::ostringstream stream(std::ios::binary);
-        kernel.saveStepStream(cadAsset.getCadShape(), stream, cadAsset.getName());
+        kernel.getStepIO().saveStepStream(cadAsset.getCadShape(), stream, cadAsset.getName());
         bar.addProgress(1);
         if (bar.isCanceled())
         {
@@ -50,7 +50,7 @@ bool CadAssetSaver::save(const Asset& asset, const Polyglot::Node& destination) 
         {
             targetPath = cadAsset.getName() + ".step";
         }
-        kernel.saveStepFile(cadAsset.getCadShape(), targetPath, cadAsset.getName());
+        kernel.getStepIO().saveStepFile(cadAsset.getCadShape(), targetPath, cadAsset.getName());
         bar.addProgress(1);
         if (bar.isCanceled())
         {
@@ -74,7 +74,7 @@ bool CadAssetSaver::save(const Asset& asset, const Polyglot::Node& destination) 
 TEST_CASE("CadAssetSaver/SavesStepInLocalCoordinates")
 {
     CADacomb::CAD::KernelSm kernel;
-    auto                    box = kernel.createBox(glm::dvec3(0.0, 0.0, 0.0), glm::dvec3(2.0, 2.0, 2.0));
+    auto                    box = kernel.getShapeBuilder().createBox(glm::dvec3(0.0, 0.0, 0.0), glm::dvec3(2.0, 2.0, 2.0));
 
     Project project;
     auto    asset = std::make_shared<CadAsset>();

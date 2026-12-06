@@ -383,7 +383,7 @@ TEST_CASE("StepTimeCommand/CadAssetRigidBodySimulation")
     Database db;
 
     CADacomb::CAD::KernelSm kernel;
-    auto                    floorSolid = kernel.createBox(glm::dvec3(-10.0, -0.5, -10.0), glm::dvec3(20.0, 1.0, 20.0));
+    auto                    floorSolid = kernel.getShapeBuilder().createBox(glm::dvec3(-10.0, -0.5, -10.0), glm::dvec3(20.0, 1.0, 20.0));
     auto                    floorAsset = std::make_shared<CadAsset>();
     floorAsset->setName("CadFloor");
     floorAsset->setCadShape(std::shared_ptr<CADacomb::CAD::Shape>(std::move(floorSolid)));
@@ -397,7 +397,7 @@ TEST_CASE("StepTimeCommand/CadAssetRigidBodySimulation")
     });
     floorRbCmd.execute(db);
 
-    auto boxSolid = kernel.createBox(glm::dvec3(-0.5, -0.5, -0.5), glm::dvec3(1.0, 1.0, 1.0));
+    auto boxSolid = kernel.getShapeBuilder().createBox(glm::dvec3(-0.5, -0.5, -0.5), glm::dvec3(1.0, 1.0, 1.0));
     auto boxAsset = std::make_shared<CadAsset>();
     boxAsset->setName("CadBox");
     boxAsset->setCadShape(std::shared_ptr<CADacomb::CAD::Shape>(std::move(boxSolid)));

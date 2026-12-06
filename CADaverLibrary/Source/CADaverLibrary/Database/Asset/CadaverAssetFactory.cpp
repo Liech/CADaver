@@ -77,7 +77,7 @@ TEST_CASE("CadaverAssetFactory/RegistryRoundTripAllAssetTypes")
     CADacomb::CAD::KernelSm kernel;
     auto                    cadAsset = std::make_shared<CadAsset>();
     cadAsset->setName("CadPart");
-    cadAsset->setCadShape(std::shared_ptr<CADacomb::CAD::Shape>(kernel.createBox(glm::dvec3(0.0), glm::dvec3(1.0, 2.0, 3.0))));
+    cadAsset->setCadShape(std::shared_ptr<CADacomb::CAD::Shape>(kernel.getShapeBuilder().createBox(glm::dvec3(0.0), glm::dvec3(1.0, 2.0, 3.0))));
     project.addAsset(cadAsset);
     glm::dmat4 cadTransform = glm::translate(glm::dmat4(1.0), glm::dvec3(4.0, 5.0, 6.0));
     REQUIRE(project.setAssetTransformation(cadAsset->getId(), cadTransform));
@@ -196,7 +196,7 @@ TEST_CASE("CadaverAssetFactory/UndoSnapshotZeroOneAndAllAssets")
     CADacomb::CAD::KernelSm kernel;
     auto                    cadAsset = std::make_shared<CadAsset>();
     cadAsset->setName("CadTwo");
-    cadAsset->setCadShape(std::shared_ptr<CADacomb::CAD::Shape>(kernel.createBox(glm::dvec3(0.0), glm::dvec3(2.0))));
+    cadAsset->setCadShape(std::shared_ptr<CADacomb::CAD::Shape>(kernel.getShapeBuilder().createBox(glm::dvec3(0.0), glm::dvec3(2.0))));
     project.addAsset(cadAsset);
 
     glm::dmat4 initialTriTf = glm::translate(glm::dmat4(1.0), glm::dvec3(1.0, 0.0, 0.0));

@@ -22,7 +22,7 @@ std::shared_ptr<Asset> CadAssetLoader::load(const std::string& name, const Polyg
     if (IOValueGrabber::isFilePath(source))
     {
         bar.addProgress(1);
-        shapes = kernel.loadStepFile(IOValueGrabber::grabFilePath(source));
+        shapes = kernel.getStepIO().loadStepFile(IOValueGrabber::grabFilePath(source));
     }
     else
     {
@@ -31,7 +31,7 @@ std::shared_ptr<Asset> CadAssetLoader::load(const std::string& name, const Polyg
         if (!bytes.empty())
         {
             std::istringstream stream(std::string(bytes.begin(), bytes.end()), std::ios::binary);
-            shapes = kernel.loadStepStream(stream);
+            shapes = kernel.getStepIO().loadStepStream(stream);
         }
     }
     bar.addProgress(1);

@@ -84,7 +84,7 @@ std::shared_ptr<TriangulationAsset> AssetConverter::cadToStl(const CadAsset& ass
     CADacomb::CAD::KernelSm            kernel;
     CADacomb::CAD::TessellationOptions options;
     options.setChordHeightTolerance(precision);
-    std::unique_ptr<CADacomb::Triangulation> newTri = kernel.tessellate(asset.getCadShape(), options);
+    std::unique_ptr<CADacomb::Triangulation> newTri = kernel.getTessellator().tessellate(asset.getCadShape(), options);
 
     if ((!newTri || newTri->vertices.empty()) && !asset.getTriangulation().vertices.empty())
     {

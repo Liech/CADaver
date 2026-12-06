@@ -251,7 +251,7 @@ std::shared_ptr<SubObjectSelection> CadAssetRayPicker::buildVisibleSelection(con
 TEST_CASE("CadAssetRayPicker/PicksSingleFaceAndFrustumModesOnBox")
 {
     CADacomb::CAD::KernelSm kernel;
-    auto                    box = kernel.createBox(glm::dvec3(-1.0, -1.0, -1.0), glm::dvec3(2.0, 2.0, 2.0));
+    auto                    box = kernel.getShapeBuilder().createBox(glm::dvec3(-1.0, -1.0, -1.0), glm::dvec3(2.0, 2.0, 2.0));
 
     CadAsset asset;
     asset.setCadShape(std::shared_ptr<CADacomb::CAD::Shape>(std::move(box)));

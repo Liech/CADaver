@@ -104,7 +104,7 @@ void CadAsset::triangulateShape()
         CADacomb::CAD::KernelSm            kernel;
         CADacomb::CAD::TessellationOptions options;
         options.setChordHeightTolerance(0.1);
-        triangulation = kernel.tessellateWithFaceIndices(*cadShape, options, triangleFaceIndices);
+        triangulation = kernel.getTessellator().tessellateWithFaceIndices(*cadShape, options, triangleFaceIndices);
     }
     else
     {
@@ -122,7 +122,7 @@ nlohmann::json CadAsset::toJson(CADacomb::Scene::ResourceStore& resourceStore) c
     {
         CADacomb::CAD::KernelSm kernel;
         std::ostringstream      stream(std::ios::binary);
-        kernel.saveStepStream(*cadShape, stream, getName());
+        kernel.getStepIO().saveStepStream(*cadShape, stream, getName());
         std::string          stepStr = stream.str();
         std::vector<uint8_t> bytes(stepStr.begin(), stepStr.end());
         resourceKey = resourceStore.write(getId().toString() + ".step", bytes);
@@ -156,7 +156,7 @@ void CadAsset::fromJson(const nlohmann::json& json, const CADacomb::Scene::Resou
         std::vector<uint8_t>                               bytes = resourceStore.read(resourceKey);
         std::istringstream                                 stream(std::string(bytes.begin(), bytes.end()), std::ios::binary);
         CADacomb::CAD::KernelSm                            kernel;
-        std::vector<std::unique_ptr<CADacomb::CAD::Shape>> shapes = kernel.loadStepStream(stream);
+        std::vector<std::unique_ptr<CADacomb::CAD::Shape>> shapes = kernel.getStepIO().loadStepStream(stream);
 
         if (shapes.empty() || !shapes[0])
         {
@@ -190,7 +190,7 @@ TEST_CASE("CadAsset/getSizeInBytes")
 TEST_CASE("CadAsset/JsonRoundTripWithResourceStore")
 {
     CADacomb::CAD::KernelSm kernel;
-    auto                    box = kernel.createBox(glm::dvec3(0.0, 0.0, 0.0), glm::dvec3(2.0, 3.0, 4.0));
+    auto                    box = kernel.getShapeBuilder().createBox(glm::dvec3(0.0, 0.0, 0.0), glm::dvec3(2.0, 3.0, 4.0));
 
     CadAsset original;
     original.setName("BlockCad");

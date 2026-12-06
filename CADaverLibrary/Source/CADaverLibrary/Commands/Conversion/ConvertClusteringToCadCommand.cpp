@@ -254,8 +254,8 @@ TEST_CASE("ConvertClusteringToCadCommand/BoxToCadAsset")
 
     CADacomb::CAD::KernelSm kernel;
     std::string             tempStep = "temp_roundtrip_cube.step";
-    kernel.saveStepFile(cadAsset->getCadShape(), tempStep, "cube_roundtrip");
-    std::vector<std::unique_ptr<CADacomb::CAD::Shape>> reloaded = kernel.loadStepFile(tempStep);
+    kernel.getStepIO().saveStepFile(cadAsset->getCadShape(), tempStep, "cube_roundtrip");
+    std::vector<std::unique_ptr<CADacomb::CAD::Shape>> reloaded = kernel.getStepIO().loadStepFile(tempStep);
     std::remove(tempStep.c_str());
     REQUIRE(!reloaded.empty());
     REQUIRE(reloaded[0] != nullptr);
@@ -274,10 +274,10 @@ TEST_CASE("ConvertClusteringToCadCommand/CylinderToCadAsset")
 {
     Database                db;
     CADacomb::CAD::KernelSm kernel;
-    auto                    cylSolid = kernel.createCylinder(glm::dvec3(0.0, 0.0, 0.0), 5.0, 10.0);
+    auto                    cylSolid = kernel.getShapeBuilder().createCylinder(glm::dvec3(0.0, 0.0, 0.0), 5.0, 10.0);
 
     CADacomb::CAD::TessellationOptions tessOpts;
-    auto                               tri      = kernel.tessellate(*cylSolid, tessOpts);
+    auto                               tri      = kernel.getTessellator().tessellate(*cylSolid, tessOpts);
     auto                               triAsset = std::make_shared<TriangulationAsset>();
     triAsset->setName("Cylinder");
     triAsset->setTriangulation(std::move(tri));
