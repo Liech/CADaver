@@ -256,16 +256,7 @@ void Renderer::renderUi()
 
 glm::vec4 Renderer::getClearColor() const
 {
-    Polyglot::Node response = gatedDatabase.execute({
-      {    "type", "GetUIPreferences" },
-      { "version",                  1 }
-    });
-    UIPreferences  uiPreferences;
-    if (response.contains("preferences"))
-    {
-        uiPreferences.fromNode(response["preferences"]);
-    }
-    return uiPreferences.getBackgroundColor();
+    return gatedDatabase.get().getPreferences().getUIPreferences().getBackgroundColor();
 }
 
 Vulcant::VulcantDevice& Renderer::getDevice() const
@@ -301,6 +292,11 @@ const Project& Renderer::getProject() const
 const Selection& Renderer::getSelection() const
 {
     return gatedDatabase.get().getSelection();
+}
+
+const RenderPreferences& Renderer::getRenderPreferences() const
+{
+    return gatedDatabase.get().getPreferences().getRenderPreferences();
 }
 
 CadExtrudePreviewState& Renderer::getCadExtrudePreviewState()

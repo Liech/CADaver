@@ -1,12 +1,12 @@
 ﻿#include "Rendering/Asset/TriangulationAssetRenderer.h"
 
+#include "Database/Asset/Geometry/TriangulationAsset.h"
 #include "Database/Asset/Resource/AnimationResource.h"
 #include "Database/Asset/Resource/FaceValuesResource.h"
-#include "Database/Asset/SkeletonAsset.h"
 #include "Database/Asset/Resource/TextureResource.h"
-#include "Database/Asset/Geometry/TriangulationAsset.h"
 #include "Database/Asset/Resource/TriangulationSkinningResource.h"
 #include "Database/Asset/Resource/UVResource.h"
+#include "Database/Asset/SkeletonAsset.h"
 #include "Database/Database.h"
 #include "Database/Preferences/RenderPreferences.h"
 #include "Database/Project.h"
@@ -14,22 +14,22 @@
 #include "Database/Selection/SelectionEntry.h"
 #include "Database/Selection/TriangleSubObjectSelection.h"
 #include "Execution/GatedDatabase.h"
-#include "Rendering/Renderer.h"
 #include "Rendering/Overlay/SkeletonOverlayRenderer.h"
+#include "Rendering/Renderer.h"
 #include "Rendering/Triangulation/DefaultSurfaceModule.h"
 #include "Rendering/Triangulation/IndexedFaceColorModule.h"
 #include "Rendering/Triangulation/TexturedSurfaceModule.h"
 #include "Rendering/Triangulation/TriangulationSurfaceModule.h"
 #include "Selection/SelectionMask_frag.h"
 #include "Triangulation/Triangulation_vert.h"
-#include "Vulcant/Interface/Resource/VulcantBuffer.h"
-#include "Vulcant/Interface/VulcantDevice.h"
 #include "Vulcant/Interface/Graphic/VulcantGraphicCommand.h"
 #include "Vulcant/Interface/Graphic/VulcantGraphicPipeline.h"
-#include "Vulcant/Interface/Resource/VulcantImage.h"
 #include "Vulcant/Interface/Graphic/VulcantRasterizationConfig.h"
+#include "Vulcant/Interface/Resource/VulcantBuffer.h"
+#include "Vulcant/Interface/Resource/VulcantImage.h"
 #include "Vulcant/Interface/Resource/VulcantResource.h"
 #include "Vulcant/Interface/Resource/VulcantSet.h"
+#include "Vulcant/Interface/VulcantDevice.h"
 #include "Vulcant/Interface/VulcantShader.h"
 
 TriangulationAssetRenderer::TriangulationAssetRenderer()
@@ -335,15 +335,7 @@ void TriangulationAssetRenderer::render(Renderer& renderer, GatedDatabase& gated
         dirty = true;
     }
 
-    Polyglot::Node    renderPrefRes = gatedDatabase.execute({
-      {    "type", "GetRenderPreferences" },
-      { "version",                      1 }
-    });
-    RenderPreferences renderPreferences;
-    if (renderPrefRes.contains("preferences"))
-    {
-        renderPreferences.fromNode(renderPrefRes["preferences"]);
-    }
+    const RenderPreferences& renderPreferences = renderer.getRenderPreferences();
 
     const Vulcant::VulcantImage* targetColor = &renderer.getColor();
     glm::ivec2                   targetRes   = targetColor->getResolution();

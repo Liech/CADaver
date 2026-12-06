@@ -37,6 +37,8 @@ class GatedDatabase
     void undo(UndoContainer& container);
     void redo(UndoContainer& container);
 
+    size_t getStateRevision() const;
+
     bool hasActiveTasks() const;
     void cancelAllTasks();
 
@@ -47,7 +49,8 @@ class GatedDatabase
     void setSuccessCallback(std::function<void(const std::string&)> callback);
 
   private:
-    void log(const std::string& msg);
+    static bool isReadOnlyCommand(const std::string& commandType);
+    void        log(const std::string& msg);
 
     Database                                                    database;
     CommandFactory                                              commandFactory;
@@ -60,5 +63,6 @@ class GatedDatabase
     std::condition_variable                                     workerCv;
     std::vector<CADacomb::GUID>                                 activeTaskGuids;
     size_t                                                      activeWorkerCount = 0;
+    size_t                                                      stateRevision     = 0;
     bool                                                        recursionLock     = false;
 };

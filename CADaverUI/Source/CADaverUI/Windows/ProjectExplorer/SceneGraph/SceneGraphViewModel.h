@@ -7,6 +7,7 @@
 #include "Windows/ProjectExplorer/SceneGraph/SceneGraphNodeItem.h"
 
 #include <cstddef>
+#include <limits>
 #include <unordered_map>
 #include <vector>
 
@@ -40,4 +41,6 @@ class SceneGraphViewModel
     std::vector<SceneGraphNodeItem>         nodes;
     std::vector<SceneGraphConnectionItem>   connections;
     std::unordered_map<std::string, size_t> nodeIndexByGuid;
+    const GatedDatabase*                    lastDatabase      = nullptr;
+    size_t                                  lastStateRevision = std::numeric_limits<size_t>::max();
 };

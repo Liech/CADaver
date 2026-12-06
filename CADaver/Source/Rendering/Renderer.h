@@ -16,6 +16,7 @@ class CadExtrudePreviewRenderer;
 class CadExtrudePreviewState;
 class GatedDatabase;
 class Project;
+class RenderPreferences;
 class Selection;
 class SelectionOutlineRenderer;
 
@@ -40,14 +41,15 @@ class Renderer
     void render(const Vulcant::Toolkit::SceneData& sceneData);
     void beginUiFrame();
 
-    Vulcant::VulcantDevice& getDevice() const;
-    Vulcant::VulcantImage&  getColor() const;
-    Vulcant::VulcantImage&  getDepth() const;
-    Vulcant::VulcantImage&  getNormal() const;
-    Vulcant::VulcantImage&  getResult() const;
-    const Project&          getProject() const;
-    const Selection&        getSelection() const;
-    CadExtrudePreviewState& getCadExtrudePreviewState();
+    Vulcant::VulcantDevice&  getDevice() const;
+    Vulcant::VulcantImage&   getColor() const;
+    Vulcant::VulcantImage&   getDepth() const;
+    Vulcant::VulcantImage&   getNormal() const;
+    Vulcant::VulcantImage&   getResult() const;
+    const Project&           getProject() const;
+    const Selection&         getSelection() const;
+    const RenderPreferences& getRenderPreferences() const;
+    CadExtrudePreviewState&  getCadExtrudePreviewState();
 
   private:
     glm::vec4 getClearColor() const;

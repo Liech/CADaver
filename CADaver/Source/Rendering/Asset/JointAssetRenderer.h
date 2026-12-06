@@ -24,6 +24,7 @@ namespace Vulcant
 }
 
 class JointAsset;
+class Project;
 class Renderer;
 
 // Renders a centered 3D wireframe glyph for a JointAsset that conveys preset, swing type, limits, motors, breakable, and enabled state.
@@ -40,7 +41,7 @@ class JointAssetRenderer : public AssetRenderer
     void        initializeResources(Renderer& renderer);
     void        ensurePipeline(Renderer& renderer);
     void        invalidatePipeline();
-    void        resolveJointState(GatedDatabase& gatedDatabase);
+    void        resolveJointState(const Project& project);
     std::string buildStateSignature() const;
     void        rebuildGeometry();
     void        appendOutlineQuad(const glm::vec3& p0, const glm::vec3& p1);

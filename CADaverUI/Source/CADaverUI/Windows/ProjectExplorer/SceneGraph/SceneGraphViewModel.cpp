@@ -18,6 +18,12 @@ SceneGraphViewModel::~SceneGraphViewModel() {}
 
 void SceneGraphViewModel::refresh(GatedDatabase& gatedDatabase)
 {
+    size_t currentRevision = gatedDatabase.getStateRevision();
+    if (lastDatabase == &gatedDatabase && lastStateRevision == currentRevision)
+    {
+        return;
+    }
+
     nodes.clear();
     connections.clear();
     nodeIndexByGuid.clear();
@@ -195,6 +201,9 @@ void SceneGraphViewModel::refresh(GatedDatabase& gatedDatabase)
             nodeItem.setIsFree(true);
         }
     }
+
+    lastDatabase      = &gatedDatabase;
+    lastStateRevision = currentRevision;
 }
 
 const CADacomb::GUID& SceneGraphViewModel::getRootNode() const

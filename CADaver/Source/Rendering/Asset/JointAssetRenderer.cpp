@@ -7,9 +7,15 @@
 #include "CADacomb/Physics/Joint/JointMotorMode.h"
 #include "CADacomb/Physics/Joint/JointPreset.h"
 #include "CADacomb/Physics/Joint/JointSwingType.h"
+#include "CADacomb/Scene/SceneGraph/ConnectionMode.h"
+#include "CADacomb/Scene/SceneGraph/PortConnection.h"
+#include "CADacomb/Scene/SceneGraph/SceneGraph.h"
 #include "Database/Asset/Joint/JointAsset.h"
+#include "Database/Asset/Joint/JointBreakResource.h"
+#include "Database/Asset/Joint/JointLimitResource.h"
+#include "Database/Asset/Joint/JointMotorResource.h"
+#include "Database/Project.h"
 #include "Database/Selection/Selection.h"
-#include "Execution/GatedDatabase.h"
 #include "Rendering/Renderer.h"
 #include "Vulcant/Interface/Graphic/VulcantCullMode.h"
 #include "Vulcant/Interface/Graphic/VulcantGraphicCommand.h"
@@ -24,7 +30,6 @@
 
 #include <algorithm>
 #include <cmath>
-#include <nlohmann/json.hpp>
 #include <sstream>
 
 JointAssetRenderer::JointAssetRenderer() {}
@@ -88,7 +93,7 @@ void JointAssetRenderer::invalidatePipeline()
     outlinePipeline.reset();
 }
 
-void JointAssetRenderer::resolveJointState(GatedDatabase& gatedDatabase)
+void JointAssetRenderer::resolveJointState(const Project& project)
 {
     for (size_t i = 0; i < 6; i++)
     {
@@ -132,99 +137,45 @@ void JointAssetRenderer::resolveJointState(GatedDatabase& gatedDatabase)
         }
     }
 
-    std::string    jointId  = asset->getId().toString();
-    nlohmann::json connsRes = gatedDatabase
-                                .execute({
-                                  {    "type", "GetNodeConnections" },
-                                  { "version",                    1 },
-                                  {    "node",              jointId }
-    })
-                                .toJson();
-    if (connsRes.value("type", "") != "GetNodeConnections")
+    std::shared_ptr<const CADacomb::SceneGraph::SceneGraph> graph = project.getSceneGraph().lock();
+    if (!graph)
     {
         return;
     }
 
-    for (const nlohmann::json& conn : connsRes.at("connections"))
+    const CADacomb::GUID& jointId = asset->getId();
+    for (const std::weak_ptr<const CADacomb::SceneGraph::PortConnection>& weakConn : graph->getConnections(jointId))
     {
-        if (conn.value("Mode", "") != "Link" || conn.value("ParentNodeId", "") != jointId)
-        {
-            continue;
-        }
-        std::string childId = conn.value("ChildNodeId", "");
-        if (childId.empty())
+        std::shared_ptr<const CADacomb::SceneGraph::PortConnection> conn = weakConn.lock();
+        if (!conn || conn->getMode() != CADacomb::SceneGraph::ConnectionMode::Link || conn->getParentNodeId() != jointId)
         {
             continue;
         }
 
-        nlohmann::json limitRes = gatedDatabase
-                                    .execute({
-                                      {    "type", "GetJointLimit" },
-                                      { "version",               1 },
-                                      {   "asset",         childId }
-        })
-                                    .toJson();
-        if (limitRes.value("type", "") == "GetJointLimit")
+        std::shared_ptr<const Asset> linked = project.getAsset(conn->getChildNodeId());
+        if (!linked)
         {
-            size_t                          idx  = CADacomb::Physics::jointAxisIndex(CADacomb::Physics::jointAxisFromString(limitRes.at("axis").get<std::string>()));
-            CADacomb::Physics::JointDofMode mode = CADacomb::Physics::jointDofModeFromString(limitRes.at("hardMode").get<std::string>());
-            if (mode == CADacomb::Physics::JointDofMode::Free)
-            {
-                hardLimits[idx] = CADacomb::Physics::HardLimit::makeFree();
-            }
-            else if (mode == CADacomb::Physics::JointDofMode::Limited)
-            {
-                hardLimits[idx] = CADacomb::Physics::HardLimit::makeLimited(limitRes.at("hardMin").get<double>(), limitRes.at("hardMax").get<double>());
-            }
-            else
-            {
-                hardLimits[idx] = CADacomb::Physics::HardLimit::makeLocked();
-            }
-
-            if (limitRes.value("softEnabled", false))
-            {
-                softLimits[idx] = CADacomb::Physics::SoftLimit(
-                  limitRes.at("softMin").get<double>(), limitRes.at("softMax").get<double>(), limitRes.at("softStiffness").get<double>(), limitRes.at("softDamping").get<double>());
-            }
             continue;
         }
 
-        nlohmann::json motorRes = gatedDatabase
-                                    .execute({
-                                      {    "type", "GetJointMotor" },
-                                      { "version",               1 },
-                                      {   "asset",         childId }
-        })
-                                    .toJson();
-        if (motorRes.value("type", "") == "GetJointMotor")
+        if (auto limitRes = std::dynamic_pointer_cast<const JointLimitResource>(linked))
         {
-            size_t                            idx  = CADacomb::Physics::jointAxisIndex(CADacomb::Physics::jointAxisFromString(motorRes.at("axis").get<std::string>()));
-            CADacomb::Physics::JointMotorMode mode = CADacomb::Physics::jointMotorModeFromString(motorRes.at("mode").get<std::string>());
-            if (mode == CADacomb::Physics::JointMotorMode::Position)
+            size_t idx      = CADacomb::Physics::jointAxisIndex(limitRes->getAxis());
+            hardLimits[idx] = limitRes->getHardLimit();
+            if (limitRes->getSoftLimit().isEnabled())
             {
-                motors[idx] = CADacomb::Physics::JointMotor::makePosition(
-                  motorRes.at("targetPosition").get<double>(), motorRes.at("stiffness").get<double>(), motorRes.at("damping").get<double>(), motorRes.at("maxForce").get<double>());
+                softLimits[idx] = limitRes->getSoftLimit();
             }
-            else if (mode == CADacomb::Physics::JointMotorMode::Velocity)
-            {
-                motors[idx] = CADacomb::Physics::JointMotor::makeVelocity(motorRes.at("targetVelocity").get<double>(), motorRes.at("maxForce").get<double>());
-            }
-            continue;
         }
-
-        nlohmann::json breakRes = gatedDatabase
-                                    .execute({
-                                      {    "type", "GetJointBreak" },
-                                      { "version",               1 },
-                                      {   "asset",         childId }
-        })
-                                    .toJson();
-        if (breakRes.value("type", "") == "GetJointBreak")
+        else if (auto motorRes = std::dynamic_pointer_cast<const JointMotorResource>(linked))
         {
-            bool   en = breakRes.value("enabled", false);
-            double mf = breakRes.value("maxForce", 0.0);
-            double mt = breakRes.value("maxTorque", 0.0);
-            if (en && (mf > 0.0 || mt > 0.0))
+            size_t idx  = CADacomb::Physics::jointAxisIndex(motorRes->getAxis());
+            motors[idx] = motorRes->getMotor();
+        }
+        else if (auto breakRes = std::dynamic_pointer_cast<const JointBreakResource>(linked))
+        {
+            const CADacomb::Physics::JointBreakConfig& cfg = breakRes->getBreakConfig();
+            if (cfg.isEnabled() && (cfg.getMaxForce() > 0.0 || cfg.getMaxTorque() > 0.0))
             {
                 breakable = true;
             }
@@ -589,7 +540,7 @@ void JointAssetRenderer::rebuildGeometry()
     vertexCount = static_cast<uint32_t>(cachedVertices.size());
 }
 
-void JointAssetRenderer::render(Renderer& renderer, GatedDatabase& gatedDatabase, const Vulcant::Toolkit::SceneData& sceneData)
+void JointAssetRenderer::render(Renderer& renderer, GatedDatabase&, const Vulcant::Toolkit::SceneData& sceneData)
 {
     if (!asset)
     {
@@ -614,7 +565,7 @@ void JointAssetRenderer::render(Renderer& renderer, GatedDatabase& gatedDatabase
         lastResolution = targetRes;
     }
 
-    resolveJointState(gatedDatabase);
+    resolveJointState(renderer.getProject());
     std::string signature = buildStateSignature();
     if (dirty || signature != lastSignature)
     {

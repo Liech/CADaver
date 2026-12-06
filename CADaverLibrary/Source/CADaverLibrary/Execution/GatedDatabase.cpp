@@ -73,12 +73,18 @@ Polyglot::Node GatedDatabase::execute(const Polyglot::Node& command)
     if (recursionLock)
     {
         Polyglot::Node result = ErrorResult("", "Locked", "Only one command can be executed at a time").toNode();
-        log("OUT: " + result.toJson().dump(4));
+        if (logCallback)
+        {
+            log("OUT: " + result.toJson().dump(4));
+        }
         return result;
     }
 
     std::string commandType;
-    log("IN: " + commandNode.toJson().dump(4));
+    if (logCallback)
+    {
+        log("IN: " + commandNode.toJson().dump(4));
+    }
     try
     {
         commandType = static_cast<std::string>(commandNode["type"]);
@@ -88,7 +94,10 @@ Polyglot::Node GatedDatabase::execute(const Polyglot::Node& command)
         if (!cmd)
         {
             Polyglot::Node result = ErrorResult(commandType, "UnknownCommand", "Unknown command type: " + commandType).toNode();
-            log("OUT: " + result.toJson().dump(4));
+            if (logCallback)
+            {
+                log("OUT: " + result.toJson().dump(4));
+            }
             return result;
         }
 
@@ -105,18 +114,29 @@ Polyglot::Node GatedDatabase::execute(const Polyglot::Node& command)
         std::string resultType = result.at("type").get<std::string>();
         assert(resultType == cmd->getType() || resultType == "Error");
 
+        if (resultType == cmd->getType() && !isReadOnlyCommand(commandType))
+        {
+            stateRevision++;
+        }
+
         if (undoCallback && resultType == cmd->getType() && cmd->isUndoable())
         {
             undoCallback(std::make_unique<UndoContainer>(std::move(cmd)));
         }
-        log("OUT: " + result.dump(4));
+        if (logCallback)
+        {
+            log("OUT: " + result.dump(4));
+        }
         return Polyglot::Node(result);
     }
     catch (const std::exception& e)
     {
         recursionLock         = false;
         Polyglot::Node result = ErrorResult(commandType, "Exception", e.what()).toNode();
-        log("OUT: " + result.toJson().dump(4));
+        if (logCallback)
+        {
+            log("OUT: " + result.toJson().dump(4));
+        }
         return result;
     }
 }
@@ -132,6 +152,7 @@ void GatedDatabase::undo(UndoContainer& container)
     recursionLock = true;
     container.undo(database);
     recursionLock = false;
+    stateRevision++;
 }
 
 void GatedDatabase::redo(UndoContainer& container)
@@ -145,6 +166,22 @@ void GatedDatabase::redo(UndoContainer& container)
     recursionLock = true;
     container.redo(database);
     recursionLock = false;
+    stateRevision++;
+}
+
+size_t GatedDatabase::getStateRevision() const
+{
+    return stateRevision;
+}
+
+bool GatedDatabase::isReadOnlyCommand(const std::string& commandType)
+{
+    if (commandType.rfind("Get", 0) == 0 || commandType.rfind("Can", 0) == 0 || commandType.rfind("Pick", 0) == 0 || commandType == "Search" || commandType == "StepTime" ||
+        commandType == "UpdateConnectionParameters")
+    {
+        return true;
+    }
+    return false;
 }
 
 void GatedDatabase::log(const std::string& msg)
@@ -591,7 +628,11 @@ std::future<Polyglot::Node> GatedDatabase::executeAsync(const Polyglot::Node& co
                   }
               }
 
-              log("OUT: " + executionResult.dump(4));
+              stateRevision++;
+              if (logCallback)
+              {
+                  log("OUT: " + executionResult.dump(4));
+              }
 
               {
                   std::lock_guard<std::mutex> lock(tasksMutex);
