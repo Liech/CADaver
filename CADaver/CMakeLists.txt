@@ -9,6 +9,11 @@ find_package(imguizmo CONFIG REQUIRED)
 if(NOT TARGET Vulcant::Vulcant)
     find_package(Vulcant CONFIG REQUIRED)
 endif()
+if(DEFINED Vulcant_DIR AND EXISTS "${Vulcant_DIR}/ShaderLibrary")
+    set(VULCANT_SHADER_LIBRARY_DIR "${Vulcant_DIR}/ShaderLibrary")
+else()
+    set(VULCANT_SHADER_LIBRARY_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../../Vulcant/VulcantToolkit/Shaders/ShaderLibrary")
+endif()
 find_package(Polyglot CONFIG REQUIRED)
 get_filename_component(POLYGLOT_PYTHON_ROOT "${Python3_EXECUTABLE}" DIRECTORY)
 
@@ -101,7 +106,7 @@ foreach(SHADER_FILE ${Shader_Files})
                     -source-embed-name "${FILE_NAME_WE}_spirv"
                     -o "${OUTPUT_HEADER}"
                     -I "${CMAKE_CURRENT_SOURCE_DIR}/Shaders"
-                    -I "${CMAKE_CURRENT_SOURCE_DIR}/../../Vulcant/VulcantToolkit/Shaders/ShaderLibrary"
+                    -I "${VULCANT_SHADER_LIBRARY_DIR}"
             DEPENDS "${ABS_SHADER_PATH}" ${Shader_Dependencies}
             COMMENT "Compiling Slang Entry Point: ${REL_PATH}"
             VERBATIM
