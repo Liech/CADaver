@@ -276,7 +276,7 @@ void Cadaver::renderImGui()
                                        });
     }
 
-    pickingController->update(gatedDatabase, undoStack, windows, viewController->getCameraController(), viewController->getSceneData());
+    pickingController->update(gatedDatabase, undoStack, windows, viewController->getCameraController(), viewController->getSceneData(), renderer->getCadExtrudePreviewState());
 
     windows.render();
 }

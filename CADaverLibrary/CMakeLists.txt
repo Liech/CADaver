@@ -227,6 +227,8 @@ set(Command_Geometry_Files
     "Source/CADaverLibrary/Commands/Geometry/CalculateConnectedComponentsCommand.cpp"
     "Source/CADaverLibrary/Commands/Geometry/ClusterByNormalCommand.h"
     "Source/CADaverLibrary/Commands/Geometry/ClusterByNormalCommand.cpp"
+    "Source/CADaverLibrary/Commands/Geometry/ExtrudeCadFacesCommand.h"
+    "Source/CADaverLibrary/Commands/Geometry/ExtrudeCadFacesCommand.cpp"
     "Source/CADaverLibrary/Commands/Geometry/SimplifyMeshCommand.h"
     "Source/CADaverLibrary/Commands/Geometry/SimplifyMeshCommand.cpp"
     "Source/CADaverLibrary/Commands/Geometry/SplitClustersToAssetsCommand.h"

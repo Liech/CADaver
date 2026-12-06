@@ -27,6 +27,12 @@ void AssetGizmoController::activate(const CADacomb::GUID& guid, const glm::dvec3
     overlay.setMode(mode);
 }
 
+void AssetGizmoController::deactivate()
+{
+    active   = false;
+    dragging = false;
+}
+
 void AssetGizmoController::render(GatedDatabase& gatedDatabase, UndoStack& undoStack, const Vulcant::Toolkit::SceneData& sceneData)
 {
     if (!active)

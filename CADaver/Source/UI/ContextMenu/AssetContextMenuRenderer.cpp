@@ -1,9 +1,14 @@
 ﻿#include "UI/ContextMenu/AssetContextMenuRenderer.h"
 
+#include "Database/Selection/SubObjectSelection.h"
+#include "Database/Selection/SubObjectSelectionFactory.h"
 #include "Execution/GatedDatabase.h"
 #include "UI/ContextMenu/AssetContextMenu.h"
 #include "UI/ContextMenu/AssetContextMenuFactory.h"
+#include "UI/ContextMenu/SubObjectContextMenu.h"
+#include "UI/ContextMenu/SubObjectContextMenuFactory.h"
 #include "UI/Gizmo/AssetGizmoController.h"
+#include "UI/Gizmo/CadExtrudeGizmoController.h"
 #include "Windows/Asset/TextNoteEditWindow.h"
 #include "Windows/Project/RemoveAssetModal.h"
 #include "Windows/Windows.h"
@@ -12,33 +17,72 @@
 
 AssetContextMenuRenderer::AssetContextMenuRenderer()
   : factory(std::make_unique<AssetContextMenuFactory>())
+  , subObjectFactory(std::make_unique<SubObjectContextMenuFactory>())
 {
 }
 
 AssetContextMenuRenderer::~AssetContextMenuRenderer() {}
 
-void AssetContextMenuRenderer::renderPopup(GatedDatabase&        gatedDatabase,
-                                           Windows&              windows,
-                                           const CADacomb::GUID& assetGuid,
-                                           const std::string&    assetType,
-                                           const std::string&    popupId,
-                                           AssetGizmoController& gizmoController,
-                                           const glm::dvec3&     hitPoint)
+void AssetContextMenuRenderer::renderPopup(GatedDatabase&             gatedDatabase,
+                                           Windows&                   windows,
+                                           const CADacomb::GUID&      assetGuid,
+                                           const std::string&         assetType,
+                                           const std::string&         popupId,
+                                           AssetGizmoController&      gizmoController,
+                                           CadExtrudeGizmoController& extrudeGizmoController,
+                                           const glm::dvec3&          hitPoint)
 {
     if (ImGui::BeginPopup(popupId.c_str()))
     {
-        renderMenuContents(gatedDatabase, windows, assetGuid, assetType, &gizmoController, hitPoint);
+        renderMenuContents(gatedDatabase, windows, assetGuid, assetType, &gizmoController, extrudeGizmoController, hitPoint);
         ImGui::EndPopup();
     }
 }
 
-void AssetContextMenuRenderer::renderMenuContents(GatedDatabase&        gatedDatabase,
-                                                  Windows&              windows,
-                                                  const CADacomb::GUID& assetGuid,
-                                                  const std::string&    assetType,
-                                                  AssetGizmoController* gizmoController,
-                                                  const glm::dvec3&     hitPoint)
+void AssetContextMenuRenderer::renderMenuContents(GatedDatabase&             gatedDatabase,
+                                                  Windows&                   windows,
+                                                  const CADacomb::GUID&      assetGuid,
+                                                  const std::string&         assetType,
+                                                  AssetGizmoController*      gizmoController,
+                                                  CadExtrudeGizmoController& extrudeGizmoController,
+                                                  const glm::dvec3&          hitPoint)
 {
+    nlohmann::json selJson = gatedDatabase
+                               .execute({
+                                 {      "type",  "GetAssetSelection" },
+                                 {   "version",                    1 },
+                                 { "assetGuid", assetGuid.toString() }
+    })
+                               .toJson();
+
+    bool renderedSubObjectMenu = false;
+    if (selJson.value("type", "") == "GetAssetSelection")
+    {
+        for (const auto& subObjJson : selJson.at("selection").at("subObjects"))
+        {
+            auto subObj = SubObjectSelectionFactory::fromJson(subObjJson);
+            if (!subObj || subObj->isEmpty())
+            {
+                continue;
+            }
+            auto subMenu = subObjectFactory->create(subObj->getType());
+            if (subMenu)
+            {
+                subMenu->render(gatedDatabase, windows, assetGuid, *subObj, extrudeGizmoController);
+                if (extrudeGizmoController.isActive() && gizmoController)
+                {
+                    gizmoController->deactivate();
+                }
+                renderedSubObjectMenu = true;
+            }
+        }
+    }
+
+    if (renderedSubObjectMenu)
+    {
+        ImGui::Separator();
+    }
+
     auto menu = factory->create(assetType);
     if (menu)
     {
@@ -49,14 +93,17 @@ void AssetContextMenuRenderer::renderMenuContents(GatedDatabase&        gatedDat
     {
         if (ImGui::MenuItem("Translate"))
         {
+            extrudeGizmoController.deactivate();
             gizmoController->activate(assetGuid, hitPoint, GizmoMode::Translate);
         }
         if (ImGui::MenuItem("Rotate"))
         {
+            extrudeGizmoController.deactivate();
             gizmoController->activate(assetGuid, hitPoint, GizmoMode::Rotate);
         }
         if (ImGui::MenuItem("Scale"))
         {
+            extrudeGizmoController.deactivate();
             gizmoController->activate(assetGuid, hitPoint, GizmoMode::Scale);
         }
         ImGui::EndMenu();

@@ -91,6 +91,8 @@ set(Windows_Geometry_Files
     "Source/CADaverUI/Windows/Geometry/CalculateConnectedComponentsWindow.cpp"
     "Source/CADaverUI/Windows/Geometry/ClusterByNormalWindow.h"
     "Source/CADaverUI/Windows/Geometry/ClusterByNormalWindow.cpp"
+    "Source/CADaverUI/Windows/Geometry/ExtrudeCadFacesWindow.h"
+    "Source/CADaverUI/Windows/Geometry/ExtrudeCadFacesWindow.cpp"
     "Source/CADaverUI/Windows/Geometry/SimplifyMeshWindow.h"
     "Source/CADaverUI/Windows/Geometry/SimplifyMeshWindow.cpp"
 )

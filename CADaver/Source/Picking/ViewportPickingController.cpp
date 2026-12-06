@@ -9,6 +9,7 @@
 #include "Picking/SelectionRectOverlay.h"
 #include "UI/ContextMenu/AssetContextMenuRenderer.h"
 #include "UI/Gizmo/AssetGizmoController.h"
+#include "UI/Gizmo/CadExtrudeGizmoController.h"
 #include "Windows/Windows.h"
 
 #include <imgui.h>
@@ -20,13 +21,19 @@
 ViewportPickingController::ViewportPickingController()
   : contextMenuRenderer(std::make_unique<AssetContextMenuRenderer>())
   , gizmoController(std::make_unique<AssetGizmoController>())
+  , extrudeGizmoController(std::make_unique<CadExtrudeGizmoController>())
   , rectOverlay(std::make_unique<SelectionRectOverlay>())
 {
 }
 
 ViewportPickingController::~ViewportPickingController() {}
 
-void ViewportPickingController::update(GatedDatabase& gatedDatabase, UndoStack& undoStack, Windows& windows, CameraController& cameraController, const Vulcant::Toolkit::SceneData& sceneData)
+void ViewportPickingController::update(GatedDatabase&                     gatedDatabase,
+                                       UndoStack&                         undoStack,
+                                       Windows&                           windows,
+                                       CameraController&                  cameraController,
+                                       const Vulcant::Toolkit::SceneData& sceneData,
+                                       CadExtrudePreviewState&            cadExtrudePreviewState)
 {
     const float          dragThreshold = 4.0f;
     ImGuiIO&             io            = ImGui::GetIO();
@@ -198,8 +205,9 @@ void ViewportPickingController::update(GatedDatabase& gatedDatabase, UndoStack& 
 
     if (!contextMenuGuid.isEmpty())
     {
-        contextMenuRenderer->renderPopup(gatedDatabase, windows, contextMenuGuid, contextMenuType, "ViewportAssetContextMenu", *gizmoController, contextMenuHitPoint);
+        contextMenuRenderer->renderPopup(gatedDatabase, windows, contextMenuGuid, contextMenuType, "ViewportAssetContextMenu", *gizmoController, *extrudeGizmoController, contextMenuHitPoint);
     }
 
     gizmoController->render(gatedDatabase, undoStack, sceneData);
+    extrudeGizmoController->render(gatedDatabase, sceneData, cadExtrudePreviewState);
 }

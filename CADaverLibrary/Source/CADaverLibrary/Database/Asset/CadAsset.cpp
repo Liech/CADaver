@@ -118,7 +118,7 @@ nlohmann::json CadAsset::toJson(CADacomb::Scene::ResourceStore& resourceStore) c
     nlohmann::json json = Asset::toJson(resourceStore);
 
     std::string resourceKey;
-    if (cadShape != nullptr)
+    if (cadShape != nullptr && !cadShape->getChildren().empty())
     {
         CADacomb::CAD::KernelSm kernel;
         std::ostringstream      stream(std::ios::binary);

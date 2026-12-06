@@ -18,6 +18,7 @@ class AssetGizmoController
     virtual ~AssetGizmoController();
 
     void activate(const CADacomb::GUID& assetGuid, const glm::dvec3& hitPoint, GizmoMode mode);
+    void deactivate();
     void render(GatedDatabase& gatedDatabase, UndoStack& undoStack, const Vulcant::Toolkit::SceneData& sceneData);
 
     static glm::dmat4 BuildGizmoMatrix(const glm::dvec3& pivot, const glm::dmat4& assetTransform, bool localSpace);

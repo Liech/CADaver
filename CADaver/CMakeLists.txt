@@ -116,6 +116,12 @@ set(Rendering_Files
     "Source/Rendering/AssetRenderer.cpp"
     "Source/Rendering/SelectionOutlineRenderer.h"
     "Source/Rendering/SelectionOutlineRenderer.cpp"
+    "Source/Rendering/CadExtrudePreviewState.h"
+    "Source/Rendering/CadExtrudePreviewState.cpp"
+    "Source/Rendering/CadExtrudePreviewFaceCache.h"
+    "Source/Rendering/CadExtrudePreviewFaceCache.cpp"
+    "Source/Rendering/CadExtrudePreviewRenderer.h"
+    "Source/Rendering/CadExtrudePreviewRenderer.cpp"
     "Source/Rendering/SkeletonOverlayRenderer.h"
     "Source/Rendering/SkeletonOverlayRenderer.cpp"
     "Source/Rendering/TriangulationAssetRenderer.h"
@@ -190,6 +196,12 @@ set(UI_ContextMenu_Files
     "Source/UI/ContextMenu/VectorGraphicsAssetContextMenu.cpp"
     "Source/UI/ContextMenu/AssetContextMenuFactory.h"
     "Source/UI/ContextMenu/AssetContextMenuFactory.cpp"
+    "Source/UI/ContextMenu/SubObjectContextMenu.h"
+    "Source/UI/ContextMenu/SubObjectContextMenu.cpp"
+    "Source/UI/ContextMenu/SubObjectContextMenuFactory.h"
+    "Source/UI/ContextMenu/SubObjectContextMenuFactory.cpp"
+    "Source/UI/ContextMenu/CadFaceSubObjectContextMenu.h"
+    "Source/UI/ContextMenu/CadFaceSubObjectContextMenu.cpp"
     "Source/UI/ContextMenu/AssetContextMenuRenderer.h"
     "Source/UI/ContextMenu/AssetContextMenuRenderer.cpp"
 )
@@ -201,6 +213,11 @@ set(UI_Gizmo_Files
     "Source/UI/Gizmo/GizmoOverlay.cpp"
     "Source/UI/Gizmo/AssetGizmoController.h"
     "Source/UI/Gizmo/AssetGizmoController.cpp"
+    "Source/UI/Gizmo/CadExtrudeOverlayAction.h"
+    "Source/UI/Gizmo/CadExtrudeGizmoOverlay.h"
+    "Source/UI/Gizmo/CadExtrudeGizmoOverlay.cpp"
+    "Source/UI/Gizmo/CadExtrudeGizmoController.h"
+    "Source/UI/Gizmo/CadExtrudeGizmoController.cpp"
 )
 source_group("Source/UI/Gizmo" FILES ${UI_Gizmo_Files})
 

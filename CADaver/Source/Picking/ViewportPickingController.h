@@ -8,6 +8,8 @@
 
 class AssetContextMenuRenderer;
 class AssetGizmoController;
+class CadExtrudeGizmoController;
+class CadExtrudePreviewState;
 class CameraController;
 class GatedDatabase;
 class SelectionRectOverlay;
@@ -21,15 +23,21 @@ class ViewportPickingController
     ViewportPickingController();
     virtual ~ViewportPickingController();
 
-    void update(GatedDatabase& gatedDatabase, UndoStack& undoStack, Windows& windows, CameraController& cameraController, const Vulcant::Toolkit::SceneData& sceneData);
+    void update(GatedDatabase&                     gatedDatabase,
+                UndoStack&                         undoStack,
+                Windows&                           windows,
+                CameraController&                  cameraController,
+                const Vulcant::Toolkit::SceneData& sceneData,
+                CadExtrudePreviewState&            cadExtrudePreviewState);
 
   private:
-    std::unique_ptr<AssetContextMenuRenderer> contextMenuRenderer;
-    std::unique_ptr<AssetGizmoController>     gizmoController;
-    std::unique_ptr<SelectionRectOverlay>     rectOverlay;
-    CADacomb::GUID                            contextMenuGuid;
-    std::string                               contextMenuType;
-    glm::dvec3                                contextMenuHitPoint = glm::dvec3(0.0);
-    glm::vec2                                 rectDragStart       = glm::vec2(0.0f);
-    bool                                      rectDragActive      = false;
+    std::unique_ptr<AssetContextMenuRenderer>  contextMenuRenderer;
+    std::unique_ptr<AssetGizmoController>      gizmoController;
+    std::unique_ptr<CadExtrudeGizmoController> extrudeGizmoController;
+    std::unique_ptr<SelectionRectOverlay>      rectOverlay;
+    CADacomb::GUID                             contextMenuGuid;
+    std::string                                contextMenuType;
+    glm::dvec3                                 contextMenuHitPoint = glm::dvec3(0.0);
+    glm::vec2                                  rectDragStart       = glm::vec2(0.0f);
+    bool                                       rectDragActive      = false;
 };

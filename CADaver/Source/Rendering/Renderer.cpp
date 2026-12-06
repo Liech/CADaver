@@ -10,6 +10,8 @@
 #include "Database/Preferences/UIPreferences.h"
 #include "Database/Selection/Selection.h"
 #include "Execution/GatedDatabase.h"
+#include "Rendering/CadExtrudePreviewRenderer.h"
+#include "Rendering/CadExtrudePreviewState.h"
 #include "Rendering/SelectionOutlineRenderer.h"
 #include "Vulcant/Interface/VulcantDevice.h"
 #include "Vulcant/Interface/VulcantGraphicCommand.h"
@@ -28,6 +30,8 @@ Renderer::Renderer(Vulcant::VulcantDevice& device, Vulcant::VulcantWindow& windo
   , resolution(resolution)
   , gatedDatabase(gatedDatabase)
   , selectionOutlineRenderer(std::make_unique<SelectionOutlineRenderer>(device))
+  , cadExtrudePreviewState(std::make_unique<CadExtrudePreviewState>())
+  , cadExtrudePreviewRenderer(std::make_unique<CadExtrudePreviewRenderer>())
 {
     ui = device.createUi(window, Vulcant::VulcantImageFormat::R32G32B32A32_SFLOAT, false);
     setResolution(resolution);
@@ -36,6 +40,7 @@ Renderer::Renderer(Vulcant::VulcantDevice& device, Vulcant::VulcantWindow& windo
 Renderer::~Renderer()
 {
     renderers.clear();
+    cadExtrudePreviewRenderer.reset();
     selectionOutlineRenderer.reset();
 
     if (uiCmdG)
@@ -55,6 +60,10 @@ Renderer::~Renderer()
 void Renderer::setResolution(const glm::ivec2& newResolution)
 {
     renderers.clear();
+    if (cadExtrudePreviewRenderer)
+    {
+        cadExtrudePreviewRenderer->invalidatePipelines();
+    }
     clearRenderer.reset();
     if (drawCmd)
     {
@@ -92,6 +101,11 @@ void Renderer::render(const Vulcant::Toolkit::SceneData& sceneData)
     }
 
     renderSelectionOutlines(sceneData);
+
+    if (cadExtrudePreviewRenderer && cadExtrudePreviewState)
+    {
+        cadExtrudePreviewRenderer->render(*this, project, *cadExtrudePreviewState, sceneData);
+    }
 
     renderUi();
 }
@@ -276,6 +290,11 @@ const Project& Renderer::getProject() const
 const Selection& Renderer::getSelection() const
 {
     return gatedDatabase.get().getSelection();
+}
+
+CadExtrudePreviewState& Renderer::getCadExtrudePreviewState()
+{
+    return *cadExtrudePreviewState;
 }
 
 void Renderer::recordClearPass()

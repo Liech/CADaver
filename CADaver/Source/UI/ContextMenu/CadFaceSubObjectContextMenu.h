@@ -1,0 +1,17 @@
+﻿#pragma once
+
+#include "UI/ContextMenu/SubObjectContextMenu.h"
+
+// Context menu actions for selected B-Rep faces on a CadAsset.
+class CadFaceSubObjectContextMenu : public SubObjectContextMenu
+{
+  public:
+    CadFaceSubObjectContextMenu();
+    virtual ~CadFaceSubObjectContextMenu();
+
+    virtual void render(GatedDatabase&             gatedDatabase,
+                        Windows&                   windows,
+                        const CADacomb::GUID&      assetGuid,
+                        const SubObjectSelection&  subObject,
+                        CadExtrudeGizmoController& extrudeGizmoController) override;
+};

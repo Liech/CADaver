@@ -12,6 +12,8 @@
 
 class Asset;
 class AssetRenderer;
+class CadExtrudePreviewRenderer;
+class CadExtrudePreviewState;
 class GatedDatabase;
 class Project;
 class Selection;
@@ -45,6 +47,7 @@ class Renderer
     Vulcant::VulcantImage&  getResult() const;
     const Project&          getProject() const;
     const Selection&        getSelection() const;
+    CadExtrudePreviewState& getCadExtrudePreviewState();
 
   private:
     glm::vec4 getClearColor() const;
@@ -68,5 +71,7 @@ class Renderer
     std::unique_ptr<Vulcant::VulcantImage>                   normalImage;
     std::unique_ptr<Vulcant::Toolkit::MeshRenderer>          clearRenderer;
     std::unique_ptr<SelectionOutlineRenderer>                selectionOutlineRenderer;
+    std::unique_ptr<CadExtrudePreviewState>                  cadExtrudePreviewState;
+    std::unique_ptr<CadExtrudePreviewRenderer>               cadExtrudePreviewRenderer;
     std::map<CADacomb::GUID, std::shared_ptr<AssetRenderer>> renderers;
 };

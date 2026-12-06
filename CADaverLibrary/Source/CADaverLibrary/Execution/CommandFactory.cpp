@@ -18,6 +18,7 @@
 #include "Commands/Generator/UpdateSdfAssetCommand.h"
 #include "Commands/Geometry/CalculateConnectedComponentsCommand.h"
 #include "Commands/Geometry/ClusterByNormalCommand.h"
+#include "Commands/Geometry/ExtrudeCadFacesCommand.h"
 #include "Commands/Geometry/GetAssetAABBCommand.h"
 #include "Commands/Geometry/GetProjectAABBCommand.h"
 #include "Commands/Geometry/SimplifyMeshCommand.h"
@@ -176,6 +177,7 @@ void CommandFactory::registerCommands()
     registerCommand("CancelTask", []() { return std::make_unique<CancelTaskCommand>(); });
     registerCommand("CalculateConnectedComponents", []() { return std::make_unique<CalculateConnectedComponentsCommand>(); });
     registerCommand("ClusterByNormal", []() { return std::make_unique<ClusterByNormalCommand>(); });
+    registerCommand("ExtrudeCadFaces", []() { return std::make_unique<ExtrudeCadFacesCommand>(); });
     registerCommand("SimplifyMesh", []() { return std::make_unique<SimplifyMeshCommand>(); });
     registerCommand("SplitClustersToAssets", []() { return std::make_unique<SplitClustersToAssetsCommand>(); });
     registerCommand("GetAssetAABB", []() { return std::make_unique<GetAssetAABBCommand>(); });
@@ -280,6 +282,7 @@ TEST_CASE("CommandFactory/DefaultRegisteredCommands")
     CHECK(factory.create("GetSoftBody") != nullptr);
     CHECK(factory.create("UpdateSoftBody") != nullptr);
     CHECK(factory.create("SelectByRect") != nullptr);
-    CHECK(factory.getAllCommands().size() == 74);
+    CHECK(factory.create("ExtrudeCadFaces") != nullptr);
+    CHECK(factory.getAllCommands().size() == 75);
 }
 #endif
