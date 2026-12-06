@@ -1,6 +1,6 @@
 ﻿#include "Commands/Physics/UpdateSoftBodyCommand.h"
 
-#include "Database/Asset/SoftBodyResource.h"
+#include "Database/Asset/Resource/SoftBodyResource.h"
 #include "Database/Database.h"
 
 UpdateSoftBodyCommand::UpdateSoftBodyCommand() {}

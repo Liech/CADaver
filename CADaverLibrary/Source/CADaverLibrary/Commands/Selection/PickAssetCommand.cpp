@@ -91,7 +91,7 @@ nlohmann::json PickAssetCommand::execute(Database& database)
 
 #ifdef ISTESTPROJECT
 #include "CADacomb/Triangle/Triangulation.h"
-#include "Database/Asset/TriangulationAsset.h"
+#include "Database/Asset/Geometry/TriangulationAsset.h"
 #include "Polyglot/Node.h"
 
 #include <catch2/catch_test_macros.hpp>

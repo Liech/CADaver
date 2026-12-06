@@ -1,6 +1,6 @@
 ﻿#include "Commands/Geometry/UpdateCurvePointsCommand.h"
 
-#include "Database/Asset/CurveAsset.h"
+#include "Database/Asset/Geometry/CurveAsset.h"
 #include "Database/Database.h"
 
 UpdateCurvePointsCommand::UpdateCurvePointsCommand() {}

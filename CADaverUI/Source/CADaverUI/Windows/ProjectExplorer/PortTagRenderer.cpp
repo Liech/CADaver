@@ -1,10 +1,10 @@
 ﻿#include "Windows/ProjectExplorer/PortTagRenderer.h"
 
 #include "CADacomb/Scene/SceneGraph/ConnectionMode.h"
-#include "Windows/ProjectExplorer/SceneGraphConnectionItem.h"
-#include "Windows/ProjectExplorer/SceneGraphNodeItem.h"
-#include "Windows/ProjectExplorer/SceneGraphPortItem.h"
-#include "Windows/ProjectExplorer/SceneGraphViewModel.h"
+#include "Windows/ProjectExplorer/SceneGraph/SceneGraphConnectionItem.h"
+#include "Windows/ProjectExplorer/SceneGraph/SceneGraphNodeItem.h"
+#include "Windows/ProjectExplorer/SceneGraph/SceneGraphPortItem.h"
+#include "Windows/ProjectExplorer/SceneGraph/SceneGraphViewModel.h"
 
 #include <limits>
 

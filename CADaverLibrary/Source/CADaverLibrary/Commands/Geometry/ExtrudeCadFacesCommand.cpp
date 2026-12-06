@@ -2,7 +2,7 @@
 
 #include "CADacomb/CAD/Interface/Topology/Shape.h"
 #include "CADacomb/CAD/Sm/Kernel/KernelSm.h"
-#include "Database/Asset/CadAsset.h"
+#include "Database/Asset/Geometry/CadAsset.h"
 #include "Database/Database.h"
 
 #include <cmath>

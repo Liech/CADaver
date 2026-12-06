@@ -49,31 +49,39 @@ set(Windows_About_Files
 )
 source_group("Source/Windows/About" FILES ${Windows_About_Files})
 
-set(Windows_Conversion_Files
-    "Source/CADaverUI/Windows/Conversion/CadToStlConversionModal.h"
-    "Source/CADaverUI/Windows/Conversion/CadToStlConversionModal.cpp"
-    "Source/CADaverUI/Windows/Conversion/CadToSvoConversionModal.h"
-    "Source/CADaverUI/Windows/Conversion/CadToSvoConversionModal.cpp"
-    "Source/CADaverUI/Windows/Conversion/ConvertClusteringToCadWindow.h"
-    "Source/CADaverUI/Windows/Conversion/ConvertClusteringToCadWindow.cpp"
-    "Source/CADaverUI/Windows/Conversion/ConvertStlToCadWindow.h"
-    "Source/CADaverUI/Windows/Conversion/ConvertStlToCadWindow.cpp"
-    "Source/CADaverUI/Windows/Conversion/DefaultCadConversion.h"
-    "Source/CADaverUI/Windows/Conversion/DefaultCadConversion.cpp"
-    "Source/CADaverUI/Windows/Conversion/SdfToStlConversionModal.h"
-    "Source/CADaverUI/Windows/Conversion/SdfToStlConversionModal.cpp"
-    "Source/CADaverUI/Windows/Conversion/SdfToSvoConversionModal.h"
-    "Source/CADaverUI/Windows/Conversion/SdfToSvoConversionModal.cpp"
-    "Source/CADaverUI/Windows/Conversion/StlToSvoConversionModal.h"
-    "Source/CADaverUI/Windows/Conversion/StlToSvoConversionModal.cpp"
-    "Source/CADaverUI/Windows/Conversion/SvoToStlConversionModal.h"
-    "Source/CADaverUI/Windows/Conversion/SvoToStlConversionModal.cpp"
-    "Source/CADaverUI/Windows/Conversion/SvoToStlMarchingCubesConversionModal.h"
-    "Source/CADaverUI/Windows/Conversion/SvoToStlMarchingCubesConversionModal.cpp"
-    "Source/CADaverUI/Windows/Conversion/SvoToStlSurfaceNetsConversionModal.h"
-    "Source/CADaverUI/Windows/Conversion/SvoToStlSurfaceNetsConversionModal.cpp"
+set(Windows_Conversion_Cad_Files
+    "Source/CADaverUI/Windows/Conversion/Cad/CadToStlConversionModal.h"
+    "Source/CADaverUI/Windows/Conversion/Cad/CadToStlConversionModal.cpp"
+    "Source/CADaverUI/Windows/Conversion/Cad/CadToSvoConversionModal.h"
+    "Source/CADaverUI/Windows/Conversion/Cad/CadToSvoConversionModal.cpp"
+    "Source/CADaverUI/Windows/Conversion/Cad/ConvertClusteringToCadWindow.h"
+    "Source/CADaverUI/Windows/Conversion/Cad/ConvertClusteringToCadWindow.cpp"
+    "Source/CADaverUI/Windows/Conversion/Cad/ConvertStlToCadWindow.h"
+    "Source/CADaverUI/Windows/Conversion/Cad/ConvertStlToCadWindow.cpp"
+    "Source/CADaverUI/Windows/Conversion/Cad/DefaultCadConversion.h"
+    "Source/CADaverUI/Windows/Conversion/Cad/DefaultCadConversion.cpp"
 )
-source_group("Source/Windows/Conversion" FILES ${Windows_Conversion_Files})
+source_group("Source/Windows/Conversion/Cad" FILES ${Windows_Conversion_Cad_Files})
+
+set(Windows_Conversion_Svo_Files
+    "Source/CADaverUI/Windows/Conversion/Svo/StlToSvoConversionModal.h"
+    "Source/CADaverUI/Windows/Conversion/Svo/StlToSvoConversionModal.cpp"
+    "Source/CADaverUI/Windows/Conversion/Svo/SvoToStlConversionModal.h"
+    "Source/CADaverUI/Windows/Conversion/Svo/SvoToStlConversionModal.cpp"
+    "Source/CADaverUI/Windows/Conversion/Svo/SvoToStlMarchingCubesConversionModal.h"
+    "Source/CADaverUI/Windows/Conversion/Svo/SvoToStlMarchingCubesConversionModal.cpp"
+    "Source/CADaverUI/Windows/Conversion/Svo/SvoToStlSurfaceNetsConversionModal.h"
+    "Source/CADaverUI/Windows/Conversion/Svo/SvoToStlSurfaceNetsConversionModal.cpp"
+)
+source_group("Source/Windows/Conversion/Svo" FILES ${Windows_Conversion_Svo_Files})
+
+set(Windows_Conversion_Sdf_Files
+    "Source/CADaverUI/Windows/Conversion/Sdf/SdfToStlConversionModal.h"
+    "Source/CADaverUI/Windows/Conversion/Sdf/SdfToStlConversionModal.cpp"
+    "Source/CADaverUI/Windows/Conversion/Sdf/SdfToSvoConversionModal.h"
+    "Source/CADaverUI/Windows/Conversion/Sdf/SdfToSvoConversionModal.cpp"
+)
+source_group("Source/Windows/Conversion/Sdf" FILES ${Windows_Conversion_Sdf_Files})
 
 set(Windows_Generator_Files
     "Source/CADaverUI/Windows/Generator/BaseShapeGeneratorWindow.h"
@@ -271,6 +279,20 @@ set(Windows_ProjectExplorer_Files
     "Source/CADaverUI/Windows/ProjectExplorer/AssetCard.cpp"
     "Source/CADaverUI/Windows/ProjectExplorer/AssetCardFactory.h"
     "Source/CADaverUI/Windows/ProjectExplorer/AssetCardFactory.cpp"
+    "Source/CADaverUI/Windows/ProjectExplorer/PortContextMenu.h"
+    "Source/CADaverUI/Windows/ProjectExplorer/PortContextMenu.cpp"
+    "Source/CADaverUI/Windows/ProjectExplorer/PortTagRenderer.h"
+    "Source/CADaverUI/Windows/ProjectExplorer/PortTagRenderer.cpp"
+    "Source/CADaverUI/Windows/ProjectExplorer/ProgressAssetCard.h"
+    "Source/CADaverUI/Windows/ProjectExplorer/ProgressAssetCard.cpp"
+    "Source/CADaverUI/Windows/ProjectExplorer/ProjectWindow.h"
+    "Source/CADaverUI/Windows/ProjectExplorer/ProjectWindow.cpp"
+    "Source/CADaverUI/Windows/ProjectExplorer/SvgIconRenderer.h"
+    "Source/CADaverUI/Windows/ProjectExplorer/SvgIconRenderer.cpp"
+)
+source_group("Source/Windows/ProjectExplorer" FILES ${Windows_ProjectExplorer_Files})
+
+set(Windows_ProjectExplorer_Cards_Files
     "Source/CADaverUI/Windows/ProjectExplorer/Cards/CadAssetCard.h"
     "Source/CADaverUI/Windows/ProjectExplorer/Cards/CadAssetCard.cpp"
     "Source/CADaverUI/Windows/ProjectExplorer/Cards/FaceValuesAssetCard.h"
@@ -289,35 +311,31 @@ set(Windows_ProjectExplorer_Files
     "Source/CADaverUI/Windows/ProjectExplorer/Cards/TriangulationAssetCard.cpp"
     "Source/CADaverUI/Windows/ProjectExplorer/Cards/VoxelAssetCard.h"
     "Source/CADaverUI/Windows/ProjectExplorer/Cards/VoxelAssetCard.cpp"
-    "Source/CADaverUI/Windows/ProjectExplorer/PortContextMenu.h"
-    "Source/CADaverUI/Windows/ProjectExplorer/PortContextMenu.cpp"
-    "Source/CADaverUI/Windows/ProjectExplorer/PortTagRenderer.h"
-    "Source/CADaverUI/Windows/ProjectExplorer/PortTagRenderer.cpp"
-    "Source/CADaverUI/Windows/ProjectExplorer/ProgressAssetCard.h"
-    "Source/CADaverUI/Windows/ProjectExplorer/ProgressAssetCard.cpp"
-    "Source/CADaverUI/Windows/ProjectExplorer/ProjectWindow.h"
-    "Source/CADaverUI/Windows/ProjectExplorer/ProjectWindow.cpp"
-    "Source/CADaverUI/Windows/ProjectExplorer/SceneGraphConnectionItem.h"
-    "Source/CADaverUI/Windows/ProjectExplorer/SceneGraphConnectionItem.cpp"
-    "Source/CADaverUI/Windows/ProjectExplorer/SceneGraphNodeItem.h"
-    "Source/CADaverUI/Windows/ProjectExplorer/SceneGraphNodeItem.cpp"
-    "Source/CADaverUI/Windows/ProjectExplorer/SceneGraphPortItem.h"
-    "Source/CADaverUI/Windows/ProjectExplorer/SceneGraphPortItem.cpp"
-    "Source/CADaverUI/Windows/ProjectExplorer/SceneGraphViewModel.h"
-    "Source/CADaverUI/Windows/ProjectExplorer/SceneGraphViewModel.cpp"
-    "Source/CADaverUI/Windows/ProjectExplorer/SceneTreeRenderer.h"
-    "Source/CADaverUI/Windows/ProjectExplorer/SceneTreeRenderer.cpp"
-    "Source/CADaverUI/Windows/ProjectExplorer/SvgIconRenderer.h"
-    "Source/CADaverUI/Windows/ProjectExplorer/SvgIconRenderer.cpp"
 )
-source_group("Source/Windows/ProjectExplorer" FILES ${Windows_ProjectExplorer_Files})
+source_group("Source/Windows/ProjectExplorer/Cards" FILES ${Windows_ProjectExplorer_Cards_Files})
+
+set(Windows_ProjectExplorer_SceneGraph_Files
+    "Source/CADaverUI/Windows/ProjectExplorer/SceneGraph/SceneGraphConnectionItem.h"
+    "Source/CADaverUI/Windows/ProjectExplorer/SceneGraph/SceneGraphConnectionItem.cpp"
+    "Source/CADaverUI/Windows/ProjectExplorer/SceneGraph/SceneGraphNodeItem.h"
+    "Source/CADaverUI/Windows/ProjectExplorer/SceneGraph/SceneGraphNodeItem.cpp"
+    "Source/CADaverUI/Windows/ProjectExplorer/SceneGraph/SceneGraphPortItem.h"
+    "Source/CADaverUI/Windows/ProjectExplorer/SceneGraph/SceneGraphPortItem.cpp"
+    "Source/CADaverUI/Windows/ProjectExplorer/SceneGraph/SceneGraphViewModel.h"
+    "Source/CADaverUI/Windows/ProjectExplorer/SceneGraph/SceneGraphViewModel.cpp"
+    "Source/CADaverUI/Windows/ProjectExplorer/SceneGraph/SceneTreeRenderer.h"
+    "Source/CADaverUI/Windows/ProjectExplorer/SceneGraph/SceneTreeRenderer.cpp"
+)
+source_group("Source/Windows/ProjectExplorer/SceneGraph" FILES ${Windows_ProjectExplorer_SceneGraph_Files})
 
 set(ALL_FILES
     ${Source_Files}
     ${Component_Files}
     ${Windows_Files}
     ${Windows_About_Files}
-    ${Windows_Conversion_Files}
+    ${Windows_Conversion_Cad_Files}
+    ${Windows_Conversion_Svo_Files}
+    ${Windows_Conversion_Sdf_Files}
     ${Windows_Generator_Files}
     ${Windows_Geometry_Files}
     ${Windows_IO_Files}
@@ -327,6 +345,8 @@ set(ALL_FILES
     ${Windows_Console_Files}
     ${Windows_Project_Files}
     ${Windows_ProjectExplorer_Files}
+    ${Windows_ProjectExplorer_Cards_Files}
+    ${Windows_ProjectExplorer_SceneGraph_Files}
     ${UIElement_Files}
     ${UIElement_Menu_Files}
     ${UIElement_Menu_File_Files}

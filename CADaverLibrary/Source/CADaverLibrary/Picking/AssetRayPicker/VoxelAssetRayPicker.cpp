@@ -1,6 +1,6 @@
 ﻿#include "Picking/AssetRayPicker/VoxelAssetRayPicker.h"
 
-#include "Database/Asset/VoxelAsset.h"
+#include "Database/Asset/Geometry/VoxelAsset.h"
 #include "Database/Selection/AnyTrueMergeStrategy.h"
 #include "Database/Selection/VoxelSubObjectSelection.h"
 #include "Picking/AssetPicker.h"

@@ -1,13 +1,13 @@
 ﻿#include "AssetRenderFactory.h"
 
 #include "AssetRenderer.h"
-#include "CurveAssetRenderer.h"
-#include "SdfAssetRenderer.h"
-#include "StepAssetRenderer.h"
-#include "TextureAssetRenderer.h"
-#include "TriangulationAssetRenderer.h"
-#include "VectorGraphicsAssetRenderer.h"
-#include "VoxelAssetRenderer.h"
+#include "Asset/CurveAssetRenderer.h"
+#include "Asset/SdfAssetRenderer.h"
+#include "Asset/StepAssetRenderer.h"
+#include "Asset/TextureAssetRenderer.h"
+#include "Asset/TriangulationAssetRenderer.h"
+#include "Asset/VectorGraphicsAssetRenderer.h"
+#include "Asset/VoxelAssetRenderer.h"
 
 AssetRenderFactory::AssetRenderFactory()
 {

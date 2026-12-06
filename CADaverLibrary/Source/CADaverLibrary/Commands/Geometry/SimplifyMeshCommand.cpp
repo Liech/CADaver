@@ -2,7 +2,7 @@
 
 #include "CADacomb/Util/ProgressBar.h"
 #include "Conversion/AssetConverter.h"
-#include "Database/Asset/TriangulationAsset.h"
+#include "Database/Asset/Geometry/TriangulationAsset.h"
 #include "Database/Database.h"
 
 SimplifyMeshCommand::SimplifyMeshCommand() {}

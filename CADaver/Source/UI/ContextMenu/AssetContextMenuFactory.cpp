@@ -1,11 +1,11 @@
 ﻿#include "UI/ContextMenu/AssetContextMenuFactory.h"
 
-#include "UI/ContextMenu/CadAssetContextMenu.h"
-#include "UI/ContextMenu/SdfAssetContextMenu.h"
-#include "UI/ContextMenu/TextureAssetContextMenu.h"
-#include "UI/ContextMenu/TriangulationAssetContextMenu.h"
-#include "UI/ContextMenu/VectorGraphicsAssetContextMenu.h"
-#include "UI/ContextMenu/VoxelAssetContextMenu.h"
+#include "UI/ContextMenu/Asset/CadAssetContextMenu.h"
+#include "UI/ContextMenu/Asset/SdfAssetContextMenu.h"
+#include "UI/ContextMenu/Asset/TextureAssetContextMenu.h"
+#include "UI/ContextMenu/Asset/TriangulationAssetContextMenu.h"
+#include "UI/ContextMenu/Asset/VectorGraphicsAssetContextMenu.h"
+#include "UI/ContextMenu/Asset/VoxelAssetContextMenu.h"
 
 AssetContextMenuFactory::AssetContextMenuFactory()
 {

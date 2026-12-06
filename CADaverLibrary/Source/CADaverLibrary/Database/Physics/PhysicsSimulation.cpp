@@ -3,11 +3,11 @@
 #include "CADacomb/Physics/Jolt/PhysicsJ.h"
 #include "CADacomb/Scene/SceneGraph/ConnectionMode.h"
 #include "CADacomb/Scene/SceneGraph/PortConnection.h"
-#include "Database/Asset/CadAsset.h"
-#include "Database/Asset/RigidBodyResource.h"
-#include "Database/Asset/SoftBodyResource.h"
-#include "Database/Asset/TriangulationAsset.h"
-#include "Database/Asset/VoxelAsset.h"
+#include "Database/Asset/Geometry/CadAsset.h"
+#include "Database/Asset/Resource/RigidBodyResource.h"
+#include "Database/Asset/Resource/SoftBodyResource.h"
+#include "Database/Asset/Geometry/TriangulationAsset.h"
+#include "Database/Asset/Geometry/VoxelAsset.h"
 #include "Database/Project.h"
 
 PhysicsSimulation::PhysicsSimulation() {}

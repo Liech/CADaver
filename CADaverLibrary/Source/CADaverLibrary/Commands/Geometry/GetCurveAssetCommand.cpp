@@ -1,6 +1,6 @@
 ﻿#include "Commands/Geometry/GetCurveAssetCommand.h"
 
-#include "Database/Asset/CurveAsset.h"
+#include "Database/Asset/Geometry/CurveAsset.h"
 #include "Database/Database.h"
 
 GetCurveAssetCommand::GetCurveAssetCommand() {}

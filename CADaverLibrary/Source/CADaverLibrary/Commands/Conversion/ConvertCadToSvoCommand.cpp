@@ -2,8 +2,8 @@
 
 #include "CADacomb/Util/ProgressBar.h"
 #include "Conversion/AssetConverter.h"
-#include "Database/Asset/CadAsset.h"
-#include "Database/Asset/VoxelAsset.h"
+#include "Database/Asset/Geometry/CadAsset.h"
+#include "Database/Asset/Geometry/VoxelAsset.h"
 #include "Database/Database.h"
 
 ConvertCadToSvoCommand::ConvertCadToSvoCommand() {}

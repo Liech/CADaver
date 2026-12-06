@@ -2,7 +2,7 @@
 
 #include "CADacomb/Triangle/BaseShapeGenerator.h"
 #include "CADacomb/Util/ProgressBar.h"
-#include "Database/Asset/TriangulationAsset.h"
+#include "Database/Asset/Geometry/TriangulationAsset.h"
 #include "Database/Database.h"
 
 GenerateBaseShapeCommand::GenerateBaseShapeCommand() {}

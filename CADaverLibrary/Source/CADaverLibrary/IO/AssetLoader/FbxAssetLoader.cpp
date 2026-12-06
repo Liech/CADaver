@@ -4,12 +4,12 @@
 #include "CADacomb/IO/FbxSceneData.h"
 #include "CADacomb/Triangle/Triangulation.h"
 #include "CADacomb/Util/ProgressBar.h"
-#include "Database/Asset/AnimationResource.h"
+#include "Database/Asset/Resource/AnimationResource.h"
 #include "Database/Asset/SkeletonAsset.h"
-#include "Database/Asset/TextureResource.h"
-#include "Database/Asset/TriangulationAsset.h"
-#include "Database/Asset/TriangulationSkinningResource.h"
-#include "Database/Asset/UVResource.h"
+#include "Database/Asset/Resource/TextureResource.h"
+#include "Database/Asset/Geometry/TriangulationAsset.h"
+#include "Database/Asset/Resource/TriangulationSkinningResource.h"
+#include "Database/Asset/Resource/UVResource.h"
 #include "Utility/IOValueGrabber.h"
 
 #include <memory>

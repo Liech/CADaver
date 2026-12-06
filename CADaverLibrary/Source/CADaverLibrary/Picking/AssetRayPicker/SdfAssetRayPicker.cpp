@@ -1,7 +1,7 @@
 ﻿#include "Picking/AssetRayPicker/SdfAssetRayPicker.h"
 
 #include "CADacomb/Formula/FormulaLuaEvaluator.h"
-#include "Database/Asset/SdfAsset.h"
+#include "Database/Asset/Geometry/SdfAsset.h"
 
 #include <algorithm>
 #include <cmath>

@@ -1,7 +1,7 @@
 ﻿#include "Database/Asset/TextNoteAsset.h"
 
 #include "CADacomb/Scene/SceneGraph/Port/OriginPort.h"
-#include "Database/Port/TextSourcePort.h"
+#include "Database/Port/Source/TextSourcePort.h"
 
 #include <stdexcept>
 

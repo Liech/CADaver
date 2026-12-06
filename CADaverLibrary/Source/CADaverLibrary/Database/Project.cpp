@@ -2,7 +2,7 @@
 
 #include "CADacomb/Scene/SceneGraph/Port/MatrixPort.h"
 #include "CADacomb/Scene/SceneGraph/PortConnection.h"
-#include "Database/Asset/TextureResource.h"
+#include "Database/Asset/Resource/TextureResource.h"
 
 Project::Project() {}
 
@@ -282,7 +282,7 @@ std::weak_ptr<const CADacomb::SceneGraph::SceneGraph> Project::getSceneGraph() c
 }
 
 #ifdef ISTESTPROJECT
-#include "Database/Asset/TriangulationAsset.h"
+#include "Database/Asset/Geometry/TriangulationAsset.h"
 #include <catch2/catch_test_macros.hpp>
 #include <glm/gtc/matrix_transform.hpp>
 

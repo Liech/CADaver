@@ -1,7 +1,7 @@
 ﻿#include "Picking/AssetRayPicker/CadAssetRayPicker.h"
 
 #include "CADacomb/CAD/Interface/Topology/Shape.h"
-#include "Database/Asset/CadAsset.h"
+#include "Database/Asset/Geometry/CadAsset.h"
 #include "Database/Selection/CadFaceSubObjectSelection.h"
 #include "Database/Selection/TriangleSubObjectSelection.h"
 #include "Picking/SelectionFrustum.h"

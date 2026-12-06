@@ -3,7 +3,7 @@
 #include "CADacomb/CAD/Interface/Topology/Edge.h"
 #include "CADacomb/CAD/Sm/Kernel/KernelSm.h"
 #include "CADacomb/Util/Ray.h"
-#include "Database/Asset/CurveAsset.h"
+#include "Database/Asset/Geometry/CurveAsset.h"
 #include "Execution/GatedDatabase.h"
 
 #include <imgui.h>

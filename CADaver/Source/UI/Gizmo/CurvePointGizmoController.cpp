@@ -1,6 +1,6 @@
 ﻿#include "UI/Gizmo/CurvePointGizmoController.h"
 
-#include "Database/Asset/CurveAsset.h"
+#include "Database/Asset/Geometry/CurveAsset.h"
 #include "Execution/GatedDatabase.h"
 #include "Execution/UndoStack.h"
 #include "Utility/MatrixJson.h"

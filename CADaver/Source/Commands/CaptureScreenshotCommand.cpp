@@ -2,7 +2,7 @@
 
 #include "CADacombRender/Texture/TextureImageConverter.h"
 #include "Database/Asset/TextureAsset.h"
-#include "Database/Asset/TextureResource.h"
+#include "Database/Asset/Resource/TextureResource.h"
 #include "Database/Database.h"
 #include "Database/Project.h"
 #include "Rendering/Renderer.h"

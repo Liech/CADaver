@@ -1,7 +1,7 @@
 ﻿#include "Commands/Physics/CreateRigidBodyCommand.h"
 
 #include "CADacomb/Scene/SceneGraph/PortConnection.h"
-#include "Database/Asset/RigidBodyResource.h"
+#include "Database/Asset/Resource/RigidBodyResource.h"
 #include "Database/Database.h"
 
 CreateRigidBodyCommand::CreateRigidBodyCommand() {}

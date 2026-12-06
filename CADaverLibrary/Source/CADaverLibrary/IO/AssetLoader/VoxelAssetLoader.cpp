@@ -2,7 +2,7 @@
 
 #include "CADacomb/Util/ProgressBar.h"
 #include "CADacomb/Volume/SVO/SVOFile.h"
-#include "Database/Asset/VoxelAsset.h"
+#include "Database/Asset/Geometry/VoxelAsset.h"
 #include "Utility/IOValueGrabber.h"
 
 #include <sstream>

@@ -1,9 +1,9 @@
 ﻿#include "Rendering/Triangulation/TexturedSurfaceModule.h"
 
 #include "CADacombRender/Texture/TextureImageConverter.h"
-#include "Database/Asset/TextureResource.h"
-#include "Database/Asset/TriangulationAsset.h"
-#include "Database/Asset/UVResource.h"
+#include "Database/Asset/Resource/TextureResource.h"
+#include "Database/Asset/Geometry/TriangulationAsset.h"
+#include "Database/Asset/Resource/UVResource.h"
 #include "Triangulation/Triangulation_Textured_frag.h"
 #include "Vulcant/Interface/Resource/VulcantBuffer.h"
 #include "Vulcant/Interface/VulcantDevice.h"

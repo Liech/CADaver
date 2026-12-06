@@ -1,7 +1,7 @@
 ﻿#include "Commands/IO/SaveAssetCommand.h"
 
 #include "Database/Asset.h"
-#include "Database/Asset/TextureResource.h"
+#include "Database/Asset/Resource/TextureResource.h"
 #include "Database/Database.h"
 #include "IO/AssetSaver/AssetSaver.h"
 #include "IO/AssetSaver/AssetSaverFactory.h"

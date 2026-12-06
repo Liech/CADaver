@@ -1,10 +1,10 @@
 ﻿#include "Windows/ProjectExplorer/Cards/SdfAssetCard.h"
 
 #include "Windows/Asset/SdfEditWindow.h"
-#include "Windows/Conversion/SdfToStlConversionModal.h"
-#include "Windows/Conversion/SdfToSvoConversionModal.h"
+#include "Windows/Conversion/Sdf/SdfToStlConversionModal.h"
+#include "Windows/Conversion/Sdf/SdfToSvoConversionModal.h"
 #include "Windows/IO/SaveAssetWindow.h"
-#include "Windows/ProjectExplorer/SceneGraphNodeItem.h"
+#include "Windows/ProjectExplorer/SceneGraph/SceneGraphNodeItem.h"
 #include "Windows/Windows.h"
 
 #include <imgui.h>

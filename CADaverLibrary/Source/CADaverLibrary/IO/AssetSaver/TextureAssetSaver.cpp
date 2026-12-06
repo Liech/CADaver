@@ -1,7 +1,7 @@
 ﻿#include "IO/AssetSaver/TextureAssetSaver.h"
 
 #include "CADacomb/Util/ProgressBar.h"
-#include "Database/Asset/TextureResource.h"
+#include "Database/Asset/Resource/TextureResource.h"
 #include "Utility/IOValueGrabber.h"
 
 #include <vector>

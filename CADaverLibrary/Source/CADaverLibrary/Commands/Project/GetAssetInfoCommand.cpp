@@ -1,7 +1,7 @@
 ﻿#include "Commands/Project/GetAssetInfoCommand.h"
 
 #include "Database/Asset.h"
-#include "Database/Asset/VoxelAsset.h"
+#include "Database/Asset/Geometry/VoxelAsset.h"
 #include "Database/Database.h"
 
 GetAssetInfoCommand::GetAssetInfoCommand() {}
@@ -101,7 +101,7 @@ nlohmann::json GetAssetInfoCommand::execute(Database& database)
 }
 
 #ifdef ISTESTPROJECT
-#include "Database/Asset/VoxelAsset.h"
+#include "Database/Asset/Geometry/VoxelAsset.h"
 #include <catch2/catch_test_macros.hpp>
 
 TEST_CASE("GetAssetInfoCommand/NotFound")

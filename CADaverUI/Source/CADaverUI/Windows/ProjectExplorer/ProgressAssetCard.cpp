@@ -3,7 +3,7 @@
 #include "Execution/GatedDatabase.h"
 #include "Windows/Project/ProgressWindow.h"
 #include "Windows/Project/TaskNotificationModal.h"
-#include "Windows/ProjectExplorer/SceneGraphNodeItem.h"
+#include "Windows/ProjectExplorer/SceneGraph/SceneGraphNodeItem.h"
 #include "Windows/Windows.h"
 
 #include <imgui.h>

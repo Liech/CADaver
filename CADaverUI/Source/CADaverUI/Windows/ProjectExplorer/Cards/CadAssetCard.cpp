@@ -1,9 +1,9 @@
 ﻿#include "Windows/ProjectExplorer/Cards/CadAssetCard.h"
 
-#include "Windows/Conversion/CadToStlConversionModal.h"
-#include "Windows/Conversion/CadToSvoConversionModal.h"
+#include "Windows/Conversion/Cad/CadToStlConversionModal.h"
+#include "Windows/Conversion/Cad/CadToSvoConversionModal.h"
 #include "Windows/IO/SaveAssetWindow.h"
-#include "Windows/ProjectExplorer/SceneGraphNodeItem.h"
+#include "Windows/ProjectExplorer/SceneGraph/SceneGraphNodeItem.h"
 #include "Windows/Windows.h"
 
 #include <imgui.h>

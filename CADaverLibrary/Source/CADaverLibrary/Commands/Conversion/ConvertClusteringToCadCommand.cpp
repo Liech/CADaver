@@ -5,9 +5,9 @@
 #include "CADacomb/CAD/Sm/Kernel/KernelSm.h"
 #include "CADacomb/Triangle/Triangulation.h"
 #include "CADacomb/Util/ProgressBar.h"
-#include "Database/Asset/CadAsset.h"
-#include "Database/Asset/FaceValuesResource.h"
-#include "Database/Asset/TriangulationAsset.h"
+#include "Database/Asset/Geometry/CadAsset.h"
+#include "Database/Asset/Resource/FaceValuesResource.h"
+#include "Database/Asset/Geometry/TriangulationAsset.h"
 #include "Database/Database.h"
 
 #include <map>

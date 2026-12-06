@@ -153,7 +153,7 @@ bool UndoStack::isZeroGuid(const CADacomb::GUID& guid) const
 }
 
 #ifdef ISTESTPROJECT
-#include "Database/Asset/TriangulationAsset.h"
+#include "Database/Asset/Geometry/TriangulationAsset.h"
 #include "Utility/MatrixJson.h"
 
 #include <catch2/catch_test_macros.hpp>

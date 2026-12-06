@@ -1,7 +1,7 @@
 ﻿#include "IO/AssetLoader/SdfAssetLoader.h"
 
 #include "CADacomb/Formula/Formula.h"
-#include "Database/Asset/SdfAsset.h"
+#include "Database/Asset/Geometry/SdfAsset.h"
 #include "Utility/IOValueGrabber.h"
 
 #include <nlohmann/json.hpp>

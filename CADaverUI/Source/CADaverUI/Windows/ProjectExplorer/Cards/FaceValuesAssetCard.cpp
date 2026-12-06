@@ -2,10 +2,10 @@
 
 #include "CADacomb/Scene/SceneGraph/ConnectionMode.h"
 #include "Execution/GatedDatabase.h"
-#include "Windows/Conversion/ConvertClusteringToCadWindow.h"
-#include "Windows/ProjectExplorer/SceneGraphConnectionItem.h"
-#include "Windows/ProjectExplorer/SceneGraphNodeItem.h"
-#include "Windows/ProjectExplorer/SceneGraphViewModel.h"
+#include "Windows/Conversion/Cad/ConvertClusteringToCadWindow.h"
+#include "Windows/ProjectExplorer/SceneGraph/SceneGraphConnectionItem.h"
+#include "Windows/ProjectExplorer/SceneGraph/SceneGraphNodeItem.h"
+#include "Windows/ProjectExplorer/SceneGraph/SceneGraphViewModel.h"
 #include "Windows/Windows.h"
 
 #include <imgui.h>

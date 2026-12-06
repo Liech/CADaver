@@ -202,7 +202,7 @@ std::vector<CADacomb::GUID> DuplicateAssetCommand::collectSubtree(const CADacomb
 
 #ifdef ISTESTPROJECT
 #include "CADacomb/Scene/SceneGraph/Port/MatrixPort.h"
-#include "Database/Asset/TriangulationAsset.h"
+#include "Database/Asset/Geometry/TriangulationAsset.h"
 
 #include <catch2/catch_test_macros.hpp>
 #include <glm/gtc/matrix_transform.hpp>

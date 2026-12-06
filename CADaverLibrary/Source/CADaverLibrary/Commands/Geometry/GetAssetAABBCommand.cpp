@@ -102,7 +102,7 @@ nlohmann::json GetAssetAABBCommand::execute(Database& database)
 }
 
 #ifdef ISTESTPROJECT
-#include "Database/Asset/VoxelAsset.h"
+#include "Database/Asset/Geometry/VoxelAsset.h"
 
 #include <catch2/catch_test_macros.hpp>
 #include <glm/gtc/matrix_transform.hpp>

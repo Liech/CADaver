@@ -146,7 +146,7 @@ std::vector<CADacomb::GUID> SetAssetVisibilityCommand::collectSubtree(const CADa
 
 #ifdef ISTESTPROJECT
 #include "CADacomb/Scene/SceneGraph/Port/MatrixPort.h"
-#include "Database/Asset/TriangulationAsset.h"
+#include "Database/Asset/Geometry/TriangulationAsset.h"
 #include "Polyglot/Node.h"
 
 #include <catch2/catch_test_macros.hpp>

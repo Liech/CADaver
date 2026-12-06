@@ -1,7 +1,7 @@
 ﻿#include "Commands/Generator/GenerateFunctionSdfCommand.h"
 
 #include "CADacomb/Formula/FormulaLuaEvaluator.h"
-#include "Database/Asset/SdfAsset.h"
+#include "Database/Asset/Geometry/SdfAsset.h"
 #include "Database/Database.h"
 
 GenerateFunctionSdfCommand::GenerateFunctionSdfCommand() {}

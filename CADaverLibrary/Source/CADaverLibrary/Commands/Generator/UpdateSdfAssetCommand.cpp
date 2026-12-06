@@ -1,7 +1,7 @@
 ﻿#include "Commands/Generator/UpdateSdfAssetCommand.h"
 
 #include "CADacomb/Formula/FormulaLuaEvaluator.h"
-#include "Database/Asset/SdfAsset.h"
+#include "Database/Asset/Geometry/SdfAsset.h"
 #include "Database/Database.h"
 
 UpdateSdfAssetCommand::UpdateSdfAssetCommand() {}

@@ -121,20 +121,48 @@ set(Rendering_Files
     "Source/Rendering/Renderer.cpp"
     "Source/Rendering/AssetRenderer.h"
     "Source/Rendering/AssetRenderer.cpp"
-    "Source/Rendering/CurveAssetRenderer.h"
-    "Source/Rendering/CurveAssetRenderer.cpp"
-    "Source/Rendering/SelectionOutlineRenderer.h"
-    "Source/Rendering/SelectionOutlineRenderer.cpp"
-    "Source/Rendering/CadExtrudePreviewState.h"
-    "Source/Rendering/CadExtrudePreviewState.cpp"
-    "Source/Rendering/CadExtrudePreviewFaceCache.h"
-    "Source/Rendering/CadExtrudePreviewFaceCache.cpp"
-    "Source/Rendering/CadExtrudePreviewRenderer.h"
-    "Source/Rendering/CadExtrudePreviewRenderer.cpp"
-    "Source/Rendering/SkeletonOverlayRenderer.h"
-    "Source/Rendering/SkeletonOverlayRenderer.cpp"
-    "Source/Rendering/TriangulationAssetRenderer.h"
-    "Source/Rendering/TriangulationAssetRenderer.cpp"
+    "Source/Rendering/AssetRenderFactory.h"
+    "Source/Rendering/AssetRenderFactory.cpp"
+    "Source/Rendering/AssetMeshParams.h"
+    "Source/Rendering/AssetMeshParams.cpp"
+    "Source/Rendering/AssetOutlineParams.h"
+    "Source/Rendering/AssetOutlineParams.cpp"
+)
+source_group("Source/Rendering" FILES ${Rendering_Files})
+
+set(Rendering_Asset_Files
+    "Source/Rendering/Asset/CurveAssetRenderer.h"
+    "Source/Rendering/Asset/CurveAssetRenderer.cpp"
+    "Source/Rendering/Asset/SdfAssetRenderer.h"
+    "Source/Rendering/Asset/SdfAssetRenderer.cpp"
+    "Source/Rendering/Asset/StepAssetRenderer.h"
+    "Source/Rendering/Asset/StepAssetRenderer.cpp"
+    "Source/Rendering/Asset/TextureAssetRenderer.h"
+    "Source/Rendering/Asset/TextureAssetRenderer.cpp"
+    "Source/Rendering/Asset/TriangulationAssetRenderer.h"
+    "Source/Rendering/Asset/TriangulationAssetRenderer.cpp"
+    "Source/Rendering/Asset/VectorGraphicsAssetRenderer.h"
+    "Source/Rendering/Asset/VectorGraphicsAssetRenderer.cpp"
+    "Source/Rendering/Asset/VoxelAssetRenderer.h"
+    "Source/Rendering/Asset/VoxelAssetRenderer.cpp"
+)
+source_group("Source/Rendering/Asset" FILES ${Rendering_Asset_Files})
+
+set(Rendering_Overlay_Files
+    "Source/Rendering/Overlay/CadExtrudePreviewFaceCache.h"
+    "Source/Rendering/Overlay/CadExtrudePreviewFaceCache.cpp"
+    "Source/Rendering/Overlay/CadExtrudePreviewRenderer.h"
+    "Source/Rendering/Overlay/CadExtrudePreviewRenderer.cpp"
+    "Source/Rendering/Overlay/CadExtrudePreviewState.h"
+    "Source/Rendering/Overlay/CadExtrudePreviewState.cpp"
+    "Source/Rendering/Overlay/SelectionOutlineRenderer.h"
+    "Source/Rendering/Overlay/SelectionOutlineRenderer.cpp"
+    "Source/Rendering/Overlay/SkeletonOverlayRenderer.h"
+    "Source/Rendering/Overlay/SkeletonOverlayRenderer.cpp"
+)
+source_group("Source/Rendering/Overlay" FILES ${Rendering_Overlay_Files})
+
+set(Rendering_Triangulation_Files
     "Source/Rendering/Triangulation/TriangulationSurfaceModule.h"
     "Source/Rendering/Triangulation/TriangulationSurfaceModule.cpp"
     "Source/Rendering/Triangulation/DefaultSurfaceModule.h"
@@ -143,24 +171,8 @@ set(Rendering_Files
     "Source/Rendering/Triangulation/IndexedFaceColorModule.cpp"
     "Source/Rendering/Triangulation/TexturedSurfaceModule.h"
     "Source/Rendering/Triangulation/TexturedSurfaceModule.cpp"
-    "Source/Rendering/AssetMeshParams.h"
-    "Source/Rendering/AssetMeshParams.cpp"
-    "Source/Rendering/AssetOutlineParams.h"
-    "Source/Rendering/AssetOutlineParams.cpp"
-    "Source/Rendering/SdfAssetRenderer.h"
-    "Source/Rendering/SdfAssetRenderer.cpp"
-    "Source/Rendering/StepAssetRenderer.h"
-    "Source/Rendering/StepAssetRenderer.cpp"
-    "Source/Rendering/TextureAssetRenderer.h"
-    "Source/Rendering/TextureAssetRenderer.cpp"
-    "Source/Rendering/VectorGraphicsAssetRenderer.h"
-    "Source/Rendering/VectorGraphicsAssetRenderer.cpp"
-    "Source/Rendering/AssetRenderFactory.h"
-    "Source/Rendering/AssetRenderFactory.cpp"
-    "Source/Rendering/VoxelAssetRenderer.h"
-    "Source/Rendering/VoxelAssetRenderer.cpp"
 )
-source_group("Source/Rendering" FILES ${Rendering_Files})
+source_group("Source/Rendering/Triangulation" FILES ${Rendering_Triangulation_Files})
 
 set(UI_Component_Files
     "Source/UI/Component/ViewCubeWidget.h"
@@ -191,30 +203,38 @@ source_group("Source/UI/ViewCube" FILES ${UI_ViewCube_Files})
 set(UI_ContextMenu_Files
     "Source/UI/ContextMenu/AssetContextMenu.h"
     "Source/UI/ContextMenu/AssetContextMenu.cpp"
-    "Source/UI/ContextMenu/TriangulationAssetContextMenu.h"
-    "Source/UI/ContextMenu/TriangulationAssetContextMenu.cpp"
-    "Source/UI/ContextMenu/CadAssetContextMenu.h"
-    "Source/UI/ContextMenu/CadAssetContextMenu.cpp"
-    "Source/UI/ContextMenu/VoxelAssetContextMenu.h"
-    "Source/UI/ContextMenu/VoxelAssetContextMenu.cpp"
-    "Source/UI/ContextMenu/SdfAssetContextMenu.h"
-    "Source/UI/ContextMenu/SdfAssetContextMenu.cpp"
-    "Source/UI/ContextMenu/TextureAssetContextMenu.h"
-    "Source/UI/ContextMenu/TextureAssetContextMenu.cpp"
-    "Source/UI/ContextMenu/VectorGraphicsAssetContextMenu.h"
-    "Source/UI/ContextMenu/VectorGraphicsAssetContextMenu.cpp"
     "Source/UI/ContextMenu/AssetContextMenuFactory.h"
     "Source/UI/ContextMenu/AssetContextMenuFactory.cpp"
-    "Source/UI/ContextMenu/SubObjectContextMenu.h"
-    "Source/UI/ContextMenu/SubObjectContextMenu.cpp"
-    "Source/UI/ContextMenu/SubObjectContextMenuFactory.h"
-    "Source/UI/ContextMenu/SubObjectContextMenuFactory.cpp"
-    "Source/UI/ContextMenu/CadFaceSubObjectContextMenu.h"
-    "Source/UI/ContextMenu/CadFaceSubObjectContextMenu.cpp"
     "Source/UI/ContextMenu/AssetContextMenuRenderer.h"
     "Source/UI/ContextMenu/AssetContextMenuRenderer.cpp"
 )
 source_group("Source/UI/ContextMenu" FILES ${UI_ContextMenu_Files})
+
+set(UI_ContextMenu_Asset_Files
+    "Source/UI/ContextMenu/Asset/CadAssetContextMenu.h"
+    "Source/UI/ContextMenu/Asset/CadAssetContextMenu.cpp"
+    "Source/UI/ContextMenu/Asset/SdfAssetContextMenu.h"
+    "Source/UI/ContextMenu/Asset/SdfAssetContextMenu.cpp"
+    "Source/UI/ContextMenu/Asset/TextureAssetContextMenu.h"
+    "Source/UI/ContextMenu/Asset/TextureAssetContextMenu.cpp"
+    "Source/UI/ContextMenu/Asset/TriangulationAssetContextMenu.h"
+    "Source/UI/ContextMenu/Asset/TriangulationAssetContextMenu.cpp"
+    "Source/UI/ContextMenu/Asset/VectorGraphicsAssetContextMenu.h"
+    "Source/UI/ContextMenu/Asset/VectorGraphicsAssetContextMenu.cpp"
+    "Source/UI/ContextMenu/Asset/VoxelAssetContextMenu.h"
+    "Source/UI/ContextMenu/Asset/VoxelAssetContextMenu.cpp"
+)
+source_group("Source/UI/ContextMenu/Asset" FILES ${UI_ContextMenu_Asset_Files})
+
+set(UI_ContextMenu_SubObject_Files
+    "Source/UI/ContextMenu/SubObject/SubObjectContextMenu.h"
+    "Source/UI/ContextMenu/SubObject/SubObjectContextMenu.cpp"
+    "Source/UI/ContextMenu/SubObject/SubObjectContextMenuFactory.h"
+    "Source/UI/ContextMenu/SubObject/SubObjectContextMenuFactory.cpp"
+    "Source/UI/ContextMenu/SubObject/CadFaceSubObjectContextMenu.h"
+    "Source/UI/ContextMenu/SubObject/CadFaceSubObjectContextMenu.cpp"
+)
+source_group("Source/UI/ContextMenu/SubObject" FILES ${UI_ContextMenu_SubObject_Files})
 
 set(UI_Gizmo_Files
     "Source/UI/Gizmo/GizmoMode.h"
@@ -279,10 +299,15 @@ set(ALL_FILES
     ${Camera_Files}
     ${Picking_Files}
     ${Rendering_Files}
+    ${Rendering_Asset_Files}
+    ${Rendering_Overlay_Files}
+    ${Rendering_Triangulation_Files}
     ${UI_Menu_Files}
     ${UI_Component_Files}
     ${UI_ViewCube_Files}
     ${UI_ContextMenu_Files}
+    ${UI_ContextMenu_Asset_Files}
+    ${UI_ContextMenu_SubObject_Files}
     ${UI_Gizmo_Files}
     ${UI_Curve_Files}
     ${Shader_Files}

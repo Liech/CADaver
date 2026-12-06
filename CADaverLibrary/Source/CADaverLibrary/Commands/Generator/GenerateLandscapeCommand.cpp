@@ -2,7 +2,7 @@
 
 #include "CADacomb/Volume/MergeStrategy/MostPrevalentExceptMergeStrategy.h"
 #include "CADacomb/Volume/SVO/Generator/SVOLandscapeGenerator.h"
-#include "Database/Asset/VoxelAsset.h"
+#include "Database/Asset/Geometry/VoxelAsset.h"
 #include "Database/Database.h"
 
 GenerateLandscapeCommand::GenerateLandscapeCommand() {}

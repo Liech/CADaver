@@ -1,6 +1,6 @@
 ﻿#include "Picking/AssetRayPicker/TriangulationAssetRayPicker.h"
 
-#include "Database/Asset/TriangulationAsset.h"
+#include "Database/Asset/Geometry/TriangulationAsset.h"
 
 TriangulationAssetRayPicker::TriangulationAssetRayPicker() {}
 

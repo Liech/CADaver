@@ -2,7 +2,7 @@
 
 #include "CADacomb/CAD/Sm/Kernel/KernelSm.h"
 #include "CADacomb/Util/ProgressBar.h"
-#include "Database/Asset/CadAsset.h"
+#include "Database/Asset/Geometry/CadAsset.h"
 #include "Utility/IOValueGrabber.h"
 
 #include <sstream>

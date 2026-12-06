@@ -1,7 +1,7 @@
 ﻿#include "Database/Asset/SkeletonAsset.h"
 
-#include "Database/Port/AnimationTargetPort.h"
-#include "Database/Port/SkeletonSourcePort.h"
+#include "Database/Port/Target/AnimationTargetPort.h"
+#include "Database/Port/Source/SkeletonSourcePort.h"
 
 #include <glm/glm.hpp>
 #include <glm/gtc/quaternion.hpp>

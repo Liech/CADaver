@@ -90,7 +90,7 @@ nlohmann::json CanConnectPortsCommand::execute(Database& database)
 }
 
 #ifdef ISTESTPROJECT
-#include "Database/Asset/TriangulationAsset.h"
+#include "Database/Asset/Geometry/TriangulationAsset.h"
 
 #include <catch2/catch_test_macros.hpp>
 

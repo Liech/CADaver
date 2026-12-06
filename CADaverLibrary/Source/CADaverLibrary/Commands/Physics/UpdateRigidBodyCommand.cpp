@@ -1,6 +1,6 @@
 ﻿#include "Commands/Physics/UpdateRigidBodyCommand.h"
 
-#include "Database/Asset/RigidBodyResource.h"
+#include "Database/Asset/Resource/RigidBodyResource.h"
 #include "Database/Database.h"
 
 UpdateRigidBodyCommand::UpdateRigidBodyCommand() {}

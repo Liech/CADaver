@@ -1,7 +1,7 @@
 ﻿#include "Commands/Physics/CreateSoftBodyCommand.h"
 
 #include "CADacomb/Scene/SceneGraph/PortConnection.h"
-#include "Database/Asset/SoftBodyResource.h"
+#include "Database/Asset/Resource/SoftBodyResource.h"
 #include "Database/Database.h"
 
 CreateSoftBodyCommand::CreateSoftBodyCommand() {}

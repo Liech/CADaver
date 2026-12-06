@@ -1,7 +1,7 @@
 ﻿#include "Windows/ProjectExplorer/Cards/RigidBodyAssetCard.h"
 
 #include "Windows/Asset/RigidBodyEditWindow.h"
-#include "Windows/ProjectExplorer/SceneGraphNodeItem.h"
+#include "Windows/ProjectExplorer/SceneGraph/SceneGraphNodeItem.h"
 #include "Windows/Windows.h"
 
 #include <imgui.h>

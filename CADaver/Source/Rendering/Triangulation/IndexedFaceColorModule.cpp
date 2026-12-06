@@ -1,7 +1,7 @@
 ﻿#include "Rendering/Triangulation/IndexedFaceColorModule.h"
 
-#include "Database/Asset/FaceValuesResource.h"
-#include "Database/Asset/TriangulationAsset.h"
+#include "Database/Asset/Resource/FaceValuesResource.h"
+#include "Database/Asset/Geometry/TriangulationAsset.h"
 #include "Polyglot/Lua/LuaEngine.h"
 #include "Polyglot/Node.h"
 #include "Triangulation/Triangulation_IndexedFaceColor_frag.h"

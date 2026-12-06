@@ -1,7 +1,7 @@
 ﻿#include "Commands/Generator/GenerateFunctionSvoCommand.h"
 
 #include "CADacomb/Formula/FormulaLuaEmitter.h"
-#include "Database/Asset/VoxelAsset.h"
+#include "Database/Asset/Geometry/VoxelAsset.h"
 #include "Database/Database.h"
 #include "Utility/LuaSVOField.h"
 

@@ -1,11 +1,11 @@
 ﻿#include "Windows/ProjectExplorer/Cards/TriangulationAssetCard.h"
 
-#include "Windows/Conversion/ConvertClusteringToCadWindow.h"
-#include "Windows/Conversion/ConvertStlToCadWindow.h"
-#include "Windows/Conversion/StlToSvoConversionModal.h"
+#include "Windows/Conversion/Cad/ConvertClusteringToCadWindow.h"
+#include "Windows/Conversion/Cad/ConvertStlToCadWindow.h"
+#include "Windows/Conversion/Svo/StlToSvoConversionModal.h"
 #include "Windows/Geometry/SimplifyMeshWindow.h"
 #include "Windows/IO/SaveAssetWindow.h"
-#include "Windows/ProjectExplorer/SceneGraphNodeItem.h"
+#include "Windows/ProjectExplorer/SceneGraph/SceneGraphNodeItem.h"
 #include "Windows/Windows.h"
 
 #include <imgui.h>

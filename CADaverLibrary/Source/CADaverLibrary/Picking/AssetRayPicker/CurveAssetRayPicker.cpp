@@ -1,6 +1,6 @@
 ﻿#include "Picking/AssetRayPicker/CurveAssetRayPicker.h"
 
-#include "Database/Asset/CurveAsset.h"
+#include "Database/Asset/Geometry/CurveAsset.h"
 
 #include <algorithm>
 #include <cmath>

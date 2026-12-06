@@ -137,7 +137,7 @@ nlohmann::json SelectByRectCommand::execute(Database& database)
 
 #ifdef ISTESTPROJECT
 #include "CADacomb/Triangle/Triangulation.h"
-#include "Database/Asset/TriangulationAsset.h"
+#include "Database/Asset/Geometry/TriangulationAsset.h"
 #include "Database/Selection/TriangleSubObjectSelection.h"
 #include "Polyglot/Node.h"
 

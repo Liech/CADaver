@@ -3,8 +3,8 @@
 #include "CADacomb/Triangle/Clustering.h"
 #include "CADacomb/Triangle/Triangulation.h"
 #include "CADacomb/Util/ProgressBar.h"
-#include "Database/Asset/FaceValuesResource.h"
-#include "Database/Asset/TriangulationAsset.h"
+#include "Database/Asset/Resource/FaceValuesResource.h"
+#include "Database/Asset/Geometry/TriangulationAsset.h"
 #include "Database/Database.h"
 #include "Database/Project.h"
 #include "Database/Selection/SelectionEntry.h"
@@ -171,7 +171,7 @@ size_t CalculateConnectedComponentsCommand::getUndoSize() const
 }
 
 #ifdef ISTESTPROJECT
-#include "Database/Asset/CadAsset.h"
+#include "Database/Asset/Geometry/CadAsset.h"
 
 #include <catch2/catch_test_macros.hpp>
 

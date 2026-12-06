@@ -2,8 +2,8 @@
 
 #include "CADacomb/Util/GUID.h"
 #include "Windows/ProjectExplorer/PortContextMenu.h"
-#include "Windows/ProjectExplorer/SceneGraphViewModel.h"
-#include "Windows/ProjectExplorer/SceneTreeRenderer.h"
+#include "Windows/ProjectExplorer/SceneGraph/SceneGraphViewModel.h"
+#include "Windows/ProjectExplorer/SceneGraph/SceneTreeRenderer.h"
 #include "Windows/Window.h"
 
 #include <string>

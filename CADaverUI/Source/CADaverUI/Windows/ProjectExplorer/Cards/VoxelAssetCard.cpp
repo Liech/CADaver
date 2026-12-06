@@ -1,10 +1,10 @@
 ﻿#include "Windows/ProjectExplorer/Cards/VoxelAssetCard.h"
 
-#include "Windows/Conversion/SvoToStlConversionModal.h"
-#include "Windows/Conversion/SvoToStlMarchingCubesConversionModal.h"
-#include "Windows/Conversion/SvoToStlSurfaceNetsConversionModal.h"
+#include "Windows/Conversion/Svo/SvoToStlConversionModal.h"
+#include "Windows/Conversion/Svo/SvoToStlMarchingCubesConversionModal.h"
+#include "Windows/Conversion/Svo/SvoToStlSurfaceNetsConversionModal.h"
 #include "Windows/IO/SaveAssetWindow.h"
-#include "Windows/ProjectExplorer/SceneGraphNodeItem.h"
+#include "Windows/ProjectExplorer/SceneGraph/SceneGraphNodeItem.h"
 #include "Windows/Windows.h"
 
 #include <imgui.h>

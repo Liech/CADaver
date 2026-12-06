@@ -1,11 +1,11 @@
 ﻿#include "Search/AssetSearcher.h"
 
 #include "Database/Asset.h"
-#include "Database/Asset/CadAsset.h"
+#include "Database/Asset/Geometry/CadAsset.h"
 #include "Database/Asset/ProgressBarAsset.h"
 #include "Database/Asset/TextNoteAsset.h"
-#include "Database/Asset/TriangulationAsset.h"
-#include "Database/Asset/VoxelAsset.h"
+#include "Database/Asset/Geometry/TriangulationAsset.h"
+#include "Database/Asset/Geometry/VoxelAsset.h"
 #include "Database/Database.h"
 #include "Database/Project.h"
 
