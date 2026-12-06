@@ -12,7 +12,7 @@
 #include "CADacomb/Volume/Flat/SurfaceNets.h"
 #include "CADacomb/Volume/SVO/Blocky/SVOBlockyTriangulation.h"
 #include "CADacomb/Volume/SVO/SVO.h"
-#include "CADacomb/Volume/SVO/SVOVoxelizer.h"
+#include "CADacomb/Volume/SVO/Generator/SVOVoxelizer.h"
 #include "Database/Asset/Geometry/CadAsset.h"
 #include "Database/Asset/Geometry/SdfAsset.h"
 #include "Database/Asset/Geometry/TriangulationAsset.h"

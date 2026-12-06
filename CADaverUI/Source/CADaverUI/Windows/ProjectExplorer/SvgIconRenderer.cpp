@@ -1,7 +1,7 @@
 ﻿#include "Windows/ProjectExplorer/SvgIconRenderer.h"
 
 #include "CADacomb/VectorGraphics/Data/VectorGroup.h"
-#include "CADacomb/VectorGraphics/Data/VectorPath.h"
+#include "CADacomb/VectorGraphics/Data/Path/VectorPath.h"
 #include "CADacomb/VectorGraphics/Svg/SvgReader.h"
 
 #include <algorithm>
