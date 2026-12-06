@@ -20,7 +20,7 @@ std::string ProjectWindow::getDescription() const
 {
     return "Window: Project\n"
            "Title: Project\n"
-           "Purpose: Left-docked card-based SceneGraph explorer displaying the Scene hierarchy, unattached nodes, flow-layout port tags, and nested active links.\n\n"
+           "Purpose: Left-docked card-based SceneGraph explorer displaying the Scene hierarchy, flow-layout port tags, and nested active links.\n\n"
            "Controls:\n"
            "  - Filter: Substring search across asset names and types\n"
            "  - Right-Click Node: Asset-specific actions, Rename, Duplicate, Visibility (single/subtree), Detach, Remove (subtree)\n"
@@ -181,14 +181,22 @@ void ProjectWindow::renderContextMenu()
         }
     }
 
-    CADacomb::GUID parentAttach = viewModel.findParentAttachment(contextNode);
-    if (!parentAttach.isEmpty() && ImGui::MenuItem("Detach"))
+    CADacomb::GUID parentAttach  = viewModel.findParentAttachment(contextNode);
+    bool           canDetachNode = false;
+    if (!parentAttach.isEmpty())
     {
-        gatedDatabase->execute({
-          {       "type",       "DisconnectPorts" },
-          {    "version",                       1 },
-          { "connection", parentAttach.toString() }
-        });
+        for (const SceneGraphConnectionItem& conn : viewModel.getConnections())
+        {
+            if (conn.getConnection() == parentAttach && conn.getParent() != viewModel.getRootNode())
+            {
+                canDetachNode = true;
+                break;
+            }
+        }
+    }
+    if (canDetachNode && ImGui::MenuItem("Detach"))
+    {
+        treeRenderer.detachNode(*gatedDatabase, viewModel, contextNode);
     }
 
     ImGui::Separator();

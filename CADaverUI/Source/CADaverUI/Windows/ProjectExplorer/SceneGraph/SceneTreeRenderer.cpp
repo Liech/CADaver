@@ -26,7 +26,9 @@ void SceneTreeRenderer::render(GatedDatabase& gatedDatabase, Windows& windows, c
     {
         size_t              rootIndex    = model.getNodeIndex(model.getRootNode());
         std::vector<size_t> rootChildren = model.getAttachedChildren(rootIndex);
-        if (rootChildren.empty())
+        std::vector<size_t> freeRoots    = model.getFreeRootIndices();
+
+        if (rootChildren.empty() && freeRoots.empty())
         {
             ImGui::Indent();
             ImGui::TextDisabled("No assets in scene");
@@ -40,43 +42,19 @@ void SceneTreeRenderer::render(GatedDatabase& gatedDatabase, Windows& windows, c
                 renderNodeCard(gatedDatabase, windows, model, childIndex, IM_COL32(60, 65, 75, 220), CADacomb::GUID(), activePath);
                 ImGui::Spacing();
             }
-        }
-    }
 
-    ImGui::Spacing();
-
-    std::vector<size_t> freeRoots = model.getFreeRootIndices();
-    std::string         freeTitle = "Unattached (" + std::to_string(freeRoots.size()) + ")###UnattachedHeader";
-    bool                freeOpen  = ImGui::CollapsingHeader(freeTitle.c_str(), ImGuiTreeNodeFlags_DefaultOpen);
-    handleDetachDropTarget(gatedDatabase, model);
-
-    if (freeOpen)
-    {
-        if (freeRoots.empty())
-        {
-            ImVec2 avail   = ImGui::GetContentRegionAvail();
-            float  dropW   = avail.x > 40.0f ? avail.x : 40.0f;
-            float  dropH   = avail.y > 40.0f ? avail.y : 40.0f;
-            ImVec2 dropPos = ImGui::GetCursorScreenPos();
-            ImGui::InvisibleButton("##UnattachedDropZone", ImVec2(dropW, dropH));
-            handleDetachDropTarget(gatedDatabase, model);
-            ImGui::GetWindowDrawList()->AddText(ImVec2(dropPos.x + 12.0f, dropPos.y + 6.0f), ImGui::GetColorU32(ImGuiCol_TextDisabled), "Drop an asset here to detach");
-        }
-        else
-        {
-            std::unordered_set<size_t> activePath;
             for (size_t freeIndex : freeRoots)
             {
                 renderNodeCard(gatedDatabase, windows, model, freeIndex, IM_COL32(60, 65, 75, 220), CADacomb::GUID(), activePath);
                 ImGui::Spacing();
             }
-
-            ImVec2 avail = ImGui::GetContentRegionAvail();
-            float  dropW = avail.x > 40.0f ? avail.x : 40.0f;
-            float  dropH = avail.y > 32.0f ? avail.y : 32.0f;
-            ImGui::InvisibleButton("##UnattachedDropZoneTail", ImVec2(dropW, dropH));
-            handleDetachDropTarget(gatedDatabase, model);
         }
+
+        ImVec2 avail = ImGui::GetContentRegionAvail();
+        float  dropW = avail.x > 40.0f ? avail.x : 40.0f;
+        float  dropH = avail.y > 32.0f ? avail.y : 32.0f;
+        ImGui::InvisibleButton("##SceneDropZoneTail", ImVec2(dropW, dropH));
+        handleDetachDropTarget(gatedDatabase, model);
     }
 }
 
@@ -198,6 +176,54 @@ void SceneTreeRenderer::handleSceneHeaderDropTarget(GatedDatabase& gatedDatabase
     ImGui::EndDragDropTarget();
 }
 
+void SceneTreeRenderer::detachNode(GatedDatabase& gatedDatabase, const SceneGraphViewModel& model, const CADacomb::GUID& nodeId) const
+{
+    CADacomb::GUID existingAttach = model.findParentAttachment(nodeId);
+    if (!existingAttach.isEmpty())
+    {
+        for (const SceneGraphConnectionItem& conn : model.getConnections())
+        {
+            if (conn.getConnection() == existingAttach)
+            {
+                if (conn.getParent() != model.getRootNode() && model.hasNode(model.getRootNode()))
+                {
+                    const SceneGraphNodeItem& rootNode = model.getNodes()[model.getNodeIndex(model.getRootNode())];
+                    if (!rootNode.getOutputPorts().empty())
+                    {
+                        const SceneGraphPortItem& rootPort     = rootNode.getOutputPorts()[0];
+                        std::vector<double>       parentParams = computePreservedParentParameters(gatedDatabase, rootNode.getNode(), nodeId, rootPort);
+                        gatedDatabase.execute({
+                          {             "type",                 "ConnectPorts" },
+                          {          "version",                              1 },
+                          {             "mode",                       "Attach" },
+                          {           "parent",  rootNode.getNode().toString() },
+                          {       "parentPort",  rootPort.getPort().toString() },
+                          { "parentParameters",   nlohmann::json(parentParams) },
+                          {            "child",              nodeId.toString() },
+                          {        "childPort", conn.getChildPort().toString() },
+                          {  "childParameters",        nlohmann::json::array() }
+                        });
+                    }
+                }
+                return;
+            }
+        }
+        return;
+    }
+
+    for (const SceneGraphConnectionItem& conn : model.getConnections())
+    {
+        if (conn.getMode() == CADacomb::SceneGraph::ConnectionMode::Link && conn.getChild() == nodeId)
+        {
+            gatedDatabase.execute({
+              {       "type",               "DisconnectPorts" },
+              {    "version",                               1 },
+              { "connection", conn.getConnection().toString() }
+            });
+        }
+    }
+}
+
 void SceneTreeRenderer::handleDetachDropTarget(GatedDatabase& gatedDatabase, const SceneGraphViewModel& model)
 {
     if (!ImGui::BeginDragDropTarget())
@@ -208,29 +234,7 @@ void SceneTreeRenderer::handleDetachDropTarget(GatedDatabase& gatedDatabase, con
     if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload("SCENEGRAPH_NODE"))
     {
         CADacomb::GUID draggedId(std::string(static_cast<const char*>(payload->Data)));
-        CADacomb::GUID existingAttach = model.findParentAttachment(draggedId);
-        if (!existingAttach.isEmpty())
-        {
-            gatedDatabase.execute({
-              {       "type",         "DisconnectPorts" },
-              {    "version",                         1 },
-              { "connection", existingAttach.toString() }
-            });
-        }
-        else
-        {
-            for (const SceneGraphConnectionItem& conn : model.getConnections())
-            {
-                if (conn.getMode() == CADacomb::SceneGraph::ConnectionMode::Link && conn.getChild() == draggedId)
-                {
-                    gatedDatabase.execute({
-                      {       "type",               "DisconnectPorts" },
-                      {    "version",                               1 },
-                      { "connection", conn.getConnection().toString() }
-                    });
-                }
-            }
-        }
+        detachNode(gatedDatabase, model, draggedId);
     }
 
     ImGui::EndDragDropTarget();

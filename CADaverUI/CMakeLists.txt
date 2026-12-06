@@ -207,10 +207,14 @@ set(UIElement_Menu_File_Files
     "Source/CADaverUI/UIElement/Menu/File/BaseShapeMenuEntry.cpp"
     "Source/CADaverUI/UIElement/Menu/File/LoadAssetMenuEntry.h"
     "Source/CADaverUI/UIElement/Menu/File/LoadAssetMenuEntry.cpp"
+    "Source/CADaverUI/UIElement/Menu/File/LoadProjectMenuEntry.h"
+    "Source/CADaverUI/UIElement/Menu/File/LoadProjectMenuEntry.cpp"
     "Source/CADaverUI/UIElement/Menu/File/NewProjectMenuEntry.h"
     "Source/CADaverUI/UIElement/Menu/File/NewProjectMenuEntry.cpp"
     "Source/CADaverUI/UIElement/Menu/File/QuitMenuEntry.h"
     "Source/CADaverUI/UIElement/Menu/File/QuitMenuEntry.cpp"
+    "Source/CADaverUI/UIElement/Menu/File/SaveProjectMenuEntry.h"
+    "Source/CADaverUI/UIElement/Menu/File/SaveProjectMenuEntry.cpp"
 )
 source_group("Source/UIElement/Menu/File" FILES ${UIElement_Menu_File_Files})
 

@@ -74,4 +74,5 @@ class Renderer
     std::unique_ptr<CadExtrudePreviewState>                  cadExtrudePreviewState;
     std::unique_ptr<CadExtrudePreviewRenderer>               cadExtrudePreviewRenderer;
     std::map<CADacomb::GUID, std::shared_ptr<AssetRenderer>> renderers;
+    std::map<CADacomb::GUID, std::weak_ptr<const Asset>>     rendererAssets;
 };

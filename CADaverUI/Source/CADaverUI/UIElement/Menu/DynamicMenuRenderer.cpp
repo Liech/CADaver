@@ -151,14 +151,17 @@ TEST_CASE("DynamicMenuRenderer/TreeBuilding")
     REQUIRE(roots[2]->getName() == "Create");
     REQUIRE(roots[3]->getName() == "Help");
 
-    REQUIRE(roots[0]->getChildren().size() == 5);
-    REQUIRE(roots[0]->getChildren()[0]->getName() == "New");
-    REQUIRE(roots[0]->getChildren()[0]->getChildren().size() == 16);
-    REQUIRE(roots[0]->getChildren()[1]->getName() == "NewProject");
-    REQUIRE(roots[0]->getChildren()[2]->getName() == "Load");
-    REQUIRE(roots[0]->getChildren()[2]->getChildren().empty());
-    REQUIRE(roots[0]->getChildren()[3]->getName() == "Preferences");
-    REQUIRE(roots[0]->getChildren()[4]->getName() == "Quit");
+    REQUIRE(roots[0]->getChildren().size() == 6);
+    REQUIRE(roots[0]->getChildren()[0]->getName() == "NewProject");
+    REQUIRE(roots[0]->getChildren()[1]->getName() == "LoadProject");
+    REQUIRE(roots[0]->getChildren()[2]->getName() == "SaveProject");
+    REQUIRE(roots[0]->getChildren()[3]->getName() == "Load");
+    REQUIRE(roots[0]->getChildren()[3]->getChildren().empty());
+    REQUIRE(roots[0]->getChildren()[4]->getName() == "Preferences");
+    REQUIRE(roots[0]->getChildren()[5]->getName() == "Quit");
+
+    REQUIRE(roots[2]->getChildren()[0]->getName() == "Shape");
+    REQUIRE(roots[2]->getChildren()[0]->getChildren().size() == 16);
 }
 
 TEST_CASE("DynamicMenuRenderer/MenuRanking")

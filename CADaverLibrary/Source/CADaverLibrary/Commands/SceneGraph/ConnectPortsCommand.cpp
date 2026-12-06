@@ -67,8 +67,26 @@ nlohmann::json ConnectPortsCommand::execute(Database& database)
     portConnection.setChildPortId(childPort);
     portConnection.setChildParameters(childParameters);
 
+    hasPreviousAttachment = false;
+    if (mode == CADacomb::SceneGraph::ConnectionMode::Attach)
+    {
+        std::shared_ptr<const CADacomb::SceneGraph::SceneGraph>     graph    = database.getProject().getSceneGraph().lock();
+        std::shared_ptr<const CADacomb::SceneGraph::PortConnection> existing = graph->getParentAttachment(child).lock();
+        if (existing)
+        {
+            previousAttachment    = *existing;
+            hasPreviousAttachment = true;
+            database.getProject().getAssetRegistry().disconnect(previousAttachment.getId());
+        }
+    }
+
     if (!database.getProject().getAssetRegistry().connect(portConnection))
     {
+        if (hasPreviousAttachment)
+        {
+            database.getProject().getAssetRegistry().connect(previousAttachment);
+            hasPreviousAttachment = false;
+        }
         return createErrorResponse("CannotConnect", "Unable to connect the specified ports");
     }
 
@@ -93,6 +111,10 @@ bool ConnectPortsCommand::isUndoable() const
 void ConnectPortsCommand::undo(Database& database)
 {
     database.getProject().getAssetRegistry().disconnect(createdConnection.getId());
+    if (hasPreviousAttachment)
+    {
+        database.getProject().getAssetRegistry().connect(previousAttachment);
+    }
 
     std::shared_ptr<Asset> childAsset = database.getProject().getAsset(child);
     if (childAsset)
@@ -103,6 +125,10 @@ void ConnectPortsCommand::undo(Database& database)
 
 void ConnectPortsCommand::redo(Database& database)
 {
+    if (hasPreviousAttachment)
+    {
+        database.getProject().getAssetRegistry().disconnect(previousAttachment.getId());
+    }
     database.getProject().getAssetRegistry().connect(createdConnection);
 
     std::shared_ptr<Asset> childAsset = database.getProject().getAsset(child);
@@ -114,7 +140,12 @@ void ConnectPortsCommand::redo(Database& database)
 
 size_t ConnectPortsCommand::getUndoSize() const
 {
-    return sizeof(ConnectPortsCommand) + (parentParameters.size() + childParameters.size()) * sizeof(double);
+    size_t size = sizeof(ConnectPortsCommand) + (parentParameters.size() + childParameters.size()) * sizeof(double);
+    if (hasPreviousAttachment)
+    {
+        size += (previousAttachment.getParentParameters().size() + previousAttachment.getChildParameters().size()) * sizeof(double);
+    }
+    return size;
 }
 
 #ifdef ISTESTPROJECT
@@ -165,5 +196,64 @@ TEST_CASE("ConnectPortsCommand/ConnectUndoAndRedo")
     cmd.redo(database);
     CHECK_FALSE(graph->getConnection(createdId).expired());
     CHECK(asset->getWorldTransform() == translation);
+}
+
+TEST_CASE("ConnectPortsCommand/ReattachReplacesPreviousAndUndoesCleanly")
+{
+    Database database;
+    auto     parentAsset = std::make_shared<TriangulationAsset>();
+    auto     childAsset  = std::make_shared<TriangulationAsset>();
+    database.getProject().addAsset(parentAsset);
+    database.getProject().addAsset(childAsset);
+
+    glm::dmat4 parentTransform = glm::translate(glm::dmat4(1.0), glm::dvec3(10.0, 0.0, 0.0));
+    glm::dmat4 childInitial    = glm::translate(glm::dmat4(1.0), glm::dvec3(1.0, 2.0, 3.0));
+    REQUIRE(database.getProject().setAssetTransformation(parentAsset->getId(), parentTransform));
+    REQUIRE(database.getProject().setAssetTransformation(childAsset->getId(), childInitial));
+
+    std::shared_ptr<const CADacomb::SceneGraph::SceneGraph> graph      = database.getProject().getSceneGraph().lock();
+    std::shared_ptr<const CADacomb::SceneGraph::SceneNode>  parentNode = parentAsset->getSceneNode().lock();
+    std::shared_ptr<const CADacomb::SceneGraph::SceneNode>  childNode  = childAsset->getSceneNode().lock();
+
+    glm::dmat4          localOffset = glm::translate(glm::dmat4(1.0), glm::dvec3(0.0, 5.0, 0.0));
+    std::vector<double> params      = CADacomb::SceneGraph::MatrixPort::toParameters(localOffset);
+
+    ConnectPortsCommand cmd;
+    cmd.setInput(Polyglot::Node({
+      {             "mode",                                      "Attach" },
+      {           "parent",               parentAsset->getId().toString() },
+      {       "parentPort", parentNode->getPorts()[1]->getId().toString() },
+      { "parentParameters",                                        params },
+      {            "child",                childAsset->getId().toString() },
+      {        "childPort",  childNode->getPorts()[0]->getId().toString() },
+      {  "childParameters",                       nlohmann::json::array() }
+    }));
+
+    nlohmann::json res = cmd.execute(database);
+    REQUIRE(res.at("type").get<std::string>() == "ConnectPorts");
+    CHECK(childAsset->getWorldTransform() == parentTransform * localOffset);
+
+    cmd.undo(database);
+    CHECK(childAsset->getWorldTransform() == childInitial);
+    CHECK(graph->getParentAttachment(childAsset->getId()).lock()->getParentNodeId() == graph->getRootNode().lock()->getId());
+
+    cmd.redo(database);
+    CHECK(childAsset->getWorldTransform() == parentTransform * localOffset);
+    CHECK(graph->getParentAttachment(childAsset->getId()).lock()->getParentNodeId() == parentAsset->getId());
+
+    ConnectPortsCommand invalidCycle;
+    invalidCycle.setInput(Polyglot::Node({
+      {             "mode",                                      "Attach" },
+      {           "parent",                childAsset->getId().toString() },
+      {       "parentPort",  childNode->getPorts()[1]->getId().toString() },
+      { "parentParameters",                                        params },
+      {            "child",               parentAsset->getId().toString() },
+      {        "childPort", parentNode->getPorts()[0]->getId().toString() },
+      {  "childParameters",                       nlohmann::json::array() }
+    }));
+    nlohmann::json err = invalidCycle.execute(database);
+    CHECK(err.at("type").get<std::string>() == "Error");
+    CHECK(parentAsset->getWorldTransform() == parentTransform);
+    CHECK_FALSE(graph->getParentAttachment(parentAsset->getId()).expired());
 }
 #endif

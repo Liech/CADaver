@@ -35,4 +35,6 @@ class ConnectPortsCommand : public Command
     CADacomb::GUID                       childPort;
     std::vector<double>                  childParameters;
     CADacomb::SceneGraph::PortConnection createdConnection;
+    CADacomb::SceneGraph::PortConnection previousAttachment;
+    bool                                 hasPreviousAttachment = false;
 };

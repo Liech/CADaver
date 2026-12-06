@@ -27,7 +27,9 @@
 #include "Commands/Geometry/SplitClustersToAssetsCommand.h"
 #include "Commands/Geometry/UpdateCurvePointsCommand.h"
 #include "Commands/IO/LoadAssetCommand.h"
+#include "Commands/IO/LoadProjectCommand.h"
 #include "Commands/IO/SaveAssetCommand.h"
+#include "Commands/IO/SaveProjectCommand.h"
 #include "Commands/Physics/CreateRigidBodyCommand.h"
 #include "Commands/Physics/CreateSoftBodyCommand.h"
 #include "Commands/Physics/GetRigidBodyCommand.h"
@@ -161,7 +163,9 @@ void CommandFactory::registerCommands()
     registerCommand("GetSdfData", []() { return std::make_unique<GetSdfDataCommand>(); });
     registerCommand("UpdateSdfAsset", []() { return std::make_unique<UpdateSdfAssetCommand>(); });
     registerCommand("LoadAsset", []() { return std::make_unique<LoadAssetCommand>(); });
+    registerCommand("LoadProject", []() { return std::make_unique<LoadProjectCommand>(); });
     registerCommand("SaveAsset", []() { return std::make_unique<SaveAssetCommand>(); });
+    registerCommand("SaveProject", []() { return std::make_unique<SaveProjectCommand>(); });
     registerCommand("UpdateCameraPreferences", []() { return std::make_unique<UpdateCameraPreferencesCommand>(); });
     registerCommand("UpdateUIPreferences", []() { return std::make_unique<UpdateUIPreferencesCommand>(); });
     registerCommand("UpdateRenderPreferences", []() { return std::make_unique<UpdateRenderPreferencesCommand>(); });
@@ -267,7 +271,9 @@ TEST_CASE("CommandFactory/DefaultRegisteredCommands")
     CHECK(factory.create("ConvertSvoToStlSurfaceNets") != nullptr);
     CHECK(factory.create("GenerateLandscape") != nullptr);
     CHECK(factory.create("LoadAsset") != nullptr);
+    CHECK(factory.create("LoadProject") != nullptr);
     CHECK(factory.create("SaveAsset") != nullptr);
+    CHECK(factory.create("SaveProject") != nullptr);
     CHECK(factory.create("UpdateCameraPreferences") != nullptr);
     CHECK(factory.create("UpdateUIPreferences") != nullptr);
     CHECK(factory.create("UpdateRenderPreferences") != nullptr);
@@ -328,6 +334,6 @@ TEST_CASE("CommandFactory/DefaultRegisteredCommands")
     CHECK(factory.create("ExtrudeCadFaces") != nullptr);
     CHECK(factory.create("GetCurveAsset") != nullptr);
     CHECK(factory.create("UpdateCurvePoints") != nullptr);
-    CHECK(factory.getAllCommands().size() == 90);
+    CHECK(factory.getAllCommands().size() == 92);
 }
 #endif

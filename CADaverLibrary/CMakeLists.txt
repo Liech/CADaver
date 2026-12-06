@@ -74,10 +74,20 @@ source_group("Source/Commands/Generator" FILES ${Command_Generator_Files})
 set(Command_IO_Files
     "Source/CADaverLibrary/Commands/IO/LoadAssetCommand.h"
     "Source/CADaverLibrary/Commands/IO/LoadAssetCommand.cpp"
+    "Source/CADaverLibrary/Commands/IO/LoadProjectCommand.h"
+    "Source/CADaverLibrary/Commands/IO/LoadProjectCommand.cpp"
     "Source/CADaverLibrary/Commands/IO/SaveAssetCommand.h"
     "Source/CADaverLibrary/Commands/IO/SaveAssetCommand.cpp"
+    "Source/CADaverLibrary/Commands/IO/SaveProjectCommand.h"
+    "Source/CADaverLibrary/Commands/IO/SaveProjectCommand.cpp"
 )
 source_group("Source/Commands/IO" FILES ${Command_IO_Files})
+
+set(IO_Files
+    "Source/CADaverLibrary/IO/ProjectArchive.h"
+    "Source/CADaverLibrary/IO/ProjectArchive.cpp"
+)
+source_group("Source/IO" FILES ${IO_Files})
 
 set(IO_AssetLoader_Files
     "Source/CADaverLibrary/IO/AssetLoader/AssetLoader.h"
@@ -622,6 +632,7 @@ set(ALL_FILES
     ${Command_Conversion_Files}
     ${Command_Generator_Files}
     ${Command_IO_Files}
+    ${IO_Files}
     ${IO_AssetLoader_Files}
     ${IO_AssetSaver_Files}
     ${Command_Project_Files}

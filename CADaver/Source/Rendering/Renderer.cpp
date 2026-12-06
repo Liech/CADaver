@@ -13,9 +13,9 @@
 #include "Rendering/Overlay/CadExtrudePreviewRenderer.h"
 #include "Rendering/Overlay/CadExtrudePreviewState.h"
 #include "Rendering/Overlay/SelectionOutlineRenderer.h"
-#include "Vulcant/Interface/VulcantDevice.h"
 #include "Vulcant/Interface/Graphic/VulcantGraphicCommand.h"
 #include "Vulcant/Interface/Resource/VulcantImage.h"
+#include "Vulcant/Interface/VulcantDevice.h"
 #include "Vulcant/Interface/VulcantUi.h"
 #include "Vulcant/Interface/VulcantWindow.h"
 
@@ -40,6 +40,7 @@ Renderer::Renderer(Vulcant::VulcantDevice& device, Vulcant::VulcantWindow& windo
 Renderer::~Renderer()
 {
     renderers.clear();
+    rendererAssets.clear();
     cadExtrudePreviewRenderer.reset();
     selectionOutlineRenderer.reset();
 
@@ -60,6 +61,7 @@ Renderer::~Renderer()
 void Renderer::setResolution(const glm::ivec2& newResolution)
 {
     renderers.clear();
+    rendererAssets.clear();
     if (selectionOutlineRenderer)
     {
         selectionOutlineRenderer->invalidateSets();
@@ -184,7 +186,8 @@ void Renderer::renderAsset(const std::shared_ptr<const Asset>& asset, const Vulc
         if (newRenderer)
         {
             newRenderer->setAsset(asset);
-            it = renderers.emplace(asset->getId(), std::move(newRenderer)).first;
+            it                             = renderers.emplace(asset->getId(), std::move(newRenderer)).first;
+            rendererAssets[asset->getId()] = asset;
         }
     }
 
@@ -196,19 +199,23 @@ void Renderer::renderAsset(const std::shared_ptr<const Asset>& asset, const Vulc
 
 void Renderer::pruneRenderers(const std::vector<std::shared_ptr<const Asset>>& activeAssets)
 {
-    std::set<CADacomb::GUID> activeGuids;
+    std::map<CADacomb::GUID, const Asset*> activePointers;
     for (const auto& a : activeAssets)
     {
         if (a)
         {
-            activeGuids.insert(a->getId());
+            activePointers[a->getId()] = a.get();
         }
     }
 
     for (auto it = renderers.begin(); it != renderers.end();)
     {
-        if (activeGuids.find(it->first) == activeGuids.end())
+        auto activeIt = activePointers.find(it->first);
+        auto cachedIt = rendererAssets.find(it->first);
+        bool samePtr  = activeIt != activePointers.end() && cachedIt != rendererAssets.end() && cachedIt->second.lock().get() == activeIt->second;
+        if (!samePtr)
         {
+            rendererAssets.erase(it->first);
             it = renderers.erase(it);
         }
         else

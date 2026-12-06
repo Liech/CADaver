@@ -115,6 +115,14 @@ void TopMenu::handleShortcuts(UndoStack& undoStack)
     {
         searchBar.focus();
     }
+    else if (ImGui::IsKeyPressed(ImGuiKey_S, false))
+    {
+        auto saveEntry = uiElementFactory.create("SaveProject");
+        if (saveEntry)
+        {
+            saveEntry->click();
+        }
+    }
 }
 
 #ifdef ISTESTPROJECT

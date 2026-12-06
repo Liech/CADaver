@@ -25,6 +25,7 @@ class SceneTreeRenderer
     virtual ~SceneTreeRenderer();
 
     void render(GatedDatabase& gatedDatabase, Windows& windows, const SceneGraphViewModel& model);
+    void detachNode(GatedDatabase& gatedDatabase, const SceneGraphViewModel& model, const CADacomb::GUID& nodeId) const;
 
     const std::string& getFilter() const;
     void               setFilter(const std::string& filter);
