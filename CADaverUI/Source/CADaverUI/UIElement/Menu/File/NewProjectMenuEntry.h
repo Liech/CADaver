@@ -2,7 +2,7 @@
 
 #include "UIElement/Menu/MenuEntry.h"
 
-// Menu leaf entry for clearing the current project via the ClearProject confirmation modal.
+// Menu leaf entry for clearing the current project.
 class NewProjectMenuEntry : public MenuEntry
 {
   public:

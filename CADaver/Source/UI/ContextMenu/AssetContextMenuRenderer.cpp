@@ -10,7 +10,6 @@
 #include "UI/Gizmo/AssetGizmoController.h"
 #include "UI/Gizmo/CadExtrudeGizmoController.h"
 #include "Windows/Asset/TextNoteEditWindow.h"
-#include "Windows/Project/RemoveAssetModal.h"
 #include "Windows/Windows.h"
 
 #include <imgui.h>
@@ -144,11 +143,10 @@ void AssetContextMenuRenderer::renderMenuContents(GatedDatabase&             gat
     ImGui::Separator();
     if (ImGui::MenuItem("Remove Asset"))
     {
-        windows.open("RemoveAsset");
-        auto modal = std::dynamic_pointer_cast<RemoveAssetModal>(windows.get("RemoveAsset"));
-        if (modal)
-        {
-            modal->setTargetAsset(assetGuid);
-        }
+        gatedDatabase.execute({
+          {      "type",        "RemoveAsset" },
+          {   "version",                    1 },
+          { "assetGuid", assetGuid.toString() }
+        });
     }
 }

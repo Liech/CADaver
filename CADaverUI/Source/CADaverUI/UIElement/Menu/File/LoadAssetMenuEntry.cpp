@@ -1,8 +1,14 @@
 ﻿#include "UIElement/Menu/File/LoadAssetMenuEntry.h"
 
-#include "Windows/Windows.h"
+#include "Component/LoadFileDialog.h"
+#include "Execution/GatedDatabase.h"
 
-LoadAssetMenuEntry::LoadAssetMenuEntry(GatedDatabase& gatedDatabase, UndoStack& undoStack, Windows& windows) : MenuEntry("Load...", "File/Load", "", gatedDatabase, undoStack, windows) {}
+#include <filesystem>
+
+LoadAssetMenuEntry::LoadAssetMenuEntry(GatedDatabase& gatedDatabase, UndoStack& undoStack, Windows& windows)
+  : MenuEntry("Load...", "File/Load", "", gatedDatabase, undoStack, windows)
+{
+}
 
 LoadAssetMenuEntry::~LoadAssetMenuEntry() {}
 
@@ -18,7 +24,35 @@ std::string LoadAssetMenuEntry::getDescription() const
 
 void LoadAssetMenuEntry::click()
 {
-    windows.open("LoadAsset");
+    LoadFileDialog dialog;
+    dialog.addFilter("All Supported Assets", { "step", "stp", "stl", "fbx", "cadacombsvo", "svo", "png", "jpg", "jpeg", "svg" });
+    dialog.addFilter("STEP File", { "step", "stp" });
+    dialog.addFilter("STL File", { "stl" });
+    dialog.addFilter("FBX File", { "fbx" });
+    dialog.addFilter("SVO Voxel File", { "cadacombsvo", "svo" });
+    dialog.addFilter("Image File", { "png", "jpg", "jpeg" });
+    dialog.addFilter("SVG Vector Graphics", { "svg" });
+    dialog.execute();
+
+    if (dialog.isCanceled())
+    {
+        return;
+    }
+
+    std::string filePath = dialog.getResultPath();
+    if (filePath.empty())
+    {
+        return;
+    }
+
+    std::string    assetName = std::filesystem::path(filePath).stem().string();
+    Polyglot::Node command   = {
+        {    "type", "LoadAsset" },
+        { "version",           1 },
+        {    "name",   assetName },
+        {  "source",    filePath }
+    };
+    gatedDatabase.executeAsync(command);
 }
 
 #ifdef ISTESTPROJECT
@@ -27,7 +61,7 @@ void LoadAssetMenuEntry::click()
 #include "Windows/Windows.h"
 #include <catch2/catch_test_macros.hpp>
 
-TEST_CASE("LoadAssetMenuEntry/TypeAndClick")
+TEST_CASE("LoadAssetMenuEntry/TypeAndPath")
 {
     GatedDatabase      db;
     UndoStack          us(db);
@@ -39,8 +73,5 @@ TEST_CASE("LoadAssetMenuEntry/TypeAndClick")
     REQUIRE(entry.getPath() == "File/Load");
     REQUIRE(entry.getShortcut().empty());
     REQUIRE(!entry.getDescription().empty());
-
-    entry.click();
-    REQUIRE(windows.getOpen().count("LoadAsset") == 1);
 }
 #endif

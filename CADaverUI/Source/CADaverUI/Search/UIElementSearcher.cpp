@@ -87,8 +87,13 @@ TEST_CASE("UIElementSearcher/SearchAndInvoke")
     REQUIRE(undoResults[0].getTitle() == "Edit/Undo");
 
     REQUIRE(svoResults[0].getAction() != nullptr);
-    svoResults[0].execute();
-    REQUIRE(windows.getOpen().count("LoadAsset") == 1);
+    REQUIRE(svoResults[0].getTitle() == "File/Load");
+
+    auto aboutResults = searcher.search("about");
+    REQUIRE(!aboutResults.empty());
+    REQUIRE(aboutResults[0].getAction() != nullptr);
+    aboutResults[0].execute();
+    REQUIRE(windows.getOpen().count("About") == 1);
 
     auto wireframeResults = searcher.search("wireframe overlay");
     REQUIRE(!wireframeResults.empty());

@@ -141,11 +141,11 @@ TEST_CASE("ClickUIElementCommand/Execute")
 
     // Test click by path
     cmd.setInput({
-      { "target", "File/Load" }
+      { "target", "Help/About CADaver" }
     });
     auto resPath = cmd.execute(db);
     REQUIRE(resPath["type"] == "ClickUIElement");
-    REQUIRE(windows.getOpen().count("LoadAsset") == 1);
+    REQUIRE(windows.getOpen().count("About") == 1);
 
     // Test click non-existent
     cmd.setInput({

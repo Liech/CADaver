@@ -1,9 +1,9 @@
 ﻿#include "UIElement/Menu/File/NewProjectMenuEntry.h"
 
-#include "Windows/Windows.h"
+#include "Execution/GatedDatabase.h"
 
 NewProjectMenuEntry::NewProjectMenuEntry(GatedDatabase& gatedDatabase, UndoStack& undoStack, Windows& windows)
-  : MenuEntry("New Project...", "File/NewProject", "", gatedDatabase, undoStack, windows)
+  : MenuEntry("New Project", "File/NewProject", "", gatedDatabase, undoStack, windows)
 {
 }
 
@@ -21,7 +21,11 @@ std::string NewProjectMenuEntry::getDescription() const
 
 void NewProjectMenuEntry::click()
 {
-    windows.open("ClearProject");
+    Polyglot::Node command = {
+        {    "type", "ClearProject" },
+        { "version",              1 }
+    };
+    gatedDatabase.execute(command);
 }
 
 #ifdef ISTESTPROJECT
@@ -38,12 +42,30 @@ TEST_CASE("NewProjectMenuEntry/TypeAndClick")
     NewProjectMenuEntry entry(db, us, windows);
 
     REQUIRE(entry.getType() == "NewProject");
-    REQUIRE(entry.getLabel() == "New Project...");
+    REQUIRE(entry.getLabel() == "New Project");
     REQUIRE(entry.getPath() == "File/NewProject");
     REQUIRE(entry.getShortcut().empty());
     REQUIRE(!entry.getDescription().empty());
 
+    db.execute({
+      {    "type", "CreateTextNote" },
+      { "version",                1 },
+      {    "name",           "Note" },
+      {    "text",          "Hello" },
+      {  "parent",               "" }
+    });
+    REQUIRE(db.execute({
+              {    "type", "GetAssetCount" },
+              { "version",               1 }
+    })["count"]
+              .asInt() == 1);
+
     entry.click();
-    REQUIRE(windows.getOpen().count("ClearProject") == 1);
+    REQUIRE(windows.getOpen().empty());
+    REQUIRE(db.execute({
+              {    "type", "GetAssetCount" },
+              { "version",               1 }
+    })["count"]
+              .asInt() == 0);
 }
 #endif
