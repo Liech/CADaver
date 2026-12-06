@@ -1,6 +1,7 @@
 ﻿#include "UI/ContextMenu/AssetContextMenuFactory.h"
 
 #include "UI/ContextMenu/Asset/CadAssetContextMenu.h"
+#include "UI/ContextMenu/Asset/JointAssetContextMenu.h"
 #include "UI/ContextMenu/Asset/SdfAssetContextMenu.h"
 #include "UI/ContextMenu/Asset/TextureAssetContextMenu.h"
 #include "UI/ContextMenu/Asset/TriangulationAssetContextMenu.h"
@@ -33,6 +34,7 @@ void AssetContextMenuFactory::registerMenu(const std::string& assetType, std::fu
 void AssetContextMenuFactory::registerMenus()
 {
     registerMenu("Cad", []() { return std::make_unique<CadAssetContextMenu>(); });
+    registerMenu("Joint", []() { return std::make_unique<JointAssetContextMenu>(); });
     registerMenu("Sdf", []() { return std::make_unique<SdfAssetContextMenu>(); });
     registerMenu("Texture", []() { return std::make_unique<TextureAssetContextMenu>(); });
     registerMenu("Triangulation", []() { return std::make_unique<TriangulationAssetContextMenu>(); });

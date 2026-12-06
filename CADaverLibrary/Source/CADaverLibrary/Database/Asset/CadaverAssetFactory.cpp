@@ -1,21 +1,25 @@
 ﻿#include "Database/Asset/CadaverAssetFactory.h"
 
-#include "Database/Asset/Resource/AnimationResource.h"
 #include "Database/Asset/Geometry/CadAsset.h"
 #include "Database/Asset/Geometry/CurveAsset.h"
+#include "Database/Asset/Geometry/SdfAsset.h"
+#include "Database/Asset/Geometry/TriangulationAsset.h"
+#include "Database/Asset/Geometry/VoxelAsset.h"
+#include "Database/Asset/Joint/JointAsset.h"
+#include "Database/Asset/Joint/JointBreakResource.h"
+#include "Database/Asset/Joint/JointLimitResource.h"
+#include "Database/Asset/Joint/JointMotorResource.h"
+#include "Database/Asset/Resource/AnimationResource.h"
 #include "Database/Asset/Resource/FaceValuesResource.h"
 #include "Database/Asset/Resource/RigidBodyResource.h"
-#include "Database/Asset/Geometry/SdfAsset.h"
-#include "Database/Asset/SkeletonAsset.h"
 #include "Database/Asset/Resource/SoftBodyResource.h"
-#include "Database/Asset/TextNoteAsset.h"
-#include "Database/Asset/TextureAsset.h"
 #include "Database/Asset/Resource/TextureResource.h"
-#include "Database/Asset/Geometry/TriangulationAsset.h"
 #include "Database/Asset/Resource/TriangulationSkinningResource.h"
 #include "Database/Asset/Resource/UVResource.h"
+#include "Database/Asset/SkeletonAsset.h"
+#include "Database/Asset/TextNoteAsset.h"
+#include "Database/Asset/TextureAsset.h"
 #include "Database/Asset/VectorGraphicsAsset.h"
-#include "Database/Asset/Geometry/VoxelAsset.h"
 
 CadaverAssetFactory::CadaverAssetFactory()
 {
@@ -23,6 +27,10 @@ CadaverAssetFactory::CadaverAssetFactory()
     registerAsset("Cad", []() { return std::make_unique<CadAsset>(); });
     registerAsset("Curve", []() { return std::make_unique<CurveAsset>(); });
     registerAsset("FaceValuesResource", []() { return std::make_unique<FaceValuesResource>(); });
+    registerAsset("Joint", []() { return std::make_unique<JointAsset>(); });
+    registerAsset("JointBreakResource", []() { return std::make_unique<JointBreakResource>(); });
+    registerAsset("JointLimitResource", []() { return std::make_unique<JointLimitResource>(); });
+    registerAsset("JointMotorResource", []() { return std::make_unique<JointMotorResource>(); });
     registerAsset("RigidBodyResource", []() { return std::make_unique<RigidBodyResource>(); });
     registerAsset("Sdf", []() { return std::make_unique<SdfAsset>(); });
     registerAsset("Skeleton", []() { return std::make_unique<SkeletonAsset>(); });

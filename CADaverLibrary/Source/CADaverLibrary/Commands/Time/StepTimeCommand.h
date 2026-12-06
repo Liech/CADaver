@@ -34,6 +34,7 @@ class StepTimeCommand : public Command
     double getDeltaTime() const;
 
   private:
+    bool getAssetLocalTransformation(const Project& project, const CADacomb::GUID& assetId, glm::dmat4& localTransformOut) const;
     bool hasLinkedSoftBody(const Project& project, const CADacomb::GUID& assetId) const;
 
     double                                            deltaTime    = 1.0 / 60.0;

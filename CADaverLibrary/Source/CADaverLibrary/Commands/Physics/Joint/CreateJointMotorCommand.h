@@ -1,0 +1,37 @@
+﻿#pragma once
+
+#include "CADacomb/Physics/Joint/JointAxis.h"
+#include "CADacomb/Physics/Joint/JointMotor.h"
+#include "CADacomb/Util/GUID.h"
+#include "Execution/Command.h"
+
+#include <memory>
+#include <string>
+
+class JointMotorResource;
+
+// Creates a JointMotorResource and optionally links it to a target JointAsset.
+class CreateJointMotorCommand : public Command
+{
+  public:
+    CreateJointMotorCommand();
+    virtual ~CreateJointMotorCommand();
+
+    std::string    getType() const override;
+    int            getVersion() const override;
+    std::string    getDescription() const override;
+    void           setInput(const Polyglot::Node& input) override;
+    nlohmann::json execute(Database& database) override;
+
+    bool   isUndoable() const override;
+    void   undo(Database& database) override;
+    void   redo(Database& database) override;
+    size_t getUndoSize() const override;
+
+  private:
+    std::string                         name = "JointMotor";
+    CADacomb::Physics::JointAxis        axis = CADacomb::Physics::JointAxis::AngularZ;
+    CADacomb::Physics::JointMotor       motor;
+    CADacomb::GUID                      target;
+    std::shared_ptr<JointMotorResource> createdAsset;
+};

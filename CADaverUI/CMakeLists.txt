@@ -146,6 +146,18 @@ set(Windows_Asset_Files
 )
 source_group("Source/Windows/Asset" FILES ${Windows_Asset_Files})
 
+set(Windows_Asset_Joint_Files
+    "Source/CADaverUI/Windows/Asset/Joint/JointBreakEditWindow.h"
+    "Source/CADaverUI/Windows/Asset/Joint/JointBreakEditWindow.cpp"
+    "Source/CADaverUI/Windows/Asset/Joint/JointEditWindow.h"
+    "Source/CADaverUI/Windows/Asset/Joint/JointEditWindow.cpp"
+    "Source/CADaverUI/Windows/Asset/Joint/JointLimitEditWindow.h"
+    "Source/CADaverUI/Windows/Asset/Joint/JointLimitEditWindow.cpp"
+    "Source/CADaverUI/Windows/Asset/Joint/JointMotorEditWindow.h"
+    "Source/CADaverUI/Windows/Asset/Joint/JointMotorEditWindow.cpp"
+)
+source_group("Source/Windows/Asset/Joint" FILES ${Windows_Asset_Joint_Files})
+
 set(Windows_Script_Files
     "Source/CADaverUI/Windows/Script/ScriptWindow.h"
     "Source/CADaverUI/Windows/Script/ScriptWindow.cpp"
@@ -314,6 +326,18 @@ set(Windows_ProjectExplorer_Cards_Files
 )
 source_group("Source/Windows/ProjectExplorer/Cards" FILES ${Windows_ProjectExplorer_Cards_Files})
 
+set(Windows_ProjectExplorer_Cards_Joint_Files
+    "Source/CADaverUI/Windows/ProjectExplorer/Cards/Joint/JointAssetCard.h"
+    "Source/CADaverUI/Windows/ProjectExplorer/Cards/Joint/JointAssetCard.cpp"
+    "Source/CADaverUI/Windows/ProjectExplorer/Cards/Joint/JointBreakAssetCard.h"
+    "Source/CADaverUI/Windows/ProjectExplorer/Cards/Joint/JointBreakAssetCard.cpp"
+    "Source/CADaverUI/Windows/ProjectExplorer/Cards/Joint/JointLimitAssetCard.h"
+    "Source/CADaverUI/Windows/ProjectExplorer/Cards/Joint/JointLimitAssetCard.cpp"
+    "Source/CADaverUI/Windows/ProjectExplorer/Cards/Joint/JointMotorAssetCard.h"
+    "Source/CADaverUI/Windows/ProjectExplorer/Cards/Joint/JointMotorAssetCard.cpp"
+)
+source_group("Source/Windows/ProjectExplorer/Cards/Joint" FILES ${Windows_ProjectExplorer_Cards_Joint_Files})
+
 set(Windows_ProjectExplorer_SceneGraph_Files
     "Source/CADaverUI/Windows/ProjectExplorer/SceneGraph/SceneGraphConnectionItem.h"
     "Source/CADaverUI/Windows/ProjectExplorer/SceneGraph/SceneGraphConnectionItem.cpp"
@@ -341,11 +365,13 @@ set(ALL_FILES
     ${Windows_IO_Files}
     ${Windows_Preferences_Files}
     ${Windows_Asset_Files}
+    ${Windows_Asset_Joint_Files}
     ${Windows_Script_Files}
     ${Windows_Console_Files}
     ${Windows_Project_Files}
     ${Windows_ProjectExplorer_Files}
     ${Windows_ProjectExplorer_Cards_Files}
+    ${Windows_ProjectExplorer_Cards_Joint_Files}
     ${Windows_ProjectExplorer_SceneGraph_Files}
     ${UIElement_Files}
     ${UIElement_Menu_Files}

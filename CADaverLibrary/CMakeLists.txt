@@ -171,6 +171,42 @@ set(Command_Physics_Files
 )
 source_group("Source/Commands/Physics" FILES ${Command_Physics_Files})
 
+set(Command_Physics_Joint_Files
+    "Source/CADaverLibrary/Commands/Physics/Joint/CreateJointBreakCommand.h"
+    "Source/CADaverLibrary/Commands/Physics/Joint/CreateJointBreakCommand.cpp"
+    "Source/CADaverLibrary/Commands/Physics/Joint/CreateJointCommand.h"
+    "Source/CADaverLibrary/Commands/Physics/Joint/CreateJointCommand.cpp"
+    "Source/CADaverLibrary/Commands/Physics/Joint/CreateJointLimitCommand.h"
+    "Source/CADaverLibrary/Commands/Physics/Joint/CreateJointLimitCommand.cpp"
+    "Source/CADaverLibrary/Commands/Physics/Joint/CreateJointMotorCommand.h"
+    "Source/CADaverLibrary/Commands/Physics/Joint/CreateJointMotorCommand.cpp"
+)
+source_group("Source/Commands/Physics/Joint" FILES ${Command_Physics_Joint_Files})
+
+set(Command_Physics_Joint_Get_Files
+    "Source/CADaverLibrary/Commands/Physics/Joint/Get/GetJointBreakCommand.h"
+    "Source/CADaverLibrary/Commands/Physics/Joint/Get/GetJointBreakCommand.cpp"
+    "Source/CADaverLibrary/Commands/Physics/Joint/Get/GetJointCommand.h"
+    "Source/CADaverLibrary/Commands/Physics/Joint/Get/GetJointCommand.cpp"
+    "Source/CADaverLibrary/Commands/Physics/Joint/Get/GetJointLimitCommand.h"
+    "Source/CADaverLibrary/Commands/Physics/Joint/Get/GetJointLimitCommand.cpp"
+    "Source/CADaverLibrary/Commands/Physics/Joint/Get/GetJointMotorCommand.h"
+    "Source/CADaverLibrary/Commands/Physics/Joint/Get/GetJointMotorCommand.cpp"
+)
+source_group("Source/Commands/Physics/Joint/Get" FILES ${Command_Physics_Joint_Get_Files})
+
+set(Command_Physics_Joint_Update_Files
+    "Source/CADaverLibrary/Commands/Physics/Joint/Update/UpdateJointBreakCommand.h"
+    "Source/CADaverLibrary/Commands/Physics/Joint/Update/UpdateJointBreakCommand.cpp"
+    "Source/CADaverLibrary/Commands/Physics/Joint/Update/UpdateJointCommand.h"
+    "Source/CADaverLibrary/Commands/Physics/Joint/Update/UpdateJointCommand.cpp"
+    "Source/CADaverLibrary/Commands/Physics/Joint/Update/UpdateJointLimitCommand.h"
+    "Source/CADaverLibrary/Commands/Physics/Joint/Update/UpdateJointLimitCommand.cpp"
+    "Source/CADaverLibrary/Commands/Physics/Joint/Update/UpdateJointMotorCommand.h"
+    "Source/CADaverLibrary/Commands/Physics/Joint/Update/UpdateJointMotorCommand.cpp"
+)
+source_group("Source/Commands/Physics/Joint/Update" FILES ${Command_Physics_Joint_Update_Files})
+
 set(Command_SceneGraph_Files
     "Source/CADaverLibrary/Commands/SceneGraph/CanConnectPortsCommand.h"
     "Source/CADaverLibrary/Commands/SceneGraph/CanConnectPortsCommand.cpp"
@@ -293,6 +329,8 @@ set(Picking_AssetRayPicker_Files
     "Source/CADaverLibrary/Picking/AssetRayPicker/CadAssetRayPicker.cpp"
     "Source/CADaverLibrary/Picking/AssetRayPicker/CurveAssetRayPicker.h"
     "Source/CADaverLibrary/Picking/AssetRayPicker/CurveAssetRayPicker.cpp"
+    "Source/CADaverLibrary/Picking/AssetRayPicker/Joint/JointAssetRayPicker.h"
+    "Source/CADaverLibrary/Picking/AssetRayPicker/Joint/JointAssetRayPicker.cpp"
     "Source/CADaverLibrary/Picking/AssetRayPicker/SdfAssetRayPicker.h"
     "Source/CADaverLibrary/Picking/AssetRayPicker/SdfAssetRayPicker.cpp"
     "Source/CADaverLibrary/Picking/AssetRayPicker/TextureAssetRayPicker.h"
@@ -349,6 +387,24 @@ set(Database_Port_Files
     "Source/CADaverLibrary/Database/Port/CadaverPorts.cpp"
 )
 source_group("Source/Database/Port" FILES ${Database_Port_Files})
+
+set(Database_Port_Joint_Files
+    "Source/CADaverLibrary/Database/Port/Joint/JointBreakSourcePort.h"
+    "Source/CADaverLibrary/Database/Port/Joint/JointBreakSourcePort.cpp"
+    "Source/CADaverLibrary/Database/Port/Joint/JointBreakTargetPort.h"
+    "Source/CADaverLibrary/Database/Port/Joint/JointBreakTargetPort.cpp"
+    "Source/CADaverLibrary/Database/Port/Joint/JointLimitSourcePort.h"
+    "Source/CADaverLibrary/Database/Port/Joint/JointLimitSourcePort.cpp"
+    "Source/CADaverLibrary/Database/Port/Joint/JointLimitTargetPort.h"
+    "Source/CADaverLibrary/Database/Port/Joint/JointLimitTargetPort.cpp"
+    "Source/CADaverLibrary/Database/Port/Joint/JointMotorSourcePort.h"
+    "Source/CADaverLibrary/Database/Port/Joint/JointMotorSourcePort.cpp"
+    "Source/CADaverLibrary/Database/Port/Joint/JointMotorTargetPort.h"
+    "Source/CADaverLibrary/Database/Port/Joint/JointMotorTargetPort.cpp"
+    "Source/CADaverLibrary/Database/Port/Joint/SingleMatrixPort.h"
+    "Source/CADaverLibrary/Database/Port/Joint/SingleMatrixPort.cpp"
+)
+source_group("Source/Database/Port/Joint" FILES ${Database_Port_Joint_Files})
 
 set(Database_Port_Source_Files
     "Source/CADaverLibrary/Database/Port/Source/AnimationSourcePort.h"
@@ -547,6 +603,18 @@ set(Database_Asset_Resource_Files
 )
 source_group("Source/Database/Asset/Resource" FILES ${Database_Asset_Resource_Files})
 
+set(Database_Asset_Joint_Files
+    "Source/CADaverLibrary/Database/Asset/Joint/JointAsset.h"
+    "Source/CADaverLibrary/Database/Asset/Joint/JointAsset.cpp"
+    "Source/CADaverLibrary/Database/Asset/Joint/JointBreakResource.h"
+    "Source/CADaverLibrary/Database/Asset/Joint/JointBreakResource.cpp"
+    "Source/CADaverLibrary/Database/Asset/Joint/JointLimitResource.h"
+    "Source/CADaverLibrary/Database/Asset/Joint/JointLimitResource.cpp"
+    "Source/CADaverLibrary/Database/Asset/Joint/JointMotorResource.h"
+    "Source/CADaverLibrary/Database/Asset/Joint/JointMotorResource.cpp"
+)
+source_group("Source/Database/Asset/Joint" FILES ${Database_Asset_Joint_Files})
+
 set(ALL_FILES
     ${Source_Files}
     ${Conversion_Files}
@@ -559,6 +627,9 @@ set(ALL_FILES
     ${Command_Project_Files}
     ${Command_TextNote_Files}
     ${Command_Physics_Files}
+    ${Command_Physics_Joint_Files}
+    ${Command_Physics_Joint_Get_Files}
+    ${Command_Physics_Joint_Update_Files}
     ${Command_SceneGraph_Files}
     ${Command_Preferences_Files}
     ${Command_Preferences_Query_Files}
@@ -574,11 +645,13 @@ set(ALL_FILES
     ${Database_Preferences_Files}
     ${Database_Files}
     ${Database_Port_Files}
+    ${Database_Port_Joint_Files}
     ${Database_Port_Source_Files}
     ${Database_Port_Target_Files}
     ${Database_Selection_Files}
     ${Database_Asset_Files}
     ${Database_Asset_Geometry_Files}
+    ${Database_Asset_Joint_Files}
     ${Database_Asset_Resource_Files}
     ${Execution_Files}
     ${Utility_Files}

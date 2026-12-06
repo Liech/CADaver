@@ -1,13 +1,14 @@
 ﻿#include "AssetRenderFactory.h"
 
-#include "AssetRenderer.h"
 #include "Asset/CurveAssetRenderer.h"
+#include "Asset/JointAssetRenderer.h"
 #include "Asset/SdfAssetRenderer.h"
 #include "Asset/StepAssetRenderer.h"
 #include "Asset/TextureAssetRenderer.h"
 #include "Asset/TriangulationAssetRenderer.h"
 #include "Asset/VectorGraphicsAssetRenderer.h"
 #include "Asset/VoxelAssetRenderer.h"
+#include "AssetRenderer.h"
 
 AssetRenderFactory::AssetRenderFactory()
 {
@@ -42,6 +43,7 @@ void AssetRenderFactory::registerRenderers()
     registerRenderer("Triangulation", []() { return std::make_shared<TriangulationAssetRenderer>(); });
     registerRenderer("Cad", []() { return std::make_shared<StepAssetRenderer>(); });
     registerRenderer("Curve", []() { return std::make_shared<CurveAssetRenderer>(); });
+    registerRenderer("Joint", []() { return std::make_shared<JointAssetRenderer>(); });
     registerRenderer("Sdf", []() { return std::make_shared<SdfAssetRenderer>(); });
     registerRenderer("Texture", []() { return std::make_shared<TextureAssetRenderer>(); });
     registerRenderer("VectorGraphics", []() { return std::make_shared<VectorGraphicsAssetRenderer>(); });

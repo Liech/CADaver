@@ -1,10 +1,11 @@
 ﻿#include "Commands/Time/StepTimeCommand.h"
 
 #include "CADacomb/Scene/SceneGraph/ConnectionMode.h"
+#include "CADacomb/Scene/SceneGraph/Port/MatrixPort.h"
 #include "CADacomb/Scene/SceneGraph/PortConnection.h"
 #include "Database/Asset.h"
-#include "Database/Asset/Resource/SoftBodyResource.h"
 #include "Database/Asset/Geometry/TriangulationAsset.h"
+#include "Database/Asset/Resource/SoftBodyResource.h"
 #include "Database/Database.h"
 #include "Database/Project.h"
 
@@ -75,7 +76,11 @@ nlohmann::json StepTimeCommand::execute(Database& database)
 
     for (const auto& asset : database.getProject().getAssets())
     {
-        previousTransformations[asset->getId()] = asset->getWorldTransform();
+        glm::dmat4 localTransform(1.0);
+        if (getAssetLocalTransformation(database.getProject(), asset->getId(), localTransform))
+        {
+            previousTransformations[asset->getId()] = localTransform;
+        }
         if (hasLinkedSoftBody(database.getProject(), asset->getId()))
         {
             if (auto triAsset = std::dynamic_pointer_cast<TriangulationAsset>(asset))
@@ -90,7 +95,11 @@ nlohmann::json StepTimeCommand::execute(Database& database)
 
     for (const auto& asset : database.getProject().getAssets())
     {
-        currentTransformations[asset->getId()] = asset->getWorldTransform();
+        glm::dmat4 localTransform(1.0);
+        if (getAssetLocalTransformation(database.getProject(), asset->getId(), localTransform))
+        {
+            currentTransformations[asset->getId()] = localTransform;
+        }
         if (hasLinkedSoftBody(database.getProject(), asset->getId()))
         {
             if (auto triAsset = std::dynamic_pointer_cast<TriangulationAsset>(asset))
@@ -194,6 +203,27 @@ double StepTimeCommand::getDeltaTime() const
     return deltaTime;
 }
 
+bool StepTimeCommand::getAssetLocalTransformation(const Project& project, const CADacomb::GUID& assetId, glm::dmat4& localTransformOut) const
+{
+    std::shared_ptr<const CADacomb::SceneGraph::SceneGraph> graph = project.getSceneGraph().lock();
+    if (!graph)
+    {
+        return false;
+    }
+    std::shared_ptr<const CADacomb::SceneGraph::PortConnection> parentAttachment = graph->getParentAttachment(assetId).lock();
+    if (!parentAttachment)
+    {
+        return false;
+    }
+    const std::vector<double>& parentParameters = parentAttachment->getParentParameters();
+    if (parentParameters.size() != 16)
+    {
+        return false;
+    }
+    localTransformOut = CADacomb::SceneGraph::MatrixPort::fromParameters(parentParameters);
+    return true;
+}
+
 bool StepTimeCommand::hasLinkedSoftBody(const Project& project, const CADacomb::GUID& assetId) const
 {
     std::shared_ptr<const CADacomb::SceneGraph::SceneGraph> graph = project.getSceneGraph().lock();
@@ -216,9 +246,11 @@ bool StepTimeCommand::hasLinkedSoftBody(const Project& project, const CADacomb::
 #include "CADacomb/Triangle/BaseShapeGenerator.h"
 #include "Commands/Physics/CreateRigidBodyCommand.h"
 #include "Commands/Physics/CreateSoftBodyCommand.h"
+#include "Commands/Physics/Joint/CreateJointCommand.h"
 #include "Database/Asset/Geometry/CadAsset.h"
-#include "Database/Asset/Resource/RigidBodyResource.h"
 #include "Database/Asset/Geometry/VoxelAsset.h"
+#include "Database/Asset/Joint/JointAsset.h"
+#include "Database/Asset/Resource/RigidBodyResource.h"
 #include "Execution/GatedDatabase.h"
 #include "Execution/UndoStack.h"
 #include "Utility/MatrixJson.h"
@@ -649,5 +681,105 @@ TEST_CASE("StepTimeCommand/SoftBodyDeformationUndoRedoAndMerge")
     CHECK(softAsset->getWorldTransform() == deformedTf);
     CHECK(softAsset->getTriangulation().vertices == deformedVertices);
     CHECK(db.getCurrentTime() == Catch::Approx(0.5));
+}
+
+TEST_CASE("StepTimeCommand/AttachedJointChainUndoRedoPreservesTransforms")
+{
+    Database db;
+
+    auto anchor = std::make_shared<TriangulationAsset>();
+    anchor->setName("Anchor");
+    anchor->setTriangulation(std::make_unique<CADacomb::Triangulation>(CADacomb::BaseShapeGenerator::box(1.0f, 1.0f, 1.0f)));
+    db.getProject().addAsset(anchor);
+    glm::dmat4 anchorWorldInitial = glm::translate(glm::dmat4(1.0), glm::dvec3(2.0, 4.0, -1.0));
+    REQUIRE(db.getProject().setAssetTransformation(anchor->getId(), anchorWorldInitial));
+    CreateRigidBodyCommand anchorRbCmd;
+    anchorRbCmd.setInput({
+      {     "name",                 "AnchorRB" },
+      { "isStatic",                       true },
+      {   "target", anchor->getId().toString() }
+    });
+    anchorRbCmd.execute(db);
+
+    CreateJointCommand jointCmd;
+    jointCmd.setInput({
+      {      "name",               "HingeJoint" },
+      {    "preset",                    "Hinge" },
+      { "swingType",                     "Cone" },
+      {    "parent", anchor->getId().toString() }
+    });
+    nlohmann::json              jointRes   = jointCmd.execute(db);
+    CADacomb::GUID              jointGuid  = CADacomb::GUID(jointRes.at("asset").get<std::string>());
+    std::shared_ptr<JointAsset> jointAsset = std::dynamic_pointer_cast<JointAsset>(db.getProject().getAsset(jointGuid));
+    REQUIRE(jointAsset != nullptr);
+    glm::dmat4 jointLocalInitial = glm::translate(glm::dmat4(1.0), glm::dvec3(0.5, -0.5, 0.0));
+    REQUIRE(db.getProject().setAssetTransformation(jointAsset->getId(), jointLocalInitial));
+
+    auto arm = std::make_shared<TriangulationAsset>();
+    arm->setName("Arm");
+    arm->setTriangulation(std::make_unique<CADacomb::Triangulation>(CADacomb::BaseShapeGenerator::box(1.0f, 1.0f, 1.0f)));
+    db.getProject().addAsset(arm);
+    auto graph     = db.getProject().getSceneGraph().lock();
+    auto jointNode = graph->getNode(jointAsset->getId()).lock();
+    auto armNode   = graph->getNode(arm->getId()).lock();
+    db.getProject().getAssetRegistry().disconnect(graph->getParentAttachment(arm->getId()).lock()->getId());
+    CADacomb::SceneGraph::PortConnection jointToArm;
+    jointToArm.setMode(CADacomb::SceneGraph::ConnectionMode::Attach);
+    jointToArm.setParentNodeId(jointAsset->getId());
+    jointToArm.setParentPortId(jointNode->getPorts()[1]->getId());
+    glm::dmat4 armLocalInitial = glm::translate(glm::dmat4(1.0), glm::dvec3(2.0, 0.0, 0.0));
+    jointToArm.setParentParameters(CADacomb::SceneGraph::MatrixPort::toParameters(armLocalInitial));
+    jointToArm.setChildNodeId(arm->getId());
+    jointToArm.setChildPortId(armNode->getPorts()[0]->getId());
+    REQUIRE(db.getProject().getAssetRegistry().connect(jointToArm));
+    CreateRigidBodyCommand armRbCmd;
+    armRbCmd.setInput({
+      {     "name",                 "ArmRB" },
+      { "isStatic",                   false },
+      {   "target", arm->getId().toString() }
+    });
+    armRbCmd.execute(db);
+
+    glm::dmat4 jointWorldInitial = jointAsset->getWorldTransform();
+    glm::dmat4 armWorldInitial   = arm->getWorldTransform();
+    CHECK(jointWorldInitial == anchorWorldInitial * jointLocalInitial);
+    CHECK(armWorldInitial == jointWorldInitial * armLocalInitial);
+
+    CADacomb::GUID  playGuid = CADacomb::GUID::random();
+    StepTimeCommand mergedStep;
+    for (int i = 0; i < 30; i++)
+    {
+        StepTimeCommand stepCmd;
+        stepCmd.setInput({
+          {      "type",          "StepTime" },
+          {   "version",                   1 },
+          { "deltaTime",          1.0 / 60.0 },
+          { "mergeGuid", playGuid.toString() }
+        });
+        stepCmd.execute(db);
+        if (i == 0)
+        {
+            mergedStep = stepCmd;
+        }
+        else
+        {
+            REQUIRE(mergedStep.merge(stepCmd));
+        }
+    }
+
+    glm::dmat4 jointWorldAfterStep = jointAsset->getWorldTransform();
+    glm::dmat4 armWorldAfterStep   = arm->getWorldTransform();
+    CHECK(jointWorldAfterStep == jointWorldInitial);
+    CHECK(armWorldAfterStep[3].y < armWorldInitial[3].y);
+
+    mergedStep.undo(db);
+    CHECK(anchor->getWorldTransform() == anchorWorldInitial);
+    CHECK(jointAsset->getWorldTransform() == jointWorldInitial);
+    CHECK(arm->getWorldTransform() == armWorldInitial);
+
+    mergedStep.redo(db);
+    CHECK(anchor->getWorldTransform() == anchorWorldInitial);
+    CHECK(jointAsset->getWorldTransform() == jointWorldAfterStep);
+    CHECK(arm->getWorldTransform() == armWorldAfterStep);
 }
 #endif

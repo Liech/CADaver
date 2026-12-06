@@ -1,0 +1,19 @@
+﻿#pragma once
+
+#include "CADacomb/Scene/SceneGraph/Port/Port.h"
+
+// Link-only Female target port on JointAsset accepting JointLimitResource links.
+class JointLimitTargetPort : public CADacomb::SceneGraph::Port
+{
+  public:
+    JointLimitTargetPort();
+    virtual ~JointLimitTargetPort();
+
+    std::string                      getClassName() const override;
+    std::string                      getType() const override;
+    size_t                           getDimensionCount() const override;
+    CADacomb::SceneGraph::PortGender getGender() const override;
+    size_t                           getMaxAttachments() const override;
+    size_t                           getMaxLinks() const override;
+    glm::dmat4                       evaluate(const std::vector<double>& parameters) const override;
+};

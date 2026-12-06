@@ -1,0 +1,19 @@
+﻿#pragma once
+
+#include "CADacomb/Scene/SceneGraph/Port/Port.h"
+
+// Link-only Male source port on JointBreakResource providing failure thresholds to joints.
+class JointBreakSourcePort : public CADacomb::SceneGraph::Port
+{
+  public:
+    JointBreakSourcePort();
+    virtual ~JointBreakSourcePort();
+
+    std::string                      getClassName() const override;
+    std::string                      getType() const override;
+    size_t                           getDimensionCount() const override;
+    CADacomb::SceneGraph::PortGender getGender() const override;
+    size_t                           getMaxAttachments() const override;
+    size_t                           getMaxLinks() const override;
+    glm::dmat4                       evaluate(const std::vector<double>& parameters) const override;
+};

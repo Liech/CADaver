@@ -1,0 +1,45 @@
+﻿#include "Database/Port/Joint/JointMotorTargetPort.h"
+
+#include <limits>
+
+JointMotorTargetPort::JointMotorTargetPort()
+{
+    setName("JointMotor");
+}
+
+JointMotorTargetPort::~JointMotorTargetPort() {}
+
+std::string JointMotorTargetPort::getClassName() const
+{
+    return "JointMotorTargetPort";
+}
+
+std::string JointMotorTargetPort::getType() const
+{
+    return "JointMotor";
+}
+
+size_t JointMotorTargetPort::getDimensionCount() const
+{
+    return 0;
+}
+
+CADacomb::SceneGraph::PortGender JointMotorTargetPort::getGender() const
+{
+    return CADacomb::SceneGraph::PortGender::Female;
+}
+
+size_t JointMotorTargetPort::getMaxAttachments() const
+{
+    return 0;
+}
+
+size_t JointMotorTargetPort::getMaxLinks() const
+{
+    return std::numeric_limits<size_t>::max();
+}
+
+glm::dmat4 JointMotorTargetPort::evaluate(const std::vector<double>&) const
+{
+    return glm::dmat4(1.0);
+}

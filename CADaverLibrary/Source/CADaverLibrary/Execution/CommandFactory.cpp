@@ -32,6 +32,18 @@
 #include "Commands/Physics/CreateSoftBodyCommand.h"
 #include "Commands/Physics/GetRigidBodyCommand.h"
 #include "Commands/Physics/GetSoftBodyCommand.h"
+#include "Commands/Physics/Joint/CreateJointBreakCommand.h"
+#include "Commands/Physics/Joint/CreateJointCommand.h"
+#include "Commands/Physics/Joint/CreateJointLimitCommand.h"
+#include "Commands/Physics/Joint/CreateJointMotorCommand.h"
+#include "Commands/Physics/Joint/Get/GetJointBreakCommand.h"
+#include "Commands/Physics/Joint/Get/GetJointCommand.h"
+#include "Commands/Physics/Joint/Get/GetJointLimitCommand.h"
+#include "Commands/Physics/Joint/Get/GetJointMotorCommand.h"
+#include "Commands/Physics/Joint/Update/UpdateJointBreakCommand.h"
+#include "Commands/Physics/Joint/Update/UpdateJointCommand.h"
+#include "Commands/Physics/Joint/Update/UpdateJointLimitCommand.h"
+#include "Commands/Physics/Joint/Update/UpdateJointMotorCommand.h"
 #include "Commands/Physics/UpdateRigidBodyCommand.h"
 #include "Commands/Physics/UpdateSoftBodyCommand.h"
 #include "Commands/Preferences/Query/GetCameraPreferencesCommand.h"
@@ -170,6 +182,18 @@ void CommandFactory::registerCommands()
     registerCommand("CreateSoftBody", []() { return std::make_unique<CreateSoftBodyCommand>(); });
     registerCommand("GetSoftBody", []() { return std::make_unique<GetSoftBodyCommand>(); });
     registerCommand("UpdateSoftBody", []() { return std::make_unique<UpdateSoftBodyCommand>(); });
+    registerCommand("CreateJoint", []() { return std::make_unique<CreateJointCommand>(); });
+    registerCommand("GetJoint", []() { return std::make_unique<GetJointCommand>(); });
+    registerCommand("UpdateJoint", []() { return std::make_unique<UpdateJointCommand>(); });
+    registerCommand("CreateJointLimit", []() { return std::make_unique<CreateJointLimitCommand>(); });
+    registerCommand("GetJointLimit", []() { return std::make_unique<GetJointLimitCommand>(); });
+    registerCommand("UpdateJointLimit", []() { return std::make_unique<UpdateJointLimitCommand>(); });
+    registerCommand("CreateJointMotor", []() { return std::make_unique<CreateJointMotorCommand>(); });
+    registerCommand("GetJointMotor", []() { return std::make_unique<GetJointMotorCommand>(); });
+    registerCommand("UpdateJointMotor", []() { return std::make_unique<UpdateJointMotorCommand>(); });
+    registerCommand("CreateJointBreak", []() { return std::make_unique<CreateJointBreakCommand>(); });
+    registerCommand("GetJointBreak", []() { return std::make_unique<GetJointBreakCommand>(); });
+    registerCommand("UpdateJointBreak", []() { return std::make_unique<UpdateJointBreakCommand>(); });
     registerCommand("GetCameraPreferences", []() { return std::make_unique<GetCameraPreferencesCommand>(); });
     registerCommand("GetRenderPreferences", []() { return std::make_unique<GetRenderPreferencesCommand>(); });
     registerCommand("GetSVOPreferences", []() { return std::make_unique<GetSVOPreferencesCommand>(); });
@@ -287,11 +311,23 @@ TEST_CASE("CommandFactory/DefaultRegisteredCommands")
     CHECK(factory.create("CreateSoftBody") != nullptr);
     CHECK(factory.create("GetSoftBody") != nullptr);
     CHECK(factory.create("UpdateSoftBody") != nullptr);
+    CHECK(factory.create("CreateJoint") != nullptr);
+    CHECK(factory.create("CreateJointLimit") != nullptr);
+    CHECK(factory.create("CreateJointMotor") != nullptr);
+    CHECK(factory.create("CreateJointBreak") != nullptr);
+    CHECK(factory.create("GetJoint") != nullptr);
+    CHECK(factory.create("UpdateJoint") != nullptr);
+    CHECK(factory.create("GetJointLimit") != nullptr);
+    CHECK(factory.create("UpdateJointLimit") != nullptr);
+    CHECK(factory.create("GetJointMotor") != nullptr);
+    CHECK(factory.create("UpdateJointMotor") != nullptr);
+    CHECK(factory.create("GetJointBreak") != nullptr);
+    CHECK(factory.create("UpdateJointBreak") != nullptr);
     CHECK(factory.create("SelectByRect") != nullptr);
     CHECK(factory.create("CreateCurveAsset") != nullptr);
     CHECK(factory.create("ExtrudeCadFaces") != nullptr);
     CHECK(factory.create("GetCurveAsset") != nullptr);
     CHECK(factory.create("UpdateCurvePoints") != nullptr);
-    CHECK(factory.getAllCommands().size() == 78);
+    CHECK(factory.getAllCommands().size() == 90);
 }
 #endif

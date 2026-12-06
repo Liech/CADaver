@@ -2,6 +2,10 @@
 
 #include "Windows/ProjectExplorer/Cards/CadAssetCard.h"
 #include "Windows/ProjectExplorer/Cards/FaceValuesAssetCard.h"
+#include "Windows/ProjectExplorer/Cards/Joint/JointAssetCard.h"
+#include "Windows/ProjectExplorer/Cards/Joint/JointBreakAssetCard.h"
+#include "Windows/ProjectExplorer/Cards/Joint/JointLimitAssetCard.h"
+#include "Windows/ProjectExplorer/Cards/Joint/JointMotorAssetCard.h"
 #include "Windows/ProjectExplorer/Cards/RigidBodyAssetCard.h"
 #include "Windows/ProjectExplorer/Cards/SaveableAssetCard.h"
 #include "Windows/ProjectExplorer/Cards/SdfAssetCard.h"
@@ -15,6 +19,10 @@ AssetCardFactory::AssetCardFactory()
 {
     registerCard("Cad", []() { return std::make_unique<CadAssetCard>(); });
     registerCard("FaceValuesResource", []() { return std::make_unique<FaceValuesAssetCard>(); });
+    registerCard("Joint", []() { return std::make_unique<JointAssetCard>(); });
+    registerCard("JointBreakResource", []() { return std::make_unique<JointBreakAssetCard>(); });
+    registerCard("JointLimitResource", []() { return std::make_unique<JointLimitAssetCard>(); });
+    registerCard("JointMotorResource", []() { return std::make_unique<JointMotorAssetCard>(); });
     registerCard("Progress", []() { return std::make_unique<ProgressAssetCard>(); });
     registerCard("RigidBodyResource", []() { return std::make_unique<RigidBodyAssetCard>(); });
     registerCard("Sdf", []() { return std::make_unique<SdfAssetCard>(); });

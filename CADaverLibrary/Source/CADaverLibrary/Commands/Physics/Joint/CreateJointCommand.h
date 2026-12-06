@@ -1,0 +1,39 @@
+﻿#pragma once
+
+#include "CADacomb/Physics/Joint/JointPreset.h"
+#include "CADacomb/Physics/Joint/JointSwingType.h"
+#include "CADacomb/Util/GUID.h"
+#include "Execution/Command.h"
+
+#include <memory>
+#include <string>
+
+class JointAsset;
+
+// Creates a new JointAsset in the project.
+class CreateJointCommand : public Command
+{
+  public:
+    CreateJointCommand();
+    virtual ~CreateJointCommand();
+
+    std::string    getType() const override;
+    int            getVersion() const override;
+    std::string    getDescription() const override;
+    void           setInput(const Polyglot::Node& input) override;
+    nlohmann::json execute(Database& database) override;
+
+    bool   isUndoable() const override;
+    void   undo(Database& database) override;
+    void   redo(Database& database) override;
+    size_t getUndoSize() const override;
+
+  private:
+    void attachToParent(Database& database) const;
+
+    std::string                       name      = "Joint";
+    CADacomb::Physics::JointPreset    preset    = CADacomb::Physics::JointPreset::Fixed;
+    CADacomb::Physics::JointSwingType swingType = CADacomb::Physics::JointSwingType::Pyramid;
+    CADacomb::GUID                    parent;
+    std::shared_ptr<JointAsset>       createdAsset;
+};

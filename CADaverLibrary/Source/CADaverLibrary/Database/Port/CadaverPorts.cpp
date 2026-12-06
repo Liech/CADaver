@@ -1,19 +1,26 @@
 ﻿#include "Database/Port/CadaverPorts.h"
 
+#include "Database/Port/Joint/JointBreakSourcePort.h"
+#include "Database/Port/Joint/JointBreakTargetPort.h"
+#include "Database/Port/Joint/JointLimitSourcePort.h"
+#include "Database/Port/Joint/JointLimitTargetPort.h"
+#include "Database/Port/Joint/JointMotorSourcePort.h"
+#include "Database/Port/Joint/JointMotorTargetPort.h"
+#include "Database/Port/Joint/SingleMatrixPort.h"
 #include "Database/Port/Source/AnimationSourcePort.h"
-#include "Database/Port/Target/AnimationTargetPort.h"
 #include "Database/Port/Source/FaceValuesSourcePort.h"
-#include "Database/Port/Target/FaceValuesTargetPort.h"
 #include "Database/Port/Source/PhysicsSourcePort.h"
-#include "Database/Port/Target/PhysicsTargetPort.h"
 #include "Database/Port/Source/SkeletonSourcePort.h"
-#include "Database/Port/Target/SkeletonTargetPort.h"
 #include "Database/Port/Source/SkinningSourcePort.h"
-#include "Database/Port/Target/SkinningTargetPort.h"
 #include "Database/Port/Source/TextSourcePort.h"
 #include "Database/Port/Source/TextureSourcePort.h"
-#include "Database/Port/Target/TextureTargetPort.h"
 #include "Database/Port/Source/UVSourcePort.h"
+#include "Database/Port/Target/AnimationTargetPort.h"
+#include "Database/Port/Target/FaceValuesTargetPort.h"
+#include "Database/Port/Target/PhysicsTargetPort.h"
+#include "Database/Port/Target/SkeletonTargetPort.h"
+#include "Database/Port/Target/SkinningTargetPort.h"
+#include "Database/Port/Target/TextureTargetPort.h"
 #include "Database/Port/Target/UVTargetPort.h"
 
 CadaverPorts::CadaverPorts() {}
@@ -38,6 +45,13 @@ CADacomb::SceneGraph::PortFactory CadaverPorts::createPortFactory()
     factory.registerPort("SkeletonTargetPort", []() { return std::make_unique<SkeletonTargetPort>(); });
     factory.registerPort("AnimationSourcePort", []() { return std::make_unique<AnimationSourcePort>(); });
     factory.registerPort("AnimationTargetPort", []() { return std::make_unique<AnimationTargetPort>(); });
+    factory.registerPort("SingleMatrixPort", []() { return std::make_unique<SingleMatrixPort>(); });
+    factory.registerPort("JointLimitSourcePort", []() { return std::make_unique<JointLimitSourcePort>(); });
+    factory.registerPort("JointLimitTargetPort", []() { return std::make_unique<JointLimitTargetPort>(); });
+    factory.registerPort("JointMotorSourcePort", []() { return std::make_unique<JointMotorSourcePort>(); });
+    factory.registerPort("JointMotorTargetPort", []() { return std::make_unique<JointMotorTargetPort>(); });
+    factory.registerPort("JointBreakSourcePort", []() { return std::make_unique<JointBreakSourcePort>(); });
+    factory.registerPort("JointBreakTargetPort", []() { return std::make_unique<JointBreakTargetPort>(); });
     return factory;
 }
 
@@ -52,6 +66,9 @@ CADacomb::SceneGraph::PortColorRegistry CadaverPorts::createPortColorRegistry()
     registry.registerColor("Skinning", glm::u8vec4(90, 190, 210, 255));
     registry.registerColor("Skeleton", glm::u8vec4(220, 210, 175, 255));
     registry.registerColor("Animation", glm::u8vec4(100, 200, 110, 255));
+    registry.registerColor("JointLimit", glm::u8vec4(235, 165, 52, 255));
+    registry.registerColor("JointMotor", glm::u8vec4(85, 205, 155, 255));
+    registry.registerColor("JointBreak", glm::u8vec4(220, 75, 75, 255));
     return registry;
 }
 

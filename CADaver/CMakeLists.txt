@@ -133,6 +133,8 @@ source_group("Source/Rendering" FILES ${Rendering_Files})
 set(Rendering_Asset_Files
     "Source/Rendering/Asset/CurveAssetRenderer.h"
     "Source/Rendering/Asset/CurveAssetRenderer.cpp"
+    "Source/Rendering/Asset/JointAssetRenderer.h"
+    "Source/Rendering/Asset/JointAssetRenderer.cpp"
     "Source/Rendering/Asset/SdfAssetRenderer.h"
     "Source/Rendering/Asset/SdfAssetRenderer.cpp"
     "Source/Rendering/Asset/StepAssetRenderer.h"
@@ -213,6 +215,8 @@ source_group("Source/UI/ContextMenu" FILES ${UI_ContextMenu_Files})
 set(UI_ContextMenu_Asset_Files
     "Source/UI/ContextMenu/Asset/CadAssetContextMenu.h"
     "Source/UI/ContextMenu/Asset/CadAssetContextMenu.cpp"
+    "Source/UI/ContextMenu/Asset/JointAssetContextMenu.h"
+    "Source/UI/ContextMenu/Asset/JointAssetContextMenu.cpp"
     "Source/UI/ContextMenu/Asset/SdfAssetContextMenu.h"
     "Source/UI/ContextMenu/Asset/SdfAssetContextMenu.cpp"
     "Source/UI/ContextMenu/Asset/TextureAssetContextMenu.h"
