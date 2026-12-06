@@ -20,6 +20,7 @@ class SelectionOutlineRenderer
     virtual ~SelectionOutlineRenderer();
 
     void ensureResources(const glm::ivec2& resolution, Vulcant::VulcantImage& colorImage);
+    void invalidateSets();
     void clearMask();
     void applyOutline(Vulcant::VulcantImage& colorImage);
 

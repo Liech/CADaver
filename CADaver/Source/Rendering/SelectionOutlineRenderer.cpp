@@ -104,6 +104,17 @@ void SelectionOutlineRenderer::ensureResources(const glm::ivec2& resolution, Vul
     }
 }
 
+void SelectionOutlineRenderer::invalidateSets()
+{
+    if (computeCmd)
+    {
+        computeCmd->wait();
+    }
+    outlineSet.reset();
+    clearSet.reset();
+    lastColorImage = nullptr;
+}
+
 void SelectionOutlineRenderer::clearMask()
 {
     if (!maskImage || !computeCmd || !clearSet || !clearShader)

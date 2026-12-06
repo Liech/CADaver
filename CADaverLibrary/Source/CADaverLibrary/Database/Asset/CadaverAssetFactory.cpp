@@ -2,6 +2,7 @@
 
 #include "Database/Asset/AnimationResource.h"
 #include "Database/Asset/CadAsset.h"
+#include "Database/Asset/CurveAsset.h"
 #include "Database/Asset/FaceValuesResource.h"
 #include "Database/Asset/RigidBodyResource.h"
 #include "Database/Asset/SdfAsset.h"
@@ -20,6 +21,7 @@ CadaverAssetFactory::CadaverAssetFactory()
 {
     registerAsset("AnimationResource", []() { return std::make_unique<AnimationResource>(); });
     registerAsset("Cad", []() { return std::make_unique<CadAsset>(); });
+    registerAsset("Curve", []() { return std::make_unique<CurveAsset>(); });
     registerAsset("FaceValuesResource", []() { return std::make_unique<FaceValuesResource>(); });
     registerAsset("RigidBodyResource", []() { return std::make_unique<RigidBodyResource>(); });
     registerAsset("Sdf", []() { return std::make_unique<SdfAsset>(); });

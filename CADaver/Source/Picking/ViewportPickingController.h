@@ -1,6 +1,7 @@
 ﻿#pragma once
 
 #include "CADacomb/Util/GUID.h"
+#include "Database/Asset/CurveKind.h"
 #include "Vulcant/Toolkit/SceneData.h"
 
 #include <memory>
@@ -11,8 +12,11 @@ class AssetGizmoController;
 class CadExtrudeGizmoController;
 class CadExtrudePreviewState;
 class CameraController;
+class CurveDrawController;
+class CurvePointGizmoController;
 class GatedDatabase;
 class SelectionRectOverlay;
+class UIElementFactory;
 class UndoStack;
 class Windows;
 
@@ -22,6 +26,9 @@ class ViewportPickingController
   public:
     ViewportPickingController();
     virtual ~ViewportPickingController();
+
+    void startCurveDraw(CurveKind kind);
+    void registerUIElements(UIElementFactory& factory, GatedDatabase& gatedDatabase, UndoStack& undoStack, Windows& windows);
 
     void update(GatedDatabase&                     gatedDatabase,
                 UndoStack&                         undoStack,
@@ -34,6 +41,8 @@ class ViewportPickingController
     std::unique_ptr<AssetContextMenuRenderer>  contextMenuRenderer;
     std::unique_ptr<AssetGizmoController>      gizmoController;
     std::unique_ptr<CadExtrudeGizmoController> extrudeGizmoController;
+    std::unique_ptr<CurveDrawController>       curveDrawController;
+    std::unique_ptr<CurvePointGizmoController> curvePointGizmoController;
     std::unique_ptr<SelectionRectOverlay>      rectOverlay;
     CADacomb::GUID                             contextMenuGuid;
     std::string                                contextMenuType;

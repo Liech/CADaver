@@ -91,20 +91,6 @@ void Cadaver::onLogic(double delta)
         viewController->tick(delta);
     }
 
-    Polyglot::Node countRes          = gatedDatabase.execute({
-      {    "type", "GetAssetCount" },
-      { "version",               1 }
-    });
-    size_t         currentAssetCount = countRes.toJson().value("count", static_cast<size_t>(0));
-    if (lastAssetCount != currentAssetCount)
-    {
-        lastAssetCount = currentAssetCount;
-        if (viewController)
-        {
-            viewController->frameOnProject(gatedDatabase);
-        }
-    }
-
     renderImGui();
 }
 
@@ -208,6 +194,7 @@ void Cadaver::prepare()
     viewController = std::make_unique<ViewController>();
     viewController->setMode(cameraPreferences.getCameraMode(), *window, cameraPreferences, resolution);
     viewController->registerUIElements(topMenu->getUIElementFactory(), gatedDatabase, undoStack, windows);
+    pickingController->registerUIElements(topMenu->getUIElementFactory(), gatedDatabase, undoStack, windows);
 }
 
 void Cadaver::renderImGui()

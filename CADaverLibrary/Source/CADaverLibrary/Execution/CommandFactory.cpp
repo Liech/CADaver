@@ -18,11 +18,14 @@
 #include "Commands/Generator/UpdateSdfAssetCommand.h"
 #include "Commands/Geometry/CalculateConnectedComponentsCommand.h"
 #include "Commands/Geometry/ClusterByNormalCommand.h"
+#include "Commands/Geometry/CreateCurveAssetCommand.h"
 #include "Commands/Geometry/ExtrudeCadFacesCommand.h"
 #include "Commands/Geometry/GetAssetAABBCommand.h"
+#include "Commands/Geometry/GetCurveAssetCommand.h"
 #include "Commands/Geometry/GetProjectAABBCommand.h"
 #include "Commands/Geometry/SimplifyMeshCommand.h"
 #include "Commands/Geometry/SplitClustersToAssetsCommand.h"
+#include "Commands/Geometry/UpdateCurvePointsCommand.h"
 #include "Commands/IO/LoadAssetCommand.h"
 #include "Commands/IO/SaveAssetCommand.h"
 #include "Commands/Physics/CreateRigidBodyCommand.h"
@@ -177,7 +180,10 @@ void CommandFactory::registerCommands()
     registerCommand("CancelTask", []() { return std::make_unique<CancelTaskCommand>(); });
     registerCommand("CalculateConnectedComponents", []() { return std::make_unique<CalculateConnectedComponentsCommand>(); });
     registerCommand("ClusterByNormal", []() { return std::make_unique<ClusterByNormalCommand>(); });
+    registerCommand("CreateCurveAsset", []() { return std::make_unique<CreateCurveAssetCommand>(); });
     registerCommand("ExtrudeCadFaces", []() { return std::make_unique<ExtrudeCadFacesCommand>(); });
+    registerCommand("GetCurveAsset", []() { return std::make_unique<GetCurveAssetCommand>(); });
+    registerCommand("UpdateCurvePoints", []() { return std::make_unique<UpdateCurvePointsCommand>(); });
     registerCommand("SimplifyMesh", []() { return std::make_unique<SimplifyMeshCommand>(); });
     registerCommand("SplitClustersToAssets", []() { return std::make_unique<SplitClustersToAssetsCommand>(); });
     registerCommand("GetAssetAABB", []() { return std::make_unique<GetAssetAABBCommand>(); });
@@ -282,7 +288,10 @@ TEST_CASE("CommandFactory/DefaultRegisteredCommands")
     CHECK(factory.create("GetSoftBody") != nullptr);
     CHECK(factory.create("UpdateSoftBody") != nullptr);
     CHECK(factory.create("SelectByRect") != nullptr);
+    CHECK(factory.create("CreateCurveAsset") != nullptr);
     CHECK(factory.create("ExtrudeCadFaces") != nullptr);
-    CHECK(factory.getAllCommands().size() == 75);
+    CHECK(factory.create("GetCurveAsset") != nullptr);
+    CHECK(factory.create("UpdateCurvePoints") != nullptr);
+    CHECK(factory.getAllCommands().size() == 78);
 }
 #endif

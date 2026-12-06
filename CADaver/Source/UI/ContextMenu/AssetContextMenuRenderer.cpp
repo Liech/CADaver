@@ -9,6 +9,7 @@
 #include "UI/ContextMenu/SubObjectContextMenuFactory.h"
 #include "UI/Gizmo/AssetGizmoController.h"
 #include "UI/Gizmo/CadExtrudeGizmoController.h"
+#include "UI/Gizmo/CurvePointGizmoController.h"
 #include "Windows/Asset/TextNoteEditWindow.h"
 #include "Windows/Windows.h"
 
@@ -29,11 +30,12 @@ void AssetContextMenuRenderer::renderPopup(GatedDatabase&             gatedDatab
                                            const std::string&         popupId,
                                            AssetGizmoController&      gizmoController,
                                            CadExtrudeGizmoController& extrudeGizmoController,
+                                           CurvePointGizmoController& curvePointGizmoController,
                                            const glm::dvec3&          hitPoint)
 {
     if (ImGui::BeginPopup(popupId.c_str()))
     {
-        renderMenuContents(gatedDatabase, windows, assetGuid, assetType, &gizmoController, extrudeGizmoController, hitPoint);
+        renderMenuContents(gatedDatabase, windows, assetGuid, assetType, &gizmoController, extrudeGizmoController, curvePointGizmoController, hitPoint);
         ImGui::EndPopup();
     }
 }
@@ -44,6 +46,7 @@ void AssetContextMenuRenderer::renderMenuContents(GatedDatabase&             gat
                                                   const std::string&         assetType,
                                                   AssetGizmoController*      gizmoController,
                                                   CadExtrudeGizmoController& extrudeGizmoController,
+                                                  CurvePointGizmoController& curvePointGizmoController,
                                                   const glm::dvec3&          hitPoint)
 {
     nlohmann::json selJson = gatedDatabase
@@ -68,9 +71,13 @@ void AssetContextMenuRenderer::renderMenuContents(GatedDatabase&             gat
             if (subMenu)
             {
                 subMenu->render(gatedDatabase, windows, assetGuid, *subObj, extrudeGizmoController);
-                if (extrudeGizmoController.isActive() && gizmoController)
+                if (extrudeGizmoController.isActive())
                 {
-                    gizmoController->deactivate();
+                    if (gizmoController)
+                    {
+                        gizmoController->deactivate();
+                    }
+                    curvePointGizmoController.deactivate();
                 }
                 renderedSubObjectMenu = true;
             }
@@ -88,21 +95,34 @@ void AssetContextMenuRenderer::renderMenuContents(GatedDatabase&             gat
         menu->render(gatedDatabase, windows, assetGuid);
     }
 
+    if (assetType == "Curve" && ImGui::MenuItem("Edit Points"))
+    {
+        extrudeGizmoController.deactivate();
+        if (gizmoController)
+        {
+            gizmoController->deactivate();
+        }
+        curvePointGizmoController.activate(assetGuid);
+    }
+
     if (gizmoController && ImGui::BeginMenu("Move"))
     {
         if (ImGui::MenuItem("Translate"))
         {
             extrudeGizmoController.deactivate();
+            curvePointGizmoController.deactivate();
             gizmoController->activate(assetGuid, hitPoint, GizmoMode::Translate);
         }
         if (ImGui::MenuItem("Rotate"))
         {
             extrudeGizmoController.deactivate();
+            curvePointGizmoController.deactivate();
             gizmoController->activate(assetGuid, hitPoint, GizmoMode::Rotate);
         }
         if (ImGui::MenuItem("Scale"))
         {
             extrudeGizmoController.deactivate();
+            curvePointGizmoController.deactivate();
             gizmoController->activate(assetGuid, hitPoint, GizmoMode::Scale);
         }
         ImGui::EndMenu();

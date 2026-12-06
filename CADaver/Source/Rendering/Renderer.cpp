@@ -60,6 +60,10 @@ Renderer::~Renderer()
 void Renderer::setResolution(const glm::ivec2& newResolution)
 {
     renderers.clear();
+    if (selectionOutlineRenderer)
+    {
+        selectionOutlineRenderer->invalidateSets();
+    }
     if (cadExtrudePreviewRenderer)
     {
         cadExtrudePreviewRenderer->invalidatePipelines();

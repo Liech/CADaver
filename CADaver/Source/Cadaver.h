@@ -58,7 +58,6 @@ class Cadaver
     std::unique_ptr<ViewController>            viewController;
     std::unique_ptr<TopMenu>                   topMenu;
     std::unique_ptr<ViewportPickingController> pickingController;
-    size_t                                     lastAssetCount = 0;
     glm::ivec2                                 resolution;
     bool                                       quitRequested = false;
 };

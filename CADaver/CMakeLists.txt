@@ -114,6 +114,8 @@ set(Rendering_Files
     "Source/Rendering/Renderer.cpp"
     "Source/Rendering/AssetRenderer.h"
     "Source/Rendering/AssetRenderer.cpp"
+    "Source/Rendering/CurveAssetRenderer.h"
+    "Source/Rendering/CurveAssetRenderer.cpp"
     "Source/Rendering/SelectionOutlineRenderer.h"
     "Source/Rendering/SelectionOutlineRenderer.cpp"
     "Source/Rendering/CadExtrudePreviewState.h"
@@ -218,8 +220,22 @@ set(UI_Gizmo_Files
     "Source/UI/Gizmo/CadExtrudeGizmoOverlay.cpp"
     "Source/UI/Gizmo/CadExtrudeGizmoController.h"
     "Source/UI/Gizmo/CadExtrudeGizmoController.cpp"
+    "Source/UI/Gizmo/CurvePointGizmoController.h"
+    "Source/UI/Gizmo/CurvePointGizmoController.cpp"
 )
 source_group("Source/UI/Gizmo" FILES ${UI_Gizmo_Files})
+
+set(UI_Curve_Files
+    "Source/UI/Curve/CurveDrawPlane.h"
+    "Source/UI/Curve/CurveDrawOverlayAction.h"
+    "Source/UI/Curve/CurveDrawOverlay.h"
+    "Source/UI/Curve/CurveDrawOverlay.cpp"
+    "Source/UI/Curve/CurveDrawController.h"
+    "Source/UI/Curve/CurveDrawController.cpp"
+    "Source/UI/Curve/DrawCurveMenuEntry.h"
+    "Source/UI/Curve/DrawCurveMenuEntry.cpp"
+)
+source_group("Source/UI/Curve" FILES ${UI_Curve_Files})
 
 set(UI_Menu_Files
     "Source/UI/Menu/TopMenu.h"
@@ -261,6 +277,7 @@ set(ALL_FILES
     ${UI_ViewCube_Files}
     ${UI_ContextMenu_Files}
     ${UI_Gizmo_Files}
+    ${UI_Curve_Files}
     ${Shader_Files}
     ${GENERATED_SHADER_HEADERS}
 )

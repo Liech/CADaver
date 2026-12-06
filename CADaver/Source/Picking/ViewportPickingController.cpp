@@ -8,8 +8,12 @@
 #include "Picking/RectSelectionVisibility.h"
 #include "Picking/SelectionRectOverlay.h"
 #include "UI/ContextMenu/AssetContextMenuRenderer.h"
+#include "UI/Curve/CurveDrawController.h"
+#include "UI/Curve/DrawCurveMenuEntry.h"
 #include "UI/Gizmo/AssetGizmoController.h"
 #include "UI/Gizmo/CadExtrudeGizmoController.h"
+#include "UI/Gizmo/CurvePointGizmoController.h"
+#include "UIElement/UIElementFactory.h"
 #include "Windows/Windows.h"
 
 #include <imgui.h>
@@ -22,11 +26,26 @@ ViewportPickingController::ViewportPickingController()
   : contextMenuRenderer(std::make_unique<AssetContextMenuRenderer>())
   , gizmoController(std::make_unique<AssetGizmoController>())
   , extrudeGizmoController(std::make_unique<CadExtrudeGizmoController>())
+  , curveDrawController(std::make_unique<CurveDrawController>())
+  , curvePointGizmoController(std::make_unique<CurvePointGizmoController>())
   , rectOverlay(std::make_unique<SelectionRectOverlay>())
 {
 }
 
 ViewportPickingController::~ViewportPickingController() {}
+
+void ViewportPickingController::startCurveDraw(CurveKind kind)
+{
+    gizmoController->deactivate();
+    extrudeGizmoController->deactivate();
+    curvePointGizmoController->deactivate();
+    curveDrawController->activate(kind);
+}
+
+void ViewportPickingController::registerUIElements(UIElementFactory& factory, GatedDatabase& gatedDatabase, UndoStack& undoStack, Windows& windows)
+{
+    factory.registerElement("CreateDrawCurve", [this, &gatedDatabase, &undoStack, &windows]() { return std::make_shared<DrawCurveMenuEntry>(*this, gatedDatabase, undoStack, windows); });
+}
 
 void ViewportPickingController::update(GatedDatabase&                     gatedDatabase,
                                        UndoStack&                         undoStack,
@@ -40,7 +59,8 @@ void ViewportPickingController::update(GatedDatabase&                     gatedD
     const ImGuiViewport* viewport      = ImGui::GetMainViewport();
     glm::vec2            mousePos(io.MousePos.x - viewport->Pos.x, io.MousePos.y - viewport->Pos.y);
 
-    if (!io.WantCaptureMouse && !ImGuizmo::IsOver() && !ImGuizmo::IsUsing())
+    bool curveToolActive = curveDrawController->isActive() || curvePointGizmoController->isActive();
+    if (!io.WantCaptureMouse && !ImGuizmo::IsOver() && !ImGuizmo::IsUsing() && !curveToolActive)
     {
         if (ImGui::IsMouseClicked(ImGuiMouseButton_Left))
         {
@@ -205,9 +225,12 @@ void ViewportPickingController::update(GatedDatabase&                     gatedD
 
     if (!contextMenuGuid.isEmpty())
     {
-        contextMenuRenderer->renderPopup(gatedDatabase, windows, contextMenuGuid, contextMenuType, "ViewportAssetContextMenu", *gizmoController, *extrudeGizmoController, contextMenuHitPoint);
+        contextMenuRenderer->renderPopup(
+          gatedDatabase, windows, contextMenuGuid, contextMenuType, "ViewportAssetContextMenu", *gizmoController, *extrudeGizmoController, *curvePointGizmoController, contextMenuHitPoint);
     }
 
     gizmoController->render(gatedDatabase, undoStack, sceneData);
     extrudeGizmoController->render(gatedDatabase, sceneData, cadExtrudePreviewState);
+    curveDrawController->render(gatedDatabase, sceneData);
+    curvePointGizmoController->render(gatedDatabase, undoStack, sceneData);
 }

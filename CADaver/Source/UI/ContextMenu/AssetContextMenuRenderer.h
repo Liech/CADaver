@@ -9,6 +9,7 @@
 class AssetContextMenuFactory;
 class AssetGizmoController;
 class CadExtrudeGizmoController;
+class CurvePointGizmoController;
 class GatedDatabase;
 class SubObjectContextMenuFactory;
 class Windows;
@@ -27,6 +28,7 @@ class AssetContextMenuRenderer
                      const std::string&         popupId,
                      AssetGizmoController&      gizmoController,
                      CadExtrudeGizmoController& extrudeGizmoController,
+                     CurvePointGizmoController& curvePointGizmoController,
                      const glm::dvec3&          hitPoint);
 
   private:
@@ -36,6 +38,7 @@ class AssetContextMenuRenderer
                             const std::string&         assetType,
                             AssetGizmoController*      gizmoController,
                             CadExtrudeGizmoController& extrudeGizmoController,
+                            CurvePointGizmoController& curvePointGizmoController,
                             const glm::dvec3&          hitPoint);
 
     std::unique_ptr<AssetContextMenuFactory>     factory;
