@@ -10,7 +10,7 @@
 #include "CADacombRender/SVOLODMesh.h"
 #include "CADacombRender/SVORaycast/Renderer/SVORaycastRenderer.h"
 #include "CADacombRender/SVORaycast/TetraProxy/SVOTetraRaycastRenderer.h"
-#include "Vulcant/Interface/VulcantCullMode.h"
+#include "Vulcant/Interface/Graphic/VulcantCullMode.h"
 #include "Vulcant/Toolkit/SceneData.h"
 
 #include <chrono>

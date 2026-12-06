@@ -7,6 +7,9 @@ project(CADaverLibraryTest)
 
 find_package(glm REQUIRED)
 find_package(nlohmann_json REQUIRED)
+if(NOT TARGET Polyglot::Polyglot)
+    find_package(Polyglot CONFIG REQUIRED)
+endif()
 
 set(Source_Files
     "Source/CADaverLibrary/testMain.cpp"
@@ -572,14 +575,14 @@ target_link_libraries(CadaverLibraryTest PRIVATE
     Catch2::Catch2
     glm::glm
     nlohmann_json::nlohmann_json
-    Polyglot
+    Polyglot::Polyglot
 )
 
 target_link_libraries(CadaverLibrary PUBLIC
     CADacomb::CADacomb
     glm::glm
     nlohmann_json::nlohmann_json
-    Polyglot
+    Polyglot::Polyglot
 )
 
 if(WIN32)

@@ -8,7 +8,7 @@
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtc/type_ptr.hpp>
 
-#include "Vulcant/Toolkit/Camera.h"
+#include "Vulcant/Toolkit/Camera/Camera.h"
 #include "Vulcant/Toolkit/SceneData.h"
 
 ViewCubeWidget::ViewCubeWidget() {}

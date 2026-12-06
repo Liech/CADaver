@@ -10,7 +10,7 @@
 #include "Vulcant/Interface/VulcantInput.h"
 #include "Vulcant/Interface/VulcantInputValue.h"
 #include "Vulcant/Interface/VulcantWindow.h"
-#include "Vulcant/Toolkit/Camera.h"
+#include "Vulcant/Toolkit/Camera/Camera.h"
 #include "Vulcant/Toolkit/SceneData.h"
 #include "Vulcant/VulcantV/VulcantVDevice.h"
 #include "Vulcant/Wrapper/Window.h"

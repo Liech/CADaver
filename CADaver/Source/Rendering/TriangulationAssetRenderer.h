@@ -3,9 +3,9 @@
 #include "AssetMeshParams.h"
 #include "AssetRenderer.h"
 #include "CADacomb/Util/GUID.h"
-#include "Vulcant/Interface/VulcantCullMode.h"
-#include "Vulcant/Toolkit/MeshRenderer.h"
-#include "Vulcant/Toolkit/MeshShaderParams.h"
+#include "Vulcant/Interface/Graphic/VulcantCullMode.h"
+#include "Vulcant/Toolkit/Renderer/MeshRenderer.h"
+#include "Vulcant/Toolkit/Shader/MeshShaderParams.h"
 #include "Vulcant/Toolkit/SceneData.h"
 
 #include <glm/glm.hpp>

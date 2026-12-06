@@ -14,8 +14,8 @@
 #include "Rendering/CadExtrudePreviewState.h"
 #include "Rendering/SelectionOutlineRenderer.h"
 #include "Vulcant/Interface/VulcantDevice.h"
-#include "Vulcant/Interface/VulcantGraphicCommand.h"
-#include "Vulcant/Interface/VulcantImage.h"
+#include "Vulcant/Interface/Graphic/VulcantGraphicCommand.h"
+#include "Vulcant/Interface/Resource/VulcantImage.h"
 #include "Vulcant/Interface/VulcantUi.h"
 #include "Vulcant/Interface/VulcantWindow.h"
 

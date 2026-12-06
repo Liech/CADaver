@@ -9,6 +9,8 @@ find_package(imguizmo CONFIG REQUIRED)
 if(NOT TARGET Vulcant::Vulcant)
     find_package(Vulcant CONFIG REQUIRED)
 endif()
+find_package(Polyglot CONFIG REQUIRED)
+get_filename_component(POLYGLOT_PYTHON_ROOT "${Python3_EXECUTABLE}" DIRECTORY)
 
 set(Source_Files
     "Source/main.cpp"
@@ -324,12 +326,15 @@ add_custom_command(TARGET CadaverExe POST_BUILD
     COMMAND ${CMAKE_COMMAND} -E copy_directory
         "${CMAKE_CURRENT_SOURCE_DIR}/../Licenses"
         "${CMAKE_CURRENT_BINARY_DIR}/Licenses"
-    COMMAND ${CMAKE_COMMAND} -E copy_directory
-        "$<TARGET_FILE_DIR:Polyglot>/python"
-        "$<TARGET_FILE_DIR:CadaverExe>/python"
-    COMMAND ${CMAKE_COMMAND} -E copy_directory
-        "$<TARGET_FILE_DIR:Polyglot>/lua"
-        "$<TARGET_FILE_DIR:CadaverExe>/lua"
+    COMMAND ${CMAKE_COMMAND} -E env "PYTHON_ROOT=${POLYGLOT_PYTHON_ROOT}"
+        "${Python3_EXECUTABLE}" "${Polyglot_DIR}/sync_python.py"
+        "${POLYGLOT_PYTHON_ROOT}" "$<TARGET_FILE_DIR:CadaverExe>/python" numpy
+    COMMAND ${CMAKE_COMMAND} -E make_directory "$<TARGET_FILE_DIR:CadaverExe>/lua"
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different
+        "${Polyglot_DIR}/sync_lua.py"
+        "$<TARGET_FILE_DIR:CadaverExe>/lua/sync_lua.py"
+    COMMAND "${Python3_EXECUTABLE}" "${Polyglot_DIR}/sync_lua.py"
+        "$<TARGET_FILE_DIR:CadaverExe>/lua/modules" --allow-offline kikito/inspect.lua
     COMMAND ${CMAKE_COMMAND} -E copy_directory
         "${CMAKE_CURRENT_SOURCE_DIR}/../CADaverUI/Icons"
         "$<TARGET_FILE_DIR:CadaverExe>/Icons"

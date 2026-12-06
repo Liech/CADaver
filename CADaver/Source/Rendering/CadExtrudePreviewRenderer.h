@@ -3,7 +3,7 @@
 #include "Rendering/AssetMeshParams.h"
 #include "Rendering/AssetOutlineParams.h"
 #include "Rendering/CadExtrudePreviewFaceCache.h"
-#include "Vulcant/Toolkit/MeshRenderer.h"
+#include "Vulcant/Toolkit/Renderer/MeshRenderer.h"
 #include "Vulcant/Toolkit/SceneData.h"
 
 #include <glm/glm.hpp>

@@ -25,6 +25,7 @@
     },
     "imguizmo",
     "stb",
-    "ufbx"
+    "ufbx",
+    "polyglot"
   ]
 }

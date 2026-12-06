@@ -11,7 +11,7 @@
 #include "UI/ViewCube/ViewCubeRotateUpMenuEntry.h"
 #include "UI/ViewCube/ViewCubeToggleOrthographicMenuEntry.h"
 #include "UIElement/UIElementFactory.h"
-#include "Vulcant/Toolkit/Camera.h"
+#include "Vulcant/Toolkit/Camera/Camera.h"
 
 #include <glm/gtc/matrix_transform.hpp>
 

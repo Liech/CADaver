@@ -5,9 +5,9 @@
 #include "Polyglot/Lua/LuaEngine.h"
 #include "Polyglot/Node.h"
 #include "Triangulation/Triangulation_IndexedFaceColor_frag.h"
-#include "Vulcant/Interface/VulcantBuffer.h"
+#include "Vulcant/Interface/Resource/VulcantBuffer.h"
 #include "Vulcant/Interface/VulcantDevice.h"
-#include "Vulcant/Interface/VulcantResource.h"
+#include "Vulcant/Interface/Resource/VulcantResource.h"
 
 #include <algorithm>
 #include <exception>

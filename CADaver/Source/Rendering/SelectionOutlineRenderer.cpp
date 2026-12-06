@@ -4,12 +4,12 @@
 #include "Selection/SelectionOutline_comp.h"
 #include "Vulcant/Interface/VulcantComputeCommand.h"
 #include "Vulcant/Interface/VulcantDevice.h"
-#include "Vulcant/Interface/VulcantImage.h"
-#include "Vulcant/Interface/VulcantImageFormat.h"
-#include "Vulcant/Interface/VulcantImageUsage.h"
-#include "Vulcant/Interface/VulcantResource.h"
-#include "Vulcant/Interface/VulcantResourceLayout.h"
-#include "Vulcant/Interface/VulcantSet.h"
+#include "Vulcant/Interface/Resource/VulcantImage.h"
+#include "Vulcant/Interface/Resource/VulcantImageFormat.h"
+#include "Vulcant/Interface/Resource/VulcantImageUsage.h"
+#include "Vulcant/Interface/Resource/VulcantResource.h"
+#include "Vulcant/Interface/Resource/VulcantResourceLayout.h"
+#include "Vulcant/Interface/Resource/VulcantSet.h"
 #include "Vulcant/Interface/VulcantShader.h"
 
 #include <cstdint>

@@ -1,6 +1,6 @@
 ﻿#pragma once
 
-#include "Vulcant/Toolkit/MeshShaderParams.h"
+#include "Vulcant/Toolkit/Shader/MeshShaderParams.h"
 
 #include <glm/glm.hpp>
 

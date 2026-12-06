@@ -2,7 +2,7 @@
 
 #include "Rendering/AssetOutlineParams.h"
 #include "Rendering/AssetRenderer.h"
-#include "Vulcant/Toolkit/MeshRenderer.h"
+#include "Vulcant/Toolkit/Renderer/MeshRenderer.h"
 #include "Vulcant/Toolkit/SceneData.h"
 
 #include <glm/glm.hpp>

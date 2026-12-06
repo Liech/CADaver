@@ -5,9 +5,9 @@
 #include "Execution/GatedDatabase.h"
 #include "Vulcant/Interface/VulcantInputValue.h"
 #include "Vulcant/Interface/VulcantWindow.h"
-#include "Vulcant/Toolkit/ArcCam.h"
-#include "Vulcant/Toolkit/Camera.h"
-#include "Vulcant/Toolkit/Freecam.h"
+#include "Vulcant/Toolkit/Camera/ArcCam.h"
+#include "Vulcant/Toolkit/Camera/Camera.h"
+#include "Vulcant/Toolkit/Camera/Freecam.h"
 
 #include <algorithm>
 

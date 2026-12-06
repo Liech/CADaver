@@ -1,7 +1,7 @@
 ﻿#pragma once
 
 #include "AssetMeshParams.h"
-#include "Vulcant/Toolkit/MeshRenderer.h"
+#include "Vulcant/Toolkit/Renderer/MeshRenderer.h"
 #include "Vulcant/Toolkit/SceneData.h"
 
 #include <cstdint>
