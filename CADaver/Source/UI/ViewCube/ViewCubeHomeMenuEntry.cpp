@@ -4,7 +4,7 @@
 #include "Execution/GatedDatabase.h"
 
 ViewCubeHomeMenuEntry::ViewCubeHomeMenuEntry(ViewController& viewController, GatedDatabase& gatedDatabase, UndoStack& undoStack, Windows& windows)
-  : MenuEntry("Home", "View/Home", "", gatedDatabase, undoStack, windows)
+  : MenuEntry("Home", "Edit/Camera/Home", "", gatedDatabase, undoStack, windows)
   , viewController(viewController)
 {
 }
@@ -18,7 +18,7 @@ std::string ViewCubeHomeMenuEntry::getType() const
 
 std::string ViewCubeHomeMenuEntry::getDescription() const
 {
-    return "Menu: View/Home\nResets camera view to fit the current project geometry.";
+    return "Menu: Edit/Camera/Home\nResets camera view to fit the current project geometry.";
 }
 
 void ViewCubeHomeMenuEntry::click()
@@ -41,6 +41,6 @@ TEST_CASE("ViewCubeHomeMenuEntry/Construction")
 
     REQUIRE(entry.getType() == "ViewHome");
     REQUIRE(entry.getLabel() == "Home");
-    REQUIRE(entry.getPath() == "View/Home");
+    REQUIRE(entry.getPath() == "Edit/Camera/Home");
 }
 #endif

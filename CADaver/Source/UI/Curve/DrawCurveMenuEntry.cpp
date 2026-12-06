@@ -3,7 +3,7 @@
 #include "Picking/ViewportPickingController.h"
 
 DrawCurveMenuEntry::DrawCurveMenuEntry(ViewportPickingController& pickingController, GatedDatabase& gatedDatabase, UndoStack& undoStack, Windows& windows)
-  : MenuEntry("Draw Curve", "Create/Draw Curve", "", gatedDatabase, undoStack, windows)
+  : MenuEntry("Curve", "Create/Curve", "", gatedDatabase, undoStack, windows)
   , pickingController(pickingController)
 {
 }
@@ -17,7 +17,7 @@ std::string DrawCurveMenuEntry::getType() const
 
 std::string DrawCurveMenuEntry::getDescription() const
 {
-    return "Menu: Create/Draw Curve\nOpens the interactive 3D curve drawing tool (Line, Polyline, Rectangle, Circle, Spline).";
+    return "Menu: Create/Curve\nOpens the interactive 3D curve drawing tool (Line, Polyline, Rectangle, Circle, Spline).";
 }
 
 void DrawCurveMenuEntry::click()

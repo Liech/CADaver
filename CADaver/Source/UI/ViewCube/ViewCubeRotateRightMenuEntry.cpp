@@ -3,7 +3,7 @@
 #include "Camera/ViewController.h"
 
 ViewCubeRotateRightMenuEntry::ViewCubeRotateRightMenuEntry(ViewController& viewController, GatedDatabase& gatedDatabase, UndoStack& undoStack, Windows& windows)
-  : MenuEntry("Rotate 90° Right", "View/Rotate Right", "", gatedDatabase, undoStack, windows)
+  : MenuEntry("Rotate 90° Right", "Edit/Camera/Rotate Right", "", gatedDatabase, undoStack, windows)
   , viewController(viewController)
 {
 }
@@ -17,7 +17,7 @@ std::string ViewCubeRotateRightMenuEntry::getType() const
 
 std::string ViewCubeRotateRightMenuEntry::getDescription() const
 {
-    return "Menu: View/Rotate Right\nRotates camera 90 degrees right around the current target.";
+    return "Menu: Edit/Camera/Rotate Right\nRotates camera 90 degrees right around the current target.";
 }
 
 void ViewCubeRotateRightMenuEntry::click()
@@ -41,6 +41,6 @@ TEST_CASE("ViewCubeRotateRightMenuEntry/Construction")
 
     REQUIRE(entry.getType() == "ViewRotateRight");
     REQUIRE(entry.getLabel() == "Rotate 90° Right");
-    REQUIRE(entry.getPath() == "View/Rotate Right");
+    REQUIRE(entry.getPath() == "Edit/Camera/Rotate Right");
 }
 #endif

@@ -1,5 +1,6 @@
 ﻿#include "Commands/Project/DuplicateAssetCommand.h"
 
+#include "CADacomb/Scene/SceneGraph/Port/MatrixPort.h"
 #include "CADacomb/Scene/SceneGraph/PortConnection.h"
 #include "CADacomb/Scene/SceneGraph/SceneGraph.h"
 #include "CADacomb/Scene/Storage/MemoryResourceStore.h"
@@ -148,6 +149,29 @@ nlohmann::json DuplicateAssetCommand::execute(Database& database)
         registry.connect(clonedConn);
     }
 
+    CADacomb::GUID                                         dupRootId = nodeMap.at(asset);
+    std::shared_ptr<const CADacomb::SceneGraph::SceneNode> rootNode  = graph->getRootNode().lock();
+    std::shared_ptr<const CADacomb::SceneGraph::SceneNode> dupRoot   = graph->getNode(dupRootId).lock();
+    if (rootNode && dupRoot && !rootNode->getPorts().empty())
+    {
+        glm::dmat4 sourceWorldTransform = graph->getWorldTransform(asset);
+        for (const std::shared_ptr<CADacomb::SceneGraph::Port>& port : dupRoot->getPorts())
+        {
+            if (port->getType() == "Base" && port->getGender() == CADacomb::SceneGraph::PortGender::Male)
+            {
+                CADacomb::SceneGraph::PortConnection rootConn;
+                rootConn.setMode(CADacomb::SceneGraph::ConnectionMode::Attach);
+                rootConn.setParentNodeId(rootNode->getId());
+                rootConn.setParentPortId(rootNode->getPorts()[0]->getId());
+                rootConn.setParentParameters(CADacomb::SceneGraph::MatrixPort::toParameters(sourceWorldTransform));
+                rootConn.setChildNodeId(dupRootId);
+                rootConn.setChildPortId(port->getId());
+                registry.connect(rootConn);
+                break;
+            }
+        }
+    }
+
     redoSnapshot = registry.createUndoSnapshot(createdAssets);
 
     return createResponse({
@@ -249,7 +273,8 @@ TEST_CASE("DuplicateAssetCommand/DuplicatesSubtreeAsFreeNodeWithUndoRedo")
     CHECK_FALSE(dupParentId.isEmpty());
     CHECK(dupParentId != parentAsset->getId());
     CHECK(database.getProject().getAssetCount() == 4);
-    CHECK(graph->getParentAttachment(dupParentId).expired());
+    REQUIRE_FALSE(graph->getParentAttachment(dupParentId).expired());
+    CHECK(graph->getParentAttachment(dupParentId).lock()->getParentNodeId() == graph->getRootNode().lock()->getId());
     CHECK(graph->getChildAttachments(dupParentId).size() == 1);
 
     cmd.undo(database);
@@ -257,7 +282,8 @@ TEST_CASE("DuplicateAssetCommand/DuplicatesSubtreeAsFreeNodeWithUndoRedo")
 
     cmd.redo(database);
     CHECK(database.getProject().getAssetCount() == 4);
-    CHECK(graph->getParentAttachment(dupParentId).expired());
+    REQUIRE_FALSE(graph->getParentAttachment(dupParentId).expired());
+    CHECK(graph->getParentAttachment(dupParentId).lock()->getParentNodeId() == graph->getRootNode().lock()->getId());
     CHECK(graph->getChildAttachments(dupParentId).size() == 1);
 }
 #endif

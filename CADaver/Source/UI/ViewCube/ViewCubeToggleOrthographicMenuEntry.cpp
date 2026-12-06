@@ -3,7 +3,7 @@
 #include "Camera/ViewController.h"
 
 ViewCubeToggleOrthographicMenuEntry::ViewCubeToggleOrthographicMenuEntry(ViewController& viewController, GatedDatabase& gatedDatabase, UndoStack& undoStack, Windows& windows)
-  : MenuEntry("Toggle Orthographic", "View/Toggle Orthographic", "", gatedDatabase, undoStack, windows)
+  : MenuEntry("Toggle Orthographic", "Edit/Camera/Toggle Orthographic", "", gatedDatabase, undoStack, windows)
   , viewController(viewController)
 {
 }
@@ -17,7 +17,7 @@ std::string ViewCubeToggleOrthographicMenuEntry::getType() const
 
 std::string ViewCubeToggleOrthographicMenuEntry::getDescription() const
 {
-    return "Menu: View/Toggle Orthographic\nToggles viewport camera between perspective and orthographic projection mode.";
+    return "Menu: Edit/Camera/Toggle Orthographic\nToggles viewport camera between perspective and orthographic projection mode.";
 }
 
 void ViewCubeToggleOrthographicMenuEntry::click()
@@ -41,6 +41,6 @@ TEST_CASE("ViewCubeToggleOrthographicMenuEntry/Construction")
 
     REQUIRE(entry.getType() == "ViewToggleOrthographic");
     REQUIRE(entry.getLabel() == "Toggle Orthographic");
-    REQUIRE(entry.getPath() == "View/Toggle Orthographic");
+    REQUIRE(entry.getPath() == "Edit/Camera/Toggle Orthographic");
 }
 #endif

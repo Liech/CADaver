@@ -3,7 +3,7 @@
 #include "Camera/ViewController.h"
 
 ViewCubeRollClockwiseMenuEntry::ViewCubeRollClockwiseMenuEntry(ViewController& viewController, GatedDatabase& gatedDatabase, UndoStack& undoStack, Windows& windows)
-  : MenuEntry("Roll Clockwise", "View/Roll Clockwise", "", gatedDatabase, undoStack, windows)
+  : MenuEntry("Roll Clockwise", "Edit/Camera/Roll Clockwise", "", gatedDatabase, undoStack, windows)
   , viewController(viewController)
 {
 }
@@ -17,7 +17,7 @@ std::string ViewCubeRollClockwiseMenuEntry::getType() const
 
 std::string ViewCubeRollClockwiseMenuEntry::getDescription() const
 {
-    return "Menu: View/Roll Clockwise\nRolls viewport camera 90 degrees clockwise around the viewing line.";
+    return "Menu: Edit/Camera/Roll Clockwise\nRolls viewport camera 90 degrees clockwise around the viewing line.";
 }
 
 void ViewCubeRollClockwiseMenuEntry::click()
@@ -41,6 +41,6 @@ TEST_CASE("ViewCubeRollClockwiseMenuEntry/Construction")
 
     REQUIRE(entry.getType() == "ViewRollClockwise");
     REQUIRE(entry.getLabel() == "Roll Clockwise");
-    REQUIRE(entry.getPath() == "View/Roll Clockwise");
+    REQUIRE(entry.getPath() == "Edit/Camera/Roll Clockwise");
 }
 #endif

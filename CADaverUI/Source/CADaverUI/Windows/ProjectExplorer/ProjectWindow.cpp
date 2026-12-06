@@ -158,17 +158,6 @@ void ProjectWindow::renderContextMenu()
 
     if (node.getHasVisualRepresentation())
     {
-        if (ImGui::MenuItem(node.getVisible() ? "Hide" : "Show"))
-        {
-            gatedDatabase->execute({
-              {      "type",   "SetAssetVisibility" },
-              {   "version",                      1 },
-              { "assetGuid", contextNode.toString() },
-              {   "visible",     !node.getVisible() },
-              { "recursive",                  false }
-            });
-        }
-
         if (ImGui::MenuItem(node.getVisible() ? "Hide Subtree" : "Show Subtree"))
         {
             gatedDatabase->execute({
@@ -201,7 +190,7 @@ void ProjectWindow::renderContextMenu()
 
     ImGui::Separator();
 
-    if (ImGui::MenuItem("Remove (Subtree)"))
+    if (ImGui::MenuItem("Remove"))
     {
         gatedDatabase->execute({
           {      "type",          "RemoveAsset" },

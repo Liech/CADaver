@@ -3,7 +3,7 @@
 #include "Camera/ViewController.h"
 
 ViewCubeRotateUpMenuEntry::ViewCubeRotateUpMenuEntry(ViewController& viewController, GatedDatabase& gatedDatabase, UndoStack& undoStack, Windows& windows)
-  : MenuEntry("Rotate 90° Up", "View/Rotate Up", "", gatedDatabase, undoStack, windows)
+  : MenuEntry("Rotate 90° Up", "Edit/Camera/Rotate Up", "", gatedDatabase, undoStack, windows)
   , viewController(viewController)
 {
 }
@@ -17,7 +17,7 @@ std::string ViewCubeRotateUpMenuEntry::getType() const
 
 std::string ViewCubeRotateUpMenuEntry::getDescription() const
 {
-    return "Menu: View/Rotate Up\nRotates camera 90 degrees upward around the current target.";
+    return "Menu: Edit/Camera/Rotate Up\nRotates camera 90 degrees upward around the current target.";
 }
 
 void ViewCubeRotateUpMenuEntry::click()
@@ -41,6 +41,6 @@ TEST_CASE("ViewCubeRotateUpMenuEntry/Construction")
 
     REQUIRE(entry.getType() == "ViewRotateUp");
     REQUIRE(entry.getLabel() == "Rotate 90° Up");
-    REQUIRE(entry.getPath() == "View/Rotate Up");
+    REQUIRE(entry.getPath() == "Edit/Camera/Rotate Up");
 }
 #endif

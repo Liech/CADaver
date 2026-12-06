@@ -49,6 +49,17 @@ void AssetContextMenuRenderer::renderMenuContents(GatedDatabase&             gat
                                                   CurvePointGizmoController& curvePointGizmoController,
                                                   const glm::dvec3&          hitPoint)
 {
+    if (gizmoController)
+    {
+        if (ImGui::MenuItem("Move"))
+        {
+            extrudeGizmoController.deactivate();
+            curvePointGizmoController.deactivate();
+            gizmoController->activate(assetGuid, hitPoint, GizmoMode::Translate);
+        }
+        ImGui::Separator();
+    }
+
     nlohmann::json selJson = gatedDatabase
                                .execute({
                                  {      "type",  "GetAssetSelection" },
@@ -103,29 +114,6 @@ void AssetContextMenuRenderer::renderMenuContents(GatedDatabase&             gat
             gizmoController->deactivate();
         }
         curvePointGizmoController.activate(assetGuid);
-    }
-
-    if (gizmoController && ImGui::BeginMenu("Move"))
-    {
-        if (ImGui::MenuItem("Translate"))
-        {
-            extrudeGizmoController.deactivate();
-            curvePointGizmoController.deactivate();
-            gizmoController->activate(assetGuid, hitPoint, GizmoMode::Translate);
-        }
-        if (ImGui::MenuItem("Rotate"))
-        {
-            extrudeGizmoController.deactivate();
-            curvePointGizmoController.deactivate();
-            gizmoController->activate(assetGuid, hitPoint, GizmoMode::Rotate);
-        }
-        if (ImGui::MenuItem("Scale"))
-        {
-            extrudeGizmoController.deactivate();
-            curvePointGizmoController.deactivate();
-            gizmoController->activate(assetGuid, hitPoint, GizmoMode::Scale);
-        }
-        ImGui::EndMenu();
     }
 
     if (assetType == "TextNote" && ImGui::MenuItem("Edit Note..."))

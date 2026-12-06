@@ -1,7 +1,7 @@
 ﻿#include "Windows/ProjectExplorer/SvgIconRenderer.h"
 
-#include "CADacomb/VectorGraphics/Data/VectorGroup.h"
 #include "CADacomb/VectorGraphics/Data/Path/VectorPath.h"
+#include "CADacomb/VectorGraphics/Data/VectorGroup.h"
 #include "CADacomb/VectorGraphics/Svg/SvgReader.h"
 
 #include <algorithm>
@@ -14,11 +14,16 @@ SvgIconRenderer::~SvgIconRenderer() {}
 
 void SvgIconRenderer::renderIcon(const std::string& iconName, float size, ImU32 color)
 {
-    ImVec2                                          pos  = ImGui::GetCursorScreenPos();
+    ImVec2 pos = ImGui::GetCursorScreenPos();
+    drawIconAt(iconName, pos, size, color);
+    ImGui::Dummy(ImVec2(size, size));
+}
+
+void SvgIconRenderer::drawIconAt(const std::string& iconName, ImVec2 minPos, float size, ImU32 color)
+{
     ImDrawList*                                     draw = ImGui::GetWindowDrawList();
     const CADacomb::VectorGraphics::VectorGraphics& doc  = getOrLoadIcon(iconName);
-    drawDocument(draw, doc, pos, size, color);
-    ImGui::Dummy(ImVec2(size, size));
+    drawDocument(draw, doc, minPos, size, color);
 }
 
 bool SvgIconRenderer::renderVisibilityButton(const std::string& buttonId, bool visible)

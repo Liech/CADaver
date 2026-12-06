@@ -187,7 +187,7 @@ void AssetCard::render(GatedDatabase&                                           
         renderCustomBody(gatedDatabase, node);
 
         float availWidth = ImGui::GetContentRegionAvail().x - (nameStartX - ImGui::GetCursorPosX());
-        portTagRenderer.render(model, node, nameStartX, availWidth, onDropOnOutputPort, onDropOnInputPort, onClickOutputPort);
+        portTagRenderer.render(model, node, nameStartX, availWidth, iconRenderer, onDropOnOutputPort, onDropOnInputPort, onClickOutputPort);
 
         if (hasSubtree && isExpanded)
         {
