@@ -10,6 +10,10 @@ find_package(nlohmann_json REQUIRED)
 if(NOT TARGET Polyglot::Polyglot)
     find_package(Polyglot CONFIG REQUIRED)
 endif()
+if(NOT DEFINED Polyglot_DIR)
+    find_package(Polyglot CONFIG REQUIRED)
+endif()
+get_filename_component(POLYGLOT_PYTHON_ROOT "${Python3_EXECUTABLE}" DIRECTORY)
 
 set(Source_Files
     "Source/CADaverLibrary/testMain.cpp"
@@ -602,6 +606,18 @@ target_include_directories(CadaverLibraryTest PUBLIC
 
 set_property(TARGET CadaverLibraryTest PROPERTY COMPILE_DEFINITIONS ISTESTPROJECT=1)
 set_property(TARGET CadaverLibraryTest PROPERTY FOLDER "Tests")
+
+add_custom_command(TARGET CadaverLibraryTest POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E env "PYTHON_ROOT=${POLYGLOT_PYTHON_ROOT}"
+        "${Python3_EXECUTABLE}" "${Polyglot_DIR}/sync_python.py"
+        "${POLYGLOT_PYTHON_ROOT}" "$<TARGET_FILE_DIR:CadaverLibraryTest>/python" numpy
+    COMMAND ${CMAKE_COMMAND} -E make_directory "$<TARGET_FILE_DIR:CadaverLibraryTest>/lua"
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different
+        "${Polyglot_DIR}/sync_lua.py"
+        "$<TARGET_FILE_DIR:CadaverLibraryTest>/lua/sync_lua.py"
+    COMMAND "${Python3_EXECUTABLE}" "${Polyglot_DIR}/sync_lua.py"
+        "$<TARGET_FILE_DIR:CadaverLibraryTest>/lua/modules" --allow-offline kikito/inspect.lua
+)
 
 include(CTest)
 include(Catch)

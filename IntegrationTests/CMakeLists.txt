@@ -54,6 +54,12 @@ set_property(TARGET CadaverIntegrationTest PROPERTY VS_DEBUGGER_ENVIRONMENT
 
 add_dependencies(CadaverIntegrationTest CadaverExe)
 
+add_custom_command(TARGET CadaverIntegrationTest POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E copy_directory
+        "${CMAKE_CURRENT_SOURCE_DIR}/Data"
+        "$<TARGET_FILE_DIR:CadaverIntegrationTest>/IntegrationTestData"
+)
+
 
 include(CTest)
 include(Catch)

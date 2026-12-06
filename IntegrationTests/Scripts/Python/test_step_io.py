@@ -1,18 +1,9 @@
 ﻿import os
 import sys
 
-def find_repo_file(rel_path):
-    candidates = [
-        rel_path,
-        os.path.join("../../../..", rel_path),
-        os.path.join(os.path.dirname(__file__), "../../../..", rel_path) if "__file__" in globals() else "",
-    ]
-    for c in candidates:
-        if c and os.path.exists(c):
-            return os.path.abspath(c)
-    raise FileNotFoundError(f"Could not find test file: {rel_path}")
-
-step_path = find_repo_file(os.path.join("cadexample", "test.step"))
+step_path = os.path.abspath(os.path.join("IntegrationTestData", "cube.step"))
+if not os.path.exists(step_path):
+    raise FileNotFoundError(f"Could not find test file: {step_path}")
 temp_out_path = os.path.abspath("temp_python_step_test.step")
 
 # 1. Clear project

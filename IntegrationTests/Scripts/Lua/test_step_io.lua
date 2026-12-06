@@ -1,20 +1,8 @@
-﻿local function find_repo_file(rel_path)
-    local candidates = {
-        rel_path,
-        "../../../../" .. rel_path,
-        "../../../" .. rel_path
-    }
-    for _, path in ipairs(candidates) do
-        local f = io.open(path, "rb")
-        if f then
-            f:close()
-            return path
-        end
-    end
-    error("Could not find test file: " .. rel_path)
-end
+﻿local step_path = "IntegrationTestData/cube.step"
+local check_file = io.open(step_path, "rb")
+assert(check_file ~= nil, "Could not find test file: " .. step_path)
+check_file:close()
 
-local step_path = find_repo_file("cadexample/test.step")
 local temp_out_path = "temp_lua_step_test.step"
 
 -- 1. Clear project
