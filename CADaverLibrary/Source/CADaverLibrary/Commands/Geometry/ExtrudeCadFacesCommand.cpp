@@ -1,7 +1,7 @@
 ﻿#include "Commands/Geometry/ExtrudeCadFacesCommand.h"
 
-#include "CADacomb/CAD/Interface/Shape.h"
-#include "CADacomb/CAD/Sm/KernelSm.h"
+#include "CADacomb/CAD/Interface/Topology/Shape.h"
+#include "CADacomb/CAD/Sm/Kernel/KernelSm.h"
 #include "Database/Asset/CadAsset.h"
 #include "Database/Database.h"
 
@@ -145,7 +145,7 @@ size_t ExtrudeCadFacesCommand::getUndoSize() const
 }
 
 #ifdef ISTESTPROJECT
-#include "CADacomb/CAD/Interface/Solid.h"
+#include "CADacomb/CAD/Interface/Topology/Solid.h"
 #include "Polyglot/Node.h"
 
 #include <catch2/catch_approx.hpp>

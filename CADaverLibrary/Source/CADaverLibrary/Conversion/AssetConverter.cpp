@@ -1,7 +1,7 @@
 ﻿#include "Conversion/AssetConverter.h"
 
-#include "CADacomb/CAD/Interface/TessellationOptions.h"
-#include "CADacomb/CAD/Sm/KernelSm.h"
+#include "CADacomb/CAD/Interface/Kernel/TessellationOptions.h"
+#include "CADacomb/CAD/Sm/Kernel/KernelSm.h"
 #include "CADacomb/SDF/SdfToSVOConverter.h"
 #include "CADacomb/SDF/SdfToTriangulationConverter.h"
 #include "CADacomb/Triangle/MeshSimplifier.h"

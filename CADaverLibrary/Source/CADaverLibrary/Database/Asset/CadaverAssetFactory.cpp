@@ -38,8 +38,8 @@ CadaverAssetFactory::CadaverAssetFactory()
 CadaverAssetFactory::~CadaverAssetFactory() {}
 
 #ifdef ISTESTPROJECT
-#include "CADacomb/CAD/Interface/Solid.h"
-#include "CADacomb/CAD/Sm/KernelSm.h"
+#include "CADacomb/CAD/Interface/Topology/Solid.h"
+#include "CADacomb/CAD/Sm/Kernel/KernelSm.h"
 #include "CADacomb/Scene/Asset/AssetRegistry.h"
 #include "CADacomb/Scene/SceneGraph/Port/PortFactory.h"
 #include "CADacomb/Scene/Storage/MemoryResourceStore.h"

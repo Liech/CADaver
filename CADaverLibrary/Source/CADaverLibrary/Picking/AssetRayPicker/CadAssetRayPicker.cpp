@@ -1,6 +1,6 @@
 ﻿#include "Picking/AssetRayPicker/CadAssetRayPicker.h"
 
-#include "CADacomb/CAD/Interface/Shape.h"
+#include "CADacomb/CAD/Interface/Topology/Shape.h"
 #include "Database/Asset/CadAsset.h"
 #include "Database/Selection/CadFaceSubObjectSelection.h"
 #include "Database/Selection/TriangleSubObjectSelection.h"
@@ -242,8 +242,8 @@ std::shared_ptr<SubObjectSelection> CadAssetRayPicker::buildVisibleSelection(con
 }
 
 #ifdef ISTESTPROJECT
-#include "CADacomb/CAD/Interface/Solid.h"
-#include "CADacomb/CAD/Sm/KernelSm.h"
+#include "CADacomb/CAD/Interface/Topology/Solid.h"
+#include "CADacomb/CAD/Sm/Kernel/KernelSm.h"
 
 #include <catch2/catch_test_macros.hpp>
 #include <glm/gtc/matrix_transform.hpp>

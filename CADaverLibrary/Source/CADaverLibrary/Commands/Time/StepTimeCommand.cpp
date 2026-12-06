@@ -212,7 +212,7 @@ bool StepTimeCommand::hasLinkedSoftBody(const Project& project, const CADacomb::
 }
 
 #ifdef ISTESTPROJECT
-#include "CADacomb/CAD/Sm/KernelSm.h"
+#include "CADacomb/CAD/Sm/Kernel/KernelSm.h"
 #include "CADacomb/Triangle/BaseShapeGenerator.h"
 #include "Commands/Physics/CreateRigidBodyCommand.h"
 #include "Commands/Physics/CreateSoftBodyCommand.h"

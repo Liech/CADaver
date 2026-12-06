@@ -1,8 +1,8 @@
 ﻿#include "Commands/Conversion/ConvertStlToCadCommand.h"
 
 #include "CADacomb/CAD/Conversion/NaiveMeshToCadConverter.h"
-#include "CADacomb/CAD/Interface/Shape.h"
-#include "CADacomb/CAD/Sm/KernelSm.h"
+#include "CADacomb/CAD/Interface/Topology/Shape.h"
+#include "CADacomb/CAD/Sm/Kernel/KernelSm.h"
 #include "CADacomb/Triangle/Triangulation.h"
 #include "CADacomb/Util/ProgressBar.h"
 #include "Database/Asset/CadAsset.h"

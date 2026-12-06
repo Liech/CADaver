@@ -1,6 +1,6 @@
 ﻿#include "IO/AssetSaver/CadAssetSaver.h"
 
-#include "CADacomb/CAD/Sm/KernelSm.h"
+#include "CADacomb/CAD/Sm/Kernel/KernelSm.h"
 #include "CADacomb/Util/ProgressBar.h"
 #include "Database/Asset/CadAsset.h"
 #include "Utility/IOValueGrabber.h"

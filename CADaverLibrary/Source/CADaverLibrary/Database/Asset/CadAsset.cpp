@@ -1,8 +1,8 @@
 ﻿#include "Database/Asset/CadAsset.h"
 
-#include "CADacomb/CAD/Interface/Shape.h"
-#include "CADacomb/CAD/Interface/TessellationOptions.h"
-#include "CADacomb/CAD/Sm/KernelSm.h"
+#include "CADacomb/CAD/Interface/Kernel/TessellationOptions.h"
+#include "CADacomb/CAD/Interface/Topology/Shape.h"
+#include "CADacomb/CAD/Sm/Kernel/KernelSm.h"
 #include "Database/Port/PhysicsTargetPort.h"
 
 #include <sstream>
@@ -173,7 +173,7 @@ void CadAsset::fromJson(const nlohmann::json& json, const CADacomb::Scene::Resou
 }
 
 #ifdef ISTESTPROJECT
-#include "CADacomb/CAD/Interface/Solid.h"
+#include "CADacomb/CAD/Interface/Topology/Solid.h"
 #include "CADacomb/Scene/Storage/MemoryResourceStore.h"
 
 #include <catch2/catch_approx.hpp>

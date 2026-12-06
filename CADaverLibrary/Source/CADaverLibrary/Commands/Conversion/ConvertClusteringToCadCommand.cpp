@@ -1,8 +1,8 @@
 ﻿#include "Commands/Conversion/ConvertClusteringToCadCommand.h"
 
 #include "CADacomb/CAD/Conversion/ClusterToCadConverter.h"
-#include "CADacomb/CAD/Interface/Shape.h"
-#include "CADacomb/CAD/Sm/KernelSm.h"
+#include "CADacomb/CAD/Interface/Topology/Shape.h"
+#include "CADacomb/CAD/Sm/Kernel/KernelSm.h"
 #include "CADacomb/Triangle/Triangulation.h"
 #include "CADacomb/Util/ProgressBar.h"
 #include "Database/Asset/CadAsset.h"
@@ -267,8 +267,8 @@ TEST_CASE("ConvertClusteringToCadCommand/BoxToCadAsset")
     REQUIRE(db.getProject().getAsset(createdGuid) != nullptr);
 }
 
-#include "CADacomb/CAD/Interface/Solid.h"
-#include "CADacomb/CAD/Interface/TessellationOptions.h"
+#include "CADacomb/CAD/Interface/Kernel/TessellationOptions.h"
+#include "CADacomb/CAD/Interface/Topology/Solid.h"
 
 TEST_CASE("ConvertClusteringToCadCommand/CylinderToCadAsset")
 {
