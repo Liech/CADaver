@@ -6,7 +6,6 @@
 #include "Vulcant/Toolkit/SceneData.h"
 
 #include <glm/glm.hpp>
-#include <string>
 
 class GatedDatabase;
 class UndoStack;
@@ -33,12 +32,10 @@ class AssetGizmoController
     CADacomb::GUID assetGuid;
     CADacomb::GUID parentAttachmentGuid;
     CADacomb::GUID dragMergeGuid;
-    std::string    parentPortClassName;
     glm::dvec3     hitPointWorld            = glm::dvec3(0.0);
     glm::dvec3     localHitPoint            = glm::dvec3(0.0);
     glm::dvec3     aabbCenter               = glm::dvec3(0.0);
     glm::dmat4     assetTransform           = glm::dmat4(1.0);
-    glm::dmat4     parentWorldTransform     = glm::dmat4(1.0);
     glm::dmat4     parentPortWorldTransform = glm::dmat4(1.0);
     glm::dmat4     connectionLocalOffset    = glm::dmat4(1.0);
     glm::dmat4     gizmoStart               = glm::dmat4(1.0);

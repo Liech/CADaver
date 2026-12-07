@@ -3,6 +3,7 @@
 #include "Database/Asset.h"
 #include "Database/Database.h"
 #include "Database/Project.h"
+#include "Utility/MatrixJson.h"
 
 ConnectPortsCommand::ConnectPortsCommand() {}
 
@@ -54,6 +55,7 @@ void ConnectPortsCommand::setInput(const Polyglot::Node& input)
     child            = CADacomb::GUID(input["child"].asString());
     childPort        = CADacomb::GUID(input["childPort"].asString());
     childParameters  = input["childParameters"].toJson().get<std::vector<double>>();
+    localOffset      = input.contains("localOffset") ? MatrixJson::fromJson(input["localOffset"].toJson()) : glm::dmat4(1.0);
 }
 
 nlohmann::json ConnectPortsCommand::execute(Database& database)
@@ -66,6 +68,7 @@ nlohmann::json ConnectPortsCommand::execute(Database& database)
     portConnection.setChildNodeId(child);
     portConnection.setChildPortId(childPort);
     portConnection.setChildParameters(childParameters);
+    portConnection.setLocalOffset(localOffset);
 
     hasPreviousAttachment = false;
     if (mode == CADacomb::SceneGraph::ConnectionMode::Attach)
@@ -149,7 +152,7 @@ size_t ConnectPortsCommand::getUndoSize() const
 }
 
 #ifdef ISTESTPROJECT
-#include "CADacomb/Scene/SceneGraph/Port/MatrixPort.h"
+#include "CADacomb/Scene/SceneGraph/Port/BasePort.h"
 #include "Database/Asset/Geometry/TriangulationAsset.h"
 
 #include <catch2/catch_test_macros.hpp>
@@ -169,18 +172,18 @@ TEST_CASE("ConnectPortsCommand/ConnectUndoAndRedo")
     REQUIRE(database.getProject().getAssetRegistry().disconnect(attachment->getId()));
     CHECK(graph->getParentAttachment(asset->getId()).expired());
 
-    glm::dmat4          translation = glm::translate(glm::dmat4(1.0), glm::dvec3(4.0, 5.0, 6.0));
-    std::vector<double> params      = CADacomb::SceneGraph::MatrixPort::toParameters(translation);
+    glm::dmat4 translation = glm::translate(glm::dmat4(1.0), glm::dvec3(4.0, 5.0, 6.0));
 
     ConnectPortsCommand cmd;
     cmd.setInput(Polyglot::Node({
       {             "mode",                                "Attach" },
       {           "parent",                root->getId().toString() },
       {       "parentPort", root->getPorts()[0]->getId().toString() },
-      { "parentParameters",                                  params },
+      { "parentParameters",                 nlohmann::json::array() },
       {            "child",               asset->getId().toString() },
       {        "childPort", node->getPorts()[0]->getId().toString() },
-      {  "childParameters",                 nlohmann::json::array() }
+      {  "childParameters",                 nlohmann::json::array() },
+      {      "localOffset",         MatrixJson::toJson(translation) }
     }));
 
     nlohmann::json res = cmd.execute(database);
@@ -215,18 +218,18 @@ TEST_CASE("ConnectPortsCommand/ReattachReplacesPreviousAndUndoesCleanly")
     std::shared_ptr<const CADacomb::SceneGraph::SceneNode>  parentNode = parentAsset->getSceneNode().lock();
     std::shared_ptr<const CADacomb::SceneGraph::SceneNode>  childNode  = childAsset->getSceneNode().lock();
 
-    glm::dmat4          localOffset = glm::translate(glm::dmat4(1.0), glm::dvec3(0.0, 5.0, 0.0));
-    std::vector<double> params      = CADacomb::SceneGraph::MatrixPort::toParameters(localOffset);
+    glm::dmat4 localOffset = glm::translate(glm::dmat4(1.0), glm::dvec3(0.0, 5.0, 0.0));
 
     ConnectPortsCommand cmd;
     cmd.setInput(Polyglot::Node({
       {             "mode",                                      "Attach" },
       {           "parent",               parentAsset->getId().toString() },
       {       "parentPort", parentNode->getPorts()[1]->getId().toString() },
-      { "parentParameters",                                        params },
+      { "parentParameters",                       nlohmann::json::array() },
       {            "child",                childAsset->getId().toString() },
       {        "childPort",  childNode->getPorts()[0]->getId().toString() },
-      {  "childParameters",                       nlohmann::json::array() }
+      {  "childParameters",                       nlohmann::json::array() },
+      {      "localOffset",               MatrixJson::toJson(localOffset) }
     }));
 
     nlohmann::json res = cmd.execute(database);
@@ -246,7 +249,7 @@ TEST_CASE("ConnectPortsCommand/ReattachReplacesPreviousAndUndoesCleanly")
       {             "mode",                                      "Attach" },
       {           "parent",                childAsset->getId().toString() },
       {       "parentPort",  childNode->getPorts()[1]->getId().toString() },
-      { "parentParameters",                                        params },
+      { "parentParameters",                       nlohmann::json::array() },
       {            "child",               parentAsset->getId().toString() },
       {        "childPort", parentNode->getPorts()[0]->getId().toString() },
       {  "childParameters",                       nlohmann::json::array() }

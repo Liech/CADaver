@@ -1,7 +1,6 @@
 ﻿#include "Windows/ProjectExplorer/SceneGraph/SceneTreeRenderer.h"
 
 #include "CADacomb/Scene/SceneGraph/ConnectionMode.h"
-#include "CADacomb/Scene/SceneGraph/Port/MatrixPort.h"
 #include "Execution/GatedDatabase.h"
 #include "Utility/MatrixJson.h"
 #include "Windows/ProjectExplorer/SceneGraph/SceneGraphConnectionItem.h"
@@ -190,18 +189,19 @@ void SceneTreeRenderer::detachNode(GatedDatabase& gatedDatabase, const SceneGrap
                     const SceneGraphNodeItem& rootNode = model.getNodes()[model.getNodeIndex(model.getRootNode())];
                     if (!rootNode.getOutputPorts().empty())
                     {
-                        const SceneGraphPortItem& rootPort     = rootNode.getOutputPorts()[0];
-                        std::vector<double>       parentParams = computePreservedParentParameters(gatedDatabase, rootNode.getNode(), nodeId, rootPort);
+                        const SceneGraphPortItem& rootPort    = rootNode.getOutputPorts()[0];
+                        glm::dmat4                localOffset = computePreservedLocalOffset(gatedDatabase, rootNode.getNode(), nodeId, rootPort);
                         gatedDatabase.execute({
-                          {             "type",                 "ConnectPorts" },
-                          {          "version",                              1 },
-                          {             "mode",                       "Attach" },
-                          {           "parent",  rootNode.getNode().toString() },
-                          {       "parentPort",  rootPort.getPort().toString() },
-                          { "parentParameters",   nlohmann::json(parentParams) },
-                          {            "child",              nodeId.toString() },
-                          {        "childPort", conn.getChildPort().toString() },
-                          {  "childParameters",        nlohmann::json::array() }
+                          {             "type",                                  "ConnectPorts" },
+                          {          "version",                                               1 },
+                          {             "mode",                                        "Attach" },
+                          {           "parent",                   rootNode.getNode().toString() },
+                          {       "parentPort",                   rootPort.getPort().toString() },
+                          { "parentParameters", nlohmann::json(rootPort.getDefaultParameters()) },
+                          {            "child",                               nodeId.toString() },
+                          {        "childPort",                  conn.getChildPort().toString() },
+                          {  "childParameters",                         nlohmann::json::array() },
+                          {      "localOffset",                 MatrixJson::toJson(localOffset) }
                         });
                     }
                 }
@@ -309,9 +309,8 @@ void SceneTreeRenderer::connectDraggedToOutputPort(GatedDatabase&             ga
         return;
     }
 
-    std::vector<double> parentParams = (effectiveMode == CADacomb::SceneGraph::ConnectionMode::Attach)
-                                         ? computePreservedParentParameters(gatedDatabase, targetNode.getNode(), draggedNodeId, targetPort)
-                                         : targetPort.getDefaultParameters();
+    glm::dmat4 localOffset =
+      (effectiveMode == CADacomb::SceneGraph::ConnectionMode::Attach) ? computePreservedLocalOffset(gatedDatabase, targetNode.getNode(), draggedNodeId, targetPort) : glm::dmat4(1.0);
 
     if (effectiveMode == CADacomb::SceneGraph::ConnectionMode::Attach)
     {
@@ -363,10 +362,11 @@ void SceneTreeRenderer::connectDraggedToOutputPort(GatedDatabase&             ga
       {             "mode",      CADacomb::SceneGraph::toString(effectiveMode) },
       {           "parent",                    targetNode.getNode().toString() },
       {       "parentPort",                    targetPort.getPort().toString() },
-      { "parentParameters",                       nlohmann::json(parentParams) },
+      { "parentParameters",  nlohmann::json(targetPort.getDefaultParameters()) },
       {            "child",                           draggedNodeId.toString() },
       {        "childPort",                   chosenPort->getPort().toString() },
-      {  "childParameters", nlohmann::json(chosenPort->getDefaultParameters()) }
+      {  "childParameters", nlohmann::json(chosenPort->getDefaultParameters()) },
+      {      "localOffset",                    MatrixJson::toJson(localOffset) }
     });
 }
 
@@ -405,9 +405,8 @@ void SceneTreeRenderer::connectDraggedToInputPort(GatedDatabase&             gat
         return;
     }
 
-    std::vector<double> parentParams = (effectiveMode == CADacomb::SceneGraph::ConnectionMode::Attach)
-                                         ? computePreservedParentParameters(gatedDatabase, draggedNodeId, targetNode.getNode(), *sourcePort)
-                                         : sourcePort->getDefaultParameters();
+    glm::dmat4 localOffset =
+      (effectiveMode == CADacomb::SceneGraph::ConnectionMode::Attach) ? computePreservedLocalOffset(gatedDatabase, draggedNodeId, targetNode.getNode(), *sourcePort) : glm::dmat4(1.0);
 
     if (effectiveMode == CADacomb::SceneGraph::ConnectionMode::Attach)
     {
@@ -454,15 +453,16 @@ void SceneTreeRenderer::connectDraggedToInputPort(GatedDatabase&             gat
     }
 
     gatedDatabase.execute({
-      {             "type",                                    "ConnectPorts" },
-      {          "version",                                                 1 },
-      {             "mode",     CADacomb::SceneGraph::toString(effectiveMode) },
-      {           "parent",                          draggedNodeId.toString() },
-      {       "parentPort",                  sourcePort->getPort().toString() },
-      { "parentParameters",                      nlohmann::json(parentParams) },
-      {            "child",                   targetNode.getNode().toString() },
-      {        "childPort",                   targetPort.getPort().toString() },
-      {  "childParameters", nlohmann::json(targetPort.getDefaultParameters()) }
+      {             "type",                                     "ConnectPorts" },
+      {          "version",                                                  1 },
+      {             "mode",      CADacomb::SceneGraph::toString(effectiveMode) },
+      {           "parent",                           draggedNodeId.toString() },
+      {       "parentPort",                   sourcePort->getPort().toString() },
+      { "parentParameters", nlohmann::json(sourcePort->getDefaultParameters()) },
+      {            "child",                    targetNode.getNode().toString() },
+      {        "childPort",                    targetPort.getPort().toString() },
+      {  "childParameters",  nlohmann::json(targetPort.getDefaultParameters()) },
+      {      "localOffset",                    MatrixJson::toJson(localOffset) }
     });
 }
 
@@ -536,20 +536,19 @@ bool SceneTreeRenderer::isAncestor(const SceneGraphViewModel& model, const CADac
     return false;
 }
 
-bool SceneTreeRenderer::isMatrixPort(const SceneGraphPortItem& port) const
+bool SceneTreeRenderer::isBasePort(const SceneGraphPortItem& port) const
 {
-    return port.getClassName() == "MatrixPort" || port.getClassName() == "SingleMatrixPort";
+    return port.getClassName() == "BasePort" || port.getClassName() == "SingleBasePort";
 }
 
-std::vector<double> SceneTreeRenderer::computePreservedParentParameters(GatedDatabase&            gatedDatabase,
-                                                                        const CADacomb::GUID&     parentNodeId,
-                                                                        const CADacomb::GUID&     childNodeId,
-                                                                        const SceneGraphPortItem& parentPort) const
+glm::dmat4 SceneTreeRenderer::computePreservedLocalOffset(GatedDatabase&            gatedDatabase,
+                                                          const CADacomb::GUID&     parentNodeId,
+                                                          const CADacomb::GUID&     childNodeId,
+                                                          const SceneGraphPortItem& parentPort) const
 {
-    std::vector<double> parentParams = parentPort.getDefaultParameters();
-    if (!isMatrixPort(parentPort))
+    if (!isBasePort(parentPort))
     {
-        return parentParams;
+        return glm::dmat4(1.0);
     }
 
     nlohmann::json childTfRes  = gatedDatabase
@@ -569,10 +568,9 @@ std::vector<double> SceneTreeRenderer::computePreservedParentParameters(GatedDat
 
     if (childTfRes.at("type").get<std::string>() == "GetTransform" && parentTfRes.at("type").get<std::string>() == "GetTransform")
     {
-        glm::dmat4 childWorld     = MatrixJson::fromJson(childTfRes.at("transform"));
-        glm::dmat4 parentWorld    = MatrixJson::fromJson(parentTfRes.at("transform"));
-        glm::dmat4 localTransform = glm::inverse(parentWorld) * childWorld;
-        parentParams              = CADacomb::SceneGraph::MatrixPort::toParameters(localTransform);
+        glm::dmat4 childWorld  = MatrixJson::fromJson(childTfRes.at("transform"));
+        glm::dmat4 parentWorld = MatrixJson::fromJson(parentTfRes.at("transform"));
+        return glm::inverse(parentWorld) * childWorld;
     }
-    return parentParams;
+    return glm::dmat4(1.0);
 }

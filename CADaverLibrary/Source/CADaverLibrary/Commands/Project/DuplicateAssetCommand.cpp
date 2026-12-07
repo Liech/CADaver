@@ -1,6 +1,6 @@
 ﻿#include "Commands/Project/DuplicateAssetCommand.h"
 
-#include "CADacomb/Scene/SceneGraph/Port/MatrixPort.h"
+#include "CADacomb/Scene/SceneGraph/Port/BasePort.h"
 #include "CADacomb/Scene/SceneGraph/PortConnection.h"
 #include "CADacomb/Scene/SceneGraph/SceneGraph.h"
 #include "CADacomb/Scene/Storage/MemoryResourceStore.h"
@@ -163,7 +163,7 @@ nlohmann::json DuplicateAssetCommand::execute(Database& database)
                 rootConn.setMode(CADacomb::SceneGraph::ConnectionMode::Attach);
                 rootConn.setParentNodeId(rootNode->getId());
                 rootConn.setParentPortId(rootNode->getPorts()[0]->getId());
-                rootConn.setParentParameters(CADacomb::SceneGraph::MatrixPort::toParameters(sourceWorldTransform));
+                rootConn.setLocalOffset(sourceWorldTransform);
                 rootConn.setChildNodeId(dupRootId);
                 rootConn.setChildPortId(port->getId());
                 registry.connect(rootConn);
@@ -225,7 +225,7 @@ std::vector<CADacomb::GUID> DuplicateAssetCommand::collectSubtree(const CADacomb
 }
 
 #ifdef ISTESTPROJECT
-#include "CADacomb/Scene/SceneGraph/Port/MatrixPort.h"
+#include "CADacomb/Scene/SceneGraph/Port/BasePort.h"
 #include "Database/Asset/Geometry/TriangulationAsset.h"
 
 #include <catch2/catch_test_macros.hpp>
@@ -245,9 +245,9 @@ TEST_CASE("DuplicateAssetCommand/DuplicatesSubtreeAsFreeNodeWithUndoRedo")
     CADacomb::Scene::AssetRegistry&                         registry = database.getProject().getAssetRegistry();
     std::shared_ptr<const CADacomb::SceneGraph::SceneGraph> graph    = registry.getSceneGraph().lock();
 
-    auto           parentMatrixPort   = std::make_unique<CADacomb::SceneGraph::MatrixPort>();
-    CADacomb::GUID parentMatrixPortId = parentMatrixPort->getId();
-    REQUIRE(registry.addPort(parentAsset->getId(), std::move(parentMatrixPort)));
+    auto           parentBasePort   = std::make_unique<CADacomb::SceneGraph::BasePort>();
+    CADacomb::GUID parentBasePortId = parentBasePort->getId();
+    REQUIRE(registry.addPort(parentAsset->getId(), std::move(parentBasePort)));
 
     std::shared_ptr<const CADacomb::SceneGraph::PortConnection> childRootAttach = graph->getParentAttachment(childAsset->getId()).lock();
     REQUIRE(registry.disconnect(childRootAttach->getId()));
@@ -256,8 +256,8 @@ TEST_CASE("DuplicateAssetCommand/DuplicatesSubtreeAsFreeNodeWithUndoRedo")
     CADacomb::SceneGraph::PortConnection                   attachConn;
     attachConn.setMode(CADacomb::SceneGraph::ConnectionMode::Attach);
     attachConn.setParentNodeId(parentAsset->getId());
-    attachConn.setParentPortId(parentMatrixPortId);
-    attachConn.setParentParameters(CADacomb::SceneGraph::MatrixPort::toParameters(glm::translate(glm::dmat4(1.0), glm::dvec3(2.0, 0.0, 0.0))));
+    attachConn.setParentPortId(parentBasePortId);
+    attachConn.setLocalOffset(glm::translate(glm::dmat4(1.0), glm::dvec3(2.0, 0.0, 0.0)));
     attachConn.setChildNodeId(childAsset->getId());
     attachConn.setChildPortId(childNode->getPorts()[0]->getId());
     REQUIRE(registry.connect(attachConn));

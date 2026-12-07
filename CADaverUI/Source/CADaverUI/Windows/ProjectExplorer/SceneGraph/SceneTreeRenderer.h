@@ -6,6 +6,7 @@
 #include "Windows/ProjectExplorer/SvgIconRenderer.h"
 
 #include <cstddef>
+#include <glm/glm.hpp>
 #include <imgui.h>
 #include <string>
 #include <unordered_set>
@@ -34,34 +35,31 @@ class SceneTreeRenderer
     AssetCardFactory&  getCardFactory();
 
   private:
-    void                renderNodeCard(GatedDatabase&              gatedDatabase,
-                                       Windows&                    windows,
-                                       const SceneGraphViewModel&  model,
-                                       size_t                      nodeIndex,
-                                       ImU32                       borderColor,
-                                       const CADacomb::GUID&       disconnectLinkId,
-                                       std::unordered_set<size_t>& activePath);
-    void                handleSceneHeaderDropTarget(GatedDatabase& gatedDatabase, const SceneGraphViewModel& model);
-    void                handleDetachDropTarget(GatedDatabase& gatedDatabase, const SceneGraphViewModel& model);
-    void                handleDropOnNode(GatedDatabase& gatedDatabase, const SceneGraphViewModel& model, const CADacomb::GUID& draggedNodeId, const SceneGraphNodeItem& targetNode);
-    void                connectDraggedToOutputPort(GatedDatabase&             gatedDatabase,
-                                                   const SceneGraphViewModel& model,
-                                                   const CADacomb::GUID&      draggedNodeId,
-                                                   const SceneGraphNodeItem&  targetNode,
-                                                   const SceneGraphPortItem&  targetPort);
-    void                connectDraggedToInputPort(GatedDatabase&             gatedDatabase,
-                                                  const SceneGraphViewModel& model,
-                                                  const CADacomb::GUID&      draggedNodeId,
-                                                  const SceneGraphNodeItem&  targetNode,
-                                                  const SceneGraphPortItem&  targetPort);
-    bool                matchesFilterRecursive(const SceneGraphViewModel& model, size_t nodeIndex, std::unordered_set<size_t>& visited) const;
-    bool                matchesFilter(const SceneGraphNodeItem& node) const;
-    bool                isAncestor(const SceneGraphViewModel& model, const CADacomb::GUID& potentialAncestorId, const CADacomb::GUID& nodeId) const;
-    bool                isMatrixPort(const SceneGraphPortItem& port) const;
-    std::vector<double> computePreservedParentParameters(GatedDatabase&            gatedDatabase,
-                                                         const CADacomb::GUID&     parentNodeId,
-                                                         const CADacomb::GUID&     childNodeId,
-                                                         const SceneGraphPortItem& parentPort) const;
+    void       renderNodeCard(GatedDatabase&              gatedDatabase,
+                              Windows&                    windows,
+                              const SceneGraphViewModel&  model,
+                              size_t                      nodeIndex,
+                              ImU32                       borderColor,
+                              const CADacomb::GUID&       disconnectLinkId,
+                              std::unordered_set<size_t>& activePath);
+    void       handleSceneHeaderDropTarget(GatedDatabase& gatedDatabase, const SceneGraphViewModel& model);
+    void       handleDetachDropTarget(GatedDatabase& gatedDatabase, const SceneGraphViewModel& model);
+    void       handleDropOnNode(GatedDatabase& gatedDatabase, const SceneGraphViewModel& model, const CADacomb::GUID& draggedNodeId, const SceneGraphNodeItem& targetNode);
+    void       connectDraggedToOutputPort(GatedDatabase&             gatedDatabase,
+                                          const SceneGraphViewModel& model,
+                                          const CADacomb::GUID&      draggedNodeId,
+                                          const SceneGraphNodeItem&  targetNode,
+                                          const SceneGraphPortItem&  targetPort);
+    void       connectDraggedToInputPort(GatedDatabase&             gatedDatabase,
+                                         const SceneGraphViewModel& model,
+                                         const CADacomb::GUID&      draggedNodeId,
+                                         const SceneGraphNodeItem&  targetNode,
+                                         const SceneGraphPortItem&  targetPort);
+    bool       matchesFilterRecursive(const SceneGraphViewModel& model, size_t nodeIndex, std::unordered_set<size_t>& visited) const;
+    bool       matchesFilter(const SceneGraphNodeItem& node) const;
+    bool       isAncestor(const SceneGraphViewModel& model, const CADacomb::GUID& potentialAncestorId, const CADacomb::GUID& nodeId) const;
+    bool       isBasePort(const SceneGraphPortItem& port) const;
+    glm::dmat4 computePreservedLocalOffset(GatedDatabase& gatedDatabase, const CADacomb::GUID& parentNodeId, const CADacomb::GUID& childNodeId, const SceneGraphPortItem& parentPort) const;
 
     SvgIconRenderer                 iconRenderer;
     PortTagRenderer                 portTagRenderer;

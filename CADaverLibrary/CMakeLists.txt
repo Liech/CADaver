@@ -419,8 +419,8 @@ set(Database_Port_Joint_Files
     "Source/CADaverLibrary/Database/Port/Joint/JointMotorTargetPort.cpp"
     "Source/CADaverLibrary/Database/Port/CurvePort.h"
     "Source/CADaverLibrary/Database/Port/CurvePort.cpp"
-    "Source/CADaverLibrary/Database/Port/Joint/SingleMatrixPort.h"
-    "Source/CADaverLibrary/Database/Port/Joint/SingleMatrixPort.cpp"
+    "Source/CADaverLibrary/Database/Port/Joint/SingleBasePort.h"
+    "Source/CADaverLibrary/Database/Port/Joint/SingleBasePort.cpp"
 )
 source_group("Source/Database/Port/Joint" FILES ${Database_Port_Joint_Files})
 

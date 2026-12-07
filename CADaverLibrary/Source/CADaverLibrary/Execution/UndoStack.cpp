@@ -195,20 +195,18 @@ TEST_CASE("UndoStack/MergesTransformCommandsWithSameMergeGuid")
     glm::dmat4     t2        = glm::translate(glm::dmat4(1.0), glm::dvec3(5.0, 0.0, 0.0));
 
     gatedDatabase.execute({
-      {             "type", "UpdateConnectionParameters" },
-      {          "version",                            1 },
-      {       "connection",               connectionGuid },
-      { "parentParameters",       MatrixJson::toJson(t1) },
-      {  "childParameters",      nlohmann::json::array() },
-      {        "mergeGuid",         mergeGuid.toString() }
+      {        "type", "UpdateConnectionLocalOffset" },
+      {     "version",                             1 },
+      {  "connection",                connectionGuid },
+      { "localOffset",        MatrixJson::toJson(t1) },
+      {   "mergeGuid",          mergeGuid.toString() }
     });
     gatedDatabase.execute({
-      {             "type", "UpdateConnectionParameters" },
-      {          "version",                            1 },
-      {       "connection",               connectionGuid },
-      { "parentParameters",       MatrixJson::toJson(t2) },
-      {  "childParameters",      nlohmann::json::array() },
-      {        "mergeGuid",         mergeGuid.toString() }
+      {        "type", "UpdateConnectionLocalOffset" },
+      {     "version",                             1 },
+      {  "connection",                connectionGuid },
+      { "localOffset",        MatrixJson::toJson(t2) },
+      {   "mergeGuid",          mergeGuid.toString() }
     });
 
     REQUIRE(stack.getUndoHistory().size() == 1);
@@ -256,28 +254,25 @@ TEST_CASE("UndoStack/DoesNotMergeWithZeroOrDifferentMergeGuid")
     glm::dmat4 t3 = glm::translate(glm::dmat4(1.0), glm::dvec3(3.0, 0.0, 0.0));
 
     gatedDatabase.execute({
-      {             "type",           "UpdateConnectionParameters" },
-      {          "version",                                      1 },
-      {       "connection",                         connectionGuid },
-      { "parentParameters",                 MatrixJson::toJson(t1) },
-      {  "childParameters",                nlohmann::json::array() },
-      {        "mergeGuid", "00000000-0000-0000-0000-000000000000" }
+      {        "type",          "UpdateConnectionLocalOffset" },
+      {     "version",                                      1 },
+      {  "connection",                         connectionGuid },
+      { "localOffset",                 MatrixJson::toJson(t1) },
+      {   "mergeGuid", "00000000-0000-0000-0000-000000000000" }
     });
     gatedDatabase.execute({
-      {             "type",           "UpdateConnectionParameters" },
-      {          "version",                                      1 },
-      {       "connection",                         connectionGuid },
-      { "parentParameters",                 MatrixJson::toJson(t2) },
-      {  "childParameters",                nlohmann::json::array() },
-      {        "mergeGuid", "00000000-0000-0000-0000-000000000000" }
+      {        "type",          "UpdateConnectionLocalOffset" },
+      {     "version",                                      1 },
+      {  "connection",                         connectionGuid },
+      { "localOffset",                 MatrixJson::toJson(t2) },
+      {   "mergeGuid", "00000000-0000-0000-0000-000000000000" }
     });
     gatedDatabase.execute({
-      {             "type",        "UpdateConnectionParameters" },
-      {          "version",                                   1 },
-      {       "connection",                      connectionGuid },
-      { "parentParameters",              MatrixJson::toJson(t3) },
-      {  "childParameters",             nlohmann::json::array() },
-      {        "mergeGuid", CADacomb::GUID::random().toString() }
+      {        "type",       "UpdateConnectionLocalOffset" },
+      {     "version",                                   1 },
+      {  "connection",                      connectionGuid },
+      { "localOffset",              MatrixJson::toJson(t3) },
+      {   "mergeGuid", CADacomb::GUID::random().toString() }
     });
 
     CHECK(stack.getUndoHistory().size() == 3);

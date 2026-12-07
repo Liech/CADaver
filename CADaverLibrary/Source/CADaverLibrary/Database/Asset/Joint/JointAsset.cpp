@@ -5,7 +5,7 @@
 #include "Database/Port/Joint/JointBreakTargetPort.h"
 #include "Database/Port/Joint/JointLimitTargetPort.h"
 #include "Database/Port/Joint/JointMotorTargetPort.h"
-#include "Database/Port/Joint/SingleMatrixPort.h"
+#include "Database/Port/Joint/SingleBasePort.h"
 
 #include <stdexcept>
 
@@ -35,7 +35,7 @@ std::vector<std::unique_ptr<CADacomb::SceneGraph::Port>> JointAsset::createPorts
     originPort->setName("Origin");
     ports.push_back(std::move(originPort));
 
-    ports.push_back(std::make_unique<SingleMatrixPort>());
+    ports.push_back(std::make_unique<SingleBasePort>());
     ports.push_back(std::make_unique<JointLimitTargetPort>());
     ports.push_back(std::make_unique<JointMotorTargetPort>());
     ports.push_back(std::make_unique<JointBreakTargetPort>());
@@ -66,7 +66,7 @@ bool JointAsset::canConnect(const CADacomb::SceneGraph::PortConnection& connecti
     }
 
     std::shared_ptr<const CADacomb::SceneGraph::Port> port = node->getPort(myPortId).lock();
-    if (port && port->getClassName() == "SingleMatrixPort")
+    if (port && port->getClassName() == "SingleBasePort")
     {
         return graph->getConnections(getId(), myPortId).empty();
     }
@@ -160,7 +160,7 @@ TEST_CASE("JointAsset/PortsAndJsonRoundTrip")
     REQUIRE(ports.size() == 5);
     CHECK(ports[0]->getClassName() == "OriginPort");
     CHECK(ports[0]->getType() == "Base");
-    CHECK(ports[1]->getClassName() == "SingleMatrixPort");
+    CHECK(ports[1]->getClassName() == "SingleBasePort");
     CHECK(ports[1]->getType() == "Base");
     CHECK(ports[1]->getMaxAttachments() == 1);
     CHECK(ports[1]->getMaxLinks() == 1);

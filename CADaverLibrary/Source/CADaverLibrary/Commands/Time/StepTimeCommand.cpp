@@ -1,7 +1,7 @@
 ﻿#include "Commands/Time/StepTimeCommand.h"
 
 #include "CADacomb/Scene/SceneGraph/ConnectionMode.h"
-#include "CADacomb/Scene/SceneGraph/Port/MatrixPort.h"
+#include "CADacomb/Scene/SceneGraph/Port/BasePort.h"
 #include "CADacomb/Scene/SceneGraph/PortConnection.h"
 #include "Database/Asset.h"
 #include "Database/Asset/Geometry/TriangulationAsset.h"
@@ -215,12 +215,7 @@ bool StepTimeCommand::getAssetLocalTransformation(const Project& project, const 
     {
         return false;
     }
-    const std::vector<double>& parentParameters = parentAttachment->getParentParameters();
-    if (parentParameters.size() != 16)
-    {
-        return false;
-    }
-    localTransformOut = CADacomb::SceneGraph::MatrixPort::fromParameters(parentParameters);
+    localTransformOut = parentAttachment->getLocalOffset();
     return true;
 }
 
@@ -281,11 +276,10 @@ TEST_CASE("StepTimeCommand/MergedInteractiveRunMatchesSingleHeadlessCommand")
         })
                                       .toJson();
         db.execute({
-          {             "type",                                "UpdateConnectionParameters" },
-          {          "version",                                                           1 },
-          {       "connection", floorConns.at("connections")[0].at("Id").get<std::string>() },
-          { "parentParameters",                                 MatrixJson::toJson(floorTf) },
-          {  "childParameters",                                     nlohmann::json::array() }
+          {        "type",                               "UpdateConnectionLocalOffset" },
+          {     "version",                                                           1 },
+          {  "connection", floorConns.at("connections")[0].at("Id").get<std::string>() },
+          { "localOffset",                                 MatrixJson::toJson(floorTf) }
         });
         db.execute({
           {     "type", "CreateRigidBody" },
@@ -310,11 +304,10 @@ TEST_CASE("StepTimeCommand/MergedInteractiveRunMatchesSingleHeadlessCommand")
         })
                                      .toJson();
         db.execute({
-          {             "type",                               "UpdateConnectionParameters" },
-          {          "version",                                                          1 },
-          {       "connection", cubeConns.at("connections")[0].at("Id").get<std::string>() },
-          { "parentParameters",                                 MatrixJson::toJson(cubeTf) },
-          {  "childParameters",                                    nlohmann::json::array() }
+          {        "type",                              "UpdateConnectionLocalOffset" },
+          {     "version",                                                          1 },
+          {  "connection", cubeConns.at("connections")[0].at("Id").get<std::string>() },
+          { "localOffset",                                 MatrixJson::toJson(cubeTf) }
         });
         db.execute({
           {     "type", "CreateRigidBody" },
@@ -728,7 +721,7 @@ TEST_CASE("StepTimeCommand/AttachedJointChainUndoRedoPreservesTransforms")
     jointToArm.setParentNodeId(jointAsset->getId());
     jointToArm.setParentPortId(jointNode->getPorts()[1]->getId());
     glm::dmat4 armLocalInitial = glm::translate(glm::dmat4(1.0), glm::dvec3(2.0, 0.0, 0.0));
-    jointToArm.setParentParameters(CADacomb::SceneGraph::MatrixPort::toParameters(armLocalInitial));
+    jointToArm.setLocalOffset(armLocalInitial);
     jointToArm.setChildNodeId(arm->getId());
     jointToArm.setChildPortId(armNode->getPorts()[0]->getId());
     REQUIRE(db.getProject().getAssetRegistry().connect(jointToArm));

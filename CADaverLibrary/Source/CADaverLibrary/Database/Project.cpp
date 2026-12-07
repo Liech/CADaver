@@ -1,6 +1,6 @@
 ﻿#include "Database/Project.h"
 
-#include "CADacomb/Scene/SceneGraph/Port/MatrixPort.h"
+#include "CADacomb/Scene/SceneGraph/Port/BasePort.h"
 #include "CADacomb/Scene/SceneGraph/PortConnection.h"
 #include "Database/Asset/Resource/TextureResource.h"
 
@@ -28,7 +28,6 @@ void Project::addAsset(std::shared_ptr<Asset> asset)
             CADacomb::SceneGraph::PortConnection connection;
             connection.setParentNodeId(root->getId());
             connection.setParentPortId(root->getPorts()[0]->getId());
-            connection.setParentParameters(CADacomb::SceneGraph::MatrixPort::toParameters(glm::dmat4(1.0)));
             connection.setChildNodeId(asset->getId());
             connection.setChildPortId(port->getId());
             assetRegistry.connect(connection);
@@ -62,7 +61,7 @@ bool Project::setAssetTransformation(const CADacomb::GUID& guid, const glm::dmat
         return false;
     }
 
-    if (!assetRegistry.updateConnectionParameters(parentAttachment->getId(), CADacomb::SceneGraph::MatrixPort::toParameters(transformation), {}))
+    if (!assetRegistry.updateConnectionLocalOffset(parentAttachment->getId(), transformation))
     {
         return false;
     }

@@ -8,7 +8,7 @@
 #include "Database/Port/Joint/JointLimitTargetPort.h"
 #include "Database/Port/Joint/JointMotorSourcePort.h"
 #include "Database/Port/Joint/JointMotorTargetPort.h"
-#include "Database/Port/Joint/SingleMatrixPort.h"
+#include "Database/Port/Joint/SingleBasePort.h"
 #include "Database/Port/Source/AnimationSourcePort.h"
 #include "Database/Port/Source/FaceValuesSourcePort.h"
 #include "Database/Port/Source/PhysicsSourcePort.h"
@@ -47,7 +47,7 @@ CADacomb::SceneGraph::PortFactory CadaverPorts::createPortFactory()
     factory.registerPort("SkeletonTargetPort", []() { return std::make_unique<SkeletonTargetPort>(); });
     factory.registerPort("AnimationSourcePort", []() { return std::make_unique<AnimationSourcePort>(); });
     factory.registerPort("AnimationTargetPort", []() { return std::make_unique<AnimationTargetPort>(); });
-    factory.registerPort("SingleMatrixPort", []() { return std::make_unique<SingleMatrixPort>(); });
+    factory.registerPort("SingleBasePort", []() { return std::make_unique<SingleBasePort>(); });
     factory.registerPort("CurvePort", []() { return std::make_unique<CurvePort>(); });
     factory.registerPort("JointLimitSourcePort", []() { return std::make_unique<JointLimitSourcePort>(); });
     factory.registerPort("JointLimitTargetPort", []() { return std::make_unique<JointLimitTargetPort>(); });
@@ -82,7 +82,7 @@ TEST_CASE("CadaverPorts/RegistersPortsAndBlenderTextureColor")
 {
     CADacomb::SceneGraph::PortFactory factory = CadaverPorts::createPortFactory();
     CHECK(factory.isRegistered("OriginPort"));
-    CHECK(factory.isRegistered("MatrixPort"));
+    CHECK(factory.isRegistered("BasePort"));
     CHECK(factory.isRegistered("TextureSourcePort"));
     CHECK(factory.isRegistered("TextureTargetPort"));
 

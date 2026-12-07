@@ -1,6 +1,6 @@
 ﻿#include "Commands/TextNote/CreateTextNoteCommand.h"
 
-#include "CADacomb/Scene/SceneGraph/Port/MatrixPort.h"
+#include "CADacomb/Scene/SceneGraph/Port/BasePort.h"
 #include "CADacomb/Scene/SceneGraph/PortConnection.h"
 #include "Database/Asset/TextNoteAsset.h"
 #include "Database/Database.h"
@@ -144,7 +144,6 @@ void CreateTextNoteCommand::attachToParent(Database& database) const
     connection.setMode(CADacomb::SceneGraph::ConnectionMode::Attach);
     connection.setParentNodeId(parent);
     connection.setParentPortId(parentPortId);
-    connection.setParentParameters(CADacomb::SceneGraph::MatrixPort::toParameters(glm::dmat4(1.0)));
     connection.setChildNodeId(createdAsset->getId());
     connection.setChildPortId(childPortId);
     registry.connect(connection);

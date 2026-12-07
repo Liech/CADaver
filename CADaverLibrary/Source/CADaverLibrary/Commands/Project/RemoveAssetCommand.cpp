@@ -128,7 +128,7 @@ std::vector<CADacomb::GUID> RemoveAssetCommand::collectSubtree(const CADacomb::S
 }
 
 #ifdef ISTESTPROJECT
-#include "CADacomb/Scene/SceneGraph/Port/MatrixPort.h"
+#include "CADacomb/Scene/SceneGraph/Port/BasePort.h"
 #include "Database/Asset/Geometry/TriangulationAsset.h"
 
 #include <catch2/catch_test_macros.hpp>
@@ -147,11 +147,11 @@ TEST_CASE("RemoveAssetCommand/UndoRestoresWorldTransformAndSubtree")
     std::shared_ptr<const CADacomb::SceneGraph::SceneGraph> graph    = registry.getSceneGraph().lock();
 
     std::shared_ptr<const CADacomb::SceneGraph::PortConnection> parentRootAttach = graph->getParentAttachment(parentAsset->getId()).lock();
-    REQUIRE(registry.updateConnectionParameters(parentRootAttach->getId(), CADacomb::SceneGraph::MatrixPort::toParameters(targetTransform), {}));
+    REQUIRE(registry.updateConnectionLocalOffset(parentRootAttach->getId(), targetTransform));
 
-    auto           parentMatrixPort   = std::make_unique<CADacomb::SceneGraph::MatrixPort>();
-    CADacomb::GUID parentMatrixPortId = parentMatrixPort->getId();
-    REQUIRE(registry.addPort(parentAsset->getId(), std::move(parentMatrixPort)));
+    auto           parentBasePort   = std::make_unique<CADacomb::SceneGraph::BasePort>();
+    CADacomb::GUID parentBasePortId = parentBasePort->getId();
+    REQUIRE(registry.addPort(parentAsset->getId(), std::move(parentBasePort)));
 
     std::shared_ptr<const CADacomb::SceneGraph::PortConnection> childRootAttach = graph->getParentAttachment(childAsset->getId()).lock();
     REQUIRE(registry.disconnect(childRootAttach->getId()));
@@ -160,8 +160,7 @@ TEST_CASE("RemoveAssetCommand/UndoRestoresWorldTransformAndSubtree")
     CADacomb::SceneGraph::PortConnection                   attachConn;
     attachConn.setMode(CADacomb::SceneGraph::ConnectionMode::Attach);
     attachConn.setParentNodeId(parentAsset->getId());
-    attachConn.setParentPortId(parentMatrixPortId);
-    attachConn.setParentParameters(CADacomb::SceneGraph::MatrixPort::toParameters(glm::dmat4(1.0)));
+    attachConn.setParentPortId(parentBasePortId);
     attachConn.setChildNodeId(childAsset->getId());
     attachConn.setChildPortId(childNode->getPorts()[0]->getId());
     REQUIRE(registry.connect(attachConn));

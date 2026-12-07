@@ -1,6 +1,6 @@
 ﻿#include "Commands/Physics/Joint/CreateJointCommand.h"
 
-#include "CADacomb/Scene/SceneGraph/Port/MatrixPort.h"
+#include "CADacomb/Scene/SceneGraph/Port/BasePort.h"
 #include "CADacomb/Scene/SceneGraph/PortConnection.h"
 #include "Database/Asset/Joint/JointAsset.h"
 #include "Database/Database.h"
@@ -139,7 +139,6 @@ void CreateJointCommand::attachToParent(Database& database) const
     conn.setMode(CADacomb::SceneGraph::ConnectionMode::Attach);
     conn.setParentNodeId(parent);
     conn.setParentPortId(parentPortId);
-    conn.setParentParameters(CADacomb::SceneGraph::MatrixPort::toParameters(glm::dmat4(1.0)));
     conn.setChildNodeId(createdAsset->getId());
     conn.setChildPortId(childPortId);
     registry.connect(conn);

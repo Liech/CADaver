@@ -349,7 +349,7 @@ void PhysicsSimulation::resolveJointEndpoints(const Project& project, const CADa
         {
             originPortId = port->getId();
         }
-        else if (port->getClassName() == "SingleMatrixPort")
+        else if (port->getClassName() == "SingleBasePort")
         {
             childPortId = port->getId();
         }
@@ -458,7 +458,7 @@ std::shared_ptr<const Asset> PhysicsSimulation::getLinkedPhysicsResource(const P
 }
 
 #ifdef ISTESTPROJECT
-#include "CADacomb/Scene/SceneGraph/Port/MatrixPort.h"
+#include "CADacomb/Scene/SceneGraph/Port/BasePort.h"
 #include "CADacomb/Triangle/BaseShapeGenerator.h"
 
 #include <catch2/catch_approx.hpp>
@@ -494,13 +494,13 @@ TEST_CASE("PhysicsSimulation/JointAssetAttachChainWithDecomposedResources")
     auto jointNode  = graph->getNode(jointAsset->getId()).lock();
     auto armNode    = graph->getNode(arm->getId()).lock();
 
-    // Re-attach JointAsset to anchor's MatrixPort and Arm to JointAsset's SingleMatrixPort
+    // Re-attach JointAsset to anchor's BasePort and Arm to JointAsset's SingleBasePort
     project.getAssetRegistry().disconnect(graph->getParentAttachment(jointAsset->getId()).lock()->getId());
     CADacomb::SceneGraph::PortConnection anchorToJoint;
     anchorToJoint.setMode(CADacomb::SceneGraph::ConnectionMode::Attach);
     anchorToJoint.setParentNodeId(anchor->getId());
     anchorToJoint.setParentPortId(anchorNode->getPorts()[1]->getId());
-    anchorToJoint.setParentParameters(CADacomb::SceneGraph::MatrixPort::toParameters(glm::translate(glm::dmat4(1.0), glm::dvec3(1.5, 0.5, 0.5))));
+    anchorToJoint.setLocalOffset(glm::translate(glm::dmat4(1.0), glm::dvec3(1.5, 0.5, 0.5)));
     anchorToJoint.setChildNodeId(jointAsset->getId());
     anchorToJoint.setChildPortId(jointNode->getPorts()[0]->getId());
     REQUIRE(project.getAssetRegistry().connect(anchorToJoint));
@@ -510,7 +510,7 @@ TEST_CASE("PhysicsSimulation/JointAssetAttachChainWithDecomposedResources")
     jointToArm.setMode(CADacomb::SceneGraph::ConnectionMode::Attach);
     jointToArm.setParentNodeId(jointAsset->getId());
     jointToArm.setParentPortId(jointNode->getPorts()[1]->getId());
-    jointToArm.setParentParameters(CADacomb::SceneGraph::MatrixPort::toParameters(glm::translate(glm::dmat4(1.0), glm::dvec3(0.2, 0.0, 0.0))));
+    jointToArm.setLocalOffset(glm::translate(glm::dmat4(1.0), glm::dvec3(0.2, 0.0, 0.0)));
     jointToArm.setChildNodeId(arm->getId());
     jointToArm.setChildPortId(armNode->getPorts()[0]->getId());
     REQUIRE(project.getAssetRegistry().connect(jointToArm));
@@ -563,7 +563,6 @@ TEST_CASE("PhysicsSimulation/JointAssetLinkConnectionsAndBreaking")
     linkChild.setMode(CADacomb::SceneGraph::ConnectionMode::Link);
     linkChild.setParentNodeId(jointAsset->getId());
     linkChild.setParentPortId(jointNode->getPorts()[1]->getId());
-    linkChild.setParentParameters(CADacomb::SceneGraph::MatrixPort::toParameters(glm::dmat4(1.0)));
     linkChild.setChildNodeId(box->getId());
     linkChild.setChildPortId(boxNode->getPorts()[0]->getId());
     REQUIRE(project.getAssetRegistry().connect(linkChild));

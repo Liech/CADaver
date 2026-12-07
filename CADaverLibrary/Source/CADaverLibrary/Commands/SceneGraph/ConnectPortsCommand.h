@@ -5,6 +5,7 @@
 #include "CADacomb/Util/GUID.h"
 #include "Execution/Command.h"
 
+#include <glm/glm.hpp>
 #include <vector>
 
 // Command to create a PortConnection between a parent port and a child port in the SceneGraph.
@@ -34,6 +35,7 @@ class ConnectPortsCommand : public Command
     CADacomb::GUID                       child;
     CADacomb::GUID                       childPort;
     std::vector<double>                  childParameters;
+    glm::dmat4                           localOffset = glm::dmat4(1.0);
     CADacomb::SceneGraph::PortConnection createdConnection;
     CADacomb::SceneGraph::PortConnection previousAttachment;
     bool                                 hasPreviousAttachment = false;

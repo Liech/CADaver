@@ -131,56 +131,65 @@ bool UpdateConnectionParametersCommand::merge(const Command& other)
 }
 
 #ifdef ISTESTPROJECT
-#include "CADacomb/Scene/SceneGraph/Port/MatrixPort.h"
+#include "Database/Asset/Geometry/CurveAsset.h"
 #include "Database/Asset/Geometry/TriangulationAsset.h"
 
+#include <catch2/catch_approx.hpp>
 #include <catch2/catch_test_macros.hpp>
-#include <glm/gtc/matrix_transform.hpp>
 
 TEST_CASE("UpdateConnectionParametersCommand/UpdateUndoRedoAndMerge")
 {
     Database database;
-    auto     asset = std::make_shared<TriangulationAsset>();
+    auto     curve = std::make_shared<CurveAsset>();
+    curve->setCurveData(CurveKind::Line, { glm::dvec3(0.0, 0.0, 0.0), glm::dvec3(0.0, 0.0, 10.0) }, false, true);
+    auto asset = std::make_shared<TriangulationAsset>();
+    database.getProject().addAsset(curve);
     database.getProject().addAsset(asset);
 
-    std::shared_ptr<const CADacomb::SceneGraph::SceneGraph>     graph      = database.getProject().getSceneGraph().lock();
-    std::shared_ptr<const CADacomb::SceneGraph::PortConnection> attachment = graph->getParentAttachment(asset->getId()).lock();
-    REQUIRE(attachment != nullptr);
+    CADacomb::Scene::AssetRegistry&                         registry  = database.getProject().getAssetRegistry();
+    std::shared_ptr<const CADacomb::SceneGraph::SceneGraph> graph     = database.getProject().getSceneGraph().lock();
+    std::shared_ptr<const CADacomb::SceneGraph::SceneNode>  curveNode = curve->getSceneNode().lock();
+    std::shared_ptr<const CADacomb::SceneGraph::SceneNode>  assetNode = asset->getSceneNode().lock();
 
-    glm::dmat4          firstTransform  = glm::translate(glm::dmat4(1.0), glm::dvec3(1.0, 2.0, 3.0));
-    glm::dmat4          secondTransform = glm::translate(glm::dmat4(1.0), glm::dvec3(7.0, 8.0, 9.0));
-    std::vector<double> firstParams     = CADacomb::SceneGraph::MatrixPort::toParameters(firstTransform);
-    std::vector<double> secondParams    = CADacomb::SceneGraph::MatrixPort::toParameters(secondTransform);
-    CADacomb::GUID      mergeId         = CADacomb::GUID::random();
+    REQUIRE(registry.disconnect(graph->getParentAttachment(asset->getId()).lock()->getId()));
+    CADacomb::SceneGraph::PortConnection attach;
+    attach.setParentNodeId(curve->getId());
+    attach.setParentPortId(curveNode->getPorts()[2]->getId());
+    attach.setParentParameters({ 0.0, 0.0 });
+    attach.setChildNodeId(asset->getId());
+    attach.setChildPortId(assetNode->getPorts()[0]->getId());
+    REQUIRE(registry.connect(attach));
+
+    CADacomb::GUID mergeId = CADacomb::GUID::random();
 
     UpdateConnectionParametersCommand cmd1;
     cmd1.setMergeGuid(mergeId);
     cmd1.setInput(Polyglot::Node({
-      {       "connection", attachment->getId().toString() },
-      { "parentParameters",                    firstParams },
-      {  "childParameters",        nlohmann::json::array() }
+      {       "connection", attach.getId().toString() },
+      { "parentParameters",             { 0.25, 0.0 } },
+      {  "childParameters",   nlohmann::json::array() }
     }));
     nlohmann::json res1 = cmd1.execute(database);
     CHECK(res1.at("type").get<std::string>() == "UpdateConnectionParameters");
-    CHECK(asset->getWorldTransform() == firstTransform);
+    CHECK(asset->getWorldTransform()[3].z == Catch::Approx(2.5).margin(1e-4));
 
     UpdateConnectionParametersCommand cmd2;
     cmd2.setMergeGuid(mergeId);
     cmd2.setInput(Polyglot::Node({
-      {       "connection", attachment->getId().toString() },
-      { "parentParameters",                   secondParams },
-      {  "childParameters",        nlohmann::json::array() }
+      {       "connection", attach.getId().toString() },
+      { "parentParameters",             { 0.75, 0.0 } },
+      {  "childParameters",   nlohmann::json::array() }
     }));
     nlohmann::json res2 = cmd2.execute(database);
     CHECK(res2.at("type").get<std::string>() == "UpdateConnectionParameters");
-    CHECK(asset->getWorldTransform() == secondTransform);
+    CHECK(asset->getWorldTransform()[3].z == Catch::Approx(7.5).margin(1e-4));
 
     CHECK(cmd1.merge(cmd2));
 
     cmd1.undo(database);
-    CHECK(asset->getWorldTransform() == glm::dmat4(1.0));
+    CHECK(asset->getWorldTransform()[3].z == Catch::Approx(0.0).margin(1e-4));
 
     cmd1.redo(database);
-    CHECK(asset->getWorldTransform() == secondTransform);
+    CHECK(asset->getWorldTransform()[3].z == Catch::Approx(7.5).margin(1e-4));
 }
 #endif

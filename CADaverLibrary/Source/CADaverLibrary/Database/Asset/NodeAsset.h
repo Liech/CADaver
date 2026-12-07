@@ -2,7 +2,7 @@
 
 #include "Database/Asset.h"
 
-// Empty spatial transform node providing an Origin and Children MatrixPort for grouping and anchoring.
+// Empty spatial transform node providing an Origin and Children BasePort for grouping and anchoring.
 class NodeAsset : public Asset
 {
   public:
