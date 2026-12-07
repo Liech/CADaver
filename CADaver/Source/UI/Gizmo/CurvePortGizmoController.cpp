@@ -1,13 +1,12 @@
 ﻿#include "UI/Gizmo/CurvePortGizmoController.h"
 
+#include "CADacomb/Util/Ray.h"
 #include "Execution/GatedDatabase.h"
 #include "Execution/UndoStack.h"
 #include "Utility/MatrixJson.h"
 
-#include <glm/gtc/type_ptr.hpp>
 #include <imgui.h>
 
-#include <ImGuizmo.h>
 #include <algorithm>
 #include <cmath>
 #include <limits>
@@ -19,145 +18,186 @@ CurvePortGizmoController::~CurvePortGizmoController() {}
 
 bool CurvePortGizmoController::isInteracting() const
 {
-    return draggingSlide || draggingTwist || hoveringSlide;
+    return draggingSlide || draggingTwist || hoveringHandle;
 }
 
-void CurvePortGizmoController::render(GatedDatabase& gatedDatabase, UndoStack& undoStack, const Vulcant::Toolkit::SceneData& sceneData)
+bool CurvePortGizmoController::render(GatedDatabase& gatedDatabase, UndoStack& undoStack, const Vulcant::Toolkit::SceneData& sceneData, const CADacomb::GUID& focusAssetGuid)
 {
-    hoveringSlide = false;
+    hoveringHandle = false;
+    bool modified  = false;
 
-    if (!draggingSlide && !draggingTwist)
+    if (focusAssetGuid.isEmpty())
     {
-        refreshSelection(gatedDatabase, undoStack);
+        relevant        = false;
+        draggingSlide   = false;
+        draggingTwist   = false;
+        targetAssetGuid = CADacomb::GUID();
+        return false;
+    }
+
+    if (!draggingSlide && !draggingTwist && (focusAssetGuid != targetAssetGuid || gatedDatabase.getStateRevision() != lastStateRevision))
+    {
+        refreshTarget(gatedDatabase, undoStack, focusAssetGuid);
     }
 
     if (!relevant)
     {
-        return;
+        return false;
     }
 
     const ImGuiViewport* viewport = ImGui::GetMainViewport();
     glm::vec2            viewportOrigin(viewport->Pos.x, viewport->Pos.y);
     ImDrawList*          drawList = ImGui::GetBackgroundDrawList();
     ImGuiIO&             io       = ImGui::GetIO();
+    glm::vec2            mouseScreen(io.MousePos.x, io.MousePos.y);
+    glm::vec2            mouseLocal = mouseScreen - viewportOrigin;
 
-    glm::dvec3 portWorldPos = glm::dvec3(portWorldTransform[3]);
-    glm::vec2  portScreen(0.0f);
-    bool       portVisible = projectToScreen(portWorldPos, sceneData, viewportOrigin, portScreen);
+    glm::dvec3 portOrigin   = glm::dvec3(portWorldTransform[3]);
+    glm::dvec3 portNormal   = glm::normalize(glm::dvec3(portWorldTransform[0]));
+    glm::dvec3 portBinormal = glm::normalize(glm::dvec3(portWorldTransform[1]));
+    glm::dvec3 portTangent  = glm::normalize(glm::dvec3(portWorldTransform[2]));
 
-    if (portVisible)
+    double     ringRadius   = computeRingWorldRadius(portOrigin, sceneData);
+    glm::dvec3 twistKnobPos = portOrigin + portNormal * ringRadius;
+
+    glm::vec2 portScreen(0.0f);
+    glm::vec2 knobScreen(0.0f);
+    bool      portVisible = projectToScreen(portOrigin, sceneData, viewportOrigin, portScreen);
+    bool      knobVisible = projectToScreen(twistKnobPos, sceneData, viewportOrigin, knobScreen);
+
+    const int           ringSegments = 32;
+    const double        twoPi        = 6.28318530717958647692;
+    std::vector<ImVec2> ringPoints;
+    ringPoints.reserve(static_cast<size_t>(ringSegments + 1));
+    float minRingDist = std::numeric_limits<float>::max();
+
+    for (int i = 0; i <= ringSegments; i++)
     {
-        float distToHandle = glm::length(glm::vec2(io.MousePos.x, io.MousePos.y) - portScreen);
-        hoveringSlide      = distToHandle <= 12.0f && !io.WantCaptureMouse && !draggingTwist;
-
-        if (hoveringSlide && ImGui::IsMouseClicked(ImGuiMouseButton_Left))
+        double     angle   = twoPi * (static_cast<double>(i) / static_cast<double>(ringSegments));
+        glm::dvec3 worldPt = portOrigin + (std::cos(angle) * portNormal + std::sin(angle) * portBinormal) * ringRadius;
+        glm::vec2  screenPt(0.0f);
+        if (projectToScreen(worldPt, sceneData, viewportOrigin, screenPt))
         {
-            draggingSlide = true;
+            ringPoints.emplace_back(screenPt.x, screenPt.y);
+            minRingDist = std::min(minRingDist, glm::length(mouseScreen - screenPt));
+        }
+    }
+
+    bool hoveredSlide = portVisible && !io.WantCaptureMouse && !draggingTwist && (glm::length(mouseScreen - portScreen) <= 12.0f);
+    bool hoveredTwist = !hoveredSlide && !io.WantCaptureMouse && !draggingSlide && ((knobVisible && glm::length(mouseScreen - knobScreen) <= 12.0f) || minRingDist <= 8.0f);
+    hoveringHandle    = hoveredSlide || hoveredTwist;
+
+    if (hoveredSlide && ImGui::IsMouseClicked(ImGuiMouseButton_Left))
+    {
+        draggingSlide = true;
+        dragMergeGuid = CADacomb::GUID::random();
+    }
+    else if (hoveredTwist && ImGui::IsMouseClicked(ImGuiMouseButton_Left))
+    {
+        twistDragOrigin        = portOrigin;
+        twistDragNormal        = portNormal;
+        twistDragBinormal      = portBinormal;
+        twistDragTangent       = portTangent;
+        curveTwistStartRadians = curveTwistRadians;
+        if (computeTwistAngleFromMouse(mouseLocal, sceneData, twistDragStartAngle))
+        {
+            draggingTwist = true;
             dragMergeGuid = CADacomb::GUID::random();
         }
-
-        if (draggingSlide)
-        {
-            if (ImGui::IsMouseDown(ImGuiMouseButton_Left))
-            {
-                double newProgress = findClosestScreenCurveProgress(glm::vec2(io.MousePos.x, io.MousePos.y), sceneData, viewportOrigin);
-                if (std::abs(newProgress - curveProgress) > 1e-5)
-                {
-                    curveProgress = newProgress;
-                    commitCurveParameters(gatedDatabase, undoStack, curveProgress, curveTwistRadians);
-                    portWorldTransform = parentWorldTransform * sampler.getTransform(curveProgress, curveTwistRadians);
-                    portWorldPos       = glm::dvec3(portWorldTransform[3]);
-                    portVisible        = projectToScreen(portWorldPos, sceneData, viewportOrigin, portScreen);
-                }
-            }
-            else
-            {
-                draggingSlide = false;
-            }
-        }
-
-        ImU32 fillColor   = (draggingSlide || hoveringSlide) ? IM_COL32(255, 196, 40, 255) : IM_COL32(50, 210, 255, 255);
-        ImU32 borderColor = IM_COL32(15, 20, 28, 255);
-        drawList->AddCircleFilled(ImVec2(portScreen.x, portScreen.y), 8.0f, fillColor);
-        drawList->AddCircle(ImVec2(portScreen.x, portScreen.y), 8.0f, borderColor, 0, 2.0f);
     }
 
     if (draggingSlide)
     {
-        return;
+        if (ImGui::IsMouseDown(ImGuiMouseButton_Left))
+        {
+            double newProgress = findClosestScreenCurveProgress(mouseScreen, sceneData, viewportOrigin);
+            if (std::abs(newProgress - curveProgress) > 1e-5)
+            {
+                curveProgress = newProgress;
+                commitCurveParameters(gatedDatabase, undoStack, curveProgress, curveTwistRadians);
+                modified           = true;
+                portWorldTransform = parentWorldTransform * sampler.getTransform(curveProgress, curveTwistRadians);
+                portOrigin         = glm::dvec3(portWorldTransform[3]);
+                portNormal         = glm::normalize(glm::dvec3(portWorldTransform[0]));
+                portBinormal       = glm::normalize(glm::dvec3(portWorldTransform[1]));
+                twistKnobPos       = portOrigin + portNormal * ringRadius;
+                portVisible        = projectToScreen(portOrigin, sceneData, viewportOrigin, portScreen);
+                knobVisible        = projectToScreen(twistKnobPos, sceneData, viewportOrigin, knobScreen);
+            }
+        }
+        else
+        {
+            draggingSlide = false;
+        }
     }
-
-    if (!draggingTwist)
+    else if (draggingTwist)
     {
-        twistGizmoStart        = portWorldTransform;
-        twistGizmoCurrent      = twistGizmoStart;
-        curveTwistStartRadians = curveTwistRadians;
-        dragMergeGuid          = CADacomb::GUID::random();
+        if (ImGui::IsMouseDown(ImGuiMouseButton_Left))
+        {
+            double currentAngle = 0.0;
+            if (computeTwistAngleFromMouse(mouseLocal, sceneData, currentAngle))
+            {
+                double delta = currentAngle - twistDragStartAngle;
+                if (io.KeyCtrl)
+                {
+                    double step = glm::radians(15.0);
+                    delta       = std::round(delta / step) * step;
+                }
+
+                double newTwist = curveTwistStartRadians + delta;
+                if (std::abs(newTwist - curveTwistRadians) > 1e-5)
+                {
+                    curveTwistRadians = newTwist;
+                    commitCurveParameters(gatedDatabase, undoStack, curveProgress, curveTwistRadians);
+                    modified           = true;
+                    portWorldTransform = parentWorldTransform * sampler.getTransform(curveProgress, curveTwistRadians);
+                    portNormal         = glm::normalize(glm::dvec3(portWorldTransform[0]));
+                    twistKnobPos       = portOrigin + portNormal * ringRadius;
+                    knobVisible        = projectToScreen(twistKnobPos, sceneData, viewportOrigin, knobScreen);
+                }
+            }
+        }
+        else
+        {
+            draggingTwist = false;
+        }
     }
 
-    glm::mat4 view       = sceneData.viewMatrix;
-    glm::mat4 projection = sceneData.projectionMatrix;
-    if (projection[1][1] < 0.0f)
+    ImU32 ringColor   = (draggingTwist || hoveredTwist) ? IM_COL32(255, 196, 40, 255) : IM_COL32(90, 175, 255, 210);
+    ImU32 borderColor = IM_COL32(15, 20, 28, 255);
+
+    if (ringPoints.size() >= 2)
     {
-        projection[1][1] = -projection[1][1];
+        drawList->AddPolyline(ringPoints.data(), static_cast<int>(ringPoints.size()), ringColor, ImDrawFlags_None, 2.5f);
     }
 
-    glm::mat4 gizmoMatrix(twistGizmoCurrent);
-    float     snap[3] = { 15.0f, 15.0f, 15.0f };
-    ImGuizmo::SetID(1);
-    ImGuizmo::SetOrthographic(projection[3][3] == 1.0f);
-    ImGuizmo::SetDrawlist(ImGui::GetBackgroundDrawList());
-    ImGuizmo::SetRect(viewport->Pos.x, viewport->Pos.y, sceneData.resolution.x, sceneData.resolution.y);
-    bool manipulated =
-      ImGuizmo::Manipulate(glm::value_ptr(view), glm::value_ptr(projection), ImGuizmo::ROTATE_Z, ImGuizmo::LOCAL, glm::value_ptr(gizmoMatrix), nullptr, ImGui::GetIO().KeyCtrl ? snap : nullptr);
-
-    bool       isUsing = ImGuizmo::IsUsing();
-    glm::dmat4 current(gizmoMatrix);
-    if (isUsing && (manipulated || current != twistGizmoCurrent))
+    if (portVisible && knobVisible)
     {
-        twistGizmoCurrent = current;
-        glm::dvec3 startX = glm::normalize(glm::dvec3(twistGizmoStart[0]));
-        glm::dvec3 startY = glm::normalize(glm::dvec3(twistGizmoStart[1]));
-        glm::dvec3 currX  = glm::normalize(glm::dvec3(twistGizmoCurrent[0]));
-        double     delta  = std::atan2(glm::dot(currX, startY), glm::dot(currX, startX));
-
-        curveTwistRadians  = curveTwistStartRadians + delta;
-        portWorldTransform = parentWorldTransform * sampler.getTransform(curveProgress, curveTwistRadians);
-        commitCurveParameters(gatedDatabase, undoStack, curveProgress, curveTwistRadians);
+        drawList->AddLine(ImVec2(portScreen.x, portScreen.y), ImVec2(knobScreen.x, knobScreen.y), ringColor, 2.0f);
+        drawList->AddCircleFilled(ImVec2(knobScreen.x, knobScreen.y), 6.5f, ringColor);
+        drawList->AddCircle(ImVec2(knobScreen.x, knobScreen.y), 6.5f, borderColor, 0, 1.5f);
     }
-    draggingTwist = isUsing;
+
+    if (portVisible)
+    {
+        ImU32 slideColor = (draggingSlide || hoveredSlide) ? IM_COL32(255, 196, 40, 255) : IM_COL32(50, 210, 255, 255);
+        drawList->AddCircleFilled(ImVec2(portScreen.x, portScreen.y), 8.5f, slideColor);
+        drawList->AddCircle(ImVec2(portScreen.x, portScreen.y), 8.5f, borderColor, 0, 2.0f);
+    }
+
+    return modified;
 }
 
-void CurvePortGizmoController::refreshSelection(GatedDatabase& gatedDatabase, UndoStack& undoStack)
+void CurvePortGizmoController::refreshTarget(GatedDatabase& gatedDatabase, UndoStack& undoStack, const CADacomb::GUID& focusAssetGuid)
 {
-    nlohmann::json selRes = gatedDatabase
-                              .execute({
-                                {    "type", "GetSelectedAssets" },
-                                { "version",                   1 }
-    })
-                              .toJson();
-    if (selRes.at("type").get<std::string>() != "GetSelectedAssets")
-    {
-        relevant = false;
-        return;
-    }
-
-    const nlohmann::json& selected = selRes.at("selectedAssets");
-    if (selected.size() != 1)
-    {
-        relevant          = false;
-        selectedAssetGuid = CADacomb::GUID();
-        return;
-    }
-
-    CADacomb::GUID candidateGuid(selected.at(0).get<std::string>());
-    selectedAssetGuid = candidateGuid;
+    targetAssetGuid   = focusAssetGuid;
+    lastStateRevision = gatedDatabase.getStateRevision();
 
     nlohmann::json connectionsRes = gatedDatabase
                                       .execute({
-                                        {    "type",         "GetNodeConnections" },
-                                        { "version",                            1 },
-                                        {    "node", selectedAssetGuid.toString() }
+                                        {    "type",       "GetNodeConnections" },
+                                        { "version",                          1 },
+                                        {    "node", targetAssetGuid.toString() }
     })
                                       .toJson();
     if (connectionsRes.at("type").get<std::string>() != "GetNodeConnections")
@@ -173,7 +213,7 @@ void CurvePortGizmoController::refreshSelection(GatedDatabase& gatedDatabase, Un
 
     for (const nlohmann::json& conn : connectionsRes.at("connections"))
     {
-        if (conn.at("Mode").get<std::string>() == "Attach" && conn.at("ChildNodeId").get<std::string>() == selectedAssetGuid.toString())
+        if (conn.at("Mode").get<std::string>() == "Attach" && conn.at("ChildNodeId").get<std::string>() == targetAssetGuid.toString())
         {
             attachmentGuid = CADacomb::GUID(conn.at("Id").get<std::string>());
             parentNodeGuid = CADacomb::GUID(conn.at("ParentNodeId").get<std::string>());
@@ -273,6 +313,7 @@ void CurvePortGizmoController::commitCurveParameters(GatedDatabase& gatedDatabas
       {  "childParameters",                           nlohmann::json::array() },
       {        "mergeGuid",                          dragMergeGuid.toString() }
     });
+    lastStateRevision = gatedDatabase.getStateRevision();
     recordUndoSizes(undoStack);
 }
 
@@ -339,6 +380,45 @@ double CurvePortGizmoController::findClosestScreenCurveProgress(const glm::vec2&
     }
 
     return std::clamp(bestArcLength / curveTotalLength, 0.0, 1.0);
+}
+
+bool CurvePortGizmoController::computeTwistAngleFromMouse(const glm::vec2& mouseLocal, const Vulcant::Toolkit::SceneData& sceneData, double& outAngle) const
+{
+    CADacomb::Ray ray   = CADacomb::Ray::fromScreen(mouseLocal, sceneData.resolution, sceneData.invViewMatrix, sceneData.invProjectionMatrix);
+    double        denom = glm::dot(ray.getDirection(), twistDragTangent);
+    if (std::abs(denom) < 1e-5)
+    {
+        return false;
+    }
+
+    double     t   = glm::dot(twistDragOrigin - ray.getOrigin(), twistDragTangent) / denom;
+    glm::dvec3 hit = ray.getOrigin() + t * ray.getDirection();
+    glm::dvec3 v   = hit - twistDragOrigin;
+    if (glm::length(v) < 1e-8)
+    {
+        return false;
+    }
+
+    outAngle = std::atan2(glm::dot(v, twistDragBinormal), glm::dot(v, twistDragNormal));
+    return true;
+}
+
+double CurvePortGizmoController::computeRingWorldRadius(const glm::dvec3& origin, const Vulcant::Toolkit::SceneData& sceneData) const
+{
+    double projY = std::abs(static_cast<double>(sceneData.projectionMatrix[1][1]));
+    if (projY < 1e-5)
+    {
+        return 0.5;
+    }
+
+    bool isOrtho = (std::abs(sceneData.projectionMatrix[3][3] - 1.0f) < 1e-4f) && (std::abs(sceneData.projectionMatrix[2][3]) < 1e-4f);
+    if (isOrtho)
+    {
+        return std::max(0.05, 0.12 / projY);
+    }
+
+    double dist = glm::length(glm::dvec3(sceneData.cameraPos) - origin);
+    return std::max(0.05, (dist / projY) * 0.12);
 }
 
 void CurvePortGizmoController::recordUndoSizes(UndoStack& undoStack)

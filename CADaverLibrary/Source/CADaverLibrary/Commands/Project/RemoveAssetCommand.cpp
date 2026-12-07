@@ -57,17 +57,19 @@ nlohmann::json RemoveAssetCommand::execute(Database& database)
     std::shared_ptr<const CADacomb::SceneGraph::SceneGraph> graph    = registry.getSceneGraph().lock();
 
     removedAssetIds = collectSubtree(*graph, assetGuid);
-    undoByteSize    = 0;
+    removedAssets.clear();
+    undoByteSize = 0;
     for (const CADacomb::GUID& id : removedAssetIds)
     {
         std::shared_ptr<Asset> target = database.getProject().getAsset(id);
         if (target)
         {
             undoByteSize += target->getSizeInBytes();
+            removedAssets.push_back(target);
         }
     }
 
-    undoSnapshot = registry.createUndoSnapshot(removedAssetIds);
+    undoSnapshot = registry.createUndoSnapshot({});
 
     for (const CADacomb::GUID& id : removedAssetIds)
     {
@@ -88,9 +90,15 @@ void RemoveAssetCommand::undo(Database& database)
 {
     if (!removedAssetIds.empty())
     {
+        CADacomb::Scene::AssetRegistry& registry = database.getProject().getAssetRegistry();
+        for (const std::shared_ptr<Asset>& asset : removedAssets)
+        {
+            registry.addAsset(asset);
+        }
+
         CadaverAssetFactory               assetFactory;
         CADacomb::SceneGraph::PortFactory portFactory = CadaverPorts::createPortFactory();
-        database.getProject().getAssetRegistry().restoreUndoSnapshot(undoSnapshot, assetFactory, portFactory);
+        registry.restoreUndoSnapshot(undoSnapshot, assetFactory, portFactory);
     }
 }
 

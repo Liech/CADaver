@@ -95,10 +95,13 @@ nlohmann::json ConnectPortsCommand::execute(Database& database)
 
     createdConnection = portConnection;
 
-    std::shared_ptr<Asset> childAsset = database.getProject().getAsset(child);
-    if (childAsset)
+    if (mode == CADacomb::SceneGraph::ConnectionMode::Link)
     {
-        childAsset->markModified();
+        std::shared_ptr<Asset> childAsset = database.getProject().getAsset(child);
+        if (childAsset)
+        {
+            childAsset->markModified();
+        }
     }
 
     return createResponse({
@@ -119,10 +122,13 @@ void ConnectPortsCommand::undo(Database& database)
         database.getProject().getAssetRegistry().connect(previousAttachment);
     }
 
-    std::shared_ptr<Asset> childAsset = database.getProject().getAsset(child);
-    if (childAsset)
+    if (mode == CADacomb::SceneGraph::ConnectionMode::Link)
     {
-        childAsset->markModified();
+        std::shared_ptr<Asset> childAsset = database.getProject().getAsset(child);
+        if (childAsset)
+        {
+            childAsset->markModified();
+        }
     }
 }
 
@@ -134,10 +140,13 @@ void ConnectPortsCommand::redo(Database& database)
     }
     database.getProject().getAssetRegistry().connect(createdConnection);
 
-    std::shared_ptr<Asset> childAsset = database.getProject().getAsset(child);
-    if (childAsset)
+    if (mode == CADacomb::SceneGraph::ConnectionMode::Link)
     {
-        childAsset->markModified();
+        std::shared_ptr<Asset> childAsset = database.getProject().getAsset(child);
+        if (childAsset)
+        {
+            childAsset->markModified();
+        }
     }
 }
 

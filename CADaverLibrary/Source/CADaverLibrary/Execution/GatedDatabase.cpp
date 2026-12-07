@@ -334,6 +334,7 @@ std::future<Polyglot::Node> GatedDatabase::executeAsync(const Polyglot::Node& co
     progressAsset->setOperationName(cmd->getType());
     progressAsset->setAbductedAssets(abductedAssets);
     database.getProject().addAsset(progressAsset);
+    stateRevision++;
 
     {
         std::lock_guard<std::mutex> lock(tasksMutex);

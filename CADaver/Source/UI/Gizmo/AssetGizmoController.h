@@ -17,9 +17,12 @@ class AssetGizmoController
     AssetGizmoController();
     virtual ~AssetGizmoController();
 
-    void activate(const CADacomb::GUID& assetGuid, const glm::dvec3& hitPoint, GizmoMode mode);
-    void deactivate();
-    void render(GatedDatabase& gatedDatabase, UndoStack& undoStack, const Vulcant::Toolkit::SceneData& sceneData);
+    void                  activate(const CADacomb::GUID& assetGuid, const glm::dvec3& hitPoint, GizmoMode mode);
+    void                  deactivate();
+    void                  requestRefresh();
+    bool                  isActive() const;
+    const CADacomb::GUID& getActiveAssetGuid() const;
+    void                  render(GatedDatabase& gatedDatabase, UndoStack& undoStack, const Vulcant::Toolkit::SceneData& sceneData);
 
     static glm::dmat4 BuildGizmoMatrix(const glm::dvec3& pivot, const glm::dmat4& assetTransform, bool localSpace);
     static glm::dmat4 ComposeAssetTransform(const glm::dmat4& gizmoCurrent, const glm::dmat4& gizmoStart, const glm::dmat4& assetStart);
@@ -43,6 +46,7 @@ class AssetGizmoController
     glm::dmat4     assetStart               = glm::dmat4(1.0);
     size_t         undoCount                = 0;
     size_t         redoCount                = 0;
+    size_t         lastStateRevision        = 0;
     bool           active                   = false;
     bool           needsRefresh             = false;
     bool           localHitPending          = false;

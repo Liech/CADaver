@@ -110,8 +110,10 @@ void CameraController::frameOnProject(GatedDatabase& gatedDatabase)
 
         camera->setTarget(center);
         camera->setEye(center + curDir * dist);
-        camera->setZNear(static_cast<float>(std::max(0.01, dist * 0.005)));
-        camera->setZFar(static_cast<float>(std::max(2000.0, dist * 50.0)));
+        if (camera->getZFar() < static_cast<float>(dist * 10.0))
+        {
+            camera->setZFar(static_cast<float>(dist * 50.0));
+        }
     }
     else if (camera)
     {

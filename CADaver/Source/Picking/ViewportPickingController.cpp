@@ -231,8 +231,14 @@ void ViewportPickingController::update(GatedDatabase&                     gatedD
           gatedDatabase, windows, contextMenuGuid, contextMenuType, "ViewportAssetContextMenu", *gizmoController, *extrudeGizmoController, *curvePointGizmoController, contextMenuHitPoint);
     }
 
+    CADacomb::GUID activeGizmoAsset = gizmoController->isActive() ? gizmoController->getActiveAssetGuid() : CADacomb::GUID();
+    if (curvePortGizmoController->render(gatedDatabase, undoStack, sceneData, activeGizmoAsset))
+    {
+        gizmoController->requestRefresh();
+    }
+    ImGuizmo::Enable(!curvePortGizmoController->isInteracting());
     gizmoController->render(gatedDatabase, undoStack, sceneData);
-    curvePortGizmoController->render(gatedDatabase, undoStack, sceneData);
+    ImGuizmo::Enable(true);
     extrudeGizmoController->render(gatedDatabase, sceneData, cadExtrudePreviewState);
     curveDrawController->render(gatedDatabase, sceneData);
     curvePointGizmoController->render(gatedDatabase, undoStack, sceneData);

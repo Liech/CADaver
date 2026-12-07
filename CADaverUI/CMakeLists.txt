@@ -295,8 +295,6 @@ set(Windows_ProjectExplorer_Files
     "Source/CADaverUI/Windows/ProjectExplorer/AssetCard.cpp"
     "Source/CADaverUI/Windows/ProjectExplorer/AssetCardFactory.h"
     "Source/CADaverUI/Windows/ProjectExplorer/AssetCardFactory.cpp"
-    "Source/CADaverUI/Windows/ProjectExplorer/PortContextMenu.h"
-    "Source/CADaverUI/Windows/ProjectExplorer/PortContextMenu.cpp"
     "Source/CADaverUI/Windows/ProjectExplorer/PortTagRenderer.h"
     "Source/CADaverUI/Windows/ProjectExplorer/PortTagRenderer.cpp"
     "Source/CADaverUI/Windows/ProjectExplorer/ProgressAssetCard.h"
@@ -342,6 +340,36 @@ set(Windows_ProjectExplorer_Cards_Joint_Files
 )
 source_group("Source/Windows/ProjectExplorer/Cards/Joint" FILES ${Windows_ProjectExplorer_Cards_Joint_Files})
 
+set(Windows_ProjectExplorer_PortTag_Files
+    "Source/CADaverUI/Windows/ProjectExplorer/PortTag/BasePortTag.h"
+    "Source/CADaverUI/Windows/ProjectExplorer/PortTag/BasePortTag.cpp"
+    "Source/CADaverUI/Windows/ProjectExplorer/PortTag/CurvePortTag.h"
+    "Source/CADaverUI/Windows/ProjectExplorer/PortTag/CurvePortTag.cpp"
+    "Source/CADaverUI/Windows/ProjectExplorer/PortTag/FaceValuesPortTag.h"
+    "Source/CADaverUI/Windows/ProjectExplorer/PortTag/FaceValuesPortTag.cpp"
+    "Source/CADaverUI/Windows/ProjectExplorer/PortTag/FixedPortTag.h"
+    "Source/CADaverUI/Windows/ProjectExplorer/PortTag/FixedPortTag.cpp"
+    "Source/CADaverUI/Windows/ProjectExplorer/PortTag/LinkPortTag.h"
+    "Source/CADaverUI/Windows/ProjectExplorer/PortTag/LinkPortTag.cpp"
+    "Source/CADaverUI/Windows/ProjectExplorer/PortTag/PhysicsPortTag.h"
+    "Source/CADaverUI/Windows/ProjectExplorer/PortTag/PhysicsPortTag.cpp"
+    "Source/CADaverUI/Windows/ProjectExplorer/PortTag/PortTag.h"
+    "Source/CADaverUI/Windows/ProjectExplorer/PortTag/PortTag.cpp"
+    "Source/CADaverUI/Windows/ProjectExplorer/PortTag/PortTagFactory.h"
+    "Source/CADaverUI/Windows/ProjectExplorer/PortTag/PortTagFactory.cpp"
+)
+source_group("Source/Windows/ProjectExplorer/PortTag" FILES ${Windows_ProjectExplorer_PortTag_Files})
+
+set(Windows_ProjectExplorer_PortTag_Joint_Files
+    "Source/CADaverUI/Windows/ProjectExplorer/PortTag/Joint/JointBreakPortTag.h"
+    "Source/CADaverUI/Windows/ProjectExplorer/PortTag/Joint/JointBreakPortTag.cpp"
+    "Source/CADaverUI/Windows/ProjectExplorer/PortTag/Joint/JointLimitPortTag.h"
+    "Source/CADaverUI/Windows/ProjectExplorer/PortTag/Joint/JointLimitPortTag.cpp"
+    "Source/CADaverUI/Windows/ProjectExplorer/PortTag/Joint/JointMotorPortTag.h"
+    "Source/CADaverUI/Windows/ProjectExplorer/PortTag/Joint/JointMotorPortTag.cpp"
+)
+source_group("Source/Windows/ProjectExplorer/PortTag/Joint" FILES ${Windows_ProjectExplorer_PortTag_Joint_Files})
+
 set(Windows_ProjectExplorer_SceneGraph_Files
     "Source/CADaverUI/Windows/ProjectExplorer/SceneGraph/SceneGraphConnectionItem.h"
     "Source/CADaverUI/Windows/ProjectExplorer/SceneGraph/SceneGraphConnectionItem.cpp"
@@ -376,6 +404,8 @@ set(ALL_FILES
     ${Windows_ProjectExplorer_Files}
     ${Windows_ProjectExplorer_Cards_Files}
     ${Windows_ProjectExplorer_Cards_Joint_Files}
+    ${Windows_ProjectExplorer_PortTag_Files}
+    ${Windows_ProjectExplorer_PortTag_Joint_Files}
     ${Windows_ProjectExplorer_SceneGraph_Files}
     ${UIElement_Files}
     ${UIElement_Menu_Files}

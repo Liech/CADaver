@@ -66,12 +66,6 @@ nlohmann::json UpdateConnectionParametersCommand::execute(Database& database)
         return createErrorResponse("InvalidParameters", "Connection parameters do not match port dimensions");
     }
 
-    std::shared_ptr<Asset> childAsset = database.getProject().getAsset(childNode);
-    if (childAsset)
-    {
-        childAsset->markModified();
-    }
-
     return createResponse();
 }
 
@@ -83,23 +77,11 @@ bool UpdateConnectionParametersCommand::isUndoable() const
 void UpdateConnectionParametersCommand::undo(Database& database)
 {
     database.getProject().getAssetRegistry().updateConnectionParameters(connection, previousParentParameters, previousChildParameters);
-
-    std::shared_ptr<Asset> childAsset = database.getProject().getAsset(childNode);
-    if (childAsset)
-    {
-        childAsset->markModified();
-    }
 }
 
 void UpdateConnectionParametersCommand::redo(Database& database)
 {
     database.getProject().getAssetRegistry().updateConnectionParameters(connection, parentParameters, childParameters);
-
-    std::shared_ptr<Asset> childAsset = database.getProject().getAsset(childNode);
-    if (childAsset)
-    {
-        childAsset->markModified();
-    }
 }
 
 size_t UpdateConnectionParametersCommand::getUndoSize() const

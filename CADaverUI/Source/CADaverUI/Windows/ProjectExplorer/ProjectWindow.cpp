@@ -2,6 +2,7 @@
 
 #include "CADacomb/Scene/SceneGraph/ConnectionMode.h"
 #include "Execution/GatedDatabase.h"
+#include "Windows/ProjectExplorer/PortTag/PortTag.h"
 #include "Windows/Windows.h"
 
 #include <cstring>
@@ -75,15 +76,16 @@ void ProjectWindow::render()
                 ImGui::OpenPopup("ProjectWindowContextMenu");
             }
 
-            CADacomb::GUID clickedPortNodeId;
-            std::string    clickedPortType;
-            if (treeRenderer.consumePortClick(clickedPortNodeId, clickedPortType) && viewModel.hasNode(clickedPortNodeId))
+            CADacomb::GUID     clickedPortNodeId;
+            SceneGraphPortItem clickedPort;
+            if (treeRenderer.consumePortClick(clickedPortNodeId, clickedPort) && viewModel.hasNode(clickedPortNodeId))
             {
                 const SceneGraphNodeItem& clickedPortNode = viewModel.getNodes()[viewModel.getNodeIndex(clickedPortNodeId)];
-                if (portContextMenu.hasItems(clickedPortType, clickedPortNode.getAssetType()))
+                const PortTag&            tag             = treeRenderer.getPortTagFactory().getTag(clickedPort);
+                if (tag.hasContextMenu(clickedPortNode, clickedPort))
                 {
                     contextPortNode = clickedPortNodeId;
-                    contextPortType = clickedPortType;
+                    contextPort     = clickedPort;
                     ImGui::OpenPopup("ProjectWindowPortMenu");
                 }
             }
@@ -212,7 +214,8 @@ void ProjectWindow::renderPortContextMenu()
     if (viewModel.hasNode(contextPortNode))
     {
         const SceneGraphNodeItem& node = viewModel.getNodes()[viewModel.getNodeIndex(contextPortNode)];
-        portContextMenu.render(*gatedDatabase, *windows, contextPortNode, node.getAssetType(), contextPortType);
+        const PortTag&            tag  = treeRenderer.getPortTagFactory().getTag(contextPort);
+        tag.renderContextMenu(*gatedDatabase, *windows, node, contextPort);
     }
 
     ImGui::EndPopup();

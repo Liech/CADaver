@@ -64,12 +64,6 @@ nlohmann::json UpdateConnectionLocalOffsetCommand::execute(Database& database)
         return createErrorResponse("ConnectionNotFound", "Connection not found: " + connection.toString());
     }
 
-    std::shared_ptr<Asset> childAsset = database.getProject().getAsset(childNode);
-    if (childAsset)
-    {
-        childAsset->markModified();
-    }
-
     return createResponse();
 }
 
@@ -81,23 +75,11 @@ bool UpdateConnectionLocalOffsetCommand::isUndoable() const
 void UpdateConnectionLocalOffsetCommand::undo(Database& database)
 {
     database.getProject().getAssetRegistry().updateConnectionLocalOffset(connection, previousLocalOffset);
-
-    std::shared_ptr<Asset> childAsset = database.getProject().getAsset(childNode);
-    if (childAsset)
-    {
-        childAsset->markModified();
-    }
 }
 
 void UpdateConnectionLocalOffsetCommand::redo(Database& database)
 {
     database.getProject().getAssetRegistry().updateConnectionLocalOffset(connection, localOffset);
-
-    std::shared_ptr<Asset> childAsset = database.getProject().getAsset(childNode);
-    if (childAsset)
-    {
-        childAsset->markModified();
-    }
 }
 
 size_t UpdateConnectionLocalOffsetCommand::getUndoSize() const

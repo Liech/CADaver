@@ -4,7 +4,10 @@
 #include "CADacomb/Util/GUID.h"
 #include "Execution/Command.h"
 
+#include <memory>
 #include <vector>
+
+class Asset;
 
 namespace CADacomb::SceneGraph
 {
@@ -33,8 +36,9 @@ class RemoveAssetCommand : public Command
   private:
     static std::vector<CADacomb::GUID> collectSubtree(const CADacomb::SceneGraph::SceneGraph& graph, const CADacomb::GUID& rootId);
 
-    CADacomb::GUID                assetGuid;
-    std::vector<CADacomb::GUID>   removedAssetIds;
-    CADacomb::Scene::UndoSnapshot undoSnapshot;
-    size_t                        undoByteSize = 0;
+    CADacomb::GUID                      assetGuid;
+    std::vector<CADacomb::GUID>         removedAssetIds;
+    std::vector<std::shared_ptr<Asset>> removedAssets;
+    CADacomb::Scene::UndoSnapshot       undoSnapshot;
+    size_t                              undoByteSize = 0;
 };

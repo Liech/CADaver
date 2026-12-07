@@ -226,10 +226,14 @@ void Cadaver::renderImGui()
             {
                 viewController->setMode(cameraPreferences.getCameraMode(), *window, cameraPreferences, resolution);
             }
-
-            if (viewController->getCamera() && viewController->getCamera()->isOrthographic() != cameraPreferences.isOrthographic())
+            else if (Vulcant::Toolkit::Camera* cam = viewController->getCamera())
             {
-                viewController->getCamera()->setOrthographic(cameraPreferences.isOrthographic());
+                cam->setZNear(cameraPreferences.getNearPlane());
+                cam->setZFar(cameraPreferences.getFarPlane());
+                cam->setFov(cameraPreferences.getFov());
+                cam->setTranslationSensitivity(static_cast<double>(cameraPreferences.getCameraSpeed()));
+                cam->setRotationSensitivity(cameraPreferences.getRotationSensitivity());
+                cam->setOrthographic(cameraPreferences.isOrthographic());
             }
         }
     }

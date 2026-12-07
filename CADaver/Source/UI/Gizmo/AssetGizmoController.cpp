@@ -33,6 +33,21 @@ void AssetGizmoController::deactivate()
     dragging = false;
 }
 
+void AssetGizmoController::requestRefresh()
+{
+    needsRefresh = true;
+}
+
+bool AssetGizmoController::isActive() const
+{
+    return active;
+}
+
+const CADacomb::GUID& AssetGizmoController::getActiveAssetGuid() const
+{
+    return assetGuid;
+}
+
 void AssetGizmoController::render(GatedDatabase& gatedDatabase, UndoStack& undoStack, const Vulcant::Toolkit::SceneData& sceneData)
 {
     if (!active)
@@ -46,7 +61,7 @@ void AssetGizmoController::render(GatedDatabase& gatedDatabase, UndoStack& undoS
         return;
     }
 
-    if (!dragging && (needsRefresh || undoStack.getUndoHistory().size() != undoCount || undoStack.getRedoHistory().size() != redoCount))
+    if (!dragging && (needsRefresh || gatedDatabase.getStateRevision() != lastStateRevision || undoStack.getUndoHistory().size() != undoCount || undoStack.getRedoHistory().size() != redoCount))
     {
         refresh(gatedDatabase, undoStack);
         if (!active)
@@ -121,6 +136,7 @@ void AssetGizmoController::render(GatedDatabase& gatedDatabase, UndoStack& undoS
           { "localOffset", MatrixJson::toJson(desiredOffset) },
           {   "mergeGuid",          dragMergeGuid.toString() }
         });
+        lastStateRevision = gatedDatabase.getStateRevision();
         recordUndoSizes(undoStack);
     }
     else if (!isUsing && dragging)
@@ -205,8 +221,9 @@ void AssetGizmoController::refresh(GatedDatabase& gatedDatabase, UndoStack& undo
                             .toJson();
     glm::dvec3     minCorner(aabb.at("min").at(0).get<double>(), aabb.at("min").at(1).get<double>(), aabb.at("min").at(2).get<double>());
     glm::dvec3     maxCorner(aabb.at("max").at(0).get<double>(), aabb.at("max").at(1).get<double>(), aabb.at("max").at(2).get<double>());
-    aabbCenter   = (minCorner + maxCorner) * 0.5;
-    needsRefresh = false;
+    aabbCenter        = (minCorner + maxCorner) * 0.5;
+    needsRefresh      = false;
+    lastStateRevision = gatedDatabase.getStateRevision();
     recordUndoSizes(undoStack);
 }
 
