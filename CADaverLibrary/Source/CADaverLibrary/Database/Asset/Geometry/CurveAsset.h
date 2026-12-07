@@ -1,5 +1,6 @@
 ﻿#pragma once
 
+#include "CADacomb/CAD/Curve/SplineSampler.h"
 #include "Database/Asset.h"
 #include "Database/Asset/Geometry/CurveKind.h"
 
@@ -33,6 +34,7 @@ class CurveAsset : public Asset
 
     const std::vector<glm::dvec3>&               getSampledPoints() const;
     const std::shared_ptr<CADacomb::CAD::Shape>& getCadShape() const;
+    const CADacomb::CAD::SplineSampler&          getSampler() const;
 
     const glm::vec3& getLineColor() const;
     void             setLineColor(const glm::vec3& color);
@@ -54,6 +56,7 @@ class CurveAsset : public Asset
     std::vector<glm::dvec3>               controlPoints;
     std::vector<glm::dvec3>               sampledPoints;
     std::shared_ptr<CADacomb::CAD::Shape> cadShape;
+    CADacomb::CAD::SplineSampler          sampler;
     glm::vec3                             lineColor   = glm::vec3(0.15f, 0.78f, 0.98f);
     bool                                  closed      = false;
     bool                                  interpolate = true;

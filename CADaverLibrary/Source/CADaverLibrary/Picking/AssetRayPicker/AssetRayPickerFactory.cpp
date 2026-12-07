@@ -3,6 +3,7 @@
 #include "Picking/AssetRayPicker/CadAssetRayPicker.h"
 #include "Picking/AssetRayPicker/CurveAssetRayPicker.h"
 #include "Picking/AssetRayPicker/Joint/JointAssetRayPicker.h"
+#include "Picking/AssetRayPicker/Node/NodeAssetRayPicker.h"
 #include "Picking/AssetRayPicker/SdfAssetRayPicker.h"
 #include "Picking/AssetRayPicker/TextureAssetRayPicker.h"
 #include "Picking/AssetRayPicker/TriangulationAssetRayPicker.h"
@@ -38,6 +39,7 @@ void AssetRayPickerFactory::registerPickers()
     registerPicker("Cad", []() { return std::make_unique<CadAssetRayPicker>(); });
     registerPicker("Curve", []() { return std::make_unique<CurveAssetRayPicker>(); });
     registerPicker("Joint", []() { return std::make_unique<JointAssetRayPicker>(); });
+    registerPicker("Node", []() { return std::make_unique<NodeAssetRayPicker>(); });
     registerPicker("Sdf", []() { return std::make_unique<SdfAssetRayPicker>(); });
     registerPicker("Texture", []() { return std::make_unique<TextureAssetRayPicker>(); });
     registerPicker("VectorGraphics", []() { return std::make_unique<VectorGraphicsAssetRayPicker>(); });

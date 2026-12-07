@@ -6,6 +6,8 @@
 #include <glm/glm.hpp>
 #include <vector>
 
+class CurveAsset;
+
 // Mergeable command that updates the control points and flags of a CurveAsset with single-step drag undo.
 class UpdateCurvePointsCommand : public Command
 {
@@ -29,6 +31,8 @@ class UpdateCurvePointsCommand : public Command
     virtual bool merge(const Command& other) override;
 
   private:
+    void syncCurvePorts(Database& database, const CurveAsset& curveAsset) const;
+
     CADacomb::GUID          assetGuid;
     std::vector<glm::dvec3> newPoints;
     std::vector<glm::dvec3> previousPoints;

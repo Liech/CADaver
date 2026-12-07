@@ -70,11 +70,13 @@
 #include "Commands/Project/SetAssetVisibilityCommand.h"
 #include "Commands/SceneGraph/CanConnectPortsCommand.h"
 #include "Commands/SceneGraph/ConnectPortsCommand.h"
+#include "Commands/SceneGraph/CreateNodeCommand.h"
 #include "Commands/SceneGraph/DisconnectPortsCommand.h"
 #include "Commands/SceneGraph/GetNodeConnectionsCommand.h"
 #include "Commands/SceneGraph/GetNodePortsCommand.h"
 #include "Commands/SceneGraph/GetSceneGraphCommand.h"
 #include "Commands/SceneGraph/GetTransformCommand.h"
+#include "Commands/SceneGraph/UpdateConnectionLocalOffsetCommand.h"
 #include "Commands/SceneGraph/UpdateConnectionParametersCommand.h"
 #include "Commands/Search/GetDocumentationCommand.h"
 #include "Commands/Search/SearchCommand.h"
@@ -227,7 +229,9 @@ void CommandFactory::registerCommands()
     registerCommand("StepTime", []() { return std::make_unique<StepTimeCommand>(); });
     registerCommand("GetCurrentTime", []() { return std::make_unique<GetCurrentTimeCommand>(); });
     registerCommand("ConnectPorts", []() { return std::make_unique<ConnectPortsCommand>(); });
+    registerCommand("CreateNode", []() { return std::make_unique<CreateNodeCommand>(); });
     registerCommand("DisconnectPorts", []() { return std::make_unique<DisconnectPortsCommand>(); });
+    registerCommand("UpdateConnectionLocalOffset", []() { return std::make_unique<UpdateConnectionLocalOffsetCommand>(); });
     registerCommand("UpdateConnectionParameters", []() { return std::make_unique<UpdateConnectionParametersCommand>(); });
     registerCommand("GetSceneGraph", []() { return std::make_unique<GetSceneGraphCommand>(); });
     registerCommand("GetNodePorts", []() { return std::make_unique<GetNodePortsCommand>(); });
@@ -334,6 +338,8 @@ TEST_CASE("CommandFactory/DefaultRegisteredCommands")
     CHECK(factory.create("ExtrudeCadFaces") != nullptr);
     CHECK(factory.create("GetCurveAsset") != nullptr);
     CHECK(factory.create("UpdateCurvePoints") != nullptr);
-    CHECK(factory.getAllCommands().size() == 92);
+    CHECK(factory.create("CreateNode") != nullptr);
+    CHECK(factory.create("UpdateConnectionLocalOffset") != nullptr);
+    CHECK(factory.getAllCommands().size() == 94);
 }
 #endif

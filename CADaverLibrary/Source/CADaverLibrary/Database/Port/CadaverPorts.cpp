@@ -1,5 +1,7 @@
 ﻿#include "Database/Port/CadaverPorts.h"
 
+#include "Database/Port/CurvePort.h"
+
 #include "Database/Port/Joint/JointBreakSourcePort.h"
 #include "Database/Port/Joint/JointBreakTargetPort.h"
 #include "Database/Port/Joint/JointLimitSourcePort.h"
@@ -46,6 +48,7 @@ CADacomb::SceneGraph::PortFactory CadaverPorts::createPortFactory()
     factory.registerPort("AnimationSourcePort", []() { return std::make_unique<AnimationSourcePort>(); });
     factory.registerPort("AnimationTargetPort", []() { return std::make_unique<AnimationTargetPort>(); });
     factory.registerPort("SingleMatrixPort", []() { return std::make_unique<SingleMatrixPort>(); });
+    factory.registerPort("CurvePort", []() { return std::make_unique<CurvePort>(); });
     factory.registerPort("JointLimitSourcePort", []() { return std::make_unique<JointLimitSourcePort>(); });
     factory.registerPort("JointLimitTargetPort", []() { return std::make_unique<JointLimitTargetPort>(); });
     factory.registerPort("JointMotorSourcePort", []() { return std::make_unique<JointMotorSourcePort>(); });

@@ -13,6 +13,7 @@
 #include "UI/Gizmo/AssetGizmoController.h"
 #include "UI/Gizmo/CadExtrudeGizmoController.h"
 #include "UI/Gizmo/CurvePointGizmoController.h"
+#include "UI/Gizmo/CurvePortGizmoController.h"
 #include "UIElement/UIElementFactory.h"
 #include "Windows/Windows.h"
 
@@ -28,6 +29,7 @@ ViewportPickingController::ViewportPickingController()
   , extrudeGizmoController(std::make_unique<CadExtrudeGizmoController>())
   , curveDrawController(std::make_unique<CurveDrawController>())
   , curvePointGizmoController(std::make_unique<CurvePointGizmoController>())
+  , curvePortGizmoController(std::make_unique<CurvePortGizmoController>())
   , rectOverlay(std::make_unique<SelectionRectOverlay>())
 {
 }
@@ -59,7 +61,7 @@ void ViewportPickingController::update(GatedDatabase&                     gatedD
     const ImGuiViewport* viewport      = ImGui::GetMainViewport();
     glm::vec2            mousePos(io.MousePos.x - viewport->Pos.x, io.MousePos.y - viewport->Pos.y);
 
-    bool curveToolActive = curveDrawController->isActive() || curvePointGizmoController->isActive();
+    bool curveToolActive = curveDrawController->isActive() || curvePointGizmoController->isActive() || curvePortGizmoController->isInteracting();
     if (!io.WantCaptureMouse && !ImGuizmo::IsOver() && !ImGuizmo::IsUsing() && !curveToolActive)
     {
         if (ImGui::IsMouseClicked(ImGuiMouseButton_Left))
@@ -230,6 +232,7 @@ void ViewportPickingController::update(GatedDatabase&                     gatedD
     }
 
     gizmoController->render(gatedDatabase, undoStack, sceneData);
+    curvePortGizmoController->render(gatedDatabase, undoStack, sceneData);
     extrudeGizmoController->render(gatedDatabase, sceneData, cadExtrudePreviewState);
     curveDrawController->render(gatedDatabase, sceneData);
     curvePointGizmoController->render(gatedDatabase, undoStack, sceneData);

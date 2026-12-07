@@ -9,6 +9,7 @@
 #include "Database/Asset/Joint/JointBreakResource.h"
 #include "Database/Asset/Joint/JointLimitResource.h"
 #include "Database/Asset/Joint/JointMotorResource.h"
+#include "Database/Asset/NodeAsset.h"
 #include "Database/Asset/Resource/AnimationResource.h"
 #include "Database/Asset/Resource/FaceValuesResource.h"
 #include "Database/Asset/Resource/RigidBodyResource.h"
@@ -31,6 +32,7 @@ CadaverAssetFactory::CadaverAssetFactory()
     registerAsset("JointBreakResource", []() { return std::make_unique<JointBreakResource>(); });
     registerAsset("JointLimitResource", []() { return std::make_unique<JointLimitResource>(); });
     registerAsset("JointMotorResource", []() { return std::make_unique<JointMotorResource>(); });
+    registerAsset("Node", []() { return std::make_unique<NodeAsset>(); });
     registerAsset("RigidBodyResource", []() { return std::make_unique<RigidBodyResource>(); });
     registerAsset("Sdf", []() { return std::make_unique<SdfAsset>(); });
     registerAsset("Skeleton", []() { return std::make_unique<SkeletonAsset>(); });

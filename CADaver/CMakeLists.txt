@@ -135,6 +135,8 @@ set(Rendering_Asset_Files
     "Source/Rendering/Asset/CurveAssetRenderer.cpp"
     "Source/Rendering/Asset/JointAssetRenderer.h"
     "Source/Rendering/Asset/JointAssetRenderer.cpp"
+    "Source/Rendering/Asset/NodeAssetRenderer.h"
+    "Source/Rendering/Asset/NodeAssetRenderer.cpp"
     "Source/Rendering/Asset/SdfAssetRenderer.h"
     "Source/Rendering/Asset/SdfAssetRenderer.cpp"
     "Source/Rendering/Asset/StepAssetRenderer.h"
@@ -253,6 +255,8 @@ set(UI_Gizmo_Files
     "Source/UI/Gizmo/CadExtrudeGizmoController.cpp"
     "Source/UI/Gizmo/CurvePointGizmoController.h"
     "Source/UI/Gizmo/CurvePointGizmoController.cpp"
+    "Source/UI/Gizmo/CurvePortGizmoController.h"
+    "Source/UI/Gizmo/CurvePortGizmoController.cpp"
 )
 source_group("Source/UI/Gizmo" FILES ${UI_Gizmo_Files})
 

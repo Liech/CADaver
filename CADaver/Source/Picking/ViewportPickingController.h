@@ -14,6 +14,7 @@ class CadExtrudePreviewState;
 class CameraController;
 class CurveDrawController;
 class CurvePointGizmoController;
+class CurvePortGizmoController;
 class GatedDatabase;
 class SelectionRectOverlay;
 class UIElementFactory;
@@ -43,6 +44,7 @@ class ViewportPickingController
     std::unique_ptr<CadExtrudeGizmoController> extrudeGizmoController;
     std::unique_ptr<CurveDrawController>       curveDrawController;
     std::unique_ptr<CurvePointGizmoController> curvePointGizmoController;
+    std::unique_ptr<CurvePortGizmoController>  curvePortGizmoController;
     std::unique_ptr<SelectionRectOverlay>      rectOverlay;
     CADacomb::GUID                             contextMenuGuid;
     std::string                                contextMenuType;

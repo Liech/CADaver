@@ -3,6 +3,7 @@
 #include "CADacomb/CAD/Interface/Topology/Edge.h"
 #include "CADacomb/CAD/Interface/Topology/Wire.h"
 #include "CADacomb/CAD/Sm/Kernel/KernelSm.h"
+#include "Database/Port/CurvePort.h"
 
 #include <algorithm>
 #include <cmath>
@@ -19,7 +20,12 @@ std::string CurveAsset::getType() const
 
 std::vector<std::unique_ptr<CADacomb::SceneGraph::Port>> CurveAsset::createPorts() const
 {
-    return Asset::createPorts();
+    std::vector<std::unique_ptr<CADacomb::SceneGraph::Port>> ports     = Asset::createPorts();
+    std::unique_ptr<CurvePort>                               curvePort = std::make_unique<CurvePort>();
+    curvePort->setName("Curve");
+    curvePort->setSampler(sampler);
+    ports.push_back(std::move(curvePort));
+    return ports;
 }
 
 CurveKind CurveAsset::getCurveKind() const
@@ -67,6 +73,11 @@ const std::vector<glm::dvec3>& CurveAsset::getSampledPoints() const
 const std::shared_ptr<CADacomb::CAD::Shape>& CurveAsset::getCadShape() const
 {
     return cadShape;
+}
+
+const CADacomb::CAD::SplineSampler& CurveAsset::getSampler() const
+{
+    return sampler;
 }
 
 const glm::vec3& CurveAsset::getLineColor() const
@@ -182,6 +193,7 @@ void CurveAsset::rebuildGeometry()
     if (const auto* edge = dynamic_cast<const CADacomb::CAD::Edge*>(cadShape.get()))
     {
         sampleEdge(*edge);
+        sampler.build(*edge);
     }
     else if (const auto* wire = dynamic_cast<const CADacomb::CAD::Wire*>(cadShape.get()))
     {
@@ -189,10 +201,12 @@ void CurveAsset::rebuildGeometry()
         {
             sampleEdge(*wireEdge);
         }
+        sampler.build(*wire);
     }
     else
     {
         sampledPoints = controlPoints;
+        sampler       = CADacomb::CAD::SplineSampler();
     }
 }
 

@@ -95,6 +95,7 @@ void AssetGizmoController::render(GatedDatabase& gatedDatabase, UndoStack& undoS
     glm::mat4            gizmoMatrix(gizmoCurrent);
     const ImGuiViewport* viewport = ImGui::GetMainViewport();
 
+    ImGuizmo::SetID(0);
     ImGuizmo::SetOrthographic(projection[3][3] == 1.0f);
     ImGuizmo::SetDrawlist(ImGui::GetBackgroundDrawList());
     ImGuizmo::SetRect(viewport->Pos.x, viewport->Pos.y, sceneData.resolution.x, sceneData.resolution.y);
@@ -112,15 +113,29 @@ void AssetGizmoController::render(GatedDatabase& gatedDatabase, UndoStack& undoS
     {
         gizmoCurrent            = current;
         glm::dmat4 desiredWorld = ComposeAssetTransform(gizmoCurrent, gizmoStart, assetStart);
-        glm::dmat4 desiredLocal = glm::inverse(parentWorldTransform) * desiredWorld;
-        gatedDatabase.execute({
-          {             "type",     "UpdateConnectionParameters" },
-          {          "version",                                1 },
-          {       "connection",  parentAttachmentGuid.toString() },
-          { "parentParameters", MatrixJson::toJson(desiredLocal) },
-          {  "childParameters",          nlohmann::json::array() },
-          {        "mergeGuid",         dragMergeGuid.toString() }
-        });
+        if (parentPortClassName == "MatrixPort")
+        {
+            glm::dmat4 desiredLocal = glm::inverse(parentWorldTransform) * desiredWorld;
+            gatedDatabase.execute({
+              {             "type",     "UpdateConnectionParameters" },
+              {          "version",                                1 },
+              {       "connection",  parentAttachmentGuid.toString() },
+              { "parentParameters", MatrixJson::toJson(desiredLocal) },
+              {  "childParameters",          nlohmann::json::array() },
+              {        "mergeGuid",         dragMergeGuid.toString() }
+            });
+        }
+        else
+        {
+            glm::dmat4 desiredOffset = glm::inverse(parentPortWorldTransform) * desiredWorld;
+            gatedDatabase.execute({
+              {        "type",     "UpdateConnectionLocalOffset" },
+              {     "version",                                 1 },
+              {  "connection",   parentAttachmentGuid.toString() },
+              { "localOffset", MatrixJson::toJson(desiredOffset) },
+              {   "mergeGuid",          dragMergeGuid.toString() }
+            });
+        }
         recordUndoSizes(undoStack);
     }
     else if (!isUsing && dragging)
@@ -177,12 +192,17 @@ void AssetGizmoController::refresh(GatedDatabase& gatedDatabase, UndoStack& undo
 
     parentAttachmentGuid = CADacomb::GUID();
     CADacomb::GUID parentNodeGuid;
+    CADacomb::GUID parentPortGuid;
+    connectionLocalOffset = glm::dmat4(1.0);
+
     for (const nlohmann::json& conn : connectionsRes.at("connections"))
     {
         if (conn.at("Mode").get<std::string>() == "Attach" && conn.at("ChildNodeId").get<std::string>() == assetGuid.toString())
         {
-            parentAttachmentGuid = CADacomb::GUID(conn.at("Id").get<std::string>());
-            parentNodeGuid       = CADacomb::GUID(conn.at("ParentNodeId").get<std::string>());
+            parentAttachmentGuid  = CADacomb::GUID(conn.at("Id").get<std::string>());
+            parentNodeGuid        = CADacomb::GUID(conn.at("ParentNodeId").get<std::string>());
+            parentPortGuid        = CADacomb::GUID(conn.at("ParentPortId").get<std::string>());
+            connectionLocalOffset = MatrixJson::fromJson(conn.at("LocalOffset"));
             break;
         }
     }
@@ -203,7 +223,28 @@ void AssetGizmoController::refresh(GatedDatabase& gatedDatabase, UndoStack& undo
         active = false;
         return;
     }
-    parentWorldTransform = MatrixJson::fromJson(parentTransformResult["transform"].toJson());
+    parentWorldTransform     = MatrixJson::fromJson(parentTransformResult["transform"].toJson());
+    parentPortWorldTransform = assetTransform * glm::inverse(connectionLocalOffset);
+
+    parentPortClassName.clear();
+    nlohmann::json portsRes = gatedDatabase
+                                .execute({
+                                  {    "type",            "GetNodePorts" },
+                                  { "version",                         1 },
+                                  {    "node", parentNodeGuid.toString() }
+    })
+                                .toJson();
+    if (portsRes.at("type").get<std::string>() == "GetNodePorts")
+    {
+        for (const nlohmann::json& portJson : portsRes.at("ports"))
+        {
+            if (portJson.at("Id").get<std::string>() == parentPortGuid.toString())
+            {
+                parentPortClassName = portJson.at("ClassName").get<std::string>();
+                break;
+            }
+        }
+    }
 
     nlohmann::json aabb = gatedDatabase
                             .execute({

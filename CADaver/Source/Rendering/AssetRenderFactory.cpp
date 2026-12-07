@@ -2,6 +2,7 @@
 
 #include "Asset/CurveAssetRenderer.h"
 #include "Asset/JointAssetRenderer.h"
+#include "Asset/NodeAssetRenderer.h"
 #include "Asset/SdfAssetRenderer.h"
 #include "Asset/StepAssetRenderer.h"
 #include "Asset/TextureAssetRenderer.h"
@@ -44,6 +45,7 @@ void AssetRenderFactory::registerRenderers()
     registerRenderer("Cad", []() { return std::make_shared<StepAssetRenderer>(); });
     registerRenderer("Curve", []() { return std::make_shared<CurveAssetRenderer>(); });
     registerRenderer("Joint", []() { return std::make_shared<JointAssetRenderer>(); });
+    registerRenderer("Node", []() { return std::make_shared<NodeAssetRenderer>(); });
     registerRenderer("Sdf", []() { return std::make_shared<SdfAssetRenderer>(); });
     registerRenderer("Texture", []() { return std::make_shared<TextureAssetRenderer>(); });
     registerRenderer("VectorGraphics", []() { return std::make_shared<VectorGraphicsAssetRenderer>(); });

@@ -107,6 +107,16 @@ void PortContextMenu::render(GatedDatabase& gatedDatabase, Windows& windows, con
     }
     else if (portType == "Base")
     {
+        if (ImGui::MenuItem("Add Node"))
+        {
+            gatedDatabase.execute({
+              {    "type",      "CreateNode" },
+              { "version",                 1 },
+              {    "name",            "Node" },
+              {  "parent", nodeId.toString() }
+            });
+        }
+
         if (ImGui::MenuItem("Add Note..."))
         {
             nlohmann::json result = gatedDatabase
