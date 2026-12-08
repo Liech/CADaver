@@ -1,9 +1,9 @@
 ﻿#include "Commands/Project/DuplicateAssetCommand.h"
 
+#include "CADacomb/Binary/Storage/MemoryResourceStore.h"
 #include "CADacomb/Scene/SceneGraph/Port/BasePort.h"
 #include "CADacomb/Scene/SceneGraph/PortConnection.h"
 #include "CADacomb/Scene/SceneGraph/SceneGraph.h"
-#include "CADacomb/Scene/Storage/MemoryResourceStore.h"
 #include "Database/Asset.h"
 #include "Database/Asset/CadaverAssetFactory.h"
 #include "Database/Database.h"
@@ -64,7 +64,7 @@ nlohmann::json DuplicateAssetCommand::execute(Database& database)
 
     std::vector<CADacomb::GUID> subtreeIds = collectSubtree(*graph, asset);
 
-    CADacomb::Scene::MemoryResourceStore     resourceStore;
+    CADacomb::MemoryResourceStore            resourceStore;
     CadaverAssetFactory                      assetFactory;
     CADacomb::SceneGraph::PortFactory        portFactory = CadaverPorts::createPortFactory();
     std::map<CADacomb::GUID, CADacomb::GUID> nodeMap;

@@ -1,36 +1,39 @@
 ﻿#include "Windows/ProjectExplorer/PortTag/BasePortTag.h"
 
+#include "CADacomb/Scene/SceneGraph/Port/PortGender.h"
 #include "Execution/GatedDatabase.h"
 #include "Utility/MatrixJson.h"
 #include "Windows/Asset/Joint/JointEditWindow.h"
 #include "Windows/Asset/TextNoteEditWindow.h"
+#include "Windows/ProjectExplorer/PortPillRenderer.h"
 #include "Windows/ProjectExplorer/SceneGraph/SceneGraphNodeItem.h"
 #include "Windows/ProjectExplorer/SceneGraph/SceneGraphPortItem.h"
 #include "Windows/Windows.h"
 
 #include <imgui.h>
+#include <limits>
 #include <memory>
 #include <nlohmann/json.hpp>
 
-BasePortTag::BasePortTag()
-  : description("Attaches child assets in the scene hierarchy with a relative local offset.")
+BasePortTag::BasePortTag(const std::shared_ptr<CADacomb::SceneGraph::Port>& port)
+  : port(port)
+  , defaultTag(port)
+  , description("Attaches child assets in the scene hierarchy with a relative local offset.")
 {
 }
 
-BasePortTag::BasePortTag(const std::string& description)
-  : description(description)
+BasePortTag::BasePortTag(const std::shared_ptr<CADacomb::SceneGraph::Port>& port, const std::string& description)
+  : port(port)
+  , defaultTag(port)
+  , description(description)
 {
 }
 
 BasePortTag::~BasePortTag() {}
 
-bool BasePortTag::shouldDisplay(const SceneGraphPortItem& port, size_t connectionCount, bool isOutput) const
+bool BasePortTag::canAcceptDrop(const SceneGraphViewModel& model, const SceneGraphNodeItem& targetNode, const CADacomb::GUID& draggedNodeId, bool isOutput) const
 {
-    if (!isOutput)
-    {
-        return false;
-    }
-    return PortTag::shouldDisplay(port, connectionCount, isOutput);
+    return defaultTag.canAcceptDrop(model, targetNode, draggedNodeId, isOutput);
 }
 
 bool BasePortTag::isAttachPort() const
@@ -48,9 +51,9 @@ std::string BasePortTag::getModeLabel() const
     return "Attach";
 }
 
-size_t BasePortTag::getConnectionLimit(const SceneGraphPortItem& port, bool isOutput) const
+size_t BasePortTag::getConnectionLimit() const
 {
-    return isOutput ? port.getMaxAttachments() : port.getMaxLinks();
+    return std::numeric_limits<size_t>::max();
 }
 
 std::string BasePortTag::getIconName() const
@@ -58,22 +61,66 @@ std::string BasePortTag::getIconName() const
     return "Children";
 }
 
-std::string BasePortTag::getDescription(const SceneGraphPortItem& port) const
+std::string BasePortTag::getDescription() const
 {
-    (void)port;
     return description;
 }
 
-bool BasePortTag::hasContextMenu(const SceneGraphNodeItem& node, const SceneGraphPortItem& port) const
+void BasePortTag::render() const
+{
+    CADacomb::SceneGraph::PortGender gender = port->getGender();
+    PortPillRenderer                 pillRenderer(ImGui::GetWindowDrawList(), ImGui::GetCursorScreenPos());
+    bool                             hovered = pillRenderer.drawPill(port->getId().toString(), "Children", gender, true, IM_COL32(100, 160, 220, 255), IM_COL32(20, 22, 26, 255));
+
+    if (hovered)
+    {
+        ImGui::BeginTooltip();
+        ImGui::TextUnformatted(port->getName().c_str());
+        ImGui::Spacing();
+        if (ImGui::BeginTable("##PortTooltipTable", 2, ImGuiTableFlags_BordersInnerV | ImGuiTableFlags_SizingFixedFit))
+        {
+            ImGui::TableNextRow();
+            ImGui::TableNextColumn();
+            ImGui::TextDisabled("Adapter");
+            ImGui::TableNextColumn();
+            ImGui::TextUnformatted(CADacomb::SceneGraph::toString(gender).c_str());
+
+            ImGui::TableNextRow();
+            ImGui::TableNextColumn();
+            ImGui::TextDisabled("Type");
+            ImGui::TableNextColumn();
+            ImGui::TextUnformatted(port->getType().c_str());
+
+            ImGui::TableNextRow();
+            ImGui::TableNextColumn();
+            ImGui::TextDisabled("Mode");
+            ImGui::TableNextColumn();
+            ImGui::TextUnformatted("Attach");
+
+            ImGui::TableNextRow();
+            ImGui::TableNextColumn();
+            ImGui::TextDisabled("Port");
+            ImGui::TableNextColumn();
+            ImGui::TextUnformatted(port->getClassName().c_str());
+
+            ImGui::EndTable();
+        }
+        ImGui::Spacing();
+        ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + 240.0f);
+        ImGui::TextDisabled("%s", description.c_str());
+        ImGui::PopTextWrapPos();
+        ImGui::EndTooltip();
+    }
+}
+
+bool BasePortTag::hasContextMenu(const SceneGraphNodeItem& node) const
 {
     (void)node;
-    (void)port;
     return true;
 }
 
-void BasePortTag::renderContextMenu(GatedDatabase& gatedDatabase, Windows& windows, const SceneGraphNodeItem& node, const SceneGraphPortItem& port) const
+void BasePortTag::renderContextMenu(GatedDatabase& gatedDatabase, Windows& windows, const SceneGraphNodeItem& node) const
 {
-    (void)port;
     const CADacomb::GUID& nodeId = node.getNode();
 
     if (ImGui::MenuItem("Add Node"))
@@ -132,14 +179,13 @@ void BasePortTag::renderContextMenu(GatedDatabase& gatedDatabase, Windows& windo
     }
 }
 
-void BasePortTag::computeAttachBinding(GatedDatabase&            gatedDatabase,
-                                       const CADacomb::GUID&     parentNodeId,
-                                       const CADacomb::GUID&     childNodeId,
-                                       const SceneGraphPortItem& parentPort,
-                                       std::vector<double>&      outParentParameters,
-                                       glm::dmat4&               outLocalOffset) const
+void BasePortTag::computeAttachBinding(GatedDatabase&        gatedDatabase,
+                                       const CADacomb::GUID& parentNodeId,
+                                       const CADacomb::GUID& childNodeId,
+                                       std::vector<double>&  outParentParameters,
+                                       glm::dmat4&           outLocalOffset) const
 {
-    outParentParameters = parentPort.getDefaultParameters();
+    outParentParameters = port->getDefaultParameters();
     outLocalOffset      = glm::dmat4(1.0);
 
     nlohmann::json childTfRes  = gatedDatabase

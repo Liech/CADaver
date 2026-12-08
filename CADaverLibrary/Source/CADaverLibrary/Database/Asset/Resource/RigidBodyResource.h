@@ -20,8 +20,8 @@ class RigidBodyResource : public Asset
     bool isStatic() const;
     void setStatic(bool isStatic);
 
-    nlohmann::json toJson(CADacomb::Scene::ResourceStore& resourceStore) const override;
-    void           fromJson(const nlohmann::json& json, const CADacomb::Scene::ResourceStore& resourceStore) override;
+    nlohmann::json toJson(CADacomb::ResourceStore& resourceStore) const override;
+    void           fromJson(const nlohmann::json& json, const CADacomb::ResourceStore& resourceStore) override;
 
   private:
     bool staticBody = false;

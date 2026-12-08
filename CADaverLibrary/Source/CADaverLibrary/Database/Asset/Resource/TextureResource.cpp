@@ -49,7 +49,7 @@ void TextureResource::setTexture(std::shared_ptr<CADacomb::Texture::Texture> new
     markModified();
 }
 
-nlohmann::json TextureResource::toJson(CADacomb::Scene::ResourceStore& resourceStore) const
+nlohmann::json TextureResource::toJson(CADacomb::ResourceStore& resourceStore) const
 {
     nlohmann::json json = Asset::toJson(resourceStore);
 
@@ -67,7 +67,7 @@ nlohmann::json TextureResource::toJson(CADacomb::Scene::ResourceStore& resourceS
     return json;
 }
 
-void TextureResource::fromJson(const nlohmann::json& json, const CADacomb::Scene::ResourceStore& resourceStore)
+void TextureResource::fromJson(const nlohmann::json& json, const CADacomb::ResourceStore& resourceStore)
 {
     Asset::fromJson(json, resourceStore);
 
@@ -98,7 +98,7 @@ void TextureResource::fromJson(const nlohmann::json& json, const CADacomb::Scene
 }
 
 #ifdef ISTESTPROJECT
-#include "CADacomb/Scene/Storage/MemoryResourceStore.h"
+#include "CADacomb/Binary/Storage/MemoryResourceStore.h"
 
 #include <catch2/catch_test_macros.hpp>
 
@@ -118,8 +118,8 @@ TEST_CASE("TextureResource/PortsAndJsonRoundTrip")
     tex->setPixel(3, 1, glm::u8vec4(200, 150, 100, 255));
     original.setTexture(tex);
 
-    CADacomb::Scene::MemoryResourceStore store;
-    nlohmann::json                       json = original.toJson(store);
+    CADacomb::MemoryResourceStore store;
+    nlohmann::json                json = original.toJson(store);
     CHECK(store.exists(original.getId().toString() + ".png"));
 
     TextureResource restored;

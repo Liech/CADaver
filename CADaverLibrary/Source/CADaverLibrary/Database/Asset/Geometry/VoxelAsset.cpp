@@ -64,7 +64,7 @@ size_t VoxelAsset::getSizeInBytes() const
     return size;
 }
 
-nlohmann::json VoxelAsset::toJson(CADacomb::Scene::ResourceStore& resourceStore) const
+nlohmann::json VoxelAsset::toJson(CADacomb::ResourceStore& resourceStore) const
 {
     nlohmann::json json = Asset::toJson(resourceStore);
 
@@ -87,7 +87,7 @@ nlohmann::json VoxelAsset::toJson(CADacomb::Scene::ResourceStore& resourceStore)
     return json;
 }
 
-void VoxelAsset::fromJson(const nlohmann::json& json, const CADacomb::Scene::ResourceStore& resourceStore)
+void VoxelAsset::fromJson(const nlohmann::json& json, const CADacomb::ResourceStore& resourceStore)
 {
     Asset::fromJson(json, resourceStore);
 
@@ -125,7 +125,7 @@ void VoxelAsset::fromJson(const nlohmann::json& json, const CADacomb::Scene::Res
 }
 
 #ifdef ISTESTPROJECT
-#include "CADacomb/Scene/Storage/MemoryResourceStore.h"
+#include "CADacomb/Binary/Storage/MemoryResourceStore.h"
 
 #include <catch2/catch_test_macros.hpp>
 
@@ -150,8 +150,8 @@ TEST_CASE("VoxelAsset/JsonRoundTripWithResourceStore")
     original.setSVO(std::move(svo));
     original.setAABB(CADacomb::AABB3(glm::dvec3(-4.0), glm::dvec3(4.0)));
 
-    CADacomb::Scene::MemoryResourceStore store;
-    nlohmann::json                       json = original.toJson(store);
+    CADacomb::MemoryResourceStore store;
+    nlohmann::json                json = original.toJson(store);
     CHECK(store.exists(original.getId().toString() + ".cadacombsvo"));
 
     VoxelAsset restored;

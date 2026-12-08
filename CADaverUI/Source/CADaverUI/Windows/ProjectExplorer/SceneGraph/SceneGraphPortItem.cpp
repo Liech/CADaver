@@ -93,3 +93,13 @@ void SceneGraphPortItem::setDefaultParameters(const std::vector<double>& default
 {
     this->defaultParameters = defaultParameters;
 }
+
+const std::shared_ptr<CADacomb::SceneGraph::Port>& SceneGraphPortItem::getPortObject() const
+{
+    return portObject;
+}
+
+void SceneGraphPortItem::setPortObject(const std::shared_ptr<CADacomb::SceneGraph::Port>& portObject)
+{
+    this->portObject = portObject;
+}

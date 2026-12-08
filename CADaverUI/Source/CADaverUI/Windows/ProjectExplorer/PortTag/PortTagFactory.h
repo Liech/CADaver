@@ -1,5 +1,6 @@
 ﻿#pragma once
 
+#include "CADacomb/Scene/SceneGraph/Port/Port.h"
 #include "Windows/ProjectExplorer/PortTag/PortTag.h"
 
 #include <functional>
@@ -7,21 +8,19 @@
 #include <string>
 #include <unordered_map>
 
-class SceneGraphPortItem;
-
-// Factory returning specialized PortTag widgets by port class name or port type, falling back to PortTag.
+// Factory creating specialized PortTag instances by port class name or port type, falling back to DefaultPortTag.
 class PortTagFactory
 {
   public:
     PortTagFactory();
     virtual ~PortTagFactory();
 
-    void           registerTagByClass(const std::string& portClassName, std::function<std::unique_ptr<PortTag>()> creator);
-    void           registerTagByType(const std::string& portType, std::function<std::unique_ptr<PortTag>()> creator);
-    const PortTag& getTag(const SceneGraphPortItem& port) const;
+    void registerTagByClass(const std::string& portClassName, std::function<std::unique_ptr<PortTag>(const std::shared_ptr<CADacomb::SceneGraph::Port>&)> creator);
+    void registerTagByType(const std::string& portType, std::function<std::unique_ptr<PortTag>(const std::shared_ptr<CADacomb::SceneGraph::Port>&)> creator);
+
+    std::unique_ptr<PortTag> getTag(const std::shared_ptr<CADacomb::SceneGraph::Port>& port) const;
 
   private:
-    std::unordered_map<std::string, std::unique_ptr<PortTag>> classTags;
-    std::unordered_map<std::string, std::unique_ptr<PortTag>> typeTags;
-    PortTag                                                   defaultTag;
+    std::unordered_map<std::string, std::function<std::unique_ptr<PortTag>(const std::shared_ptr<CADacomb::SceneGraph::Port>&)>> classCreators;
+    std::unordered_map<std::string, std::function<std::unique_ptr<PortTag>(const std::shared_ptr<CADacomb::SceneGraph::Port>&)>> typeCreators;
 };

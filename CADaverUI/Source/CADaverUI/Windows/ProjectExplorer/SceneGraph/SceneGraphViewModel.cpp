@@ -104,7 +104,7 @@ void SceneGraphViewModel::refresh(GatedDatabase& gatedDatabase)
 
         for (const nlohmann::json& portJson : nodeJson.at("Ports"))
         {
-            std::unique_ptr<CADacomb::SceneGraph::Port> portObj = portFactory.fromJson(portJson);
+            std::shared_ptr<CADacomb::SceneGraph::Port> portObj = portFactory.fromJson(portJson);
 
             SceneGraphPortItem portItem;
             portItem.setPort(portObj->getId());
@@ -116,6 +116,7 @@ void SceneGraphViewModel::refresh(GatedDatabase& gatedDatabase)
             portItem.setMaxAttachments(portObj->getMaxAttachments());
             portItem.setMaxLinks(portObj->getMaxLinks());
             portItem.setDefaultParameters(portObj->getDefaultParameters());
+            portItem.setPortObject(portObj);
 
             if (portObj->getGender() == CADacomb::SceneGraph::PortGender::Male)
             {

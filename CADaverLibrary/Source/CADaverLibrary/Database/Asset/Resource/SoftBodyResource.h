@@ -55,8 +55,8 @@ class SoftBodyResource : public Asset
     static std::string                     modeToString(CADacomb::Physics::SoftBodyMode mode);
     static CADacomb::Physics::SoftBodyMode modeFromString(const std::string& modeName);
 
-    nlohmann::json toJson(CADacomb::Scene::ResourceStore& resourceStore) const override;
-    void           fromJson(const nlohmann::json& json, const CADacomb::Scene::ResourceStore& resourceStore) override;
+    nlohmann::json toJson(CADacomb::ResourceStore& resourceStore) const override;
+    void           fromJson(const nlohmann::json& json, const CADacomb::ResourceStore& resourceStore) override;
 
   private:
     CADacomb::Physics::SoftBodyMode modeValue               = CADacomb::Physics::SoftBodyMode::Volumetric;

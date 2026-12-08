@@ -291,7 +291,7 @@ void CurveAsset::subdivideEdgeSpan(const CADacomb::CAD::Edge& edge, double tA, c
     }
 }
 
-nlohmann::json CurveAsset::toJson(CADacomb::Scene::ResourceStore& resourceStore) const
+nlohmann::json CurveAsset::toJson(CADacomb::ResourceStore& resourceStore) const
 {
     nlohmann::json json       = Asset::toJson(resourceStore);
     nlohmann::json pointsJson = nlohmann::json::array();
@@ -311,7 +311,7 @@ nlohmann::json CurveAsset::toJson(CADacomb::Scene::ResourceStore& resourceStore)
     return json;
 }
 
-void CurveAsset::fromJson(const nlohmann::json& json, const CADacomb::Scene::ResourceStore& resourceStore)
+void CurveAsset::fromJson(const nlohmann::json& json, const CADacomb::ResourceStore& resourceStore)
 {
     Asset::fromJson(json, resourceStore);
 
@@ -338,7 +338,7 @@ void CurveAsset::fromJson(const nlohmann::json& json, const CADacomb::Scene::Res
 }
 
 #ifdef ISTESTPROJECT
-#include "CADacomb/Scene/Storage/MemoryResourceStore.h"
+#include "CADacomb/Binary/Storage/MemoryResourceStore.h"
 
 #include <catch2/catch_approx.hpp>
 #include <catch2/catch_test_macros.hpp>
@@ -352,8 +352,8 @@ TEST_CASE("CurveAsset/SplineJsonRoundTrip")
     REQUIRE(asset.getCadShape() != nullptr);
     REQUIRE(asset.getSampledPoints().size() >= 10);
 
-    CADacomb::Scene::MemoryResourceStore store;
-    nlohmann::json                       j = asset.toJson(store);
+    CADacomb::MemoryResourceStore store;
+    nlohmann::json                j = asset.toJson(store);
 
     CurveAsset restored;
     restored.fromJson(j, store);

@@ -80,7 +80,7 @@ void JointLimitResource::setFriction(double newFriction)
     markModified();
 }
 
-nlohmann::json JointLimitResource::toJson(CADacomb::Scene::ResourceStore& resourceStore) const
+nlohmann::json JointLimitResource::toJson(CADacomb::ResourceStore& resourceStore) const
 {
     nlohmann::json json = Asset::toJson(resourceStore);
     json["AssetData"]   = {
@@ -99,7 +99,7 @@ nlohmann::json JointLimitResource::toJson(CADacomb::Scene::ResourceStore& resour
     return json;
 }
 
-void JointLimitResource::fromJson(const nlohmann::json& json, const CADacomb::Scene::ResourceStore& resourceStore)
+void JointLimitResource::fromJson(const nlohmann::json& json, const CADacomb::ResourceStore& resourceStore)
 {
     Asset::fromJson(json, resourceStore);
 
@@ -124,7 +124,7 @@ void JointLimitResource::fromJson(const nlohmann::json& json, const CADacomb::Sc
 }
 
 #ifdef ISTESTPROJECT
-#include "CADacomb/Scene/Storage/MemoryResourceStore.h"
+#include "CADacomb/Binary/Storage/MemoryResourceStore.h"
 
 #include <catch2/catch_approx.hpp>
 #include <catch2/catch_test_macros.hpp>
@@ -137,8 +137,8 @@ TEST_CASE("JointLimitResource/JsonRoundTrip")
     original.setSoftLimit(CADacomb::Physics::SoftLimit(-0.5, 0.8, 30.0, 4.0));
     original.setFriction(1.5);
 
-    CADacomb::Scene::MemoryResourceStore store;
-    nlohmann::json                       json = original.toJson(store);
+    CADacomb::MemoryResourceStore store;
+    nlohmann::json                json = original.toJson(store);
 
     JointLimitResource restored;
     restored.fromJson(json, store);

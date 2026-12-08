@@ -19,7 +19,7 @@ size_t NodeAsset::getSizeInBytes() const
     return sizeof(NodeAsset);
 }
 
-nlohmann::json NodeAsset::toJson(CADacomb::Scene::ResourceStore& resourceStore) const
+nlohmann::json NodeAsset::toJson(CADacomb::ResourceStore& resourceStore) const
 {
     nlohmann::json json = Asset::toJson(resourceStore);
     json["AssetData"]   = {
@@ -28,7 +28,7 @@ nlohmann::json NodeAsset::toJson(CADacomb::Scene::ResourceStore& resourceStore) 
     return json;
 }
 
-void NodeAsset::fromJson(const nlohmann::json& json, const CADacomb::Scene::ResourceStore& resourceStore)
+void NodeAsset::fromJson(const nlohmann::json& json, const CADacomb::ResourceStore& resourceStore)
 {
     Asset::fromJson(json, resourceStore);
 
@@ -41,7 +41,7 @@ void NodeAsset::fromJson(const nlohmann::json& json, const CADacomb::Scene::Reso
 }
 
 #ifdef ISTESTPROJECT
-#include "CADacomb/Scene/Storage/MemoryResourceStore.h"
+#include "CADacomb/Binary/Storage/MemoryResourceStore.h"
 
 #include <catch2/catch_test_macros.hpp>
 
@@ -56,9 +56,9 @@ TEST_CASE("NodeAsset/TypePortsAndJsonRoundTrip")
     CHECK(ports[0]->getName() == "Origin");
     CHECK(ports[1]->getName() == "Children");
 
-    CADacomb::Scene::MemoryResourceStore store;
-    nlohmann::json                       json = node.toJson(store);
-    NodeAsset                            restored;
+    CADacomb::MemoryResourceStore store;
+    nlohmann::json                json = node.toJson(store);
+    NodeAsset                     restored;
     restored.fromJson(json, store);
     CHECK(restored.getId() == node.getId());
     CHECK(restored.getName() == "Anchor");

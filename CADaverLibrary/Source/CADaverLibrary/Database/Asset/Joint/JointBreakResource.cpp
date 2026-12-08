@@ -46,7 +46,7 @@ void JointBreakResource::setBreakConfig(const CADacomb::Physics::JointBreakConfi
     markModified();
 }
 
-nlohmann::json JointBreakResource::toJson(CADacomb::Scene::ResourceStore& resourceStore) const
+nlohmann::json JointBreakResource::toJson(CADacomb::ResourceStore& resourceStore) const
 {
     nlohmann::json json = Asset::toJson(resourceStore);
     json["AssetData"]   = {
@@ -58,7 +58,7 @@ nlohmann::json JointBreakResource::toJson(CADacomb::Scene::ResourceStore& resour
     return json;
 }
 
-void JointBreakResource::fromJson(const nlohmann::json& json, const CADacomb::Scene::ResourceStore& resourceStore)
+void JointBreakResource::fromJson(const nlohmann::json& json, const CADacomb::ResourceStore& resourceStore)
 {
     Asset::fromJson(json, resourceStore);
 
@@ -76,7 +76,7 @@ void JointBreakResource::fromJson(const nlohmann::json& json, const CADacomb::Sc
 }
 
 #ifdef ISTESTPROJECT
-#include "CADacomb/Scene/Storage/MemoryResourceStore.h"
+#include "CADacomb/Binary/Storage/MemoryResourceStore.h"
 
 #include <catch2/catch_approx.hpp>
 #include <catch2/catch_test_macros.hpp>
@@ -86,8 +86,8 @@ TEST_CASE("JointBreakResource/JsonRoundTrip")
     JointBreakResource original(CADacomb::Physics::JointBreakConfig(250.0, 80.0));
     original.setName("TendonBreak");
 
-    CADacomb::Scene::MemoryResourceStore store;
-    nlohmann::json                       json = original.toJson(store);
+    CADacomb::MemoryResourceStore store;
+    nlohmann::json                json = original.toJson(store);
 
     JointBreakResource restored;
     restored.fromJson(json, store);

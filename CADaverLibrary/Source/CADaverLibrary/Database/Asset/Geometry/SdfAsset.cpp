@@ -50,7 +50,7 @@ void SdfAsset::setAABB(const CADacomb::AABB3& newAabb)
     markModified();
 }
 
-nlohmann::json SdfAsset::toJson(CADacomb::Scene::ResourceStore& resourceStore) const
+nlohmann::json SdfAsset::toJson(CADacomb::ResourceStore& resourceStore) const
 {
     nlohmann::json         json   = Asset::toJson(resourceStore);
     const CADacomb::AABB3& bounds = sdf.getAABB();
@@ -64,7 +64,7 @@ nlohmann::json SdfAsset::toJson(CADacomb::Scene::ResourceStore& resourceStore) c
     return json;
 }
 
-void SdfAsset::fromJson(const nlohmann::json& json, const CADacomb::Scene::ResourceStore& resourceStore)
+void SdfAsset::fromJson(const nlohmann::json& json, const CADacomb::ResourceStore& resourceStore)
 {
     Asset::fromJson(json, resourceStore);
 
@@ -86,7 +86,7 @@ void SdfAsset::fromJson(const nlohmann::json& json, const CADacomb::Scene::Resou
 }
 
 #ifdef ISTESTPROJECT
-#include "CADacomb/Scene/Storage/MemoryResourceStore.h"
+#include "CADacomb/Binary/Storage/MemoryResourceStore.h"
 
 #include <catch2/catch_approx.hpp>
 #include <catch2/catch_test_macros.hpp>
@@ -127,8 +127,8 @@ TEST_CASE("SdfAsset/JsonRoundTrip")
     original.setFormula(f);
     original.setAABB(CADacomb::AABB3(glm::dvec3(-2.5, -1.5, -3.5), glm::dvec3(2.5, 1.5, 3.5)));
 
-    CADacomb::Scene::MemoryResourceStore store;
-    nlohmann::json                       json = original.toJson(store);
+    CADacomb::MemoryResourceStore store;
+    nlohmann::json                json = original.toJson(store);
 
     SdfAsset restored;
     restored.fromJson(json, store);

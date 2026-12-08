@@ -113,7 +113,7 @@ void CadAsset::triangulateShape()
     markModified();
 }
 
-nlohmann::json CadAsset::toJson(CADacomb::Scene::ResourceStore& resourceStore) const
+nlohmann::json CadAsset::toJson(CADacomb::ResourceStore& resourceStore) const
 {
     nlohmann::json json = Asset::toJson(resourceStore);
 
@@ -136,7 +136,7 @@ nlohmann::json CadAsset::toJson(CADacomb::Scene::ResourceStore& resourceStore) c
     return json;
 }
 
-void CadAsset::fromJson(const nlohmann::json& json, const CADacomb::Scene::ResourceStore& resourceStore)
+void CadAsset::fromJson(const nlohmann::json& json, const CADacomb::ResourceStore& resourceStore)
 {
     Asset::fromJson(json, resourceStore);
 
@@ -173,8 +173,8 @@ void CadAsset::fromJson(const nlohmann::json& json, const CADacomb::Scene::Resou
 }
 
 #ifdef ISTESTPROJECT
+#include "CADacomb/Binary/Storage/MemoryResourceStore.h"
 #include "CADacomb/CAD/Interface/Topology/Solid.h"
-#include "CADacomb/Scene/Storage/MemoryResourceStore.h"
 
 #include <catch2/catch_approx.hpp>
 #include <catch2/catch_test_macros.hpp>
@@ -197,8 +197,8 @@ TEST_CASE("CadAsset/JsonRoundTripWithResourceStore")
     original.setMeshColor(glm::vec3(0.4f, 0.5f, 0.6f));
     original.setCadShape(std::shared_ptr<CADacomb::CAD::Shape>(std::move(box)));
 
-    CADacomb::Scene::MemoryResourceStore store;
-    nlohmann::json                       json = original.toJson(store);
+    CADacomb::MemoryResourceStore store;
+    nlohmann::json                json = original.toJson(store);
     CHECK(store.exists(original.getId().toString() + ".step"));
 
     CadAsset restored;

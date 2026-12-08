@@ -36,7 +36,7 @@ size_t TextureAsset::getSizeInBytes() const
     return sizeof(TextureAsset);
 }
 
-nlohmann::json TextureAsset::toJson(CADacomb::Scene::ResourceStore& resourceStore) const
+nlohmann::json TextureAsset::toJson(CADacomb::ResourceStore& resourceStore) const
 {
     nlohmann::json json = Asset::toJson(resourceStore);
 
@@ -47,7 +47,7 @@ nlohmann::json TextureAsset::toJson(CADacomb::Scene::ResourceStore& resourceStor
     return json;
 }
 
-void TextureAsset::fromJson(const nlohmann::json& json, const CADacomb::Scene::ResourceStore& resourceStore)
+void TextureAsset::fromJson(const nlohmann::json& json, const CADacomb::ResourceStore& resourceStore)
 {
     Asset::fromJson(json, resourceStore);
 
@@ -65,7 +65,7 @@ void TextureAsset::fromJson(const nlohmann::json& json, const CADacomb::Scene::R
 }
 
 #ifdef ISTESTPROJECT
-#include "CADacomb/Scene/Storage/MemoryResourceStore.h"
+#include "CADacomb/Binary/Storage/MemoryResourceStore.h"
 
 #include <catch2/catch_approx.hpp>
 #include <catch2/catch_test_macros.hpp>
@@ -92,8 +92,8 @@ TEST_CASE("TextureAsset/JsonRoundTrip")
     original.setName("AlbedoPlane");
     original.setWorldSize(glm::dvec2(5.0, 2.5));
 
-    CADacomb::Scene::MemoryResourceStore store;
-    nlohmann::json                       json = original.toJson(store);
+    CADacomb::MemoryResourceStore store;
+    nlohmann::json                json = original.toJson(store);
 
     TextureAsset restored;
     restored.fromJson(json, store);

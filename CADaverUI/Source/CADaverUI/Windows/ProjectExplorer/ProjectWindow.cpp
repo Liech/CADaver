@@ -81,8 +81,8 @@ void ProjectWindow::render()
             if (treeRenderer.consumePortClick(clickedPortNodeId, clickedPort) && viewModel.hasNode(clickedPortNodeId))
             {
                 const SceneGraphNodeItem& clickedPortNode = viewModel.getNodes()[viewModel.getNodeIndex(clickedPortNodeId)];
-                const PortTag&            tag             = treeRenderer.getPortTagFactory().getTag(clickedPort);
-                if (tag.hasContextMenu(clickedPortNode, clickedPort))
+                std::unique_ptr<PortTag>  tag             = treeRenderer.getPortTagFactory().getTag(clickedPort.getPortObject());
+                if (tag->hasContextMenu(clickedPortNode))
                 {
                     contextPortNode = clickedPortNodeId;
                     contextPort     = clickedPort;
@@ -214,8 +214,8 @@ void ProjectWindow::renderPortContextMenu()
     if (viewModel.hasNode(contextPortNode))
     {
         const SceneGraphNodeItem& node = viewModel.getNodes()[viewModel.getNodeIndex(contextPortNode)];
-        const PortTag&            tag  = treeRenderer.getPortTagFactory().getTag(contextPort);
-        tag.renderContextMenu(*gatedDatabase, *windows, node, contextPort);
+        std::unique_ptr<PortTag>  tag  = treeRenderer.getPortTagFactory().getTag(contextPort.getPortObject());
+        tag->renderContextMenu(*gatedDatabase, *windows, node);
     }
 
     ImGui::EndPopup();

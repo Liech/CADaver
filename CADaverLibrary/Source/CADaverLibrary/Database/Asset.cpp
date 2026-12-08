@@ -41,7 +41,7 @@ void Asset::markModified()
     revision++;
 }
 
-nlohmann::json Asset::toJson(CADacomb::Scene::ResourceStore& resourceStore) const
+nlohmann::json Asset::toJson(CADacomb::ResourceStore& resourceStore) const
 {
     nlohmann::json json = CADacomb::Scene::Asset::toJson(resourceStore);
 
@@ -52,7 +52,7 @@ nlohmann::json Asset::toJson(CADacomb::Scene::ResourceStore& resourceStore) cons
     return json;
 }
 
-void Asset::fromJson(const nlohmann::json& json, const CADacomb::Scene::ResourceStore& resourceStore)
+void Asset::fromJson(const nlohmann::json& json, const CADacomb::ResourceStore& resourceStore)
 {
     CADacomb::Scene::Asset::fromJson(json, resourceStore);
 
@@ -68,7 +68,7 @@ void Asset::fromJson(const nlohmann::json& json, const CADacomb::Scene::Resource
 }
 
 #ifdef ISTESTPROJECT
-#include "CADacomb/Scene/Storage/MemoryResourceStore.h"
+#include "CADacomb/Binary/Storage/MemoryResourceStore.h"
 
 #include <catch2/catch_test_macros.hpp>
 
@@ -128,8 +128,8 @@ TEST_CASE("Asset/JsonRoundTripVisibility")
     original.setName("AnnotatedPart");
     original.setVisible(false);
 
-    CADacomb::Scene::MemoryResourceStore store;
-    nlohmann::json                       json = original.toJson(store);
+    CADacomb::MemoryResourceStore store;
+    nlohmann::json                json = original.toJson(store);
 
     MockAsset restored;
     restored.fromJson(json, store);

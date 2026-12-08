@@ -27,8 +27,8 @@ class JointMotorResource : public Asset
     const CADacomb::Physics::JointMotor& getMotor() const;
     void                                 setMotor(const CADacomb::Physics::JointMotor& motor);
 
-    nlohmann::json toJson(CADacomb::Scene::ResourceStore& resourceStore) const override;
-    void           fromJson(const nlohmann::json& json, const CADacomb::Scene::ResourceStore& resourceStore) override;
+    nlohmann::json toJson(CADacomb::ResourceStore& resourceStore) const override;
+    void           fromJson(const nlohmann::json& json, const CADacomb::ResourceStore& resourceStore) override;
 
   private:
     CADacomb::Physics::JointAxis  axis = CADacomb::Physics::JointAxis::AngularZ;

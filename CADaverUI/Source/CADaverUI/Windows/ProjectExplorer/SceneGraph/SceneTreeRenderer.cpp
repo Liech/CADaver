@@ -196,10 +196,10 @@ void SceneTreeRenderer::detachNode(GatedDatabase& gatedDatabase, const SceneGrap
                     if (!rootNode.getOutputPorts().empty())
                     {
                         const SceneGraphPortItem& rootPort = rootNode.getOutputPorts()[0];
-                        const PortTag&            rootTag  = portTagRenderer.getTagFactory().getTag(rootPort);
+                        std::unique_ptr<PortTag>  rootTag  = portTagRenderer.getTagFactory().getTag(rootPort.getPortObject());
                         std::vector<double>       parentParams;
                         glm::dmat4                localOffset(1.0);
-                        rootTag.computeAttachBinding(gatedDatabase, rootNode.getNode(), nodeId, rootPort, parentParams, localOffset);
+                        rootTag->computeAttachBinding(gatedDatabase, rootNode.getNode(), nodeId, parentParams, localOffset);
                         gatedDatabase.execute({
                           {             "type",                  "ConnectPorts" },
                           {          "version",                               1 },
@@ -311,8 +311,8 @@ void SceneTreeRenderer::connectDraggedToOutputPort(GatedDatabase&             ga
         return;
     }
 
-    const PortTag&                       targetTag     = portTagRenderer.getTagFactory().getTag(targetPort);
-    CADacomb::SceneGraph::ConnectionMode effectiveMode = targetTag.getConnectionMode();
+    std::unique_ptr<PortTag>             targetTag     = portTagRenderer.getTagFactory().getTag(targetPort.getPortObject());
+    CADacomb::SceneGraph::ConnectionMode effectiveMode = targetTag->getConnectionMode();
 
     if (effectiveMode == CADacomb::SceneGraph::ConnectionMode::Attach && isAncestor(model, draggedNodeId, targetNode.getNode()))
     {
@@ -323,7 +323,7 @@ void SceneTreeRenderer::connectDraggedToOutputPort(GatedDatabase&             ga
     glm::dmat4          localOffset(1.0);
     if (effectiveMode == CADacomb::SceneGraph::ConnectionMode::Attach)
     {
-        targetTag.computeAttachBinding(gatedDatabase, targetNode.getNode(), draggedNodeId, targetPort, parentParams, localOffset);
+        targetTag->computeAttachBinding(gatedDatabase, targetNode.getNode(), draggedNodeId, parentParams, localOffset);
     }
 
     if (effectiveMode == CADacomb::SceneGraph::ConnectionMode::Attach)
@@ -412,8 +412,8 @@ void SceneTreeRenderer::connectDraggedToInputPort(GatedDatabase&             gat
         return;
     }
 
-    const PortTag&                       sourceTag     = portTagRenderer.getTagFactory().getTag(*sourcePort);
-    CADacomb::SceneGraph::ConnectionMode effectiveMode = sourceTag.getConnectionMode();
+    std::unique_ptr<PortTag>             sourceTag     = portTagRenderer.getTagFactory().getTag(sourcePort->getPortObject());
+    CADacomb::SceneGraph::ConnectionMode effectiveMode = sourceTag->getConnectionMode();
 
     if (effectiveMode == CADacomb::SceneGraph::ConnectionMode::Attach && isAncestor(model, targetNode.getNode(), draggedNodeId))
     {
@@ -424,7 +424,7 @@ void SceneTreeRenderer::connectDraggedToInputPort(GatedDatabase&             gat
     glm::dmat4          localOffset(1.0);
     if (effectiveMode == CADacomb::SceneGraph::ConnectionMode::Attach)
     {
-        sourceTag.computeAttachBinding(gatedDatabase, draggedNodeId, targetNode.getNode(), *sourcePort, parentParams, localOffset);
+        sourceTag->computeAttachBinding(gatedDatabase, draggedNodeId, targetNode.getNode(), parentParams, localOffset);
     }
 
     if (effectiveMode == CADacomb::SceneGraph::ConnectionMode::Attach)

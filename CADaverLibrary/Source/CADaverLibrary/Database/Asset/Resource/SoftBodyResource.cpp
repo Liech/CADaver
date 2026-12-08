@@ -207,7 +207,7 @@ CADacomb::Physics::SoftBodyMode SoftBodyResource::modeFromString(const std::stri
     return CADacomb::Physics::SoftBodyMode::Balloon;
 }
 
-nlohmann::json SoftBodyResource::toJson(CADacomb::Scene::ResourceStore& resourceStore) const
+nlohmann::json SoftBodyResource::toJson(CADacomb::ResourceStore& resourceStore) const
 {
     nlohmann::json json = Asset::toJson(resourceStore);
     json["AssetData"]   = {
@@ -227,7 +227,7 @@ nlohmann::json SoftBodyResource::toJson(CADacomb::Scene::ResourceStore& resource
     return json;
 }
 
-void SoftBodyResource::fromJson(const nlohmann::json& json, const CADacomb::Scene::ResourceStore& resourceStore)
+void SoftBodyResource::fromJson(const nlohmann::json& json, const CADacomb::ResourceStore& resourceStore)
 {
     Asset::fromJson(json, resourceStore);
 
@@ -253,7 +253,7 @@ void SoftBodyResource::fromJson(const nlohmann::json& json, const CADacomb::Scen
 }
 
 #ifdef ISTESTPROJECT
-#include "CADacomb/Scene/Storage/MemoryResourceStore.h"
+#include "CADacomb/Binary/Storage/MemoryResourceStore.h"
 
 #include <catch2/catch_approx.hpp>
 #include <catch2/catch_test_macros.hpp>
@@ -271,8 +271,8 @@ TEST_CASE("SoftBodyResource/PortsAndJsonRoundTrip")
     CHECK(ports[0]->getGender() == CADacomb::SceneGraph::PortGender::Male);
     CHECK(ports[0]->getMaxLinks() == 1);
 
-    CADacomb::Scene::MemoryResourceStore store;
-    nlohmann::json                       json = original.toJson(store);
+    CADacomb::MemoryResourceStore store;
+    nlohmann::json                json = original.toJson(store);
 
     SoftBodyResource restored;
     restored.fromJson(json, store);

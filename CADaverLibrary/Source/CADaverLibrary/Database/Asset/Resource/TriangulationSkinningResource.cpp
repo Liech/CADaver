@@ -1,9 +1,9 @@
 ﻿#include "Database/Asset/Resource/TriangulationSkinningResource.h"
 
-#include "Database/Asset/SkeletonAsset.h"
 #include "Database/Asset/Geometry/TriangulationAsset.h"
-#include "Database/Port/Target/SkeletonTargetPort.h"
+#include "Database/Asset/SkeletonAsset.h"
 #include "Database/Port/Source/SkinningSourcePort.h"
+#include "Database/Port/Target/SkeletonTargetPort.h"
 
 #include <stdexcept>
 
@@ -75,7 +75,7 @@ void TriangulationSkinningResource::setSkinning(const CADacomb::Animation::Trian
     markModified();
 }
 
-nlohmann::json TriangulationSkinningResource::toJson(CADacomb::Scene::ResourceStore& resourceStore) const
+nlohmann::json TriangulationSkinningResource::toJson(CADacomb::ResourceStore& resourceStore) const
 {
     nlohmann::json indicesArray = nlohmann::json::array();
     nlohmann::json weightsArray = nlohmann::json::array();
@@ -103,7 +103,7 @@ nlohmann::json TriangulationSkinningResource::toJson(CADacomb::Scene::ResourceSt
     return json;
 }
 
-void TriangulationSkinningResource::fromJson(const nlohmann::json& json, const CADacomb::Scene::ResourceStore& resourceStore)
+void TriangulationSkinningResource::fromJson(const nlohmann::json& json, const CADacomb::ResourceStore& resourceStore)
 {
     Asset::fromJson(json, resourceStore);
 

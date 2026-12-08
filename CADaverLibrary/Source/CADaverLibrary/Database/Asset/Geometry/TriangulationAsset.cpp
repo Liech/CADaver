@@ -74,7 +74,7 @@ size_t TriangulationAsset::getSizeInBytes() const
     return size;
 }
 
-nlohmann::json TriangulationAsset::toJson(CADacomb::Scene::ResourceStore& resourceStore) const
+nlohmann::json TriangulationAsset::toJson(CADacomb::ResourceStore& resourceStore) const
 {
     nlohmann::json json = Asset::toJson(resourceStore);
 
@@ -96,7 +96,7 @@ nlohmann::json TriangulationAsset::toJson(CADacomb::Scene::ResourceStore& resour
     return json;
 }
 
-void TriangulationAsset::fromJson(const nlohmann::json& json, const CADacomb::Scene::ResourceStore& resourceStore)
+void TriangulationAsset::fromJson(const nlohmann::json& json, const CADacomb::ResourceStore& resourceStore)
 {
     Asset::fromJson(json, resourceStore);
 
@@ -131,7 +131,7 @@ void TriangulationAsset::fromJson(const nlohmann::json& json, const CADacomb::Sc
 }
 
 #ifdef ISTESTPROJECT
-#include "CADacomb/Scene/Storage/MemoryResourceStore.h"
+#include "CADacomb/Binary/Storage/MemoryResourceStore.h"
 
 #include <catch2/catch_approx.hpp>
 #include <catch2/catch_test_macros.hpp>
@@ -161,8 +161,8 @@ TEST_CASE("TriangulationAsset/JsonRoundTripWithResourceStore")
     tri->indices  = { 0, 1, 2 };
     original.setTriangulation(std::move(tri));
 
-    CADacomb::Scene::MemoryResourceStore store;
-    nlohmann::json                       json = original.toJson(store);
+    CADacomb::MemoryResourceStore store;
+    nlohmann::json                json = original.toJson(store);
     CHECK(store.exists(original.getId().toString() + ".stl"));
 
     TriangulationAsset restored;

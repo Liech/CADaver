@@ -22,8 +22,8 @@ class TextureAsset : public Asset
 
     size_t getSizeInBytes() const override;
 
-    nlohmann::json toJson(CADacomb::Scene::ResourceStore& resourceStore) const override;
-    void           fromJson(const nlohmann::json& json, const CADacomb::Scene::ResourceStore& resourceStore) override;
+    nlohmann::json toJson(CADacomb::ResourceStore& resourceStore) const override;
+    void           fromJson(const nlohmann::json& json, const CADacomb::ResourceStore& resourceStore) override;
 
   private:
     glm::dvec2 worldSize = glm::dvec2(1.0, 1.0);

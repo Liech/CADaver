@@ -50,11 +50,11 @@ CadaverAssetFactory::CadaverAssetFactory()
 CadaverAssetFactory::~CadaverAssetFactory() {}
 
 #ifdef ISTESTPROJECT
+#include "CADacomb/Binary/Storage/MemoryResourceStore.h"
 #include "CADacomb/CAD/Interface/Topology/Solid.h"
 #include "CADacomb/CAD/Sm/Kernel/KernelSm.h"
 #include "CADacomb/Scene/Asset/AssetRegistry.h"
 #include "CADacomb/Scene/SceneGraph/Port/PortFactory.h"
-#include "CADacomb/Scene/Storage/MemoryResourceStore.h"
 #include "CADacomb/VectorGraphics/Svg/SvgReader.h"
 #include "Database/Port/CadaverPorts.h"
 #include "Database/Project.h"
@@ -137,8 +137,8 @@ TEST_CASE("CadaverAssetFactory/RegistryRoundTripAllAssetTypes")
     noteAsset->setText("Cluster note");
     project.addAsset(noteAsset);
 
-    CADacomb::Scene::MemoryResourceStore store;
-    nlohmann::json                       registryJson = project.getAssetRegistry().toJson(store);
+    CADacomb::MemoryResourceStore store;
+    nlohmann::json                registryJson = project.getAssetRegistry().toJson(store);
 
     CHECK(store.getSizeInBytes() > 0);
     CHECK(store.exists(triAsset->getId().toString() + ".stl"));

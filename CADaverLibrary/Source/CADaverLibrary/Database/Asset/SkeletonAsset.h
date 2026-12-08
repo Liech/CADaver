@@ -20,8 +20,8 @@ class SkeletonAsset : public Asset
     CADacomb::Animation::Skeleton&       getSkeleton();
     void                                 setSkeleton(const CADacomb::Animation::Skeleton& skeleton);
 
-    nlohmann::json toJson(CADacomb::Scene::ResourceStore& resourceStore) const override;
-    void           fromJson(const nlohmann::json& json, const CADacomb::Scene::ResourceStore& resourceStore) override;
+    nlohmann::json toJson(CADacomb::ResourceStore& resourceStore) const override;
+    void           fromJson(const nlohmann::json& json, const CADacomb::ResourceStore& resourceStore) override;
 
   private:
     CADacomb::Animation::Skeleton skeleton;

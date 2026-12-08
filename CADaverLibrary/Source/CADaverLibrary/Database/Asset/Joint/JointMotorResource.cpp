@@ -57,7 +57,7 @@ void JointMotorResource::setMotor(const CADacomb::Physics::JointMotor& newMotor)
     markModified();
 }
 
-nlohmann::json JointMotorResource::toJson(CADacomb::Scene::ResourceStore& resourceStore) const
+nlohmann::json JointMotorResource::toJson(CADacomb::ResourceStore& resourceStore) const
 {
     nlohmann::json json = Asset::toJson(resourceStore);
     json["AssetData"]   = {
@@ -73,7 +73,7 @@ nlohmann::json JointMotorResource::toJson(CADacomb::Scene::ResourceStore& resour
     return json;
 }
 
-void JointMotorResource::fromJson(const nlohmann::json& json, const CADacomb::Scene::ResourceStore& resourceStore)
+void JointMotorResource::fromJson(const nlohmann::json& json, const CADacomb::ResourceStore& resourceStore)
 {
     Asset::fromJson(json, resourceStore);
 
@@ -95,7 +95,7 @@ void JointMotorResource::fromJson(const nlohmann::json& json, const CADacomb::Sc
 }
 
 #ifdef ISTESTPROJECT
-#include "CADacomb/Scene/Storage/MemoryResourceStore.h"
+#include "CADacomb/Binary/Storage/MemoryResourceStore.h"
 
 #include <catch2/catch_approx.hpp>
 #include <catch2/catch_test_macros.hpp>
@@ -106,8 +106,8 @@ TEST_CASE("JointMotorResource/JsonRoundTrip")
     original.setName("PistonDrive");
     original.setMotor(CADacomb::Physics::JointMotor::makePosition(0.75, 500.0, 40.0, 1200.0));
 
-    CADacomb::Scene::MemoryResourceStore store;
-    nlohmann::json                       json = original.toJson(store);
+    CADacomb::MemoryResourceStore store;
+    nlohmann::json                json = original.toJson(store);
 
     JointMotorResource restored;
     restored.fromJson(json, store);

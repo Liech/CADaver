@@ -127,7 +127,7 @@ std::string FaceValuesResource::getDefaultLuaScript()
            "end\n";
 }
 
-nlohmann::json FaceValuesResource::toJson(CADacomb::Scene::ResourceStore& resourceStore) const
+nlohmann::json FaceValuesResource::toJson(CADacomb::ResourceStore& resourceStore) const
 {
     nlohmann::json json = Asset::toJson(resourceStore);
     json["AssetData"]   = {
@@ -140,7 +140,7 @@ nlohmann::json FaceValuesResource::toJson(CADacomb::Scene::ResourceStore& resour
     return json;
 }
 
-void FaceValuesResource::fromJson(const nlohmann::json& json, const CADacomb::Scene::ResourceStore& resourceStore)
+void FaceValuesResource::fromJson(const nlohmann::json& json, const CADacomb::ResourceStore& resourceStore)
 {
     Asset::fromJson(json, resourceStore);
 
@@ -159,7 +159,7 @@ void FaceValuesResource::fromJson(const nlohmann::json& json, const CADacomb::Sc
 }
 
 #ifdef ISTESTPROJECT
-#include "CADacomb/Scene/Storage/MemoryResourceStore.h"
+#include "CADacomb/Binary/Storage/MemoryResourceStore.h"
 
 #include <catch2/catch_test_macros.hpp>
 
@@ -182,8 +182,8 @@ TEST_CASE("FaceValuesResource/TopologyCanConnectAndJsonRoundTrip")
     CHECK_FALSE(fv.canConnect(dummyConn, triAsset));
     fv.setFaceValueIndices({ 0 });
 
-    CADacomb::Scene::MemoryResourceStore store;
-    nlohmann::json                       json = fv.toJson(store);
+    CADacomb::MemoryResourceStore store;
+    nlohmann::json                json = fv.toJson(store);
 
     FaceValuesResource restored;
     restored.fromJson(json, store);

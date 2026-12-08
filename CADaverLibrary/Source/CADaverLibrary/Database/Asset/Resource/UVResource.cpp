@@ -55,7 +55,7 @@ void UVResource::setUVs(const CADacomb::Texture::TriangulationUVs& newUVs)
     markModified();
 }
 
-nlohmann::json UVResource::toJson(CADacomb::Scene::ResourceStore& resourceStore) const
+nlohmann::json UVResource::toJson(CADacomb::ResourceStore& resourceStore) const
 {
     nlohmann::json uvArray = nlohmann::json::array();
     for (const glm::dvec2& uv : uvs.getAllUVs())
@@ -72,7 +72,7 @@ nlohmann::json UVResource::toJson(CADacomb::Scene::ResourceStore& resourceStore)
     return json;
 }
 
-void UVResource::fromJson(const nlohmann::json& json, const CADacomb::Scene::ResourceStore& resourceStore)
+void UVResource::fromJson(const nlohmann::json& json, const CADacomb::ResourceStore& resourceStore)
 {
     Asset::fromJson(json, resourceStore);
 
@@ -95,7 +95,7 @@ void UVResource::fromJson(const nlohmann::json& json, const CADacomb::Scene::Res
 }
 
 #ifdef ISTESTPROJECT
-#include "CADacomb/Scene/Storage/MemoryResourceStore.h"
+#include "CADacomb/Binary/Storage/MemoryResourceStore.h"
 
 #include <catch2/catch_approx.hpp>
 #include <catch2/catch_test_macros.hpp>
@@ -125,8 +125,8 @@ TEST_CASE("UVResource/TopologyCanConnectAndJsonRoundTrip")
     wrongUvRes.setUVs(wrongUvs);
     CHECK_FALSE(wrongUvRes.canConnect(dummyConn, triAsset));
 
-    CADacomb::Scene::MemoryResourceStore store;
-    nlohmann::json                       json = uvRes.toJson(store);
+    CADacomb::MemoryResourceStore store;
+    nlohmann::json                json = uvRes.toJson(store);
 
     UVResource restored;
     restored.fromJson(json, store);

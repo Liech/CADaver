@@ -30,8 +30,8 @@ class JointAsset : public Asset
     bool isEnabled() const;
     void setEnabled(bool enabled);
 
-    nlohmann::json toJson(CADacomb::Scene::ResourceStore& resourceStore) const override;
-    void           fromJson(const nlohmann::json& json, const CADacomb::Scene::ResourceStore& resourceStore) override;
+    nlohmann::json toJson(CADacomb::ResourceStore& resourceStore) const override;
+    void           fromJson(const nlohmann::json& json, const CADacomb::ResourceStore& resourceStore) override;
 
   private:
     CADacomb::Physics::JointPreset    preset    = CADacomb::Physics::JointPreset::Fixed;

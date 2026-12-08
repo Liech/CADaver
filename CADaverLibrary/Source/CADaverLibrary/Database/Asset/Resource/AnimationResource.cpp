@@ -61,7 +61,7 @@ void AnimationResource::setLooping(bool newLooping)
     markModified();
 }
 
-nlohmann::json AnimationResource::toJson(CADacomb::Scene::ResourceStore& resourceStore) const
+nlohmann::json AnimationResource::toJson(CADacomb::ResourceStore& resourceStore) const
 {
     nlohmann::json tracksArray = nlohmann::json::array();
     for (const CADacomb::Animation::JointTrack& track : clip.getTracks())
@@ -109,7 +109,7 @@ nlohmann::json AnimationResource::toJson(CADacomb::Scene::ResourceStore& resourc
     return json;
 }
 
-void AnimationResource::fromJson(const nlohmann::json& json, const CADacomb::Scene::ResourceStore& resourceStore)
+void AnimationResource::fromJson(const nlohmann::json& json, const CADacomb::ResourceStore& resourceStore)
 {
     Asset::fromJson(json, resourceStore);
 

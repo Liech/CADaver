@@ -1,21 +1,38 @@
 ﻿#pragma once
 
+#include "Database/Port/CurvePort.h"
 #include "Windows/ProjectExplorer/PortTag/BasePortTag.h"
+#include "Windows/ProjectExplorer/PortTag/PortTag.h"
+
+#include <memory>
 
 // PortTag specialization for CurvePort with closest-curve-progress attach binding and parameter tooltip details.
-class CurvePortTag : public BasePortTag
+class CurvePortTag : public PortTag
 {
   public:
-    CurvePortTag();
+    explicit CurvePortTag(const std::shared_ptr<CurvePort>& port);
     virtual ~CurvePortTag();
 
-    void computeAttachBinding(GatedDatabase&            gatedDatabase,
-                              const CADacomb::GUID&     parentNodeId,
-                              const CADacomb::GUID&     childNodeId,
-                              const SceneGraphPortItem& parentPort,
-                              std::vector<double>&      outParentParameters,
-                              glm::dmat4&               outLocalOffset) const override;
+    bool canAcceptDrop(const SceneGraphViewModel& model, const SceneGraphNodeItem& targetNode, const CADacomb::GUID& draggedNodeId, bool isOutput) const override;
+    bool isAttachPort() const override;
 
-  protected:
-    void renderTooltipDetails(const SceneGraphPortItem& port, size_t connectionCount, bool isOutput) const override;
+    CADacomb::SceneGraph::ConnectionMode getConnectionMode() const override;
+    std::string                          getModeLabel() const override;
+    size_t                               getConnectionLimit() const override;
+    std::string                          getIconName() const override;
+    std::string                          getDescription() const override;
+
+    void render() const override;
+    bool hasContextMenu(const SceneGraphNodeItem& node) const override;
+    void renderContextMenu(GatedDatabase& gatedDatabase, Windows& windows, const SceneGraphNodeItem& node) const override;
+
+    void computeAttachBinding(GatedDatabase&        gatedDatabase,
+                              const CADacomb::GUID& parentNodeId,
+                              const CADacomb::GUID& childNodeId,
+                              std::vector<double>&  outParentParameters,
+                              glm::dmat4&           outLocalOffset) const override;
+
+  private:
+    std::shared_ptr<CurvePort> port;
+    BasePortTag                baseTag;
 };

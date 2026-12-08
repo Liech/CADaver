@@ -115,7 +115,7 @@ void JointAsset::setEnabled(bool newEnabled)
     markModified();
 }
 
-nlohmann::json JointAsset::toJson(CADacomb::Scene::ResourceStore& resourceStore) const
+nlohmann::json JointAsset::toJson(CADacomb::ResourceStore& resourceStore) const
 {
     nlohmann::json json = Asset::toJson(resourceStore);
     json["AssetData"]   = {
@@ -127,7 +127,7 @@ nlohmann::json JointAsset::toJson(CADacomb::Scene::ResourceStore& resourceStore)
     return json;
 }
 
-void JointAsset::fromJson(const nlohmann::json& json, const CADacomb::Scene::ResourceStore& resourceStore)
+void JointAsset::fromJson(const nlohmann::json& json, const CADacomb::ResourceStore& resourceStore)
 {
     Asset::fromJson(json, resourceStore);
 
@@ -145,7 +145,7 @@ void JointAsset::fromJson(const nlohmann::json& json, const CADacomb::Scene::Res
 }
 
 #ifdef ISTESTPROJECT
-#include "CADacomb/Scene/Storage/MemoryResourceStore.h"
+#include "CADacomb/Binary/Storage/MemoryResourceStore.h"
 
 #include <catch2/catch_test_macros.hpp>
 
@@ -168,8 +168,8 @@ TEST_CASE("JointAsset/PortsAndJsonRoundTrip")
     CHECK(ports[3]->getClassName() == "JointMotorTargetPort");
     CHECK(ports[4]->getClassName() == "JointBreakTargetPort");
 
-    CADacomb::Scene::MemoryResourceStore store;
-    nlohmann::json                       json = original.toJson(store);
+    CADacomb::MemoryResourceStore store;
+    nlohmann::json                json = original.toJson(store);
 
     JointAsset restored;
     restored.fromJson(json, store);

@@ -1,7 +1,7 @@
 ﻿#include "Database/Asset/SkeletonAsset.h"
 
-#include "Database/Port/Target/AnimationTargetPort.h"
 #include "Database/Port/Source/SkeletonSourcePort.h"
+#include "Database/Port/Target/AnimationTargetPort.h"
 
 #include <glm/glm.hpp>
 #include <glm/gtc/quaternion.hpp>
@@ -45,7 +45,7 @@ void SkeletonAsset::setSkeleton(const CADacomb::Animation::Skeleton& newSkeleton
     markModified();
 }
 
-nlohmann::json SkeletonAsset::toJson(CADacomb::Scene::ResourceStore& resourceStore) const
+nlohmann::json SkeletonAsset::toJson(CADacomb::ResourceStore& resourceStore) const
 {
     nlohmann::json jointsArray = nlohmann::json::array();
     for (const CADacomb::Animation::Joint& joint : skeleton.getJoints())
@@ -82,7 +82,7 @@ nlohmann::json SkeletonAsset::toJson(CADacomb::Scene::ResourceStore& resourceSto
     return json;
 }
 
-void SkeletonAsset::fromJson(const nlohmann::json& json, const CADacomb::Scene::ResourceStore& resourceStore)
+void SkeletonAsset::fromJson(const nlohmann::json& json, const CADacomb::ResourceStore& resourceStore)
 {
     Asset::fromJson(json, resourceStore);
 

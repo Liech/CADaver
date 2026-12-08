@@ -23,8 +23,8 @@ class JointBreakResource : public Asset
     const CADacomb::Physics::JointBreakConfig& getBreakConfig() const;
     void                                       setBreakConfig(const CADacomb::Physics::JointBreakConfig& breakConfig);
 
-    nlohmann::json toJson(CADacomb::Scene::ResourceStore& resourceStore) const override;
-    void           fromJson(const nlohmann::json& json, const CADacomb::Scene::ResourceStore& resourceStore) override;
+    nlohmann::json toJson(CADacomb::ResourceStore& resourceStore) const override;
+    void           fromJson(const nlohmann::json& json, const CADacomb::ResourceStore& resourceStore) override;
 
   private:
     CADacomb::Physics::JointBreakConfig breakConfig;

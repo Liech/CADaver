@@ -45,7 +45,7 @@ void TextNoteAsset::setText(const std::string& newText)
     markModified();
 }
 
-nlohmann::json TextNoteAsset::toJson(CADacomb::Scene::ResourceStore& resourceStore) const
+nlohmann::json TextNoteAsset::toJson(CADacomb::ResourceStore& resourceStore) const
 {
     nlohmann::json json = Asset::toJson(resourceStore);
     json["AssetData"]   = {
@@ -55,7 +55,7 @@ nlohmann::json TextNoteAsset::toJson(CADacomb::Scene::ResourceStore& resourceSto
     return json;
 }
 
-void TextNoteAsset::fromJson(const nlohmann::json& json, const CADacomb::Scene::ResourceStore& resourceStore)
+void TextNoteAsset::fromJson(const nlohmann::json& json, const CADacomb::ResourceStore& resourceStore)
 {
     Asset::fromJson(json, resourceStore);
 
@@ -71,7 +71,7 @@ void TextNoteAsset::fromJson(const nlohmann::json& json, const CADacomb::Scene::
 }
 
 #ifdef ISTESTPROJECT
-#include "CADacomb/Scene/Storage/MemoryResourceStore.h"
+#include "CADacomb/Binary/Storage/MemoryResourceStore.h"
 
 #include <catch2/catch_test_macros.hpp>
 
@@ -89,8 +89,8 @@ TEST_CASE("TextNoteAsset/PortsAndJsonRoundTrip")
     CHECK(ports[1]->getType() == "Text");
     CHECK(ports[1]->getGender() == CADacomb::SceneGraph::PortGender::Male);
 
-    CADacomb::Scene::MemoryResourceStore store;
-    nlohmann::json                       json = original.toJson(store);
+    CADacomb::MemoryResourceStore store;
+    nlohmann::json                json = original.toJson(store);
 
     TextNoteAsset restored;
     restored.fromJson(json, store);

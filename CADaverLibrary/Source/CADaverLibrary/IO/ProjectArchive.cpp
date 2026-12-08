@@ -1,6 +1,6 @@
 ﻿#include "IO/ProjectArchive.h"
 
-#include "CADacomb/Scene/Storage/ZipResourceStore.h"
+#include "CADacomb/Binary/Storage/ZipResourceStore.h"
 #include "Database/Asset.h"
 #include "Database/Asset/CadaverAssetFactory.h"
 #include "Database/Database.h"
@@ -25,7 +25,7 @@ std::vector<uint8_t> ProjectArchive::saveToBytes(const Database& database) const
         }
     }
 
-    CADacomb::Scene::ZipResourceStore store;
+    CADacomb::ZipResourceStore store;
 
     nlohmann::json projectJson;
     projectJson["Format"]        = "CADaverProject";
@@ -43,7 +43,7 @@ std::vector<uint8_t> ProjectArchive::saveToBytes(const Database& database) const
 
 void ProjectArchive::loadFromBytes(const std::vector<uint8_t>& bytes, Database& database) const
 {
-    CADacomb::Scene::ZipResourceStore store;
+    CADacomb::ZipResourceStore store;
     store.fromBytes(bytes);
 
     std::vector<uint8_t> manifestBytes = store.read("project.json");

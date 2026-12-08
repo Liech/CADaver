@@ -46,7 +46,7 @@ void RigidBodyResource::setStatic(bool isStaticInput)
     markModified();
 }
 
-nlohmann::json RigidBodyResource::toJson(CADacomb::Scene::ResourceStore& resourceStore) const
+nlohmann::json RigidBodyResource::toJson(CADacomb::ResourceStore& resourceStore) const
 {
     nlohmann::json json = Asset::toJson(resourceStore);
     json["AssetData"]   = {
@@ -56,7 +56,7 @@ nlohmann::json RigidBodyResource::toJson(CADacomb::Scene::ResourceStore& resourc
     return json;
 }
 
-void RigidBodyResource::fromJson(const nlohmann::json& json, const CADacomb::Scene::ResourceStore& resourceStore)
+void RigidBodyResource::fromJson(const nlohmann::json& json, const CADacomb::ResourceStore& resourceStore)
 {
     Asset::fromJson(json, resourceStore);
 
@@ -72,7 +72,7 @@ void RigidBodyResource::fromJson(const nlohmann::json& json, const CADacomb::Sce
 }
 
 #ifdef ISTESTPROJECT
-#include "CADacomb/Scene/Storage/MemoryResourceStore.h"
+#include "CADacomb/Binary/Storage/MemoryResourceStore.h"
 
 #include <catch2/catch_test_macros.hpp>
 
@@ -90,8 +90,8 @@ TEST_CASE("RigidBodyResource/PortsAndJsonRoundTrip")
     CHECK(ports[0]->getGender() == CADacomb::SceneGraph::PortGender::Male);
     CHECK(ports[0]->getMaxLinks() == 1);
 
-    CADacomb::Scene::MemoryResourceStore store;
-    nlohmann::json                       json = original.toJson(store);
+    CADacomb::MemoryResourceStore store;
+    nlohmann::json                json = original.toJson(store);
 
     RigidBodyResource restored;
     restored.fromJson(json, store);
