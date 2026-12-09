@@ -49,6 +49,12 @@ PortTagFactory::PortTagFactory()
 
 PortTagFactory::~PortTagFactory() {}
 
+PortTagFactory& PortTagFactory::getInstance()
+{
+    static PortTagFactory instance;
+    return instance;
+}
+
 void PortTagFactory::registerTagByClass(const std::string& portClassName, std::function<std::unique_ptr<PortTag>(const std::shared_ptr<CADacomb::SceneGraph::Port>&)> creator)
 {
     if (creator)

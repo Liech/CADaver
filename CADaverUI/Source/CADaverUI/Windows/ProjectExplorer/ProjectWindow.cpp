@@ -3,6 +3,7 @@
 #include "CADacomb/Scene/SceneGraph/ConnectionMode.h"
 #include "Execution/GatedDatabase.h"
 #include "Windows/ProjectExplorer/PortTag/PortTag.h"
+#include "Windows/ProjectExplorer/PortTag/PortTagFactory.h"
 #include "Windows/Windows.h"
 
 #include <cstring>
@@ -80,7 +81,7 @@ void ProjectWindow::render()
             SceneGraphPortItem clickedPort;
             if (treeRenderer.consumePortClick(clickedPortNodeId, clickedPort) && viewModel.hasNode(clickedPortNodeId))
             {
-                std::unique_ptr<PortTag> tag = treeRenderer.getPortTagFactory().getTag(clickedPort.getPortObject());
+                std::unique_ptr<PortTag> tag = PortTagFactory::getInstance().getTag(clickedPort.getPortObject());
                 if (tag->hasContextMenu())
                 {
                     contextPortNode = clickedPortNodeId;
@@ -212,7 +213,7 @@ void ProjectWindow::renderPortContextMenu()
 
     if (viewModel.hasNode(contextPortNode))
     {
-        std::unique_ptr<PortTag> tag = treeRenderer.getPortTagFactory().getTag(contextPort.getPortObject());
+        std::unique_ptr<PortTag> tag = PortTagFactory::getInstance().getTag(contextPort.getPortObject());
         tag->renderContextMenu(*gatedDatabase, *windows);
     }
 

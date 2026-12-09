@@ -6,20 +6,27 @@
 #include <imgui.h>
 #include <string>
 
-// Renders port pills with background, directional gender triangles, and SVG icon while managing all layout and cursor positioning.
+// Renders port pills and modular tooltip parts while managing all internal layout factors and cursor positioning.
 class PortPillRenderer
 {
   public:
     PortPillRenderer(ImDrawList* draw, const ImVec2& startPos);
     virtual ~PortPillRenderer();
 
-    bool drawPill(const std::string& id, const std::string& iconName, CADacomb::SceneGraph::PortGender gender, bool isAttach, ImU32 bgColor, ImU32 fgColor);
+    bool  drawPill(const std::string& id, const std::string& iconName, CADacomb::SceneGraph::PortGender gender, bool isAttach, ImU32 bgColor, ImU32 fgColor);
+    float computePillWidth(CADacomb::SceneGraph::PortGender gender) const;
 
     void renderAttachmentBackground(ImU32 color, bool hovered) const;
     void renderLinkBackground(ImU32 color, bool hovered) const;
     void renderLeftTriangle(ImU32 color);
     void renderIcon(const std::string& iconName, ImU32 color);
     void renderRightTriangle(ImU32 color);
+
+    void beginTooltip(const std::string& title) const;
+    bool beginTooltipTable() const;
+    void renderTooltipRow(const std::string& label, const std::string& value) const;
+    void endTooltipTable() const;
+    void endTooltip(const std::string& description) const;
 
   private:
     ImVec2 computePillSize(bool hasLeftTriangle, bool hasRightTriangle);
@@ -39,6 +46,10 @@ class PortPillRenderer
     const float attachmentRoundingFactor = 0.5f;
     const float linkRoundingFactor       = 0.15f;
     const float hoverBorderThickness     = 1.5f;
+    const float tooltipWrapWidth         = 240.0f;
+    const float tooltipMinDividerWidth   = 180.0f;
+    const float tooltipDashLength        = 5.0f;
+    const float tooltipDashGap           = 4.0f;
 
     static SvgIconRenderer iconRenderer;
 };

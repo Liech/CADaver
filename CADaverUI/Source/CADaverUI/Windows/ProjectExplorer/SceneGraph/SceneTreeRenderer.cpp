@@ -2,8 +2,8 @@
 
 #include "CADacomb/Scene/SceneGraph/ConnectionMode.h"
 #include "Execution/GatedDatabase.h"
-#include "Utility/MatrixJson.h"
 #include "Windows/ProjectExplorer/PortTag/PortTag.h"
+#include "Windows/ProjectExplorer/PortTag/PortTagFactory.h"
 #include "Windows/ProjectExplorer/SceneGraph/SceneGraphConnectionItem.h"
 #include "Windows/ProjectExplorer/SceneGraph/SceneGraphNodeItem.h"
 #include "Windows/ProjectExplorer/SceneGraph/SceneGraphPortItem.h"
@@ -96,11 +96,6 @@ AssetCardFactory& SceneTreeRenderer::getCardFactory()
     return cardFactory;
 }
 
-const PortTagFactory& SceneTreeRenderer::getPortTagFactory() const
-{
-    return portTagRenderer.getTagFactory();
-}
-
 void SceneTreeRenderer::renderNodeCard(GatedDatabase&              gatedDatabase,
                                        Windows&                    windows,
                                        const SceneGraphViewModel&  model,
@@ -136,7 +131,6 @@ void SceneTreeRenderer::renderNodeCard(GatedDatabase&              gatedDatabase
       borderColor,
       disconnectLinkId,
       iconRenderer,
-      portTagRenderer,
       collapsedNodes,
       [this](const CADacomb::GUID& clickedId)
       {
@@ -144,8 +138,6 @@ void SceneTreeRenderer::renderNodeCard(GatedDatabase&              gatedDatabase
           hasRightClick  = true;
       },
       [this, &gatedDatabase, &model](const CADacomb::GUID& draggedId, const SceneGraphNodeItem& targetNode) { handleDropOnNode(gatedDatabase, model, draggedId, targetNode); },
-      [this, &gatedDatabase, &model, &node](const CADacomb::GUID& draggedId, const SceneGraphPortItem& targetPort) { connectDraggedToOutputPort(gatedDatabase, model, draggedId, node, targetPort); },
-      [this, &gatedDatabase, &model, &node](const CADacomb::GUID& draggedId, const SceneGraphPortItem& targetPort) { connectDraggedToInputPort(gatedDatabase, model, draggedId, node, targetPort); },
       [this](const CADacomb::GUID& clickedNodeId, const SceneGraphPortItem& port)
       {
           clickedPortNode = clickedNodeId;
@@ -173,7 +165,15 @@ void SceneTreeRenderer::handleSceneHeaderDropTarget(GatedDatabase& gatedDatabase
             const SceneGraphNodeItem& rootNode = model.getNodes()[model.getNodeIndex(model.getRootNode())];
             if (!rootNode.getOutputPorts().empty())
             {
-                connectDraggedToOutputPort(gatedDatabase, model, draggedId, rootNode, rootNode.getOutputPorts()[0]);
+                const SceneGraphPortItem& rootPort = rootNode.getOutputPorts()[0];
+                std::unique_ptr<PortTag>  tag      = PortTagFactory::getInstance().getTag(rootPort.getPortObject());
+                gatedDatabase.execute({
+                  {    "type",           "ConnectNodeToPort" },
+                  { "version",                             1 },
+                  {    "port", rootPort.getPort().toString() },
+                  {    "node",          draggedId.toString() },
+                  {    "mode",           tag->getModeLabel() }
+                });
             }
         }
     }
@@ -260,7 +260,14 @@ void SceneTreeRenderer::handleDropOnNode(GatedDatabase& gatedDatabase, const Sce
         {
             if (targetPort.getType() == draggedPort.getType())
             {
-                connectDraggedToOutputPort(gatedDatabase, model, draggedNodeId, targetNode, targetPort);
+                std::unique_ptr<PortTag> tag = PortTagFactory::getInstance().getTag(targetPort.getPortObject());
+                gatedDatabase.execute({
+                  {    "type",             "ConnectNodeToPort" },
+                  { "version",                               1 },
+                  {    "port", targetPort.getPort().toString() },
+                  {    "node",        draggedNodeId.toString() },
+                  {    "mode",             tag->getModeLabel() }
+                });
                 return;
             }
         }
@@ -272,207 +279,18 @@ void SceneTreeRenderer::handleDropOnNode(GatedDatabase& gatedDatabase, const Sce
         {
             if (targetPort.getType() == draggedPort.getType())
             {
-                connectDraggedToInputPort(gatedDatabase, model, draggedNodeId, targetNode, targetPort);
+                std::unique_ptr<PortTag> tag = PortTagFactory::getInstance().getTag(targetPort.getPortObject());
+                gatedDatabase.execute({
+                  {    "type",             "ConnectNodeToPort" },
+                  { "version",                               1 },
+                  {    "port", targetPort.getPort().toString() },
+                  {    "node",        draggedNodeId.toString() },
+                  {    "mode",             tag->getModeLabel() }
+                });
                 return;
             }
         }
     }
-}
-
-void SceneTreeRenderer::connectDraggedToOutputPort(GatedDatabase&             gatedDatabase,
-                                                   const SceneGraphViewModel& model,
-                                                   const CADacomb::GUID&      draggedNodeId,
-                                                   const SceneGraphNodeItem&  targetNode,
-                                                   const SceneGraphPortItem&  targetPort)
-{
-    if (!model.hasNode(draggedNodeId))
-    {
-        return;
-    }
-
-    const SceneGraphNodeItem& draggedNode = model.getNodes()[model.getNodeIndex(draggedNodeId)];
-    const SceneGraphPortItem* chosenPort  = nullptr;
-
-    for (const SceneGraphPortItem& inputPort : draggedNode.getInputPorts())
-    {
-        if (inputPort.getType() == targetPort.getType())
-        {
-            chosenPort = &inputPort;
-            break;
-        }
-    }
-
-    if (!chosenPort)
-    {
-        return;
-    }
-
-    std::unique_ptr<PortTag>             targetTag     = portTagRenderer.getTagFactory().getTag(targetPort.getPortObject());
-    CADacomb::SceneGraph::ConnectionMode effectiveMode = targetTag->getConnectionMode();
-
-    if (effectiveMode == CADacomb::SceneGraph::ConnectionMode::Attach && isAncestor(model, draggedNodeId, targetNode.getNode()))
-    {
-        return;
-    }
-
-    if (effectiveMode == CADacomb::SceneGraph::ConnectionMode::Attach)
-    {
-        gatedDatabase.execute({
-          {                   "type",                                     "ConnectPorts" },
-          {                "version",                                                  1 },
-          {                   "mode",      CADacomb::SceneGraph::toString(effectiveMode) },
-          {                 "parent",                    targetNode.getNode().toString() },
-          {             "parentPort",                    targetPort.getPort().toString() },
-          {       "parentParameters",  nlohmann::json(targetPort.getDefaultParameters()) },
-          {                  "child",                           draggedNodeId.toString() },
-          {              "childPort",                   chosenPort->getPort().toString() },
-          {        "childParameters", nlohmann::json(chosenPort->getDefaultParameters()) },
-          { "preserveWorldTransform",                                               true }
-        });
-        return;
-    }
-
-    if (targetPort.getMaxLinks() == 1)
-    {
-        for (const SceneGraphConnectionItem& conn : model.getConnections())
-        {
-            if (conn.getMode() == CADacomb::SceneGraph::ConnectionMode::Link && conn.getParent() == targetNode.getNode() && conn.getParentPort() == targetPort.getPort())
-            {
-                gatedDatabase.execute({
-                  {       "type",               "DisconnectPorts" },
-                  {    "version",                               1 },
-                  { "connection", conn.getConnection().toString() }
-                });
-            }
-        }
-    }
-
-    nlohmann::json canRes = gatedDatabase
-                              .execute({
-                                {       "type",                             "CanConnectPorts" },
-                                {    "version",                                             1 },
-                                {       "mode", CADacomb::SceneGraph::toString(effectiveMode) },
-                                {     "parent",               targetNode.getNode().toString() },
-                                { "parentPort",               targetPort.getPort().toString() },
-                                {      "child",                      draggedNodeId.toString() },
-                                {  "childPort",              chosenPort->getPort().toString() }
-    })
-                              .toJson();
-
-    if (canRes.at("type").get<std::string>() != "CanConnectPorts" || !canRes.at("canConnect").get<bool>())
-    {
-        return;
-    }
-
-    gatedDatabase.execute({
-      {             "type",                                     "ConnectPorts" },
-      {          "version",                                                  1 },
-      {             "mode",      CADacomb::SceneGraph::toString(effectiveMode) },
-      {           "parent",                    targetNode.getNode().toString() },
-      {       "parentPort",                    targetPort.getPort().toString() },
-      { "parentParameters",  nlohmann::json(targetPort.getDefaultParameters()) },
-      {            "child",                           draggedNodeId.toString() },
-      {        "childPort",                   chosenPort->getPort().toString() },
-      {  "childParameters", nlohmann::json(chosenPort->getDefaultParameters()) }
-    });
-}
-
-void SceneTreeRenderer::connectDraggedToInputPort(GatedDatabase&             gatedDatabase,
-                                                  const SceneGraphViewModel& model,
-                                                  const CADacomb::GUID&      draggedNodeId,
-                                                  const SceneGraphNodeItem&  targetNode,
-                                                  const SceneGraphPortItem&  targetPort)
-{
-    if (!model.hasNode(draggedNodeId))
-    {
-        return;
-    }
-
-    const SceneGraphNodeItem& draggedNode = model.getNodes()[model.getNodeIndex(draggedNodeId)];
-    const SceneGraphPortItem* sourcePort  = nullptr;
-
-    for (const SceneGraphPortItem& outputPort : draggedNode.getOutputPorts())
-    {
-        if (outputPort.getType() == targetPort.getType())
-        {
-            sourcePort = &outputPort;
-            break;
-        }
-    }
-
-    if (!sourcePort)
-    {
-        return;
-    }
-
-    std::unique_ptr<PortTag>             sourceTag     = portTagRenderer.getTagFactory().getTag(sourcePort->getPortObject());
-    CADacomb::SceneGraph::ConnectionMode effectiveMode = sourceTag->getConnectionMode();
-
-    if (effectiveMode == CADacomb::SceneGraph::ConnectionMode::Attach && isAncestor(model, targetNode.getNode(), draggedNodeId))
-    {
-        return;
-    }
-
-    if (effectiveMode == CADacomb::SceneGraph::ConnectionMode::Attach)
-    {
-        gatedDatabase.execute({
-          {                   "type",                                     "ConnectPorts" },
-          {                "version",                                                  1 },
-          {                   "mode",      CADacomb::SceneGraph::toString(effectiveMode) },
-          {                 "parent",                           draggedNodeId.toString() },
-          {             "parentPort",                   sourcePort->getPort().toString() },
-          {       "parentParameters", nlohmann::json(sourcePort->getDefaultParameters()) },
-          {                  "child",                    targetNode.getNode().toString() },
-          {              "childPort",                    targetPort.getPort().toString() },
-          {        "childParameters",  nlohmann::json(targetPort.getDefaultParameters()) },
-          { "preserveWorldTransform",                                               true }
-        });
-        return;
-    }
-
-    if (effectiveMode == CADacomb::SceneGraph::ConnectionMode::Link)
-    {
-        for (const SceneGraphConnectionItem& conn : model.getConnections())
-        {
-            if (conn.getMode() == CADacomb::SceneGraph::ConnectionMode::Link && conn.getChild() == targetNode.getNode() && conn.getChildPort() == targetPort.getPort())
-            {
-                gatedDatabase.execute({
-                  {       "type",               "DisconnectPorts" },
-                  {    "version",                               1 },
-                  { "connection", conn.getConnection().toString() }
-                });
-            }
-        }
-    }
-
-    nlohmann::json canRes = gatedDatabase
-                              .execute({
-                                {       "type",                             "CanConnectPorts" },
-                                {    "version",                                             1 },
-                                {       "mode", CADacomb::SceneGraph::toString(effectiveMode) },
-                                {     "parent",                      draggedNodeId.toString() },
-                                { "parentPort",              sourcePort->getPort().toString() },
-                                {      "child",               targetNode.getNode().toString() },
-                                {  "childPort",               targetPort.getPort().toString() }
-    })
-                              .toJson();
-
-    if (canRes.at("type").get<std::string>() != "CanConnectPorts" || !canRes.at("canConnect").get<bool>())
-    {
-        return;
-    }
-
-    gatedDatabase.execute({
-      {             "type",                                     "ConnectPorts" },
-      {          "version",                                                  1 },
-      {             "mode",      CADacomb::SceneGraph::toString(effectiveMode) },
-      {           "parent",                           draggedNodeId.toString() },
-      {       "parentPort",                   sourcePort->getPort().toString() },
-      { "parentParameters", nlohmann::json(sourcePort->getDefaultParameters()) },
-      {            "child",                    targetNode.getNode().toString() },
-      {        "childPort",                    targetPort.getPort().toString() },
-      {  "childParameters",  nlohmann::json(targetPort.getDefaultParameters()) }
-    });
 }
 
 bool SceneTreeRenderer::matchesFilterRecursive(const SceneGraphViewModel& model, size_t nodeIndex, std::unordered_set<size_t>& visited) const
@@ -516,31 +334,4 @@ bool SceneTreeRenderer::matchesFilter(const SceneGraphNodeItem& node) const
     std::transform(lowerType.begin(), lowerType.end(), lowerType.begin(), [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
 
     return lowerName.find(lowerFilter) != std::string::npos || lowerType.find(lowerFilter) != std::string::npos;
-}
-
-bool SceneTreeRenderer::isAncestor(const SceneGraphViewModel& model, const CADacomb::GUID& potentialAncestorId, const CADacomb::GUID& nodeId) const
-{
-    CADacomb::GUID                  current = nodeId;
-    std::unordered_set<std::string> seen;
-
-    while (!current.isEmpty() && seen.find(current.toString()) == seen.end())
-    {
-        seen.insert(current.toString());
-        if (current == potentialAncestorId)
-        {
-            return true;
-        }
-
-        CADacomb::GUID parentId;
-        for (const SceneGraphConnectionItem& conn : model.getConnections())
-        {
-            if (conn.getMode() == CADacomb::SceneGraph::ConnectionMode::Attach && conn.getChild() == current)
-            {
-                parentId = conn.getParent();
-                break;
-            }
-        }
-        current = parentId;
-    }
-    return false;
 }

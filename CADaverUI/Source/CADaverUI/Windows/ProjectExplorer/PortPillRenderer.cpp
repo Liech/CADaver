@@ -1,5 +1,7 @@
 #include "Windows/ProjectExplorer/PortPillRenderer.h"
 
+#include <algorithm>
+
 SvgIconRenderer PortPillRenderer::iconRenderer;
 
 PortPillRenderer::PortPillRenderer(ImDrawList* draw, const ImVec2& startPos)
@@ -41,6 +43,17 @@ bool PortPillRenderer::drawPill(const std::string& id, const std::string& iconNa
     }
 
     return hovered;
+}
+
+float PortPillRenderer::computePillWidth(CADacomb::SceneGraph::PortGender gender) const
+{
+    bool  hasLeftTriangle  = (gender == CADacomb::SceneGraph::PortGender::Male || gender == CADacomb::SceneGraph::PortGender::Neutral);
+    bool  hasRightTriangle = (gender == CADacomb::SceneGraph::PortGender::Female || gender == CADacomb::SceneGraph::PortGender::Neutral);
+    float padX             = lineHeight * paddingXFactor;
+    float iconSize         = lineHeight * iconSizeFactor;
+    float triW             = lineHeight * triangleWidthFactor;
+    float triGap           = lineHeight * triangleGapFactor;
+    return padX * 2.0f + iconSize + (hasLeftTriangle ? triW + triGap : 0.0f) + (hasRightTriangle ? triGap + triW : 0.0f);
 }
 
 void PortPillRenderer::renderAttachmentBackground(ImU32 color, bool hovered) const
@@ -90,6 +103,52 @@ void PortPillRenderer::renderRightTriangle(ImU32 color)
     float triH    = lineHeight * triangleHeightFactor;
     draw->AddTriangleFilled(ImVec2(cursorX, centerY - triH * 0.5f), ImVec2(cursorX + triW, centerY), ImVec2(cursorX, centerY + triH * 0.5f), color);
     cursorX += triW;
+}
+
+void PortPillRenderer::beginTooltip(const std::string& title) const
+{
+    ImGui::BeginTooltip();
+    ImGui::TextUnformatted(title.c_str());
+    ImGui::Spacing();
+}
+
+bool PortPillRenderer::beginTooltipTable() const
+{
+    return ImGui::BeginTable("##PortTooltipTable", 2, ImGuiTableFlags_BordersInnerV | ImGuiTableFlags_SizingFixedFit);
+}
+
+void PortPillRenderer::renderTooltipRow(const std::string& label, const std::string& value) const
+{
+    ImGui::TableNextRow();
+    ImGui::TableNextColumn();
+    ImGui::TextDisabled("%s", label.c_str());
+    ImGui::TableNextColumn();
+    ImGui::TextUnformatted(value.c_str());
+}
+
+void PortPillRenderer::endTooltipTable() const
+{
+    ImGui::EndTable();
+}
+
+void PortPillRenderer::endTooltip(const std::string& description) const
+{
+    ImGui::Spacing();
+    ImVec2      lineStart = ImGui::GetCursorScreenPos();
+    float       lineWidth = std::max(ImGui::GetContentRegionAvail().x, tooltipMinDividerWidth);
+    ImDrawList* drawList  = ImGui::GetWindowDrawList();
+    ImU32       dashColor = IM_COL32(150, 158, 170, 160);
+    for (float x = 0.0f; x < lineWidth; x += tooltipDashLength + tooltipDashGap)
+    {
+        float xEnd = std::min(x + tooltipDashLength, lineWidth);
+        drawList->AddLine(ImVec2(lineStart.x + x, lineStart.y), ImVec2(lineStart.x + xEnd, lineStart.y), dashColor, 1.0f);
+    }
+    ImGui::Dummy(ImVec2(lineWidth, 4.0f));
+
+    ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + tooltipWrapWidth);
+    ImGui::TextDisabled("%s", description.c_str());
+    ImGui::PopTextWrapPos();
+    ImGui::EndTooltip();
 }
 
 ImVec2 PortPillRenderer::computePillSize(bool hasLeftTriangle, bool hasRightTriangle)

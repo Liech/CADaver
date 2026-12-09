@@ -23,6 +23,7 @@ class PortTag
     virtual std::string                          getDescription() const     = 0;
 
     virtual void render() const                                                          = 0;
+    virtual void handleDragDrop(GatedDatabase& gatedDatabase) const                      = 0;
     virtual bool hasContextMenu() const                                                  = 0;
     virtual void renderContextMenu(GatedDatabase& gatedDatabase, Windows& windows) const = 0;
 };

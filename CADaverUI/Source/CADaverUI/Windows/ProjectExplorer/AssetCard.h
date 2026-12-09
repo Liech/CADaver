@@ -5,9 +5,9 @@
 #include <functional>
 #include <imgui.h>
 #include <unordered_set>
+#include <vector>
 
 class GatedDatabase;
-class PortTagRenderer;
 class SceneGraphNodeItem;
 class SceneGraphPortItem;
 class SceneGraphViewModel;
@@ -28,12 +28,9 @@ class AssetCard
                 ImU32                                                                        borderColor,
                 const CADacomb::GUID&                                                        disconnectLinkId,
                 SvgIconRenderer&                                                             iconRenderer,
-                const PortTagRenderer&                                                       portTagRenderer,
                 std::unordered_set<std::string>&                                             collapsedNodes,
                 const std::function<void(const CADacomb::GUID&)>&                            onRightClick,
                 const std::function<void(const CADacomb::GUID&, const SceneGraphNodeItem&)>& onDropOnNode,
-                const std::function<void(const CADacomb::GUID&, const SceneGraphPortItem&)>& onDropOnOutputPort,
-                const std::function<void(const CADacomb::GUID&, const SceneGraphPortItem&)>& onDropOnInputPort,
                 const std::function<void(const CADacomb::GUID&, const SceneGraphPortItem&)>& onClickOutputPort,
                 const std::function<void(size_t, ImU32, const CADacomb::GUID&)>&             onRenderChildCard) const;
 
@@ -45,5 +42,16 @@ class AssetCard
     virtual void renderCustomBody(GatedDatabase& gatedDatabase, const SceneGraphNodeItem& node) const;
 
   private:
-    ImU32 findPortColor(const SceneGraphNodeItem& node, const CADacomb::GUID& portId) const;
+    size_t countPortConnections(const SceneGraphViewModel& model, const SceneGraphNodeItem& node, const SceneGraphPortItem& port, bool isOutput) const;
+    void   renderPortList(GatedDatabase&                                                               gatedDatabase,
+                          const SceneGraphViewModel&                                                   model,
+                          const SceneGraphNodeItem&                                                    node,
+                          const std::vector<SceneGraphPortItem>&                                       ports,
+                          bool                                                                         isOutput,
+                          float                                                                        startX,
+                          float                                                                        maxWidth,
+                          float&                                                                       currentX,
+                          bool&                                                                        hasAnyPill,
+                          const std::function<void(const CADacomb::GUID&, const SceneGraphPortItem&)>& onClick) const;
+    ImU32  findPortColor(const SceneGraphNodeItem& node, const CADacomb::GUID& portId) const;
 };

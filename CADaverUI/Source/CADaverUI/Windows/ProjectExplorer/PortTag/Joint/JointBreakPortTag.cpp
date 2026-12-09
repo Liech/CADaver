@@ -55,42 +55,35 @@ void JointBreakPortTag::render() const
 
     if (hovered)
     {
-        ImGui::BeginTooltip();
-        ImGui::TextUnformatted(port->getName().c_str());
-        ImGui::Spacing();
-        if (ImGui::BeginTable("##PortTooltipTable", 2, ImGuiTableFlags_BordersInnerV | ImGuiTableFlags_SizingFixedFit))
+        pillRenderer.beginTooltip(port->getName());
+        if (pillRenderer.beginTooltipTable())
         {
-            ImGui::TableNextRow();
-            ImGui::TableNextColumn();
-            ImGui::TextDisabled("Adapter");
-            ImGui::TableNextColumn();
-            ImGui::TextUnformatted(CADacomb::SceneGraph::toString(gender).c_str());
-
-            ImGui::TableNextRow();
-            ImGui::TableNextColumn();
-            ImGui::TextDisabled("Type");
-            ImGui::TableNextColumn();
-            ImGui::TextUnformatted(port->getType().c_str());
-
-            ImGui::TableNextRow();
-            ImGui::TableNextColumn();
-            ImGui::TextDisabled("Mode");
-            ImGui::TableNextColumn();
-            ImGui::TextUnformatted("Link");
-
-            ImGui::TableNextRow();
-            ImGui::TableNextColumn();
-            ImGui::TextDisabled("Port");
-            ImGui::TableNextColumn();
-            ImGui::TextUnformatted(port->getClassName().c_str());
-
-            ImGui::EndTable();
+            pillRenderer.renderTooltipRow("Adapter", CADacomb::SceneGraph::toString(gender));
+            pillRenderer.renderTooltipRow("Type", port->getType());
+            pillRenderer.renderTooltipRow("Mode", "Link");
+            pillRenderer.renderTooltipRow("Port", port->getClassName());
+            pillRenderer.endTooltipTable();
         }
-        ImGui::Spacing();
-        ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + 240.0f);
-        ImGui::TextDisabled("%s", "Links force/torque breaking thresholds to this joint.");
-        ImGui::PopTextWrapPos();
-        ImGui::EndTooltip();
+        pillRenderer.endTooltip("Links force/torque breaking thresholds to this joint.");
+    }
+}
+
+void JointBreakPortTag::handleDragDrop(GatedDatabase& gatedDatabase) const
+{
+    if (ImGui::BeginDragDropTarget())
+    {
+        if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload("SCENEGRAPH_NODE"))
+        {
+            std::string draggedNodeId(static_cast<const char*>(payload->Data));
+            gatedDatabase.execute({
+              {    "type",      "ConnectNodeToPort" },
+              { "version",                        1 },
+              {    "port", port->getId().toString() },
+              {    "node",            draggedNodeId },
+              {    "mode",                   "Link" }
+            });
+        }
+        ImGui::EndDragDropTarget();
     }
 }
 

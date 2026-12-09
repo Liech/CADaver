@@ -2,13 +2,17 @@
 
 #include "CADacomb/Scene/SceneGraph/ConnectionMode.h"
 #include "Execution/GatedDatabase.h"
-#include "Windows/ProjectExplorer/PortTagRenderer.h"
+#include "Windows/ProjectExplorer/PortPillRenderer.h"
+#include "Windows/ProjectExplorer/PortTag/PortTag.h"
+#include "Windows/ProjectExplorer/PortTag/PortTagFactory.h"
 #include "Windows/ProjectExplorer/SceneGraph/SceneGraphConnectionItem.h"
 #include "Windows/ProjectExplorer/SceneGraph/SceneGraphNodeItem.h"
 #include "Windows/ProjectExplorer/SceneGraph/SceneGraphPortItem.h"
 #include "Windows/ProjectExplorer/SceneGraph/SceneGraphViewModel.h"
 #include "Windows/ProjectExplorer/SvgIconRenderer.h"
 
+#include <limits>
+#include <memory>
 #include <string>
 #include <vector>
 
@@ -23,12 +27,9 @@ void AssetCard::render(GatedDatabase&                                           
                        ImU32                                                                        borderColor,
                        const CADacomb::GUID&                                                        disconnectLinkId,
                        SvgIconRenderer&                                                             iconRenderer,
-                       const PortTagRenderer&                                                       portTagRenderer,
                        std::unordered_set<std::string>&                                             collapsedNodes,
                        const std::function<void(const CADacomb::GUID&)>&                            onRightClick,
                        const std::function<void(const CADacomb::GUID&, const SceneGraphNodeItem&)>& onDropOnNode,
-                       const std::function<void(const CADacomb::GUID&, const SceneGraphPortItem&)>& onDropOnOutputPort,
-                       const std::function<void(const CADacomb::GUID&, const SceneGraphPortItem&)>& onDropOnInputPort,
                        const std::function<void(const CADacomb::GUID&, const SceneGraphPortItem&)>& onClickOutputPort,
                        const std::function<void(size_t, ImU32, const CADacomb::GUID&)>&             onRenderChildCard) const
 {
@@ -187,7 +188,10 @@ void AssetCard::render(GatedDatabase&                                           
         renderCustomBody(gatedDatabase, node);
 
         float availWidth = ImGui::GetContentRegionAvail().x - (nameStartX - ImGui::GetCursorPosX());
-        portTagRenderer.render(model, node, nameStartX, availWidth, iconRenderer, onDropOnOutputPort, onDropOnInputPort, onClickOutputPort);
+        float currentX   = 0.0f;
+        bool  hasAnyPill = false;
+        renderPortList(gatedDatabase, model, node, node.getOutputPorts(), true, nameStartX, availWidth, currentX, hasAnyPill, onClickOutputPort);
+        renderPortList(gatedDatabase, model, node, node.getInputPorts(), false, nameStartX, availWidth, currentX, hasAnyPill, nullptr);
 
         if (hasSubtree && isExpanded)
         {
@@ -248,6 +252,82 @@ void AssetCard::renderContextMenuItems(GatedDatabase&, Windows&, const SceneGrap
 void AssetCard::onDoubleClick(GatedDatabase&, Windows&, const SceneGraphNodeItem&) const {}
 
 void AssetCard::renderCustomBody(GatedDatabase&, const SceneGraphNodeItem&) const {}
+
+size_t AssetCard::countPortConnections(const SceneGraphViewModel& model, const SceneGraphNodeItem& node, const SceneGraphPortItem& port, bool isOutput) const
+{
+    size_t count = 0;
+    for (const SceneGraphConnectionItem& conn : model.getConnections())
+    {
+        if (isOutput)
+        {
+            if (conn.getParent() == node.getNode() && conn.getParentPort() == port.getPort())
+            {
+                count++;
+            }
+        }
+        else
+        {
+            if (conn.getChild() == node.getNode() && conn.getChildPort() == port.getPort())
+            {
+                count++;
+            }
+        }
+    }
+    return count;
+}
+
+void AssetCard::renderPortList(GatedDatabase&                                                               gatedDatabase,
+                               const SceneGraphViewModel&                                                   model,
+                               const SceneGraphNodeItem&                                                    node,
+                               const std::vector<SceneGraphPortItem>&                                       ports,
+                               bool                                                                         isOutput,
+                               float                                                                        startX,
+                               float                                                                        maxWidth,
+                               float&                                                                       currentX,
+                               bool&                                                                        hasAnyPill,
+                               const std::function<void(const CADacomb::GUID&, const SceneGraphPortItem&)>& onClick) const
+{
+    float            lineHeight = ImGui::GetTextLineHeight();
+    float            spacingX   = lineHeight * 0.25f;
+    PortPillRenderer pillMetrics(ImGui::GetWindowDrawList(), ImGui::GetCursorScreenPos());
+
+    for (const SceneGraphPortItem& port : ports)
+    {
+        std::unique_ptr<PortTag> tag   = PortTagFactory::getInstance().getTag(port.getPortObject());
+        size_t                   count = countPortConnections(model, node, port, isOutput);
+        size_t                   limit = tag->getConnectionLimit();
+        if ((!isOutput && tag->isAttachPort()) || (limit != std::numeric_limits<size_t>::max() && count >= limit))
+        {
+            continue;
+        }
+
+        float pillWidth = pillMetrics.computePillWidth(port.getGender());
+        if (!hasAnyPill)
+        {
+            ImGui::SetCursorPosX(startX);
+        }
+        else if (currentX + spacingX + pillWidth <= maxWidth)
+        {
+            ImGui::SameLine(0.0f, spacingX);
+            currentX += spacingX;
+        }
+        else
+        {
+            ImGui::SetCursorPosX(startX);
+            currentX = 0.0f;
+        }
+
+        tag->render();
+        if ((ImGui::IsItemClicked(ImGuiMouseButton_Left) || ImGui::IsItemClicked(ImGuiMouseButton_Right)) && onClick)
+        {
+            onClick(node.getNode(), port);
+        }
+        tag->handleDragDrop(gatedDatabase);
+
+        currentX += pillWidth;
+        hasAnyPill = true;
+    }
+}
 
 ImU32 AssetCard::findPortColor(const SceneGraphNodeItem& node, const CADacomb::GUID& portId) const
 {

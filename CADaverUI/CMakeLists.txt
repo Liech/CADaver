@@ -297,8 +297,6 @@ set(Windows_ProjectExplorer_Files
     "Source/CADaverUI/Windows/ProjectExplorer/AssetCardFactory.cpp"
     "Source/CADaverUI/Windows/ProjectExplorer/PortPillRenderer.h"
     "Source/CADaverUI/Windows/ProjectExplorer/PortPillRenderer.cpp"
-    "Source/CADaverUI/Windows/ProjectExplorer/PortTagRenderer.h"
-    "Source/CADaverUI/Windows/ProjectExplorer/PortTagRenderer.cpp"
     "Source/CADaverUI/Windows/ProjectExplorer/ProgressAssetCard.h"
     "Source/CADaverUI/Windows/ProjectExplorer/ProgressAssetCard.cpp"
     "Source/CADaverUI/Windows/ProjectExplorer/ProjectWindow.h"

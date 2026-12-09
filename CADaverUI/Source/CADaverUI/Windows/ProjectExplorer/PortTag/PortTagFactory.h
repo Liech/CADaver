@@ -15,6 +15,8 @@ class PortTagFactory
     PortTagFactory();
     virtual ~PortTagFactory();
 
+    static PortTagFactory& getInstance();
+
     void registerTagByClass(const std::string& portClassName, std::function<std::unique_ptr<PortTag>(const std::shared_ptr<CADacomb::SceneGraph::Port>&)> creator);
     void registerTagByType(const std::string& portType, std::function<std::unique_ptr<PortTag>(const std::shared_ptr<CADacomb::SceneGraph::Port>&)> creator);
 

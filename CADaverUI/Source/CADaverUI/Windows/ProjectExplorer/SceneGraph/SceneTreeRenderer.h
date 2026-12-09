@@ -2,7 +2,6 @@
 
 #include "CADacomb/Util/GUID.h"
 #include "Windows/ProjectExplorer/AssetCardFactory.h"
-#include "Windows/ProjectExplorer/PortTagRenderer.h"
 #include "Windows/ProjectExplorer/SceneGraph/SceneGraphPortItem.h"
 #include "Windows/ProjectExplorer/SvgIconRenderer.h"
 
@@ -29,12 +28,11 @@ class SceneTreeRenderer
     void render(GatedDatabase& gatedDatabase, Windows& windows, const SceneGraphViewModel& model);
     void detachNode(GatedDatabase& gatedDatabase, const SceneGraphViewModel& model, const CADacomb::GUID& nodeId) const;
 
-    const std::string&    getFilter() const;
-    void                  setFilter(const std::string& filter);
-    bool                  consumeRightClickNode(CADacomb::GUID& outNodeId);
-    bool                  consumePortClick(CADacomb::GUID& outNodeId, SceneGraphPortItem& outPort);
-    AssetCardFactory&     getCardFactory();
-    const PortTagFactory& getPortTagFactory() const;
+    const std::string& getFilter() const;
+    void               setFilter(const std::string& filter);
+    bool               consumeRightClickNode(CADacomb::GUID& outNodeId);
+    bool               consumePortClick(CADacomb::GUID& outNodeId, SceneGraphPortItem& outPort);
+    AssetCardFactory&  getCardFactory();
 
   private:
     void renderNodeCard(GatedDatabase&              gatedDatabase,
@@ -47,22 +45,10 @@ class SceneTreeRenderer
     void handleSceneHeaderDropTarget(GatedDatabase& gatedDatabase, const SceneGraphViewModel& model);
     void handleDetachDropTarget(GatedDatabase& gatedDatabase, const SceneGraphViewModel& model);
     void handleDropOnNode(GatedDatabase& gatedDatabase, const SceneGraphViewModel& model, const CADacomb::GUID& draggedNodeId, const SceneGraphNodeItem& targetNode);
-    void connectDraggedToOutputPort(GatedDatabase&             gatedDatabase,
-                                    const SceneGraphViewModel& model,
-                                    const CADacomb::GUID&      draggedNodeId,
-                                    const SceneGraphNodeItem&  targetNode,
-                                    const SceneGraphPortItem&  targetPort);
-    void connectDraggedToInputPort(GatedDatabase&             gatedDatabase,
-                                   const SceneGraphViewModel& model,
-                                   const CADacomb::GUID&      draggedNodeId,
-                                   const SceneGraphNodeItem&  targetNode,
-                                   const SceneGraphPortItem&  targetPort);
     bool matchesFilterRecursive(const SceneGraphViewModel& model, size_t nodeIndex, std::unordered_set<size_t>& visited) const;
     bool matchesFilter(const SceneGraphNodeItem& node) const;
-    bool isAncestor(const SceneGraphViewModel& model, const CADacomb::GUID& potentialAncestorId, const CADacomb::GUID& nodeId) const;
 
     SvgIconRenderer                 iconRenderer;
-    PortTagRenderer                 portTagRenderer;
     AssetCardFactory                cardFactory;
     std::unordered_set<std::string> collapsedNodes;
     std::string                     filter;

@@ -21,6 +21,7 @@ class LinkPortTag : public PortTag
     std::string                          getDescription() const override;
 
     void render() const override;
+    void handleDragDrop(GatedDatabase& gatedDatabase) const override;
     bool hasContextMenu() const override;
     void renderContextMenu(GatedDatabase& gatedDatabase, Windows& windows) const override;
 

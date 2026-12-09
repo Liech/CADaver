@@ -68,6 +68,7 @@
 #include "Commands/Project/RemoveAssetCommand.h"
 #include "Commands/Project/RenameAssetCommand.h"
 #include "Commands/Project/SetAssetVisibilityCommand.h"
+#include "Commands/SceneGraph/ConnectNodeToPortCommand.h"
 #include "Commands/SceneGraph/ConnectPortsCommand.h"
 #include "Commands/SceneGraph/CreateNodeCommand.h"
 #include "Commands/SceneGraph/DisconnectPortsCommand.h"
@@ -229,6 +230,7 @@ void CommandFactory::registerCommands()
     registerCommand("PickAsset", []() { return std::make_unique<PickAssetCommand>(); });
     registerCommand("StepTime", []() { return std::make_unique<StepTimeCommand>(); });
     registerCommand("GetCurrentTime", []() { return std::make_unique<GetCurrentTimeCommand>(); });
+    registerCommand("ConnectNodeToPort", []() { return std::make_unique<ConnectNodeToPortCommand>(); });
     registerCommand("ConnectPorts", []() { return std::make_unique<ConnectPortsCommand>(); });
     registerCommand("CreateNode", []() { return std::make_unique<CreateNodeCommand>(); });
     registerCommand("DisconnectPorts", []() { return std::make_unique<DisconnectPortsCommand>(); });

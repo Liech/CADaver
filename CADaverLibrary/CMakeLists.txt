@@ -218,6 +218,8 @@ set(Command_Physics_Joint_Update_Files
 source_group("Source/Commands/Physics/Joint/Update" FILES ${Command_Physics_Joint_Update_Files})
 
 set(Command_SceneGraph_Files
+    "Source/CADaverLibrary/Commands/SceneGraph/ConnectNodeToPortCommand.h"
+    "Source/CADaverLibrary/Commands/SceneGraph/ConnectNodeToPortCommand.cpp"
     "Source/CADaverLibrary/Commands/SceneGraph/ConnectPortsCommand.h"
     "Source/CADaverLibrary/Commands/SceneGraph/ConnectPortsCommand.cpp"
     "Source/CADaverLibrary/Commands/SceneGraph/CreateNodeCommand.h"
