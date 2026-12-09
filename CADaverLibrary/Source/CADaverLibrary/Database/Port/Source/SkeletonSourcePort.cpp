@@ -1,4 +1,4 @@
-﻿#include "Database/Port/Source/SkeletonSourcePort.h"
+#include "Database/Port/Source/SkeletonSourcePort.h"
 
 #include <limits>
 
@@ -39,7 +39,7 @@ size_t SkeletonSourcePort::getMaxLinks() const
     return std::numeric_limits<size_t>::max();
 }
 
-glm::dmat4 SkeletonSourcePort::evaluate(const std::vector<double>&) const
+glm::dmat4 SkeletonSourcePort::portToMatrix(const std::vector<double>&) const
 {
     return glm::dmat4(1.0);
 }

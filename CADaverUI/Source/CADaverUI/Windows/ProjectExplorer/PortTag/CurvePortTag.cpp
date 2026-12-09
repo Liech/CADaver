@@ -2,11 +2,9 @@
 
 #include "CADacomb/Scene/SceneGraph/Port/PortGender.h"
 #include "Execution/GatedDatabase.h"
-#include "Utility/MatrixJson.h"
 #include "Windows/Asset/Joint/JointEditWindow.h"
 #include "Windows/Asset/TextNoteEditWindow.h"
 #include "Windows/ProjectExplorer/PortPillRenderer.h"
-#include "Windows/ProjectExplorer/SceneGraph/SceneGraphNodeItem.h"
 #include "Windows/Windows.h"
 
 #include <imgui.h>
@@ -16,16 +14,10 @@
 
 CurvePortTag::CurvePortTag(const std::shared_ptr<CurvePort>& port)
   : port(port)
-  , baseTag(port)
 {
 }
 
 CurvePortTag::~CurvePortTag() {}
-
-bool CurvePortTag::canAcceptDrop(const SceneGraphViewModel& model, const SceneGraphNodeItem& targetNode, const CADacomb::GUID& draggedNodeId, bool isOutput) const
-{
-    return baseTag.canAcceptDrop(model, targetNode, draggedNodeId, isOutput);
-}
 
 bool CurvePortTag::isAttachPort() const
 {
@@ -110,15 +102,25 @@ void CurvePortTag::render() const
     }
 }
 
-bool CurvePortTag::hasContextMenu(const SceneGraphNodeItem& node) const
+bool CurvePortTag::hasContextMenu() const
 {
-    (void)node;
     return true;
 }
 
-void CurvePortTag::renderContextMenu(GatedDatabase& gatedDatabase, Windows& windows, const SceneGraphNodeItem& node) const
+void CurvePortTag::renderContextMenu(GatedDatabase& gatedDatabase, Windows& windows) const
 {
-    const CADacomb::GUID& nodeId = node.getNode();
+    nlohmann::json ownerRes = gatedDatabase
+                                .execute({
+                                  {    "type",           "GetPortOwner" },
+                                  { "version",                        1 },
+                                  {    "port", port->getId().toString() }
+    })
+                                .toJson();
+    if (ownerRes.at("type").get<std::string>() != "GetPortOwner")
+    {
+        return;
+    }
+    CADacomb::GUID nodeId(ownerRes.at("node").get<std::string>());
 
     if (ImGui::MenuItem("Add Node"))
     {
@@ -174,45 +176,4 @@ void CurvePortTag::renderContextMenu(GatedDatabase& gatedDatabase, Windows& wind
             }
         }
     }
-}
-
-void CurvePortTag::computeAttachBinding(GatedDatabase&        gatedDatabase,
-                                        const CADacomb::GUID& parentNodeId,
-                                        const CADacomb::GUID& childNodeId,
-                                        std::vector<double>&  outParentParameters,
-                                        glm::dmat4&           outLocalOffset) const
-{
-    outParentParameters = port->getDefaultParameters();
-    outLocalOffset      = glm::dmat4(1.0);
-
-    nlohmann::json childTfRes  = gatedDatabase
-                                   .execute({
-                                     {    "type",         "GetTransform" },
-                                     { "version",                      1 },
-                                     {    "node", childNodeId.toString() }
-    })
-                                   .toJson();
-    nlohmann::json parentTfRes = gatedDatabase
-                                   .execute({
-                                     {    "type",          "GetTransform" },
-                                     { "version",                       1 },
-                                     {    "node", parentNodeId.toString() }
-    })
-                                   .toJson();
-
-    if (childTfRes.at("type").get<std::string>() != "GetTransform" || parentTfRes.at("type").get<std::string>() != "GetTransform")
-    {
-        return;
-    }
-
-    glm::dmat4 childWorld  = MatrixJson::fromJson(childTfRes.at("transform"));
-    glm::dmat4 parentWorld = MatrixJson::fromJson(parentTfRes.at("transform"));
-
-    const CADacomb::CAD::SplineSampler& sampler       = port->getSampler();
-    glm::dvec3                          childLocalPos = glm::dvec3(glm::inverse(parentWorld) * childWorld[3]);
-    double                              startProgress = sampler.findClosestProgress(childLocalPos);
-    outParentParameters                               = { startProgress, 0.0 };
-    glm::dmat4 portMatrix                             = sampler.getTransform(startProgress, 0.0);
-
-    outLocalOffset = glm::inverse(parentWorld * portMatrix) * childWorld;
 }

@@ -1,4 +1,4 @@
-﻿#include "Commands/SceneGraph/GetNodeConnectionsCommand.h"
+﻿#include "Commands/SceneGraph/Query/GetNodeConnectionsCommand.h"
 
 #include "CADacomb/Scene/SceneGraph/SceneGraph.h"
 #include "Database/Database.h"

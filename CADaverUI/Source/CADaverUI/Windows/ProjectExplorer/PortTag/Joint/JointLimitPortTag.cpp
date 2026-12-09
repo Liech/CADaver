@@ -4,7 +4,6 @@
 #include "Execution/GatedDatabase.h"
 #include "Windows/Asset/Joint/JointLimitEditWindow.h"
 #include "Windows/ProjectExplorer/PortPillRenderer.h"
-#include "Windows/ProjectExplorer/SceneGraph/SceneGraphNodeItem.h"
 #include "Windows/Windows.h"
 
 #include <imgui.h>
@@ -14,16 +13,10 @@
 
 JointLimitPortTag::JointLimitPortTag(const std::shared_ptr<CADacomb::SceneGraph::Port>& port)
   : port(port)
-  , defaultTag(port)
 {
 }
 
 JointLimitPortTag::~JointLimitPortTag() {}
-
-bool JointLimitPortTag::canAcceptDrop(const SceneGraphViewModel& model, const SceneGraphNodeItem& targetNode, const CADacomb::GUID& draggedNodeId, bool isOutput) const
-{
-    return defaultTag.canAcceptDrop(model, targetNode, draggedNodeId, isOutput);
-}
 
 bool JointLimitPortTag::isAttachPort() const
 {
@@ -102,32 +95,44 @@ void JointLimitPortTag::render() const
     }
 }
 
-bool JointLimitPortTag::hasContextMenu(const SceneGraphNodeItem& node) const
+bool JointLimitPortTag::hasContextMenu() const
 {
-    (void)node;
     return true;
 }
 
-void JointLimitPortTag::renderContextMenu(GatedDatabase& gatedDatabase, Windows& windows, const SceneGraphNodeItem& node) const
+void JointLimitPortTag::renderContextMenu(GatedDatabase& gatedDatabase, Windows& windows) const
 {
+    nlohmann::json ownerRes = gatedDatabase
+                                .execute({
+                                  {    "type",           "GetPortOwner" },
+                                  { "version",                        1 },
+                                  {    "port", port->getId().toString() }
+    })
+                                .toJson();
+    if (ownerRes.at("type").get<std::string>() != "GetPortOwner")
+    {
+        return;
+    }
+    std::string nodeIdStr = ownerRes.at("node").get<std::string>();
+
     if (ImGui::MenuItem("Add Joint Limit..."))
     {
         nlohmann::json result = gatedDatabase
                                   .execute({
-                                    {          "type",        "CreateJointLimit" },
-                                    {       "version",                         1 },
-                                    {          "name",              "JointLimit" },
-                                    {          "axis",                "AngularZ" },
-                                    {      "hardMode",                 "Limited" },
-                                    {       "hardMin",                      -1.0 },
-                                    {       "hardMax",                       1.0 },
-                                    {   "softEnabled",                     false },
-                                    {       "softMin",                      -0.5 },
-                                    {       "softMax",                       0.5 },
-                                    { "softStiffness",                      20.0 },
-                                    {   "softDamping",                       2.0 },
-                                    {      "friction",                       0.0 },
-                                    {        "target", node.getNode().toString() }
+                                    {          "type", "CreateJointLimit" },
+                                    {       "version",                  1 },
+                                    {          "name",       "JointLimit" },
+                                    {          "axis",         "AngularZ" },
+                                    {      "hardMode",          "Limited" },
+                                    {       "hardMin",               -1.0 },
+                                    {       "hardMax",                1.0 },
+                                    {   "softEnabled",              false },
+                                    {       "softMin",               -0.5 },
+                                    {       "softMax",                0.5 },
+                                    { "softStiffness",               20.0 },
+                                    {   "softDamping",                2.0 },
+                                    {      "friction",                0.0 },
+                                    {        "target",          nodeIdStr }
         })
                                   .toJson();
         if (result.at("type").get<std::string>() == "CreateJointLimit")
@@ -140,13 +145,4 @@ void JointLimitPortTag::renderContextMenu(GatedDatabase& gatedDatabase, Windows&
             }
         }
     }
-}
-
-void JointLimitPortTag::computeAttachBinding(GatedDatabase&        gatedDatabase,
-                                             const CADacomb::GUID& parentNodeId,
-                                             const CADacomb::GUID& childNodeId,
-                                             std::vector<double>&  outParentParameters,
-                                             glm::dmat4&           outLocalOffset) const
-{
-    defaultTag.computeAttachBinding(gatedDatabase, parentNodeId, childNodeId, outParentParameters, outLocalOffset);
 }

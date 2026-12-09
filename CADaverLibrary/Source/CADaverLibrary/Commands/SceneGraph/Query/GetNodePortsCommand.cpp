@@ -1,4 +1,4 @@
-﻿#include "Commands/SceneGraph/GetNodePortsCommand.h"
+﻿#include "Commands/SceneGraph/Query/GetNodePortsCommand.h"
 
 #include "CADacomb/Scene/SceneGraph/SceneGraph.h"
 #include "Database/Database.h"

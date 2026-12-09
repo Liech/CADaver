@@ -355,6 +355,8 @@ set(Windows_ProjectExplorer_PortTag_Files
     "Source/CADaverUI/Windows/ProjectExplorer/PortTag/FixedPortTag.cpp"
     "Source/CADaverUI/Windows/ProjectExplorer/PortTag/LinkPortTag.h"
     "Source/CADaverUI/Windows/ProjectExplorer/PortTag/LinkPortTag.cpp"
+    "Source/CADaverUI/Windows/ProjectExplorer/PortTag/OriginPortTag.h"
+    "Source/CADaverUI/Windows/ProjectExplorer/PortTag/OriginPortTag.cpp"
     "Source/CADaverUI/Windows/ProjectExplorer/PortTag/PhysicsPortTag.h"
     "Source/CADaverUI/Windows/ProjectExplorer/PortTag/PhysicsPortTag.cpp"
     "Source/CADaverUI/Windows/ProjectExplorer/PortTag/PortTag.h"

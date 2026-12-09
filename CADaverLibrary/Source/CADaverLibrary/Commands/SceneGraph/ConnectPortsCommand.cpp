@@ -1,5 +1,6 @@
 ﻿#include "Commands/SceneGraph/ConnectPortsCommand.h"
 
+#include "CADacomb/Scene/SceneGraph/Port/FixedPort.h"
 #include "Database/Asset.h"
 #include "Database/Database.h"
 #include "Database/Project.h"
@@ -48,27 +49,54 @@ std::string ConnectPortsCommand::getDescription() const
 
 void ConnectPortsCommand::setInput(const Polyglot::Node& input)
 {
-    mode             = CADacomb::SceneGraph::connectionModeFromString(input["mode"].asString());
-    parent           = CADacomb::GUID(input["parent"].asString());
-    parentPort       = CADacomb::GUID(input["parentPort"].asString());
-    parentParameters = input["parentParameters"].toJson().get<std::vector<double>>();
-    child            = CADacomb::GUID(input["child"].asString());
-    childPort        = CADacomb::GUID(input["childPort"].asString());
-    childParameters  = input["childParameters"].toJson().get<std::vector<double>>();
-    localOffset      = input.contains("localOffset") ? MatrixJson::fromJson(input["localOffset"].toJson()) : glm::dmat4(1.0);
+    mode                   = CADacomb::SceneGraph::connectionModeFromString(input["mode"].asString());
+    parent                 = CADacomb::GUID(input["parent"].asString());
+    parentPort             = CADacomb::GUID(input["parentPort"].asString());
+    parentParameters       = input.contains("parentParameters") ? input["parentParameters"].toJson().get<std::vector<double>>() : std::vector<double>();
+    child                  = CADacomb::GUID(input["child"].asString());
+    childPort              = CADacomb::GUID(input["childPort"].asString());
+    childParameters        = input.contains("childParameters") ? input["childParameters"].toJson().get<std::vector<double>>() : std::vector<double>();
+    localOffset            = input.contains("localOffset") ? MatrixJson::fromJson(input["localOffset"].toJson()) : glm::dmat4(1.0);
+    preserveWorldTransform = input.contains("preserveWorldTransform") ? input["preserveWorldTransform"].asBool() : false;
 }
 
 nlohmann::json ConnectPortsCommand::execute(Database& database)
 {
+    std::vector<double> effectiveParentParameters = parentParameters;
+    glm::dmat4          effectiveLocalOffset      = localOffset;
+
+    if (mode == CADacomb::SceneGraph::ConnectionMode::Attach && preserveWorldTransform)
+    {
+        std::shared_ptr<const CADacomb::SceneGraph::SceneGraph> graph      = database.getProject().getSceneGraph().lock();
+        std::shared_ptr<const CADacomb::SceneGraph::SceneNode>  parentNode = graph->getNode(parent).lock();
+        std::shared_ptr<const CADacomb::SceneGraph::Port>       port       = parentNode ? parentNode->getPort(parentPort).lock() : nullptr;
+        if (port)
+        {
+            glm::dmat4 parentWorld    = graph->getWorldTransform(parent);
+            glm::dmat4 childWorld     = graph->getWorldTransform(child);
+            glm::dmat4 targetLocal    = glm::inverse(parentWorld) * childWorld;
+            effectiveParentParameters = port->matrixToPort(targetLocal);
+            if (std::dynamic_pointer_cast<const CADacomb::SceneGraph::FixedPort>(port))
+            {
+                effectiveLocalOffset = glm::dmat4(1.0);
+            }
+            else
+            {
+                glm::dmat4 portMatrix = port->portToMatrix(effectiveParentParameters);
+                effectiveLocalOffset  = glm::inverse(parentWorld * portMatrix) * childWorld;
+            }
+        }
+    }
+
     CADacomb::SceneGraph::PortConnection portConnection;
     portConnection.setMode(mode);
     portConnection.setParentNodeId(parent);
     portConnection.setParentPortId(parentPort);
-    portConnection.setParentParameters(parentParameters);
+    portConnection.setParentParameters(effectiveParentParameters);
     portConnection.setChildNodeId(child);
     portConnection.setChildPortId(childPort);
     portConnection.setChildParameters(childParameters);
-    portConnection.setLocalOffset(localOffset);
+    portConnection.setLocalOffset(effectiveLocalOffset);
 
     hasPreviousAttachment = false;
     if (mode == CADacomb::SceneGraph::ConnectionMode::Attach)

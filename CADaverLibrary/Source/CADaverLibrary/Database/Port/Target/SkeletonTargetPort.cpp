@@ -1,4 +1,4 @@
-﻿#include "Database/Port/Target/SkeletonTargetPort.h"
+#include "Database/Port/Target/SkeletonTargetPort.h"
 
 SkeletonTargetPort::SkeletonTargetPort()
 {
@@ -37,7 +37,7 @@ size_t SkeletonTargetPort::getMaxLinks() const
     return 1;
 }
 
-glm::dmat4 SkeletonTargetPort::evaluate(const std::vector<double>&) const
+glm::dmat4 SkeletonTargetPort::portToMatrix(const std::vector<double>&) const
 {
     return glm::dmat4(1.0);
 }

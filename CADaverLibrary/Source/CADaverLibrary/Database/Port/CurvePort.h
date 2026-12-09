@@ -17,7 +17,8 @@ class CurvePort : public CADacomb::SceneGraph::Port
     size_t                           getMaxAttachments() const override;
     size_t                           getMaxLinks() const override;
     std::vector<double>              getDefaultParameters() const override;
-    glm::dmat4                       evaluate(const std::vector<double>& parameters) const override;
+    glm::dmat4                       portToMatrix(const std::vector<double>& parameters) const override;
+    std::vector<double>              matrixToPort(const glm::dmat4& matrix) const override;
 
     nlohmann::json toJson() const override;
     void           fromJson(const nlohmann::json& json) override;

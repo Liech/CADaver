@@ -1,7 +1,6 @@
 ﻿#pragma once
 
 #include "Database/Port/CurvePort.h"
-#include "Windows/ProjectExplorer/PortTag/BasePortTag.h"
 #include "Windows/ProjectExplorer/PortTag/PortTag.h"
 
 #include <memory>
@@ -13,9 +12,7 @@ class CurvePortTag : public PortTag
     explicit CurvePortTag(const std::shared_ptr<CurvePort>& port);
     virtual ~CurvePortTag();
 
-    bool canAcceptDrop(const SceneGraphViewModel& model, const SceneGraphNodeItem& targetNode, const CADacomb::GUID& draggedNodeId, bool isOutput) const override;
-    bool isAttachPort() const override;
-
+    bool                                 isAttachPort() const override;
     CADacomb::SceneGraph::ConnectionMode getConnectionMode() const override;
     std::string                          getModeLabel() const override;
     size_t                               getConnectionLimit() const override;
@@ -23,16 +20,9 @@ class CurvePortTag : public PortTag
     std::string                          getDescription() const override;
 
     void render() const override;
-    bool hasContextMenu(const SceneGraphNodeItem& node) const override;
-    void renderContextMenu(GatedDatabase& gatedDatabase, Windows& windows, const SceneGraphNodeItem& node) const override;
-
-    void computeAttachBinding(GatedDatabase&        gatedDatabase,
-                              const CADacomb::GUID& parentNodeId,
-                              const CADacomb::GUID& childNodeId,
-                              std::vector<double>&  outParentParameters,
-                              glm::dmat4&           outLocalOffset) const override;
+    bool hasContextMenu() const override;
+    void renderContextMenu(GatedDatabase& gatedDatabase, Windows& windows) const override;
 
   private:
     std::shared_ptr<CurvePort> port;
-    BasePortTag                baseTag;
 };

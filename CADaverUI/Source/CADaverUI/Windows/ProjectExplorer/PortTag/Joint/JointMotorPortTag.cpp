@@ -4,7 +4,6 @@
 #include "Execution/GatedDatabase.h"
 #include "Windows/Asset/Joint/JointMotorEditWindow.h"
 #include "Windows/ProjectExplorer/PortPillRenderer.h"
-#include "Windows/ProjectExplorer/SceneGraph/SceneGraphNodeItem.h"
 #include "Windows/Windows.h"
 
 #include <imgui.h>
@@ -14,16 +13,10 @@
 
 JointMotorPortTag::JointMotorPortTag(const std::shared_ptr<CADacomb::SceneGraph::Port>& port)
   : port(port)
-  , defaultTag(port)
 {
 }
 
 JointMotorPortTag::~JointMotorPortTag() {}
-
-bool JointMotorPortTag::canAcceptDrop(const SceneGraphViewModel& model, const SceneGraphNodeItem& targetNode, const CADacomb::GUID& draggedNodeId, bool isOutput) const
-{
-    return defaultTag.canAcceptDrop(model, targetNode, draggedNodeId, isOutput);
-}
 
 bool JointMotorPortTag::isAttachPort() const
 {
@@ -102,29 +95,41 @@ void JointMotorPortTag::render() const
     }
 }
 
-bool JointMotorPortTag::hasContextMenu(const SceneGraphNodeItem& node) const
+bool JointMotorPortTag::hasContextMenu() const
 {
-    (void)node;
     return true;
 }
 
-void JointMotorPortTag::renderContextMenu(GatedDatabase& gatedDatabase, Windows& windows, const SceneGraphNodeItem& node) const
+void JointMotorPortTag::renderContextMenu(GatedDatabase& gatedDatabase, Windows& windows) const
 {
+    nlohmann::json ownerRes = gatedDatabase
+                                .execute({
+                                  {    "type",           "GetPortOwner" },
+                                  { "version",                        1 },
+                                  {    "port", port->getId().toString() }
+    })
+                                .toJson();
+    if (ownerRes.at("type").get<std::string>() != "GetPortOwner")
+    {
+        return;
+    }
+    std::string nodeIdStr = ownerRes.at("node").get<std::string>();
+
     if (ImGui::MenuItem("Add Joint Motor..."))
     {
         nlohmann::json result = gatedDatabase
                                   .execute({
-                                    {           "type",        "CreateJointMotor" },
-                                    {        "version",                         1 },
-                                    {           "name",              "JointMotor" },
-                                    {           "axis",                "AngularZ" },
-                                    {           "mode",                "Position" },
-                                    { "targetPosition",                       0.0 },
-                                    { "targetVelocity",                       0.0 },
-                                    {      "stiffness",                     100.0 },
-                                    {        "damping",                      10.0 },
-                                    {       "maxForce",                    1000.0 },
-                                    {         "target", node.getNode().toString() }
+                                    {           "type", "CreateJointMotor" },
+                                    {        "version",                  1 },
+                                    {           "name",       "JointMotor" },
+                                    {           "axis",         "AngularZ" },
+                                    {           "mode",         "Position" },
+                                    { "targetPosition",                0.0 },
+                                    { "targetVelocity",                0.0 },
+                                    {      "stiffness",              100.0 },
+                                    {        "damping",               10.0 },
+                                    {       "maxForce",             1000.0 },
+                                    {         "target",          nodeIdStr }
         })
                                   .toJson();
         if (result.at("type").get<std::string>() == "CreateJointMotor")
@@ -137,13 +142,4 @@ void JointMotorPortTag::renderContextMenu(GatedDatabase& gatedDatabase, Windows&
             }
         }
     }
-}
-
-void JointMotorPortTag::computeAttachBinding(GatedDatabase&        gatedDatabase,
-                                             const CADacomb::GUID& parentNodeId,
-                                             const CADacomb::GUID& childNodeId,
-                                             std::vector<double>&  outParentParameters,
-                                             glm::dmat4&           outLocalOffset) const
-{
-    defaultTag.computeAttachBinding(gatedDatabase, parentNodeId, childNodeId, outParentParameters, outLocalOffset);
 }

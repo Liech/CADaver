@@ -1,4 +1,4 @@
-﻿#include "Database/Port/Target/SkinningTargetPort.h"
+#include "Database/Port/Target/SkinningTargetPort.h"
 
 SkinningTargetPort::SkinningTargetPort()
 {
@@ -37,7 +37,7 @@ size_t SkinningTargetPort::getMaxLinks() const
     return 1;
 }
 
-glm::dmat4 SkinningTargetPort::evaluate(const std::vector<double>&) const
+glm::dmat4 SkinningTargetPort::portToMatrix(const std::vector<double>&) const
 {
     return glm::dmat4(1.0);
 }

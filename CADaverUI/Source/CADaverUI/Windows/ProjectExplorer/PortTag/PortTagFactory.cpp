@@ -1,6 +1,8 @@
 ﻿#include "Windows/ProjectExplorer/PortTag/PortTagFactory.h"
 
+#include "CADacomb/Scene/SceneGraph/Port/BasePort.h"
 #include "CADacomb/Scene/SceneGraph/Port/FixedPort.h"
+#include "CADacomb/Scene/SceneGraph/Port/OriginPort.h"
 #include "Database/Port/CurvePort.h"
 #include "Windows/ProjectExplorer/PortTag/BasePortTag.h"
 #include "Windows/ProjectExplorer/PortTag/CurvePortTag.h"
@@ -11,20 +13,22 @@
 #include "Windows/ProjectExplorer/PortTag/Joint/JointLimitPortTag.h"
 #include "Windows/ProjectExplorer/PortTag/Joint/JointMotorPortTag.h"
 #include "Windows/ProjectExplorer/PortTag/LinkPortTag.h"
+#include "Windows/ProjectExplorer/PortTag/OriginPortTag.h"
 #include "Windows/ProjectExplorer/PortTag/PhysicsPortTag.h"
 
 PortTagFactory::PortTagFactory()
 {
-    registerTagByClass("BasePort", [](const std::shared_ptr<CADacomb::SceneGraph::Port>& port) { return std::make_unique<BasePortTag>(port); });
+    registerTagByClass("BasePort",
+                       [](const std::shared_ptr<CADacomb::SceneGraph::Port>& port) { return std::make_unique<BasePortTag>(std::dynamic_pointer_cast<CADacomb::SceneGraph::BasePort>(port)); });
     registerTagByClass("SingleBasePort",
-                       [](const std::shared_ptr<CADacomb::SceneGraph::Port>& port) { return std::make_unique<BasePortTag>(port, "Attaches or links a single child asset to this joint."); });
-    registerTagByClass(
-      "OriginPort", [](const std::shared_ptr<CADacomb::SceneGraph::Port>& port) { return std::make_unique<BasePortTag>(port, "Origin connector used to mount this asset onto a parent Base port."); });
+                       [](const std::shared_ptr<CADacomb::SceneGraph::Port>& port) { return std::make_unique<BasePortTag>(std::dynamic_pointer_cast<CADacomb::SceneGraph::BasePort>(port)); });
+    registerTagByClass("OriginPort",
+                       [](const std::shared_ptr<CADacomb::SceneGraph::Port>& port) { return std::make_unique<OriginPortTag>(std::dynamic_pointer_cast<CADacomb::SceneGraph::OriginPort>(port)); });
     registerTagByClass("FixedPort",
                        [](const std::shared_ptr<CADacomb::SceneGraph::Port>& port) { return std::make_unique<FixedPortTag>(std::dynamic_pointer_cast<CADacomb::SceneGraph::FixedPort>(port)); });
     registerTagByClass("CurvePort", [](const std::shared_ptr<CADacomb::SceneGraph::Port>& port) { return std::make_unique<CurvePortTag>(std::dynamic_pointer_cast<CurvePort>(port)); });
 
-    registerTagByType("Base", [](const std::shared_ptr<CADacomb::SceneGraph::Port>& port) { return std::make_unique<BasePortTag>(port); });
+    registerTagByType("Base", [](const std::shared_ptr<CADacomb::SceneGraph::Port>& port) { return std::make_unique<BasePortTag>(std::dynamic_pointer_cast<CADacomb::SceneGraph::BasePort>(port)); });
     registerTagByType("Physics", [](const std::shared_ptr<CADacomb::SceneGraph::Port>& port) { return std::make_unique<PhysicsPortTag>(port); });
     registerTagByType("FaceValues", [](const std::shared_ptr<CADacomb::SceneGraph::Port>& port) { return std::make_unique<FaceValuesPortTag>(port); });
     registerTagByType("JointLimit", [](const std::shared_ptr<CADacomb::SceneGraph::Port>& port) { return std::make_unique<JointLimitPortTag>(port); });
@@ -81,20 +85,18 @@ std::unique_ptr<PortTag> PortTagFactory::getTag(const std::shared_ptr<CADacomb::
 #ifdef ISTESTPROJECT
 #include "Database/Port/Target/PhysicsTargetPort.h"
 #include "Database/Port/Target/TextureTargetPort.h"
-#include "Windows/ProjectExplorer/SceneGraph/SceneGraphNodeItem.h"
 
 #include <catch2/catch_test_macros.hpp>
 
 TEST_CASE("PortTagFactory/ResolvesSpecializedTagsAndBehavior")
 {
-    PortTagFactory     factory;
-    SceneGraphNodeItem dummyNode;
+    PortTagFactory factory;
 
     std::shared_ptr<CADacomb::SceneGraph::Port> curvePort = std::make_shared<CurvePort>();
     std::unique_ptr<PortTag>                    curveTag  = factory.getTag(curvePort);
     REQUIRE(curveTag->isAttachPort());
     REQUIRE(curveTag->getConnectionMode() == CADacomb::SceneGraph::ConnectionMode::Attach);
-    REQUIRE(curveTag->hasContextMenu(dummyNode));
+    REQUIRE(curveTag->hasContextMenu());
     REQUIRE(curveTag->getIconName() == "Children");
     REQUIRE(curveTag->getDescription().find("arc-length") != std::string::npos);
 
@@ -102,12 +104,12 @@ TEST_CASE("PortTagFactory/ResolvesSpecializedTagsAndBehavior")
     std::unique_ptr<PortTag>                    physicsTag  = factory.getTag(physicsPort);
     REQUIRE_FALSE(physicsTag->isAttachPort());
     REQUIRE(physicsTag->getConnectionMode() == CADacomb::SceneGraph::ConnectionMode::Link);
-    REQUIRE(physicsTag->hasContextMenu(dummyNode));
+    REQUIRE(physicsTag->hasContextMenu());
     REQUIRE(physicsTag->getIconName() == "RigidBodyResource");
 
     std::shared_ptr<CADacomb::SceneGraph::Port> texturePort = std::make_shared<TextureTargetPort>();
     std::unique_ptr<PortTag>                    textureTag  = factory.getTag(texturePort);
-    REQUIRE_FALSE(textureTag->hasContextMenu(dummyNode));
+    REQUIRE_FALSE(textureTag->hasContextMenu());
     REQUIRE(textureTag->getIconName() == "TextureResource");
 }
 #endif

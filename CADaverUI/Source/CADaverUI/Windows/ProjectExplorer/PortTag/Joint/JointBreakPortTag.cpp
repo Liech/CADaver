@@ -4,7 +4,6 @@
 #include "Execution/GatedDatabase.h"
 #include "Windows/Asset/Joint/JointBreakEditWindow.h"
 #include "Windows/ProjectExplorer/PortPillRenderer.h"
-#include "Windows/ProjectExplorer/SceneGraph/SceneGraphNodeItem.h"
 #include "Windows/Windows.h"
 
 #include <imgui.h>
@@ -13,16 +12,10 @@
 
 JointBreakPortTag::JointBreakPortTag(const std::shared_ptr<CADacomb::SceneGraph::Port>& port)
   : port(port)
-  , defaultTag(port)
 {
 }
 
 JointBreakPortTag::~JointBreakPortTag() {}
-
-bool JointBreakPortTag::canAcceptDrop(const SceneGraphViewModel& model, const SceneGraphNodeItem& targetNode, const CADacomb::GUID& draggedNodeId, bool isOutput) const
-{
-    return defaultTag.canAcceptDrop(model, targetNode, draggedNodeId, isOutput);
-}
 
 bool JointBreakPortTag::isAttachPort() const
 {
@@ -101,26 +94,38 @@ void JointBreakPortTag::render() const
     }
 }
 
-bool JointBreakPortTag::hasContextMenu(const SceneGraphNodeItem& node) const
+bool JointBreakPortTag::hasContextMenu() const
 {
-    (void)node;
     return true;
 }
 
-void JointBreakPortTag::renderContextMenu(GatedDatabase& gatedDatabase, Windows& windows, const SceneGraphNodeItem& node) const
+void JointBreakPortTag::renderContextMenu(GatedDatabase& gatedDatabase, Windows& windows) const
 {
+    nlohmann::json ownerRes = gatedDatabase
+                                .execute({
+                                  {    "type",           "GetPortOwner" },
+                                  { "version",                        1 },
+                                  {    "port", port->getId().toString() }
+    })
+                                .toJson();
+    if (ownerRes.at("type").get<std::string>() != "GetPortOwner")
+    {
+        return;
+    }
+    std::string nodeIdStr = ownerRes.at("node").get<std::string>();
+
     if (ImGui::MenuItem("Add Joint Break..."))
     {
         nlohmann::json result =
           gatedDatabase
             .execute({
-              {      "type",        "CreateJointBreak" },
-              {   "version",                         1 },
-              {      "name",              "JointBreak" },
-              {   "enabled",                      true },
-              {  "maxForce",                     500.0 },
-              { "maxTorque",                     100.0 },
-              {    "target", node.getNode().toString() }
+              {      "type", "CreateJointBreak" },
+              {   "version",                  1 },
+              {      "name",       "JointBreak" },
+              {   "enabled",               true },
+              {  "maxForce",              500.0 },
+              { "maxTorque",              100.0 },
+              {    "target",          nodeIdStr }
         })
             .toJson();
         if (result.at("type").get<std::string>() == "CreateJointBreak")
@@ -133,13 +138,4 @@ void JointBreakPortTag::renderContextMenu(GatedDatabase& gatedDatabase, Windows&
             }
         }
     }
-}
-
-void JointBreakPortTag::computeAttachBinding(GatedDatabase&        gatedDatabase,
-                                             const CADacomb::GUID& parentNodeId,
-                                             const CADacomb::GUID& childNodeId,
-                                             std::vector<double>&  outParentParameters,
-                                             glm::dmat4&           outLocalOffset) const
-{
-    defaultTag.computeAttachBinding(gatedDatabase, parentNodeId, childNodeId, outParentParameters, outLocalOffset);
 }

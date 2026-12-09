@@ -1,4 +1,4 @@
-﻿#include "Database/Port/Source/TextSourcePort.h"
+#include "Database/Port/Source/TextSourcePort.h"
 
 #include <limits>
 
@@ -39,7 +39,7 @@ size_t TextSourcePort::getMaxLinks() const
     return std::numeric_limits<size_t>::max();
 }
 
-glm::dmat4 TextSourcePort::evaluate(const std::vector<double>&) const
+glm::dmat4 TextSourcePort::portToMatrix(const std::vector<double>&) const
 {
     return glm::dmat4(1.0);
 }

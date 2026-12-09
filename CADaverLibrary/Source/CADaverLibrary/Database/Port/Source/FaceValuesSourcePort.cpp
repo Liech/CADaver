@@ -1,4 +1,4 @@
-﻿#include "Database/Port/Source/FaceValuesSourcePort.h"
+#include "Database/Port/Source/FaceValuesSourcePort.h"
 
 FaceValuesSourcePort::FaceValuesSourcePort()
 {
@@ -37,7 +37,7 @@ size_t FaceValuesSourcePort::getMaxLinks() const
     return 1;
 }
 
-glm::dmat4 FaceValuesSourcePort::evaluate(const std::vector<double>&) const
+glm::dmat4 FaceValuesSourcePort::portToMatrix(const std::vector<double>&) const
 {
     return glm::dmat4(1.0);
 }

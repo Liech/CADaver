@@ -1,4 +1,4 @@
-﻿#include "Database/Port/Source/PhysicsSourcePort.h"
+#include "Database/Port/Source/PhysicsSourcePort.h"
 
 PhysicsSourcePort::PhysicsSourcePort()
 {
@@ -37,7 +37,7 @@ size_t PhysicsSourcePort::getMaxLinks() const
     return 1;
 }
 
-glm::dmat4 PhysicsSourcePort::evaluate(const std::vector<double>&) const
+glm::dmat4 PhysicsSourcePort::portToMatrix(const std::vector<double>&) const
 {
     return glm::dmat4(1.0);
 }

@@ -1,27 +1,22 @@
 ﻿#include "Windows/ProjectExplorer/PortTag/FaceValuesPortTag.h"
 
 #include "CADacomb/Scene/SceneGraph/Port/PortGender.h"
+#include "Execution/GatedDatabase.h"
 #include "Windows/Geometry/CalculateConnectedComponentsWindow.h"
 #include "Windows/Geometry/ClusterByNormalWindow.h"
 #include "Windows/ProjectExplorer/PortPillRenderer.h"
-#include "Windows/ProjectExplorer/SceneGraph/SceneGraphNodeItem.h"
 #include "Windows/Windows.h"
 
 #include <imgui.h>
 #include <memory>
+#include <nlohmann/json.hpp>
 
 FaceValuesPortTag::FaceValuesPortTag(const std::shared_ptr<CADacomb::SceneGraph::Port>& port)
   : port(port)
-  , defaultTag(port)
 {
 }
 
 FaceValuesPortTag::~FaceValuesPortTag() {}
-
-bool FaceValuesPortTag::canAcceptDrop(const SceneGraphViewModel& model, const SceneGraphNodeItem& targetNode, const CADacomb::GUID& draggedNodeId, bool isOutput) const
-{
-    return defaultTag.canAcceptDrop(model, targetNode, draggedNodeId, isOutput);
-}
 
 bool FaceValuesPortTag::isAttachPort() const
 {
@@ -100,16 +95,25 @@ void FaceValuesPortTag::render() const
     }
 }
 
-bool FaceValuesPortTag::hasContextMenu(const SceneGraphNodeItem& node) const
+bool FaceValuesPortTag::hasContextMenu() const
 {
-    (void)node;
     return true;
 }
 
-void FaceValuesPortTag::renderContextMenu(GatedDatabase& gatedDatabase, Windows& windows, const SceneGraphNodeItem& node) const
+void FaceValuesPortTag::renderContextMenu(GatedDatabase& gatedDatabase, Windows& windows) const
 {
-    (void)gatedDatabase;
-    const CADacomb::GUID& nodeId = node.getNode();
+    nlohmann::json ownerRes = gatedDatabase
+                                .execute({
+                                  {    "type",           "GetPortOwner" },
+                                  { "version",                        1 },
+                                  {    "port", port->getId().toString() }
+    })
+                                .toJson();
+    if (ownerRes.at("type").get<std::string>() != "GetPortOwner")
+    {
+        return;
+    }
+    CADacomb::GUID nodeId(ownerRes.at("node").get<std::string>());
 
     if (ImGui::MenuItem("Calculate Connected Components..."))
     {
@@ -130,13 +134,4 @@ void FaceValuesPortTag::renderContextMenu(GatedDatabase& gatedDatabase, Windows&
             window->setTargetAsset(nodeId);
         }
     }
-}
-
-void FaceValuesPortTag::computeAttachBinding(GatedDatabase&        gatedDatabase,
-                                             const CADacomb::GUID& parentNodeId,
-                                             const CADacomb::GUID& childNodeId,
-                                             std::vector<double>&  outParentParameters,
-                                             glm::dmat4&           outLocalOffset) const
-{
-    defaultTag.computeAttachBinding(gatedDatabase, parentNodeId, childNodeId, outParentParameters, outLocalOffset);
 }

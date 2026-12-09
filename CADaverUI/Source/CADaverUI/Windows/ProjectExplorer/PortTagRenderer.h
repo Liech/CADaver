@@ -36,6 +36,7 @@ class PortTagRenderer
   private:
     size_t countOutputConnections(const SceneGraphViewModel& model, const SceneGraphNodeItem& node, const SceneGraphPortItem& port) const;
     size_t countInputConnections(const SceneGraphViewModel& model, const SceneGraphNodeItem& node, const SceneGraphPortItem& port) const;
+    bool   canAcceptDrop(const SceneGraphViewModel& model, const SceneGraphNodeItem& targetNode, const SceneGraphPortItem& targetPort, const CADacomb::GUID& draggedNodeId, bool isOutput) const;
 
     float computePillWidth(const SceneGraphPortItem& port, size_t connectionCount) const;
     ImU32 computeContrastingTextColor(ImU32 backgroundColor) const;

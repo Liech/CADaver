@@ -5,7 +5,6 @@
 #include "Windows/Asset/Joint/JointEditWindow.h"
 #include "Windows/Asset/TextNoteEditWindow.h"
 #include "Windows/ProjectExplorer/PortPillRenderer.h"
-#include "Windows/ProjectExplorer/SceneGraph/SceneGraphNodeItem.h"
 #include "Windows/Windows.h"
 
 #include <imgui.h>
@@ -14,16 +13,10 @@
 
 FixedPortTag::FixedPortTag(const std::shared_ptr<CADacomb::SceneGraph::FixedPort>& port)
   : port(port)
-  , baseTag(port)
 {
 }
 
 FixedPortTag::~FixedPortTag() {}
-
-bool FixedPortTag::canAcceptDrop(const SceneGraphViewModel& model, const SceneGraphNodeItem& targetNode, const CADacomb::GUID& draggedNodeId, bool isOutput) const
-{
-    return baseTag.canAcceptDrop(model, targetNode, draggedNodeId, isOutput);
-}
 
 bool FixedPortTag::isAttachPort() const
 {
@@ -102,15 +95,25 @@ void FixedPortTag::render() const
     }
 }
 
-bool FixedPortTag::hasContextMenu(const SceneGraphNodeItem& node) const
+bool FixedPortTag::hasContextMenu() const
 {
-    (void)node;
     return true;
 }
 
-void FixedPortTag::renderContextMenu(GatedDatabase& gatedDatabase, Windows& windows, const SceneGraphNodeItem& node) const
+void FixedPortTag::renderContextMenu(GatedDatabase& gatedDatabase, Windows& windows) const
 {
-    const CADacomb::GUID& nodeId = node.getNode();
+    nlohmann::json ownerRes = gatedDatabase
+                                .execute({
+                                  {    "type",           "GetPortOwner" },
+                                  { "version",                        1 },
+                                  {    "port", port->getId().toString() }
+    })
+                                .toJson();
+    if (ownerRes.at("type").get<std::string>() != "GetPortOwner")
+    {
+        return;
+    }
+    CADacomb::GUID nodeId(ownerRes.at("node").get<std::string>());
 
     if (ImGui::MenuItem("Add Node"))
     {
@@ -166,17 +169,4 @@ void FixedPortTag::renderContextMenu(GatedDatabase& gatedDatabase, Windows& wind
             }
         }
     }
-}
-
-void FixedPortTag::computeAttachBinding(GatedDatabase&        gatedDatabase,
-                                        const CADacomb::GUID& parentNodeId,
-                                        const CADacomb::GUID& childNodeId,
-                                        std::vector<double>&  outParentParameters,
-                                        glm::dmat4&           outLocalOffset) const
-{
-    (void)gatedDatabase;
-    (void)parentNodeId;
-    (void)childNodeId;
-    outParentParameters = port->getDefaultParameters();
-    outLocalOffset      = glm::dmat4(1.0);
 }

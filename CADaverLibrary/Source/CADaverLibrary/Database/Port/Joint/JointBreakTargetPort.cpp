@@ -1,4 +1,4 @@
-﻿#include "Database/Port/Joint/JointBreakTargetPort.h"
+#include "Database/Port/Joint/JointBreakTargetPort.h"
 
 JointBreakTargetPort::JointBreakTargetPort()
 {
@@ -37,7 +37,7 @@ size_t JointBreakTargetPort::getMaxLinks() const
     return 1;
 }
 
-glm::dmat4 JointBreakTargetPort::evaluate(const std::vector<double>&) const
+glm::dmat4 JointBreakTargetPort::portToMatrix(const std::vector<double>&) const
 {
     return glm::dmat4(1.0);
 }

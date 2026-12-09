@@ -1,4 +1,4 @@
-﻿#include "Database/Port/Joint/JointLimitTargetPort.h"
+#include "Database/Port/Joint/JointLimitTargetPort.h"
 
 #include <limits>
 
@@ -39,7 +39,7 @@ size_t JointLimitTargetPort::getMaxLinks() const
     return std::numeric_limits<size_t>::max();
 }
 
-glm::dmat4 JointLimitTargetPort::evaluate(const std::vector<double>&) const
+glm::dmat4 JointLimitTargetPort::portToMatrix(const std::vector<double>&) const
 {
     return glm::dmat4(1.0);
 }

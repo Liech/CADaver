@@ -1,4 +1,4 @@
-﻿#include "Commands/SceneGraph/GetTransformCommand.h"
+﻿#include "Commands/SceneGraph/Query/GetTransformCommand.h"
 
 #include "CADacomb/Scene/SceneGraph/SceneGraph.h"
 #include "Database/Database.h"

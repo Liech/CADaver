@@ -35,7 +35,8 @@ class ConnectPortsCommand : public Command
     CADacomb::GUID                       child;
     CADacomb::GUID                       childPort;
     std::vector<double>                  childParameters;
-    glm::dmat4                           localOffset = glm::dmat4(1.0);
+    glm::dmat4                           localOffset            = glm::dmat4(1.0);
+    bool                                 preserveWorldTransform = false;
     CADacomb::SceneGraph::PortConnection createdConnection;
     CADacomb::SceneGraph::PortConnection previousAttachment;
     bool                                 hasPreviousAttachment = false;

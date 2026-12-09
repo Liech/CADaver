@@ -2,8 +2,6 @@
 
 #include "CADacomb/Scene/SceneGraph/Port/PortGender.h"
 #include "Windows/ProjectExplorer/PortPillRenderer.h"
-#include "Windows/ProjectExplorer/SceneGraph/SceneGraphNodeItem.h"
-#include "Windows/ProjectExplorer/SceneGraph/SceneGraphViewModel.h"
 
 #include <imgui.h>
 #include <limits>
@@ -14,25 +12,6 @@ DefaultPortTag::DefaultPortTag(const std::shared_ptr<CADacomb::SceneGraph::Port>
 }
 
 DefaultPortTag::~DefaultPortTag() {}
-
-bool DefaultPortTag::canAcceptDrop(const SceneGraphViewModel& model, const SceneGraphNodeItem& targetNode, const CADacomb::GUID& draggedNodeId, bool isOutput) const
-{
-    if (draggedNodeId == targetNode.getNode() || !model.hasNode(draggedNodeId))
-    {
-        return false;
-    }
-
-    const SceneGraphNodeItem&              draggedNode    = model.getNodes()[model.getNodeIndex(draggedNodeId)];
-    const std::vector<SceneGraphPortItem>& candidatePorts = isOutput ? draggedNode.getInputPorts() : draggedNode.getOutputPorts();
-    for (const SceneGraphPortItem& candidate : candidatePorts)
-    {
-        if (candidate.getType() == port->getType())
-        {
-            return true;
-        }
-    }
-    return false;
-}
 
 bool DefaultPortTag::isAttachPort() const
 {
@@ -111,28 +90,13 @@ void DefaultPortTag::render() const
     }
 }
 
-bool DefaultPortTag::hasContextMenu(const SceneGraphNodeItem& node) const
+bool DefaultPortTag::hasContextMenu() const
 {
-    (void)node;
     return false;
 }
 
-void DefaultPortTag::renderContextMenu(GatedDatabase& gatedDatabase, Windows& windows, const SceneGraphNodeItem& node) const
+void DefaultPortTag::renderContextMenu(GatedDatabase& gatedDatabase, Windows& windows) const
 {
     (void)gatedDatabase;
     (void)windows;
-    (void)node;
-}
-
-void DefaultPortTag::computeAttachBinding(GatedDatabase&        gatedDatabase,
-                                          const CADacomb::GUID& parentNodeId,
-                                          const CADacomb::GUID& childNodeId,
-                                          std::vector<double>&  outParentParameters,
-                                          glm::dmat4&           outLocalOffset) const
-{
-    (void)gatedDatabase;
-    (void)parentNodeId;
-    (void)childNodeId;
-    outParentParameters = port->getDefaultParameters();
-    outLocalOffset      = glm::dmat4(1.0);
 }

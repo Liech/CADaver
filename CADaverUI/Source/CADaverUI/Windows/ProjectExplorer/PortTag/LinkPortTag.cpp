@@ -8,18 +8,12 @@
 
 LinkPortTag::LinkPortTag(const std::shared_ptr<CADacomb::SceneGraph::Port>& port, const std::string& iconName, const std::string& description)
   : port(port)
-  , defaultTag(port)
   , iconName(iconName)
   , description(description)
 {
 }
 
 LinkPortTag::~LinkPortTag() {}
-
-bool LinkPortTag::canAcceptDrop(const SceneGraphViewModel& model, const SceneGraphNodeItem& targetNode, const CADacomb::GUID& draggedNodeId, bool isOutput) const
-{
-    return defaultTag.canAcceptDrop(model, targetNode, draggedNodeId, isOutput);
-}
 
 bool LinkPortTag::isAttachPort() const
 {
@@ -98,24 +92,13 @@ void LinkPortTag::render() const
     }
 }
 
-bool LinkPortTag::hasContextMenu(const SceneGraphNodeItem& node) const
+bool LinkPortTag::hasContextMenu() const
 {
-    (void)node;
     return false;
 }
 
-void LinkPortTag::renderContextMenu(GatedDatabase& gatedDatabase, Windows& windows, const SceneGraphNodeItem& node) const
+void LinkPortTag::renderContextMenu(GatedDatabase& gatedDatabase, Windows& windows) const
 {
     (void)gatedDatabase;
     (void)windows;
-    (void)node;
-}
-
-void LinkPortTag::computeAttachBinding(GatedDatabase&        gatedDatabase,
-                                       const CADacomb::GUID& parentNodeId,
-                                       const CADacomb::GUID& childNodeId,
-                                       std::vector<double>&  outParentParameters,
-                                       glm::dmat4&           outLocalOffset) const
-{
-    defaultTag.computeAttachBinding(gatedDatabase, parentNodeId, childNodeId, outParentParameters, outLocalOffset);
 }

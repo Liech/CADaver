@@ -5,7 +5,6 @@
 #include "Windows/Asset/RigidBodyEditWindow.h"
 #include "Windows/Asset/SoftBodyEditWindow.h"
 #include "Windows/ProjectExplorer/PortPillRenderer.h"
-#include "Windows/ProjectExplorer/SceneGraph/SceneGraphNodeItem.h"
 #include "Windows/Windows.h"
 
 #include <imgui.h>
@@ -14,16 +13,10 @@
 
 PhysicsPortTag::PhysicsPortTag(const std::shared_ptr<CADacomb::SceneGraph::Port>& port)
   : port(port)
-  , defaultTag(port)
 {
 }
 
 PhysicsPortTag::~PhysicsPortTag() {}
-
-bool PhysicsPortTag::canAcceptDrop(const SceneGraphViewModel& model, const SceneGraphNodeItem& targetNode, const CADacomb::GUID& draggedNodeId, bool isOutput) const
-{
-    return defaultTag.canAcceptDrop(model, targetNode, draggedNodeId, isOutput);
-}
 
 bool PhysicsPortTag::isAttachPort() const
 {
@@ -102,15 +95,26 @@ void PhysicsPortTag::render() const
     }
 }
 
-bool PhysicsPortTag::hasContextMenu(const SceneGraphNodeItem& node) const
+bool PhysicsPortTag::hasContextMenu() const
 {
-    (void)node;
     return true;
 }
 
-void PhysicsPortTag::renderContextMenu(GatedDatabase& gatedDatabase, Windows& windows, const SceneGraphNodeItem& node) const
+void PhysicsPortTag::renderContextMenu(GatedDatabase& gatedDatabase, Windows& windows) const
 {
-    const CADacomb::GUID& nodeId = node.getNode();
+    nlohmann::json ownerRes = gatedDatabase
+                                .execute({
+                                  {    "type",           "GetPortOwner" },
+                                  { "version",                        1 },
+                                  {    "port", port->getId().toString() }
+    })
+                                .toJson();
+    if (ownerRes.at("type").get<std::string>() != "GetPortOwner")
+    {
+        return;
+    }
+    CADacomb::GUID nodeId(ownerRes.at("node").get<std::string>());
+    std::string    assetType = ownerRes.at("assetType").get<std::string>();
 
     if (ImGui::MenuItem("Add RigidBody..."))
     {
@@ -134,7 +138,7 @@ void PhysicsPortTag::renderContextMenu(GatedDatabase& gatedDatabase, Windows& wi
         }
     }
 
-    if (node.getAssetType() == "Triangulation" && ImGui::MenuItem("Add SoftBody..."))
+    if (assetType == "Triangulation" && ImGui::MenuItem("Add SoftBody..."))
     {
         nlohmann::json result = gatedDatabase
                                   .execute({
@@ -165,13 +169,4 @@ void PhysicsPortTag::renderContextMenu(GatedDatabase& gatedDatabase, Windows& wi
             }
         }
     }
-}
-
-void PhysicsPortTag::computeAttachBinding(GatedDatabase&        gatedDatabase,
-                                          const CADacomb::GUID& parentNodeId,
-                                          const CADacomb::GUID& childNodeId,
-                                          std::vector<double>&  outParentParameters,
-                                          glm::dmat4&           outLocalOffset) const
-{
-    defaultTag.computeAttachBinding(gatedDatabase, parentNodeId, childNodeId, outParentParameters, outLocalOffset);
 }

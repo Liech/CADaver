@@ -45,7 +45,7 @@ std::vector<double> CurvePort::getDefaultParameters() const
     return { 0.0, 0.0 };
 }
 
-glm::dmat4 CurvePort::evaluate(const std::vector<double>& parameters) const
+glm::dmat4 CurvePort::portToMatrix(const std::vector<double>& parameters) const
 {
     if (parameters.size() != 2)
     {
@@ -53,6 +53,12 @@ glm::dmat4 CurvePort::evaluate(const std::vector<double>& parameters) const
     }
 
     return sampler.getTransform(parameters[0], parameters[1]);
+}
+
+std::vector<double> CurvePort::matrixToPort(const glm::dmat4& matrix) const
+{
+    double startProgress = sampler.findClosestProgress(glm::dvec3(matrix[3]));
+    return { startProgress, 0.0 };
 }
 
 nlohmann::json CurvePort::toJson() const
@@ -104,16 +110,21 @@ TEST_CASE("CurvePort/PropertiesEvaluateAndJsonRoundTrip")
     CHECK(port.isCompatibleWith(origin));
     CHECK(port.getDefaultParameters() == std::vector<double>{ 0.0, 0.0 });
 
-    glm::dmat4 mid = port.evaluate({ 0.5, 0.0 });
+    glm::dmat4 mid = port.portToMatrix({ 0.5, 0.0 });
     CHECK(mid[3].x == Catch::Approx(0.0).margin(1e-6));
     CHECK(mid[3].y == Catch::Approx(0.0).margin(1e-6));
     CHECK(mid[3].z == Catch::Approx(5.0).margin(1e-6));
 
+    std::vector<double> projected = port.matrixToPort(mid);
+    REQUIRE(projected.size() == 2);
+    CHECK(projected[0] == Catch::Approx(0.5).margin(1e-3));
+    CHECK(projected[1] == Catch::Approx(0.0).margin(1e-6));
+
     CurvePort restored;
     restored.fromJson(port.toJson());
-    glm::dmat4 restoredMid = restored.evaluate({ 0.5, 0.0 });
+    glm::dmat4 restoredMid = restored.portToMatrix({ 0.5, 0.0 });
     CHECK(restoredMid[3].z == Catch::Approx(5.0).margin(1e-6));
 
-    CHECK_THROWS_AS(port.evaluate({ 0.5 }), std::invalid_argument);
+    CHECK_THROWS_AS(port.portToMatrix({ 0.5 }), std::invalid_argument);
 }
 #endif

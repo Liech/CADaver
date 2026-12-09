@@ -1,4 +1,4 @@
-﻿#include "Database/Port/Source/UVSourcePort.h"
+#include "Database/Port/Source/UVSourcePort.h"
 
 UVSourcePort::UVSourcePort()
 {
@@ -37,7 +37,7 @@ size_t UVSourcePort::getMaxLinks() const
     return 1;
 }
 
-glm::dmat4 UVSourcePort::evaluate(const std::vector<double>&) const
+glm::dmat4 UVSourcePort::portToMatrix(const std::vector<double>&) const
 {
     return glm::dmat4(1.0);
 }

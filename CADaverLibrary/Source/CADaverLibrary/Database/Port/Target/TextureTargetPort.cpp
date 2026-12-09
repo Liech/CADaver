@@ -1,4 +1,4 @@
-﻿#include "Database/Port/Target/TextureTargetPort.h"
+#include "Database/Port/Target/TextureTargetPort.h"
 
 TextureTargetPort::TextureTargetPort()
 {
@@ -37,7 +37,7 @@ size_t TextureTargetPort::getMaxLinks() const
     return 1;
 }
 
-glm::dmat4 TextureTargetPort::evaluate(const std::vector<double>&) const
+glm::dmat4 TextureTargetPort::portToMatrix(const std::vector<double>&) const
 {
     return glm::dmat4(1.0);
 }

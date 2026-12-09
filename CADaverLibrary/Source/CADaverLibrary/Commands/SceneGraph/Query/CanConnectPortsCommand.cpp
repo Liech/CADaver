@@ -1,4 +1,4 @@
-﻿#include "Commands/SceneGraph/CanConnectPortsCommand.h"
+﻿#include "Commands/SceneGraph/Query/CanConnectPortsCommand.h"
 
 #include "CADacomb/Scene/SceneGraph/PortConnection.h"
 #include "CADacomb/Scene/SceneGraph/SceneGraph.h"

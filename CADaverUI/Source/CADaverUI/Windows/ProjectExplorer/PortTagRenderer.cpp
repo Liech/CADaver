@@ -128,6 +128,29 @@ size_t PortTagRenderer::countInputConnections(const SceneGraphViewModel& model, 
     return count;
 }
 
+bool PortTagRenderer::canAcceptDrop(const SceneGraphViewModel& model,
+                                    const SceneGraphNodeItem&  targetNode,
+                                    const SceneGraphPortItem&  targetPort,
+                                    const CADacomb::GUID&      draggedNodeId,
+                                    bool                       isOutput) const
+{
+    if (draggedNodeId == targetNode.getNode() || !model.hasNode(draggedNodeId))
+    {
+        return false;
+    }
+
+    const SceneGraphNodeItem&              draggedNode    = model.getNodes()[model.getNodeIndex(draggedNodeId)];
+    const std::vector<SceneGraphPortItem>& candidatePorts = isOutput ? draggedNode.getInputPorts() : draggedNode.getOutputPorts();
+    for (const SceneGraphPortItem& candidate : candidatePorts)
+    {
+        if (candidate.getType() == targetPort.getType())
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
 float PortTagRenderer::computePillWidth(const SceneGraphPortItem& port, size_t connectionCount) const
 {
     float                            lineHeight  = ImGui::GetTextLineHeight();
@@ -205,7 +228,7 @@ void PortTagRenderer::renderPill(const SceneGraphViewModel&                     
     if (activePayload && activePayload->IsDataType("SCENEGRAPH_NODE") && activePayload->Data != nullptr)
     {
         CADacomb::GUID draggedId(std::string(static_cast<const char*>(activePayload->Data)));
-        isDropCompatible = tag.canAcceptDrop(model, node, draggedId, isOutput);
+        isDropCompatible = canAcceptDrop(model, node, port, draggedId, isOutput);
     }
 
     ImDrawList* draw     = ImGui::GetWindowDrawList();
@@ -268,7 +291,7 @@ void PortTagRenderer::renderPill(const SceneGraphViewModel&                     
         if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload("SCENEGRAPH_NODE"))
         {
             CADacomb::GUID draggedId(std::string(static_cast<const char*>(payload->Data)));
-            if (tag.canAcceptDrop(model, node, draggedId, isOutput) && onDrop)
+            if (canAcceptDrop(model, node, port, draggedId, isOutput) && onDrop)
             {
                 onDrop(draggedId, port);
             }

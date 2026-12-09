@@ -1,4 +1,4 @@
-﻿#include "Database/Port/Target/AnimationTargetPort.h"
+#include "Database/Port/Target/AnimationTargetPort.h"
 
 #include <limits>
 
@@ -39,7 +39,7 @@ size_t AnimationTargetPort::getMaxLinks() const
     return std::numeric_limits<size_t>::max();
 }
 
-glm::dmat4 AnimationTargetPort::evaluate(const std::vector<double>&) const
+glm::dmat4 AnimationTargetPort::portToMatrix(const std::vector<double>&) const
 {
     return glm::dmat4(1.0);
 }

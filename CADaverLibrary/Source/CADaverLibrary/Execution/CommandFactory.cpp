@@ -68,14 +68,15 @@
 #include "Commands/Project/RemoveAssetCommand.h"
 #include "Commands/Project/RenameAssetCommand.h"
 #include "Commands/Project/SetAssetVisibilityCommand.h"
-#include "Commands/SceneGraph/CanConnectPortsCommand.h"
 #include "Commands/SceneGraph/ConnectPortsCommand.h"
 #include "Commands/SceneGraph/CreateNodeCommand.h"
 #include "Commands/SceneGraph/DisconnectPortsCommand.h"
-#include "Commands/SceneGraph/GetNodeConnectionsCommand.h"
-#include "Commands/SceneGraph/GetNodePortsCommand.h"
-#include "Commands/SceneGraph/GetSceneGraphCommand.h"
-#include "Commands/SceneGraph/GetTransformCommand.h"
+#include "Commands/SceneGraph/Query/CanConnectPortsCommand.h"
+#include "Commands/SceneGraph/Query/GetNodeConnectionsCommand.h"
+#include "Commands/SceneGraph/Query/GetNodePortsCommand.h"
+#include "Commands/SceneGraph/Query/GetPortOwnerCommand.h"
+#include "Commands/SceneGraph/Query/GetSceneGraphCommand.h"
+#include "Commands/SceneGraph/Query/GetTransformCommand.h"
 #include "Commands/SceneGraph/UpdateConnectionLocalOffsetCommand.h"
 #include "Commands/SceneGraph/UpdateConnectionParametersCommand.h"
 #include "Commands/Search/GetDocumentationCommand.h"
@@ -236,6 +237,7 @@ void CommandFactory::registerCommands()
     registerCommand("GetSceneGraph", []() { return std::make_unique<GetSceneGraphCommand>(); });
     registerCommand("GetNodePorts", []() { return std::make_unique<GetNodePortsCommand>(); });
     registerCommand("GetNodeConnections", []() { return std::make_unique<GetNodeConnectionsCommand>(); });
+    registerCommand("GetPortOwner", []() { return std::make_unique<GetPortOwnerCommand>(); });
     registerCommand("CanConnectPorts", []() { return std::make_unique<CanConnectPortsCommand>(); });
     registerCommand("GetTransform", []() { return std::make_unique<GetTransformCommand>(); });
 }
