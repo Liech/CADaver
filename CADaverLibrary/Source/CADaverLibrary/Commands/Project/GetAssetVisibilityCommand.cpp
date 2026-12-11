@@ -42,7 +42,7 @@ void GetAssetVisibilityCommand::setInput(const Polyglot::Node& node)
     assetGuid = CADacomb::GUID(node["assetGuid"].asString());
 }
 
-nlohmann::json GetAssetVisibilityCommand::execute(Database& database)
+Polyglot::Node GetAssetVisibilityCommand::execute(Database& database)
 {
     auto asset = database.getProject().getAsset(assetGuid);
     if (!asset)

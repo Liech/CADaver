@@ -1,10 +1,10 @@
-﻿#pragma once
+#pragma once
 
 #include "CADacomb/Util/GUID.h"
 #include "Polyglot/Node.h"
 
 #include <cstddef>
-#include <nlohmann/json.hpp>
+#include <map>
 #include <string>
 #include <vector>
 
@@ -24,7 +24,7 @@ class Command
     virtual std::vector<CADacomb::GUID> getRequiredAssets() const;
 
     virtual void           setInput(const Polyglot::Node& node);
-    virtual nlohmann::json execute(Database& database) = 0;
+    virtual Polyglot::Node execute(Database& database) = 0;
 
     virtual bool   isUndoable() const;
     virtual void   undo(Database& database);
@@ -38,8 +38,8 @@ class Command
     void                  setMergeGuid(const CADacomb::GUID& guid);
 
   protected:
-    nlohmann::json createResponse(const nlohmann::json& payload = nlohmann::json::object()) const;
-    nlohmann::json createErrorResponse(const std::string& errorType, const std::string& message) const;
+    Polyglot::Node createResponse(const Polyglot::Node& payload = Polyglot::Node(std::map<std::string, Polyglot::Node>{})) const;
+    Polyglot::Node createErrorResponse(const std::string& errorType, const std::string& message) const;
 
   private:
     CADacomb::GUID mergeGuid;

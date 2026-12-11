@@ -1,4 +1,4 @@
-﻿#include "Commands/Physics/Joint/Update/UpdateJointLimitCommand.h"
+#include "Commands/Physics/Joint/Update/UpdateJointLimitCommand.h"
 
 #include "Database/Asset/Joint/JointLimitResource.h"
 #include "Database/Database.h"
@@ -35,7 +35,7 @@ void UpdateJointLimitCommand::setInput(const Polyglot::Node& input)
     newFriction = input["friction"].asDouble();
 }
 
-nlohmann::json UpdateJointLimitCommand::execute(Database& database)
+Polyglot::Node UpdateJointLimitCommand::execute(Database& database)
 {
     auto res = std::dynamic_pointer_cast<JointLimitResource>(database.getProject().getAsset(assetGuid));
     if (!res)

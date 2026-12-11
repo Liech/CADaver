@@ -1,4 +1,4 @@
-﻿#include "Execution/Command.h"
+#include "Execution/Command.h"
 
 #include "Execution/ErrorResult.h"
 
@@ -47,20 +47,22 @@ void Command::setMergeGuid(const CADacomb::GUID& guid)
     mergeGuid = guid;
 }
 
-nlohmann::json Command::createResponse(const nlohmann::json& payload) const
+Polyglot::Node Command::createResponse(const Polyglot::Node& payload) const
 {
-    nlohmann::json result = {
-        {    "type",    getType() },
-        { "version", getVersion() }
-    };
-    for (auto it = payload.begin(); it != payload.end(); ++it)
+    std::map<std::string, Polyglot::Node> result;
+    result["type"]    = getType();
+    result["version"] = getVersion();
+    if (payload.isMap())
     {
-        result[it.key()] = it.value();
+        for (const auto& entry : payload.asMap())
+        {
+            result[entry.first] = entry.second;
+        }
     }
-    return result;
+    return Polyglot::Node(result);
 }
 
-nlohmann::json Command::createErrorResponse(const std::string& errorType, const std::string& message) const
+Polyglot::Node Command::createErrorResponse(const std::string& errorType, const std::string& message) const
 {
-    return ErrorResult(getType(), errorType, message).toJson();
+    return ErrorResult(getType(), errorType, message).toNode();
 }

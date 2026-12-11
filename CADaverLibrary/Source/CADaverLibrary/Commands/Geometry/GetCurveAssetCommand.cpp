@@ -1,4 +1,4 @@
-﻿#include "Commands/Geometry/GetCurveAssetCommand.h"
+#include "Commands/Geometry/GetCurveAssetCommand.h"
 
 #include "Database/Asset/Geometry/CurveAsset.h"
 #include "Database/Database.h"
@@ -35,7 +35,7 @@ void GetCurveAssetCommand::setInput(const Polyglot::Node& node)
     assetGuid = CADacomb::GUID(node["assetGuid"].asString());
 }
 
-nlohmann::json GetCurveAssetCommand::execute(Database& database)
+Polyglot::Node GetCurveAssetCommand::execute(Database& database)
 {
     if (!database.getProject().hasAsset(assetGuid))
     {

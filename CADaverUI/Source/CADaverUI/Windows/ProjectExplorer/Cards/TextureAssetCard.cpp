@@ -47,7 +47,7 @@ void TextureAssetCard::renderCustomBody()
     })
                                .toJson();
 
-    nlohmann::json previewCmd = {
+    Polyglot::Node previewCmd = {
         {      "type", "GetTexturePreview" },
         {   "version",                   1 },
         { "assetGuid",  getId().toString() },
@@ -59,11 +59,11 @@ void TextureAssetCard::renderCustomBody()
         previewCmd["knownRevision"]   = cachedRevision;
     }
 
-    nlohmann::json previewRes = getGatedDatabase().execute(previewCmd).toJson();
-    if (previewRes.value("type", std::string()) == "GetTexturePreview")
+    Polyglot::Node previewRes = getGatedDatabase().execute(previewCmd);
+    if (previewRes.contains("type") && previewRes["type"].asString() == "GetTexturePreview")
     {
-        bool resHasTexture = previewRes.value("hasTexture", false);
-        bool unchanged     = previewRes.value("unchanged", false);
+        bool resHasTexture = previewRes["hasTexture"].asBool();
+        bool unchanged     = previewRes["unchanged"].asBool();
         if (!resHasTexture)
         {
             hasTexture     = false;
@@ -78,25 +78,17 @@ void TextureAssetCard::renderCustomBody()
         else if (!unchanged)
         {
             hasTexture     = true;
-            cachedSourceId = previewRes.value("sourceGuid", std::string());
-            cachedRevision = previewRes.value("revision", static_cast<size_t>(0));
-            textureWidth   = previewRes.value("width", static_cast<uint32_t>(0));
-            textureHeight  = previewRes.value("height", static_cast<uint32_t>(0));
-            previewWidth   = previewRes.value("previewWidth", static_cast<uint32_t>(0));
-            previewHeight  = previewRes.value("previewHeight", static_cast<uint32_t>(0));
-            previewPixels.clear();
-            if (previewRes.contains("pixels") && previewRes["pixels"].is_array())
-            {
-                previewPixels.reserve(previewRes["pixels"].size());
-                for (const nlohmann::json& p : previewRes["pixels"])
-                {
-                    previewPixels.push_back(p.get<uint32_t>());
-                }
-            }
+            cachedSourceId = previewRes["sourceGuid"].asString();
+            cachedRevision = static_cast<size_t>(previewRes["revision"].asInt());
+            textureWidth   = static_cast<uint32_t>(previewRes["width"].asInt());
+            textureHeight  = static_cast<uint32_t>(previewRes["height"].asInt());
+            previewWidth   = static_cast<uint32_t>(previewRes["previewWidth"].asInt());
+            previewHeight  = static_cast<uint32_t>(previewRes["previewHeight"].asInt());
+            previewPixels  = previewRes["pixels"].isBinary() ? previewRes["pixels"].asBinary() : std::vector<uint8_t>{};
         }
     }
 
-    if (hasTexture && previewWidth > 0 && previewHeight > 0 && previewPixels.size() >= static_cast<size_t>(previewWidth) * previewHeight)
+    if (hasTexture && previewWidth > 0 && previewHeight > 0 && previewPixels.size() >= static_cast<size_t>(previewWidth) * previewHeight * 4)
     {
         float       thumbSize = 24.0f;
         ImVec2      origin    = ImGui::GetCursorScreenPos();
@@ -109,10 +101,10 @@ void TextureAssetCard::renderCustomBody()
         {
             for (uint32_t px = 0; px < previewWidth; ++px)
             {
-                uint32_t packed = previewPixels[static_cast<size_t>(py) * previewWidth + px];
-                ImU32    col    = IM_COL32(packed & 0xFFu, (packed >> 8) & 0xFFu, (packed >> 16) & 0xFFu, (packed >> 24) & 0xFFu);
-                ImVec2   p0(origin.x + static_cast<float>(px) * cellW, origin.y + static_cast<float>(py) * cellH);
-                ImVec2   p1(origin.x + static_cast<float>(px + 1) * cellW, origin.y + static_cast<float>(py + 1) * cellH);
+                size_t idx = (static_cast<size_t>(py) * previewWidth + px) * 4;
+                ImU32  col = IM_COL32(previewPixels[idx], previewPixels[idx + 1], previewPixels[idx + 2], previewPixels[idx + 3]);
+                ImVec2 p0(origin.x + static_cast<float>(px) * cellW, origin.y + static_cast<float>(py) * cellH);
+                ImVec2 p1(origin.x + static_cast<float>(px + 1) * cellW, origin.y + static_cast<float>(py + 1) * cellH);
                 drawList->AddRectFilled(p0, p1, col);
             }
         }

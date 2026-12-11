@@ -66,7 +66,7 @@ std::string GetSceneGraphCommand::getDescription() const
            "}";
 }
 
-nlohmann::json GetSceneGraphCommand::execute(Database& database)
+Polyglot::Node GetSceneGraphCommand::execute(Database& database)
 {
     std::shared_ptr<const CADacomb::SceneGraph::SceneGraph> graph = database.getProject().getSceneGraph().lock();
     return createResponse({

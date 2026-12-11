@@ -51,7 +51,7 @@ void CanConnectPortsCommand::setInput(const Polyglot::Node& input)
     childPort  = CADacomb::GUID(input["childPort"].asString());
 }
 
-nlohmann::json CanConnectPortsCommand::execute(Database& database)
+Polyglot::Node CanConnectPortsCommand::execute(Database& database)
 {
     std::shared_ptr<const CADacomb::SceneGraph::SceneGraph> graph      = database.getProject().getSceneGraph().lock();
     std::shared_ptr<const CADacomb::SceneGraph::SceneNode>  parentNode = graph->getNode(parent).lock();

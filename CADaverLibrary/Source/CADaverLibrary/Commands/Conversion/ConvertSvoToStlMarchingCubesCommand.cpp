@@ -53,7 +53,7 @@ void ConvertSvoToStlMarchingCubesCommand::setInput(const Polyglot::Node& node)
     deleteOrigin = node["deleteOrigin"].asBool();
 }
 
-nlohmann::json ConvertSvoToStlMarchingCubesCommand::execute(Database& database)
+Polyglot::Node ConvertSvoToStlMarchingCubesCommand::execute(Database& database)
 {
     CADacomb::ProgressBar bar(1, "Converting SVO to STL (Marching Cubes)");
 

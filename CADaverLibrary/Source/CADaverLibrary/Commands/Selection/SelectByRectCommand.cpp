@@ -66,7 +66,7 @@ void SelectByRectCommand::setInput(const Polyglot::Node& node)
     mode        = node["mode"].asString();
 }
 
-nlohmann::json SelectByRectCommand::execute(Database& database)
+Polyglot::Node SelectByRectCommand::execute(Database& database)
 {
     if (mode != "Replace" && mode != "Add" && mode != "Remove")
     {

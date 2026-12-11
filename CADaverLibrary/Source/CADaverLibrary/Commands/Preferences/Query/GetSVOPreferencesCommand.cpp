@@ -34,7 +34,7 @@ std::string GetSVOPreferencesCommand::getDescription() const
            "}";
 }
 
-nlohmann::json GetSVOPreferencesCommand::execute(Database& database)
+Polyglot::Node GetSVOPreferencesCommand::execute(Database& database)
 {
     const auto& svoPreferences = database.getPreferences().getSVOPreferences();
 

@@ -49,7 +49,7 @@ void CancelTaskCommand::setInput(const Polyglot::Node& node)
     }
 }
 
-nlohmann::json CancelTaskCommand::execute(Database& database)
+Polyglot::Node CancelTaskCommand::execute(Database& database)
 {
     std::shared_ptr<ProgressBarAsset> foundTask = nullptr;
     const auto&                       assets    = database.getProject().getAssets();

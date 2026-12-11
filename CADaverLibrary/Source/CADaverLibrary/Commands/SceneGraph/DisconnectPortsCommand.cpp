@@ -42,7 +42,7 @@ void DisconnectPortsCommand::setInput(const Polyglot::Node& input)
     connection = CADacomb::GUID(input["connection"].asString());
 }
 
-nlohmann::json DisconnectPortsCommand::execute(Database& database)
+Polyglot::Node DisconnectPortsCommand::execute(Database& database)
 {
     std::shared_ptr<const CADacomb::SceneGraph::SceneGraph>     graph    = database.getProject().getSceneGraph().lock();
     std::shared_ptr<const CADacomb::SceneGraph::PortConnection> existing = graph->getConnection(connection).lock();

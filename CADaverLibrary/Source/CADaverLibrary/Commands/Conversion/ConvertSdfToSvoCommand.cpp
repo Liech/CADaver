@@ -53,7 +53,7 @@ void ConvertSdfToSvoCommand::setInput(const Polyglot::Node& node)
     deleteOrigin = node["deleteOrigin"].asBool();
 }
 
-nlohmann::json ConvertSdfToSvoCommand::execute(Database& database)
+Polyglot::Node ConvertSdfToSvoCommand::execute(Database& database)
 {
     CADacomb::ProgressBar bar(1, "Converting SDF to SVO");
 

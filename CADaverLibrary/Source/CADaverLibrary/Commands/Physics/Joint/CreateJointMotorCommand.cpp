@@ -1,4 +1,4 @@
-﻿#include "Commands/Physics/Joint/CreateJointMotorCommand.h"
+#include "Commands/Physics/Joint/CreateJointMotorCommand.h"
 
 #include "Database/Asset/Joint/JointMotorResource.h"
 #include "Database/Database.h"
@@ -57,7 +57,7 @@ void CreateJointMotorCommand::setInput(const Polyglot::Node& input)
     target = CADacomb::GUID(input["target"].asString());
 }
 
-nlohmann::json CreateJointMotorCommand::execute(Database& database)
+Polyglot::Node CreateJointMotorCommand::execute(Database& database)
 {
     createdAsset = std::make_shared<JointMotorResource>(axis);
     createdAsset->setName(name);

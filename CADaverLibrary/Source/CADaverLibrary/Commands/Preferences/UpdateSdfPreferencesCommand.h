@@ -1,4 +1,4 @@
-﻿#pragma once
+#pragma once
 
 #include "Database/Preferences/SdfPreferences.h"
 #include "Execution/Command.h"
@@ -15,7 +15,7 @@ class UpdateSdfPreferencesCommand : public Command
     virtual int            getVersion() const override;
     virtual std::string    getDescription() const override;
     virtual void           setInput(const Polyglot::Node& node) override;
-    virtual nlohmann::json execute(Database& database) override;
+    virtual Polyglot::Node execute(Database& database) override;
 
     virtual bool   isUndoable() const override;
     virtual void   undo(Database& database) override;

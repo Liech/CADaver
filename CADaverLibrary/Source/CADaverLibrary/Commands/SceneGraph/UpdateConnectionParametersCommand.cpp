@@ -46,7 +46,7 @@ void UpdateConnectionParametersCommand::setInput(const Polyglot::Node& input)
     childParameters  = input["childParameters"].toJson().get<std::vector<double>>();
 }
 
-nlohmann::json UpdateConnectionParametersCommand::execute(Database& database)
+Polyglot::Node UpdateConnectionParametersCommand::execute(Database& database)
 {
     std::shared_ptr<const CADacomb::SceneGraph::SceneGraph>     graph    = database.getProject().getSceneGraph().lock();
     std::shared_ptr<const CADacomb::SceneGraph::PortConnection> existing = graph->getConnection(connection).lock();

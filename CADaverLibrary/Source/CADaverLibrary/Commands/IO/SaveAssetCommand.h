@@ -1,4 +1,4 @@
-﻿#pragma once
+#pragma once
 
 #include "CADacomb/Util/GUID.h"
 #include "Execution/Command.h"
@@ -19,7 +19,7 @@ class SaveAssetCommand : public Command
     virtual std::string                 getDescription() const override;
     virtual std::vector<CADacomb::GUID> getRequiredAssets() const override;
     virtual void                        setInput(const Polyglot::Node& node) override;
-    virtual nlohmann::json              execute(Database& database) override;
+    virtual Polyglot::Node              execute(Database& database) override;
 
   private:
     CADacomb::GUID assetGuid;

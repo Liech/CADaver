@@ -1,4 +1,4 @@
-﻿#include "Commands/Physics/Joint/Get/GetJointMotorCommand.h"
+#include "Commands/Physics/Joint/Get/GetJointMotorCommand.h"
 
 #include "Database/Asset/Joint/JointMotorResource.h"
 #include "Database/Database.h"
@@ -27,7 +27,7 @@ void GetJointMotorCommand::setInput(const Polyglot::Node& input)
     assetGuid = CADacomb::GUID(input["asset"].asString());
 }
 
-nlohmann::json GetJointMotorCommand::execute(Database& database)
+Polyglot::Node GetJointMotorCommand::execute(Database& database)
 {
     auto res = std::dynamic_pointer_cast<JointMotorResource>(database.getProject().getAsset(assetGuid));
     if (!res)

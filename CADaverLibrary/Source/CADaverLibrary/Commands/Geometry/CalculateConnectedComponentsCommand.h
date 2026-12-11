@@ -1,4 +1,4 @@
-﻿#pragma once
+#pragma once
 
 #include "CADacomb/Util/GUID.h"
 #include "Database/Selection/Selection.h"
@@ -23,7 +23,7 @@ class CalculateConnectedComponentsCommand : public Command
     std::vector<CADacomb::GUID> getRequiredAssets() const override;
 
     void           setInput(const Polyglot::Node& node) override;
-    nlohmann::json execute(Database& database) override;
+    Polyglot::Node execute(Database& database) override;
 
     bool   isUndoable() const override;
     void   undo(Database& database) override;

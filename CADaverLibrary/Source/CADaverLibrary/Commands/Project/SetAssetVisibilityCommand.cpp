@@ -52,7 +52,7 @@ void SetAssetVisibilityCommand::setInput(const Polyglot::Node& node)
     recursive = node["recursive"].asBool();
 }
 
-nlohmann::json SetAssetVisibilityCommand::execute(Database& database)
+Polyglot::Node SetAssetVisibilityCommand::execute(Database& database)
 {
     std::shared_ptr<Asset> rootAsset = database.getProject().getAsset(assetGuid);
     if (!rootAsset)

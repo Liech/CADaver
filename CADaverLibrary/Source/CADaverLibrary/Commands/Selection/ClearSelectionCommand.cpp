@@ -35,7 +35,7 @@ std::string ClearSelectionCommand::getDescription() const
 
 void ClearSelectionCommand::setInput(const Polyglot::Node& node) {}
 
-nlohmann::json ClearSelectionCommand::execute(Database& database)
+Polyglot::Node ClearSelectionCommand::execute(Database& database)
 {
     database.getSelection().clear();
     return createResponse();

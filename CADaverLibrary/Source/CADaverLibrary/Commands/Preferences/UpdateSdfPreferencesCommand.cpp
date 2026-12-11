@@ -46,7 +46,7 @@ void UpdateSdfPreferencesCommand::setInput(const Polyglot::Node& node)
     preferencesData = node["preferences"];
 }
 
-nlohmann::json UpdateSdfPreferencesCommand::execute(Database& database)
+Polyglot::Node UpdateSdfPreferencesCommand::execute(Database& database)
 {
     auto& sdfPreferences = database.getPreferences().getSdfPreferences();
     previousPreferences  = sdfPreferences;

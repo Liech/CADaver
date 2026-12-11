@@ -36,7 +36,7 @@ std::string GetSelectedAssetsCommand::getDescription() const
 
 void GetSelectedAssetsCommand::setInput(const Polyglot::Node& node) {}
 
-nlohmann::json GetSelectedAssetsCommand::execute(Database& database)
+Polyglot::Node GetSelectedAssetsCommand::execute(Database& database)
 {
     nlohmann::json guidsJson = nlohmann::json::array();
     for (const auto& entry : database.getSelection().getEntries())

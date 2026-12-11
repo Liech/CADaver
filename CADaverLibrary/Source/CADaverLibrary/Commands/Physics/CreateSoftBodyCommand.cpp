@@ -66,7 +66,7 @@ void CreateSoftBodyCommand::setInput(const Polyglot::Node& input)
     target             = CADacomb::GUID(input["target"].asString());
 }
 
-nlohmann::json CreateSoftBodyCommand::execute(Database& database)
+Polyglot::Node CreateSoftBodyCommand::execute(Database& database)
 {
     createdAsset = std::make_shared<SoftBodyResource>(mode, mass, pressure, edgeCompliance, bendCompliance, volumeCompliance, internalResolution, damping, friction, restitution, solverIterations);
     createdAsset->setName(name);

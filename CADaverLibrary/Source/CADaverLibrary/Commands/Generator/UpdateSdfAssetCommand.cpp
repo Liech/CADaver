@@ -49,7 +49,7 @@ void UpdateSdfAssetCommand::setInput(const Polyglot::Node& node)
     newSdf    = CADacomb::Sdf::fromJson(node["sdf"].toJson());
 }
 
-nlohmann::json UpdateSdfAssetCommand::execute(Database& database)
+Polyglot::Node UpdateSdfAssetCommand::execute(Database& database)
 {
     auto baseAsset = database.getProject().getAsset(assetGuid);
     if (!baseAsset)

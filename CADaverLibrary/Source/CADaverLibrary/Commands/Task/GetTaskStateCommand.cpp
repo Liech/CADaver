@@ -54,7 +54,7 @@ void GetTaskStateCommand::setInput(const Polyglot::Node& node)
     }
 }
 
-nlohmann::json GetTaskStateCommand::execute(Database& database)
+Polyglot::Node GetTaskStateCommand::execute(Database& database)
 {
     std::shared_ptr<ProgressBarAsset> foundTask = nullptr;
     const auto&                       assets    = database.getProject().getAssets();

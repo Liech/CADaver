@@ -34,7 +34,7 @@ std::string ClearProjectCommand::getDescription() const
            "}";
 }
 
-nlohmann::json ClearProjectCommand::execute(Database& database)
+Polyglot::Node ClearProjectCommand::execute(Database& database)
 {
     clearedAssets = database.getProject().getAssets();
     clearedTransformations.clear();

@@ -34,7 +34,7 @@ std::string GetCurrentTimeCommand::getDescription() const
            "}";
 }
 
-nlohmann::json GetCurrentTimeCommand::execute(Database& database)
+Polyglot::Node GetCurrentTimeCommand::execute(Database& database)
 {
     return createResponse({
       { "currentTime", database.getCurrentTime() }

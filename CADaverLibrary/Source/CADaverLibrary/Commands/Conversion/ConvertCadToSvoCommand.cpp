@@ -56,7 +56,7 @@ void ConvertCadToSvoCommand::setInput(const Polyglot::Node& node)
     deleteOrigin = node["deleteOrigin"].asBool();
 }
 
-nlohmann::json ConvertCadToSvoCommand::execute(Database& database)
+Polyglot::Node ConvertCadToSvoCommand::execute(Database& database)
 {
     CADacomb::ProgressBar bar(1, "Converting CAD to SVO");
 

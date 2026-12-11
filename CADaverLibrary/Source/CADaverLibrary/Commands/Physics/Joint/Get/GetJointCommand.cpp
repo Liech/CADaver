@@ -1,4 +1,4 @@
-﻿#include "Commands/Physics/Joint/Get/GetJointCommand.h"
+#include "Commands/Physics/Joint/Get/GetJointCommand.h"
 
 #include "Database/Asset/Joint/JointAsset.h"
 #include "Database/Database.h"
@@ -27,7 +27,7 @@ void GetJointCommand::setInput(const Polyglot::Node& input)
     assetGuid = CADacomb::GUID(input["asset"].asString());
 }
 
-nlohmann::json GetJointCommand::execute(Database& database)
+Polyglot::Node GetJointCommand::execute(Database& database)
 {
     auto joint = std::dynamic_pointer_cast<JointAsset>(database.getProject().getAsset(assetGuid));
     if (!joint)

@@ -43,7 +43,7 @@ std::string GetActiveTasksCommand::getDescription() const
            "}";
 }
 
-nlohmann::json GetActiveTasksCommand::execute(Database& database)
+Polyglot::Node GetActiveTasksCommand::execute(Database& database)
 {
     std::vector<nlohmann::json> taskList;
     const auto&                 assets = database.getProject().getAssets();

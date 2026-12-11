@@ -34,7 +34,7 @@ std::string GetUIPreferencesCommand::getDescription() const
            "}";
 }
 
-nlohmann::json GetUIPreferencesCommand::execute(Database& database)
+Polyglot::Node GetUIPreferencesCommand::execute(Database& database)
 {
     const auto& uiPreferences = database.getPreferences().getUIPreferences();
 

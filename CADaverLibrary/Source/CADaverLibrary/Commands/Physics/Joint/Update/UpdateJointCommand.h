@@ -1,4 +1,4 @@
-﻿#pragma once
+#pragma once
 
 #include "CADacomb/Physics/Joint/JointPreset.h"
 #include "CADacomb/Physics/Joint/JointSwingType.h"
@@ -18,7 +18,7 @@ class UpdateJointCommand : public Command
     int            getVersion() const override;
     std::string    getDescription() const override;
     void           setInput(const Polyglot::Node& input) override;
-    nlohmann::json execute(Database& database) override;
+    Polyglot::Node execute(Database& database) override;
 
     bool   isUndoable() const override;
     void   undo(Database& database) override;

@@ -1,4 +1,4 @@
-﻿#include "Commands/Physics/Joint/Update/UpdateJointBreakCommand.h"
+#include "Commands/Physics/Joint/Update/UpdateJointBreakCommand.h"
 
 #include "Database/Asset/Joint/JointBreakResource.h"
 #include "Database/Database.h"
@@ -30,7 +30,7 @@ void UpdateJointBreakCommand::setInput(const Polyglot::Node& input)
     newConfig.setMaxTorque(input["maxTorque"].asDouble());
 }
 
-nlohmann::json UpdateJointBreakCommand::execute(Database& database)
+Polyglot::Node UpdateJointBreakCommand::execute(Database& database)
 {
     auto res = std::dynamic_pointer_cast<JointBreakResource>(database.getProject().getAsset(assetGuid));
     if (!res)

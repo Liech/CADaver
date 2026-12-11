@@ -40,7 +40,7 @@ std::string GetProjectAABBCommand::getDescription() const
            "}";
 }
 
-nlohmann::json GetProjectAABBCommand::execute(Database& database)
+Polyglot::Node GetProjectAABBCommand::execute(Database& database)
 {
     const auto&           assets = database.getProject().getAssets();
     CADacomb::AABB3       overallBounds;
@@ -82,8 +82,8 @@ nlohmann::json GetProjectAABBCommand::execute(Database& database)
     }
 
     return createResponse({
-      { "min", { overallBounds.getMin().x, overallBounds.getMin().y, overallBounds.getMin().z } },
-      { "max", { overallBounds.getMax().x, overallBounds.getMax().y, overallBounds.getMax().z } }
+      { "min", std::vector<Polyglot::Node>{ overallBounds.getMin().x, overallBounds.getMin().y, overallBounds.getMin().z } },
+      { "max", std::vector<Polyglot::Node>{ overallBounds.getMax().x, overallBounds.getMax().y, overallBounds.getMax().z } }
     });
 }
 

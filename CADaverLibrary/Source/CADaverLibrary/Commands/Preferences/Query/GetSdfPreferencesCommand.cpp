@@ -34,7 +34,7 @@ std::string GetSdfPreferencesCommand::getDescription() const
            "}";
 }
 
-nlohmann::json GetSdfPreferencesCommand::execute(Database& database)
+Polyglot::Node GetSdfPreferencesCommand::execute(Database& database)
 {
     const auto& sdfPreferences = database.getPreferences().getSdfPreferences();
 

@@ -41,7 +41,7 @@ void GetSdfDataCommand::setInput(const Polyglot::Node& node)
     assetGuid = node["assetGuid"].asString();
 }
 
-nlohmann::json GetSdfDataCommand::execute(Database& database)
+Polyglot::Node GetSdfDataCommand::execute(Database& database)
 {
     auto baseAsset = database.getProject().getAsset(assetGuid);
     if (!baseAsset)

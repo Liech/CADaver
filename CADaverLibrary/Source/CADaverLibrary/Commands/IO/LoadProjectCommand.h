@@ -1,4 +1,4 @@
-﻿#pragma once
+#pragma once
 
 #include "Execution/Command.h"
 #include "Polyglot/Node.h"
@@ -16,7 +16,7 @@ class LoadProjectCommand : public Command
     virtual int            getVersion() const override;
     virtual std::string    getDescription() const override;
     virtual void           setInput(const Polyglot::Node& node) override;
-    virtual nlohmann::json execute(Database& database) override;
+    virtual Polyglot::Node execute(Database& database) override;
 
   private:
     Polyglot::Node source;

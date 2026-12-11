@@ -34,7 +34,7 @@ std::string GetCameraPreferencesCommand::getDescription() const
            "}";
 }
 
-nlohmann::json GetCameraPreferencesCommand::execute(Database& database)
+Polyglot::Node GetCameraPreferencesCommand::execute(Database& database)
 {
     const auto& cameraPreferences = database.getPreferences().getCameraPreferences();
 

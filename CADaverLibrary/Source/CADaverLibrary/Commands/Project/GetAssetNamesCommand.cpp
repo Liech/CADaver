@@ -35,7 +35,7 @@ std::string GetAssetNamesCommand::getDescription() const
            "}";
 }
 
-nlohmann::json GetAssetNamesCommand::execute(Database& database)
+Polyglot::Node GetAssetNamesCommand::execute(Database& database)
 {
     std::vector<std::string> assetNames;
     const auto&              assets = database.getProject().getAssets();

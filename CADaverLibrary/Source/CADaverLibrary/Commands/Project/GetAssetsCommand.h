@@ -1,4 +1,4 @@
-﻿#pragma once
+#pragma once
 
 #include "Execution/Command.h"
 
@@ -13,5 +13,5 @@ class GetAssetsCommand : public Command
     virtual int         getVersion() const override;
     virtual std::string getDescription() const override;
 
-    virtual nlohmann::json execute(Database& database) override;
+    virtual Polyglot::Node execute(Database& database) override;
 };

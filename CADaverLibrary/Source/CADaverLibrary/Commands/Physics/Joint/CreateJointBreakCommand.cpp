@@ -1,4 +1,4 @@
-﻿#include "Commands/Physics/Joint/CreateJointBreakCommand.h"
+#include "Commands/Physics/Joint/CreateJointBreakCommand.h"
 
 #include "Database/Asset/Joint/JointBreakResource.h"
 #include "Database/Database.h"
@@ -49,7 +49,7 @@ void CreateJointBreakCommand::setInput(const Polyglot::Node& input)
     target = CADacomb::GUID(input["target"].asString());
 }
 
-nlohmann::json CreateJointBreakCommand::execute(Database& database)
+Polyglot::Node CreateJointBreakCommand::execute(Database& database)
 {
     createdAsset = std::make_shared<JointBreakResource>(breakConfig);
     createdAsset->setName(name);

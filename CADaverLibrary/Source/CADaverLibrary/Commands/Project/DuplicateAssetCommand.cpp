@@ -51,7 +51,7 @@ void DuplicateAssetCommand::setInput(const Polyglot::Node& input)
     asset = CADacomb::GUID(input["asset"].asString());
 }
 
-nlohmann::json DuplicateAssetCommand::execute(Database& database)
+Polyglot::Node DuplicateAssetCommand::execute(Database& database)
 {
     CADacomb::Scene::AssetRegistry&                         registry = database.getProject().getAssetRegistry();
     std::shared_ptr<const CADacomb::SceneGraph::SceneGraph> graph    = registry.getSceneGraph().lock();

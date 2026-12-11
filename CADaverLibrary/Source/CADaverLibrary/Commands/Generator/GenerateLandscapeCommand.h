@@ -1,4 +1,4 @@
-﻿#pragma once
+#pragma once
 
 #include "CADacomb/Util/GUID.h"
 #include "CADacomb/Volume/SVO/Generator/LandscapeConfig.h"
@@ -22,7 +22,7 @@ class GenerateLandscapeCommand : public Command
     virtual std::string getDescription() const override;
 
     virtual void           setInput(const Polyglot::Node& node) override;
-    virtual nlohmann::json execute(Database& database) override;
+    virtual Polyglot::Node execute(Database& database) override;
 
     virtual bool   isUndoable() const override;
     virtual void   undo(Database& database) override;

@@ -1,9 +1,9 @@
-﻿#include "Commands/Geometry/SplitClustersToAssetsCommand.h"
+#include "Commands/Geometry/SplitClustersToAssetsCommand.h"
 
 #include "CADacomb/Triangle/Triangulation.h"
 #include "CADacomb/Util/ProgressBar.h"
-#include "Database/Asset/Resource/FaceValuesResource.h"
 #include "Database/Asset/Geometry/TriangulationAsset.h"
+#include "Database/Asset/Resource/FaceValuesResource.h"
 #include "Database/Database.h"
 
 #include <map>
@@ -66,7 +66,7 @@ void SplitClustersToAssetsCommand::setInput(const Polyglot::Node& node)
     }
 }
 
-nlohmann::json SplitClustersToAssetsCommand::execute(Database& database)
+Polyglot::Node SplitClustersToAssetsCommand::execute(Database& database)
 {
     CADacomb::ProgressBar bar(2, "Splitting clusters into assets");
 

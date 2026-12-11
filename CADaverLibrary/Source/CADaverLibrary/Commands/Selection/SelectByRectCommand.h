@@ -1,4 +1,4 @@
-﻿#pragma once
+#pragma once
 
 #include "Execution/Command.h"
 #include "Picking/RectSelectionContainment.h"
@@ -19,7 +19,7 @@ class SelectByRectCommand : public Command
     virtual std::string getDescription() const override;
 
     virtual void           setInput(const Polyglot::Node& node) override;
-    virtual nlohmann::json execute(Database& database) override;
+    virtual Polyglot::Node execute(Database& database) override;
 
   private:
     glm::dmat4  viewProjection = glm::dmat4(1.0);

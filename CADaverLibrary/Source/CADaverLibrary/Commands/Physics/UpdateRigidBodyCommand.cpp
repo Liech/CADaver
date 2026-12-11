@@ -42,7 +42,7 @@ void UpdateRigidBodyCommand::setInput(const Polyglot::Node& input)
     newIsStatic = input["isStatic"].asBool();
 }
 
-nlohmann::json UpdateRigidBodyCommand::execute(Database& database)
+Polyglot::Node UpdateRigidBodyCommand::execute(Database& database)
 {
     std::shared_ptr<RigidBodyResource> body = std::dynamic_pointer_cast<RigidBodyResource>(database.getProject().getAsset(asset));
     if (!body)

@@ -47,7 +47,7 @@ void UpdateTextNoteCommand::setInput(const Polyglot::Node& input)
     text  = input["text"].asString();
 }
 
-nlohmann::json UpdateTextNoteCommand::execute(Database& database)
+Polyglot::Node UpdateTextNoteCommand::execute(Database& database)
 {
     std::shared_ptr<TextNoteAsset> target = std::dynamic_pointer_cast<TextNoteAsset>(database.getProject().getAsset(asset));
     if (!target)

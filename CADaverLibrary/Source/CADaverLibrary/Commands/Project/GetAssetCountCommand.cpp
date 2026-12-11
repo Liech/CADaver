@@ -34,7 +34,7 @@ std::string GetAssetCountCommand::getDescription() const
            "}";
 }
 
-nlohmann::json GetAssetCountCommand::execute(Database& database)
+Polyglot::Node GetAssetCountCommand::execute(Database& database)
 {
     size_t count = database.getProject().getAssetCount();
 

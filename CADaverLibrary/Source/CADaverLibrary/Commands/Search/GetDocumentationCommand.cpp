@@ -59,7 +59,7 @@ void GetDocumentationCommand::setInput(const Polyglot::Node& node)
     name     = node["name"].asString();
 }
 
-nlohmann::json GetDocumentationCommand::execute(Database& database)
+Polyglot::Node GetDocumentationCommand::execute(Database& database)
 {
 
     if (category == "Command")
@@ -180,7 +180,7 @@ TEST_CASE("GetDocumentationCommand/CommandAndConcept")
         {     "name",   "CreateTextNote" }
     };
     cmd.setInput(cmdInput);
-    auto cmdRes = cmd.execute(db);
+    nlohmann::json cmdRes = cmd.execute(db);
 
     REQUIRE(cmdRes.at("type") == "GetDocumentation");
     REQUIRE(!cmdRes.at("content").get<std::string>().empty());
@@ -192,7 +192,7 @@ TEST_CASE("GetDocumentationCommand/CommandAndConcept")
         {     "name",             "STEP" }
     };
     cmd.setInput(conceptInput);
-    auto conceptRes = cmd.execute(db);
+    nlohmann::json conceptRes = cmd.execute(db);
 
     REQUIRE(conceptRes.at("type") == "GetDocumentation");
     REQUIRE(!conceptRes.at("content").get<std::string>().empty());
@@ -204,7 +204,7 @@ TEST_CASE("GetDocumentationCommand/CommandAndConcept")
         {     "name", "UnknownCommandXYZ" }
     };
     cmd.setInput(notFoundInput);
-    auto notFoundRes = cmd.execute(db);
+    nlohmann::json notFoundRes = cmd.execute(db);
     REQUIRE(notFoundRes.at("type") == "Error");
     REQUIRE(notFoundRes.at("command") == "GetDocumentation");
     REQUIRE(notFoundRes.at("errorType") == "NotFound");

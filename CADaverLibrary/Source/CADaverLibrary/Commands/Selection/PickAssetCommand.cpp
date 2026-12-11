@@ -58,7 +58,7 @@ void PickAssetCommand::setInput(const Polyglot::Node& node)
     direction.z            = dirJson.at(2).get<double>();
 }
 
-nlohmann::json PickAssetCommand::execute(Database& database)
+Polyglot::Node PickAssetCommand::execute(Database& database)
 {
     AssetPicker   picker;
     CADacomb::Ray ray(origin, direction);
@@ -78,12 +78,12 @@ nlohmann::json PickAssetCommand::execute(Database& database)
     }
 
     return createResponse({
-      {       "hit",                                                                       true },
-      { "assetGuid",                                           result.getAssetGuid().toString() },
-      { "assetType",                                                      result.getAssetType() },
-      {  "distance",                                                       result.getDistance() },
-      {  "hitPoint", { result.getHitPoint().x, result.getHitPoint().y, result.getHitPoint().z } },
-      { "subObject",                                                              subObjectJson }
+      {       "hit",                                                                                                  true },
+      { "assetGuid",                                                                      result.getAssetGuid().toString() },
+      { "assetType",                                                                                 result.getAssetType() },
+      {  "distance",                                                                                  result.getDistance() },
+      {  "hitPoint", std::vector<Polyglot::Node>{ result.getHitPoint().x, result.getHitPoint().y, result.getHitPoint().z } },
+      { "subObject",                                                                                         subObjectJson }
     });
 }
 

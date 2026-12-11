@@ -58,7 +58,7 @@ void ConnectPortsCommand::setInput(const Polyglot::Node& input)
     preserveWorldTransform = input.contains("preserveWorldTransform") ? input["preserveWorldTransform"].asBool() : false;
 }
 
-nlohmann::json ConnectPortsCommand::execute(Database& database)
+Polyglot::Node ConnectPortsCommand::execute(Database& database)
 {
     std::vector<double> effectiveParentParameters = parentParameters;
     glm::dmat4          effectiveLocalOffset      = localOffset;

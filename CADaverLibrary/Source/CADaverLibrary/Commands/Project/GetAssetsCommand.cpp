@@ -44,7 +44,7 @@ std::string GetAssetsCommand::getDescription() const
            "}";
 }
 
-nlohmann::json GetAssetsCommand::execute(Database& database)
+Polyglot::Node GetAssetsCommand::execute(Database& database)
 {
     nlohmann::json assetArray = nlohmann::json::array();
     const auto&    assets     = database.getProject().getAssets();

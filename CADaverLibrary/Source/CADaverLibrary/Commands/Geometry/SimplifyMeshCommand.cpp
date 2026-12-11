@@ -57,7 +57,7 @@ void SimplifyMeshCommand::setInput(const Polyglot::Node& node)
     deleteOrigin        = node["deleteOrigin"].asBool();
 }
 
-nlohmann::json SimplifyMeshCommand::execute(Database& database)
+Polyglot::Node SimplifyMeshCommand::execute(Database& database)
 {
     CADacomb::ProgressBar bar(1, "Simplifying mesh");
 

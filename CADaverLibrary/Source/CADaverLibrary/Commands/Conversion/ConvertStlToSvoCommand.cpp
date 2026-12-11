@@ -54,7 +54,7 @@ void ConvertStlToSvoCommand::setInput(const Polyglot::Node& node)
     deleteOrigin = node["deleteOrigin"].asBool();
 }
 
-nlohmann::json ConvertStlToSvoCommand::execute(Database& database)
+Polyglot::Node ConvertStlToSvoCommand::execute(Database& database)
 {
     CADacomb::ProgressBar bar(1, "Converting STL to SVO");
 

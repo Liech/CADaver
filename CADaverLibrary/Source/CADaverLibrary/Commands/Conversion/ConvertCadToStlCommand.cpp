@@ -54,7 +54,7 @@ void ConvertCadToStlCommand::setInput(const Polyglot::Node& node)
     deleteOrigin = node["deleteOrigin"].asBool();
 }
 
-nlohmann::json ConvertCadToStlCommand::execute(Database& database)
+Polyglot::Node ConvertCadToStlCommand::execute(Database& database)
 {
     CADacomb::ProgressBar bar(1, "Converting CAD to STL");
 

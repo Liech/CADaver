@@ -66,7 +66,7 @@ void GetAssetInfoCommand::setInput(const Polyglot::Node& node)
     }
 }
 
-nlohmann::json GetAssetInfoCommand::execute(Database& database)
+Polyglot::Node GetAssetInfoCommand::execute(Database& database)
 {
     std::shared_ptr<Asset> foundAsset = nullptr;
 
@@ -100,7 +100,7 @@ nlohmann::json GetAssetInfoCommand::execute(Database& database)
         dimension = voxelAsset->getSVO().getDimension();
     }
 
-    nlohmann::json response = createResponse({
+    Polyglot::Node response = createResponse({
       {   "assetGuid", foundAsset->getId().toString() },
       {   "assetName",          foundAsset->getName() },
       {   "assetType",          foundAsset->getType() },
@@ -115,7 +115,7 @@ nlohmann::json GetAssetInfoCommand::execute(Database& database)
         const glm::vec3&               color = triAsset->getMeshColor();
         response["triangleCount"]            = tri.indices.size() / 3;
         response["vertexCount"]              = tri.vertices.size();
-        response["meshColor"]                = { color.r, color.g, color.b };
+        response["meshColor"]                = std::vector<Polyglot::Node>{ color.r, color.g, color.b };
     }
     else if (auto cadAsset = std::dynamic_pointer_cast<const CadAsset>(foundAsset))
     {
@@ -124,7 +124,7 @@ nlohmann::json GetAssetInfoCommand::execute(Database& database)
         const glm::vec3&           color = cadAsset->getMeshColor();
         response["faceCount"]            = uniqueFaces.size();
         response["triangleCount"]        = faceIndices.empty() ? (cadAsset->getTriangulation().indices.size() / 3) : faceIndices.size();
-        response["meshColor"]            = { color.r, color.g, color.b };
+        response["meshColor"]            = std::vector<Polyglot::Node>{ color.r, color.g, color.b };
     }
     else if (auto faceValues = std::dynamic_pointer_cast<const FaceValuesResource>(foundAsset))
     {

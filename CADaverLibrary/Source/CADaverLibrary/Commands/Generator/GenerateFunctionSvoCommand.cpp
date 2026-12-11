@@ -47,7 +47,7 @@ void GenerateFunctionSvoCommand::setInput(const Polyglot::Node& node)
     formula   = CADacomb::Formula::fromJson(node["formula"].toJson());
 }
 
-nlohmann::json GenerateFunctionSvoCommand::execute(Database& database)
+Polyglot::Node GenerateFunctionSvoCommand::execute(Database& database)
 {
     std::string script = CADacomb::FormulaLuaEmitter::emit(formula);
     script += "\nfunction sdf(x, y, z)\n";

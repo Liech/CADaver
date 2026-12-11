@@ -1,10 +1,10 @@
-﻿#include "Commands/Geometry/ClusterByNormalCommand.h"
+#include "Commands/Geometry/ClusterByNormalCommand.h"
 
 #include "CADacomb/Triangle/Clustering.h"
 #include "CADacomb/Triangle/Triangulation.h"
 #include "CADacomb/Util/ProgressBar.h"
-#include "Database/Asset/Resource/FaceValuesResource.h"
 #include "Database/Asset/Geometry/TriangulationAsset.h"
+#include "Database/Asset/Resource/FaceValuesResource.h"
 #include "Database/Database.h"
 
 #include <cmath>
@@ -93,7 +93,7 @@ void ClusterByNormalCommand::setInput(const Polyglot::Node& node)
     }
 }
 
-nlohmann::json ClusterByNormalCommand::execute(Database& database)
+Polyglot::Node ClusterByNormalCommand::execute(Database& database)
 {
     CADacomb::ProgressBar bar(2, "Clustering faces by normal");
 

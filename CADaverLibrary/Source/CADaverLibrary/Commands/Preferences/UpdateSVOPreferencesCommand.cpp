@@ -51,7 +51,7 @@ void UpdateSVOPreferencesCommand::setInput(const Polyglot::Node& node)
     preferencesData = node["preferences"];
 }
 
-nlohmann::json UpdateSVOPreferencesCommand::execute(Database& database)
+Polyglot::Node UpdateSVOPreferencesCommand::execute(Database& database)
 {
     auto& svoPreferences = database.getPreferences().getSVOPreferences();
     previousPreferences  = svoPreferences;

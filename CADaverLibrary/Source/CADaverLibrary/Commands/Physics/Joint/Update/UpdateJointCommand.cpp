@@ -1,4 +1,4 @@
-﻿#include "Commands/Physics/Joint/Update/UpdateJointCommand.h"
+#include "Commands/Physics/Joint/Update/UpdateJointCommand.h"
 
 #include "Database/Asset/Joint/JointAsset.h"
 #include "Database/Database.h"
@@ -30,7 +30,7 @@ void UpdateJointCommand::setInput(const Polyglot::Node& input)
     newEnabled   = input["enabled"].asBool();
 }
 
-nlohmann::json UpdateJointCommand::execute(Database& database)
+Polyglot::Node UpdateJointCommand::execute(Database& database)
 {
     auto joint = std::dynamic_pointer_cast<JointAsset>(database.getProject().getAsset(assetGuid));
     if (!joint)

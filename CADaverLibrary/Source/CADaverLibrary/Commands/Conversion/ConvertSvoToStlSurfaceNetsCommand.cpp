@@ -53,7 +53,7 @@ void ConvertSvoToStlSurfaceNetsCommand::setInput(const Polyglot::Node& node)
     deleteOrigin = node["deleteOrigin"].asBool();
 }
 
-nlohmann::json ConvertSvoToStlSurfaceNetsCommand::execute(Database& database)
+Polyglot::Node ConvertSvoToStlSurfaceNetsCommand::execute(Database& database)
 {
     CADacomb::ProgressBar bar(1, "Converting SVO to STL (SurfaceNets)");
 

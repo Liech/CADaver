@@ -59,7 +59,7 @@ void SearchCommand::setInput(const Polyglot::Node& node)
     maxResults = node["maxResults"].asInt();
 }
 
-nlohmann::json SearchCommand::execute(Database& database)
+Polyglot::Node SearchCommand::execute(Database& database)
 {
     SearchService service;
 
@@ -125,7 +125,7 @@ TEST_CASE("SearchCommand/CoarseSearch")
         { "maxResults",        5 }
     };
     cmd.setInput(input);
-    auto response = cmd.execute(db);
+    nlohmann::json response = cmd.execute(db);
 
     REQUIRE(response.at("type") == "Search");
     REQUIRE(response.at("results").is_array());
@@ -145,7 +145,7 @@ TEST_CASE("SearchCommand/CategoryFilter")
         { "maxResults",        10 }
     };
     cmd.setInput(input);
-    auto response = cmd.execute(db);
+    nlohmann::json response = cmd.execute(db);
 
     REQUIRE(response.at("type") == "Search");
     for (const auto& r : response.at("results"))

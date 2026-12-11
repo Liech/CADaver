@@ -1,4 +1,4 @@
-﻿#include "Commands/IO/SaveProjectCommand.h"
+#include "Commands/IO/SaveProjectCommand.h"
 
 #include "Database/Database.h"
 #include "IO/ProjectArchive.h"
@@ -40,7 +40,7 @@ void SaveProjectCommand::setInput(const Polyglot::Node& node)
     destination = node["destination"];
 }
 
-nlohmann::json SaveProjectCommand::execute(Database& database)
+Polyglot::Node SaveProjectCommand::execute(Database& database)
 {
     ProjectArchive archive;
     if (!archive.save(database, destination))

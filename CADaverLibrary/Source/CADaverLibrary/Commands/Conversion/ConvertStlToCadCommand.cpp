@@ -1,4 +1,4 @@
-﻿#include "Commands/Conversion/ConvertStlToCadCommand.h"
+#include "Commands/Conversion/ConvertStlToCadCommand.h"
 
 #include "CADacomb/CAD/Conversion/NaiveMeshToCadConverter.h"
 #include "CADacomb/CAD/Interface/Topology/Shape.h"
@@ -66,7 +66,7 @@ void ConvertStlToCadCommand::setInput(const Polyglot::Node& node)
     }
 }
 
-nlohmann::json ConvertStlToCadCommand::execute(Database& database)
+Polyglot::Node ConvertStlToCadCommand::execute(Database& database)
 {
     CADacomb::ProgressBar bar(2, "Converting STL to CAD");
 

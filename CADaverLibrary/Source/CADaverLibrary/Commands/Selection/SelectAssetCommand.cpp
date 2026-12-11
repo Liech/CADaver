@@ -54,7 +54,7 @@ void SelectAssetCommand::setInput(const Polyglot::Node& node)
     }
 }
 
-nlohmann::json SelectAssetCommand::execute(Database& database)
+Polyglot::Node SelectAssetCommand::execute(Database& database)
 {
     if (!database.getProject().hasAsset(assetGuid))
     {

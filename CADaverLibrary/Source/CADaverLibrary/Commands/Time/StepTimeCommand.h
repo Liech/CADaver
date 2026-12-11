@@ -1,4 +1,4 @@
-﻿#pragma once
+#pragma once
 
 #include "CADacomb/Util/GUID.h"
 #include "Execution/Command.h"
@@ -21,7 +21,7 @@ class StepTimeCommand : public Command
     std::string getDescription() const override;
 
     void           setInput(const Polyglot::Node& node) override;
-    nlohmann::json execute(Database& database) override;
+    Polyglot::Node execute(Database& database) override;
 
     bool   isUndoable() const override;
     void   undo(Database& database) override;

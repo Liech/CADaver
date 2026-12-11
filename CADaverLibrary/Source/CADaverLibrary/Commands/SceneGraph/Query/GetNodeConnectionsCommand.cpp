@@ -55,7 +55,7 @@ void GetNodeConnectionsCommand::setInput(const Polyglot::Node& input)
     node = CADacomb::GUID(input["node"].asString());
 }
 
-nlohmann::json GetNodeConnectionsCommand::execute(Database& database)
+Polyglot::Node GetNodeConnectionsCommand::execute(Database& database)
 {
     std::shared_ptr<const CADacomb::SceneGraph::SceneGraph> graph     = database.getProject().getSceneGraph().lock();
     std::shared_ptr<const CADacomb::SceneGraph::SceneNode>  sceneNode = graph->getNode(node).lock();

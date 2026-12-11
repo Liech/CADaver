@@ -1,4 +1,4 @@
-﻿#define CADAVER_ALLOW_GATED_GET
+#define CADAVER_ALLOW_GATED_GET
 
 #include "Execution/GatedDatabase.h"
 
@@ -108,10 +108,10 @@ Polyglot::Node GatedDatabase::execute(const Polyglot::Node& command)
         cmd->setInput(commandNode);
 
         recursionLock         = true;
-        nlohmann::json result = cmd->execute(database);
+        Polyglot::Node result = cmd->execute(database);
         recursionLock         = false;
 
-        std::string resultType = result.at("type").get<std::string>();
+        std::string resultType = result["type"].asString();
         assert(resultType == cmd->getType() || resultType == "Error");
 
         if (resultType == cmd->getType() && !isReadOnlyCommand(commandType))
@@ -125,9 +125,9 @@ Polyglot::Node GatedDatabase::execute(const Polyglot::Node& command)
         }
         if (logCallback)
         {
-            log("OUT: " + result.dump(4));
+            log("OUT: " + result.toJson().dump(4));
         }
-        return Polyglot::Node(result);
+        return result;
     }
     catch (const std::exception& e)
     {
@@ -390,25 +390,25 @@ std::future<Polyglot::Node> GatedDatabase::executeAsync(const Polyglot::Node& co
               }
           }
 
-          nlohmann::json executionResult;
+          Polyglot::Node executionResult;
           bool           success = false;
 
           try
           {
               executionResult        = (*cmdHolder)->execute(isolatedDb);
-              std::string resultType = executionResult.at("type").get<std::string>();
+              std::string resultType = executionResult["type"].asString();
               assert(resultType == (*cmdHolder)->getType() || resultType == "Error");
               success = (resultType == (*cmdHolder)->getType());
           }
           catch (const std::exception& e)
           {
-              executionResult = ErrorResult((*cmdHolder)->getType(), "Exception", e.what()).toJson();
+              executionResult = ErrorResult((*cmdHolder)->getType(), "Exception", e.what()).toNode();
               success         = false;
           }
 
           if (CADacomb::ProgressBar::isCanceled(taskGuid))
           {
-              executionResult = ErrorResult((*cmdHolder)->getType(), "Canceled", "Command execution was canceled").toJson();
+              executionResult = ErrorResult((*cmdHolder)->getType(), "Canceled", "Command execution was canceled").toNode();
               success         = false;
           }
 
@@ -472,9 +472,8 @@ std::future<Polyglot::Node> GatedDatabase::executeAsync(const Polyglot::Node& co
               selectionChanged = (resultSelection.toJson() != initialSelection.toJson());
           }
 
-          Polyglot::Node resultNode(executionResult);
-          callerPromise->set_value(resultNode);
-          progressPromise->set_value(resultNode);
+          callerPromise->set_value(executionResult);
+          progressPromise->set_value(executionResult);
 
           auto completion = [this,
                              taskGuid,
@@ -616,8 +615,8 @@ std::future<Polyglot::Node> GatedDatabase::executeAsync(const Polyglot::Node& co
                   }
                   restoreExternalConnections();
 
-                  std::string errorType    = executionResult.value("errorType", "");
-                  std::string errorMessage = executionResult.value("message", "");
+                  std::string errorType    = executionResult.contains("errorType") ? executionResult["errorType"].asString() : "";
+                  std::string errorMessage = executionResult.contains("message") ? executionResult["message"].asString() : "";
                   if (errorCallback && errorType != "Canceled")
                   {
                       if (errorMessage.empty())
@@ -632,7 +631,7 @@ std::future<Polyglot::Node> GatedDatabase::executeAsync(const Polyglot::Node& co
               stateRevision++;
               if (logCallback)
               {
-                  log("OUT: " + executionResult.dump(4));
+                  log("OUT: " + executionResult.toJson().dump(4));
               }
 
               {

@@ -1,4 +1,4 @@
-﻿#include "Commands/IO/LoadProjectCommand.h"
+#include "Commands/IO/LoadProjectCommand.h"
 
 #include "Database/Database.h"
 #include "IO/ProjectArchive.h"
@@ -40,7 +40,7 @@ void LoadProjectCommand::setInput(const Polyglot::Node& node)
     source = node["source"];
 }
 
-nlohmann::json LoadProjectCommand::execute(Database& database)
+Polyglot::Node LoadProjectCommand::execute(Database& database)
 {
     ProjectArchive archive;
     if (!archive.load(source, database))

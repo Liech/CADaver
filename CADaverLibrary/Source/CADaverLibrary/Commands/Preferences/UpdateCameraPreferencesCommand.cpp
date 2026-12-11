@@ -47,7 +47,7 @@ void UpdateCameraPreferencesCommand::setInput(const Polyglot::Node& node)
     preferencesData = node["preferences"];
 }
 
-nlohmann::json UpdateCameraPreferencesCommand::execute(Database& database)
+Polyglot::Node UpdateCameraPreferencesCommand::execute(Database& database)
 {
     auto& cameraPreferences = database.getPreferences().getCameraPreferences();
     previousPreferences     = cameraPreferences;

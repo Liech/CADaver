@@ -43,7 +43,7 @@ void GetTextNoteCommand::setInput(const Polyglot::Node& input)
     asset = CADacomb::GUID(input["asset"].asString());
 }
 
-nlohmann::json GetTextNoteCommand::execute(Database& database)
+Polyglot::Node GetTextNoteCommand::execute(Database& database)
 {
     std::shared_ptr<const TextNoteAsset> target = std::dynamic_pointer_cast<const TextNoteAsset>(database.getProject().getAsset(asset));
     if (!target)

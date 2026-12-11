@@ -43,7 +43,7 @@ void GetTransformCommand::setInput(const Polyglot::Node& input)
     node = CADacomb::GUID(input["node"].asString());
 }
 
-nlohmann::json GetTransformCommand::execute(Database& database)
+Polyglot::Node GetTransformCommand::execute(Database& database)
 {
     std::shared_ptr<const CADacomb::SceneGraph::SceneGraph> graph     = database.getProject().getSceneGraph().lock();
     std::shared_ptr<const CADacomb::SceneGraph::SceneNode>  sceneNode = graph->getNode(node).lock();

@@ -45,7 +45,7 @@ void UpdateConnectionLocalOffsetCommand::setInput(const Polyglot::Node& input)
     localOffset = MatrixJson::fromJson(input["localOffset"].toJson());
 }
 
-nlohmann::json UpdateConnectionLocalOffsetCommand::execute(Database& database)
+Polyglot::Node UpdateConnectionLocalOffsetCommand::execute(Database& database)
 {
     std::shared_ptr<const CADacomb::SceneGraph::SceneGraph>     graph    = database.getProject().getSceneGraph().lock();
     std::shared_ptr<const CADacomb::SceneGraph::PortConnection> existing = graph->getConnection(connection).lock();

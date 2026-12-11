@@ -1,4 +1,4 @@
-﻿#include "Commands/Physics/Joint/Get/GetJointLimitCommand.h"
+#include "Commands/Physics/Joint/Get/GetJointLimitCommand.h"
 
 #include "Database/Asset/Joint/JointLimitResource.h"
 #include "Database/Database.h"
@@ -27,7 +27,7 @@ void GetJointLimitCommand::setInput(const Polyglot::Node& input)
     assetGuid = CADacomb::GUID(input["asset"].asString());
 }
 
-nlohmann::json GetJointLimitCommand::execute(Database& database)
+Polyglot::Node GetJointLimitCommand::execute(Database& database)
 {
     auto res = std::dynamic_pointer_cast<JointLimitResource>(database.getProject().getAsset(assetGuid));
     if (!res)

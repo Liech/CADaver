@@ -1,4 +1,4 @@
-﻿#include "Commands/Geometry/UpdateCurvePointsCommand.h"
+#include "Commands/Geometry/UpdateCurvePointsCommand.h"
 
 #include "Database/Asset/Geometry/CurveAsset.h"
 #include "Database/Database.h"
@@ -54,7 +54,7 @@ void UpdateCurvePointsCommand::setInput(const Polyglot::Node& node)
     }
 }
 
-nlohmann::json UpdateCurvePointsCommand::execute(Database& database)
+Polyglot::Node UpdateCurvePointsCommand::execute(Database& database)
 {
     if (!database.getProject().hasAsset(assetGuid))
     {

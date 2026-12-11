@@ -57,7 +57,7 @@ void StepTimeCommand::setInput(const Polyglot::Node& node)
     }
 }
 
-nlohmann::json StepTimeCommand::execute(Database& database)
+Polyglot::Node StepTimeCommand::execute(Database& database)
 {
     if (deltaTime <= 0.0)
     {

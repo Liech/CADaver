@@ -1,4 +1,4 @@
-﻿#pragma once
+#pragma once
 
 #include "CADacomb/Util/GUID.h"
 #include "Execution/Command.h"
@@ -22,7 +22,7 @@ class ConvertSvoToStlMarchingCubesCommand : public Command
     virtual std::vector<CADacomb::GUID> getRequiredAssets() const override;
 
     virtual void           setInput(const Polyglot::Node& node) override;
-    virtual nlohmann::json execute(Database& database) override;
+    virtual Polyglot::Node execute(Database& database) override;
 
     virtual bool   isUndoable() const override;
     virtual void   undo(Database& database) override;

@@ -49,7 +49,7 @@ void CreateTextNoteCommand::setInput(const Polyglot::Node& input)
     parent = CADacomb::GUID(input["parent"].asString());
 }
 
-nlohmann::json CreateTextNoteCommand::execute(Database& database)
+Polyglot::Node CreateTextNoteCommand::execute(Database& database)
 {
     createdAsset = std::make_shared<TextNoteAsset>(text);
     createdAsset->setName(name);

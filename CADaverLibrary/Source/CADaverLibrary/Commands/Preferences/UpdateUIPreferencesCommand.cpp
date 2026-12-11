@@ -44,7 +44,7 @@ void UpdateUIPreferencesCommand::setInput(const Polyglot::Node& node)
     preferencesData = node["preferences"];
 }
 
-nlohmann::json UpdateUIPreferencesCommand::execute(Database& database)
+Polyglot::Node UpdateUIPreferencesCommand::execute(Database& database)
 {
     auto& uiPreferences = database.getPreferences().getUIPreferences();
     previousPreferences = uiPreferences;

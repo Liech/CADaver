@@ -1,4 +1,4 @@
-﻿#include "Commands/Physics/Joint/CreateJointCommand.h"
+#include "Commands/Physics/Joint/CreateJointCommand.h"
 
 #include "CADacomb/Scene/SceneGraph/Port/BasePort.h"
 #include "CADacomb/Scene/SceneGraph/PortConnection.h"
@@ -49,7 +49,7 @@ void CreateJointCommand::setInput(const Polyglot::Node& input)
     parent    = input.contains("parent") ? CADacomb::GUID(input["parent"].asString()) : CADacomb::GUID();
 }
 
-nlohmann::json CreateJointCommand::execute(Database& database)
+Polyglot::Node CreateJointCommand::execute(Database& database)
 {
     createdAsset = std::make_shared<JointAsset>(preset);
     createdAsset->setName(name);

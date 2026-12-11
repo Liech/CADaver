@@ -1,4 +1,4 @@
-﻿#include "Commands/Physics/Joint/Get/GetJointBreakCommand.h"
+#include "Commands/Physics/Joint/Get/GetJointBreakCommand.h"
 
 #include "Database/Asset/Joint/JointBreakResource.h"
 #include "Database/Database.h"
@@ -27,7 +27,7 @@ void GetJointBreakCommand::setInput(const Polyglot::Node& input)
     assetGuid = CADacomb::GUID(input["asset"].asString());
 }
 
-nlohmann::json GetJointBreakCommand::execute(Database& database)
+Polyglot::Node GetJointBreakCommand::execute(Database& database)
 {
     auto res = std::dynamic_pointer_cast<JointBreakResource>(database.getProject().getAsset(assetGuid));
     if (!res)

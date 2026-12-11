@@ -67,7 +67,7 @@ void GenerateLandscapeCommand::setInput(const Polyglot::Node& node)
     config.solidThreshold  = node["solidThreshold"].asDouble();
 }
 
-nlohmann::json GenerateLandscapeCommand::execute(Database& database)
+Polyglot::Node GenerateLandscapeCommand::execute(Database& database)
 {
     auto svo = CADacomb::SVOLandscapeGenerator::generateSVO<bool>(dimension, config, glm::dvec3(0.0), true, false, 32, CADacomb::MostPrevalentExceptMergeStrategy<bool, false>::instance());
 

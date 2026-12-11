@@ -46,7 +46,7 @@ void CreateRigidBodyCommand::setInput(const Polyglot::Node& input)
     target   = CADacomb::GUID(input["target"].asString());
 }
 
-nlohmann::json CreateRigidBodyCommand::execute(Database& database)
+Polyglot::Node CreateRigidBodyCommand::execute(Database& database)
 {
     createdAsset = std::make_shared<RigidBodyResource>(isStatic);
     createdAsset->setName(name);

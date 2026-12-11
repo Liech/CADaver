@@ -44,7 +44,7 @@ void CreateNodeCommand::setInput(const Polyglot::Node& input)
     parent = CADacomb::GUID(input["parent"].asString());
 }
 
-nlohmann::json CreateNodeCommand::execute(Database& database)
+Polyglot::Node CreateNodeCommand::execute(Database& database)
 {
     createdAsset = std::make_shared<NodeAsset>();
     createdAsset->setName(name);

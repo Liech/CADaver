@@ -43,7 +43,7 @@ void GetPortConnectionCountCommand::setInput(const Polyglot::Node& input)
     port = CADacomb::GUID(input["port"].asString());
 }
 
-nlohmann::json GetPortConnectionCountCommand::execute(Database& database)
+Polyglot::Node GetPortConnectionCountCommand::execute(Database& database)
 {
     std::shared_ptr<const CADacomb::SceneGraph::SceneGraph> graph = database.getProject().getSceneGraph().lock();
     std::shared_ptr<const CADacomb::SceneGraph::SceneNode>  owner = graph->getPortOwner(port).lock();

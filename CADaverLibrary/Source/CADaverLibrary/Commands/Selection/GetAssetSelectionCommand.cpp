@@ -40,7 +40,7 @@ void GetAssetSelectionCommand::setInput(const Polyglot::Node& node)
     assetGuid = CADacomb::GUID(node["assetGuid"].asString());
 }
 
-nlohmann::json GetAssetSelectionCommand::execute(Database& database)
+Polyglot::Node GetAssetSelectionCommand::execute(Database& database)
 {
     for (const auto& entry : database.getSelection().getEntries())
     {

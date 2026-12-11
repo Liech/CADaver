@@ -1,11 +1,11 @@
-﻿#include "Commands/IO/LoadAssetCommand.h"
+#include "Commands/IO/LoadAssetCommand.h"
 
 #include "Database/Asset.h"
 #include "Database/Asset/Resource/AnimationResource.h"
-#include "Database/Asset/SkeletonAsset.h"
 #include "Database/Asset/Resource/TextureResource.h"
 #include "Database/Asset/Resource/TriangulationSkinningResource.h"
 #include "Database/Asset/Resource/UVResource.h"
+#include "Database/Asset/SkeletonAsset.h"
 #include "Database/Database.h"
 #include "IO/AssetLoader/AssetLoader.h"
 #include "IO/AssetLoader/AssetLoaderFactory.h"
@@ -61,7 +61,7 @@ void LoadAssetCommand::setInput(const Polyglot::Node& node)
     }
 }
 
-nlohmann::json LoadAssetCommand::execute(Database& database)
+Polyglot::Node LoadAssetCommand::execute(Database& database)
 {
     AssetLoaderFactory factory;
     std::string        resolvedType = factory.resolveAssetType(assetType, source, name);

@@ -1,4 +1,4 @@
-﻿#pragma once
+#pragma once
 
 #include "CADacomb/Physics/Joint/JointAxis.h"
 #include "CADacomb/Physics/Joint/JointMotor.h"
@@ -18,7 +18,7 @@ class UpdateJointMotorCommand : public Command
     int            getVersion() const override;
     std::string    getDescription() const override;
     void           setInput(const Polyglot::Node& input) override;
-    nlohmann::json execute(Database& database) override;
+    Polyglot::Node execute(Database& database) override;
 
     bool   isUndoable() const override;
     void   undo(Database& database) override;

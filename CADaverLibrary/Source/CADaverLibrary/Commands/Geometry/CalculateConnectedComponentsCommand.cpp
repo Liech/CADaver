@@ -1,10 +1,10 @@
-﻿#include "Commands/Geometry/CalculateConnectedComponentsCommand.h"
+#include "Commands/Geometry/CalculateConnectedComponentsCommand.h"
 
 #include "CADacomb/Triangle/Clustering.h"
 #include "CADacomb/Triangle/Triangulation.h"
 #include "CADacomb/Util/ProgressBar.h"
-#include "Database/Asset/Resource/FaceValuesResource.h"
 #include "Database/Asset/Geometry/TriangulationAsset.h"
+#include "Database/Asset/Resource/FaceValuesResource.h"
 #include "Database/Database.h"
 #include "Database/Project.h"
 #include "Database/Selection/SelectionEntry.h"
@@ -55,7 +55,7 @@ void CalculateConnectedComponentsCommand::setInput(const Polyglot::Node& node)
     name      = node.contains("name") ? node["name"].asString() : "";
 }
 
-nlohmann::json CalculateConnectedComponentsCommand::execute(Database& database)
+Polyglot::Node CalculateConnectedComponentsCommand::execute(Database& database)
 {
     CADacomb::ProgressBar bar(2, "Calculating connected components");
 

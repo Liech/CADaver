@@ -44,7 +44,7 @@ void RemoveAssetCommand::setInput(const Polyglot::Node& node)
     assetGuid = CADacomb::GUID(node["assetGuid"].asString());
 }
 
-nlohmann::json RemoveAssetCommand::execute(Database& database)
+Polyglot::Node RemoveAssetCommand::execute(Database& database)
 {
     if (!database.getProject().hasAsset(assetGuid))
     {

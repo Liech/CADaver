@@ -49,7 +49,7 @@ void ConnectNodeToPortCommand::setInput(const Polyglot::Node& input)
     mode = CADacomb::SceneGraph::connectionModeFromString(input["mode"].asString());
 }
 
-nlohmann::json ConnectNodeToPortCommand::execute(Database& database)
+Polyglot::Node ConnectNodeToPortCommand::execute(Database& database)
 {
     executed = false;
     previousConnections.clear();

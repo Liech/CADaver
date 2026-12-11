@@ -1,4 +1,4 @@
-﻿#include "Commands/IO/SaveAssetCommand.h"
+#include "Commands/IO/SaveAssetCommand.h"
 
 #include "Database/Asset.h"
 #include "Database/Asset/Resource/TextureResource.h"
@@ -50,7 +50,7 @@ void SaveAssetCommand::setInput(const Polyglot::Node& node)
     destination = node["destination"];
 }
 
-nlohmann::json SaveAssetCommand::execute(Database& database)
+Polyglot::Node SaveAssetCommand::execute(Database& database)
 {
     auto baseAsset = database.getProject().getAsset(assetGuid);
     if (!baseAsset)

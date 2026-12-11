@@ -34,7 +34,7 @@ std::string GetRenderPreferencesCommand::getDescription() const
            "}";
 }
 
-nlohmann::json GetRenderPreferencesCommand::execute(Database& database)
+Polyglot::Node GetRenderPreferencesCommand::execute(Database& database)
 {
     const auto& renderPreferences = database.getPreferences().getRenderPreferences();
 

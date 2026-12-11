@@ -52,7 +52,7 @@ void GetTexturePreviewCommand::setInput(const Polyglot::Node& node)
     }
 }
 
-nlohmann::json GetTexturePreviewCommand::execute(Database& database)
+Polyglot::Node GetTexturePreviewCommand::execute(Database& database)
 {
     std::shared_ptr<Asset> foundAsset = database.getProject().getAsset(assetGuid);
     if (!foundAsset)
@@ -75,15 +75,15 @@ nlohmann::json GetTexturePreviewCommand::execute(Database& database)
     if (!textureResource || textureResource->getTexture().isEmpty())
     {
         return createResponse({
-          {    "hasTexture",                   false },
-          {     "unchanged",                   false },
-          {    "sourceGuid",                      "" },
-          {      "revision",                       0 },
-          {         "width",                       0 },
-          {        "height",                       0 },
-          {  "previewWidth",                       0 },
-          { "previewHeight",                       0 },
-          {        "pixels", nlohmann::json::array() }
+          {    "hasTexture",                                  false },
+          {     "unchanged",                                  false },
+          {    "sourceGuid",                                     "" },
+          {      "revision",                                      0 },
+          {         "width",                                      0 },
+          {        "height",                                      0 },
+          {  "previewWidth",                                      0 },
+          { "previewHeight",                                      0 },
+          {        "pixels", Polyglot::Node(std::vector<uint8_t>{}) }
         });
     }
 
@@ -117,7 +117,8 @@ nlohmann::json GetTexturePreviewCommand::execute(Database& database)
         }
     }
 
-    nlohmann::json packedPixels = nlohmann::json::array();
+    std::vector<uint8_t> rgbaPixels;
+    rgbaPixels.reserve(static_cast<size_t>(previewWidth) * previewHeight * 4);
     for (uint32_t py = 0; py < previewHeight; ++py)
     {
         uint32_t y0 = (py * height) / previewHeight;
@@ -148,12 +149,10 @@ nlohmann::json GetTexturePreviewCommand::execute(Database& database)
                 }
             }
 
-            uint32_t r      = static_cast<uint32_t>(sumR / count);
-            uint32_t g      = static_cast<uint32_t>(sumG / count);
-            uint32_t b      = static_cast<uint32_t>(sumB / count);
-            uint32_t a      = static_cast<uint32_t>(sumA / count);
-            uint32_t packed = r | (g << 8) | (b << 16) | (a << 24);
-            packedPixels.push_back(packed);
+            rgbaPixels.push_back(static_cast<uint8_t>(sumR / count));
+            rgbaPixels.push_back(static_cast<uint8_t>(sumG / count));
+            rgbaPixels.push_back(static_cast<uint8_t>(sumB / count));
+            rgbaPixels.push_back(static_cast<uint8_t>(sumA / count));
         }
     }
 
@@ -166,7 +165,7 @@ nlohmann::json GetTexturePreviewCommand::execute(Database& database)
       {        "height",                              height },
       {  "previewWidth",                        previewWidth },
       { "previewHeight",                       previewHeight },
-      {        "pixels",                        packedPixels }
+      {        "pixels",          Polyglot::Node(rgbaPixels) }
     });
 }
 
@@ -186,15 +185,19 @@ TEST_CASE("GetTexturePreviewCommand/DownsamplesTextureResource")
       {   "maxSize",                       8 }
     }));
 
-    nlohmann::json result = cmd.execute(database);
-    CHECK(result.at("type") == "GetTexturePreview");
-    CHECK(result.at("hasTexture").get<bool>() == true);
-    CHECK(result.at("width").get<uint32_t>() == 32);
-    CHECK(result.at("height").get<uint32_t>() == 16);
-    CHECK(result.at("previewWidth").get<uint32_t>() == 8);
-    CHECK(result.at("previewHeight").get<uint32_t>() == 4);
-    CHECK(result.at("pixels").size() == 32);
-    uint32_t expected = 200u | (100u << 8) | (50u << 16) | (255u << 24);
-    CHECK(result.at("pixels").at(0).get<uint32_t>() == expected);
+    Polyglot::Node result = cmd.execute(database);
+    CHECK(result["type"].asString() == "GetTexturePreview");
+    CHECK(result["hasTexture"].asBool() == true);
+    CHECK(result["width"].asInt() == 32);
+    CHECK(result["height"].asInt() == 16);
+    CHECK(result["previewWidth"].asInt() == 8);
+    CHECK(result["previewHeight"].asInt() == 4);
+    REQUIRE(result["pixels"].isBinary());
+    const std::vector<uint8_t>& pixels = result["pixels"].asBinary();
+    REQUIRE(pixels.size() == 32 * 4);
+    CHECK(pixels[0] == 200);
+    CHECK(pixels[1] == 100);
+    CHECK(pixels[2] == 50);
+    CHECK(pixels[3] == 255);
 }
 #endif

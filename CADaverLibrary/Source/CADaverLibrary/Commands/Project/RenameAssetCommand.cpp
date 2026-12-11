@@ -47,7 +47,7 @@ void RenameAssetCommand::setInput(const Polyglot::Node& input)
     name  = input["name"].asString();
 }
 
-nlohmann::json RenameAssetCommand::execute(Database& database)
+Polyglot::Node RenameAssetCommand::execute(Database& database)
 {
     std::shared_ptr<Asset> target = database.getProject().getAsset(asset);
     if (!target)

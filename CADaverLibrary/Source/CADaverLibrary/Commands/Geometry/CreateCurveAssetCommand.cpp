@@ -1,4 +1,4 @@
-﻿#include "Commands/Geometry/CreateCurveAssetCommand.h"
+#include "Commands/Geometry/CreateCurveAssetCommand.h"
 
 #include "Database/Asset/Geometry/CurveAsset.h"
 #include "Database/Database.h"
@@ -55,7 +55,7 @@ void CreateCurveAssetCommand::setInput(const Polyglot::Node& node)
     }
 }
 
-nlohmann::json CreateCurveAssetCommand::execute(Database& database)
+Polyglot::Node CreateCurveAssetCommand::execute(Database& database)
 {
     if (controlPoints.size() < 2)
     {

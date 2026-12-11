@@ -1,4 +1,4 @@
-﻿#pragma once
+#pragma once
 
 #include "Execution/Command.h"
 
@@ -12,5 +12,5 @@ class GetSdfPreferencesCommand : public Command
     virtual std::string    getType() const override;
     virtual int            getVersion() const override;
     virtual std::string    getDescription() const override;
-    virtual nlohmann::json execute(Database& database) override;
+    virtual Polyglot::Node execute(Database& database) override;
 };

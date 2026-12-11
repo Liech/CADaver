@@ -1,4 +1,4 @@
-﻿#include "Commands/Physics/Joint/Update/UpdateJointMotorCommand.h"
+#include "Commands/Physics/Joint/Update/UpdateJointMotorCommand.h"
 
 #include "Database/Asset/Joint/JointMotorResource.h"
 #include "Database/Database.h"
@@ -34,7 +34,7 @@ void UpdateJointMotorCommand::setInput(const Polyglot::Node& input)
     newMotor.setMaxForce(input["maxForce"].asDouble());
 }
 
-nlohmann::json UpdateJointMotorCommand::execute(Database& database)
+Polyglot::Node UpdateJointMotorCommand::execute(Database& database)
 {
     auto res = std::dynamic_pointer_cast<JointMotorResource>(database.getProject().getAsset(assetGuid));
     if (!res)

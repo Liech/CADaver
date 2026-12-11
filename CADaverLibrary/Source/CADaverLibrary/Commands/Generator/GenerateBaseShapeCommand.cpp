@@ -1,4 +1,4 @@
-﻿#include "Commands/Generator/GenerateBaseShapeCommand.h"
+#include "Commands/Generator/GenerateBaseShapeCommand.h"
 
 #include "CADacomb/Triangle/BaseShapeGenerator.h"
 #include "CADacomb/Util/ProgressBar.h"
@@ -114,7 +114,7 @@ void GenerateBaseShapeCommand::setInput(const Polyglot::Node& node)
         sides = static_cast<size_t>(std::max(3, node["sides"].asInt()));
 }
 
-nlohmann::json GenerateBaseShapeCommand::execute(Database& database)
+Polyglot::Node GenerateBaseShapeCommand::execute(Database& database)
 {
     CADacomb::ProgressBar bar(2, "Generating base shape");
 

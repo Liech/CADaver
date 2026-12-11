@@ -62,7 +62,7 @@ void UpdateSoftBodyCommand::setInput(const Polyglot::Node& input)
     newSolverIterations   = static_cast<int>(input["solverIterations"].asDouble());
 }
 
-nlohmann::json UpdateSoftBodyCommand::execute(Database& database)
+Polyglot::Node UpdateSoftBodyCommand::execute(Database& database)
 {
     std::shared_ptr<SoftBodyResource> body = std::dynamic_pointer_cast<SoftBodyResource>(database.getProject().getAsset(asset));
     if (!body)

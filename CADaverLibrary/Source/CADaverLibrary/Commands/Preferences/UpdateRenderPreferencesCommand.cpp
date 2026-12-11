@@ -44,7 +44,7 @@ void UpdateRenderPreferencesCommand::setInput(const Polyglot::Node& node)
     preferencesData = node["preferences"];
 }
 
-nlohmann::json UpdateRenderPreferencesCommand::execute(Database& database)
+Polyglot::Node UpdateRenderPreferencesCommand::execute(Database& database)
 {
     auto& renderPreferences = database.getPreferences().getRenderPreferences();
     previousPreferences     = renderPreferences;

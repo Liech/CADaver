@@ -53,7 +53,7 @@ void ConvertSdfToStlCommand::setInput(const Polyglot::Node& node)
     deleteOrigin = node["deleteOrigin"].asBool();
 }
 
-nlohmann::json ConvertSdfToStlCommand::execute(Database& database)
+Polyglot::Node ConvertSdfToStlCommand::execute(Database& database)
 {
     CADacomb::ProgressBar bar(1, "Converting SDF to STL");
 

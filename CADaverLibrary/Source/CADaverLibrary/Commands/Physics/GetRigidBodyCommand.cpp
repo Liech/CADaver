@@ -43,7 +43,7 @@ void GetRigidBodyCommand::setInput(const Polyglot::Node& input)
     asset = CADacomb::GUID(input["asset"].asString());
 }
 
-nlohmann::json GetRigidBodyCommand::execute(Database& database)
+Polyglot::Node GetRigidBodyCommand::execute(Database& database)
 {
     std::shared_ptr<RigidBodyResource> body = std::dynamic_pointer_cast<RigidBodyResource>(database.getProject().getAsset(asset));
     if (!body)

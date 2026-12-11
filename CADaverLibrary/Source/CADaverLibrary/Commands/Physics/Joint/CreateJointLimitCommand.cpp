@@ -1,4 +1,4 @@
-﻿#include "Commands/Physics/Joint/CreateJointLimitCommand.h"
+#include "Commands/Physics/Joint/CreateJointLimitCommand.h"
 
 #include "Database/Asset/Joint/JointLimitResource.h"
 #include "Database/Database.h"
@@ -61,7 +61,7 @@ void CreateJointLimitCommand::setInput(const Polyglot::Node& input)
     target   = CADacomb::GUID(input["target"].asString());
 }
 
-nlohmann::json CreateJointLimitCommand::execute(Database& database)
+Polyglot::Node CreateJointLimitCommand::execute(Database& database)
 {
     createdAsset = std::make_shared<JointLimitResource>(axis);
     createdAsset->setName(name);

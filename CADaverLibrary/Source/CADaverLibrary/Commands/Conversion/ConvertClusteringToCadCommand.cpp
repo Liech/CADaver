@@ -1,4 +1,4 @@
-﻿#include "Commands/Conversion/ConvertClusteringToCadCommand.h"
+#include "Commands/Conversion/ConvertClusteringToCadCommand.h"
 
 #include "CADacomb/CAD/Conversion/ClusterToCadConverter.h"
 #include "CADacomb/CAD/Interface/Topology/Shape.h"
@@ -6,8 +6,8 @@
 #include "CADacomb/Triangle/Triangulation.h"
 #include "CADacomb/Util/ProgressBar.h"
 #include "Database/Asset/Geometry/CadAsset.h"
-#include "Database/Asset/Resource/FaceValuesResource.h"
 #include "Database/Asset/Geometry/TriangulationAsset.h"
+#include "Database/Asset/Resource/FaceValuesResource.h"
 #include "Database/Database.h"
 
 #include <map>
@@ -92,7 +92,7 @@ void ConvertClusteringToCadCommand::setInput(const Polyglot::Node& node)
     }
 }
 
-nlohmann::json ConvertClusteringToCadCommand::execute(Database& database)
+Polyglot::Node ConvertClusteringToCadCommand::execute(Database& database)
 {
     CADacomb::ProgressBar bar(3, "Converting clustering to CAD");
 

@@ -61,7 +61,7 @@ void ExtrudeCadFacesCommand::setInput(const Polyglot::Node& node)
     }
 }
 
-nlohmann::json ExtrudeCadFacesCommand::execute(Database& database)
+Polyglot::Node ExtrudeCadFacesCommand::execute(Database& database)
 {
     if (!database.getProject().hasAsset(assetGuid))
     {

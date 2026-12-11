@@ -53,7 +53,7 @@ void GetAssetAABBCommand::setInput(const Polyglot::Node& node)
     }
 }
 
-nlohmann::json GetAssetAABBCommand::execute(Database& database)
+Polyglot::Node GetAssetAABBCommand::execute(Database& database)
 {
     std::shared_ptr<Asset> foundAsset = nullptr;
 
@@ -93,9 +93,9 @@ nlohmann::json GetAssetAABBCommand::execute(Database& database)
     }
 
     return createResponse({
-      { "assetGuid",                                             foundAsset->getId().toString() },
-      {       "min", { worldBounds.getMin().x, worldBounds.getMin().y, worldBounds.getMin().z } },
-      {       "max", { worldBounds.getMax().x, worldBounds.getMax().y, worldBounds.getMax().z } }
+      { "assetGuid",                                                                        foundAsset->getId().toString() },
+      {       "min", std::vector<Polyglot::Node>{ worldBounds.getMin().x, worldBounds.getMin().y, worldBounds.getMin().z } },
+      {       "max", std::vector<Polyglot::Node>{ worldBounds.getMax().x, worldBounds.getMax().y, worldBounds.getMax().z } }
     });
 }
 

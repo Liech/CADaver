@@ -44,7 +44,7 @@ void GenerateFunctionSdfCommand::setInput(const Polyglot::Node& node)
     formula   = CADacomb::Formula::fromJson(node["formula"].toJson());
 }
 
-nlohmann::json GenerateFunctionSdfCommand::execute(Database& database)
+Polyglot::Node GenerateFunctionSdfCommand::execute(Database& database)
 {
     CADacomb::FormulaLuaEvaluator evaluator;
     std::string                   error;
