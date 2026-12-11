@@ -1,4 +1,4 @@
-﻿#include "Windows/ProjectExplorer/ProgressAssetCard.h"
+#include "Windows/ProjectExplorer/Cards/ProgressAssetCard.h"
 
 #include "Execution/GatedDatabase.h"
 #include "Windows/Project/ProgressWindow.h"

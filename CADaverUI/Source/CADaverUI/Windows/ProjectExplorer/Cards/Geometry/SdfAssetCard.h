@@ -1,6 +1,6 @@
-﻿#pragma once
+#pragma once
 
-#include "Windows/ProjectExplorer/AssetCard.h"
+#include "Windows/ProjectExplorer/Cards/AssetCard.h"
 
 // Specialized AssetCard providing SDF edit, save, and converter menu items.
 class SdfAssetCard : public AssetCard

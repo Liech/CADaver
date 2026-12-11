@@ -1,6 +1,6 @@
-﻿#pragma once
+#pragma once
 
-#include "Windows/ProjectExplorer/AssetCard.h"
+#include "Windows/ProjectExplorer/Cards/AssetCard.h"
 
 // Specialized AssetCard rendering an in-progress task progress bar and task context menu.
 class ProgressAssetCard : public AssetCard

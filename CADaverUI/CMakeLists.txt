@@ -291,14 +291,8 @@ set(Commands_Files
 source_group("Source/Commands" FILES ${Commands_Files})
 
 set(Windows_ProjectExplorer_Files
-    "Source/CADaverUI/Windows/ProjectExplorer/AssetCard.h"
-    "Source/CADaverUI/Windows/ProjectExplorer/AssetCard.cpp"
-    "Source/CADaverUI/Windows/ProjectExplorer/AssetCardFactory.h"
-    "Source/CADaverUI/Windows/ProjectExplorer/AssetCardFactory.cpp"
     "Source/CADaverUI/Windows/ProjectExplorer/PortPillRenderer.h"
     "Source/CADaverUI/Windows/ProjectExplorer/PortPillRenderer.cpp"
-    "Source/CADaverUI/Windows/ProjectExplorer/ProgressAssetCard.h"
-    "Source/CADaverUI/Windows/ProjectExplorer/ProgressAssetCard.cpp"
     "Source/CADaverUI/Windows/ProjectExplorer/ProjectWindow.h"
     "Source/CADaverUI/Windows/ProjectExplorer/ProjectWindow.cpp"
     "Source/CADaverUI/Windows/ProjectExplorer/SvgIconRenderer.h"
@@ -307,8 +301,14 @@ set(Windows_ProjectExplorer_Files
 source_group("Source/Windows/ProjectExplorer" FILES ${Windows_ProjectExplorer_Files})
 
 set(Windows_ProjectExplorer_Cards_Files
+    "Source/CADaverUI/Windows/ProjectExplorer/Cards/AssetCard.h"
+    "Source/CADaverUI/Windows/ProjectExplorer/Cards/AssetCard.cpp"
+    "Source/CADaverUI/Windows/ProjectExplorer/Cards/AssetCardFactory.h"
+    "Source/CADaverUI/Windows/ProjectExplorer/Cards/AssetCardFactory.cpp"
     "Source/CADaverUI/Windows/ProjectExplorer/Cards/NodeAssetCard.h"
     "Source/CADaverUI/Windows/ProjectExplorer/Cards/NodeAssetCard.cpp"
+    "Source/CADaverUI/Windows/ProjectExplorer/Cards/ProgressAssetCard.h"
+    "Source/CADaverUI/Windows/ProjectExplorer/Cards/ProgressAssetCard.cpp"
     "Source/CADaverUI/Windows/ProjectExplorer/Cards/SkeletonAssetCard.h"
     "Source/CADaverUI/Windows/ProjectExplorer/Cards/SkeletonAssetCard.cpp"
     "Source/CADaverUI/Windows/ProjectExplorer/Cards/TextNoteAssetCard.h"

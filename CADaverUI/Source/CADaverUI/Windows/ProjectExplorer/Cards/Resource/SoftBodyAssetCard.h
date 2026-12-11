@@ -1,6 +1,6 @@
-﻿#pragma once
+#pragma once
 
-#include "Windows/ProjectExplorer/AssetCard.h"
+#include "Windows/ProjectExplorer/Cards/AssetCard.h"
 
 // Specialized AssetCard providing the Edit SoftBody menu item.
 class SoftBodyAssetCard : public AssetCard

@@ -1,6 +1,6 @@
-﻿#pragma once
+#pragma once
 
-#include "Windows/ProjectExplorer/AssetCard.h"
+#include "Windows/ProjectExplorer/Cards/AssetCard.h"
 
 // Specialized AssetCard providing Triangulation save, mesh simplification, and converter menu items.
 class TriangulationAssetCard : public AssetCard

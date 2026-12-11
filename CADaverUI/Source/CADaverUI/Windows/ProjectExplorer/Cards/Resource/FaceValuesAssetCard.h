@@ -1,6 +1,6 @@
-﻿#pragma once
+#pragma once
 
-#include "Windows/ProjectExplorer/AssetCard.h"
+#include "Windows/ProjectExplorer/Cards/AssetCard.h"
 
 // Specialized AssetCard providing clustering-to-CAD and split-clusters actions for linked FaceValuesResource nodes.
 class FaceValuesAssetCard : public AssetCard

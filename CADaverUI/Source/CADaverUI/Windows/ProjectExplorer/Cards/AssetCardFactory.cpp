@@ -1,4 +1,4 @@
-﻿#include "Windows/ProjectExplorer/AssetCardFactory.h"
+#include "Windows/ProjectExplorer/Cards/AssetCardFactory.h"
 
 #include "Windows/ProjectExplorer/Cards/Geometry/CadAssetCard.h"
 #include "Windows/ProjectExplorer/Cards/Geometry/CurveAssetCard.h"
@@ -10,6 +10,7 @@
 #include "Windows/ProjectExplorer/Cards/Joint/JointLimitAssetCard.h"
 #include "Windows/ProjectExplorer/Cards/Joint/JointMotorAssetCard.h"
 #include "Windows/ProjectExplorer/Cards/NodeAssetCard.h"
+#include "Windows/ProjectExplorer/Cards/ProgressAssetCard.h"
 #include "Windows/ProjectExplorer/Cards/Resource/AnimationAssetCard.h"
 #include "Windows/ProjectExplorer/Cards/Resource/FaceValuesAssetCard.h"
 #include "Windows/ProjectExplorer/Cards/Resource/RigidBodyAssetCard.h"
@@ -21,7 +22,6 @@
 #include "Windows/ProjectExplorer/Cards/TextNoteAssetCard.h"
 #include "Windows/ProjectExplorer/Cards/TextureAssetCard.h"
 #include "Windows/ProjectExplorer/Cards/VectorGraphicsAssetCard.h"
-#include "Windows/ProjectExplorer/ProgressAssetCard.h"
 
 #include <stdexcept>
 

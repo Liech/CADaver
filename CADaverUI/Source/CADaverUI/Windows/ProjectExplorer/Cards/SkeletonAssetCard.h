@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Windows/ProjectExplorer/AssetCard.h"
+#include "Windows/ProjectExplorer/Cards/AssetCard.h"
 
 // Specialized AssetCard for Skeleton assets.
 class SkeletonAssetCard : public AssetCard

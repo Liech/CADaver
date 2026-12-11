@@ -1,7 +1,7 @@
-﻿#pragma once
+#pragma once
 
 #include "CADacomb/Util/GUID.h"
-#include "Windows/ProjectExplorer/AssetCardFactory.h"
+#include "Windows/ProjectExplorer/Cards/AssetCardFactory.h"
 #include "Windows/ProjectExplorer/SceneGraph/SceneGraphPortItem.h"
 #include "Windows/ProjectExplorer/SvgIconRenderer.h"
 
