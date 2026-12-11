@@ -7,28 +7,36 @@
 #include <imgui.h>
 #include <memory>
 
-JointLimitAssetCard::JointLimitAssetCard() {}
+JointLimitAssetCard::JointLimitAssetCard(const CADacomb::GUID& assetGuid)
+  : AssetCard(assetGuid)
+{
+}
 
 JointLimitAssetCard::~JointLimitAssetCard() {}
 
-void JointLimitAssetCard::renderContextMenuItems(GatedDatabase&, Windows& windows, const SceneGraphViewModel&, const SceneGraphNodeItem& node) const
+void JointLimitAssetCard::renderContextMenuItems(GatedDatabase&, Windows& windows, const SceneGraphViewModel&, const SceneGraphNodeItem&) const
 {
     if (ImGui::MenuItem("Edit Joint Limit..."))
     {
         windows.open("JointLimitEdit");
         if (auto w = std::dynamic_pointer_cast<JointLimitEditWindow>(windows.get("JointLimitEdit")))
         {
-            w->setTarget(node.getNode());
+            w->setTarget(getId());
         }
     }
     ImGui::Separator();
 }
 
-void JointLimitAssetCard::onDoubleClick(GatedDatabase&, Windows& windows, const SceneGraphNodeItem& node) const
+void JointLimitAssetCard::onDoubleClick(GatedDatabase&, Windows& windows, const SceneGraphNodeItem&) const
 {
     windows.open("JointLimitEdit");
     if (auto w = std::dynamic_pointer_cast<JointLimitEditWindow>(windows.get("JointLimitEdit")))
     {
-        w->setTarget(node.getNode());
+        w->setTarget(getId());
     }
+}
+
+std::string JointLimitAssetCard::getIcon() const
+{
+    return "JointLimit";
 }

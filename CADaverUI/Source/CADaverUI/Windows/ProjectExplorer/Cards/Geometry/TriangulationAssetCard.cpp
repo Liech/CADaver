@@ -1,4 +1,4 @@
-﻿#include "Windows/ProjectExplorer/Cards/TriangulationAssetCard.h"
+﻿#include "Windows/ProjectExplorer/Cards/Geometry/TriangulationAssetCard.h"
 
 #include "Windows/Conversion/Cad/ConvertClusteringToCadWindow.h"
 #include "Windows/Conversion/Cad/ConvertStlToCadWindow.h"
@@ -11,13 +11,16 @@
 #include <imgui.h>
 #include <memory>
 
-TriangulationAssetCard::TriangulationAssetCard() {}
+TriangulationAssetCard::TriangulationAssetCard(const CADacomb::GUID& assetGuid)
+  : AssetCard(assetGuid)
+{
+}
 
 TriangulationAssetCard::~TriangulationAssetCard() {}
 
-void TriangulationAssetCard::renderContextMenuItems(GatedDatabase&, Windows& windows, const SceneGraphViewModel&, const SceneGraphNodeItem& node) const
+void TriangulationAssetCard::renderContextMenuItems(GatedDatabase&, Windows& windows, const SceneGraphViewModel&, const SceneGraphNodeItem&) const
 {
-    const CADacomb::GUID& assetGuid = node.getNode();
+    const CADacomb::GUID& assetGuid = getId();
 
     if (ImGui::MenuItem("Save..."))
     {
@@ -72,4 +75,11 @@ void TriangulationAssetCard::renderContextMenuItems(GatedDatabase&, Windows& win
     }
 
     ImGui::Separator();
+}
+
+void TriangulationAssetCard::onDoubleClick(GatedDatabase&, Windows&, const SceneGraphNodeItem&) const {}
+
+std::string TriangulationAssetCard::getIcon() const
+{
+    return "Triangulation";
 }

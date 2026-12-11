@@ -1,4 +1,4 @@
-﻿#include "Windows/ProjectExplorer/Cards/SdfAssetCard.h"
+﻿#include "Windows/ProjectExplorer/Cards/Geometry/SdfAssetCard.h"
 
 #include "Windows/Asset/SdfEditWindow.h"
 #include "Windows/Conversion/Sdf/SdfToStlConversionModal.h"
@@ -10,13 +10,16 @@
 #include <imgui.h>
 #include <memory>
 
-SdfAssetCard::SdfAssetCard() {}
+SdfAssetCard::SdfAssetCard(const CADacomb::GUID& assetGuid)
+  : AssetCard(assetGuid)
+{
+}
 
 SdfAssetCard::~SdfAssetCard() {}
 
-void SdfAssetCard::renderContextMenuItems(GatedDatabase&, Windows& windows, const SceneGraphViewModel&, const SceneGraphNodeItem& node) const
+void SdfAssetCard::renderContextMenuItems(GatedDatabase&, Windows& windows, const SceneGraphViewModel&, const SceneGraphNodeItem&) const
 {
-    const CADacomb::GUID& assetGuid = node.getNode();
+    const CADacomb::GUID& assetGuid = getId();
 
     if (ImGui::MenuItem("Edit SDF..."))
     {
@@ -64,13 +67,17 @@ void SdfAssetCard::renderContextMenuItems(GatedDatabase&, Windows& windows, cons
     ImGui::Separator();
 }
 
-void SdfAssetCard::onDoubleClick(GatedDatabase&, Windows& windows, const SceneGraphNodeItem& node) const
+void SdfAssetCard::onDoubleClick(GatedDatabase&, Windows& windows, const SceneGraphNodeItem&) const
 {
-
     windows.open("SdfEdit");
     auto window = std::dynamic_pointer_cast<SdfEditWindow>(windows.get("SdfEdit"));
     if (window)
     {
-        window->setTargetAsset(node.getNode());
+        window->setTargetAsset(getId());
     }
+}
+
+std::string SdfAssetCard::getIcon() const
+{
+    return "Sdf";
 }

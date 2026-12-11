@@ -10,13 +10,16 @@
 #include <memory>
 #include <nlohmann/json.hpp>
 
-ProgressAssetCard::ProgressAssetCard() {}
+ProgressAssetCard::ProgressAssetCard(const CADacomb::GUID& assetGuid)
+  : AssetCard(assetGuid)
+{
+}
 
 ProgressAssetCard::~ProgressAssetCard() {}
 
 bool ProgressAssetCard::renderContextMenu(GatedDatabase& gatedDatabase, Windows& windows, const SceneGraphNodeItem& node) const
 {
-    const CADacomb::GUID& assetGuid = node.getNode();
+    const CADacomb::GUID& assetGuid = getId();
 
     if (ImGui::MenuItem("Show Progress..."))
     {
@@ -56,23 +59,28 @@ bool ProgressAssetCard::renderContextMenu(GatedDatabase& gatedDatabase, Windows&
     return true;
 }
 
-void ProgressAssetCard::onDoubleClick(GatedDatabase&, Windows& windows, const SceneGraphNodeItem& node) const
+void ProgressAssetCard::onDoubleClick(GatedDatabase&, Windows& windows, const SceneGraphNodeItem&) const
 {
     windows.open("Progress");
     auto window = std::dynamic_pointer_cast<ProgressWindow>(windows.get("Progress"));
     if (window)
     {
-        window->setTargetAsset(node.getNode());
+        window->setTargetAsset(getId());
     }
 }
 
-void ProgressAssetCard::renderCustomBody(GatedDatabase& gatedDatabase, const SceneGraphNodeItem& node) const
+std::string ProgressAssetCard::getIcon() const
+{
+    return "Progress";
+}
+
+void ProgressAssetCard::renderCustomBody(GatedDatabase& gatedDatabase, const SceneGraphNodeItem&) const
 {
     nlohmann::json stateRes = gatedDatabase
                                 .execute({
-                                  {      "type",            "GetTaskState" },
-                                  {   "version",                         1 },
-                                  { "assetGuid", node.getNode().toString() }
+                                  {      "type",     "GetTaskState" },
+                                  {   "version",                  1 },
+                                  { "assetGuid", getId().toString() }
     })
                                 .toJson();
     float          progress = stateRes.value("progress", 0.0f);

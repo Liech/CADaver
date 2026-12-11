@@ -1,0 +1,14 @@
+#pragma once
+
+#include "Windows/ProjectExplorer/AssetCard.h"
+
+// Specialized AssetCard for AnimationResource assets.
+class AnimationAssetCard : public AssetCard
+{
+  public:
+    AnimationAssetCard(const CADacomb::GUID& assetGuid);
+    virtual ~AnimationAssetCard();
+
+    void        onDoubleClick(GatedDatabase& gatedDatabase, Windows& windows, const SceneGraphNodeItem& node) const override;
+    std::string getIcon() const override;
+};

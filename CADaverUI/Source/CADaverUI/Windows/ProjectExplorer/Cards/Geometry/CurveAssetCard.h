@@ -1,0 +1,14 @@
+#pragma once
+
+#include "Windows/ProjectExplorer/AssetCard.h"
+
+// Specialized AssetCard for Curve assets.
+class CurveAssetCard : public AssetCard
+{
+  public:
+    CurveAssetCard(const CADacomb::GUID& assetGuid);
+    virtual ~CurveAssetCard();
+
+    void        onDoubleClick(GatedDatabase& gatedDatabase, Windows& windows, const SceneGraphNodeItem& node) const override;
+    std::string getIcon() const override;
+};

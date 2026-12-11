@@ -4,6 +4,7 @@
 
 #include <functional>
 #include <imgui.h>
+#include <string>
 #include <unordered_set>
 #include <vector>
 
@@ -18,8 +19,10 @@ class Windows;
 class AssetCard
 {
   public:
-    AssetCard();
+    AssetCard(const CADacomb::GUID& assetGuid);
     virtual ~AssetCard();
+
+    const CADacomb::GUID& getId() const;
 
     void render(GatedDatabase&                                                               gatedDatabase,
                 Windows&                                                                     windows,
@@ -34,9 +37,10 @@ class AssetCard
                 const std::function<void(const CADacomb::GUID&, const SceneGraphPortItem&)>& onClickOutputPort,
                 const std::function<void(size_t, ImU32, const CADacomb::GUID&)>&             onRenderChildCard) const;
 
-    virtual bool renderContextMenu(GatedDatabase& gatedDatabase, Windows& windows, const SceneGraphNodeItem& node) const;
-    virtual void renderContextMenuItems(GatedDatabase& gatedDatabase, Windows& windows, const SceneGraphViewModel& model, const SceneGraphNodeItem& node) const;
-    virtual void onDoubleClick(GatedDatabase& gatedDatabase, Windows& windows, const SceneGraphNodeItem& node) const;
+    virtual bool        renderContextMenu(GatedDatabase& gatedDatabase, Windows& windows, const SceneGraphNodeItem& node) const;
+    virtual void        renderContextMenuItems(GatedDatabase& gatedDatabase, Windows& windows, const SceneGraphViewModel& model, const SceneGraphNodeItem& node) const;
+    virtual void        onDoubleClick(GatedDatabase& gatedDatabase, Windows& windows, const SceneGraphNodeItem& node) const = 0;
+    virtual std::string getIcon() const                                                                                     = 0;
 
   protected:
     virtual void renderCustomBody(GatedDatabase& gatedDatabase, const SceneGraphNodeItem& node) const;
@@ -54,4 +58,6 @@ class AssetCard
                           bool&                                                                        hasAnyPill,
                           const std::function<void(const CADacomb::GUID&, const SceneGraphPortItem&)>& onClick) const;
     ImU32  findPortColor(const SceneGraphNodeItem& node, const CADacomb::GUID& portId) const;
+
+    CADacomb::GUID assetGuid;
 };

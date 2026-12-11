@@ -16,9 +16,17 @@
 #include <string>
 #include <vector>
 
-AssetCard::AssetCard() {}
+AssetCard::AssetCard(const CADacomb::GUID& assetGuid)
+  : assetGuid(assetGuid)
+{
+}
 
 AssetCard::~AssetCard() {}
+
+const CADacomb::GUID& AssetCard::getId() const
+{
+    return assetGuid;
+}
 
 void AssetCard::render(GatedDatabase&                                                               gatedDatabase,
                        Windows&                                                                     windows,
@@ -105,7 +113,7 @@ void AssetCard::render(GatedDatabase&                                           
 
         bool  isDimmed  = node.getHasVisualRepresentation() && !node.getVisible();
         ImU32 iconColor = isDimmed ? IM_COL32(125, 130, 140, 180) : IM_COL32(235, 240, 248, 255);
-        iconRenderer.renderIcon(node.getAssetType(), ImGui::GetTextLineHeight(), iconColor);
+        iconRenderer.renderIcon(getIcon(), ImGui::GetTextLineHeight(), iconColor);
         ImGui::SameLine(0.0f, 6.0f);
 
         float nameStartX = ImGui::GetCursorPosX();
@@ -248,8 +256,6 @@ bool AssetCard::renderContextMenu(GatedDatabase&, Windows&, const SceneGraphNode
 }
 
 void AssetCard::renderContextMenuItems(GatedDatabase&, Windows&, const SceneGraphViewModel&, const SceneGraphNodeItem&) const {}
-
-void AssetCard::onDoubleClick(GatedDatabase&, Windows&, const SceneGraphNodeItem&) const {}
 
 void AssetCard::renderCustomBody(GatedDatabase&, const SceneGraphNodeItem&) const {}
 

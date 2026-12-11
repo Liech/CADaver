@@ -1,4 +1,4 @@
-﻿#include "Windows/ProjectExplorer/Cards/SoftBodyAssetCard.h"
+﻿#include "Windows/ProjectExplorer/Cards/Resource/SoftBodyAssetCard.h"
 
 #include "Windows/Asset/SoftBodyEditWindow.h"
 #include "Windows/ProjectExplorer/SceneGraph/SceneGraphNodeItem.h"
@@ -7,11 +7,14 @@
 #include <imgui.h>
 #include <memory>
 
-SoftBodyAssetCard::SoftBodyAssetCard() {}
+SoftBodyAssetCard::SoftBodyAssetCard(const CADacomb::GUID& assetGuid)
+  : AssetCard(assetGuid)
+{
+}
 
 SoftBodyAssetCard::~SoftBodyAssetCard() {}
 
-void SoftBodyAssetCard::renderContextMenuItems(GatedDatabase&, Windows& windows, const SceneGraphViewModel&, const SceneGraphNodeItem& node) const
+void SoftBodyAssetCard::renderContextMenuItems(GatedDatabase&, Windows& windows, const SceneGraphViewModel&, const SceneGraphNodeItem&) const
 {
     if (ImGui::MenuItem("Edit SoftBody..."))
     {
@@ -19,20 +22,24 @@ void SoftBodyAssetCard::renderContextMenuItems(GatedDatabase&, Windows& windows,
         auto editWindow = std::dynamic_pointer_cast<SoftBodyEditWindow>(windows.get("SoftBodyEdit"));
         if (editWindow)
         {
-            editWindow->setTarget(node.getNode());
+            editWindow->setTarget(getId());
         }
     }
 
     ImGui::Separator();
 }
 
-void SoftBodyAssetCard::onDoubleClick(GatedDatabase&, Windows& windows, const SceneGraphNodeItem& node) const
+void SoftBodyAssetCard::onDoubleClick(GatedDatabase&, Windows& windows, const SceneGraphNodeItem&) const
 {
-
     windows.open("SoftBodyEdit");
     auto editWindow = std::dynamic_pointer_cast<SoftBodyEditWindow>(windows.get("SoftBodyEdit"));
     if (editWindow)
     {
-        editWindow->setTarget(node.getNode());
+        editWindow->setTarget(getId());
     }
+}
+
+std::string SoftBodyAssetCard::getIcon() const
+{
+    return "SoftBodyResource";
 }

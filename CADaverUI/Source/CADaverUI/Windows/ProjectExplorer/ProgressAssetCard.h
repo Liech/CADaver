@@ -6,11 +6,12 @@
 class ProgressAssetCard : public AssetCard
 {
   public:
-    ProgressAssetCard();
+    ProgressAssetCard(const CADacomb::GUID& assetGuid);
     virtual ~ProgressAssetCard();
 
-    bool renderContextMenu(GatedDatabase& gatedDatabase, Windows& windows, const SceneGraphNodeItem& node) const override;
-    void onDoubleClick(GatedDatabase& gatedDatabase, Windows& windows, const SceneGraphNodeItem& node) const override;
+    bool        renderContextMenu(GatedDatabase& gatedDatabase, Windows& windows, const SceneGraphNodeItem& node) const override;
+    void        onDoubleClick(GatedDatabase& gatedDatabase, Windows& windows, const SceneGraphNodeItem& node) const override;
+    std::string getIcon() const override;
 
   protected:
     void renderCustomBody(GatedDatabase& gatedDatabase, const SceneGraphNodeItem& node) const override;

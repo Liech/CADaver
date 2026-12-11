@@ -134,14 +134,14 @@ void ProjectWindow::renderContextMenu()
         return;
     }
 
-    const AssetCard& card = treeRenderer.getCardFactory().getCard(node.getAssetType());
-    if (card.renderContextMenu(*gatedDatabase, *windows, node))
+    std::unique_ptr<AssetCard> card = treeRenderer.getCardFactory().getCard(node.getAssetType(), node.getNode());
+    if (card->renderContextMenu(*gatedDatabase, *windows, node))
     {
         ImGui::EndPopup();
         return;
     }
 
-    card.renderContextMenuItems(*gatedDatabase, *windows, viewModel, node);
+    card->renderContextMenuItems(*gatedDatabase, *windows, viewModel, node);
 
     if (ImGui::MenuItem("Rename..."))
     {

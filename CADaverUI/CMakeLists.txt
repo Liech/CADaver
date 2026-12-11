@@ -307,26 +307,32 @@ set(Windows_ProjectExplorer_Files
 source_group("Source/Windows/ProjectExplorer" FILES ${Windows_ProjectExplorer_Files})
 
 set(Windows_ProjectExplorer_Cards_Files
-    "Source/CADaverUI/Windows/ProjectExplorer/Cards/CadAssetCard.h"
-    "Source/CADaverUI/Windows/ProjectExplorer/Cards/CadAssetCard.cpp"
-    "Source/CADaverUI/Windows/ProjectExplorer/Cards/FaceValuesAssetCard.h"
-    "Source/CADaverUI/Windows/ProjectExplorer/Cards/FaceValuesAssetCard.cpp"
-    "Source/CADaverUI/Windows/ProjectExplorer/Cards/RigidBodyAssetCard.h"
-    "Source/CADaverUI/Windows/ProjectExplorer/Cards/RigidBodyAssetCard.cpp"
-    "Source/CADaverUI/Windows/ProjectExplorer/Cards/SaveableAssetCard.h"
-    "Source/CADaverUI/Windows/ProjectExplorer/Cards/SaveableAssetCard.cpp"
-    "Source/CADaverUI/Windows/ProjectExplorer/Cards/SdfAssetCard.h"
-    "Source/CADaverUI/Windows/ProjectExplorer/Cards/SdfAssetCard.cpp"
-    "Source/CADaverUI/Windows/ProjectExplorer/Cards/SoftBodyAssetCard.h"
-    "Source/CADaverUI/Windows/ProjectExplorer/Cards/SoftBodyAssetCard.cpp"
+    "Source/CADaverUI/Windows/ProjectExplorer/Cards/NodeAssetCard.h"
+    "Source/CADaverUI/Windows/ProjectExplorer/Cards/NodeAssetCard.cpp"
+    "Source/CADaverUI/Windows/ProjectExplorer/Cards/SkeletonAssetCard.h"
+    "Source/CADaverUI/Windows/ProjectExplorer/Cards/SkeletonAssetCard.cpp"
     "Source/CADaverUI/Windows/ProjectExplorer/Cards/TextNoteAssetCard.h"
     "Source/CADaverUI/Windows/ProjectExplorer/Cards/TextNoteAssetCard.cpp"
-    "Source/CADaverUI/Windows/ProjectExplorer/Cards/TriangulationAssetCard.h"
-    "Source/CADaverUI/Windows/ProjectExplorer/Cards/TriangulationAssetCard.cpp"
-    "Source/CADaverUI/Windows/ProjectExplorer/Cards/VoxelAssetCard.h"
-    "Source/CADaverUI/Windows/ProjectExplorer/Cards/VoxelAssetCard.cpp"
+    "Source/CADaverUI/Windows/ProjectExplorer/Cards/TextureAssetCard.h"
+    "Source/CADaverUI/Windows/ProjectExplorer/Cards/TextureAssetCard.cpp"
+    "Source/CADaverUI/Windows/ProjectExplorer/Cards/VectorGraphicsAssetCard.h"
+    "Source/CADaverUI/Windows/ProjectExplorer/Cards/VectorGraphicsAssetCard.cpp"
 )
 source_group("Source/Windows/ProjectExplorer/Cards" FILES ${Windows_ProjectExplorer_Cards_Files})
+
+set(Windows_ProjectExplorer_Cards_Geometry_Files
+    "Source/CADaverUI/Windows/ProjectExplorer/Cards/Geometry/CadAssetCard.h"
+    "Source/CADaverUI/Windows/ProjectExplorer/Cards/Geometry/CadAssetCard.cpp"
+    "Source/CADaverUI/Windows/ProjectExplorer/Cards/Geometry/CurveAssetCard.h"
+    "Source/CADaverUI/Windows/ProjectExplorer/Cards/Geometry/CurveAssetCard.cpp"
+    "Source/CADaverUI/Windows/ProjectExplorer/Cards/Geometry/SdfAssetCard.h"
+    "Source/CADaverUI/Windows/ProjectExplorer/Cards/Geometry/SdfAssetCard.cpp"
+    "Source/CADaverUI/Windows/ProjectExplorer/Cards/Geometry/TriangulationAssetCard.h"
+    "Source/CADaverUI/Windows/ProjectExplorer/Cards/Geometry/TriangulationAssetCard.cpp"
+    "Source/CADaverUI/Windows/ProjectExplorer/Cards/Geometry/VoxelAssetCard.h"
+    "Source/CADaverUI/Windows/ProjectExplorer/Cards/Geometry/VoxelAssetCard.cpp"
+)
+source_group("Source/Windows/ProjectExplorer/Cards/Geometry" FILES ${Windows_ProjectExplorer_Cards_Geometry_Files})
 
 set(Windows_ProjectExplorer_Cards_Joint_Files
     "Source/CADaverUI/Windows/ProjectExplorer/Cards/Joint/JointAssetCard.h"
@@ -339,6 +345,24 @@ set(Windows_ProjectExplorer_Cards_Joint_Files
     "Source/CADaverUI/Windows/ProjectExplorer/Cards/Joint/JointMotorAssetCard.cpp"
 )
 source_group("Source/Windows/ProjectExplorer/Cards/Joint" FILES ${Windows_ProjectExplorer_Cards_Joint_Files})
+
+set(Windows_ProjectExplorer_Cards_Resource_Files
+    "Source/CADaverUI/Windows/ProjectExplorer/Cards/Resource/AnimationAssetCard.h"
+    "Source/CADaverUI/Windows/ProjectExplorer/Cards/Resource/AnimationAssetCard.cpp"
+    "Source/CADaverUI/Windows/ProjectExplorer/Cards/Resource/FaceValuesAssetCard.h"
+    "Source/CADaverUI/Windows/ProjectExplorer/Cards/Resource/FaceValuesAssetCard.cpp"
+    "Source/CADaverUI/Windows/ProjectExplorer/Cards/Resource/RigidBodyAssetCard.h"
+    "Source/CADaverUI/Windows/ProjectExplorer/Cards/Resource/RigidBodyAssetCard.cpp"
+    "Source/CADaverUI/Windows/ProjectExplorer/Cards/Resource/SoftBodyAssetCard.h"
+    "Source/CADaverUI/Windows/ProjectExplorer/Cards/Resource/SoftBodyAssetCard.cpp"
+    "Source/CADaverUI/Windows/ProjectExplorer/Cards/Resource/TextureResourceAssetCard.h"
+    "Source/CADaverUI/Windows/ProjectExplorer/Cards/Resource/TextureResourceAssetCard.cpp"
+    "Source/CADaverUI/Windows/ProjectExplorer/Cards/Resource/TriangulationSkinningAssetCard.h"
+    "Source/CADaverUI/Windows/ProjectExplorer/Cards/Resource/TriangulationSkinningAssetCard.cpp"
+    "Source/CADaverUI/Windows/ProjectExplorer/Cards/Resource/UVAssetCard.h"
+    "Source/CADaverUI/Windows/ProjectExplorer/Cards/Resource/UVAssetCard.cpp"
+)
+source_group("Source/Windows/ProjectExplorer/Cards/Resource" FILES ${Windows_ProjectExplorer_Cards_Resource_Files})
 
 set(Windows_ProjectExplorer_PortTag_Files
     "Source/CADaverUI/Windows/ProjectExplorer/PortTag/BasePortTag.h"
@@ -407,7 +431,9 @@ set(ALL_FILES
     ${Windows_Project_Files}
     ${Windows_ProjectExplorer_Files}
     ${Windows_ProjectExplorer_Cards_Files}
+    ${Windows_ProjectExplorer_Cards_Geometry_Files}
     ${Windows_ProjectExplorer_Cards_Joint_Files}
+    ${Windows_ProjectExplorer_Cards_Resource_Files}
     ${Windows_ProjectExplorer_PortTag_Files}
     ${Windows_ProjectExplorer_PortTag_Joint_Files}
     ${Windows_ProjectExplorer_SceneGraph_Files}

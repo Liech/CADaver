@@ -1,4 +1,4 @@
-﻿#include "Windows/ProjectExplorer/Cards/CadAssetCard.h"
+﻿#include "Windows/ProjectExplorer/Cards/Geometry/CadAssetCard.h"
 
 #include "Windows/Conversion/Cad/CadToStlConversionModal.h"
 #include "Windows/Conversion/Cad/CadToSvoConversionModal.h"
@@ -9,13 +9,16 @@
 #include <imgui.h>
 #include <memory>
 
-CadAssetCard::CadAssetCard() {}
+CadAssetCard::CadAssetCard(const CADacomb::GUID& assetGuid)
+  : AssetCard(assetGuid)
+{
+}
 
 CadAssetCard::~CadAssetCard() {}
 
-void CadAssetCard::renderContextMenuItems(GatedDatabase&, Windows& windows, const SceneGraphViewModel&, const SceneGraphNodeItem& node) const
+void CadAssetCard::renderContextMenuItems(GatedDatabase&, Windows& windows, const SceneGraphViewModel&, const SceneGraphNodeItem&) const
 {
-    const CADacomb::GUID& assetGuid = node.getNode();
+    const CADacomb::GUID& assetGuid = getId();
 
     if (ImGui::MenuItem("Save..."))
     {
@@ -51,4 +54,11 @@ void CadAssetCard::renderContextMenuItems(GatedDatabase&, Windows& windows, cons
     }
 
     ImGui::Separator();
+}
+
+void CadAssetCard::onDoubleClick(GatedDatabase&, Windows&, const SceneGraphNodeItem&) const {}
+
+std::string CadAssetCard::getIcon() const
+{
+    return "Cad";
 }

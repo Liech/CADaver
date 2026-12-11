@@ -7,11 +7,14 @@
 #include <imgui.h>
 #include <memory>
 
-TextNoteAssetCard::TextNoteAssetCard() {}
+TextNoteAssetCard::TextNoteAssetCard(const CADacomb::GUID& assetGuid)
+  : AssetCard(assetGuid)
+{
+}
 
 TextNoteAssetCard::~TextNoteAssetCard() {}
 
-void TextNoteAssetCard::renderContextMenuItems(GatedDatabase&, Windows& windows, const SceneGraphViewModel&, const SceneGraphNodeItem& node) const
+void TextNoteAssetCard::renderContextMenuItems(GatedDatabase&, Windows& windows, const SceneGraphViewModel&, const SceneGraphNodeItem&) const
 {
     if (ImGui::MenuItem("Edit Note..."))
     {
@@ -19,20 +22,24 @@ void TextNoteAssetCard::renderContextMenuItems(GatedDatabase&, Windows& windows,
         auto editWindow = std::dynamic_pointer_cast<TextNoteEditWindow>(windows.get("TextNoteEdit"));
         if (editWindow)
         {
-            editWindow->setTarget(node.getNode());
+            editWindow->setTarget(getId());
         }
     }
 
     ImGui::Separator();
 }
 
-void TextNoteAssetCard::onDoubleClick(GatedDatabase&, Windows& windows, const SceneGraphNodeItem& node) const
+void TextNoteAssetCard::onDoubleClick(GatedDatabase&, Windows& windows, const SceneGraphNodeItem&) const
 {
-
     windows.open("TextNoteEdit");
     auto editWindow = std::dynamic_pointer_cast<TextNoteEditWindow>(windows.get("TextNoteEdit"));
     if (editWindow)
     {
-        editWindow->setTarget(node.getNode());
+        editWindow->setTarget(getId());
     }
+}
+
+std::string TextNoteAssetCard::getIcon() const
+{
+    return "TextNote";
 }

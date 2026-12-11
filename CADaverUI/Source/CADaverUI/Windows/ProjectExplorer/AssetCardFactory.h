@@ -14,11 +14,9 @@ class AssetCardFactory
     AssetCardFactory();
     virtual ~AssetCardFactory();
 
-    void             registerCard(const std::string& assetType, std::function<std::unique_ptr<AssetCard>()> creator);
-    const AssetCard& getCard(const std::string& assetType);
+    void                       registerCard(const std::string& assetType, std::function<std::unique_ptr<AssetCard>(const CADacomb::GUID&)> creator);
+    std::unique_ptr<AssetCard> getCard(const std::string& assetType, const CADacomb::GUID& assetGuid) const;
 
   private:
-    std::unordered_map<std::string, std::function<std::unique_ptr<AssetCard>()>> creators;
-    std::unordered_map<std::string, std::unique_ptr<AssetCard>>                  instances;
-    AssetCard                                                                    defaultCard;
+    std::unordered_map<std::string, std::function<std::unique_ptr<AssetCard>(const CADacomb::GUID&)>> creators;
 };

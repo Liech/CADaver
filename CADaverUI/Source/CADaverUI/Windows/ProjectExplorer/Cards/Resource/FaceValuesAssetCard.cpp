@@ -1,4 +1,4 @@
-﻿#include "Windows/ProjectExplorer/Cards/FaceValuesAssetCard.h"
+﻿#include "Windows/ProjectExplorer/Cards/Resource/FaceValuesAssetCard.h"
 
 #include "CADacomb/Scene/SceneGraph/ConnectionMode.h"
 #include "Execution/GatedDatabase.h"
@@ -11,16 +11,19 @@
 #include <imgui.h>
 #include <memory>
 
-FaceValuesAssetCard::FaceValuesAssetCard() {}
+FaceValuesAssetCard::FaceValuesAssetCard(const CADacomb::GUID& assetGuid)
+  : AssetCard(assetGuid)
+{
+}
 
 FaceValuesAssetCard::~FaceValuesAssetCard() {}
 
-void FaceValuesAssetCard::renderContextMenuItems(GatedDatabase& gatedDatabase, Windows& windows, const SceneGraphViewModel& model, const SceneGraphNodeItem& node) const
+void FaceValuesAssetCard::renderContextMenuItems(GatedDatabase& gatedDatabase, Windows& windows, const SceneGraphViewModel& model, const SceneGraphNodeItem&) const
 {
     CADacomb::GUID parentTriangulation;
     for (const SceneGraphConnectionItem& conn : model.getConnections())
     {
-        if (conn.getMode() == CADacomb::SceneGraph::ConnectionMode::Link && conn.getChild() == node.getNode())
+        if (conn.getMode() == CADacomb::SceneGraph::ConnectionMode::Link && conn.getChild() == getId())
         {
             parentTriangulation = conn.getParent();
             break;
@@ -48,9 +51,16 @@ void FaceValuesAssetCard::renderContextMenuItems(GatedDatabase& gatedDatabase, W
           {          "type",        "SplitClustersToAssets" },
           {       "version",                              1 },
           {     "assetGuid", parentTriangulation.toString() },
-          { "componentGuid",      node.getNode().toString() }
+          { "componentGuid",             getId().toString() }
         });
     }
 
     ImGui::Separator();
+}
+
+void FaceValuesAssetCard::onDoubleClick(GatedDatabase&, Windows&, const SceneGraphNodeItem&) const {}
+
+std::string FaceValuesAssetCard::getIcon() const
+{
+    return "FaceValuesResource";
 }

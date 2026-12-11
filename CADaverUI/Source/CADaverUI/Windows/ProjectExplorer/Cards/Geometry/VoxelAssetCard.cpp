@@ -1,4 +1,4 @@
-﻿#include "Windows/ProjectExplorer/Cards/VoxelAssetCard.h"
+﻿#include "Windows/ProjectExplorer/Cards/Geometry/VoxelAssetCard.h"
 
 #include "Windows/Conversion/Svo/SvoToStlConversionModal.h"
 #include "Windows/Conversion/Svo/SvoToStlMarchingCubesConversionModal.h"
@@ -10,13 +10,16 @@
 #include <imgui.h>
 #include <memory>
 
-VoxelAssetCard::VoxelAssetCard() {}
+VoxelAssetCard::VoxelAssetCard(const CADacomb::GUID& assetGuid)
+  : AssetCard(assetGuid)
+{
+}
 
 VoxelAssetCard::~VoxelAssetCard() {}
 
-void VoxelAssetCard::renderContextMenuItems(GatedDatabase&, Windows& windows, const SceneGraphViewModel&, const SceneGraphNodeItem& node) const
+void VoxelAssetCard::renderContextMenuItems(GatedDatabase&, Windows& windows, const SceneGraphViewModel&, const SceneGraphNodeItem&) const
 {
-    const CADacomb::GUID& assetGuid = node.getNode();
+    const CADacomb::GUID& assetGuid = getId();
 
     if (ImGui::MenuItem("Save..."))
     {
@@ -61,4 +64,11 @@ void VoxelAssetCard::renderContextMenuItems(GatedDatabase&, Windows& windows, co
     }
 
     ImGui::Separator();
+}
+
+void VoxelAssetCard::onDoubleClick(GatedDatabase&, Windows&, const SceneGraphNodeItem&) const {}
+
+std::string VoxelAssetCard::getIcon() const
+{
+    return "Voxel";
 }

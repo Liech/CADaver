@@ -7,28 +7,36 @@
 #include <imgui.h>
 #include <memory>
 
-JointBreakAssetCard::JointBreakAssetCard() {}
+JointBreakAssetCard::JointBreakAssetCard(const CADacomb::GUID& assetGuid)
+  : AssetCard(assetGuid)
+{
+}
 
 JointBreakAssetCard::~JointBreakAssetCard() {}
 
-void JointBreakAssetCard::renderContextMenuItems(GatedDatabase&, Windows& windows, const SceneGraphViewModel&, const SceneGraphNodeItem& node) const
+void JointBreakAssetCard::renderContextMenuItems(GatedDatabase&, Windows& windows, const SceneGraphViewModel&, const SceneGraphNodeItem&) const
 {
     if (ImGui::MenuItem("Edit Joint Break..."))
     {
         windows.open("JointBreakEdit");
         if (auto w = std::dynamic_pointer_cast<JointBreakEditWindow>(windows.get("JointBreakEdit")))
         {
-            w->setTarget(node.getNode());
+            w->setTarget(getId());
         }
     }
     ImGui::Separator();
 }
 
-void JointBreakAssetCard::onDoubleClick(GatedDatabase&, Windows& windows, const SceneGraphNodeItem& node) const
+void JointBreakAssetCard::onDoubleClick(GatedDatabase&, Windows& windows, const SceneGraphNodeItem&) const
 {
     windows.open("JointBreakEdit");
     if (auto w = std::dynamic_pointer_cast<JointBreakEditWindow>(windows.get("JointBreakEdit")))
     {
-        w->setTarget(node.getNode());
+        w->setTarget(getId());
     }
+}
+
+std::string JointBreakAssetCard::getIcon() const
+{
+    return "JointBreak";
 }

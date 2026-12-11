@@ -7,28 +7,36 @@
 #include <imgui.h>
 #include <memory>
 
-JointMotorAssetCard::JointMotorAssetCard() {}
+JointMotorAssetCard::JointMotorAssetCard(const CADacomb::GUID& assetGuid)
+  : AssetCard(assetGuid)
+{
+}
 
 JointMotorAssetCard::~JointMotorAssetCard() {}
 
-void JointMotorAssetCard::renderContextMenuItems(GatedDatabase&, Windows& windows, const SceneGraphViewModel&, const SceneGraphNodeItem& node) const
+void JointMotorAssetCard::renderContextMenuItems(GatedDatabase&, Windows& windows, const SceneGraphViewModel&, const SceneGraphNodeItem&) const
 {
     if (ImGui::MenuItem("Edit Joint Motor..."))
     {
         windows.open("JointMotorEdit");
         if (auto w = std::dynamic_pointer_cast<JointMotorEditWindow>(windows.get("JointMotorEdit")))
         {
-            w->setTarget(node.getNode());
+            w->setTarget(getId());
         }
     }
     ImGui::Separator();
 }
 
-void JointMotorAssetCard::onDoubleClick(GatedDatabase&, Windows& windows, const SceneGraphNodeItem& node) const
+void JointMotorAssetCard::onDoubleClick(GatedDatabase&, Windows& windows, const SceneGraphNodeItem&) const
 {
     windows.open("JointMotorEdit");
     if (auto w = std::dynamic_pointer_cast<JointMotorEditWindow>(windows.get("JointMotorEdit")))
     {
-        w->setTarget(node.getNode());
+        w->setTarget(getId());
     }
+}
+
+std::string JointMotorAssetCard::getIcon() const
+{
+    return "JointMotor";
 }
