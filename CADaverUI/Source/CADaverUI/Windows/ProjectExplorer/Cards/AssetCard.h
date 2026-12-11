@@ -1,9 +1,7 @@
 ﻿#pragma once
 
 #include "CADacomb/Util/GUID.h"
-#include "Windows/ProjectExplorer/SvgIconRenderer.h"
 
-#include <functional>
 #include <imgui.h>
 #include <memory>
 #include <string>
@@ -11,7 +9,6 @@
 
 class GatedDatabase;
 class PortTag;
-class SceneGraphViewModel;
 class Windows;
 
 // Base UI widget rendering a single SceneGraph asset card with icon and flow-layout port tags.
@@ -25,26 +22,28 @@ class AssetCard
     std::string                           getName() const;
     std::vector<std::unique_ptr<PortTag>> getPortTags() const;
 
-    void render(Windows& windows, ImU32 borderColor, const CADacomb::GUID& disconnectLinkId, const std::function<void(const CADacomb::GUID&)>& onRightClick) const;
+    void render(Windows& windows);
 
-    virtual bool        renderContextMenu(GatedDatabase& gatedDatabase, Windows& windows) const;
-    virtual void        renderContextMenuItems(GatedDatabase& gatedDatabase, Windows& windows, const SceneGraphViewModel& model) const;
-    virtual void        onDoubleClick(GatedDatabase& gatedDatabase, Windows& windows) const = 0;
-    virtual std::string getIcon() const                                                     = 0;
-    virtual bool        canHide() const;
+    virtual bool renderContextMenu(GatedDatabase& gatedDatabase, Windows& windows) const;
+    virtual void renderContextMenuItems(GatedDatabase& gatedDatabase, Windows& windows) const;
+    virtual bool canHide() const;
 
   protected:
-    virtual void   renderCustomBody() const;
-    GatedDatabase& getGatedDatabase() const;
+    virtual void        onDoubleClick(GatedDatabase& gatedDatabase, Windows& windows) const = 0;
+    virtual std::string getIcon() const                                                     = 0;
+    virtual void        renderCustomBody() const;
+    GatedDatabase&      getGatedDatabase() const;
 
   private:
-    float renderTitle() const;
-    void  handleCardInteractions(Windows& windows, const std::function<void(const CADacomb::GUID&)>& onRightClick) const;
+    float renderTitle();
+    bool  handleCardInteractions() const;
     void  handleDropOnNode(const CADacomb::GUID& draggedNodeId) const;
-    void  renderUnlinkButton(const CADacomb::GUID& disconnectLinkId) const;
     void  renderPortTags(Windows& windows) const;
+    void  renderCardContextMenu(Windows& windows);
 
-    CADacomb::GUID         assetGuid;
-    GatedDatabase&         gatedDatabase;
-    static SvgIconRenderer iconRenderer;
+    CADacomb::GUID assetGuid;
+    GatedDatabase& gatedDatabase;
+    bool           isRenaming       = false;
+    bool           focusRenameInput = false;
+    std::string    renameBuffer;
 };

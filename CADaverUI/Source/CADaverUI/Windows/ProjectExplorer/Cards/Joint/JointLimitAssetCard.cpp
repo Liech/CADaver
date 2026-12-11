@@ -13,7 +13,7 @@ JointLimitAssetCard::JointLimitAssetCard(const CADacomb::GUID& assetGuid, GatedD
 
 JointLimitAssetCard::~JointLimitAssetCard() {}
 
-void JointLimitAssetCard::renderContextMenuItems(GatedDatabase&, Windows& windows, const SceneGraphViewModel&) const
+void JointLimitAssetCard::renderContextMenuItems(GatedDatabase&, Windows& windows) const
 {
     if (ImGui::MenuItem("Edit Joint Limit..."))
     {

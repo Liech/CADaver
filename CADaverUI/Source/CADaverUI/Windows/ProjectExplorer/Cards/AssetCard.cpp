@@ -11,14 +11,13 @@
 #include "Windows/ProjectExplorer/PortTag/PortTagFactory.h"
 #include "Windows/ProjectExplorer/SvgIconRenderer.h"
 
+#include <cstring>
 #include <limits>
 #include <memory>
 #include <nlohmann/json.hpp>
 #include <string>
 #include <unordered_map>
 #include <vector>
-
-SvgIconRenderer AssetCard::iconRenderer;
 
 AssetCard::AssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase)
   : assetGuid(assetGuid)
@@ -65,7 +64,7 @@ std::vector<std::unique_ptr<PortTag>> AssetCard::getPortTags() const
     return tags;
 }
 
-void AssetCard::render(Windows& windows, ImU32 borderColor, const CADacomb::GUID& disconnectLinkId, const std::function<void(const CADacomb::GUID&)>& onRightClick) const
+void AssetCard::render(Windows& windows)
 {
     std::string    nodeIdStr  = assetGuid.toString();
     nlohmann::json selRes     = gatedDatabase
@@ -78,8 +77,8 @@ void AssetCard::render(Windows& windows, ImU32 borderColor, const CADacomb::GUID
     bool           isSelected = selRes.at("type").get<std::string>() == "GetAssetSelection";
 
     ImU32 cardBg     = isSelected ? IM_COL32(36, 52, 74, 240) : IM_COL32(18, 20, 24, 235);
-    ImU32 cardBorder = isSelected ? IM_COL32(110, 175, 255, 255) : borderColor;
-    float borderSize = (borderColor != IM_COL32(60, 65, 75, 220) || isSelected) ? 1.6f : 1.0f;
+    ImU32 cardBorder = isSelected ? IM_COL32(110, 175, 255, 255) : IM_COL32(60, 65, 75, 220);
+    float borderSize = isSelected ? 1.6f : 1.0f;
 
     ImGui::PushStyleColor(ImGuiCol_ChildBg, cardBg);
     ImGui::PushStyleColor(ImGuiCol_Border, cardBorder);
@@ -87,13 +86,16 @@ void AssetCard::render(Windows& windows, ImU32 borderColor, const CADacomb::GUID
     ImGui::PushStyleVar(ImGuiStyleVar_ChildBorderSize, borderSize);
     ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(8.0f, 6.0f));
 
-    std::string     cardId     = "##AssetCard_" + nodeIdStr + "_" + disconnectLinkId.toString();
+    std::string     cardId     = "##AssetCard_" + nodeIdStr;
     ImGuiChildFlags childFlags = ImGuiChildFlags_AutoResizeY | ImGuiChildFlags_Borders;
     if (ImGui::BeginChild(cardId.c_str(), ImVec2(0.0f, 0.0f), childFlags, ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoScrollWithMouse))
     {
-        handleCardInteractions(windows, onRightClick);
-        float nameStartX = renderTitle();
-        renderUnlinkButton(disconnectLinkId);
+        bool  cardDoubleClicked = handleCardInteractions();
+        float nameStartX        = renderTitle();
+        if (cardDoubleClicked && !isRenaming)
+        {
+            onDoubleClick(gatedDatabase, windows);
+        }
         renderCustomBody();
 
         float portIndent = nameStartX - ImGui::GetCursorPosX();
@@ -106,6 +108,8 @@ void AssetCard::render(Windows& windows, ImU32 borderColor, const CADacomb::GUID
         {
             ImGui::Unindent(portIndent);
         }
+
+        renderCardContextMenu(windows);
     }
     ImGui::EndChild();
 
@@ -118,7 +122,7 @@ bool AssetCard::renderContextMenu(GatedDatabase&, Windows&) const
     return false;
 }
 
-void AssetCard::renderContextMenuItems(GatedDatabase&, Windows&, const SceneGraphViewModel&) const {}
+void AssetCard::renderContextMenuItems(GatedDatabase&, Windows&) const {}
 
 bool AssetCard::canHide() const
 {
@@ -132,7 +136,7 @@ GatedDatabase& AssetCard::getGatedDatabase() const
     return gatedDatabase;
 }
 
-float AssetCard::renderTitle() const
+float AssetCard::renderTitle()
 {
     std::string nodeIdStr = assetGuid.toString();
 
@@ -148,7 +152,7 @@ float AssetCard::renderTitle() const
                                   .toJson();
         visible               = visRes.at("visible").get<bool>();
 
-        if (iconRenderer.renderVisibilityButton("##Vis_" + nodeIdStr, visible))
+        if (SvgIconRenderer::getInstance().renderVisibilityButton("##Vis_" + nodeIdStr, visible))
         {
             bool recursive = ImGui::GetIO().KeyShift;
             gatedDatabase.execute({
@@ -164,27 +168,77 @@ float AssetCard::renderTitle() const
 
     bool  isDimmed  = canHide() && !visible;
     ImU32 iconColor = isDimmed ? IM_COL32(125, 130, 140, 180) : IM_COL32(235, 240, 248, 255);
-    iconRenderer.renderIcon(getIcon(), ImGui::GetTextLineHeight(), iconColor);
+    SvgIconRenderer::getInstance().renderIcon(getIcon(), ImGui::GetTextLineHeight(), iconColor);
     ImGui::SameLine(0.0f, 6.0f);
 
     float nameStartX = ImGui::GetCursorPosX();
 
-    if (isDimmed)
+    if (isRenaming)
     {
-        ImGui::PushStyleColor(ImGuiCol_Text, ImGui::GetStyleColorVec4(ImGuiCol_TextDisabled));
+        char buffer[256];
+        std::strncpy(buffer, renameBuffer.c_str(), sizeof(buffer) - 1);
+        buffer[sizeof(buffer) - 1] = '\0';
+
+        if (focusRenameInput)
+        {
+            ImGui::SetKeyboardFocusHere();
+            focusRenameInput = false;
+        }
+
+        ImGui::SetNextItemWidth(ImGui::GetContentRegionAvail().x);
+        ImGuiInputTextFlags flags     = ImGuiInputTextFlags_EnterReturnsTrue | ImGuiInputTextFlags_AutoSelectAll;
+        bool                submitted = ImGui::InputText(("##InlineRename_" + nodeIdStr).c_str(), buffer, sizeof(buffer), flags);
+        renameBuffer                  = std::string(buffer);
+
+        if (ImGui::IsKeyPressed(ImGuiKey_Escape))
+        {
+            isRenaming = false;
+        }
+        else if (submitted || ImGui::IsItemDeactivatedAfterEdit())
+        {
+            if (!renameBuffer.empty())
+            {
+                gatedDatabase.execute({
+                  {    "type", "RenameAsset" },
+                  { "version",             1 },
+                  {   "asset",     nodeIdStr },
+                  {    "name",  renameBuffer }
+                });
+            }
+            isRenaming = false;
+        }
+        else if (ImGui::IsItemDeactivated())
+        {
+            isRenaming = false;
+        }
     }
-
-    ImGui::TextUnformatted(getName().c_str());
-
-    if (isDimmed)
+    else
     {
-        ImGui::PopStyleColor();
+        if (isDimmed)
+        {
+            ImGui::PushStyleColor(ImGuiCol_Text, ImGui::GetStyleColorVec4(ImGuiCol_TextDisabled));
+        }
+
+        std::string currentName = getName();
+        ImGui::TextUnformatted(currentName.c_str());
+
+        if (ImGui::IsMouseHoveringRect(ImGui::GetItemRectMin(), ImGui::GetItemRectMax()) && ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left))
+        {
+            isRenaming       = true;
+            renameBuffer     = currentName;
+            focusRenameInput = true;
+        }
+
+        if (isDimmed)
+        {
+            ImGui::PopStyleColor();
+        }
     }
 
     return nameStartX;
 }
 
-void AssetCard::handleCardInteractions(Windows& windows, const std::function<void(const CADacomb::GUID&)>& onRightClick) const
+bool AssetCard::handleCardInteractions() const
 {
     std::string nodeIdStr   = assetGuid.toString();
     ImVec2      startCursor = ImGui::GetCursorScreenPos();
@@ -207,14 +261,11 @@ void AssetCard::handleCardInteractions(Windows& windows, const std::function<voi
         });
     }
 
-    if (ImGui::IsItemHovered() && ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left))
-    {
-        onDoubleClick(gatedDatabase, windows);
-    }
+    bool doubleClicked = ImGui::IsItemHovered() && ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left);
 
-    if (ImGui::IsItemClicked(ImGuiMouseButton_Right) && onRightClick)
+    if (ImGui::IsItemClicked(ImGuiMouseButton_Right))
     {
-        onRightClick(assetGuid);
+        ImGui::OpenPopup(("##AssetCardMenu_" + nodeIdStr).c_str());
     }
 
     if (ImGui::BeginDragDropSource())
@@ -238,6 +289,7 @@ void AssetCard::handleCardInteractions(Windows& windows, const std::function<voi
     }
 
     ImGui::SetCursorScreenPos(startCursor);
+    return doubleClicked;
 }
 
 void AssetCard::handleDropOnNode(const CADacomb::GUID& draggedNodeId) const
@@ -294,24 +346,6 @@ void AssetCard::handleDropOnNode(const CADacomb::GUID& draggedNodeId) const
                 return;
             }
         }
-    }
-}
-
-void AssetCard::renderUnlinkButton(const CADacomb::GUID& disconnectLinkId) const
-{
-    if (disconnectLinkId.isEmpty())
-    {
-        return;
-    }
-
-    ImGui::SameLine(ImGui::GetWindowContentRegionMax().x - ImGui::GetTextLineHeight());
-    if (iconRenderer.renderUnlinkButton("##Unlink_" + disconnectLinkId.toString()))
-    {
-        gatedDatabase.execute({
-          {       "type",           "DisconnectPorts" },
-          {    "version",                           1 },
-          { "connection", disconnectLinkId.toString() }
-        });
     }
 }
 
@@ -373,4 +407,124 @@ void AssetCard::renderPortTags(Windows& windows) const
             }
         }
     }
+}
+
+void AssetCard::renderCardContextMenu(Windows& windows)
+{
+    std::string nodeIdStr = assetGuid.toString();
+    if (!ImGui::BeginPopup(("##AssetCardMenu_" + nodeIdStr).c_str()))
+    {
+        return;
+    }
+
+    if (renderContextMenu(gatedDatabase, windows))
+    {
+        ImGui::EndPopup();
+        return;
+    }
+
+    renderContextMenuItems(gatedDatabase, windows);
+
+    if (ImGui::MenuItem("Rename..."))
+    {
+        isRenaming       = true;
+        renameBuffer     = getName();
+        focusRenameInput = true;
+    }
+
+    if (ImGui::MenuItem("Duplicate"))
+    {
+        gatedDatabase.execute({
+          {    "type", "DuplicateAsset" },
+          { "version",                1 },
+          {   "asset",        nodeIdStr }
+        });
+    }
+
+    if (canHide())
+    {
+        nlohmann::json visRes  = gatedDatabase
+                                   .execute({
+                                     {      "type", "GetAssetVisibility" },
+                                     {   "version",                    1 },
+                                     { "assetGuid",            nodeIdStr }
+        })
+                                   .toJson();
+        bool           visible = visRes.at("visible").get<bool>();
+        if (ImGui::MenuItem(visible ? "Hide Subtree" : "Show Subtree"))
+        {
+            gatedDatabase.execute({
+              {      "type", "SetAssetVisibility" },
+              {   "version",                    1 },
+              { "assetGuid",            nodeIdStr },
+              {   "visible",             !visible },
+              { "recursive",                 true }
+            });
+        }
+    }
+
+    nlohmann::json graphRes   = gatedDatabase
+                                  .execute({
+                                    {    "type", "GetSceneGraph" },
+                                    { "version",               1 }
+    })
+                                  .toJson();
+    std::string    rootNodeId = graphRes.at("sceneGraph").at("RootNodeId").get<std::string>();
+
+    nlohmann::json connsRes = gatedDatabase
+                                .execute({
+                                  {    "type", "GetNodeConnections" },
+                                  { "version",                    1 },
+                                  {    "node",            nodeIdStr }
+    })
+                                .toJson();
+
+    std::string childAttachPortId;
+    for (const nlohmann::json& conn : connsRes.at("connections"))
+    {
+        if (conn.at("Mode").get<std::string>() == "Attach" && conn.at("ChildNodeId").get<std::string>() == nodeIdStr && conn.at("ParentNodeId").get<std::string>() != rootNodeId)
+        {
+            childAttachPortId = conn.at("ChildPortId").get<std::string>();
+            break;
+        }
+    }
+
+    if (!childAttachPortId.empty() && ImGui::MenuItem("Detach"))
+    {
+        nlohmann::json rootPortsRes = gatedDatabase
+                                        .execute({
+                                          {    "type", "GetNodePorts" },
+                                          { "version",              1 },
+                                          {    "node",     rootNodeId }
+        })
+                                        .toJson();
+        if (rootPortsRes.at("type").get<std::string>() == "GetNodePorts" && !rootPortsRes.at("ports").empty())
+        {
+            gatedDatabase.execute({
+              {                   "type",                                          "ConnectPorts" },
+              {                "version",                                                       1 },
+              {                   "mode",                                                "Attach" },
+              {                 "parent",                                              rootNodeId },
+              {             "parentPort", rootPortsRes.at("ports")[0].at("Id").get<std::string>() },
+              {       "parentParameters",                                 nlohmann::json::array() },
+              {                  "child",                                               nodeIdStr },
+              {              "childPort",                                       childAttachPortId },
+              {        "childParameters",                                 nlohmann::json::array() },
+              { "preserveWorldTransform",                                                    true }
+            });
+        }
+    }
+
+    ImGui::Separator();
+
+    if (ImGui::MenuItem("Remove"))
+    {
+        gatedDatabase.execute({
+          {      "type", "RemoveAsset" },
+          {   "version",             1 },
+          { "assetGuid",     nodeIdStr }
+        });
+    }
+
+    ImGui::EndPopup();
 }

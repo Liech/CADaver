@@ -13,7 +13,7 @@ VectorGraphicsAssetCard::VectorGraphicsAssetCard(const CADacomb::GUID& assetGuid
 
 VectorGraphicsAssetCard::~VectorGraphicsAssetCard() {}
 
-void VectorGraphicsAssetCard::renderContextMenuItems(GatedDatabase&, Windows& windows, const SceneGraphViewModel&) const
+void VectorGraphicsAssetCard::renderContextMenuItems(GatedDatabase&, Windows& windows) const
 {
     if (ImGui::MenuItem("Save..."))
     {

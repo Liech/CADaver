@@ -9,6 +9,7 @@ class AnimationAssetCard : public AssetCard
     AnimationAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase);
     virtual ~AnimationAssetCard();
 
+  protected:
     void        onDoubleClick(GatedDatabase& gatedDatabase, Windows& windows) const override;
     std::string getIcon() const override;
 };

@@ -13,7 +13,7 @@ TextureResourceAssetCard::TextureResourceAssetCard(const CADacomb::GUID& assetGu
 
 TextureResourceAssetCard::~TextureResourceAssetCard() {}
 
-void TextureResourceAssetCard::renderContextMenuItems(GatedDatabase&, Windows& windows, const SceneGraphViewModel&) const
+void TextureResourceAssetCard::renderContextMenuItems(GatedDatabase&, Windows& windows) const
 {
     if (ImGui::MenuItem("Save..."))
     {

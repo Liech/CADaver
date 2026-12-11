@@ -1,14 +1,12 @@
 #include "Windows/ProjectExplorer/Cards/Resource/FaceValuesAssetCard.h"
 
-#include "CADacomb/Scene/SceneGraph/ConnectionMode.h"
 #include "Execution/GatedDatabase.h"
 #include "Windows/Conversion/Cad/ConvertClusteringToCadWindow.h"
-#include "Windows/ProjectExplorer/SceneGraph/SceneGraphConnectionItem.h"
-#include "Windows/ProjectExplorer/SceneGraph/SceneGraphViewModel.h"
 #include "Windows/Windows.h"
 
 #include <imgui.h>
 #include <memory>
+#include <nlohmann/json.hpp>
 
 FaceValuesAssetCard::FaceValuesAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase)
   : AssetCard(assetGuid, gatedDatabase)
@@ -17,14 +15,23 @@ FaceValuesAssetCard::FaceValuesAssetCard(const CADacomb::GUID& assetGuid, GatedD
 
 FaceValuesAssetCard::~FaceValuesAssetCard() {}
 
-void FaceValuesAssetCard::renderContextMenuItems(GatedDatabase& gatedDatabase, Windows& windows, const SceneGraphViewModel& model) const
+void FaceValuesAssetCard::renderContextMenuItems(GatedDatabase& gatedDatabase, Windows& windows) const
 {
+    std::string    nodeIdStr = getId().toString();
+    nlohmann::json connsRes  = gatedDatabase
+                                 .execute({
+                                   {    "type", "GetNodeConnections" },
+                                   { "version",                    1 },
+                                   {    "node",            nodeIdStr }
+    })
+                                 .toJson();
+
     CADacomb::GUID parentTriangulation;
-    for (const SceneGraphConnectionItem& conn : model.getConnections())
+    for (const nlohmann::json& conn : connsRes.at("connections"))
     {
-        if (conn.getMode() == CADacomb::SceneGraph::ConnectionMode::Link && conn.getChild() == getId())
+        if (conn.at("Mode").get<std::string>() == "Link" && conn.at("ChildNodeId").get<std::string>() == nodeIdStr)
         {
-            parentTriangulation = conn.getParent();
+            parentTriangulation = CADacomb::GUID(conn.at("ParentNodeId").get<std::string>());
             break;
         }
     }

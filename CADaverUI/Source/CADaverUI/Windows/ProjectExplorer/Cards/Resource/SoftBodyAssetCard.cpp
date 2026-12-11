@@ -13,7 +13,7 @@ SoftBodyAssetCard::SoftBodyAssetCard(const CADacomb::GUID& assetGuid, GatedDatab
 
 SoftBodyAssetCard::~SoftBodyAssetCard() {}
 
-void SoftBodyAssetCard::renderContextMenuItems(GatedDatabase&, Windows& windows, const SceneGraphViewModel&) const
+void SoftBodyAssetCard::renderContextMenuItems(GatedDatabase&, Windows& windows) const
 {
     if (ImGui::MenuItem("Edit SoftBody..."))
     {

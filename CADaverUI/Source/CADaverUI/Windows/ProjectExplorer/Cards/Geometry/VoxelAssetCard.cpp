@@ -16,7 +16,7 @@ VoxelAssetCard::VoxelAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& g
 
 VoxelAssetCard::~VoxelAssetCard() {}
 
-void VoxelAssetCard::renderContextMenuItems(GatedDatabase&, Windows& windows, const SceneGraphViewModel&) const
+void VoxelAssetCard::renderContextMenuItems(GatedDatabase&, Windows& windows) const
 {
     const CADacomb::GUID& assetGuid = getId();
 

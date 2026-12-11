@@ -13,7 +13,7 @@ RigidBodyAssetCard::RigidBodyAssetCard(const CADacomb::GUID& assetGuid, GatedDat
 
 RigidBodyAssetCard::~RigidBodyAssetCard() {}
 
-void RigidBodyAssetCard::renderContextMenuItems(GatedDatabase&, Windows& windows, const SceneGraphViewModel&) const
+void RigidBodyAssetCard::renderContextMenuItems(GatedDatabase&, Windows& windows) const
 {
     if (ImGui::MenuItem("Edit RigidBody..."))
     {

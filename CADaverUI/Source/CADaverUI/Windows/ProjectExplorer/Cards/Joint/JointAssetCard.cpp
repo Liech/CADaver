@@ -17,7 +17,7 @@ JointAssetCard::JointAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& g
 
 JointAssetCard::~JointAssetCard() {}
 
-void JointAssetCard::renderContextMenuItems(GatedDatabase& gatedDatabase, Windows& windows, const SceneGraphViewModel&) const
+void JointAssetCard::renderContextMenuItems(GatedDatabase& gatedDatabase, Windows& windows) const
 {
     if (ImGui::MenuItem("Edit Joint..."))
     {

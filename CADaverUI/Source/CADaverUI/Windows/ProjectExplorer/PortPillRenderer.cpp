@@ -2,8 +2,6 @@
 
 #include <algorithm>
 
-SvgIconRenderer PortPillRenderer::iconRenderer;
-
 PortPillRenderer::PortPillRenderer(ImDrawList* draw, const ImVec2& startPos)
   : draw(draw)
   , startPos(startPos)
@@ -92,7 +90,7 @@ void PortPillRenderer::renderIcon(const std::string& iconName, ImU32 color)
 {
     float  iconSize = lineHeight * iconSizeFactor;
     ImVec2 iconPos(cursorX, startPos.y + (pillSize.y - iconSize) * 0.5f);
-    iconRenderer.drawIconAt(iconName, iconPos, iconSize, color);
+    SvgIconRenderer::getInstance().drawIconAt(iconName, iconPos, iconSize, color);
     cursorX += iconSize;
 }
 

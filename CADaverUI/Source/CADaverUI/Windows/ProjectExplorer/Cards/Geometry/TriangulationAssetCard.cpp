@@ -17,7 +17,7 @@ TriangulationAssetCard::TriangulationAssetCard(const CADacomb::GUID& assetGuid, 
 
 TriangulationAssetCard::~TriangulationAssetCard() {}
 
-void TriangulationAssetCard::renderContextMenuItems(GatedDatabase&, Windows& windows, const SceneGraphViewModel&) const
+void TriangulationAssetCard::renderContextMenuItems(GatedDatabase&, Windows& windows) const
 {
     const CADacomb::GUID& assetGuid = getId();
 

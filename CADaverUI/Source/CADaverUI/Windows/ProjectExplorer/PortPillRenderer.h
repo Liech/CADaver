@@ -50,6 +50,4 @@ class PortPillRenderer
     static constexpr float tooltipMinDividerWidth   = 180.0f;
     static constexpr float tooltipDashLength        = 5.0f;
     static constexpr float tooltipDashGap           = 4.0f;
-
-    static SvgIconRenderer iconRenderer;
 };

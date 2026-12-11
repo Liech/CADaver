@@ -15,7 +15,7 @@ CadAssetCard::CadAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gated
 
 CadAssetCard::~CadAssetCard() {}
 
-void CadAssetCard::renderContextMenuItems(GatedDatabase&, Windows& windows, const SceneGraphViewModel&) const
+void CadAssetCard::renderContextMenuItems(GatedDatabase&, Windows& windows) const
 {
     const CADacomb::GUID& assetGuid = getId();
 

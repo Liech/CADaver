@@ -9,8 +9,10 @@ class RigidBodyAssetCard : public AssetCard
     RigidBodyAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase);
     virtual ~RigidBodyAssetCard();
 
-    void        renderContextMenuItems(GatedDatabase& gatedDatabase, Windows& windows, const SceneGraphViewModel& model) const override;
+    void renderContextMenuItems(GatedDatabase& gatedDatabase, Windows& windows) const override;
+    bool canHide() const override;
+
+  protected:
     void        onDoubleClick(GatedDatabase& gatedDatabase, Windows& windows) const override;
     std::string getIcon() const override;
-    bool        canHide() const override;
 };

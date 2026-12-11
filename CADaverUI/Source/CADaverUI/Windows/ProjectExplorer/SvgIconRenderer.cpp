@@ -12,6 +12,12 @@ SvgIconRenderer::SvgIconRenderer() {}
 
 SvgIconRenderer::~SvgIconRenderer() {}
 
+SvgIconRenderer& SvgIconRenderer::getInstance()
+{
+    static SvgIconRenderer instance;
+    return instance;
+}
+
 void SvgIconRenderer::renderIcon(const std::string& iconName, float size, ImU32 color)
 {
     ImVec2 pos = ImGui::GetCursorScreenPos();

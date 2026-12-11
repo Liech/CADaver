@@ -9,7 +9,9 @@ class CadAssetCard : public AssetCard
     CadAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase);
     virtual ~CadAssetCard();
 
-    void        renderContextMenuItems(GatedDatabase& gatedDatabase, Windows& windows, const SceneGraphViewModel& model) const override;
+    void renderContextMenuItems(GatedDatabase& gatedDatabase, Windows& windows) const override;
+
+  protected:
     void        onDoubleClick(GatedDatabase& gatedDatabase, Windows& windows) const override;
     std::string getIcon() const override;
 };

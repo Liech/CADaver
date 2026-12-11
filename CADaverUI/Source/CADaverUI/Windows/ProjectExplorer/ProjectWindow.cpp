@@ -1,12 +1,10 @@
 ﻿#include "Windows/ProjectExplorer/ProjectWindow.h"
 
-#include "CADacomb/Scene/SceneGraph/ConnectionMode.h"
 #include "Execution/GatedDatabase.h"
 #include "Windows/Windows.h"
 
 #include <cstring>
 #include <imgui.h>
-#include <nlohmann/json.hpp>
 
 ProjectWindow::ProjectWindow() {}
 
@@ -68,16 +66,6 @@ void ProjectWindow::render()
         if (ImGui::BeginChild("ProjectExplorerTree", ImVec2(0.0f, 0.0f), false))
         {
             treeRenderer.render(*gatedDatabase, *windows, viewModel);
-
-            CADacomb::GUID clickedNode;
-            if (treeRenderer.consumeRightClickNode(clickedNode))
-            {
-                contextNode = clickedNode;
-                ImGui::OpenPopup("ProjectWindowContextMenu");
-            }
-
-            renderContextMenu();
-            renderRenamePopup();
         }
         ImGui::EndChild();
     }
@@ -96,149 +84,4 @@ void ProjectWindow::renderToolbar()
         filterBuffer = std::string(buffer);
         treeRenderer.setFilter(filterBuffer);
     }
-}
-
-void ProjectWindow::renderContextMenu()
-{
-    if (!ImGui::BeginPopup("ProjectWindowContextMenu"))
-    {
-        return;
-    }
-
-    if (!viewModel.hasNode(contextNode))
-    {
-        ImGui::EndPopup();
-        return;
-    }
-
-    if (contextNode == viewModel.getRootNode())
-    {
-        ImGui::TextDisabled("Scene Root");
-        ImGui::EndPopup();
-        return;
-    }
-
-    nlohmann::json             infoRes   = gatedDatabase
-                                             ->execute({
-                                               {      "type",         "GetAssetInfo" },
-                                               {   "version",                      1 },
-                                               { "assetGuid", contextNode.toString() }
-    })
-                                             .toJson();
-    std::string                assetType = infoRes.at("type").get<std::string>() == "GetAssetInfo" ? infoRes.at("assetType").get<std::string>() : "Node";
-    std::unique_ptr<AssetCard> card      = treeRenderer.getCardFactory().getCard(assetType, contextNode, *gatedDatabase);
-    if (card->renderContextMenu(*gatedDatabase, *windows))
-    {
-        ImGui::EndPopup();
-        return;
-    }
-
-    card->renderContextMenuItems(*gatedDatabase, *windows, viewModel);
-
-    if (ImGui::MenuItem("Rename..."))
-    {
-        renameBuffer    = card->getName();
-        openRenamePopup = true;
-    }
-
-    if (ImGui::MenuItem("Duplicate"))
-    {
-        gatedDatabase->execute({
-          {    "type",       "DuplicateAsset" },
-          { "version",                      1 },
-          {   "asset", contextNode.toString() }
-        });
-    }
-
-    if (card->canHide())
-    {
-        nlohmann::json visRes  = gatedDatabase
-                                   ->execute({
-                                     {      "type",   "GetAssetVisibility" },
-                                     {   "version",                      1 },
-                                     { "assetGuid", contextNode.toString() }
-        })
-                                   .toJson();
-        bool           visible = visRes.at("visible").get<bool>();
-        if (ImGui::MenuItem(visible ? "Hide Subtree" : "Show Subtree"))
-        {
-            gatedDatabase->execute({
-              {      "type",   "SetAssetVisibility" },
-              {   "version",                      1 },
-              { "assetGuid", contextNode.toString() },
-              {   "visible",               !visible },
-              { "recursive",                   true }
-            });
-        }
-    }
-
-    CADacomb::GUID parentAttach  = viewModel.findParentAttachment(contextNode);
-    bool           canDetachNode = false;
-    if (!parentAttach.isEmpty())
-    {
-        for (const SceneGraphConnectionItem& conn : viewModel.getConnections())
-        {
-            if (conn.getConnection() == parentAttach && conn.getParent() != viewModel.getRootNode())
-            {
-                canDetachNode = true;
-                break;
-            }
-        }
-    }
-    if (canDetachNode && ImGui::MenuItem("Detach"))
-    {
-        treeRenderer.detachNode(*gatedDatabase, viewModel, contextNode);
-    }
-
-    ImGui::Separator();
-
-    if (ImGui::MenuItem("Remove"))
-    {
-        gatedDatabase->execute({
-          {      "type",          "RemoveAsset" },
-          {   "version",                      1 },
-          { "assetGuid", contextNode.toString() }
-        });
-    }
-
-    ImGui::EndPopup();
-}
-
-void ProjectWindow::renderRenamePopup()
-{
-    if (openRenamePopup)
-    {
-        ImGui::OpenPopup("Rename Asset##ProjectWindow");
-        openRenamePopup = false;
-    }
-
-    if (!ImGui::BeginPopupModal("Rename Asset##ProjectWindow", nullptr, ImGuiWindowFlags_AlwaysAutoResize))
-    {
-        return;
-    }
-
-    char buffer[256];
-    std::strncpy(buffer, renameBuffer.c_str(), sizeof(buffer) - 1);
-    buffer[sizeof(buffer) - 1] = '\0';
-
-    bool submitted = ImGui::InputText("Name", buffer, sizeof(buffer), ImGuiInputTextFlags_EnterReturnsTrue);
-    renameBuffer   = std::string(buffer);
-
-    if (submitted || ImGui::Button("OK"))
-    {
-        gatedDatabase->execute({
-          {    "type",          "RenameAsset" },
-          { "version",                      1 },
-          {   "asset", contextNode.toString() },
-          {    "name",           renameBuffer }
-        });
-        ImGui::CloseCurrentPopup();
-    }
-    ImGui::SameLine();
-    if (ImGui::Button("Cancel"))
-    {
-        ImGui::CloseCurrentPopup();
-    }
-
-    ImGui::EndPopup();
 }

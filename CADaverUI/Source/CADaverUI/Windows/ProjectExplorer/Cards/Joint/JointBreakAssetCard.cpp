@@ -13,7 +13,7 @@ JointBreakAssetCard::JointBreakAssetCard(const CADacomb::GUID& assetGuid, GatedD
 
 JointBreakAssetCard::~JointBreakAssetCard() {}
 
-void JointBreakAssetCard::renderContextMenuItems(GatedDatabase&, Windows& windows, const SceneGraphViewModel&) const
+void JointBreakAssetCard::renderContextMenuItems(GatedDatabase&, Windows& windows) const
 {
     if (ImGui::MenuItem("Edit Joint Break..."))
     {

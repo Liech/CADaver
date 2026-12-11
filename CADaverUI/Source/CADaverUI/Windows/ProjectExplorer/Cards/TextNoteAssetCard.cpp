@@ -13,7 +13,7 @@ TextNoteAssetCard::TextNoteAssetCard(const CADacomb::GUID& assetGuid, GatedDatab
 
 TextNoteAssetCard::~TextNoteAssetCard() {}
 
-void TextNoteAssetCard::renderContextMenuItems(GatedDatabase&, Windows& windows, const SceneGraphViewModel&) const
+void TextNoteAssetCard::renderContextMenuItems(GatedDatabase&, Windows& windows) const
 {
     if (ImGui::MenuItem("Edit Note..."))
     {

@@ -13,6 +13,8 @@ class SvgIconRenderer
     SvgIconRenderer();
     virtual ~SvgIconRenderer();
 
+    static SvgIconRenderer& getInstance();
+
     void renderIcon(const std::string& iconName, float size, ImU32 color);
     void drawIconAt(const std::string& iconName, ImVec2 minPos, float size, ImU32 color);
     bool renderVisibilityButton(const std::string& buttonId, bool visible);

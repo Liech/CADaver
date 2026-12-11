@@ -13,7 +13,7 @@ JointMotorAssetCard::JointMotorAssetCard(const CADacomb::GUID& assetGuid, GatedD
 
 JointMotorAssetCard::~JointMotorAssetCard() {}
 
-void JointMotorAssetCard::renderContextMenuItems(GatedDatabase&, Windows& windows, const SceneGraphViewModel&) const
+void JointMotorAssetCard::renderContextMenuItems(GatedDatabase&, Windows& windows) const
 {
     if (ImGui::MenuItem("Edit Joint Motor..."))
     {
