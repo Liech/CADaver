@@ -47,11 +47,16 @@ std::string JointBreakPortTag::getDescription() const
     return "Links force/torque breaking thresholds to this joint.";
 }
 
+ImU32 JointBreakPortTag::getColor() const
+{
+    return getColorFromRegistry(port->getType());
+}
+
 void JointBreakPortTag::render() const
 {
     CADacomb::SceneGraph::PortGender gender = port->getGender();
     PortPillRenderer                 pillRenderer(ImGui::GetWindowDrawList(), ImGui::GetCursorScreenPos());
-    bool                             hovered = pillRenderer.drawPill(port->getId().toString(), "JointBreak", gender, false, IM_COL32(128, 128, 128, 255), IM_COL32(245, 248, 252, 255));
+    bool                             hovered = pillRenderer.drawPill(port->getId().toString(), "JointBreak", gender, false, getColor(), IM_COL32(245, 248, 252, 255));
 
     if (hovered)
     {

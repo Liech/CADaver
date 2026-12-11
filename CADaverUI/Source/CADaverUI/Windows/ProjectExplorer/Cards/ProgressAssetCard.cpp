@@ -74,6 +74,11 @@ std::string ProgressAssetCard::getIcon() const
     return "Progress";
 }
 
+bool ProgressAssetCard::canHide() const
+{
+    return false;
+}
+
 void ProgressAssetCard::renderCustomBody(GatedDatabase& gatedDatabase, const SceneGraphNodeItem&) const
 {
     nlohmann::json stateRes = gatedDatabase

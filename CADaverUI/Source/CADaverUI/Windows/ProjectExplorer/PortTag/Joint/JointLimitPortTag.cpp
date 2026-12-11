@@ -48,11 +48,16 @@ std::string JointLimitPortTag::getDescription() const
     return "Links hard and soft angular/linear axis limits to this joint.";
 }
 
+ImU32 JointLimitPortTag::getColor() const
+{
+    return getColorFromRegistry(port->getType());
+}
+
 void JointLimitPortTag::render() const
 {
     CADacomb::SceneGraph::PortGender gender = port->getGender();
     PortPillRenderer                 pillRenderer(ImGui::GetWindowDrawList(), ImGui::GetCursorScreenPos());
-    bool                             hovered = pillRenderer.drawPill(port->getId().toString(), "JointLimit", gender, false, IM_COL32(128, 128, 128, 255), IM_COL32(245, 248, 252, 255));
+    bool                             hovered = pillRenderer.drawPill(port->getId().toString(), "JointLimit", gender, false, getColor(), IM_COL32(245, 248, 252, 255));
 
     if (hovered)
     {

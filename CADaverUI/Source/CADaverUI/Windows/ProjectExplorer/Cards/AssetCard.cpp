@@ -20,6 +20,8 @@
 #include <string>
 #include <vector>
 
+SvgIconRenderer AssetCard::titleIconRenderer;
+
 AssetCard::AssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase)
   : assetGuid(assetGuid)
   , gatedDatabase(gatedDatabase)
@@ -132,64 +134,23 @@ void AssetCard::render(GatedDatabase&                                           
             ImGui::SameLine(0.0f, 4.0f);
         }
 
-        if (!node.getIsRoot() && node.getHasVisualRepresentation())
+        float nameStartX = renderTitle();
+
+        if (!node.getIsRoot() && ImGui::IsItemClicked(ImGuiMouseButton_Left))
         {
-            if (iconRenderer.renderVisibilityButton("##Vis_" + nodeIdStr, node.getVisible()))
-            {
-                bool recursive = ImGui::GetIO().KeyShift;
-                gatedDatabase.execute({
-                  {      "type", "SetAssetVisibility" },
-                  {   "version",                    1 },
-                  { "assetGuid",            nodeIdStr },
-                  {   "visible",   !node.getVisible() },
-                  { "recursive",            recursive }
-                });
-            }
-            ImGui::SameLine(0.0f, 5.0f);
+            const ImGuiIO& io = ImGui::GetIO();
+            gatedDatabase.execute({
+              {       "type",                                             "SelectAsset" },
+              {    "version",                                                         1 },
+              {  "assetGuid",                                                 nodeIdStr },
+              {       "mode", io.KeyCtrl ? "Remove" : (io.KeyShift ? "Add" : "Replace") },
+              { "subObjects",                                                   nullptr }
+            });
         }
 
-        bool  isDimmed  = node.getHasVisualRepresentation() && !node.getVisible();
-        ImU32 iconColor = isDimmed ? IM_COL32(125, 130, 140, 180) : IM_COL32(235, 240, 248, 255);
-        iconRenderer.renderIcon(getIcon(), ImGui::GetTextLineHeight(), iconColor);
-        ImGui::SameLine(0.0f, 6.0f);
-
-        float nameStartX = ImGui::GetCursorPosX();
-
-        bool pushedDim = isDimmed;
-        if (pushedDim)
+        if (!node.getIsRoot() && ImGui::IsItemHovered() && ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left))
         {
-            ImGui::PushStyleColor(ImGuiCol_Text, ImGui::GetStyleColorVec4(ImGuiCol_TextDisabled));
-        }
-
-        float nameWidth = ImGui::GetContentRegionAvail().x;
-        if (!disconnectLinkId.isEmpty())
-        {
-            nameWidth -= 24.0f;
-        }
-        std::string nameLabel = node.getName() + "##Name_" + nodeIdStr + "_" + disconnectLinkId.toString();
-        if (ImGui::Selectable(nameLabel.c_str(), node.getSelected(), ImGuiSelectableFlags_AllowDoubleClick, ImVec2(nameWidth > 20.0f ? nameWidth : 20.0f, 0.0f)))
-        {
-            if (!node.getIsRoot())
-            {
-                const ImGuiIO& io = ImGui::GetIO();
-                gatedDatabase.execute({
-                  {       "type",                                             "SelectAsset" },
-                  {    "version",                                                         1 },
-                  {  "assetGuid",                                                 nodeIdStr },
-                  {       "mode", io.KeyCtrl ? "Remove" : (io.KeyShift ? "Add" : "Replace") },
-                  { "subObjects",                                                   nullptr }
-                });
-
-                if (ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left))
-                {
-                    onDoubleClick(gatedDatabase, windows, node);
-                }
-            }
-        }
-
-        if (pushedDim)
-        {
-            ImGui::PopStyleColor();
+            onDoubleClick(gatedDatabase, windows, node);
         }
 
         if (ImGui::IsItemClicked(ImGuiMouseButton_Right) && onRightClick)
@@ -219,7 +180,7 @@ void AssetCard::render(GatedDatabase&                                           
 
         if (!disconnectLinkId.isEmpty())
         {
-            ImGui::SameLine();
+            ImGui::SameLine(ImGui::GetWindowContentRegionMax().x - ImGui::GetTextLineHeight());
             if (iconRenderer.renderUnlinkButton("##Unlink_" + disconnectLinkId.toString()))
             {
                 gatedDatabase.execute({
@@ -246,13 +207,29 @@ void AssetCard::render(GatedDatabase&                                           
 
             for (const SceneGraphConnectionItem* conn : attachConns)
             {
-                ImU32 portCol = findPortColor(node, conn->getParentPort());
+                ImU32 portCol = IM_COL32(128, 128, 128, 255);
+                for (const SceneGraphPortItem& port : node.getOutputPorts())
+                {
+                    if (port.getPort() == conn->getParentPort())
+                    {
+                        portCol = PortTagFactory::getInstance().getTag(port.getPortObject())->getColor();
+                        break;
+                    }
+                }
                 onRenderChildCard(conn->getChildNodeIndex(), portCol, CADacomb::GUID());
             }
 
             for (const SceneGraphConnectionItem* conn : linkConns)
             {
-                ImU32 portCol = findPortColor(node, conn->getParentPort());
+                ImU32 portCol = IM_COL32(128, 128, 128, 255);
+                for (const SceneGraphPortItem& port : node.getOutputPorts())
+                {
+                    if (port.getPort() == conn->getParentPort())
+                    {
+                        portCol = PortTagFactory::getInstance().getTag(port.getPortObject())->getColor();
+                        break;
+                    }
+                }
                 onRenderChildCard(conn->getChildNodeIndex(), portCol, conn->getConnection());
             }
 
@@ -294,11 +271,68 @@ bool AssetCard::renderContextMenu(GatedDatabase&, Windows&, const SceneGraphNode
 
 void AssetCard::renderContextMenuItems(GatedDatabase&, Windows&, const SceneGraphViewModel&, const SceneGraphNodeItem&) const {}
 
+bool AssetCard::canHide() const
+{
+    return true;
+}
+
 void AssetCard::renderCustomBody(GatedDatabase&, const SceneGraphNodeItem&) const {}
 
 GatedDatabase& AssetCard::getGatedDatabase() const
 {
     return gatedDatabase;
+}
+
+float AssetCard::renderTitle() const
+{
+    std::string nodeIdStr = assetGuid.toString();
+
+    bool visible = true;
+    if (canHide())
+    {
+        nlohmann::json visRes = gatedDatabase
+                                  .execute({
+                                    {      "type", "GetAssetVisibility" },
+                                    {   "version",                    1 },
+                                    { "assetGuid",            nodeIdStr }
+        })
+                                  .toJson();
+        visible               = visRes.at("visible").get<bool>();
+
+        if (titleIconRenderer.renderVisibilityButton("##Vis_" + nodeIdStr, visible))
+        {
+            bool recursive = ImGui::GetIO().KeyShift;
+            gatedDatabase.execute({
+              {      "type", "SetAssetVisibility" },
+              {   "version",                    1 },
+              { "assetGuid",            nodeIdStr },
+              {   "visible",             !visible },
+              { "recursive",            recursive }
+            });
+        }
+        ImGui::SameLine(0.0f, 5.0f);
+    }
+
+    bool  isDimmed  = canHide() && !visible;
+    ImU32 iconColor = isDimmed ? IM_COL32(125, 130, 140, 180) : IM_COL32(235, 240, 248, 255);
+    titleIconRenderer.renderIcon(getIcon(), ImGui::GetTextLineHeight(), iconColor);
+    ImGui::SameLine(0.0f, 6.0f);
+
+    float nameStartX = ImGui::GetCursorPosX();
+
+    if (isDimmed)
+    {
+        ImGui::PushStyleColor(ImGuiCol_Text, ImGui::GetStyleColorVec4(ImGuiCol_TextDisabled));
+    }
+
+    ImGui::TextUnformatted(getName().c_str());
+
+    if (isDimmed)
+    {
+        ImGui::PopStyleColor();
+    }
+
+    return nameStartX;
 }
 
 size_t AssetCard::countPortConnections(const SceneGraphViewModel& model, const SceneGraphNodeItem& node, const SceneGraphPortItem& port, bool isOutput) const
@@ -375,23 +409,4 @@ void AssetCard::renderPortList(GatedDatabase&                                   
         currentX += pillWidth;
         hasAnyPill = true;
     }
-}
-
-ImU32 AssetCard::findPortColor(const SceneGraphNodeItem& node, const CADacomb::GUID& portId) const
-{
-    for (const SceneGraphPortItem& port : node.getOutputPorts())
-    {
-        if (port.getPort() == portId)
-        {
-            return port.getColor();
-        }
-    }
-    for (const SceneGraphPortItem& port : node.getInputPorts())
-    {
-        if (port.getPort() == portId)
-        {
-            return port.getColor();
-        }
-    }
-    return IM_COL32(128, 128, 128, 255);
 }

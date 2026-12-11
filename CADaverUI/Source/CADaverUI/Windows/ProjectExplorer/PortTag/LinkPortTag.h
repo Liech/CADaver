@@ -19,6 +19,7 @@ class LinkPortTag : public PortTag
     size_t                               getConnectionLimit() const override;
     std::string                          getIconName() const override;
     std::string                          getDescription() const override;
+    ImU32                                getColor() const override;
 
     void render() const override;
     void handleDragDrop(GatedDatabase& gatedDatabase) const override;

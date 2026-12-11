@@ -40,3 +40,8 @@ std::string JointMotorAssetCard::getIcon() const
 {
     return "JointMotor";
 }
+
+bool JointMotorAssetCard::canHide() const
+{
+    return false;
+}

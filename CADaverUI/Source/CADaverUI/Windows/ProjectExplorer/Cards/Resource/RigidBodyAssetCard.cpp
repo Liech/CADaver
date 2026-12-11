@@ -43,3 +43,8 @@ std::string RigidBodyAssetCard::getIcon() const
 {
     return "RigidBodyResource";
 }
+
+bool RigidBodyAssetCard::canHide() const
+{
+    return false;
+}

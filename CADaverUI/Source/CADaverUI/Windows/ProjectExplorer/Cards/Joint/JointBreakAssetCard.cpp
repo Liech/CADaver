@@ -40,3 +40,8 @@ std::string JointBreakAssetCard::getIcon() const
 {
     return "JointBreak";
 }
+
+bool JointBreakAssetCard::canHide() const
+{
+    return false;
+}

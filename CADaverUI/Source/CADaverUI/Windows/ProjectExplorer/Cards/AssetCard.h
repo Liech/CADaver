@@ -1,6 +1,7 @@
 ﻿#pragma once
 
 #include "CADacomb/Util/GUID.h"
+#include "Windows/ProjectExplorer/SvgIconRenderer.h"
 
 #include <functional>
 #include <imgui.h>
@@ -14,7 +15,6 @@ class PortTag;
 class SceneGraphNodeItem;
 class SceneGraphPortItem;
 class SceneGraphViewModel;
-class SvgIconRenderer;
 class Windows;
 
 // Base UI widget rendering a single SceneGraph asset card with icon, flow-layout port tags, and collapsible subtree.
@@ -45,12 +45,14 @@ class AssetCard
     virtual void        renderContextMenuItems(GatedDatabase& gatedDatabase, Windows& windows, const SceneGraphViewModel& model, const SceneGraphNodeItem& node) const;
     virtual void        onDoubleClick(GatedDatabase& gatedDatabase, Windows& windows, const SceneGraphNodeItem& node) const = 0;
     virtual std::string getIcon() const                                                                                     = 0;
+    virtual bool        canHide() const;
 
   protected:
     virtual void   renderCustomBody(GatedDatabase& gatedDatabase, const SceneGraphNodeItem& node) const;
     GatedDatabase& getGatedDatabase() const;
 
   private:
+    float  renderTitle() const;
     size_t countPortConnections(const SceneGraphViewModel& model, const SceneGraphNodeItem& node, const SceneGraphPortItem& port, bool isOutput) const;
     void   renderPortList(GatedDatabase&                                                               gatedDatabase,
                           const SceneGraphViewModel&                                                   model,
@@ -62,8 +64,8 @@ class AssetCard
                           float&                                                                       currentX,
                           bool&                                                                        hasAnyPill,
                           const std::function<void(const CADacomb::GUID&, const SceneGraphPortItem&)>& onClick) const;
-    ImU32  findPortColor(const SceneGraphNodeItem& node, const CADacomb::GUID& portId) const;
 
-    CADacomb::GUID assetGuid;
-    GatedDatabase& gatedDatabase;
+    CADacomb::GUID         assetGuid;
+    GatedDatabase&         gatedDatabase;
+    static SvgIconRenderer titleIconRenderer;
 };

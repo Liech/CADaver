@@ -43,3 +43,8 @@ std::string SoftBodyAssetCard::getIcon() const
 {
     return "SoftBodyResource";
 }
+
+bool SoftBodyAssetCard::canHide() const
+{
+    return false;
+}

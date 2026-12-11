@@ -49,11 +49,16 @@ std::string BasePortTag::getDescription() const
     return "Attaches child assets in the scene hierarchy with a relative local offset.";
 }
 
+ImU32 BasePortTag::getColor() const
+{
+    return getColorFromRegistry(port->getType());
+}
+
 void BasePortTag::render() const
 {
     CADacomb::SceneGraph::PortGender gender = port->getGender();
     PortPillRenderer                 pillRenderer(ImGui::GetWindowDrawList(), ImGui::GetCursorScreenPos());
-    bool                             hovered = pillRenderer.drawPill(port->getId().toString(), "Children", gender, true, IM_COL32(100, 160, 220, 255), IM_COL32(20, 22, 26, 255));
+    bool                             hovered = pillRenderer.drawPill(port->getId().toString(), "Children", gender, true, getColor(), IM_COL32(20, 22, 26, 255));
 
     if (hovered)
     {

@@ -12,6 +12,7 @@ class ProgressAssetCard : public AssetCard
     bool        renderContextMenu(GatedDatabase& gatedDatabase, Windows& windows, const SceneGraphNodeItem& node) const override;
     void        onDoubleClick(GatedDatabase& gatedDatabase, Windows& windows, const SceneGraphNodeItem& node) const override;
     std::string getIcon() const override;
+    bool        canHide() const override;
 
   protected:
     void renderCustomBody(GatedDatabase& gatedDatabase, const SceneGraphNodeItem& node) const override;

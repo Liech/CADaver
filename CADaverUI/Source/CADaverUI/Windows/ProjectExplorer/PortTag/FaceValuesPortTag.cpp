@@ -48,11 +48,16 @@ std::string FaceValuesPortTag::getDescription() const
     return "Links per-face metadata or clustering values to this mesh.";
 }
 
+ImU32 FaceValuesPortTag::getColor() const
+{
+    return getColorFromRegistry(port->getType());
+}
+
 void FaceValuesPortTag::render() const
 {
     CADacomb::SceneGraph::PortGender gender = port->getGender();
     PortPillRenderer                 pillRenderer(ImGui::GetWindowDrawList(), ImGui::GetCursorScreenPos());
-    bool                             hovered = pillRenderer.drawPill(port->getId().toString(), "FaceValuesResource", gender, false, IM_COL32(128, 128, 128, 255), IM_COL32(245, 248, 252, 255));
+    bool                             hovered = pillRenderer.drawPill(port->getId().toString(), "FaceValuesResource", gender, false, getColor(), IM_COL32(245, 248, 252, 255));
 
     if (hovered)
     {

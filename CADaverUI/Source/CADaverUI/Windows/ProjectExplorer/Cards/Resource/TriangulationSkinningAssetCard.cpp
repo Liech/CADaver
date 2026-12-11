@@ -13,3 +13,8 @@ std::string TriangulationSkinningAssetCard::getIcon() const
 {
     return "TriangulationSkinningResource";
 }
+
+bool TriangulationSkinningAssetCard::canHide() const
+{
+    return false;
+}

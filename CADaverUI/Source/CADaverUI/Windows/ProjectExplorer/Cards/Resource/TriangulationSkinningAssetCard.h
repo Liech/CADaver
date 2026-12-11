@@ -11,4 +11,5 @@ class TriangulationSkinningAssetCard : public AssetCard
 
     void        onDoubleClick(GatedDatabase& gatedDatabase, Windows& windows, const SceneGraphNodeItem& node) const override;
     std::string getIcon() const override;
+    bool        canHide() const override;
 };

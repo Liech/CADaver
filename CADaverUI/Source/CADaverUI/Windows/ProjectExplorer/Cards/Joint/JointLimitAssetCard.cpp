@@ -40,3 +40,8 @@ std::string JointLimitAssetCard::getIcon() const
 {
     return "JointLimit";
 }
+
+bool JointLimitAssetCard::canHide() const
+{
+    return false;
+}

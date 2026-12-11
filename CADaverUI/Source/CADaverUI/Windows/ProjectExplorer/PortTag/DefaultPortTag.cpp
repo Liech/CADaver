@@ -44,11 +44,16 @@ std::string DefaultPortTag::getDescription() const
     return "Connects compatible ports.";
 }
 
+ImU32 DefaultPortTag::getColor() const
+{
+    return getColorFromRegistry(port->getType());
+}
+
 void DefaultPortTag::render() const
 {
     CADacomb::SceneGraph::PortGender gender = port->getGender();
     PortPillRenderer                 pillRenderer(ImGui::GetWindowDrawList(), ImGui::GetCursorScreenPos());
-    bool                             hovered = pillRenderer.drawPill(port->getId().toString(), "Default", gender, false, IM_COL32(128, 128, 128, 255), IM_COL32(245, 248, 252, 255));
+    bool                             hovered = pillRenderer.drawPill(port->getId().toString(), "Default", gender, false, getColor(), IM_COL32(245, 248, 252, 255));
 
     if (hovered)
     {
