@@ -6,8 +6,9 @@
 
 #include <imgui.h>
 
-OriginPortTag::OriginPortTag(const std::shared_ptr<CADacomb::SceneGraph::OriginPort>& port)
-  : port(port)
+OriginPortTag::OriginPortTag(const std::shared_ptr<CADacomb::SceneGraph::OriginPort>& port, GatedDatabase& gatedDatabase)
+  : PortTag(port, gatedDatabase)
+  , port(port)
 {
 }
 
@@ -43,11 +44,6 @@ std::string OriginPortTag::getDescription() const
     return "Origin connector used to mount this asset onto a parent Base port.";
 }
 
-ImU32 OriginPortTag::getColor() const
-{
-    return getColorFromRegistry(port->getType());
-}
-
 void OriginPortTag::render() const
 {
     CADacomb::SceneGraph::PortGender gender = port->getGender();
@@ -69,14 +65,14 @@ void OriginPortTag::render() const
     }
 }
 
-void OriginPortTag::handleDragDrop(GatedDatabase& gatedDatabase) const
+void OriginPortTag::handleDragDrop() const
 {
     if (ImGui::BeginDragDropTarget())
     {
         if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload("SCENEGRAPH_NODE"))
         {
             std::string draggedNodeId(static_cast<const char*>(payload->Data));
-            gatedDatabase.execute({
+            getGatedDatabase().execute({
               {    "type",      "ConnectNodeToPort" },
               { "version",                        1 },
               {    "port", port->getId().toString() },
@@ -93,8 +89,4 @@ bool OriginPortTag::hasContextMenu() const
     return false;
 }
 
-void OriginPortTag::renderContextMenu(GatedDatabase& gatedDatabase, Windows& windows) const
-{
-    (void)gatedDatabase;
-    (void)windows;
-}
+void OriginPortTag::renderContextMenu(Windows&) const {}

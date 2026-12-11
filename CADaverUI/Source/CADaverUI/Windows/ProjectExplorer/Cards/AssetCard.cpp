@@ -3,6 +3,7 @@
 #include "CADacomb/Scene/SceneGraph/ConnectionMode.h"
 #include "CADacomb/Scene/SceneGraph/Port/Port.h"
 #include "CADacomb/Scene/SceneGraph/Port/PortFactory.h"
+#include "CADacomb/Scene/SceneGraph/Port/PortGender.h"
 #include "Database/Port/CadaverPorts.h"
 #include "Execution/GatedDatabase.h"
 #include "Windows/ProjectExplorer/PortPillRenderer.h"
@@ -18,6 +19,7 @@
 #include <memory>
 #include <nlohmann/json.hpp>
 #include <string>
+#include <unordered_map>
 #include <vector>
 
 SvgIconRenderer AssetCard::titleIconRenderer;
@@ -62,7 +64,7 @@ std::vector<std::unique_ptr<PortTag>> AssetCard::getPortTags() const
     for (const nlohmann::json& portJson : res.at("ports"))
     {
         std::shared_ptr<CADacomb::SceneGraph::Port> port = portFactory.fromJson(portJson);
-        tags.push_back(PortTagFactory::getInstance().getTag(port));
+        tags.push_back(PortTagFactory::getInstance().getTag(port, gatedDatabase));
     }
     return tags;
 }
@@ -77,8 +79,8 @@ void AssetCard::render(GatedDatabase&                                           
                        std::unordered_set<std::string>&                                             collapsedNodes,
                        const std::function<void(const CADacomb::GUID&)>&                            onRightClick,
                        const std::function<void(const CADacomb::GUID&, const SceneGraphNodeItem&)>& onDropOnNode,
-                       const std::function<void(const CADacomb::GUID&, const SceneGraphPortItem&)>& onClickOutputPort,
-                       const std::function<void(size_t, ImU32, const CADacomb::GUID&)>&             onRenderChildCard) const
+                       const std::function<void(const CADacomb::GUID&, const SceneGraphPortItem&)>&,
+                       const std::function<void(size_t, ImU32, const CADacomb::GUID&)>& onRenderChildCard) const
 {
     const SceneGraphNodeItem& node      = model.getNodes()[nodeIndex];
     std::string               nodeIdStr = node.getNode().toString();
@@ -191,13 +193,18 @@ void AssetCard::render(GatedDatabase&                                           
             }
         }
 
-        renderCustomBody(gatedDatabase, node);
+        renderCustomBody();
 
-        float availWidth = ImGui::GetContentRegionAvail().x - (nameStartX - ImGui::GetCursorPosX());
-        float currentX   = 0.0f;
-        bool  hasAnyPill = false;
-        renderPortList(gatedDatabase, model, node, node.getOutputPorts(), true, nameStartX, availWidth, currentX, hasAnyPill, onClickOutputPort);
-        renderPortList(gatedDatabase, model, node, node.getInputPorts(), false, nameStartX, availWidth, currentX, hasAnyPill, nullptr);
+        float portIndent = nameStartX - ImGui::GetCursorPosX();
+        if (portIndent > 0.0f)
+        {
+            ImGui::Indent(portIndent);
+        }
+        renderPortTags(windows);
+        if (portIndent > 0.0f)
+        {
+            ImGui::Unindent(portIndent);
+        }
 
         if (hasSubtree && isExpanded)
         {
@@ -212,7 +219,7 @@ void AssetCard::render(GatedDatabase&                                           
                 {
                     if (port.getPort() == conn->getParentPort())
                     {
-                        portCol = PortTagFactory::getInstance().getTag(port.getPortObject())->getColor();
+                        portCol = PortTagFactory::getInstance().getTag(port.getPortObject(), gatedDatabase)->getColor();
                         break;
                     }
                 }
@@ -226,7 +233,7 @@ void AssetCard::render(GatedDatabase&                                           
                 {
                     if (port.getPort() == conn->getParentPort())
                     {
-                        portCol = PortTagFactory::getInstance().getTag(port.getPortObject())->getColor();
+                        portCol = PortTagFactory::getInstance().getTag(port.getPortObject(), gatedDatabase)->getColor();
                         break;
                     }
                 }
@@ -276,7 +283,7 @@ bool AssetCard::canHide() const
     return true;
 }
 
-void AssetCard::renderCustomBody(GatedDatabase&, const SceneGraphNodeItem&) const {}
+void AssetCard::renderCustomBody() const {}
 
 GatedDatabase& AssetCard::getGatedDatabase() const
 {
@@ -335,78 +342,62 @@ float AssetCard::renderTitle() const
     return nameStartX;
 }
 
-size_t AssetCard::countPortConnections(const SceneGraphViewModel& model, const SceneGraphNodeItem& node, const SceneGraphPortItem& port, bool isOutput) const
+void AssetCard::renderPortTags(Windows& windows) const
 {
-    size_t count = 0;
-    for (const SceneGraphConnectionItem& conn : model.getConnections())
+    std::string nodeIdStr = assetGuid.toString();
+
+    nlohmann::json portsRes = gatedDatabase
+                                .execute({
+                                  {    "type", "GetNodePorts" },
+                                  { "version",              1 },
+                                  {    "node",      nodeIdStr }
+    })
+                                .toJson();
+
+    CADacomb::SceneGraph::PortFactory                        portFactory = CadaverPorts::createPortFactory();
+    std::vector<std::shared_ptr<CADacomb::SceneGraph::Port>> ports;
+    for (const nlohmann::json& portJson : portsRes.at("ports"))
     {
-        if (isOutput)
-        {
-            if (conn.getParent() == node.getNode() && conn.getParentPort() == port.getPort())
-            {
-                count++;
-            }
-        }
-        else
-        {
-            if (conn.getChild() == node.getNode() && conn.getChildPort() == port.getPort())
-            {
-                count++;
-            }
-        }
+        std::shared_ptr<CADacomb::SceneGraph::Port> port = portFactory.fromJson(portJson);
+        ports.push_back(port);
     }
-    return count;
-}
 
-void AssetCard::renderPortList(GatedDatabase&                                                               gatedDatabase,
-                               const SceneGraphViewModel&                                                   model,
-                               const SceneGraphNodeItem&                                                    node,
-                               const std::vector<SceneGraphPortItem>&                                       ports,
-                               bool                                                                         isOutput,
-                               float                                                                        startX,
-                               float                                                                        maxWidth,
-                               float&                                                                       currentX,
-                               bool&                                                                        hasAnyPill,
-                               const std::function<void(const CADacomb::GUID&, const SceneGraphPortItem&)>& onClick) const
-{
-    float            lineHeight = ImGui::GetTextLineHeight();
-    float            spacingX   = lineHeight * 0.25f;
-    PortPillRenderer pillMetrics(ImGui::GetWindowDrawList(), ImGui::GetCursorScreenPos());
+    float spacingX     = ImGui::GetTextLineHeight() * 0.25f;
+    float windowRightX = ImGui::GetWindowPos().x + ImGui::GetWindowContentRegionMax().x;
+    float lastEndX     = 0.0f;
 
-    for (const SceneGraphPortItem& port : ports)
+    for (const std::shared_ptr<CADacomb::SceneGraph::Port>& port : ports)
     {
-        std::unique_ptr<PortTag> tag   = PortTagFactory::getInstance().getTag(port.getPortObject());
-        size_t                   count = countPortConnections(model, node, port, isOutput);
-        size_t                   limit = tag->getConnectionLimit();
-        if ((!isOutput && tag->isAttachPort()) || (limit != std::numeric_limits<size_t>::max() && count >= limit))
+        std::unique_ptr<PortTag> tag      = PortTagFactory::getInstance().getTag(port, gatedDatabase);
+        bool                     isOutput = port->getGender() != CADacomb::SceneGraph::PortGender::Male;
+        size_t                   limit    = tag->getConnectionLimit();
+        if ((!isOutput && tag->isAttachPort()) || (limit != std::numeric_limits<size_t>::max() && tag->getConnections() >= limit))
         {
             continue;
         }
 
-        float pillWidth = pillMetrics.computePillWidth(port.getGender());
-        if (!hasAnyPill)
-        {
-            ImGui::SetCursorPosX(startX);
-        }
-        else if (currentX + spacingX + pillWidth <= maxWidth)
+        if (lastEndX > 0.0f && lastEndX + spacingX + PortPillRenderer::computePillWidth(port->getGender()) <= windowRightX)
         {
             ImGui::SameLine(0.0f, spacingX);
-            currentX += spacingX;
-        }
-        else
-        {
-            ImGui::SetCursorPosX(startX);
-            currentX = 0.0f;
         }
 
         tag->render();
-        if ((ImGui::IsItemClicked(ImGuiMouseButton_Left) || ImGui::IsItemClicked(ImGuiMouseButton_Right)) && onClick)
-        {
-            onClick(node.getNode(), port);
-        }
-        tag->handleDragDrop(gatedDatabase);
+        lastEndX     = ImGui::GetItemRectMax().x;
+        bool clicked = ImGui::IsItemClicked(ImGuiMouseButton_Left) || ImGui::IsItemClicked(ImGuiMouseButton_Right);
+        tag->handleDragDrop();
 
-        currentX += pillWidth;
-        hasAnyPill = true;
+        if (isOutput && tag->hasContextMenu())
+        {
+            std::string popupId = "##PortMenu_" + port->getId().toString();
+            if (clicked)
+            {
+                ImGui::OpenPopup(popupId.c_str());
+            }
+            if (ImGui::BeginPopup(popupId.c_str()))
+            {
+                tag->renderContextMenu(windows);
+                ImGui::EndPopup();
+            }
+        }
     }
 }

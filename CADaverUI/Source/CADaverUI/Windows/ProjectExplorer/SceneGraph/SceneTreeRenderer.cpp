@@ -166,7 +166,7 @@ void SceneTreeRenderer::handleSceneHeaderDropTarget(GatedDatabase& gatedDatabase
             if (!rootNode.getOutputPorts().empty())
             {
                 const SceneGraphPortItem& rootPort = rootNode.getOutputPorts()[0];
-                std::unique_ptr<PortTag>  tag      = PortTagFactory::getInstance().getTag(rootPort.getPortObject());
+                std::unique_ptr<PortTag>  tag      = PortTagFactory::getInstance().getTag(rootPort.getPortObject(), gatedDatabase);
                 gatedDatabase.execute({
                   {    "type",           "ConnectNodeToPort" },
                   { "version",                             1 },
@@ -260,7 +260,7 @@ void SceneTreeRenderer::handleDropOnNode(GatedDatabase& gatedDatabase, const Sce
         {
             if (targetPort.getType() == draggedPort.getType())
             {
-                std::unique_ptr<PortTag> tag = PortTagFactory::getInstance().getTag(targetPort.getPortObject());
+                std::unique_ptr<PortTag> tag = PortTagFactory::getInstance().getTag(targetPort.getPortObject(), gatedDatabase);
                 gatedDatabase.execute({
                   {    "type",             "ConnectNodeToPort" },
                   { "version",                               1 },
@@ -279,7 +279,7 @@ void SceneTreeRenderer::handleDropOnNode(GatedDatabase& gatedDatabase, const Sce
         {
             if (targetPort.getType() == draggedPort.getType())
             {
-                std::unique_ptr<PortTag> tag = PortTagFactory::getInstance().getTag(targetPort.getPortObject());
+                std::unique_ptr<PortTag> tag = PortTagFactory::getInstance().getTag(targetPort.getPortObject(), gatedDatabase);
                 gatedDatabase.execute({
                   {    "type",             "ConnectNodeToPort" },
                   { "version",                               1 },

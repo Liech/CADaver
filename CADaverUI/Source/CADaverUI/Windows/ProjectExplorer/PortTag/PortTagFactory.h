@@ -17,12 +17,12 @@ class PortTagFactory
 
     static PortTagFactory& getInstance();
 
-    void registerTagByClass(const std::string& portClassName, std::function<std::unique_ptr<PortTag>(const std::shared_ptr<CADacomb::SceneGraph::Port>&)> creator);
-    void registerTagByType(const std::string& portType, std::function<std::unique_ptr<PortTag>(const std::shared_ptr<CADacomb::SceneGraph::Port>&)> creator);
+    void registerTagByClass(const std::string& portClassName, std::function<std::unique_ptr<PortTag>(const std::shared_ptr<CADacomb::SceneGraph::Port>&, GatedDatabase&)> creator);
+    void registerTagByType(const std::string& portType, std::function<std::unique_ptr<PortTag>(const std::shared_ptr<CADacomb::SceneGraph::Port>&, GatedDatabase&)> creator);
 
-    std::unique_ptr<PortTag> getTag(const std::shared_ptr<CADacomb::SceneGraph::Port>& port) const;
+    std::unique_ptr<PortTag> getTag(const std::shared_ptr<CADacomb::SceneGraph::Port>& port, GatedDatabase& gatedDatabase) const;
 
   private:
-    std::unordered_map<std::string, std::function<std::unique_ptr<PortTag>(const std::shared_ptr<CADacomb::SceneGraph::Port>&)>> classCreators;
-    std::unordered_map<std::string, std::function<std::unique_ptr<PortTag>(const std::shared_ptr<CADacomb::SceneGraph::Port>&)>> typeCreators;
+    std::unordered_map<std::string, std::function<std::unique_ptr<PortTag>(const std::shared_ptr<CADacomb::SceneGraph::Port>&, GatedDatabase&)>> classCreators;
+    std::unordered_map<std::string, std::function<std::unique_ptr<PortTag>(const std::shared_ptr<CADacomb::SceneGraph::Port>&, GatedDatabase&)>> typeCreators;
 };

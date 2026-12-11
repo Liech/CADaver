@@ -1,4 +1,4 @@
-﻿#include "Windows/ProjectExplorer/PortTag/BasePortTag.h"
+#include "Windows/ProjectExplorer/PortTag/BasePortTag.h"
 
 #include "CADacomb/Scene/SceneGraph/Port/PortGender.h"
 #include "Execution/GatedDatabase.h"
@@ -12,8 +12,9 @@
 #include <memory>
 #include <nlohmann/json.hpp>
 
-BasePortTag::BasePortTag(const std::shared_ptr<CADacomb::SceneGraph::BasePort>& port)
-  : port(port)
+BasePortTag::BasePortTag(const std::shared_ptr<CADacomb::SceneGraph::BasePort>& port, GatedDatabase& gatedDatabase)
+  : PortTag(port, gatedDatabase)
+  , port(port)
 {
 }
 
@@ -49,11 +50,6 @@ std::string BasePortTag::getDescription() const
     return "Attaches child assets in the scene hierarchy with a relative local offset.";
 }
 
-ImU32 BasePortTag::getColor() const
-{
-    return getColorFromRegistry(port->getType());
-}
-
 void BasePortTag::render() const
 {
     CADacomb::SceneGraph::PortGender gender = port->getGender();
@@ -75,14 +71,14 @@ void BasePortTag::render() const
     }
 }
 
-void BasePortTag::handleDragDrop(GatedDatabase& gatedDatabase) const
+void BasePortTag::handleDragDrop() const
 {
     if (ImGui::BeginDragDropTarget())
     {
         if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload("SCENEGRAPH_NODE"))
         {
             std::string draggedNodeId(static_cast<const char*>(payload->Data));
-            gatedDatabase.execute({
+            getGatedDatabase().execute({
               {    "type",      "ConnectNodeToPort" },
               { "version",                        1 },
               {    "port", port->getId().toString() },
@@ -99,9 +95,9 @@ bool BasePortTag::hasContextMenu() const
     return true;
 }
 
-void BasePortTag::renderContextMenu(GatedDatabase& gatedDatabase, Windows& windows) const
+void BasePortTag::renderContextMenu(Windows& windows) const
 {
-    nlohmann::json ownerRes = gatedDatabase
+    nlohmann::json ownerRes = getGatedDatabase()
                                 .execute({
                                   {    "type",           "GetPortOwner" },
                                   { "version",                        1 },
@@ -116,7 +112,7 @@ void BasePortTag::renderContextMenu(GatedDatabase& gatedDatabase, Windows& windo
 
     if (ImGui::MenuItem("Add Node"))
     {
-        gatedDatabase.execute({
+        getGatedDatabase().execute({
           {    "type",      "CreateNode" },
           { "version",                 1 },
           {    "name",            "Node" },
@@ -126,7 +122,7 @@ void BasePortTag::renderContextMenu(GatedDatabase& gatedDatabase, Windows& windo
 
     if (ImGui::MenuItem("Add Note..."))
     {
-        nlohmann::json result = gatedDatabase
+        nlohmann::json result = getGatedDatabase()
                                   .execute({
                                     {    "type",  "CreateTextNote" },
                                     { "version",                 1 },
@@ -148,7 +144,7 @@ void BasePortTag::renderContextMenu(GatedDatabase& gatedDatabase, Windows& windo
 
     if (ImGui::MenuItem("Add Joint..."))
     {
-        nlohmann::json result = gatedDatabase
+        nlohmann::json result = getGatedDatabase()
                                   .execute({
                                     {      "type",     "CreateJoint" },
                                     {   "version",                 1 },

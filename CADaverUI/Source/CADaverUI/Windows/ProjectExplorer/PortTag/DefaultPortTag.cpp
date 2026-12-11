@@ -1,4 +1,4 @@
-﻿#include "Windows/ProjectExplorer/PortTag/DefaultPortTag.h"
+#include "Windows/ProjectExplorer/PortTag/DefaultPortTag.h"
 
 #include "CADacomb/Scene/SceneGraph/Port/PortGender.h"
 #include "Execution/GatedDatabase.h"
@@ -7,8 +7,9 @@
 #include <imgui.h>
 #include <limits>
 
-DefaultPortTag::DefaultPortTag(const std::shared_ptr<CADacomb::SceneGraph::Port>& port)
-  : port(port)
+DefaultPortTag::DefaultPortTag(const std::shared_ptr<CADacomb::SceneGraph::Port>& port, GatedDatabase& gatedDatabase)
+  : PortTag(port, gatedDatabase)
+  , port(port)
 {
 }
 
@@ -44,11 +45,6 @@ std::string DefaultPortTag::getDescription() const
     return "Connects compatible ports.";
 }
 
-ImU32 DefaultPortTag::getColor() const
-{
-    return getColorFromRegistry(port->getType());
-}
-
 void DefaultPortTag::render() const
 {
     CADacomb::SceneGraph::PortGender gender = port->getGender();
@@ -70,14 +66,14 @@ void DefaultPortTag::render() const
     }
 }
 
-void DefaultPortTag::handleDragDrop(GatedDatabase& gatedDatabase) const
+void DefaultPortTag::handleDragDrop() const
 {
     if (ImGui::BeginDragDropTarget())
     {
         if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload("SCENEGRAPH_NODE"))
         {
             std::string draggedNodeId(static_cast<const char*>(payload->Data));
-            gatedDatabase.execute({
+            getGatedDatabase().execute({
               {    "type",      "ConnectNodeToPort" },
               { "version",                        1 },
               {    "port", port->getId().toString() },
@@ -94,8 +90,4 @@ bool DefaultPortTag::hasContextMenu() const
     return false;
 }
 
-void DefaultPortTag::renderContextMenu(GatedDatabase& gatedDatabase, Windows& windows) const
-{
-    (void)gatedDatabase;
-    (void)windows;
-}
+void DefaultPortTag::renderContextMenu(Windows&) const {}

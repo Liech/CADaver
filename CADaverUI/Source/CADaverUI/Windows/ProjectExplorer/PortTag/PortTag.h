@@ -1,19 +1,21 @@
 ﻿#pragma once
 
 #include "CADacomb/Scene/SceneGraph/ConnectionMode.h"
+#include "CADacomb/Scene/SceneGraph/Port/Port.h"
 
 #include <cstddef>
 #include <imgui.h>
+#include <memory>
 #include <string>
 
 class GatedDatabase;
 class Windows;
 
-// Pure interface defining UI presentation, metadata, tooltips, and context menu behavior of a SceneGraph port.
+// Base class defining UI presentation, metadata, tooltips, and context menu behavior of a SceneGraph port.
 class PortTag
 {
   public:
-    PortTag();
+    PortTag(const std::shared_ptr<CADacomb::SceneGraph::Port>& port, GatedDatabase& gatedDatabase);
     virtual ~PortTag();
 
     virtual bool                                 isAttachPort() const       = 0;
@@ -23,12 +25,18 @@ class PortTag
     virtual std::string                          getIconName() const        = 0;
     virtual std::string                          getDescription() const     = 0;
     virtual ImU32                                getColor() const;
+    size_t                                       getConnections() const;
 
-    virtual void render() const                                                          = 0;
-    virtual void handleDragDrop(GatedDatabase& gatedDatabase) const                      = 0;
-    virtual bool hasContextMenu() const                                                  = 0;
-    virtual void renderContextMenu(GatedDatabase& gatedDatabase, Windows& windows) const = 0;
+    virtual void render() const                            = 0;
+    virtual void handleDragDrop() const                    = 0;
+    virtual bool hasContextMenu() const                    = 0;
+    virtual void renderContextMenu(Windows& windows) const = 0;
 
   protected:
-    static ImU32 getColorFromRegistry(const std::string& portType);
+    GatedDatabase& getGatedDatabase() const;
+    static ImU32   getColorFromRegistry(const std::string& portType);
+
+  private:
+    std::shared_ptr<CADacomb::SceneGraph::Port> basePort;
+    GatedDatabase&                              gatedDatabase;
 };

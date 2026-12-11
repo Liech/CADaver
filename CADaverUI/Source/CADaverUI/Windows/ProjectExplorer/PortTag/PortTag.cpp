@@ -1,14 +1,38 @@
 ﻿#include "Windows/ProjectExplorer/PortTag/PortTag.h"
 
 #include "Database/Port/CadaverPorts.h"
+#include "Execution/GatedDatabase.h"
 
-PortTag::PortTag() {}
+#include <nlohmann/json.hpp>
+
+PortTag::PortTag(const std::shared_ptr<CADacomb::SceneGraph::Port>& port, GatedDatabase& gatedDatabase)
+  : basePort(port)
+  , gatedDatabase(gatedDatabase)
+{
+}
 
 PortTag::~PortTag() {}
 
 ImU32 PortTag::getColor() const
 {
-    return getColorFromRegistry("");
+    return getColorFromRegistry(basePort->getType());
+}
+
+size_t PortTag::getConnections() const
+{
+    nlohmann::json res = gatedDatabase
+                           .execute({
+                             {    "type",     "GetPortConnectionCount" },
+                             { "version",                            1 },
+                             {    "port", basePort->getId().toString() }
+    })
+                           .toJson();
+    return res.at("count").get<size_t>();
+}
+
+GatedDatabase& PortTag::getGatedDatabase() const
+{
+    return gatedDatabase;
 }
 
 ImU32 PortTag::getColorFromRegistry(const std::string& portType)

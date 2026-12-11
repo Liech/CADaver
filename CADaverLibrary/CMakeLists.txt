@@ -240,6 +240,8 @@ set(Command_SceneGraph_Query_Files
     "Source/CADaverLibrary/Commands/SceneGraph/Query/GetNodeConnectionsCommand.cpp"
     "Source/CADaverLibrary/Commands/SceneGraph/Query/GetNodePortsCommand.h"
     "Source/CADaverLibrary/Commands/SceneGraph/Query/GetNodePortsCommand.cpp"
+    "Source/CADaverLibrary/Commands/SceneGraph/Query/GetPortConnectionCountCommand.h"
+    "Source/CADaverLibrary/Commands/SceneGraph/Query/GetPortConnectionCountCommand.cpp"
     "Source/CADaverLibrary/Commands/SceneGraph/Query/GetPortOwnerCommand.h"
     "Source/CADaverLibrary/Commands/SceneGraph/Query/GetPortOwnerCommand.cpp"
     "Source/CADaverLibrary/Commands/SceneGraph/Query/GetSceneGraphCommand.h"

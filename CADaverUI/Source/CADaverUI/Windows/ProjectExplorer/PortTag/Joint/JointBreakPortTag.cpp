@@ -1,4 +1,4 @@
-﻿#include "Windows/ProjectExplorer/PortTag/Joint/JointBreakPortTag.h"
+#include "Windows/ProjectExplorer/PortTag/Joint/JointBreakPortTag.h"
 
 #include "CADacomb/Scene/SceneGraph/Port/PortGender.h"
 #include "Execution/GatedDatabase.h"
@@ -10,8 +10,9 @@
 #include <memory>
 #include <nlohmann/json.hpp>
 
-JointBreakPortTag::JointBreakPortTag(const std::shared_ptr<CADacomb::SceneGraph::Port>& port)
-  : port(port)
+JointBreakPortTag::JointBreakPortTag(const std::shared_ptr<CADacomb::SceneGraph::Port>& port, GatedDatabase& gatedDatabase)
+  : PortTag(port, gatedDatabase)
+  , port(port)
 {
 }
 
@@ -47,11 +48,6 @@ std::string JointBreakPortTag::getDescription() const
     return "Links force/torque breaking thresholds to this joint.";
 }
 
-ImU32 JointBreakPortTag::getColor() const
-{
-    return getColorFromRegistry(port->getType());
-}
-
 void JointBreakPortTag::render() const
 {
     CADacomb::SceneGraph::PortGender gender = port->getGender();
@@ -73,14 +69,14 @@ void JointBreakPortTag::render() const
     }
 }
 
-void JointBreakPortTag::handleDragDrop(GatedDatabase& gatedDatabase) const
+void JointBreakPortTag::handleDragDrop() const
 {
     if (ImGui::BeginDragDropTarget())
     {
         if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload("SCENEGRAPH_NODE"))
         {
             std::string draggedNodeId(static_cast<const char*>(payload->Data));
-            gatedDatabase.execute({
+            getGatedDatabase().execute({
               {    "type",      "ConnectNodeToPort" },
               { "version",                        1 },
               {    "port", port->getId().toString() },
@@ -97,9 +93,9 @@ bool JointBreakPortTag::hasContextMenu() const
     return true;
 }
 
-void JointBreakPortTag::renderContextMenu(GatedDatabase& gatedDatabase, Windows& windows) const
+void JointBreakPortTag::renderContextMenu(Windows& windows) const
 {
-    nlohmann::json ownerRes = gatedDatabase
+    nlohmann::json ownerRes = getGatedDatabase()
                                 .execute({
                                   {    "type",           "GetPortOwner" },
                                   { "version",                        1 },
@@ -115,7 +111,7 @@ void JointBreakPortTag::renderContextMenu(GatedDatabase& gatedDatabase, Windows&
     if (ImGui::MenuItem("Add Joint Break..."))
     {
         nlohmann::json result =
-          gatedDatabase
+          getGatedDatabase()
             .execute({
               {      "type", "CreateJointBreak" },
               {   "version",                  1 },

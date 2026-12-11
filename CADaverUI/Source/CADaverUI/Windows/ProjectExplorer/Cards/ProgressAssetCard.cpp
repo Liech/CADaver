@@ -79,9 +79,9 @@ bool ProgressAssetCard::canHide() const
     return false;
 }
 
-void ProgressAssetCard::renderCustomBody(GatedDatabase& gatedDatabase, const SceneGraphNodeItem&) const
+void ProgressAssetCard::renderCustomBody() const
 {
-    nlohmann::json stateRes = gatedDatabase
+    nlohmann::json stateRes = getGatedDatabase()
                                 .execute({
                                   {      "type",     "GetTaskState" },
                                   {   "version",                  1 },

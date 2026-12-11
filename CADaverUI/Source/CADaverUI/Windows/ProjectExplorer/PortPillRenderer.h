@@ -13,8 +13,8 @@ class PortPillRenderer
     PortPillRenderer(ImDrawList* draw, const ImVec2& startPos);
     virtual ~PortPillRenderer();
 
-    bool  drawPill(const std::string& id, const std::string& iconName, CADacomb::SceneGraph::PortGender gender, bool isAttach, ImU32 bgColor, ImU32 fgColor);
-    float computePillWidth(CADacomb::SceneGraph::PortGender gender) const;
+    bool         drawPill(const std::string& id, const std::string& iconName, CADacomb::SceneGraph::PortGender gender, bool isAttach, ImU32 bgColor, ImU32 fgColor);
+    static float computePillWidth(CADacomb::SceneGraph::PortGender gender);
 
     void renderAttachmentBackground(ImU32 color, bool hovered) const;
     void renderLinkBackground(ImU32 color, bool hovered) const;
@@ -37,19 +37,19 @@ class PortPillRenderer
     float       lineHeight = 0.0f;
     float       cursorX    = 0.0f;
 
-    const float paddingXFactor           = 0.3f;
-    const float paddingYFactor           = 0.15f;
-    const float iconSizeFactor           = 0.9f;
-    const float triangleWidthFactor      = 0.28f;
-    const float triangleHeightFactor     = 0.44f;
-    const float triangleGapFactor        = 0.18f;
-    const float attachmentRoundingFactor = 0.5f;
-    const float linkRoundingFactor       = 0.15f;
-    const float hoverBorderThickness     = 1.5f;
-    const float tooltipWrapWidth         = 240.0f;
-    const float tooltipMinDividerWidth   = 180.0f;
-    const float tooltipDashLength        = 5.0f;
-    const float tooltipDashGap           = 4.0f;
+    static constexpr float paddingXFactor           = 0.3f;
+    static constexpr float paddingYFactor           = 0.15f;
+    static constexpr float iconSizeFactor           = 0.9f;
+    static constexpr float triangleWidthFactor      = 0.28f;
+    static constexpr float triangleHeightFactor     = 0.44f;
+    static constexpr float triangleGapFactor        = 0.18f;
+    static constexpr float attachmentRoundingFactor = 0.5f;
+    static constexpr float linkRoundingFactor       = 0.15f;
+    static constexpr float hoverBorderThickness     = 1.5f;
+    static constexpr float tooltipWrapWidth         = 240.0f;
+    static constexpr float tooltipMinDividerWidth   = 180.0f;
+    static constexpr float tooltipDashLength        = 5.0f;
+    static constexpr float tooltipDashGap           = 4.0f;
 
     static SvgIconRenderer iconRenderer;
 };

@@ -1,4 +1,4 @@
-﻿#include "Windows/ProjectExplorer/PortTag/FaceValuesPortTag.h"
+#include "Windows/ProjectExplorer/PortTag/FaceValuesPortTag.h"
 
 #include "CADacomb/Scene/SceneGraph/Port/PortGender.h"
 #include "Execution/GatedDatabase.h"
@@ -11,8 +11,9 @@
 #include <memory>
 #include <nlohmann/json.hpp>
 
-FaceValuesPortTag::FaceValuesPortTag(const std::shared_ptr<CADacomb::SceneGraph::Port>& port)
-  : port(port)
+FaceValuesPortTag::FaceValuesPortTag(const std::shared_ptr<CADacomb::SceneGraph::Port>& port, GatedDatabase& gatedDatabase)
+  : PortTag(port, gatedDatabase)
+  , port(port)
 {
 }
 
@@ -48,11 +49,6 @@ std::string FaceValuesPortTag::getDescription() const
     return "Links per-face metadata or clustering values to this mesh.";
 }
 
-ImU32 FaceValuesPortTag::getColor() const
-{
-    return getColorFromRegistry(port->getType());
-}
-
 void FaceValuesPortTag::render() const
 {
     CADacomb::SceneGraph::PortGender gender = port->getGender();
@@ -74,14 +70,14 @@ void FaceValuesPortTag::render() const
     }
 }
 
-void FaceValuesPortTag::handleDragDrop(GatedDatabase& gatedDatabase) const
+void FaceValuesPortTag::handleDragDrop() const
 {
     if (ImGui::BeginDragDropTarget())
     {
         if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload("SCENEGRAPH_NODE"))
         {
             std::string draggedNodeId(static_cast<const char*>(payload->Data));
-            gatedDatabase.execute({
+            getGatedDatabase().execute({
               {    "type",      "ConnectNodeToPort" },
               { "version",                        1 },
               {    "port", port->getId().toString() },
@@ -98,9 +94,9 @@ bool FaceValuesPortTag::hasContextMenu() const
     return true;
 }
 
-void FaceValuesPortTag::renderContextMenu(GatedDatabase& gatedDatabase, Windows& windows) const
+void FaceValuesPortTag::renderContextMenu(Windows& windows) const
 {
-    nlohmann::json ownerRes = gatedDatabase
+    nlohmann::json ownerRes = getGatedDatabase()
                                 .execute({
                                   {    "type",           "GetPortOwner" },
                                   { "version",                        1 },

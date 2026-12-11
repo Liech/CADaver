@@ -15,5 +15,5 @@ class ProgressAssetCard : public AssetCard
     bool        canHide() const override;
 
   protected:
-    void renderCustomBody(GatedDatabase& gatedDatabase, const SceneGraphNodeItem& node) const override;
+    void renderCustomBody() const override;
 };

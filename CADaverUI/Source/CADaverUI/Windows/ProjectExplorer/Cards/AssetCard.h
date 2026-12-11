@@ -48,22 +48,12 @@ class AssetCard
     virtual bool        canHide() const;
 
   protected:
-    virtual void   renderCustomBody(GatedDatabase& gatedDatabase, const SceneGraphNodeItem& node) const;
+    virtual void   renderCustomBody() const;
     GatedDatabase& getGatedDatabase() const;
 
   private:
-    float  renderTitle() const;
-    size_t countPortConnections(const SceneGraphViewModel& model, const SceneGraphNodeItem& node, const SceneGraphPortItem& port, bool isOutput) const;
-    void   renderPortList(GatedDatabase&                                                               gatedDatabase,
-                          const SceneGraphViewModel&                                                   model,
-                          const SceneGraphNodeItem&                                                    node,
-                          const std::vector<SceneGraphPortItem>&                                       ports,
-                          bool                                                                         isOutput,
-                          float                                                                        startX,
-                          float                                                                        maxWidth,
-                          float&                                                                       currentX,
-                          bool&                                                                        hasAnyPill,
-                          const std::function<void(const CADacomb::GUID&, const SceneGraphPortItem&)>& onClick) const;
+    float renderTitle() const;
+    void  renderPortTags(Windows& windows) const;
 
     CADacomb::GUID         assetGuid;
     GatedDatabase&         gatedDatabase;

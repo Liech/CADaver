@@ -1,4 +1,4 @@
-﻿#include "Windows/ProjectExplorer/PortTag/Joint/JointMotorPortTag.h"
+#include "Windows/ProjectExplorer/PortTag/Joint/JointMotorPortTag.h"
 
 #include "CADacomb/Scene/SceneGraph/Port/PortGender.h"
 #include "Execution/GatedDatabase.h"
@@ -11,8 +11,9 @@
 #include <memory>
 #include <nlohmann/json.hpp>
 
-JointMotorPortTag::JointMotorPortTag(const std::shared_ptr<CADacomb::SceneGraph::Port>& port)
-  : port(port)
+JointMotorPortTag::JointMotorPortTag(const std::shared_ptr<CADacomb::SceneGraph::Port>& port, GatedDatabase& gatedDatabase)
+  : PortTag(port, gatedDatabase)
+  , port(port)
 {
 }
 
@@ -48,11 +49,6 @@ std::string JointMotorPortTag::getDescription() const
     return "Links a motorized actuator configuration to this joint.";
 }
 
-ImU32 JointMotorPortTag::getColor() const
-{
-    return getColorFromRegistry(port->getType());
-}
-
 void JointMotorPortTag::render() const
 {
     CADacomb::SceneGraph::PortGender gender = port->getGender();
@@ -74,14 +70,14 @@ void JointMotorPortTag::render() const
     }
 }
 
-void JointMotorPortTag::handleDragDrop(GatedDatabase& gatedDatabase) const
+void JointMotorPortTag::handleDragDrop() const
 {
     if (ImGui::BeginDragDropTarget())
     {
         if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload("SCENEGRAPH_NODE"))
         {
             std::string draggedNodeId(static_cast<const char*>(payload->Data));
-            gatedDatabase.execute({
+            getGatedDatabase().execute({
               {    "type",      "ConnectNodeToPort" },
               { "version",                        1 },
               {    "port", port->getId().toString() },
@@ -98,9 +94,9 @@ bool JointMotorPortTag::hasContextMenu() const
     return true;
 }
 
-void JointMotorPortTag::renderContextMenu(GatedDatabase& gatedDatabase, Windows& windows) const
+void JointMotorPortTag::renderContextMenu(Windows& windows) const
 {
-    nlohmann::json ownerRes = gatedDatabase
+    nlohmann::json ownerRes = getGatedDatabase()
                                 .execute({
                                   {    "type",           "GetPortOwner" },
                                   { "version",                        1 },
@@ -115,7 +111,7 @@ void JointMotorPortTag::renderContextMenu(GatedDatabase& gatedDatabase, Windows&
 
     if (ImGui::MenuItem("Add Joint Motor..."))
     {
-        nlohmann::json result = gatedDatabase
+        nlohmann::json result = getGatedDatabase()
                                   .execute({
                                     {           "type", "CreateJointMotor" },
                                     {        "version",                  1 },

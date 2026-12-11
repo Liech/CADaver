@@ -9,7 +9,7 @@
 class OriginPortTag : public PortTag
 {
   public:
-    explicit OriginPortTag(const std::shared_ptr<CADacomb::SceneGraph::OriginPort>& port);
+    explicit OriginPortTag(const std::shared_ptr<CADacomb::SceneGraph::OriginPort>& port, GatedDatabase& gatedDatabase);
     virtual ~OriginPortTag();
 
     bool                                 isAttachPort() const override;
@@ -18,12 +18,11 @@ class OriginPortTag : public PortTag
     size_t                               getConnectionLimit() const override;
     std::string                          getIconName() const override;
     std::string                          getDescription() const override;
-    ImU32                                getColor() const override;
 
     void render() const override;
-    void handleDragDrop(GatedDatabase& gatedDatabase) const override;
+    void handleDragDrop() const override;
     bool hasContextMenu() const override;
-    void renderContextMenu(GatedDatabase& gatedDatabase, Windows& windows) const override;
+    void renderContextMenu(Windows& windows) const override;
 
   private:
     std::shared_ptr<CADacomb::SceneGraph::OriginPort> port;

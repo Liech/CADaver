@@ -1,4 +1,4 @@
-﻿#include "Windows/ProjectExplorer/PortTag/Joint/JointLimitPortTag.h"
+#include "Windows/ProjectExplorer/PortTag/Joint/JointLimitPortTag.h"
 
 #include "CADacomb/Scene/SceneGraph/Port/PortGender.h"
 #include "Execution/GatedDatabase.h"
@@ -11,8 +11,9 @@
 #include <memory>
 #include <nlohmann/json.hpp>
 
-JointLimitPortTag::JointLimitPortTag(const std::shared_ptr<CADacomb::SceneGraph::Port>& port)
-  : port(port)
+JointLimitPortTag::JointLimitPortTag(const std::shared_ptr<CADacomb::SceneGraph::Port>& port, GatedDatabase& gatedDatabase)
+  : PortTag(port, gatedDatabase)
+  , port(port)
 {
 }
 
@@ -48,11 +49,6 @@ std::string JointLimitPortTag::getDescription() const
     return "Links hard and soft angular/linear axis limits to this joint.";
 }
 
-ImU32 JointLimitPortTag::getColor() const
-{
-    return getColorFromRegistry(port->getType());
-}
-
 void JointLimitPortTag::render() const
 {
     CADacomb::SceneGraph::PortGender gender = port->getGender();
@@ -74,14 +70,14 @@ void JointLimitPortTag::render() const
     }
 }
 
-void JointLimitPortTag::handleDragDrop(GatedDatabase& gatedDatabase) const
+void JointLimitPortTag::handleDragDrop() const
 {
     if (ImGui::BeginDragDropTarget())
     {
         if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload("SCENEGRAPH_NODE"))
         {
             std::string draggedNodeId(static_cast<const char*>(payload->Data));
-            gatedDatabase.execute({
+            getGatedDatabase().execute({
               {    "type",      "ConnectNodeToPort" },
               { "version",                        1 },
               {    "port", port->getId().toString() },
@@ -98,9 +94,9 @@ bool JointLimitPortTag::hasContextMenu() const
     return true;
 }
 
-void JointLimitPortTag::renderContextMenu(GatedDatabase& gatedDatabase, Windows& windows) const
+void JointLimitPortTag::renderContextMenu(Windows& windows) const
 {
-    nlohmann::json ownerRes = gatedDatabase
+    nlohmann::json ownerRes = getGatedDatabase()
                                 .execute({
                                   {    "type",           "GetPortOwner" },
                                   { "version",                        1 },
@@ -115,7 +111,7 @@ void JointLimitPortTag::renderContextMenu(GatedDatabase& gatedDatabase, Windows&
 
     if (ImGui::MenuItem("Add Joint Limit..."))
     {
-        nlohmann::json result = gatedDatabase
+        nlohmann::json result = getGatedDatabase()
                                   .execute({
                                     {          "type", "CreateJointLimit" },
                                     {       "version",                  1 },

@@ -1,4 +1,4 @@
-﻿#include "Windows/ProjectExplorer/PortTag/PhysicsPortTag.h"
+#include "Windows/ProjectExplorer/PortTag/PhysicsPortTag.h"
 
 #include "CADacomb/Scene/SceneGraph/Port/PortGender.h"
 #include "Execution/GatedDatabase.h"
@@ -11,8 +11,9 @@
 #include <memory>
 #include <nlohmann/json.hpp>
 
-PhysicsPortTag::PhysicsPortTag(const std::shared_ptr<CADacomb::SceneGraph::Port>& port)
-  : port(port)
+PhysicsPortTag::PhysicsPortTag(const std::shared_ptr<CADacomb::SceneGraph::Port>& port, GatedDatabase& gatedDatabase)
+  : PortTag(port, gatedDatabase)
+  , port(port)
 {
 }
 
@@ -48,11 +49,6 @@ std::string PhysicsPortTag::getDescription() const
     return "Links a RigidBody or SoftBody simulation resource to this asset.";
 }
 
-ImU32 PhysicsPortTag::getColor() const
-{
-    return getColorFromRegistry(port->getType());
-}
-
 void PhysicsPortTag::render() const
 {
     CADacomb::SceneGraph::PortGender gender = port->getGender();
@@ -74,14 +70,14 @@ void PhysicsPortTag::render() const
     }
 }
 
-void PhysicsPortTag::handleDragDrop(GatedDatabase& gatedDatabase) const
+void PhysicsPortTag::handleDragDrop() const
 {
     if (ImGui::BeginDragDropTarget())
     {
         if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload("SCENEGRAPH_NODE"))
         {
             std::string draggedNodeId(static_cast<const char*>(payload->Data));
-            gatedDatabase.execute({
+            getGatedDatabase().execute({
               {    "type",      "ConnectNodeToPort" },
               { "version",                        1 },
               {    "port", port->getId().toString() },
@@ -98,9 +94,9 @@ bool PhysicsPortTag::hasContextMenu() const
     return true;
 }
 
-void PhysicsPortTag::renderContextMenu(GatedDatabase& gatedDatabase, Windows& windows) const
+void PhysicsPortTag::renderContextMenu(Windows& windows) const
 {
-    nlohmann::json ownerRes = gatedDatabase
+    nlohmann::json ownerRes = getGatedDatabase()
                                 .execute({
                                   {    "type",           "GetPortOwner" },
                                   { "version",                        1 },
@@ -116,7 +112,7 @@ void PhysicsPortTag::renderContextMenu(GatedDatabase& gatedDatabase, Windows& wi
 
     if (ImGui::MenuItem("Add RigidBody..."))
     {
-        nlohmann::json result = gatedDatabase
+        nlohmann::json result = getGatedDatabase()
                                   .execute({
                                     {     "type", "CreateRigidBody" },
                                     {  "version",                 1 },
@@ -138,7 +134,7 @@ void PhysicsPortTag::renderContextMenu(GatedDatabase& gatedDatabase, Windows& wi
 
     if (assetType == "Triangulation" && ImGui::MenuItem("Add SoftBody..."))
     {
-        nlohmann::json result = gatedDatabase
+        nlohmann::json result = getGatedDatabase()
                                   .execute({
                                     {               "type",  "CreateSoftBody" },
                                     {            "version",                 1 },

@@ -1,4 +1,4 @@
-﻿#include "Windows/ProjectExplorer/PortTag/FixedPortTag.h"
+#include "Windows/ProjectExplorer/PortTag/FixedPortTag.h"
 
 #include "CADacomb/Scene/SceneGraph/Port/PortGender.h"
 #include "Execution/GatedDatabase.h"
@@ -11,8 +11,9 @@
 #include <memory>
 #include <nlohmann/json.hpp>
 
-FixedPortTag::FixedPortTag(const std::shared_ptr<CADacomb::SceneGraph::FixedPort>& port)
-  : port(port)
+FixedPortTag::FixedPortTag(const std::shared_ptr<CADacomb::SceneGraph::FixedPort>& port, GatedDatabase& gatedDatabase)
+  : PortTag(port, gatedDatabase)
+  , port(port)
 {
 }
 
@@ -48,11 +49,6 @@ std::string FixedPortTag::getDescription() const
     return "Attaches child assets at a fixed local transformation.";
 }
 
-ImU32 FixedPortTag::getColor() const
-{
-    return getColorFromRegistry(port->getType());
-}
-
 void FixedPortTag::render() const
 {
     CADacomb::SceneGraph::PortGender gender = port->getGender();
@@ -74,14 +70,14 @@ void FixedPortTag::render() const
     }
 }
 
-void FixedPortTag::handleDragDrop(GatedDatabase& gatedDatabase) const
+void FixedPortTag::handleDragDrop() const
 {
     if (ImGui::BeginDragDropTarget())
     {
         if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload("SCENEGRAPH_NODE"))
         {
             std::string draggedNodeId(static_cast<const char*>(payload->Data));
-            gatedDatabase.execute({
+            getGatedDatabase().execute({
               {    "type",      "ConnectNodeToPort" },
               { "version",                        1 },
               {    "port", port->getId().toString() },
@@ -98,9 +94,9 @@ bool FixedPortTag::hasContextMenu() const
     return true;
 }
 
-void FixedPortTag::renderContextMenu(GatedDatabase& gatedDatabase, Windows& windows) const
+void FixedPortTag::renderContextMenu(Windows& windows) const
 {
-    nlohmann::json ownerRes = gatedDatabase
+    nlohmann::json ownerRes = getGatedDatabase()
                                 .execute({
                                   {    "type",           "GetPortOwner" },
                                   { "version",                        1 },
@@ -115,7 +111,7 @@ void FixedPortTag::renderContextMenu(GatedDatabase& gatedDatabase, Windows& wind
 
     if (ImGui::MenuItem("Add Node"))
     {
-        gatedDatabase.execute({
+        getGatedDatabase().execute({
           {    "type",      "CreateNode" },
           { "version",                 1 },
           {    "name",            "Node" },
@@ -125,7 +121,7 @@ void FixedPortTag::renderContextMenu(GatedDatabase& gatedDatabase, Windows& wind
 
     if (ImGui::MenuItem("Add Note..."))
     {
-        nlohmann::json result = gatedDatabase
+        nlohmann::json result = getGatedDatabase()
                                   .execute({
                                     {    "type",  "CreateTextNote" },
                                     { "version",                 1 },
@@ -147,7 +143,7 @@ void FixedPortTag::renderContextMenu(GatedDatabase& gatedDatabase, Windows& wind
 
     if (ImGui::MenuItem("Add Joint..."))
     {
-        nlohmann::json result = gatedDatabase
+        nlohmann::json result = getGatedDatabase()
                                   .execute({
                                     {      "type",     "CreateJoint" },
                                     {   "version",                 1 },

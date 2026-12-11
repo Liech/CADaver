@@ -45,14 +45,15 @@ bool PortPillRenderer::drawPill(const std::string& id, const std::string& iconNa
     return hovered;
 }
 
-float PortPillRenderer::computePillWidth(CADacomb::SceneGraph::PortGender gender) const
+float PortPillRenderer::computePillWidth(CADacomb::SceneGraph::PortGender gender)
 {
+    float textLineHeight   = ImGui::GetTextLineHeight();
     bool  hasLeftTriangle  = (gender == CADacomb::SceneGraph::PortGender::Male || gender == CADacomb::SceneGraph::PortGender::Neutral);
     bool  hasRightTriangle = (gender == CADacomb::SceneGraph::PortGender::Female || gender == CADacomb::SceneGraph::PortGender::Neutral);
-    float padX             = lineHeight * paddingXFactor;
-    float iconSize         = lineHeight * iconSizeFactor;
-    float triW             = lineHeight * triangleWidthFactor;
-    float triGap           = lineHeight * triangleGapFactor;
+    float padX             = textLineHeight * paddingXFactor;
+    float iconSize         = textLineHeight * iconSizeFactor;
+    float triW             = textLineHeight * triangleWidthFactor;
+    float triGap           = textLineHeight * triangleGapFactor;
     return padX * 2.0f + iconSize + (hasLeftTriangle ? triW + triGap : 0.0f) + (hasRightTriangle ? triGap + triW : 0.0f);
 }
 

@@ -19,32 +19,47 @@
 PortTagFactory::PortTagFactory()
 {
     registerTagByClass("BasePort",
-                       [](const std::shared_ptr<CADacomb::SceneGraph::Port>& port) { return std::make_unique<BasePortTag>(std::dynamic_pointer_cast<CADacomb::SceneGraph::BasePort>(port)); });
+                       [](const std::shared_ptr<CADacomb::SceneGraph::Port>& port, GatedDatabase& gatedDatabase)
+                       { return std::make_unique<BasePortTag>(std::dynamic_pointer_cast<CADacomb::SceneGraph::BasePort>(port), gatedDatabase); });
     registerTagByClass("SingleBasePort",
-                       [](const std::shared_ptr<CADacomb::SceneGraph::Port>& port) { return std::make_unique<BasePortTag>(std::dynamic_pointer_cast<CADacomb::SceneGraph::BasePort>(port)); });
+                       [](const std::shared_ptr<CADacomb::SceneGraph::Port>& port, GatedDatabase& gatedDatabase)
+                       { return std::make_unique<BasePortTag>(std::dynamic_pointer_cast<CADacomb::SceneGraph::BasePort>(port), gatedDatabase); });
     registerTagByClass("OriginPort",
-                       [](const std::shared_ptr<CADacomb::SceneGraph::Port>& port) { return std::make_unique<OriginPortTag>(std::dynamic_pointer_cast<CADacomb::SceneGraph::OriginPort>(port)); });
+                       [](const std::shared_ptr<CADacomb::SceneGraph::Port>& port, GatedDatabase& gatedDatabase)
+                       { return std::make_unique<OriginPortTag>(std::dynamic_pointer_cast<CADacomb::SceneGraph::OriginPort>(port), gatedDatabase); });
     registerTagByClass("FixedPort",
-                       [](const std::shared_ptr<CADacomb::SceneGraph::Port>& port) { return std::make_unique<FixedPortTag>(std::dynamic_pointer_cast<CADacomb::SceneGraph::FixedPort>(port)); });
-    registerTagByClass("CurvePort", [](const std::shared_ptr<CADacomb::SceneGraph::Port>& port) { return std::make_unique<CurvePortTag>(std::dynamic_pointer_cast<CurvePort>(port)); });
+                       [](const std::shared_ptr<CADacomb::SceneGraph::Port>& port, GatedDatabase& gatedDatabase)
+                       { return std::make_unique<FixedPortTag>(std::dynamic_pointer_cast<CADacomb::SceneGraph::FixedPort>(port), gatedDatabase); });
+    registerTagByClass("CurvePort",
+                       [](const std::shared_ptr<CADacomb::SceneGraph::Port>& port, GatedDatabase& gatedDatabase)
+                       { return std::make_unique<CurvePortTag>(std::dynamic_pointer_cast<CurvePort>(port), gatedDatabase); });
 
-    registerTagByType("Base", [](const std::shared_ptr<CADacomb::SceneGraph::Port>& port) { return std::make_unique<BasePortTag>(std::dynamic_pointer_cast<CADacomb::SceneGraph::BasePort>(port)); });
-    registerTagByType("Physics", [](const std::shared_ptr<CADacomb::SceneGraph::Port>& port) { return std::make_unique<PhysicsPortTag>(port); });
-    registerTagByType("FaceValues", [](const std::shared_ptr<CADacomb::SceneGraph::Port>& port) { return std::make_unique<FaceValuesPortTag>(port); });
-    registerTagByType("JointLimit", [](const std::shared_ptr<CADacomb::SceneGraph::Port>& port) { return std::make_unique<JointLimitPortTag>(port); });
-    registerTagByType("JointMotor", [](const std::shared_ptr<CADacomb::SceneGraph::Port>& port) { return std::make_unique<JointMotorPortTag>(port); });
-    registerTagByType("JointBreak", [](const std::shared_ptr<CADacomb::SceneGraph::Port>& port) { return std::make_unique<JointBreakPortTag>(port); });
-    registerTagByType(
-      "Texture", [](const std::shared_ptr<CADacomb::SceneGraph::Port>& port) { return std::make_unique<LinkPortTag>(port, "TextureResource", "Links a Texture resource for surface rendering."); });
-    registerTagByType("UV", [](const std::shared_ptr<CADacomb::SceneGraph::Port>& port) { return std::make_unique<LinkPortTag>(port, "UVResource", "Links UV texture coordinates to this mesh."); });
+    registerTagByType("Base",
+                      [](const std::shared_ptr<CADacomb::SceneGraph::Port>& port, GatedDatabase& gatedDatabase)
+                      { return std::make_unique<BasePortTag>(std::dynamic_pointer_cast<CADacomb::SceneGraph::BasePort>(port), gatedDatabase); });
+    registerTagByType("Physics", [](const std::shared_ptr<CADacomb::SceneGraph::Port>& port, GatedDatabase& gatedDatabase) { return std::make_unique<PhysicsPortTag>(port, gatedDatabase); });
+    registerTagByType("FaceValues", [](const std::shared_ptr<CADacomb::SceneGraph::Port>& port, GatedDatabase& gatedDatabase) { return std::make_unique<FaceValuesPortTag>(port, gatedDatabase); });
+    registerTagByType("JointLimit", [](const std::shared_ptr<CADacomb::SceneGraph::Port>& port, GatedDatabase& gatedDatabase) { return std::make_unique<JointLimitPortTag>(port, gatedDatabase); });
+    registerTagByType("JointMotor", [](const std::shared_ptr<CADacomb::SceneGraph::Port>& port, GatedDatabase& gatedDatabase) { return std::make_unique<JointMotorPortTag>(port, gatedDatabase); });
+    registerTagByType("JointBreak", [](const std::shared_ptr<CADacomb::SceneGraph::Port>& port, GatedDatabase& gatedDatabase) { return std::make_unique<JointBreakPortTag>(port, gatedDatabase); });
+    registerTagByType("Texture",
+                      [](const std::shared_ptr<CADacomb::SceneGraph::Port>& port, GatedDatabase& gatedDatabase)
+                      { return std::make_unique<LinkPortTag>(port, "TextureResource", "Links a Texture resource for surface rendering.", gatedDatabase); });
+    registerTagByType("UV",
+                      [](const std::shared_ptr<CADacomb::SceneGraph::Port>& port, GatedDatabase& gatedDatabase)
+                      { return std::make_unique<LinkPortTag>(port, "UVResource", "Links UV texture coordinates to this mesh.", gatedDatabase); });
     registerTagByType("Skinning",
-                      [](const std::shared_ptr<CADacomb::SceneGraph::Port>& port)
-                      { return std::make_unique<LinkPortTag>(port, "TriangulationSkinningResource", "Links skeletal skinning weights to this mesh."); });
+                      [](const std::shared_ptr<CADacomb::SceneGraph::Port>& port, GatedDatabase& gatedDatabase)
+                      { return std::make_unique<LinkPortTag>(port, "TriangulationSkinningResource", "Links skeletal skinning weights to this mesh.", gatedDatabase); });
     registerTagByType("Skeleton",
-                      [](const std::shared_ptr<CADacomb::SceneGraph::Port>& port) { return std::make_unique<LinkPortTag>(port, "Skeleton", "Links a Skeleton hierarchy for animation or skinning."); });
+                      [](const std::shared_ptr<CADacomb::SceneGraph::Port>& port, GatedDatabase& gatedDatabase)
+                      { return std::make_unique<LinkPortTag>(port, "Skeleton", "Links a Skeleton hierarchy for animation or skinning.", gatedDatabase); });
     registerTagByType("Animation",
-                      [](const std::shared_ptr<CADacomb::SceneGraph::Port>& port) { return std::make_unique<LinkPortTag>(port, "AnimationResource", "Links an Animation clip to this skeleton."); });
-    registerTagByType("Text", [](const std::shared_ptr<CADacomb::SceneGraph::Port>& port) { return std::make_unique<LinkPortTag>(port, "TextNote", "Links a Text note resource to this asset."); });
+                      [](const std::shared_ptr<CADacomb::SceneGraph::Port>& port, GatedDatabase& gatedDatabase)
+                      { return std::make_unique<LinkPortTag>(port, "AnimationResource", "Links an Animation clip to this skeleton.", gatedDatabase); });
+    registerTagByType("Text",
+                      [](const std::shared_ptr<CADacomb::SceneGraph::Port>& port, GatedDatabase& gatedDatabase)
+                      { return std::make_unique<LinkPortTag>(port, "TextNote", "Links a Text note resource to this asset.", gatedDatabase); });
 }
 
 PortTagFactory::~PortTagFactory() {}
@@ -55,7 +70,7 @@ PortTagFactory& PortTagFactory::getInstance()
     return instance;
 }
 
-void PortTagFactory::registerTagByClass(const std::string& portClassName, std::function<std::unique_ptr<PortTag>(const std::shared_ptr<CADacomb::SceneGraph::Port>&)> creator)
+void PortTagFactory::registerTagByClass(const std::string& portClassName, std::function<std::unique_ptr<PortTag>(const std::shared_ptr<CADacomb::SceneGraph::Port>&, GatedDatabase&)> creator)
 {
     if (creator)
     {
@@ -63,7 +78,7 @@ void PortTagFactory::registerTagByClass(const std::string& portClassName, std::f
     }
 }
 
-void PortTagFactory::registerTagByType(const std::string& portType, std::function<std::unique_ptr<PortTag>(const std::shared_ptr<CADacomb::SceneGraph::Port>&)> creator)
+void PortTagFactory::registerTagByType(const std::string& portType, std::function<std::unique_ptr<PortTag>(const std::shared_ptr<CADacomb::SceneGraph::Port>&, GatedDatabase&)> creator)
 {
     if (creator)
     {
@@ -71,35 +86,37 @@ void PortTagFactory::registerTagByType(const std::string& portType, std::functio
     }
 }
 
-std::unique_ptr<PortTag> PortTagFactory::getTag(const std::shared_ptr<CADacomb::SceneGraph::Port>& port) const
+std::unique_ptr<PortTag> PortTagFactory::getTag(const std::shared_ptr<CADacomb::SceneGraph::Port>& port, GatedDatabase& gatedDatabase) const
 {
     auto classInst = classCreators.find(port->getClassName());
     if (classInst != classCreators.end())
     {
-        return classInst->second(port);
+        return classInst->second(port, gatedDatabase);
     }
 
     auto typeInst = typeCreators.find(port->getType());
     if (typeInst != typeCreators.end())
     {
-        return typeInst->second(port);
+        return typeInst->second(port, gatedDatabase);
     }
 
-    return std::make_unique<DefaultPortTag>(port);
+    return std::make_unique<DefaultPortTag>(port, gatedDatabase);
 }
 
 #ifdef ISTESTPROJECT
 #include "Database/Port/Target/PhysicsTargetPort.h"
 #include "Database/Port/Target/TextureTargetPort.h"
+#include "Execution/GatedDatabase.h"
 
 #include <catch2/catch_test_macros.hpp>
 
 TEST_CASE("PortTagFactory/ResolvesSpecializedTagsAndBehavior")
 {
+    GatedDatabase  gatedDatabase;
     PortTagFactory factory;
 
     std::shared_ptr<CADacomb::SceneGraph::Port> curvePort = std::make_shared<CurvePort>();
-    std::unique_ptr<PortTag>                    curveTag  = factory.getTag(curvePort);
+    std::unique_ptr<PortTag>                    curveTag  = factory.getTag(curvePort, gatedDatabase);
     REQUIRE(curveTag->isAttachPort());
     REQUIRE(curveTag->getConnectionMode() == CADacomb::SceneGraph::ConnectionMode::Attach);
     REQUIRE(curveTag->hasContextMenu());
@@ -107,14 +124,14 @@ TEST_CASE("PortTagFactory/ResolvesSpecializedTagsAndBehavior")
     REQUIRE(curveTag->getDescription().find("arc-length") != std::string::npos);
 
     std::shared_ptr<CADacomb::SceneGraph::Port> physicsPort = std::make_shared<PhysicsTargetPort>();
-    std::unique_ptr<PortTag>                    physicsTag  = factory.getTag(physicsPort);
+    std::unique_ptr<PortTag>                    physicsTag  = factory.getTag(physicsPort, gatedDatabase);
     REQUIRE_FALSE(physicsTag->isAttachPort());
     REQUIRE(physicsTag->getConnectionMode() == CADacomb::SceneGraph::ConnectionMode::Link);
     REQUIRE(physicsTag->hasContextMenu());
     REQUIRE(physicsTag->getIconName() == "RigidBodyResource");
 
     std::shared_ptr<CADacomb::SceneGraph::Port> texturePort = std::make_shared<TextureTargetPort>();
-    std::unique_ptr<PortTag>                    textureTag  = factory.getTag(texturePort);
+    std::unique_ptr<PortTag>                    textureTag  = factory.getTag(texturePort, gatedDatabase);
     REQUIRE_FALSE(textureTag->hasContextMenu());
     REQUIRE(textureTag->getIconName() == "TextureResource");
 }

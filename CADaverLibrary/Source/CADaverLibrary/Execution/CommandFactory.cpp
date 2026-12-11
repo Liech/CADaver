@@ -75,6 +75,7 @@
 #include "Commands/SceneGraph/Query/CanConnectPortsCommand.h"
 #include "Commands/SceneGraph/Query/GetNodeConnectionsCommand.h"
 #include "Commands/SceneGraph/Query/GetNodePortsCommand.h"
+#include "Commands/SceneGraph/Query/GetPortConnectionCountCommand.h"
 #include "Commands/SceneGraph/Query/GetPortOwnerCommand.h"
 #include "Commands/SceneGraph/Query/GetSceneGraphCommand.h"
 #include "Commands/SceneGraph/Query/GetTransformCommand.h"
@@ -239,6 +240,7 @@ void CommandFactory::registerCommands()
     registerCommand("GetSceneGraph", []() { return std::make_unique<GetSceneGraphCommand>(); });
     registerCommand("GetNodePorts", []() { return std::make_unique<GetNodePortsCommand>(); });
     registerCommand("GetNodeConnections", []() { return std::make_unique<GetNodeConnectionsCommand>(); });
+    registerCommand("GetPortConnectionCount", []() { return std::make_unique<GetPortConnectionCountCommand>(); });
     registerCommand("GetPortOwner", []() { return std::make_unique<GetPortOwnerCommand>(); });
     registerCommand("CanConnectPorts", []() { return std::make_unique<CanConnectPortsCommand>(); });
     registerCommand("GetTransform", []() { return std::make_unique<GetTransformCommand>(); });

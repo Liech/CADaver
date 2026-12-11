@@ -1,4 +1,4 @@
-﻿#pragma once
+#pragma once
 
 #include "Database/Port/CurvePort.h"
 #include "Windows/ProjectExplorer/PortTag/PortTag.h"
@@ -9,7 +9,7 @@
 class CurvePortTag : public PortTag
 {
   public:
-    explicit CurvePortTag(const std::shared_ptr<CurvePort>& port);
+    explicit CurvePortTag(const std::shared_ptr<CurvePort>& port, GatedDatabase& gatedDatabase);
     virtual ~CurvePortTag();
 
     bool                                 isAttachPort() const override;
@@ -18,12 +18,11 @@ class CurvePortTag : public PortTag
     size_t                               getConnectionLimit() const override;
     std::string                          getIconName() const override;
     std::string                          getDescription() const override;
-    ImU32                                getColor() const override;
 
     void render() const override;
-    void handleDragDrop(GatedDatabase& gatedDatabase) const override;
+    void handleDragDrop() const override;
     bool hasContextMenu() const override;
-    void renderContextMenu(GatedDatabase& gatedDatabase, Windows& windows) const override;
+    void renderContextMenu(Windows& windows) const override;
 
   private:
     std::shared_ptr<CurvePort> port;
