@@ -1,4 +1,4 @@
-#include "Windows/ProjectExplorer/Cards/Geometry/TriangulationAssetCard.h"
+﻿#include "Windows/ProjectExplorer/Cards/Geometry/TriangulationAssetCard.h"
 
 #include "Execution/GatedDatabase.h"
 #include "Windows/Conversion/Cad/ConvertClusteringToCadWindow.h"

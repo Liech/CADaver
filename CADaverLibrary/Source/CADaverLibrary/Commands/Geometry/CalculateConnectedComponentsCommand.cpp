@@ -1,4 +1,4 @@
-#include "Commands/Geometry/CalculateConnectedComponentsCommand.h"
+﻿#include "Commands/Geometry/CalculateConnectedComponentsCommand.h"
 
 #include "CADacomb/Triangle/Clustering.h"
 #include "CADacomb/Triangle/Triangulation.h"
@@ -199,7 +199,7 @@ TEST_CASE("CalculateConnectedComponentsCommand/FindsDisconnectedTrianglesAndSele
       { "assetGuid", triAsset->getId().toString() }
     }));
 
-    nlohmann::json res = cmd.execute(database);
+    nlohmann::json res = cmd.execute(database).toJson();
     CHECK(res.at("type").get<std::string>() == "CalculateConnectedComponents");
     CHECK(res.at("componentCount").get<size_t>() == 2);
 
@@ -233,7 +233,7 @@ TEST_CASE("CalculateConnectedComponentsCommand/RejectsNonTriangulationAsset")
       { "assetGuid", cadAsset->getId().toString() }
     }));
 
-    nlohmann::json res = cmd.execute(database);
+    nlohmann::json res = cmd.execute(database).toJson();
     CHECK(res.at("type").get<std::string>() == "Error");
     CHECK(res.at("errorType").get<std::string>() == "IncompatibleAsset");
 }

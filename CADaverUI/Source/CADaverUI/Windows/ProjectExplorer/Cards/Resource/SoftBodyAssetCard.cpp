@@ -1,4 +1,4 @@
-#include "Windows/ProjectExplorer/Cards/Resource/SoftBodyAssetCard.h"
+﻿#include "Windows/ProjectExplorer/Cards/Resource/SoftBodyAssetCard.h"
 
 #include "Execution/GatedDatabase.h"
 #include "Windows/Asset/SoftBodyEditWindow.h"

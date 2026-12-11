@@ -1,4 +1,4 @@
-#include "Commands/SceneGraph/DisconnectPortsCommand.h"
+﻿#include "Commands/SceneGraph/DisconnectPortsCommand.h"
 
 #include "CADacomb/Scene/SceneGraph/SceneGraph.h"
 #include "Database/Asset.h"
@@ -120,7 +120,7 @@ TEST_CASE("DisconnectPortsCommand/DisconnectUndoRedoAndNotFound")
       { "connection", connectionId.toString() }
     }));
 
-    nlohmann::json res = cmd.execute(database);
+    nlohmann::json res = cmd.execute(database).toJson();
     CHECK(res.at("type").get<std::string>() == "DisconnectPorts");
     CHECK(graph->getParentAttachment(asset->getId()).expired());
 
@@ -135,7 +135,7 @@ TEST_CASE("DisconnectPortsCommand/DisconnectUndoRedoAndNotFound")
     missing.setInput(Polyglot::Node({
       { "connection", CADacomb::GUID::random().toString() }
     }));
-    nlohmann::json err = missing.execute(database);
+    nlohmann::json err = missing.execute(database).toJson();
     CHECK(err.at("type").get<std::string>() == "Error");
     CHECK(err.at("errorType").get<std::string>() == "ConnectionNotFound");
 }

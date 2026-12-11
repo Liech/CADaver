@@ -1,4 +1,4 @@
-#include "Commands/Project/RenameAssetCommand.h"
+﻿#include "Commands/Project/RenameAssetCommand.h"
 
 #include "Database/Asset.h"
 #include "Database/Database.h"
@@ -106,7 +106,7 @@ TEST_CASE("RenameAssetCommand/RenamesAndSupportsUndoRedo")
       {  "name",                  "Renamed" }
     }));
 
-    nlohmann::json res = cmd.execute(database);
+    nlohmann::json res = cmd.execute(database).toJson();
     CHECK(res.at("type").get<std::string>() == "RenameAsset");
     CHECK(target->getName() == "Renamed");
 
@@ -126,7 +126,7 @@ TEST_CASE("RenameAssetCommand/AssetNotFound")
       {  "name",                           "Renamed" }
     }));
 
-    nlohmann::json res = cmd.execute(database);
+    nlohmann::json res = cmd.execute(database).toJson();
     CHECK(res.at("type").get<std::string>() == "Error");
     CHECK(res.at("errorType").get<std::string>() == "AssetNotFound");
 }

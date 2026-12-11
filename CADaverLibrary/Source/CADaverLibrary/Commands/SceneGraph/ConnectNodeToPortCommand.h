@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 
 #include "CADacomb/Scene/SceneGraph/ConnectionMode.h"
 #include "CADacomb/Scene/SceneGraph/PortConnection.h"

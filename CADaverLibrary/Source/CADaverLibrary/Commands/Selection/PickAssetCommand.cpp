@@ -1,4 +1,4 @@
-#include "Commands/Selection/PickAssetCommand.h"
+﻿#include "Commands/Selection/PickAssetCommand.h"
 
 #include "CADacomb/Util/Ray.h"
 #include "Database/Database.h"
@@ -111,7 +111,7 @@ TEST_CASE("PickAssetCommand/RayHitAndMiss")
       {    "origin",  { 0.0, 0.0, 5.0 } },
       { "direction", { 0.0, 0.0, -1.0 } }
     }));
-    nlohmann::json hitRes = hitCmd.execute(database);
+    nlohmann::json hitRes = hitCmd.execute(database).toJson();
     CHECK(hitRes.at("type").get<std::string>() == "PickAsset");
     CHECK(hitRes.at("hit").get<bool>() == true);
     CHECK(hitRes.at("assetGuid").get<std::string>() == asset->getId().toString());
@@ -126,7 +126,7 @@ TEST_CASE("PickAssetCommand/RayHitAndMiss")
       {    "origin", { 10.0, 10.0, 5.0 } },
       { "direction",  { 0.0, 0.0, -1.0 } }
     }));
-    nlohmann::json missRes = missCmd.execute(database);
+    nlohmann::json missRes = missCmd.execute(database).toJson();
     CHECK(missRes.at("type").get<std::string>() == "PickAsset");
     CHECK(missRes.at("hit").get<bool>() == false);
 }
@@ -148,7 +148,7 @@ TEST_CASE("PickAssetCommand/OffsetTriangulationBounds")
       {    "origin", { 173.0, 80.0, 100.0 } },
       { "direction",     { 0.0, 0.0, -1.0 } }
     }));
-    nlohmann::json hitRes = hitCmd.execute(database);
+    nlohmann::json hitRes = hitCmd.execute(database).toJson();
     CHECK(hitRes.at("type").get<std::string>() == "PickAsset");
     CHECK(hitRes.at("hit").get<bool>() == true);
     CHECK(hitRes.at("assetGuid").get<std::string>() == asset->getId().toString());

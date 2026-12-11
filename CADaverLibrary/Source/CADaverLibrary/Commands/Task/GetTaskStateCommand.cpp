@@ -1,4 +1,4 @@
-#include "Commands/Task/GetTaskStateCommand.h"
+﻿#include "Commands/Task/GetTaskStateCommand.h"
 
 #include "Database/Asset/ProgressBarAsset.h"
 #include "Database/Database.h"
@@ -117,7 +117,7 @@ TEST_CASE("GetTaskStateCommand/NotFound")
       { "taskGuid", CADacomb::GUID::random().toString() }
     });
 
-    nlohmann::json result = cmd.execute(database);
+    nlohmann::json result = cmd.execute(database).toJson();
     CHECK(result.at("type") == "Error");
     CHECK(result.at("command") == "GetTaskState");
     CHECK(result.at("errorType") == "TaskNotFound");
@@ -139,7 +139,7 @@ TEST_CASE("GetTaskStateCommand/FoundByGuid")
       { "taskGuid", testTaskGuid.toString() }
     });
 
-    nlohmann::json result = cmd.execute(database);
+    nlohmann::json result = cmd.execute(database).toJson();
     CHECK(result.at("type") == "GetTaskState");
     CHECK(result.at("operationName") == "VoxelizeModel");
     CHECK(result.at("taskGuid") == testTaskGuid.toString());

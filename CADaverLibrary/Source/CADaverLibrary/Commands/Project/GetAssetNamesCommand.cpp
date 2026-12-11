@@ -1,4 +1,4 @@
-#include "Commands/Project/GetAssetNamesCommand.h"
+﻿#include "Commands/Project/GetAssetNamesCommand.h"
 
 #include "Database/Asset.h"
 #include "Database/Database.h"
@@ -37,8 +37,8 @@ std::string GetAssetNamesCommand::getDescription() const
 
 Polyglot::Node GetAssetNamesCommand::execute(Database& database)
 {
-    std::vector<std::string> assetNames;
-    const auto&              assets = database.getProject().getAssets();
+    std::vector<Polyglot::Node> assetNames;
+    const auto&                 assets = database.getProject().getAssets();
     assetNames.reserve(assets.size());
     for (const auto& asset : assets)
     {
@@ -49,7 +49,7 @@ Polyglot::Node GetAssetNamesCommand::execute(Database& database)
     }
 
     return createResponse({
-      { "assetNames", assetNames }
+      { "assetNames", Polyglot::Node(assetNames) }
     });
 }
 
@@ -62,7 +62,7 @@ TEST_CASE("GetAssetNamesCommand/EmptyProject")
     Database             database;
     GetAssetNamesCommand cmd;
 
-    nlohmann::json result = cmd.execute(database);
+    nlohmann::json result = cmd.execute(database).toJson();
     CHECK(result.at("type") == "GetAssetNames");
     CHECK(result.at("version") == 1);
     CHECK(result.at("assetNames").empty());
@@ -80,7 +80,7 @@ TEST_CASE("GetAssetNamesCommand/WithAssets")
     database.getProject().addAsset(asset2);
 
     GetAssetNamesCommand cmd;
-    nlohmann::json       result = cmd.execute(database);
+    nlohmann::json       result = cmd.execute(database).toJson();
     CHECK(result.at("type") == "GetAssetNames");
     std::vector<std::string> names = result.at("assetNames").get<std::vector<std::string>>();
     REQUIRE(names.size() == 2);

@@ -1,4 +1,4 @@
-#include "Windows/ProjectExplorer/Cards/Resource/TextureResourceAssetCard.h"
+﻿#include "Windows/ProjectExplorer/Cards/Resource/TextureResourceAssetCard.h"
 
 #include "Execution/GatedDatabase.h"
 #include "Windows/IO/SaveAssetWindow.h"
@@ -73,7 +73,7 @@ void TextureResourceAssetCard::renderCustomBody()
     {
         hasTexture     = true;
         cachedSourceId = previewRes["sourceGuid"].asString();
-        cachedRevision = static_cast<size_t>(previewRes["revision"].asInt());
+        cachedRevision = previewRes["revision"].asSize();
         textureWidth   = static_cast<uint32_t>(previewRes["width"].asInt());
         textureHeight  = static_cast<uint32_t>(previewRes["height"].asInt());
         previewWidth   = static_cast<uint32_t>(previewRes["previewWidth"].asInt());

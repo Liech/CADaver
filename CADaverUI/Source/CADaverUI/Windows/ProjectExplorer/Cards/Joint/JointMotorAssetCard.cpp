@@ -1,4 +1,4 @@
-#include "Windows/ProjectExplorer/Cards/Joint/JointMotorAssetCard.h"
+﻿#include "Windows/ProjectExplorer/Cards/Joint/JointMotorAssetCard.h"
 
 #include "Execution/GatedDatabase.h"
 #include "Windows/Asset/Joint/JointMotorEditWindow.h"

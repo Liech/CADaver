@@ -1,4 +1,4 @@
-#include "Commands/Generator/GenerateBaseShapeCommand.h"
+﻿#include "Commands/Generator/GenerateBaseShapeCommand.h"
 
 #include "CADacomb/Triangle/BaseShapeGenerator.h"
 #include "CADacomb/Util/ProgressBar.h"
@@ -211,7 +211,7 @@ TEST_CASE("GenerateBaseShapeCommand/AllShapesAndUndoRedo")
           { "version",                   1 },
           {   "shape",           shapes[i] }
         });
-        nlohmann::json result = cmd.execute(db);
+        nlohmann::json result = cmd.execute(db).toJson();
         REQUIRE_FALSE(result.contains("error"));
         REQUIRE(result.contains("assetGuid"));
         std::string guidStr = result["assetGuid"].get<std::string>();
@@ -237,7 +237,7 @@ TEST_CASE("GenerateBaseShapeCommand/InvalidShape")
       { "version",                   1 },
       {   "shape",       "nonExistent" }
     });
-    nlohmann::json result = cmd.execute(db);
+    nlohmann::json result = cmd.execute(db).toJson();
     REQUIRE(result.at("type") == "Error");
     REQUIRE(result.at("errorType") == "InvalidShape");
     REQUIRE(!cmd.isUndoable());

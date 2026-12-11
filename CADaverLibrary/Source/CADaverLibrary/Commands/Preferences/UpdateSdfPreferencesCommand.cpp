@@ -1,4 +1,4 @@
-#include "Commands/Preferences/UpdateSdfPreferencesCommand.h"
+﻿#include "Commands/Preferences/UpdateSdfPreferencesCommand.h"
 
 #include "Database/Database.h"
 

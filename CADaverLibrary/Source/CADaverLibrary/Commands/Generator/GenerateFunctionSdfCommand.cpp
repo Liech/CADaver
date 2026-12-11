@@ -1,4 +1,4 @@
-#include "Commands/Generator/GenerateFunctionSdfCommand.h"
+﻿#include "Commands/Generator/GenerateFunctionSdfCommand.h"
 
 #include "CADacomb/Formula/FormulaLuaEvaluator.h"
 #include "Database/Asset/Geometry/SdfAsset.h"
@@ -133,7 +133,7 @@ TEST_CASE("GenerateFunctionSdfCommand/ExecuteFormulaAndUndoRedo")
       { "assetName",                     "FormulaSdf" },
       {   "formula", Polyglot::Node(formula.toJson()) }
     });
-    nlohmann::json result = cmd.execute(database);
+    nlohmann::json result = cmd.execute(database).toJson();
 
     CHECK(result.at("type").get<std::string>() == "GenerateFunctionSdf");
     std::string guidStr = result.at("assetGuid").get<std::string>();

@@ -1,4 +1,4 @@
-#include "Windows/ProjectExplorer/Cards/TextNoteAssetCard.h"
+﻿#include "Windows/ProjectExplorer/Cards/TextNoteAssetCard.h"
 
 #include "Execution/GatedDatabase.h"
 #include "Windows/Asset/TextNoteEditWindow.h"

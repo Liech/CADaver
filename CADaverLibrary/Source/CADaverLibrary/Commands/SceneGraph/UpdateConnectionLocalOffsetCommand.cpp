@@ -1,4 +1,4 @@
-#include "Commands/SceneGraph/UpdateConnectionLocalOffsetCommand.h"
+﻿#include "Commands/SceneGraph/UpdateConnectionLocalOffsetCommand.h"
 
 #include "CADacomb/Scene/SceneGraph/SceneGraph.h"
 #include "Database/Asset.h"
@@ -133,7 +133,7 @@ TEST_CASE("UpdateConnectionLocalOffsetCommand/UpdateUndoRedoAndMerge")
       {  "connection",  attachment->getId().toString() },
       { "localOffset", MatrixJson::toJson(firstOffset) }
     }));
-    CHECK(cmd1.execute(database).at("type").get<std::string>() == "UpdateConnectionLocalOffset");
+    CHECK(cmd1.execute(database)["type"].asString() == "UpdateConnectionLocalOffset");
     CHECK(asset->getWorldTransform() == firstOffset);
 
     UpdateConnectionLocalOffsetCommand cmd2;
@@ -142,7 +142,7 @@ TEST_CASE("UpdateConnectionLocalOffsetCommand/UpdateUndoRedoAndMerge")
       {  "connection",   attachment->getId().toString() },
       { "localOffset", MatrixJson::toJson(secondOffset) }
     }));
-    CHECK(cmd2.execute(database).at("type").get<std::string>() == "UpdateConnectionLocalOffset");
+    CHECK(cmd2.execute(database)["type"].asString() == "UpdateConnectionLocalOffset");
     CHECK(asset->getWorldTransform() == secondOffset);
 
     CHECK(cmd1.merge(cmd2));

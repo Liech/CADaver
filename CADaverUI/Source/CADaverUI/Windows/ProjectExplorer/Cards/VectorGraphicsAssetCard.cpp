@@ -1,4 +1,4 @@
-#include "Windows/ProjectExplorer/Cards/VectorGraphicsAssetCard.h"
+﻿#include "Windows/ProjectExplorer/Cards/VectorGraphicsAssetCard.h"
 
 #include "Execution/GatedDatabase.h"
 #include "Windows/IO/SaveAssetWindow.h"

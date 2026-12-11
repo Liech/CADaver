@@ -1,4 +1,4 @@
-#include "Commands/SceneGraph/Query/GetSceneGraphCommand.h"
+﻿#include "Commands/SceneGraph/Query/GetSceneGraphCommand.h"
 
 #include "CADacomb/Scene/SceneGraph/SceneGraph.h"
 #include "Database/Database.h"
@@ -86,7 +86,7 @@ TEST_CASE("GetSceneGraphCommand/ReturnsRootNodesAndConnections")
     database.getProject().addAsset(asset);
 
     GetSceneGraphCommand cmd;
-    nlohmann::json       res   = cmd.execute(database);
+    nlohmann::json       res   = cmd.execute(database).toJson();
     const nlohmann::json graph = res.at("sceneGraph");
 
     CHECK(res.at("type").get<std::string>() == "GetSceneGraph");

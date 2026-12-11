@@ -1,4 +1,4 @@
-#include "Windows/ProjectExplorer/Cards/Resource/RigidBodyAssetCard.h"
+﻿#include "Windows/ProjectExplorer/Cards/Resource/RigidBodyAssetCard.h"
 
 #include "Execution/GatedDatabase.h"
 #include "Windows/Asset/RigidBodyEditWindow.h"

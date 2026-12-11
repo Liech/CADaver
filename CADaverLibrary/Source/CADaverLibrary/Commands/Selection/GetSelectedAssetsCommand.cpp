@@ -1,4 +1,4 @@
-#include "Commands/Selection/GetSelectedAssetsCommand.h"
+﻿#include "Commands/Selection/GetSelectedAssetsCommand.h"
 
 #include "Database/Database.h"
 
@@ -74,7 +74,7 @@ TEST_CASE("GetSelectedAssetsCommand/ReturnsOnlyGuids")
     database.getSelection().addSelection(entryB);
 
     GetSelectedAssetsCommand cmd;
-    nlohmann::json           result = cmd.execute(database);
+    nlohmann::json           result = cmd.execute(database).toJson();
 
     CHECK(result.at("type").get<std::string>() == "GetSelectedAssets");
     const auto& guids = result.at("assetGuids");

@@ -1,4 +1,4 @@
-#include "Commands/Generator/UpdateSdfAssetCommand.h"
+﻿#include "Commands/Generator/UpdateSdfAssetCommand.h"
 
 #include "CADacomb/Formula/FormulaLuaEvaluator.h"
 #include "Database/Asset/Geometry/SdfAsset.h"
@@ -141,7 +141,7 @@ TEST_CASE("UpdateSdfAssetCommand/UpdateAndUndoRedo")
       { "assetGuid",     sdfAsset->getId().toString() },
       {       "sdf", Polyglot::Node(updated.toJson()) }
     });
-    nlohmann::json result = cmd.execute(database);
+    nlohmann::json result = cmd.execute(database).toJson();
     CHECK(result.at("type").get<std::string>() == "UpdateSdfAsset");
     CHECK(sdfAsset->getAABB().getMax().x == Catch::Approx(2.0));
 

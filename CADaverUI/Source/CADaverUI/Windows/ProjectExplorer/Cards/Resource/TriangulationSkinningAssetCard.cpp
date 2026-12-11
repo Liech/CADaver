@@ -1,4 +1,4 @@
-#include "Windows/ProjectExplorer/Cards/Resource/TriangulationSkinningAssetCard.h"
+﻿#include "Windows/ProjectExplorer/Cards/Resource/TriangulationSkinningAssetCard.h"
 
 #include "Execution/GatedDatabase.h"
 #include "Windows/ProjectExplorer/CardTextFormatter.h"

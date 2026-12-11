@@ -1,4 +1,4 @@
-#include "Commands/Conversion/ConvertClusteringToCadCommand.h"
+﻿#include "Commands/Conversion/ConvertClusteringToCadCommand.h"
 
 #include "CADacomb/CAD/Conversion/ClusterToCadConverter.h"
 #include "CADacomb/CAD/Interface/Topology/Shape.h"
@@ -244,7 +244,7 @@ TEST_CASE("ConvertClusteringToCadCommand/BoxToCadAsset")
       { "componentGuid",     comp->getId().toString() }
     }));
 
-    nlohmann::json res = cmd.execute(db);
+    nlohmann::json res = cmd.execute(db).toJson();
     REQUIRE(res.at("type") == "ConvertClusteringToCad");
 
     CADacomb::GUID createdGuid(res.at("createdAssetGuid").get<std::string>());
@@ -308,7 +308,7 @@ TEST_CASE("ConvertClusteringToCadCommand/CylinderToCadAsset")
       { "componentGuid",     comp->getId().toString() }
     }));
 
-    nlohmann::json res = cmd.execute(db);
+    nlohmann::json res = cmd.execute(db).toJson();
     REQUIRE(res.at("type") == "ConvertClusteringToCad");
 }
 #endif

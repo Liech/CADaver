@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 
 #include "CADacomb/Physics/SoftBodyMode.h"
 #include "CADacomb/Util/GUID.h"

@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 
 #include "CADacomb/Formula/Formula.h"
 #include "CADacomb/Util/GUID.h"

@@ -1,4 +1,4 @@
-#include "Commands/Preferences/Query/GetSVOPreferencesCommand.h"
+﻿#include "Commands/Preferences/Query/GetSVOPreferencesCommand.h"
 
 #include "Database/Database.h"
 
@@ -51,7 +51,7 @@ TEST_CASE("GetSVOPreferencesCommand/DefaultPreferences")
     Database                 database;
     GetSVOPreferencesCommand cmd;
 
-    nlohmann::json result = cmd.execute(database);
+    nlohmann::json result = cmd.execute(database).toJson();
     CHECK(result.at("type") == "GetSVOPreferences");
     CHECK(result.at("version") == 1);
     CHECK(result.at("preferences").is_object());

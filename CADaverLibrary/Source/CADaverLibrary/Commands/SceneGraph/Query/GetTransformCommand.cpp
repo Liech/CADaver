@@ -1,4 +1,4 @@
-#include "Commands/SceneGraph/Query/GetTransformCommand.h"
+﻿#include "Commands/SceneGraph/Query/GetTransformCommand.h"
 
 #include "CADacomb/Scene/SceneGraph/SceneGraph.h"
 #include "Database/Database.h"
@@ -76,7 +76,7 @@ TEST_CASE("GetTransformCommand/ReturnsWorldTransformOrNodeNotFound")
     cmd.setInput(Polyglot::Node({
       { "node", asset->getId().toString() }
     }));
-    nlohmann::json res = cmd.execute(database);
+    nlohmann::json res = cmd.execute(database).toJson();
     CHECK(res.at("type").get<std::string>() == "GetTransform");
     CHECK(MatrixJson::fromJson(res.at("transform")) == expected);
 
@@ -84,7 +84,7 @@ TEST_CASE("GetTransformCommand/ReturnsWorldTransformOrNodeNotFound")
     missing.setInput(Polyglot::Node({
       { "node", CADacomb::GUID::random().toString() }
     }));
-    nlohmann::json err = missing.execute(database);
+    nlohmann::json err = missing.execute(database).toJson();
     CHECK(err.at("type").get<std::string>() == "Error");
     CHECK(err.at("errorType").get<std::string>() == "NodeNotFound");
 }

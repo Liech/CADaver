@@ -1,4 +1,4 @@
-#include "Windows/ProjectExplorer/Cards/Geometry/CurveAssetCard.h"
+﻿#include "Windows/ProjectExplorer/Cards/Geometry/CurveAssetCard.h"
 
 #include "Execution/GatedDatabase.h"
 

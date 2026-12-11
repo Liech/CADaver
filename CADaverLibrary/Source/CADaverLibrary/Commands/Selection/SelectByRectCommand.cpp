@@ -1,4 +1,4 @@
-#include "Commands/Selection/SelectByRectCommand.h"
+﻿#include "Commands/Selection/SelectByRectCommand.h"
 
 #include "Database/Database.h"
 #include "Picking/AssetPicker.h"
@@ -192,7 +192,7 @@ TEST_CASE("SelectByRectCommand/IncludeTouchXRayAndVisibleSurface")
       {     "visibility",         "XRay" },
       {           "mode",      "Replace" }
     }));
-    CHECK(cmd.execute(database).at("type").get<std::string>() == "SelectByRect");
+    CHECK(cmd.execute(database)["type"].asString() == "SelectByRect");
     REQUIRE(database.getSelection().getEntries().size() == 1);
     auto triSel1 = std::dynamic_pointer_cast<const TriangleSubObjectSelection>(database.getSelection().getEntries()[0].getSubObjects()[0]);
     REQUIRE(triSel1 != nullptr);
@@ -207,7 +207,7 @@ TEST_CASE("SelectByRectCommand/IncludeTouchXRayAndVisibleSurface")
       {     "visibility",         "XRay" },
       {           "mode",      "Replace" }
     }));
-    CHECK(cmd.execute(database).at("type").get<std::string>() == "SelectByRect");
+    CHECK(cmd.execute(database)["type"].asString() == "SelectByRect");
     auto triSel2 = std::dynamic_pointer_cast<const TriangleSubObjectSelection>(database.getSelection().getEntries()[0].getSubObjects()[0]);
     REQUIRE(triSel2 != nullptr);
     CHECK(triSel2->getIndices() == std::set<size_t>{ 0, 1, 2 });
@@ -221,7 +221,7 @@ TEST_CASE("SelectByRectCommand/IncludeTouchXRayAndVisibleSurface")
       {     "visibility", "VisibleSurface" },
       {           "mode",        "Replace" }
     }));
-    CHECK(cmd.execute(database).at("type").get<std::string>() == "SelectByRect");
+    CHECK(cmd.execute(database)["type"].asString() == "SelectByRect");
     auto triSel3 = std::dynamic_pointer_cast<const TriangleSubObjectSelection>(database.getSelection().getEntries()[0].getSubObjects()[0]);
     REQUIRE(triSel3 != nullptr);
     CHECK(triSel3->getIndices() == std::set<size_t>{ 0 });
@@ -235,7 +235,7 @@ TEST_CASE("SelectByRectCommand/IncludeTouchXRayAndVisibleSurface")
       {     "visibility", "VisibleSurface" },
       {           "mode",        "Replace" }
     }));
-    CHECK(cmd.execute(database).at("type").get<std::string>() == "SelectByRect");
+    CHECK(cmd.execute(database)["type"].asString() == "SelectByRect");
     auto triSel4 = std::dynamic_pointer_cast<const TriangleSubObjectSelection>(database.getSelection().getEntries()[0].getSubObjects()[0]);
     REQUIRE(triSel4 != nullptr);
     CHECK(triSel4->getIndices() == std::set<size_t>{ 0, 2 });

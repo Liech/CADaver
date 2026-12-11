@@ -1,4 +1,4 @@
-#include "Commands/Geometry/ExtrudeCadFacesCommand.h"
+﻿#include "Commands/Geometry/ExtrudeCadFacesCommand.h"
 
 #include "CADacomb/CAD/Interface/Topology/Shape.h"
 #include "CADacomb/CAD/Sm/Kernel/KernelSm.h"
@@ -171,7 +171,7 @@ TEST_CASE("ExtrudeCadFacesCommand/ExtrudeBoxFaceAndUndoRedo")
       {    "distance",                       3.0 }
     }));
 
-    nlohmann::json res = cmd.execute(database);
+    nlohmann::json res = cmd.execute(database).toJson();
     REQUIRE(res.at("type").get<std::string>() == "ExtrudeCadFaces");
 
     CADacomb::AABB3 afterBounds = asset->getCadShape().getAABB();
@@ -207,7 +207,7 @@ TEST_CASE("ExtrudeCadFacesCommand/CutEntireSolidReturnsErrorAndKeepsAssetIntact"
       {    "distance",                      -5.0 }
     }));
 
-    nlohmann::json res = cmd.execute(database);
+    nlohmann::json res = cmd.execute(database).toJson();
     CHECK(res.at("type").get<std::string>() == "Error");
     CHECK(!asset->getCadShape().getChildren().empty());
 }

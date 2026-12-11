@@ -31,8 +31,6 @@ std::string ClickUIElementCommand::getDescription() const
            "  \"version\": 1,\n"
            "  \"target\": \"<string>\" // matches type (e.g. \"LoadAsset\", \"Undo\", \"ViewHome\"), path (\"File/Load\"), or label (\"Load...\")\n"
            "}\n\n"
-           "Input Stream: None\n"
-           "Output Stream: None\n\n"
            "Output Syntax (JSON):\n"
            "{\n"
            "  \"type\": \"ClickUIElement\",\n"
@@ -62,7 +60,7 @@ const std::string& ClickUIElementCommand::getTarget() const
     return target;
 }
 
-nlohmann::json ClickUIElementCommand::execute(Database& database)
+Polyglot::Node ClickUIElementCommand::execute(Database& database)
 {
     if (target.empty())
     {
@@ -127,16 +125,16 @@ TEST_CASE("ClickUIElementCommand/Execute")
     cmd.setInput(Polyglot::Node(std::map<std::string, Polyglot::Node>{}));
     Database db;
     auto     resMissing = cmd.execute(db);
-    REQUIRE(resMissing["type"] == "Error");
-    REQUIRE(resMissing["command"] == "ClickUIElement");
-    REQUIRE(resMissing["errorType"] == "MissingTarget");
+    REQUIRE(resMissing["type"].asString() == "Error");
+    REQUIRE(resMissing["command"].asString() == "ClickUIElement");
+    REQUIRE(resMissing["errorType"].asString() == "MissingTarget");
 
     // Test click by type
     cmd.setInput({
       { "target", "Preferences" }
     });
     auto resType = cmd.execute(db);
-    REQUIRE(resType["type"] == "ClickUIElement");
+    REQUIRE(resType["type"].asString() == "ClickUIElement");
     REQUIRE(windows.getOpen().count("Preferences") == 1);
 
     // Test click by path
@@ -144,7 +142,7 @@ TEST_CASE("ClickUIElementCommand/Execute")
       { "target", "Help/About CADaver" }
     });
     auto resPath = cmd.execute(db);
-    REQUIRE(resPath["type"] == "ClickUIElement");
+    REQUIRE(resPath["type"].asString() == "ClickUIElement");
     REQUIRE(windows.getOpen().count("About") == 1);
 
     // Test click non-existent
@@ -152,8 +150,8 @@ TEST_CASE("ClickUIElementCommand/Execute")
       { "target", "NonExistent" }
     });
     auto resNonExistent = cmd.execute(db);
-    REQUIRE(resNonExistent["type"] == "Error");
-    REQUIRE(resNonExistent["command"] == "ClickUIElement");
-    REQUIRE(resNonExistent["errorType"] == "NotFound");
+    REQUIRE(resNonExistent["type"].asString() == "Error");
+    REQUIRE(resNonExistent["command"].asString() == "ClickUIElement");
+    REQUIRE(resNonExistent["errorType"].asString() == "NotFound");
 }
 #endif

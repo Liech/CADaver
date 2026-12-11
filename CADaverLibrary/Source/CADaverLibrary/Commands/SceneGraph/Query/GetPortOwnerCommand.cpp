@@ -1,4 +1,4 @@
-#include "Commands/SceneGraph/Query/GetPortOwnerCommand.h"
+﻿#include "Commands/SceneGraph/Query/GetPortOwnerCommand.h"
 
 #include "CADacomb/Scene/SceneGraph/SceneGraph.h"
 #include "Database/Database.h"
@@ -87,7 +87,7 @@ TEST_CASE("GetPortOwnerCommand/ReturnsOwnerOrPortNotFound")
     cmd.setInput(Polyglot::Node({
       { "port", portId.toString() }
     }));
-    nlohmann::json res = cmd.execute(database);
+    nlohmann::json res = cmd.execute(database).toJson();
     CHECK(res.at("type").get<std::string>() == "GetPortOwner");
     CHECK(res.at("port").get<std::string>() == portId.toString());
     CHECK(res.at("node").get<std::string>() == asset->getId().toString());
@@ -97,7 +97,7 @@ TEST_CASE("GetPortOwnerCommand/ReturnsOwnerOrPortNotFound")
     missing.setInput(Polyglot::Node({
       { "port", CADacomb::GUID::random().toString() }
     }));
-    nlohmann::json err = missing.execute(database);
+    nlohmann::json err = missing.execute(database).toJson();
     CHECK(err.at("type").get<std::string>() == "Error");
     CHECK(err.at("errorType").get<std::string>() == "PortNotFound");
 }

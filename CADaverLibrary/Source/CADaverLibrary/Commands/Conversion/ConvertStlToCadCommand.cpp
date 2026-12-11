@@ -1,4 +1,4 @@
-#include "Commands/Conversion/ConvertStlToCadCommand.h"
+﻿#include "Commands/Conversion/ConvertStlToCadCommand.h"
 
 #include "CADacomb/CAD/Conversion/NaiveMeshToCadConverter.h"
 #include "CADacomb/CAD/Interface/Topology/Shape.h"
@@ -158,7 +158,7 @@ TEST_CASE("ConvertStlToCadCommand/CubeToCad")
       {    "tryMakeSolid",                         true }
     }));
 
-    nlohmann::json result = cmd.execute(db);
+    nlohmann::json result = cmd.execute(db).toJson();
 
     REQUIRE(result.at("type") == "ConvertStlToCad");
     REQUIRE(!result.contains("error"));

@@ -1,4 +1,4 @@
-#include "Windows/ProjectExplorer/Cards/AssetCardFactory.h"
+﻿#include "Windows/ProjectExplorer/Cards/AssetCardFactory.h"
 
 #include "Windows/ProjectExplorer/Cards/Geometry/CadAssetCard.h"
 #include "Windows/ProjectExplorer/Cards/Geometry/CurveAssetCard.h"

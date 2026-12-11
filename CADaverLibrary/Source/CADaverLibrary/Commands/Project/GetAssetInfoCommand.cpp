@@ -1,4 +1,4 @@
-#include "Commands/Project/GetAssetInfoCommand.h"
+﻿#include "Commands/Project/GetAssetInfoCommand.h"
 
 #include "Database/Asset.h"
 #include "Database/Asset/Geometry/CadAsset.h"
@@ -209,7 +209,7 @@ TEST_CASE("GetAssetInfoCommand/NotFound")
       { "assetName",  "NonExistent" }
     });
 
-    nlohmann::json result = cmd.execute(database);
+    nlohmann::json result = cmd.execute(database).toJson();
     CHECK(result.at("type") == "Error");
     CHECK(result.at("command") == "GetAssetInfo");
     CHECK(result.at("errorType") == "AssetNotFound");
@@ -230,7 +230,7 @@ TEST_CASE("GetAssetInfoCommand/FindByGuid")
       { "assetGuid", asset->getId().toString() }
     });
 
-    nlohmann::json result = cmd.execute(database);
+    nlohmann::json result = cmd.execute(database).toJson();
     CHECK(result.at("type") == "GetAssetInfo");
     CHECK(result.at("assetGuid") == asset->getId().toString());
     CHECK(result.at("assetName") == "VoxelModel");
@@ -255,7 +255,7 @@ TEST_CASE("GetAssetInfoCommand/FindByName")
       { "assetName",   "NamedModel" }
     });
 
-    nlohmann::json result = cmd.execute(database);
+    nlohmann::json result = cmd.execute(database).toJson();
     CHECK(result.at("type") == "GetAssetInfo");
     CHECK(result.at("assetGuid") == asset->getId().toString());
     CHECK(result.at("assetName") == "NamedModel");

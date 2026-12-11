@@ -1,4 +1,4 @@
-#include "Commands/Search/SearchCommand.h"
+﻿#include "Commands/Search/SearchCommand.h"
 
 #include "Execution/CommandFactory.h"
 #include "Search/AssetSearcher.h"
@@ -125,7 +125,7 @@ TEST_CASE("SearchCommand/CoarseSearch")
         { "maxResults",        5 }
     };
     cmd.setInput(input);
-    nlohmann::json response = cmd.execute(db);
+    nlohmann::json response = cmd.execute(db).toJson();
 
     REQUIRE(response.at("type") == "Search");
     REQUIRE(response.at("results").is_array());
@@ -145,7 +145,7 @@ TEST_CASE("SearchCommand/CategoryFilter")
         { "maxResults",        10 }
     };
     cmd.setInput(input);
-    nlohmann::json response = cmd.execute(db);
+    nlohmann::json response = cmd.execute(db).toJson();
 
     REQUIRE(response.at("type") == "Search");
     for (const auto& r : response.at("results"))

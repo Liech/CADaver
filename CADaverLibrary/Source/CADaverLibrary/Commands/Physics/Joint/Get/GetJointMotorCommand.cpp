@@ -1,4 +1,4 @@
-#include "Commands/Physics/Joint/Get/GetJointMotorCommand.h"
+﻿#include "Commands/Physics/Joint/Get/GetJointMotorCommand.h"
 
 #include "Database/Asset/Joint/JointMotorResource.h"
 #include "Database/Database.h"

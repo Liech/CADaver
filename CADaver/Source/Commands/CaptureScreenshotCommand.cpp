@@ -35,8 +35,6 @@ std::string CaptureScreenshotCommand::getDescription() const
            "  \"version\": 1,\n"
            "  \"name\": <string> (optional, default: \"Screenshot\")\n"
            "}\n\n"
-           "Input Stream: None\n"
-           "Output Stream: None\n\n"
            "Output Syntax (JSON):\n"
            "{\n"
            "  \"type\": \"CaptureScreenshot\",\n"
@@ -57,7 +55,7 @@ void CaptureScreenshotCommand::setInput(const Polyglot::Node& node)
     }
 }
 
-nlohmann::json CaptureScreenshotCommand::execute(Database& database)
+Polyglot::Node CaptureScreenshotCommand::execute(Database& database)
 {
     auto texture = std::make_shared<CADacomb::Texture::Texture>(CADacombRender::TextureImageConverter::fromVulcantImage(renderer.getColor()));
 

@@ -1,4 +1,4 @@
-#include "Commands/Project/SetAssetVisibilityCommand.h"
+﻿#include "Commands/Project/SetAssetVisibilityCommand.h"
 
 #include "CADacomb/Scene/SceneGraph/SceneGraph.h"
 #include "Database/Asset.h"
@@ -164,7 +164,7 @@ TEST_CASE("SetAssetVisibilityCommand/SetsVisibilityAndSupportsUndoRedo")
     }));
 
     size_t         initialRev = asset->getRevision();
-    nlohmann::json res        = cmd.execute(database);
+    nlohmann::json res        = cmd.execute(database).toJson();
     CHECK(res.at("type").get<std::string>() == "SetAssetVisibility");
     CHECK(res.at("assetGuid").get<std::string>() == asset->getId().toString());
     CHECK(res.at("visible").get<bool>() == false);
@@ -212,7 +212,7 @@ TEST_CASE("SetAssetVisibilityCommand/RecursiveUpdatesSubtree")
       { "recursive",                            true }
     }));
 
-    nlohmann::json res = cmd.execute(database);
+    nlohmann::json res = cmd.execute(database).toJson();
     CHECK(res.at("type").get<std::string>() == "SetAssetVisibility");
     CHECK_FALSE(parentAsset->getVisible());
     CHECK_FALSE(childAsset->getVisible());
@@ -232,7 +232,7 @@ TEST_CASE("SetAssetVisibilityCommand/AssetNotFound")
       { "recursive",                               false }
     }));
 
-    nlohmann::json res = cmd.execute(database);
+    nlohmann::json res = cmd.execute(database).toJson();
     CHECK(res.at("type").get<std::string>() == "Error");
     CHECK(res.at("command").get<std::string>() == "SetAssetVisibility");
     CHECK(res.at("errorType").get<std::string>() == "AssetNotFound");

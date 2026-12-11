@@ -1,4 +1,4 @@
-#include "Commands/Conversion/ConvertSdfToSvoCommand.h"
+﻿#include "Commands/Conversion/ConvertSdfToSvoCommand.h"
 
 #include "CADacomb/Util/ProgressBar.h"
 #include "Conversion/AssetConverter.h"
@@ -148,7 +148,7 @@ TEST_CASE("ConvertSdfToSvoCommand/ConvertAndUndoRedo")
       {    "dimension",                           16 },
       { "deleteOrigin",                        false }
     });
-    nlohmann::json result = cmd.execute(database);
+    nlohmann::json result = cmd.execute(database).toJson();
     CHECK(result.at("type").get<std::string>() == "ConvertSdfToSvo");
 
     CADacomb::GUID svoGuid(result.at("assetGuid").get<std::string>());

@@ -1,4 +1,4 @@
-#include "Commands/TextNote/UpdateTextNoteCommand.h"
+﻿#include "Commands/TextNote/UpdateTextNoteCommand.h"
 
 #include "Database/Asset/TextNoteAsset.h"
 #include "Database/Database.h"

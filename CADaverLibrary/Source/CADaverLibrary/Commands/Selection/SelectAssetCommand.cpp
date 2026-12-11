@@ -1,4 +1,4 @@
-#include "Commands/Selection/SelectAssetCommand.h"
+﻿#include "Commands/Selection/SelectAssetCommand.h"
 
 #include "Database/Database.h"
 #include "Database/Selection/SelectionEntry.h"
@@ -118,7 +118,7 @@ TEST_CASE("SelectAssetCommand/ReplaceAddRemoveAndInvalidMode")
       {       "mode",                  "Replace" },
       { "subObjects",                    nullptr }
     }));
-    CHECK(cmd.execute(database).at("type").get<std::string>() == "SelectAsset");
+    CHECK(cmd.execute(database)["type"].asString() == "SelectAsset");
     CHECK(database.getSelection().isSelected(assetA->getId()));
 
     cmd.setInput(Polyglot::Node({
@@ -126,7 +126,7 @@ TEST_CASE("SelectAssetCommand/ReplaceAddRemoveAndInvalidMode")
       {       "mode",                      "Add" },
       { "subObjects",                    nullptr }
     }));
-    CHECK(cmd.execute(database).at("type").get<std::string>() == "SelectAsset");
+    CHECK(cmd.execute(database)["type"].asString() == "SelectAsset");
     CHECK(database.getSelection().isSelected(assetA->getId()));
     CHECK(database.getSelection().isSelected(assetB->getId()));
 
@@ -135,7 +135,7 @@ TEST_CASE("SelectAssetCommand/ReplaceAddRemoveAndInvalidMode")
       {       "mode",                   "Remove" },
       { "subObjects",                    nullptr }
     }));
-    CHECK(cmd.execute(database).at("type").get<std::string>() == "SelectAsset");
+    CHECK(cmd.execute(database)["type"].asString() == "SelectAsset");
     CHECK(!database.getSelection().isSelected(assetA->getId()));
     CHECK(database.getSelection().isSelected(assetB->getId()));
 
@@ -144,7 +144,7 @@ TEST_CASE("SelectAssetCommand/ReplaceAddRemoveAndInvalidMode")
       {       "mode",                  "Unknown" },
       { "subObjects",                    nullptr }
     }));
-    nlohmann::json invalidRes = cmd.execute(database);
+    nlohmann::json invalidRes = cmd.execute(database).toJson();
     CHECK(invalidRes.at("type").get<std::string>() == "Error");
     CHECK(invalidRes.at("command").get<std::string>() == "SelectAsset");
     CHECK(invalidRes.at("errorType").get<std::string>() == "InvalidMode");
@@ -162,14 +162,14 @@ TEST_CASE("SelectAssetCommand/SubObjectAddAndRemove")
       {       "mode",                                                          "Replace" },
       { "subObjects", { { "Version", 1 }, { "type", "Triangle" }, { "indices", { 4 } } } }
     }));
-    CHECK(cmd.execute(database).at("type").get<std::string>() == "SelectAsset");
+    CHECK(cmd.execute(database)["type"].asString() == "SelectAsset");
 
     cmd.setInput(Polyglot::Node({
       {  "assetGuid",                                          asset->getId().toString() },
       {       "mode",                                                              "Add" },
       { "subObjects", { { "Version", 1 }, { "type", "Triangle" }, { "indices", { 7 } } } }
     }));
-    CHECK(cmd.execute(database).at("type").get<std::string>() == "SelectAsset");
+    CHECK(cmd.execute(database)["type"].asString() == "SelectAsset");
     REQUIRE(database.getSelection().getEntries().size() == 1);
     CHECK(database.getSelection().getEntries()[0].toJson().at("subObjects").at(0).at("indices").size() == 2);
 
@@ -178,7 +178,7 @@ TEST_CASE("SelectAssetCommand/SubObjectAddAndRemove")
       {       "mode",                                                           "Remove" },
       { "subObjects", { { "Version", 1 }, { "type", "Triangle" }, { "indices", { 4 } } } }
     }));
-    CHECK(cmd.execute(database).at("type").get<std::string>() == "SelectAsset");
+    CHECK(cmd.execute(database)["type"].asString() == "SelectAsset");
     REQUIRE(database.getSelection().isSelected(asset->getId()));
     CHECK(database.getSelection().getEntries()[0].toJson().at("subObjects").at(0).at("indices").size() == 1);
 
@@ -187,7 +187,7 @@ TEST_CASE("SelectAssetCommand/SubObjectAddAndRemove")
       {       "mode",                                                           "Remove" },
       { "subObjects", { { "Version", 1 }, { "type", "Triangle" }, { "indices", { 7 } } } }
     }));
-    CHECK(cmd.execute(database).at("type").get<std::string>() == "SelectAsset");
+    CHECK(cmd.execute(database)["type"].asString() == "SelectAsset");
     CHECK(!database.getSelection().isSelected(asset->getId()));
 }
 #endif

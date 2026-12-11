@@ -1,4 +1,4 @@
-#include "Commands/IO/LoadProjectCommand.h"
+﻿#include "Commands/IO/LoadProjectCommand.h"
 
 #include "Database/Database.h"
 #include "IO/ProjectArchive.h"

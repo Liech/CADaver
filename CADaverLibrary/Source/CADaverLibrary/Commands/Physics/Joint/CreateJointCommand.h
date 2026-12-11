@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 
 #include "CADacomb/Physics/Joint/JointPreset.h"
 #include "CADacomb/Physics/Joint/JointSwingType.h"

@@ -1,4 +1,4 @@
-#include "Commands/Time/StepTimeCommand.h"
+﻿#include "Commands/Time/StepTimeCommand.h"
 
 #include "CADacomb/Scene/SceneGraph/ConnectionMode.h"
 #include "CADacomb/Scene/SceneGraph/Port/BasePort.h"
@@ -440,7 +440,7 @@ TEST_CASE("StepTimeCommand/CadAssetRigidBodySimulation")
       {   "version",          1 },
       { "deltaTime",        0.5 }
     });
-    nlohmann::json res = stepCmd.execute(db);
+    nlohmann::json res = stepCmd.execute(db).toJson();
     CHECK(res.at("type").get<std::string>() == "StepTime");
     CHECK(res.at("currentTime").get<double>() == Catch::Approx(0.5));
     CHECK(boxAsset->getWorldTransform()[3].y < 3.0);
@@ -586,7 +586,7 @@ TEST_CASE("StepTimeCommand/SteppedMultiLeafSVOTerrainCollision")
       {   "version",          1 },
       { "deltaTime",        1.0 }
     });
-    nlohmann::json res = stepCmd.execute(db);
+    nlohmann::json res = stepCmd.execute(db).toJson();
     CHECK(res.at("type").get<std::string>() == "StepTime");
     CHECK(fallingAsset->getWorldTransform()[3].y < 2.0);
     CHECK(fallingAsset->getWorldTransform()[3].y > -6.0);
@@ -699,7 +699,7 @@ TEST_CASE("StepTimeCommand/AttachedJointChainUndoRedoPreservesTransforms")
       { "swingType",                     "Cone" },
       {    "parent", anchor->getId().toString() }
     });
-    nlohmann::json              jointRes   = jointCmd.execute(db);
+    nlohmann::json              jointRes   = jointCmd.execute(db).toJson();
     CADacomb::GUID              jointGuid  = CADacomb::GUID(jointRes.at("asset").get<std::string>());
     std::shared_ptr<JointAsset> jointAsset = std::dynamic_pointer_cast<JointAsset>(db.getProject().getAsset(jointGuid));
     REQUIRE(jointAsset != nullptr);

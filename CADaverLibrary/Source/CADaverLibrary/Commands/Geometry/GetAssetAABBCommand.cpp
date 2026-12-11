@@ -1,4 +1,4 @@
-#include "Commands/Geometry/GetAssetAABBCommand.h"
+﻿#include "Commands/Geometry/GetAssetAABBCommand.h"
 
 #include "CADacomb/Util/AABB3.h"
 #include "Database/Database.h"
@@ -115,7 +115,7 @@ TEST_CASE("GetAssetAABBCommand/NotFound")
       { "assetName",  "NonExistent" }
     });
 
-    nlohmann::json result = cmd.execute(database);
+    nlohmann::json result = cmd.execute(database).toJson();
     CHECK(result.at("type") == "Error");
     CHECK(result.at("command") == "GetAssetAABB");
     CHECK(result.at("errorType") == "AssetNotFound");
@@ -137,7 +137,7 @@ TEST_CASE("GetAssetAABBCommand/VoxelAABB")
       { "assetName",     "BoxModel" }
     });
 
-    nlohmann::json result = cmd.execute(database);
+    nlohmann::json result = cmd.execute(database).toJson();
     CHECK(result.at("type") == "GetAssetAABB");
     CHECK(result.at("min")[0] == 5.0);
     CHECK(result.at("max")[0] == 15.0);

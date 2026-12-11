@@ -1,4 +1,4 @@
-#include "Commands/SceneGraph/Query/GetNodeConnectionsCommand.h"
+﻿#include "Commands/SceneGraph/Query/GetNodeConnectionsCommand.h"
 
 #include "CADacomb/Scene/SceneGraph/SceneGraph.h"
 #include "Database/Database.h"
@@ -95,7 +95,7 @@ TEST_CASE("GetNodeConnectionsCommand/ReturnsConnectionsOrNodeNotFound")
     cmd.setInput(Polyglot::Node({
       { "node", asset->getId().toString() }
     }));
-    nlohmann::json res = cmd.execute(database);
+    nlohmann::json res = cmd.execute(database).toJson();
     CHECK(res.at("type").get<std::string>() == "GetNodeConnections");
     CHECK(res.at("node").get<std::string>() == asset->getId().toString());
     CHECK(res.at("connections").size() == 1);
@@ -105,7 +105,7 @@ TEST_CASE("GetNodeConnectionsCommand/ReturnsConnectionsOrNodeNotFound")
     missing.setInput(Polyglot::Node({
       { "node", CADacomb::GUID::random().toString() }
     }));
-    nlohmann::json err = missing.execute(database);
+    nlohmann::json err = missing.execute(database).toJson();
     CHECK(err.at("type").get<std::string>() == "Error");
     CHECK(err.at("errorType").get<std::string>() == "NodeNotFound");
 }

@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 
 #include "CADacomb/Physics/Joint/JointBreakConfig.h"
 #include "CADacomb/Util/GUID.h"

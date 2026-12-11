@@ -1,4 +1,4 @@
-#include "Commands/Search/GetDocumentationCommand.h"
+﻿#include "Commands/Search/GetDocumentationCommand.h"
 
 #include "Concept/Concept.h"
 #include "Concept/ConceptFactory.h"
@@ -180,7 +180,7 @@ TEST_CASE("GetDocumentationCommand/CommandAndConcept")
         {     "name",   "CreateTextNote" }
     };
     cmd.setInput(cmdInput);
-    nlohmann::json cmdRes = cmd.execute(db);
+    nlohmann::json cmdRes = cmd.execute(db).toJson();
 
     REQUIRE(cmdRes.at("type") == "GetDocumentation");
     REQUIRE(!cmdRes.at("content").get<std::string>().empty());
@@ -192,7 +192,7 @@ TEST_CASE("GetDocumentationCommand/CommandAndConcept")
         {     "name",             "STEP" }
     };
     cmd.setInput(conceptInput);
-    nlohmann::json conceptRes = cmd.execute(db);
+    nlohmann::json conceptRes = cmd.execute(db).toJson();
 
     REQUIRE(conceptRes.at("type") == "GetDocumentation");
     REQUIRE(!conceptRes.at("content").get<std::string>().empty());
@@ -204,7 +204,7 @@ TEST_CASE("GetDocumentationCommand/CommandAndConcept")
         {     "name", "UnknownCommandXYZ" }
     };
     cmd.setInput(notFoundInput);
-    nlohmann::json notFoundRes = cmd.execute(db);
+    nlohmann::json notFoundRes = cmd.execute(db).toJson();
     REQUIRE(notFoundRes.at("type") == "Error");
     REQUIRE(notFoundRes.at("command") == "GetDocumentation");
     REQUIRE(notFoundRes.at("errorType") == "NotFound");

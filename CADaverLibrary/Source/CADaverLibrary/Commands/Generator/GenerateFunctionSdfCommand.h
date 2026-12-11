@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 
 #include "CADacomb/Formula/Formula.h"
 #include "CADacomb/Util/AABB3.h"

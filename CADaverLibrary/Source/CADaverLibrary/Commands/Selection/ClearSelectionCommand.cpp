@@ -1,4 +1,4 @@
-#include "Commands/Selection/ClearSelectionCommand.h"
+﻿#include "Commands/Selection/ClearSelectionCommand.h"
 
 #include "Database/Database.h"
 

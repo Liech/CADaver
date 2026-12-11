@@ -1,4 +1,4 @@
-#include "Commands/Preferences/Query/GetSdfPreferencesCommand.h"
+﻿#include "Commands/Preferences/Query/GetSdfPreferencesCommand.h"
 
 #include "Database/Database.h"
 
@@ -51,7 +51,7 @@ TEST_CASE("GetSdfPreferencesCommand/DefaultPreferences")
     Database                 database;
     GetSdfPreferencesCommand cmd;
 
-    nlohmann::json result = cmd.execute(database);
+    nlohmann::json result = cmd.execute(database).toJson();
     CHECK(result.at("type") == "GetSdfPreferences");
     CHECK(result.at("version") == 1);
     CHECK(result.at("preferences").at("maxSteps").get<int>() == 128);

@@ -1,4 +1,4 @@
-#include "Execution/CommandFactory.h"
+﻿#include "Execution/CommandFactory.h"
 
 #include "Commands/Conversion/ConvertCadToStlCommand.h"
 #include "Commands/Conversion/ConvertCadToSvoCommand.h"
@@ -348,6 +348,9 @@ TEST_CASE("CommandFactory/DefaultRegisteredCommands")
     CHECK(factory.create("UpdateCurvePoints") != nullptr);
     CHECK(factory.create("CreateNode") != nullptr);
     CHECK(factory.create("UpdateConnectionLocalOffset") != nullptr);
-    CHECK(factory.getAllCommands().size() == 94);
+    CHECK(factory.create("ConnectNodeToPort") != nullptr);
+    CHECK(factory.create("GetPortConnectionCount") != nullptr);
+    CHECK(factory.create("GetTexturePreview") != nullptr);
+    CHECK(factory.getAllCommands().size() == 98);
 }
 #endif

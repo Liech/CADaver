@@ -1,4 +1,4 @@
-#include "Commands/IO/LoadAssetCommand.h"
+﻿#include "Commands/IO/LoadAssetCommand.h"
 
 #include "Database/Asset.h"
 #include "Database/Asset/Resource/AnimationResource.h"

@@ -1,4 +1,4 @@
-#include "Windows/ProjectExplorer/Cards/Geometry/VoxelAssetCard.h"
+﻿#include "Windows/ProjectExplorer/Cards/Geometry/VoxelAssetCard.h"
 
 #include "Execution/GatedDatabase.h"
 #include "Windows/Conversion/Svo/SvoToStlConversionModal.h"

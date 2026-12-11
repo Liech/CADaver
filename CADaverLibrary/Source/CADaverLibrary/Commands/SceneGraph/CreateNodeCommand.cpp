@@ -1,4 +1,4 @@
-#include "Commands/SceneGraph/CreateNodeCommand.h"
+﻿#include "Commands/SceneGraph/CreateNodeCommand.h"
 
 #include "CADacomb/Scene/SceneGraph/PortConnection.h"
 #include "Database/Asset/NodeAsset.h"
@@ -161,7 +161,7 @@ TEST_CASE("CreateNodeCommand/CreatesAttachedToParentAndSupportsUndoRedo")
       { "parent", triAsset->getId().toString() }
     }));
 
-    nlohmann::json res = cmd.execute(database);
+    nlohmann::json res = cmd.execute(database).toJson();
     REQUIRE(res.at("type").get<std::string>() == "CreateNode");
     CADacomb::GUID nodeId(res.at("asset").get<std::string>());
     REQUIRE(database.getProject().hasAsset(nodeId));

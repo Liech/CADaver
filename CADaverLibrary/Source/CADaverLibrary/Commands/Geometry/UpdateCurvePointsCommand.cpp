@@ -1,4 +1,4 @@
-#include "Commands/Geometry/UpdateCurvePointsCommand.h"
+﻿#include "Commands/Geometry/UpdateCurvePointsCommand.h"
 
 #include "Database/Asset/Geometry/CurveAsset.h"
 #include "Database/Database.h"
@@ -191,7 +191,7 @@ TEST_CASE("UpdateCurvePointsCommand/UpdateAndUndo")
       { "controlPoints", { { 0.0, 0.0, 0.0 }, { 5.0, 2.0, 1.0 } } }
     }));
 
-    nlohmann::json res = cmd.execute(database);
+    nlohmann::json res = cmd.execute(database).toJson();
     REQUIRE(res.at("type").get<std::string>() == "UpdateCurvePoints");
     CHECK(curve->getControlPoints()[1].x == Catch::Approx(5.0));
 

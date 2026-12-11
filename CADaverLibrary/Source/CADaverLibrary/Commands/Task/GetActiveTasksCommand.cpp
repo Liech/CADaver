@@ -1,4 +1,4 @@
-#include "Commands/Task/GetActiveTasksCommand.h"
+﻿#include "Commands/Task/GetActiveTasksCommand.h"
 
 #include "Database/Asset/ProgressBarAsset.h"
 #include "Database/Database.h"
@@ -45,25 +45,25 @@ std::string GetActiveTasksCommand::getDescription() const
 
 Polyglot::Node GetActiveTasksCommand::execute(Database& database)
 {
-    std::vector<nlohmann::json> taskList;
+    std::vector<Polyglot::Node> taskList;
     const auto&                 assets = database.getProject().getAssets();
     for (const auto& asset : assets)
     {
         auto progressAsset = std::dynamic_pointer_cast<ProgressBarAsset>(asset);
         if (progressAsset)
         {
-            taskList.push_back({
+            taskList.push_back(Polyglot::Node({
               {      "taskGuid", progressAsset->getTaskGuid().toString() },
               {     "assetGuid",       progressAsset->getId().toString() },
               { "operationName",       progressAsset->getOperationName() },
               {      "progress",            progressAsset->getProgress() },
               {       "isReady",                progressAsset->isReady() }
-            });
+            }));
         }
     }
 
     return createResponse({
-      { "tasks", taskList }
+      { "tasks", Polyglot::Node(taskList) }
     });
 }
 
@@ -75,7 +75,7 @@ TEST_CASE("GetActiveTasksCommand/NoTasks")
     Database              database;
     GetActiveTasksCommand cmd;
 
-    nlohmann::json result = cmd.execute(database);
+    nlohmann::json result = cmd.execute(database).toJson();
     CHECK(result.at("type") == "GetActiveTasks");
     CHECK(result.at("version") == 1);
     CHECK(result.at("tasks").empty());
@@ -90,7 +90,7 @@ TEST_CASE("GetActiveTasksCommand/WithTasks")
     database.getProject().addAsset(task);
 
     GetActiveTasksCommand cmd;
-    nlohmann::json        result = cmd.execute(database);
+    nlohmann::json        result = cmd.execute(database).toJson();
     CHECK(result.at("type") == "GetActiveTasks");
     REQUIRE(result.at("tasks").size() == 1);
     CHECK(result.at("tasks")[0].at("operationName") == "LandscapeGeneration");

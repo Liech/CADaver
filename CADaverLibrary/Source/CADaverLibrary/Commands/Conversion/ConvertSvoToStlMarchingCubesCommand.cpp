@@ -1,4 +1,4 @@
-#include "Commands/Conversion/ConvertSvoToStlMarchingCubesCommand.h"
+﻿#include "Commands/Conversion/ConvertSvoToStlMarchingCubesCommand.h"
 
 #include "CADacomb/Util/ProgressBar.h"
 #include "Conversion/AssetConverter.h"
@@ -172,7 +172,7 @@ TEST_CASE("ConvertSvoToStlMarchingCubesCommand/ConvertsAndUndoes")
       { "deleteOrigin",                     false }
     }));
 
-    nlohmann::json res = cmd.execute(database);
+    nlohmann::json res = cmd.execute(database).toJson();
     REQUIRE(res.at("type").get<std::string>() == "ConvertSvoToStlMarchingCubes");
     CADacomb::GUID createdGuid(res.at("assetGuid").get<std::string>());
     auto           created = std::dynamic_pointer_cast<TriangulationAsset>(database.getProject().getAsset(createdGuid));

@@ -1,4 +1,4 @@
-#include "Commands/Project/RemoveAssetCommand.h"
+﻿#include "Commands/Project/RemoveAssetCommand.h"
 
 #include "CADacomb/Scene/SceneGraph/SceneGraph.h"
 #include "Database/Asset.h"
@@ -177,7 +177,7 @@ TEST_CASE("RemoveAssetCommand/UndoRestoresWorldTransformAndSubtree")
       {   "version",                               1 },
       { "assetGuid", parentAsset->getId().toString() }
     }));
-    nlohmann::json result = cmd.execute(database);
+    nlohmann::json result = cmd.execute(database).toJson();
     CHECK(result.at("type").get<std::string>() == "RemoveAsset");
     CHECK_FALSE(database.getProject().hasAsset(parentAsset->getId()));
     CHECK_FALSE(database.getProject().hasAsset(childAsset->getId()));

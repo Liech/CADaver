@@ -1,4 +1,4 @@
-#include "Commands/Project/DuplicateAssetCommand.h"
+﻿#include "Commands/Project/DuplicateAssetCommand.h"
 
 #include "CADacomb/Binary/Storage/MemoryResourceStore.h"
 #include "CADacomb/Scene/SceneGraph/Port/BasePort.h"
@@ -265,7 +265,7 @@ TEST_CASE("DuplicateAssetCommand/DuplicatesSubtreeAsFreeNodeWithUndoRedo")
       { "asset", parentAsset->getId().toString() }
     }));
 
-    nlohmann::json res = cmd.execute(database);
+    nlohmann::json res = cmd.execute(database).toJson();
     CHECK(res.at("type").get<std::string>() == "DuplicateAsset");
     CADacomb::GUID dupParentId(res.at("asset").get<std::string>());
     CHECK_FALSE(dupParentId.isEmpty());

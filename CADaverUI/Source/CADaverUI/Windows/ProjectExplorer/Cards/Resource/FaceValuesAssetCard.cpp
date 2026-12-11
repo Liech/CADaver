@@ -1,4 +1,4 @@
-#include "Windows/ProjectExplorer/Cards/Resource/FaceValuesAssetCard.h"
+﻿#include "Windows/ProjectExplorer/Cards/Resource/FaceValuesAssetCard.h"
 
 #include "Execution/GatedDatabase.h"
 #include "Windows/Conversion/Cad/ConvertClusteringToCadWindow.h"

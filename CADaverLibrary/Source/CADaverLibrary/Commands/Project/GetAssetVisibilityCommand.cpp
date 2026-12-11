@@ -1,4 +1,4 @@
-#include "Commands/Project/GetAssetVisibilityCommand.h"
+﻿#include "Commands/Project/GetAssetVisibilityCommand.h"
 
 #include "Database/Asset.h"
 #include "Database/Database.h"
@@ -73,13 +73,13 @@ TEST_CASE("GetAssetVisibilityCommand/ReturnsCurrentVisibility")
       { "assetGuid", asset->getId().toString() }
     }));
 
-    nlohmann::json res = cmd.execute(database);
+    nlohmann::json res = cmd.execute(database).toJson();
     CHECK(res.at("type").get<std::string>() == "GetAssetVisibility");
     CHECK(res.at("assetGuid").get<std::string>() == asset->getId().toString());
     CHECK(res.at("visible").get<bool>() == true);
 
     asset->setVisible(false);
-    nlohmann::json resHidden = cmd.execute(database);
+    nlohmann::json resHidden = cmd.execute(database).toJson();
     CHECK(resHidden.at("visible").get<bool>() == false);
 }
 
@@ -91,7 +91,7 @@ TEST_CASE("GetAssetVisibilityCommand/AssetNotFound")
       { "assetGuid", CADacomb::GUID::random().toString() }
     }));
 
-    nlohmann::json res = cmd.execute(database);
+    nlohmann::json res = cmd.execute(database).toJson();
     CHECK(res.at("type").get<std::string>() == "Error");
     CHECK(res.at("command").get<std::string>() == "GetAssetVisibility");
     CHECK(res.at("errorType").get<std::string>() == "AssetNotFound");

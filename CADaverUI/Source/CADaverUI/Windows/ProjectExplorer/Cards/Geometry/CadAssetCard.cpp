@@ -1,4 +1,4 @@
-#include "Windows/ProjectExplorer/Cards/Geometry/CadAssetCard.h"
+﻿#include "Windows/ProjectExplorer/Cards/Geometry/CadAssetCard.h"
 
 #include "Execution/GatedDatabase.h"
 #include "Windows/Conversion/Cad/CadToStlConversionModal.h"

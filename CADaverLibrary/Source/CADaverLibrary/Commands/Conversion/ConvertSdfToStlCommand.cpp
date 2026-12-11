@@ -1,4 +1,4 @@
-#include "Commands/Conversion/ConvertSdfToStlCommand.h"
+﻿#include "Commands/Conversion/ConvertSdfToStlCommand.h"
 
 #include "CADacomb/Util/ProgressBar.h"
 #include "Conversion/AssetConverter.h"
@@ -148,7 +148,7 @@ TEST_CASE("ConvertSdfToStlCommand/ConvertAndUndoRedo")
       {   "resolution",                           16 },
       { "deleteOrigin",                        false }
     });
-    nlohmann::json result = cmd.execute(database);
+    nlohmann::json result = cmd.execute(database).toJson();
     CHECK(result.at("type").get<std::string>() == "ConvertSdfToStl");
 
     CADacomb::GUID stlGuid(result.at("assetGuid").get<std::string>());

@@ -1,4 +1,4 @@
-#include "Commands/Geometry/ClusterByNormalCommand.h"
+﻿#include "Commands/Geometry/ClusterByNormalCommand.h"
 
 #include "CADacomb/Triangle/Clustering.h"
 #include "CADacomb/Triangle/Triangulation.h"
@@ -295,7 +295,7 @@ TEST_CASE("ClusterByNormalCommand/SplitsPerpendicularFaces")
     };
     cmd.setInput(input);
 
-    nlohmann::json result = cmd.execute(db);
+    nlohmann::json result = cmd.execute(db).toJson();
     CHECK(result["type"] == "ClusterByNormal");
     CHECK(result["clusterCount"] == 2);
     CHECK(db.getProject().getLinkedAsset(triAsset->getId(), "FaceValues") != nullptr);
@@ -352,7 +352,7 @@ TEST_CASE("ClusterByNormalCommand/WithoutHolesSplitsHoledMesh")
     };
     cmd.setInput(input);
 
-    nlohmann::json result = cmd.execute(db);
+    nlohmann::json result = cmd.execute(db).toJson();
     CHECK(result["type"] == "ClusterByNormal");
     CHECK(result["clusterCount"].get<int>() >= 2);
 }
@@ -394,7 +394,7 @@ TEST_CASE("ClusterByNormalCommand/OverallThresholdSplitsGentleCurve")
       {       "neighborThreshold",                         25.0 },
       {  "overallThresholdActive",                        false }
     });
-    nlohmann::json neighborOnlyResult = neighborOnlyCmd.execute(db);
+    nlohmann::json neighborOnlyResult = neighborOnlyCmd.execute(db).toJson();
     CHECK(neighborOnlyResult["clusterCount"] == 1);
 
     ClusterByNormalCommand twoStepCmd;
@@ -407,7 +407,7 @@ TEST_CASE("ClusterByNormalCommand/OverallThresholdSplitsGentleCurve")
       {  "overallThresholdActive",                         true },
       {        "overallThreshold",                         30.0 }
     });
-    nlohmann::json twoStepResult = twoStepCmd.execute(db);
+    nlohmann::json twoStepResult = twoStepCmd.execute(db).toJson();
     CHECK(twoStepResult["clusterCount"] == 2);
 
     ClusterByNormalCommand disabledCmd;
@@ -420,7 +420,7 @@ TEST_CASE("ClusterByNormalCommand/OverallThresholdSplitsGentleCurve")
       {  "overallThresholdActive",                        false },
       {        "overallThreshold",                          1.0 }
     });
-    nlohmann::json disabledResult = disabledCmd.execute(db);
+    nlohmann::json disabledResult = disabledCmd.execute(db).toJson();
     CHECK(disabledResult["clusterCount"] == 1);
 }
 #endif

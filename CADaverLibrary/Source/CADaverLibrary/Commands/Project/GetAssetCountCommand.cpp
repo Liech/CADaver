@@ -1,4 +1,4 @@
-#include "Commands/Project/GetAssetCountCommand.h"
+﻿#include "Commands/Project/GetAssetCountCommand.h"
 
 #include "Database/Database.h"
 
@@ -52,7 +52,7 @@ TEST_CASE("GetAssetCountCommand/EmptyProject")
     Database             database;
     GetAssetCountCommand cmd;
 
-    nlohmann::json result = cmd.execute(database);
+    nlohmann::json result = cmd.execute(database).toJson();
     CHECK(result.at("type") == "GetAssetCount");
     CHECK(result.at("version") == 1);
     CHECK(result.at("count") == 0);
@@ -66,7 +66,7 @@ TEST_CASE("GetAssetCountCommand/WithAssets")
     database.getProject().addAsset(asset);
 
     GetAssetCountCommand cmd;
-    nlohmann::json       result = cmd.execute(database);
+    nlohmann::json       result = cmd.execute(database).toJson();
     CHECK(result.at("type") == "GetAssetCount");
     CHECK(result.at("count") == 1);
 }

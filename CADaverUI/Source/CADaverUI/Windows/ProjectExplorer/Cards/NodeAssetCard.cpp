@@ -1,4 +1,4 @@
-#include "Windows/ProjectExplorer/Cards/NodeAssetCard.h"
+﻿#include "Windows/ProjectExplorer/Cards/NodeAssetCard.h"
 
 NodeAssetCard::NodeAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase)
   : AssetCard(assetGuid, gatedDatabase)

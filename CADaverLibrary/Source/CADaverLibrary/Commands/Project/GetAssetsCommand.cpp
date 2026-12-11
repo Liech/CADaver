@@ -1,4 +1,4 @@
-#include "Commands/Project/GetAssetsCommand.h"
+﻿#include "Commands/Project/GetAssetsCommand.h"
 
 #include "Database/Asset.h"
 #include "Database/Asset/ProgressBarAsset.h"
@@ -104,7 +104,7 @@ TEST_CASE("GetAssetsCommand/EmptyProject")
     Database         database;
     GetAssetsCommand cmd;
 
-    nlohmann::json result = cmd.execute(database);
+    nlohmann::json result = cmd.execute(database).toJson();
     CHECK(result.at("type") == "GetAssets");
     CHECK(result.at("assets").empty());
 }
@@ -117,7 +117,7 @@ TEST_CASE("GetAssetsCommand/WithAsset")
     database.getProject().addAsset(asset);
 
     GetAssetsCommand cmd;
-    nlohmann::json   result = cmd.execute(database);
+    nlohmann::json   result = cmd.execute(database).toJson();
     CHECK(result.at("type") == "GetAssets");
     REQUIRE(result.at("assets").size() == 1);
     CHECK(result.at("assets")[0].at("name") == "Terrain");

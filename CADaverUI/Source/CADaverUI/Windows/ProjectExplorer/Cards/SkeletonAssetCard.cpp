@@ -1,4 +1,4 @@
-#include "Windows/ProjectExplorer/Cards/SkeletonAssetCard.h"
+﻿#include "Windows/ProjectExplorer/Cards/SkeletonAssetCard.h"
 
 #include "Execution/GatedDatabase.h"
 

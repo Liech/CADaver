@@ -1,4 +1,4 @@
-#include "Commands/Time/GetCurrentTimeCommand.h"
+﻿#include "Commands/Time/GetCurrentTimeCommand.h"
 
 #include "Database/Database.h"
 
@@ -49,12 +49,12 @@ TEST_CASE("GetCurrentTimeCommand/ReturnsCurrentTime")
 {
     Database              db;
     GetCurrentTimeCommand cmd;
-    nlohmann::json        res0 = cmd.execute(db);
+    nlohmann::json        res0 = cmd.execute(db).toJson();
     CHECK(res0.at("type").get<std::string>() == "GetCurrentTime");
     CHECK(res0.at("currentTime").get<double>() == Catch::Approx(0.0));
 
     db.setCurrentTime(2.25);
-    nlohmann::json res1 = cmd.execute(db);
+    nlohmann::json res1 = cmd.execute(db).toJson();
     CHECK(res1.at("currentTime").get<double>() == Catch::Approx(2.25));
 }
 #endif

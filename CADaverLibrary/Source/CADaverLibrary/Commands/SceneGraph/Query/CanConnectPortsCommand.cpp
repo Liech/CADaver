@@ -1,4 +1,4 @@
-#include "Commands/SceneGraph/Query/CanConnectPortsCommand.h"
+﻿#include "Commands/SceneGraph/Query/CanConnectPortsCommand.h"
 
 #include "CADacomb/Scene/SceneGraph/PortConnection.h"
 #include "CADacomb/Scene/SceneGraph/SceneGraph.h"
@@ -111,7 +111,7 @@ TEST_CASE("CanConnectPortsCommand/ValidatesAttachedAndFreeNode")
       {      "child",               asset->getId().toString() },
       {  "childPort", node->getPorts()[0]->getId().toString() }
     }));
-    CHECK_FALSE(alreadyAttached.execute(database).at("canConnect").get<bool>());
+    CHECK_FALSE(alreadyAttached.execute(database)["canConnect"].asBool());
 
     REQUIRE(database.getProject().getAssetRegistry().disconnect(parentAttachment->getId()));
 
@@ -123,6 +123,6 @@ TEST_CASE("CanConnectPortsCommand/ValidatesAttachedAndFreeNode")
       {      "child",               asset->getId().toString() },
       {  "childPort", node->getPorts()[0]->getId().toString() }
     }));
-    CHECK(freeNode.execute(database).at("canConnect").get<bool>());
+    CHECK(freeNode.execute(database)["canConnect"].asBool());
 }
 #endif

@@ -1,4 +1,4 @@
-#include "Commands/Geometry/GetProjectAABBCommand.h"
+﻿#include "Commands/Geometry/GetProjectAABBCommand.h"
 
 #include "CADacomb/Util/AABB3.h"
 #include "Database/Database.h"
@@ -98,7 +98,7 @@ TEST_CASE("GetProjectAABBCommand/EmptyProject")
     Database              database;
     GetProjectAABBCommand cmd;
 
-    nlohmann::json result = cmd.execute(database);
+    nlohmann::json result = cmd.execute(database).toJson();
     CHECK(result.at("type") == "Error");
     CHECK(result.at("command") == "GetProjectAABB");
     CHECK(result.at("errorType") == "EmptyProject");
@@ -116,7 +116,7 @@ TEST_CASE("GetProjectAABBCommand/CombinedBounds")
     database.getProject().setAssetTransformation(a2->getId(), glm::translate(glm::dmat4(1.0), glm::dvec3(2.0, 0.0, 0.0)));
 
     GetProjectAABBCommand cmd;
-    nlohmann::json        result = cmd.execute(database);
+    nlohmann::json        result = cmd.execute(database).toJson();
     CHECK(result.at("type") == "GetProjectAABB");
     CHECK(result.at("min")[0] == -2.0);
     CHECK(result.at("min")[1] == -3.0);
@@ -126,7 +126,7 @@ TEST_CASE("GetProjectAABBCommand/CombinedBounds")
     CHECK(result.at("max")[2] == 7.0);
 
     a2->setVisible(false);
-    nlohmann::json hiddenResult = cmd.execute(database);
+    nlohmann::json hiddenResult = cmd.execute(database).toJson();
     CHECK(hiddenResult.at("type") == "GetProjectAABB");
     CHECK(hiddenResult.at("max")[0] == 1.0);
     CHECK(hiddenResult.at("max")[1] == 1.0);

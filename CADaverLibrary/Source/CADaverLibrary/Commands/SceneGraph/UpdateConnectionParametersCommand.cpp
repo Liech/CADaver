@@ -1,4 +1,4 @@
-#include "Commands/SceneGraph/UpdateConnectionParametersCommand.h"
+﻿#include "Commands/SceneGraph/UpdateConnectionParametersCommand.h"
 
 #include "CADacomb/Scene/SceneGraph/SceneGraph.h"
 #include "Database/Asset.h"
@@ -149,7 +149,7 @@ TEST_CASE("UpdateConnectionParametersCommand/UpdateUndoRedoAndMerge")
       { "parentParameters",             { 0.25, 0.0 } },
       {  "childParameters",   nlohmann::json::array() }
     }));
-    nlohmann::json res1 = cmd1.execute(database);
+    nlohmann::json res1 = cmd1.execute(database).toJson();
     CHECK(res1.at("type").get<std::string>() == "UpdateConnectionParameters");
     CHECK(asset->getWorldTransform()[3].z == Catch::Approx(2.5).margin(1e-4));
 
@@ -160,7 +160,7 @@ TEST_CASE("UpdateConnectionParametersCommand/UpdateUndoRedoAndMerge")
       { "parentParameters",             { 0.75, 0.0 } },
       {  "childParameters",   nlohmann::json::array() }
     }));
-    nlohmann::json res2 = cmd2.execute(database);
+    nlohmann::json res2 = cmd2.execute(database).toJson();
     CHECK(res2.at("type").get<std::string>() == "UpdateConnectionParameters");
     CHECK(asset->getWorldTransform()[3].z == Catch::Approx(7.5).margin(1e-4));
 

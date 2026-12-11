@@ -1,4 +1,4 @@
-#include "Commands/Generator/GenerateLandscapeCommand.h"
+﻿#include "Commands/Generator/GenerateLandscapeCommand.h"
 
 #include "CADacomb/Volume/MergeStrategy/MostPrevalentExceptMergeStrategy.h"
 #include "CADacomb/Volume/SVO/Generator/SVOLandscapeGenerator.h"
@@ -147,7 +147,7 @@ TEST_CASE("GenerateLandscapeCommand/ExecuteSuccess")
       {   "caveThreshold",                0.12 },
       {  "solidThreshold",                 0.0 }
     });
-    nlohmann::json result = cmd.execute(database);
+    nlohmann::json result = cmd.execute(database).toJson();
 
     CHECK(result.at("type").get<std::string>() == "GenerateLandscape");
     std::string guidStr = result.at("assetGuid").get<std::string>();
@@ -181,7 +181,7 @@ TEST_CASE("GenerateLandscapeCommand/UndoRedo")
       {   "caveThreshold",                0.12 },
       {  "solidThreshold",                 0.0 }
     });
-    nlohmann::json result  = cmd.execute(database);
+    nlohmann::json result  = cmd.execute(database).toJson();
     std::string    guidStr = result.at("assetGuid").get<std::string>();
     CADacomb::GUID guid(guidStr);
 

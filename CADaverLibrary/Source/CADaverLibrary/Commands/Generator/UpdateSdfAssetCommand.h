@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 
 #include "CADacomb/SDF/Sdf.h"
 #include "CADacomb/Util/GUID.h"

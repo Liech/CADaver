@@ -1,4 +1,4 @@
-#include "Commands/Geometry/SplitClustersToAssetsCommand.h"
+﻿#include "Commands/Geometry/SplitClustersToAssetsCommand.h"
 
 #include "CADacomb/Triangle/Triangulation.h"
 #include "CADacomb/Util/ProgressBar.h"
@@ -261,7 +261,7 @@ TEST_CASE("SplitClustersToAssetsCommand/SplitsTwoClustersIntoSeparateAssets")
       { "componentGuid",          compGuid.toString() }
     });
 
-    nlohmann::json result = cmd.execute(db);
+    nlohmann::json result = cmd.execute(db).toJson();
     CHECK(result.at("type") == "SplitClustersToAssets");
     CHECK(result.at("createdCount") == 2);
     CHECK(db.getProject().getAssets().size() == 4);
@@ -303,7 +303,7 @@ TEST_CASE("SplitClustersToAssetsCommand/UsesFirstFaceValuesComponentWhenOmitted"
       { "assetGuid", triAsset->getId().toString() }
     });
 
-    nlohmann::json result = cmd.execute(db);
+    nlohmann::json result = cmd.execute(db).toJson();
     CHECK(result.at("type") == "SplitClustersToAssets");
     CHECK(result.at("createdCount") == 1);
     CHECK(db.getProject().getAssets().size() == 3);

@@ -1,4 +1,4 @@
-#include "Commands/TextNote/CreateTextNoteCommand.h"
+﻿#include "Commands/TextNote/CreateTextNoteCommand.h"
 
 #include "CADacomb/Scene/SceneGraph/Port/BasePort.h"
 #include "CADacomb/Scene/SceneGraph/PortConnection.h"
@@ -166,7 +166,7 @@ TEST_CASE("CreateTextNoteCommand/CreatesAttachedToParentAndSupportsUndoRedo")
       { "parent", triAsset->getId().toString() }
     }));
 
-    nlohmann::json res = cmd.execute(database);
+    nlohmann::json res = cmd.execute(database).toJson();
     REQUIRE(res.at("type").get<std::string>() == "CreateTextNote");
     CADacomb::GUID noteId(res.at("asset").get<std::string>());
     REQUIRE(database.getProject().hasAsset(noteId));

@@ -1,4 +1,4 @@
-#include "Commands/Texture/GetTexturePreviewCommand.h"
+﻿#include "Commands/Texture/GetTexturePreviewCommand.h"
 
 #include "Database/Asset/Resource/TextureResource.h"
 #include "Database/Asset/TextureAsset.h"
@@ -47,7 +47,7 @@ void GetTexturePreviewCommand::setInput(const Polyglot::Node& node)
     if (node.contains("knownSourceGuid") && node.contains("knownRevision"))
     {
         knownSourceGuid = CADacomb::GUID(node["knownSourceGuid"].asString());
-        knownRevision   = static_cast<size_t>(node["knownRevision"].asInt());
+        knownRevision   = node["knownRevision"].asSize();
         hasKnownState   = true;
     }
 }

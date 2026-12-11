@@ -1,4 +1,4 @@
-#include "Windows/ProjectExplorer/CardTextFormatter.h"
+﻿#include "Windows/ProjectExplorer/CardTextFormatter.h"
 
 #include <algorithm>
 #include <iomanip>

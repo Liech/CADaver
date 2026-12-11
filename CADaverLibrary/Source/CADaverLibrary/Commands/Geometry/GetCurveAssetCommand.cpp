@@ -1,4 +1,4 @@
-#include "Commands/Geometry/GetCurveAssetCommand.h"
+﻿#include "Commands/Geometry/GetCurveAssetCommand.h"
 
 #include "Database/Asset/Geometry/CurveAsset.h"
 #include "Database/Database.h"

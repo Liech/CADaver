@@ -1,4 +1,4 @@
-#include "Commands/Task/CancelTaskCommand.h"
+﻿#include "Commands/Task/CancelTaskCommand.h"
 
 #include "Database/Asset/ProgressBarAsset.h"
 #include "Database/Database.h"
@@ -97,7 +97,7 @@ TEST_CASE("CancelTaskCommand/NotFound")
       { "taskGuid", CADacomb::GUID::random().toString() }
     });
 
-    nlohmann::json result = cmd.execute(database);
+    nlohmann::json result = cmd.execute(database).toJson();
     CHECK(result.at("type") == "Error");
     CHECK(result.at("command") == "CancelTask");
     CHECK(result.at("errorType") == "TaskNotFound");
@@ -119,7 +119,7 @@ TEST_CASE("CancelTaskCommand/CancelSuccess")
       { "taskGuid", testTaskGuid.toString() }
     });
 
-    nlohmann::json result = cmd.execute(database);
+    nlohmann::json result = cmd.execute(database).toJson();
     CHECK(result.at("type") == "CancelTask");
     CHECK(result.at("taskGuid") == testTaskGuid.toString());
 }

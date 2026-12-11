@@ -1,4 +1,4 @@
-#include "Commands/Generator/GenerateFunctionSvoCommand.h"
+﻿#include "Commands/Generator/GenerateFunctionSvoCommand.h"
 
 #include "CADacomb/Formula/FormulaLuaEmitter.h"
 #include "Database/Asset/Geometry/VoxelAsset.h"
@@ -129,7 +129,7 @@ TEST_CASE("GenerateFunctionSvoCommand/ExecuteFormulaAndUndoRedo")
       { "dimension",                               16 },
       {   "formula", Polyglot::Node(formula.toJson()) }
     });
-    nlohmann::json result = cmd.execute(database);
+    nlohmann::json result = cmd.execute(database).toJson();
 
     CHECK(result.at("type").get<std::string>() == "GenerateFunctionSvo");
     std::string guidStr = result.at("assetGuid").get<std::string>();

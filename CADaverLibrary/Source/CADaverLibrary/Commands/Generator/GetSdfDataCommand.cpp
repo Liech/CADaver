@@ -1,4 +1,4 @@
-#include "Commands/Generator/GetSdfDataCommand.h"
+﻿#include "Commands/Generator/GetSdfDataCommand.h"
 
 #include "Database/Asset/Geometry/SdfAsset.h"
 #include "Database/Database.h"

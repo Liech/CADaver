@@ -1,4 +1,4 @@
-#include "Windows/ProjectExplorer/Cards/Joint/JointAssetCard.h"
+﻿#include "Windows/ProjectExplorer/Cards/Joint/JointAssetCard.h"
 
 #include "Execution/GatedDatabase.h"
 #include "Windows/Asset/Joint/JointBreakEditWindow.h"

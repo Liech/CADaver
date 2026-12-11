@@ -1,4 +1,4 @@
-#include "Commands/SceneGraph/ConnectNodeToPortCommand.h"
+﻿#include "Commands/SceneGraph/ConnectNodeToPortCommand.h"
 
 #include "CADacomb/Scene/SceneGraph/Port/FixedPort.h"
 #include "CADacomb/Scene/SceneGraph/Port/PortGender.h"
@@ -274,7 +274,7 @@ TEST_CASE("ConnectNodeToPortCommand/AttachesNodeAndSupportsUndoRedo")
       { "node", childAsset->getId().toString() },
       { "mode",                       "Attach" }
     }));
-    nlohmann::json res = cmd.execute(database);
+    nlohmann::json res = cmd.execute(database).toJson();
     REQUIRE(res.at("type").get<std::string>() == "ConnectNodeToPort");
     CHECK(cmd.isUndoable());
 

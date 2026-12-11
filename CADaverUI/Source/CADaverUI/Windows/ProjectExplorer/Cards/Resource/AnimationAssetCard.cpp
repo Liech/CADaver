@@ -1,4 +1,4 @@
-#include "Windows/ProjectExplorer/Cards/Resource/AnimationAssetCard.h"
+﻿#include "Windows/ProjectExplorer/Cards/Resource/AnimationAssetCard.h"
 
 #include "Execution/GatedDatabase.h"
 

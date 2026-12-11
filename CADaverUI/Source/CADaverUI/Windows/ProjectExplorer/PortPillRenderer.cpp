@@ -1,4 +1,4 @@
-#include "Windows/ProjectExplorer/PortPillRenderer.h"
+﻿#include "Windows/ProjectExplorer/PortPillRenderer.h"
 
 #include <algorithm>
 

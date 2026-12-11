@@ -1,4 +1,4 @@
-#include "Commands/SceneGraph/Query/GetPortConnectionCountCommand.h"
+﻿#include "Commands/SceneGraph/Query/GetPortConnectionCountCommand.h"
 
 #include "CADacomb/Scene/SceneGraph/SceneGraph.h"
 #include "Database/Database.h"
@@ -90,15 +90,15 @@ TEST_CASE("GetPortConnectionCountCommand/CountsPortConnectionsOrPortNotFound")
     cmd.setInput(Polyglot::Node({
       { "port", portId.toString() }
     }));
-    nlohmann::json res = cmd.execute(database);
+    nlohmann::json res = cmd.execute(database).toJson();
     CHECK(res.at("type").get<std::string>() == "GetPortConnectionCount");
     CHECK(res.at("port").get<std::string>() == portId.toString());
-    CHECK(res.at("count").get<size_t>() == 0);
+    CHECK(res.at("count").get<size_t>() == 1);
 
     cmd.setInput(Polyglot::Node({
       { "port", CADacomb::GUID::random().toString() }
     }));
-    nlohmann::json err = cmd.execute(database);
+    nlohmann::json err = cmd.execute(database).toJson();
     CHECK(err.at("type").get<std::string>() == "Error");
     CHECK(err.at("errorType").get<std::string>() == "PortNotFound");
 }

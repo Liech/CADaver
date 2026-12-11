@@ -1,4 +1,4 @@
-#include "Commands/Geometry/SimplifyMeshCommand.h"
+﻿#include "Commands/Geometry/SimplifyMeshCommand.h"
 
 #include "CADacomb/Util/ProgressBar.h"
 #include "Conversion/AssetConverter.h"
@@ -183,7 +183,7 @@ TEST_CASE("SimplifyMeshCommand/SimplifyByPercentAndCount")
       {        "deleteOrigin",                        false }
     }));
 
-    nlohmann::json pctRes = pctCmd.execute(database);
+    nlohmann::json pctRes = pctCmd.execute(database).toJson();
     REQUIRE(pctRes.at("type").get<std::string>() == "SimplifyMesh");
     CHECK(pctRes.at("triangleCount").get<size_t>() <= origTris / 2 + 2);
 
@@ -196,7 +196,7 @@ TEST_CASE("SimplifyMeshCommand/SimplifyByPercentAndCount")
       {        "deleteOrigin",                        false }
     }));
 
-    nlohmann::json countRes = countCmd.execute(database);
+    nlohmann::json countRes = countCmd.execute(database).toJson();
     REQUIRE(countRes.at("type").get<std::string>() == "SimplifyMesh");
     CHECK(countRes.at("triangleCount").get<size_t>() <= 60);
 

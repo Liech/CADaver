@@ -1,4 +1,4 @@
-#include "Commands/Geometry/CreateCurveAssetCommand.h"
+﻿#include "Commands/Geometry/CreateCurveAssetCommand.h"
 
 #include "Database/Asset/Geometry/CurveAsset.h"
 #include "Database/Database.h"
@@ -118,7 +118,7 @@ TEST_CASE("CreateCurveAssetCommand/CreateUndoRedo")
       {   "interpolate",                                                                           true }
     }));
 
-    nlohmann::json res = cmd.execute(database);
+    nlohmann::json res = cmd.execute(database).toJson();
     REQUIRE(res.at("type").get<std::string>() == "CreateCurveAsset");
     CADacomb::GUID guid(res.at("assetGuid").get<std::string>());
     REQUIRE(database.getProject().hasAsset(guid));

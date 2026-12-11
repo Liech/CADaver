@@ -1,4 +1,4 @@
-#include "Commands/SceneGraph/ConnectPortsCommand.h"
+﻿#include "Commands/SceneGraph/ConnectPortsCommand.h"
 
 #include "CADacomb/Scene/SceneGraph/Port/FixedPort.h"
 #include "Database/Asset.h"
@@ -221,7 +221,7 @@ TEST_CASE("ConnectPortsCommand/ConnectUndoAndRedo")
       {      "localOffset",         MatrixJson::toJson(translation) }
     }));
 
-    nlohmann::json res = cmd.execute(database);
+    nlohmann::json res = cmd.execute(database).toJson();
     CHECK(res.at("type").get<std::string>() == "ConnectPorts");
     CADacomb::GUID createdId(res.at("connection").get<std::string>());
     CHECK_FALSE(createdId.isEmpty());
@@ -267,7 +267,7 @@ TEST_CASE("ConnectPortsCommand/ReattachReplacesPreviousAndUndoesCleanly")
       {      "localOffset",               MatrixJson::toJson(localOffset) }
     }));
 
-    nlohmann::json res = cmd.execute(database);
+    nlohmann::json res = cmd.execute(database).toJson();
     REQUIRE(res.at("type").get<std::string>() == "ConnectPorts");
     CHECK(childAsset->getWorldTransform() == parentTransform * localOffset);
 
@@ -289,7 +289,7 @@ TEST_CASE("ConnectPortsCommand/ReattachReplacesPreviousAndUndoesCleanly")
       {        "childPort", parentNode->getPorts()[0]->getId().toString() },
       {  "childParameters",                       nlohmann::json::array() }
     }));
-    nlohmann::json err = invalidCycle.execute(database);
+    nlohmann::json err = invalidCycle.execute(database).toJson();
     CHECK(err.at("type").get<std::string>() == "Error");
     CHECK(parentAsset->getWorldTransform() == parentTransform);
     CHECK_FALSE(graph->getParentAttachment(parentAsset->getId()).expired());
