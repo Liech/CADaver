@@ -9,6 +9,7 @@
 
 #include <imgui.h>
 #include <memory>
+#include <nlohmann/json.hpp>
 
 JointAssetCard::JointAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase)
   : AssetCard(assetGuid, gatedDatabase)
@@ -124,4 +125,44 @@ void JointAssetCard::onDoubleClick(GatedDatabase&, Windows& windows) const
 std::string JointAssetCard::getIcon() const
 {
     return "Default";
+}
+
+void JointAssetCard::renderCustomBody()
+{
+    nlohmann::json res = getGatedDatabase()
+                           .execute({
+                             {    "type",         "GetJoint" },
+                             { "version",                  1 },
+                             {   "asset", getId().toString() }
+    })
+                           .toJson();
+    if (res.value("type", std::string()) != "GetJoint")
+    {
+        return;
+    }
+
+    bool        enabled   = res.value("enabled", true);
+    std::string preset    = res.value("preset", std::string());
+    std::string swingType = res.value("swingType", std::string());
+
+    ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(2.0f, 1.0f));
+    std::string checkboxLabel = "Enabled##JointEnabled_" + getId().toString();
+    if (ImGui::Checkbox(checkboxLabel.c_str(), &enabled))
+    {
+        getGatedDatabase().execute({
+          {      "type",      "UpdateJoint" },
+          {   "version",                  1 },
+          {     "asset", getId().toString() },
+          {    "preset",             preset },
+          { "swingType",          swingType },
+          {   "enabled",            enabled }
+        });
+    }
+    ImGui::PopStyleVar();
+
+    if (!preset.empty())
+    {
+        ImGui::SameLine();
+        ImGui::TextDisabled("| %s", preset.c_str());
+    }
 }

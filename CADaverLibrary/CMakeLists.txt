@@ -165,6 +165,12 @@ set(Command_TextNote_Files
 )
 source_group("Source/Commands/TextNote" FILES ${Command_TextNote_Files})
 
+set(Command_Texture_Files
+    "Source/CADaverLibrary/Commands/Texture/GetTexturePreviewCommand.h"
+    "Source/CADaverLibrary/Commands/Texture/GetTexturePreviewCommand.cpp"
+)
+source_group("Source/Commands/Texture" FILES ${Command_Texture_Files})
+
 set(Command_Physics_Files
     "Source/CADaverLibrary/Commands/Physics/CreateRigidBodyCommand.h"
     "Source/CADaverLibrary/Commands/Physics/CreateRigidBodyCommand.cpp"
@@ -657,6 +663,7 @@ set(ALL_FILES
     ${IO_AssetSaver_Files}
     ${Command_Project_Files}
     ${Command_TextNote_Files}
+    ${Command_Texture_Files}
     ${Command_Physics_Files}
     ${Command_Physics_Joint_Files}
     ${Command_Physics_Joint_Get_Files}

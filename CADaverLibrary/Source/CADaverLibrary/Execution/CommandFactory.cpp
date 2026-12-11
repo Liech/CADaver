@@ -1,4 +1,4 @@
-﻿#include "Execution/CommandFactory.h"
+#include "Execution/CommandFactory.h"
 
 #include "Commands/Conversion/ConvertCadToStlCommand.h"
 #include "Commands/Conversion/ConvertCadToSvoCommand.h"
@@ -95,6 +95,7 @@
 #include "Commands/TextNote/CreateTextNoteCommand.h"
 #include "Commands/TextNote/GetTextNoteCommand.h"
 #include "Commands/TextNote/UpdateTextNoteCommand.h"
+#include "Commands/Texture/GetTexturePreviewCommand.h"
 #include "Commands/Time/GetCurrentTimeCommand.h"
 #include "Commands/Time/StepTimeCommand.h"
 
@@ -178,6 +179,7 @@ void CommandFactory::registerCommands()
     registerCommand("UpdateSdfPreferences", []() { return std::make_unique<UpdateSdfPreferencesCommand>(); });
     registerCommand("GetAssetCount", []() { return std::make_unique<GetAssetCountCommand>(); });
     registerCommand("GetAssetInfo", []() { return std::make_unique<GetAssetInfoCommand>(); });
+    registerCommand("GetTexturePreview", []() { return std::make_unique<GetTexturePreviewCommand>(); });
     registerCommand("GetAssetNames", []() { return std::make_unique<GetAssetNamesCommand>(); });
     registerCommand("GetAssetVisibility", []() { return std::make_unique<GetAssetVisibilityCommand>(); });
     registerCommand("GetAssets", []() { return std::make_unique<GetAssetsCommand>(); });

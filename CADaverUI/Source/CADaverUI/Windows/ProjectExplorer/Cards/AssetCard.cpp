@@ -96,17 +96,16 @@ void AssetCard::render(Windows& windows)
         {
             onDoubleClick(gatedDatabase, windows);
         }
-        renderCustomBody();
-
-        float portIndent = nameStartX - ImGui::GetCursorPosX();
-        if (portIndent > 0.0f)
+        float contentIndent = nameStartX - ImGui::GetCursorPosX();
+        if (contentIndent > 0.0f)
         {
-            ImGui::Indent(portIndent);
+            ImGui::Indent(contentIndent);
         }
+        renderCustomBody();
         renderPortTags(windows);
-        if (portIndent > 0.0f)
+        if (contentIndent > 0.0f)
         {
-            ImGui::Unindent(portIndent);
+            ImGui::Unindent(contentIndent);
         }
 
         renderCardContextMenu(windows);
@@ -129,7 +128,7 @@ bool AssetCard::canHide() const
     return true;
 }
 
-void AssetCard::renderCustomBody() const {}
+void AssetCard::renderCustomBody() {}
 
 GatedDatabase& AssetCard::getGatedDatabase() const
 {

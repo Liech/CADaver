@@ -12,4 +12,5 @@ class UVAssetCard : public AssetCard
   protected:
     void        onDoubleClick(GatedDatabase& gatedDatabase, Windows& windows) const override;
     std::string getIcon() const override;
+    void        renderCustomBody() override;
 };

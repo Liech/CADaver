@@ -1,4 +1,4 @@
-﻿#pragma once
+#pragma once
 
 #include "CADacomb/Util/GUID.h"
 
@@ -31,7 +31,7 @@ class AssetCard
   protected:
     virtual void        onDoubleClick(GatedDatabase& gatedDatabase, Windows& windows) const = 0;
     virtual std::string getIcon() const                                                     = 0;
-    virtual void        renderCustomBody() const;
+    virtual void        renderCustomBody();
     GatedDatabase&      getGatedDatabase() const;
 
   private:

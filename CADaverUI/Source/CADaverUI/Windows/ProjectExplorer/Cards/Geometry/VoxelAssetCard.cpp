@@ -1,5 +1,6 @@
 #include "Windows/ProjectExplorer/Cards/Geometry/VoxelAssetCard.h"
 
+#include "Execution/GatedDatabase.h"
 #include "Windows/Conversion/Svo/SvoToStlConversionModal.h"
 #include "Windows/Conversion/Svo/SvoToStlMarchingCubesConversionModal.h"
 #include "Windows/Conversion/Svo/SvoToStlSurfaceNetsConversionModal.h"
@@ -8,6 +9,7 @@
 
 #include <imgui.h>
 #include <memory>
+#include <nlohmann/json.hpp>
 
 VoxelAssetCard::VoxelAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase)
   : AssetCard(assetGuid, gatedDatabase)
@@ -70,4 +72,25 @@ void VoxelAssetCard::onDoubleClick(GatedDatabase&, Windows&) const {}
 std::string VoxelAssetCard::getIcon() const
 {
     return "Voxel";
+}
+
+void VoxelAssetCard::renderCustomBody()
+{
+    nlohmann::json res = getGatedDatabase()
+                           .execute({
+                             {      "type",     "GetAssetInfo" },
+                             {   "version",                  1 },
+                             { "assetGuid", getId().toString() }
+    })
+                           .toJson();
+    if (res.value("type", std::string()) != "GetAssetInfo")
+    {
+        return;
+    }
+
+    uint32_t dim = res.value("dimension", static_cast<uint32_t>(0));
+    if (dim > 0)
+    {
+        ImGui::TextDisabled("%u^3", dim);
+    }
 }

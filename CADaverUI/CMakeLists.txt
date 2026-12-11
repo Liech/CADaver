@@ -291,6 +291,8 @@ set(Commands_Files
 source_group("Source/Commands" FILES ${Commands_Files})
 
 set(Windows_ProjectExplorer_Files
+    "Source/CADaverUI/Windows/ProjectExplorer/CardTextFormatter.h"
+    "Source/CADaverUI/Windows/ProjectExplorer/CardTextFormatter.cpp"
     "Source/CADaverUI/Windows/ProjectExplorer/PortPillRenderer.h"
     "Source/CADaverUI/Windows/ProjectExplorer/PortPillRenderer.cpp"
     "Source/CADaverUI/Windows/ProjectExplorer/ProjectWindow.h"

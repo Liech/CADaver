@@ -78,7 +78,7 @@ bool ProgressAssetCard::canHide() const
     return false;
 }
 
-void ProgressAssetCard::renderCustomBody() const
+void ProgressAssetCard::renderCustomBody()
 {
     nlohmann::json stateRes = getGatedDatabase()
                                 .execute({

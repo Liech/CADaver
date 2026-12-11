@@ -1,8 +1,20 @@
-﻿#include "Commands/Project/GetAssetInfoCommand.h"
+#include "Commands/Project/GetAssetInfoCommand.h"
 
 #include "Database/Asset.h"
+#include "Database/Asset/Geometry/CadAsset.h"
+#include "Database/Asset/Geometry/TriangulationAsset.h"
 #include "Database/Asset/Geometry/VoxelAsset.h"
+#include "Database/Asset/Resource/AnimationResource.h"
+#include "Database/Asset/Resource/FaceValuesResource.h"
+#include "Database/Asset/Resource/TextureResource.h"
+#include "Database/Asset/Resource/TriangulationSkinningResource.h"
+#include "Database/Asset/Resource/UVResource.h"
+#include "Database/Asset/SkeletonAsset.h"
+#include "Database/Asset/TextureAsset.h"
+#include "Database/Asset/VectorGraphicsAsset.h"
 #include "Database/Database.h"
+
+#include <unordered_set>
 
 GetAssetInfoCommand::GetAssetInfoCommand() {}
 
@@ -90,7 +102,7 @@ nlohmann::json GetAssetInfoCommand::execute(Database& database)
         dimension = voxelAsset->getSVO().getDimension();
     }
 
-    return createResponse({
+    nlohmann::json response = createResponse({
       {   "assetGuid", foundAsset->getId().toString() },
       {   "assetName",          foundAsset->getName() },
       {   "assetType",          foundAsset->getType() },
@@ -98,6 +110,91 @@ nlohmann::json GetAssetInfoCommand::execute(Database& database)
       {    "revision",      foundAsset->getRevision() },
       {   "dimension",                      dimension }
     });
+
+    if (auto triAsset = std::dynamic_pointer_cast<const TriangulationAsset>(foundAsset))
+    {
+        const CADacomb::Triangulation& tri   = triAsset->getTriangulation();
+        const glm::vec3&               color = triAsset->getMeshColor();
+        response["triangleCount"]            = tri.indices.size() / 3;
+        response["vertexCount"]              = tri.vertices.size();
+        response["meshColor"]                = { color.r, color.g, color.b };
+    }
+    else if (auto cadAsset = std::dynamic_pointer_cast<const CadAsset>(foundAsset))
+    {
+        const std::vector<size_t>& faceIndices = cadAsset->getTriangleFaceIndices();
+        std::unordered_set<size_t> uniqueFaces(faceIndices.begin(), faceIndices.end());
+        const glm::vec3&           color = cadAsset->getMeshColor();
+        response["faceCount"]            = uniqueFaces.size();
+        response["triangleCount"]        = faceIndices.empty() ? (cadAsset->getTriangulation().indices.size() / 3) : faceIndices.size();
+        response["meshColor"]            = { color.r, color.g, color.b };
+    }
+    else if (auto faceValues = std::dynamic_pointer_cast<const FaceValuesResource>(foundAsset))
+    {
+        response["faceCount"]  = faceValues->getFaceValueIndices().size();
+        response["valueCount"] = faceValues->getValues().size();
+    }
+    else if (auto uvResource = std::dynamic_pointer_cast<const UVResource>(foundAsset))
+    {
+        size_t cornerCount        = uvResource->getUVs().getCornerCount();
+        response["cornerCount"]   = cornerCount;
+        response["triangleCount"] = cornerCount / 3;
+    }
+    else if (auto skeletonAsset = std::dynamic_pointer_cast<const SkeletonAsset>(foundAsset))
+    {
+        response["boneCount"] = skeletonAsset->getSkeleton().getJointCount();
+    }
+    else if (auto animResource = std::dynamic_pointer_cast<const AnimationResource>(foundAsset))
+    {
+        response["trackCount"] = animResource->getClip().getTracks().size();
+        response["duration"]   = animResource->getClip().getDuration();
+        response["looping"]    = animResource->isLooping();
+    }
+    else if (auto skinResource = std::dynamic_pointer_cast<const TriangulationSkinningResource>(foundAsset))
+    {
+        const CADacomb::Animation::TriangulationSkinning& skinning = skinResource->getSkinning();
+        size_t                                            maxBone  = 0;
+        bool                                              hasBone  = false;
+        for (const CADacomb::Animation::VertexSkinWeights& vw : skinning.getAllVertexWeights())
+        {
+            const glm::uvec4& indices = vw.getJointIndices();
+            const glm::dvec4& weights = vw.getWeights();
+            for (int k = 0; k < 4; ++k)
+            {
+                if (weights[k] > 0.0)
+                {
+                    if (!hasBone || indices[k] > maxBone)
+                    {
+                        maxBone = indices[k];
+                        hasBone = true;
+                    }
+                }
+            }
+        }
+        response["vertexCount"] = skinning.getVertexCount();
+        response["boneCount"]   = hasBone ? (maxBone + 1) : 0;
+    }
+    else if (auto texResource = std::dynamic_pointer_cast<const TextureResource>(foundAsset))
+    {
+        response["width"]  = texResource->getTexture().getWidth();
+        response["height"] = texResource->getTexture().getHeight();
+    }
+    else if (auto texAsset = std::dynamic_pointer_cast<const TextureAsset>(foundAsset))
+    {
+        response["worldWidth"]  = texAsset->getWorldSize().x;
+        response["worldHeight"] = texAsset->getWorldSize().y;
+    }
+    else if (auto vecAsset = std::dynamic_pointer_cast<const VectorGraphicsAsset>(foundAsset))
+    {
+        const CADacomb::VectorGraphics::VectorGraphics& vg = vecAsset->getVectorGraphics();
+        response["elementCount"]                           = vg.getElements().size();
+        response["hasViewBox"]                             = vg.hasViewBox();
+        response["viewBoxWidth"]                           = vg.getViewBoxSize().x;
+        response["viewBoxHeight"]                          = vg.getViewBoxSize().y;
+        response["worldWidth"]                             = vecAsset->getWorldSize().x;
+        response["worldHeight"]                            = vecAsset->getWorldSize().y;
+    }
+
+    return response;
 }
 
 #ifdef ISTESTPROJECT

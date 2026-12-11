@@ -1,13 +1,16 @@
 #include "Windows/ProjectExplorer/Cards/Geometry/SdfAssetCard.h"
 
+#include "Execution/GatedDatabase.h"
 #include "Windows/Asset/SdfEditWindow.h"
 #include "Windows/Conversion/Sdf/SdfToStlConversionModal.h"
 #include "Windows/Conversion/Sdf/SdfToSvoConversionModal.h"
 #include "Windows/IO/SaveAssetWindow.h"
+#include "Windows/ProjectExplorer/CardTextFormatter.h"
 #include "Windows/Windows.h"
 
 #include <imgui.h>
 #include <memory>
+#include <nlohmann/json.hpp>
 
 SdfAssetCard::SdfAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase)
   : AssetCard(assetGuid, gatedDatabase)
@@ -79,4 +82,29 @@ void SdfAssetCard::onDoubleClick(GatedDatabase&, Windows& windows) const
 std::string SdfAssetCard::getIcon() const
 {
     return "Sdf";
+}
+
+void SdfAssetCard::renderCustomBody()
+{
+    nlohmann::json res = getGatedDatabase()
+                           .execute({
+                             {      "type",       "GetSdfData" },
+                             {   "version",                  1 },
+                             { "assetGuid", getId().toString() }
+    })
+                           .toJson();
+    if (res.value("type", std::string()) != "GetSdfData")
+    {
+        return;
+    }
+
+    if (res.contains("sdf") && res["sdf"].contains("Formula") && res["sdf"]["Formula"].contains("Expression"))
+    {
+        std::string expr    = res["sdf"]["Formula"]["Expression"].get<std::string>();
+        std::string preview = CardTextFormatter::formatSingleLinePreview(expr, 48);
+        if (!preview.empty())
+        {
+            ImGui::TextDisabled("%s", preview.c_str());
+        }
+    }
 }

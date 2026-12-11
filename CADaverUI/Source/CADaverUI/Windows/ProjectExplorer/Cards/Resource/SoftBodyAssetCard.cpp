@@ -1,10 +1,12 @@
 #include "Windows/ProjectExplorer/Cards/Resource/SoftBodyAssetCard.h"
 
+#include "Execution/GatedDatabase.h"
 #include "Windows/Asset/SoftBodyEditWindow.h"
 #include "Windows/Windows.h"
 
 #include <imgui.h>
 #include <memory>
+#include <nlohmann/json.hpp>
 
 SoftBodyAssetCard::SoftBodyAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase)
   : AssetCard(assetGuid, gatedDatabase)
@@ -46,4 +48,23 @@ std::string SoftBodyAssetCard::getIcon() const
 bool SoftBodyAssetCard::canHide() const
 {
     return false;
+}
+
+void SoftBodyAssetCard::renderCustomBody()
+{
+    nlohmann::json res = getGatedDatabase()
+                           .execute({
+                             {    "type",      "GetSoftBody" },
+                             { "version",                  1 },
+                             {   "asset", getId().toString() }
+    })
+                           .toJson();
+    if (res.value("type", std::string()) != "GetSoftBody")
+    {
+        return;
+    }
+
+    std::string mode = res.value("mode", std::string());
+    double      mass = res.value("mass", 0.0);
+    ImGui::TextDisabled("%s | %.3g kg", mode.c_str(), mass);
 }

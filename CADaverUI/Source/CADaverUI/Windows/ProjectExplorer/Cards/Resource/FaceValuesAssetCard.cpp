@@ -2,6 +2,7 @@
 
 #include "Execution/GatedDatabase.h"
 #include "Windows/Conversion/Cad/ConvertClusteringToCadWindow.h"
+#include "Windows/ProjectExplorer/CardTextFormatter.h"
 #include "Windows/Windows.h"
 
 #include <imgui.h>
@@ -69,4 +70,23 @@ void FaceValuesAssetCard::onDoubleClick(GatedDatabase&, Windows&) const {}
 std::string FaceValuesAssetCard::getIcon() const
 {
     return "FaceValuesResource";
+}
+
+void FaceValuesAssetCard::renderCustomBody()
+{
+    nlohmann::json res = getGatedDatabase()
+                           .execute({
+                             {      "type",     "GetAssetInfo" },
+                             {   "version",                  1 },
+                             { "assetGuid", getId().toString() }
+    })
+                           .toJson();
+    if (res.value("type", std::string()) != "GetAssetInfo")
+    {
+        return;
+    }
+
+    size_t faceCount  = res.value("faceCount", static_cast<size_t>(0));
+    size_t valueCount = res.value("valueCount", static_cast<size_t>(0));
+    ImGui::TextDisabled("for %s faces | %s values", CardTextFormatter::formatCount(faceCount).c_str(), CardTextFormatter::formatCount(valueCount).c_str());
 }
