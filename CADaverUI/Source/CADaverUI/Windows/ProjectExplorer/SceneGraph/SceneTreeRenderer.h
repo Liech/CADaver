@@ -2,6 +2,7 @@
 
 #include "CADacomb/Util/GUID.h"
 #include "Windows/ProjectExplorer/Cards/AssetCardFactory.h"
+#include "Windows/ProjectExplorer/SvgIconRenderer.h"
 
 #include <cstddef>
 #include <glm/glm.hpp>
@@ -42,6 +43,7 @@ class SceneTreeRenderer
     bool matchesFilterRecursive(GatedDatabase& gatedDatabase, const SceneGraphViewModel& model, size_t nodeIndex, std::unordered_set<size_t>& visited) const;
     bool matchesFilter(GatedDatabase& gatedDatabase, const CADacomb::GUID& nodeId) const;
 
+    SvgIconRenderer                 iconRenderer;
     AssetCardFactory                cardFactory;
     std::unordered_set<std::string> collapsedNodes;
     std::string                     filter;
