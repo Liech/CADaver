@@ -3,7 +3,6 @@
 #include "Execution/GatedDatabase.h"
 #include "Windows/Project/ProgressWindow.h"
 #include "Windows/Project/TaskNotificationModal.h"
-#include "Windows/ProjectExplorer/SceneGraph/SceneGraphNodeItem.h"
 #include "Windows/Windows.h"
 
 #include <imgui.h>
@@ -17,7 +16,7 @@ ProgressAssetCard::ProgressAssetCard(const CADacomb::GUID& assetGuid, GatedDatab
 
 ProgressAssetCard::~ProgressAssetCard() {}
 
-bool ProgressAssetCard::renderContextMenu(GatedDatabase& gatedDatabase, Windows& windows, const SceneGraphNodeItem& node) const
+bool ProgressAssetCard::renderContextMenu(GatedDatabase& gatedDatabase, Windows& windows) const
 {
     const CADacomb::GUID& assetGuid = getId();
 
@@ -40,7 +39,7 @@ bool ProgressAssetCard::renderContextMenu(GatedDatabase& gatedDatabase, Windows&
                                            { "assetGuid", assetGuid.toString() }
         })
                                          .toJson();
-        std::string    operationName = stateRes.value("operationName", node.getName());
+        std::string    operationName = stateRes.value("operationName", getName());
 
         gatedDatabase.execute({
           {      "type",         "CancelTask" },
@@ -59,7 +58,7 @@ bool ProgressAssetCard::renderContextMenu(GatedDatabase& gatedDatabase, Windows&
     return true;
 }
 
-void ProgressAssetCard::onDoubleClick(GatedDatabase&, Windows& windows, const SceneGraphNodeItem&) const
+void ProgressAssetCard::onDoubleClick(GatedDatabase&, Windows& windows) const
 {
     windows.open("Progress");
     auto window = std::dynamic_pointer_cast<ProgressWindow>(windows.get("Progress"));

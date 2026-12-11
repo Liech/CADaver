@@ -7,7 +7,7 @@ TriangulationSkinningAssetCard::TriangulationSkinningAssetCard(const CADacomb::G
 
 TriangulationSkinningAssetCard::~TriangulationSkinningAssetCard() {}
 
-void TriangulationSkinningAssetCard::onDoubleClick(GatedDatabase&, Windows&, const SceneGraphNodeItem&) const {}
+void TriangulationSkinningAssetCard::onDoubleClick(GatedDatabase&, Windows&) const {}
 
 std::string TriangulationSkinningAssetCard::getIcon() const
 {

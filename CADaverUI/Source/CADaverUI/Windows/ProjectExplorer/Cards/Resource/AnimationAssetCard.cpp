@@ -7,7 +7,7 @@ AnimationAssetCard::AnimationAssetCard(const CADacomb::GUID& assetGuid, GatedDat
 
 AnimationAssetCard::~AnimationAssetCard() {}
 
-void AnimationAssetCard::onDoubleClick(GatedDatabase&, Windows&, const SceneGraphNodeItem&) const {}
+void AnimationAssetCard::onDoubleClick(GatedDatabase&, Windows&) const {}
 
 std::string AnimationAssetCard::getIcon() const
 {

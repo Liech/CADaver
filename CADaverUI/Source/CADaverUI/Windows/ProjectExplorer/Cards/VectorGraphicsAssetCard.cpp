@@ -13,7 +13,7 @@ VectorGraphicsAssetCard::VectorGraphicsAssetCard(const CADacomb::GUID& assetGuid
 
 VectorGraphicsAssetCard::~VectorGraphicsAssetCard() {}
 
-void VectorGraphicsAssetCard::renderContextMenuItems(GatedDatabase&, Windows& windows, const SceneGraphViewModel&, const SceneGraphNodeItem&) const
+void VectorGraphicsAssetCard::renderContextMenuItems(GatedDatabase&, Windows& windows, const SceneGraphViewModel&) const
 {
     if (ImGui::MenuItem("Save..."))
     {
@@ -28,7 +28,7 @@ void VectorGraphicsAssetCard::renderContextMenuItems(GatedDatabase&, Windows& wi
     ImGui::Separator();
 }
 
-void VectorGraphicsAssetCard::onDoubleClick(GatedDatabase&, Windows&, const SceneGraphNodeItem&) const {}
+void VectorGraphicsAssetCard::onDoubleClick(GatedDatabase&, Windows&) const {}
 
 std::string VectorGraphicsAssetCard::getIcon() const
 {

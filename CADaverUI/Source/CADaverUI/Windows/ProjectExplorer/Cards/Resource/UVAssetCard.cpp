@@ -7,7 +7,7 @@ UVAssetCard::UVAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDa
 
 UVAssetCard::~UVAssetCard() {}
 
-void UVAssetCard::onDoubleClick(GatedDatabase&, Windows&, const SceneGraphNodeItem&) const {}
+void UVAssetCard::onDoubleClick(GatedDatabase&, Windows&) const {}
 
 std::string UVAssetCard::getIcon() const
 {

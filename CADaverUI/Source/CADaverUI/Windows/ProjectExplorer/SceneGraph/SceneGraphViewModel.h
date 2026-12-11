@@ -1,19 +1,17 @@
 ﻿#pragma once
 
-#include "CADacomb/Scene/SceneGraph/Port/PortColorRegistry.h"
-#include "CADacomb/Scene/SceneGraph/Port/PortFactory.h"
 #include "CADacomb/Util/GUID.h"
 #include "Windows/ProjectExplorer/SceneGraph/SceneGraphConnectionItem.h"
-#include "Windows/ProjectExplorer/SceneGraph/SceneGraphNodeItem.h"
 
 #include <cstddef>
 #include <limits>
+#include <string>
 #include <unordered_map>
 #include <vector>
 
 class GatedDatabase;
 
-// Queries SceneGraph, Assets, and Selection via GatedDatabase and builds a UI-ready graph model.
+// Queries the SceneGraph via GatedDatabase and exposes node GUIDs and connections.
 class SceneGraphViewModel
 {
   public:
@@ -23,8 +21,7 @@ class SceneGraphViewModel
     void refresh(GatedDatabase& gatedDatabase);
 
     const CADacomb::GUID&                        getRootNode() const;
-    const std::vector<SceneGraphNodeItem>&       getNodes() const;
-    std::vector<SceneGraphNodeItem>&             getNodes();
+    const std::vector<CADacomb::GUID>&           getNodes() const;
     const std::vector<SceneGraphConnectionItem>& getConnections() const;
     bool                                         hasNode(const CADacomb::GUID& nodeId) const;
     size_t                                       getNodeIndex(const CADacomb::GUID& nodeId) const;
@@ -33,12 +30,8 @@ class SceneGraphViewModel
     CADacomb::GUID                               findParentAttachment(const CADacomb::GUID& childNodeId) const;
 
   private:
-    static ImU32 toImU32(const glm::u8vec4& color);
-
-    CADacomb::SceneGraph::PortFactory       portFactory;
-    CADacomb::SceneGraph::PortColorRegistry portColors;
     CADacomb::GUID                          rootNode;
-    std::vector<SceneGraphNodeItem>         nodes;
+    std::vector<CADacomb::GUID>             nodes;
     std::vector<SceneGraphConnectionItem>   connections;
     std::unordered_map<std::string, size_t> nodeIndexByGuid;
     const GatedDatabase*                    lastDatabase      = nullptr;

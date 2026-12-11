@@ -13,7 +13,7 @@ TextureAssetCard::TextureAssetCard(const CADacomb::GUID& assetGuid, GatedDatabas
 
 TextureAssetCard::~TextureAssetCard() {}
 
-void TextureAssetCard::renderContextMenuItems(GatedDatabase&, Windows& windows, const SceneGraphViewModel&, const SceneGraphNodeItem&) const
+void TextureAssetCard::renderContextMenuItems(GatedDatabase&, Windows& windows, const SceneGraphViewModel&) const
 {
     if (ImGui::MenuItem("Save..."))
     {
@@ -28,7 +28,7 @@ void TextureAssetCard::renderContextMenuItems(GatedDatabase&, Windows& windows, 
     ImGui::Separator();
 }
 
-void TextureAssetCard::onDoubleClick(GatedDatabase&, Windows&, const SceneGraphNodeItem&) const {}
+void TextureAssetCard::onDoubleClick(GatedDatabase&, Windows&) const {}
 
 std::string TextureAssetCard::getIcon() const
 {

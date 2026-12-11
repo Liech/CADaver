@@ -1,7 +1,6 @@
 #include "Windows/ProjectExplorer/Cards/Resource/SoftBodyAssetCard.h"
 
 #include "Windows/Asset/SoftBodyEditWindow.h"
-#include "Windows/ProjectExplorer/SceneGraph/SceneGraphNodeItem.h"
 #include "Windows/Windows.h"
 
 #include <imgui.h>
@@ -14,7 +13,7 @@ SoftBodyAssetCard::SoftBodyAssetCard(const CADacomb::GUID& assetGuid, GatedDatab
 
 SoftBodyAssetCard::~SoftBodyAssetCard() {}
 
-void SoftBodyAssetCard::renderContextMenuItems(GatedDatabase&, Windows& windows, const SceneGraphViewModel&, const SceneGraphNodeItem&) const
+void SoftBodyAssetCard::renderContextMenuItems(GatedDatabase&, Windows& windows, const SceneGraphViewModel&) const
 {
     if (ImGui::MenuItem("Edit SoftBody..."))
     {
@@ -29,7 +28,7 @@ void SoftBodyAssetCard::renderContextMenuItems(GatedDatabase&, Windows& windows,
     ImGui::Separator();
 }
 
-void SoftBodyAssetCard::onDoubleClick(GatedDatabase&, Windows& windows, const SceneGraphNodeItem&) const
+void SoftBodyAssetCard::onDoubleClick(GatedDatabase&, Windows& windows) const
 {
     windows.open("SoftBodyEdit");
     auto editWindow = std::dynamic_pointer_cast<SoftBodyEditWindow>(windows.get("SoftBodyEdit"));

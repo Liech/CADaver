@@ -5,7 +5,6 @@
 #include "Windows/Asset/Joint/JointEditWindow.h"
 #include "Windows/Asset/Joint/JointLimitEditWindow.h"
 #include "Windows/Asset/Joint/JointMotorEditWindow.h"
-#include "Windows/ProjectExplorer/SceneGraph/SceneGraphNodeItem.h"
 #include "Windows/Windows.h"
 
 #include <imgui.h>
@@ -18,7 +17,7 @@ JointAssetCard::JointAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& g
 
 JointAssetCard::~JointAssetCard() {}
 
-void JointAssetCard::renderContextMenuItems(GatedDatabase& gatedDatabase, Windows& windows, const SceneGraphViewModel&, const SceneGraphNodeItem&) const
+void JointAssetCard::renderContextMenuItems(GatedDatabase& gatedDatabase, Windows& windows, const SceneGraphViewModel&) const
 {
     if (ImGui::MenuItem("Edit Joint..."))
     {
@@ -113,7 +112,7 @@ void JointAssetCard::renderContextMenuItems(GatedDatabase& gatedDatabase, Window
     ImGui::Separator();
 }
 
-void JointAssetCard::onDoubleClick(GatedDatabase&, Windows& windows, const SceneGraphNodeItem&) const
+void JointAssetCard::onDoubleClick(GatedDatabase&, Windows& windows) const
 {
     windows.open("JointEdit");
     if (auto editWindow = std::dynamic_pointer_cast<JointEditWindow>(windows.get("JointEdit")))

@@ -2,12 +2,11 @@
 
 #include "CADacomb/Scene/SceneGraph/ConnectionMode.h"
 #include "Execution/GatedDatabase.h"
-#include "Windows/ProjectExplorer/PortTag/PortTag.h"
-#include "Windows/ProjectExplorer/PortTag/PortTagFactory.h"
 #include "Windows/Windows.h"
 
 #include <cstring>
 #include <imgui.h>
+#include <nlohmann/json.hpp>
 
 ProjectWindow::ProjectWindow() {}
 
@@ -77,21 +76,7 @@ void ProjectWindow::render()
                 ImGui::OpenPopup("ProjectWindowContextMenu");
             }
 
-            CADacomb::GUID     clickedPortNodeId;
-            SceneGraphPortItem clickedPort;
-            if (treeRenderer.consumePortClick(clickedPortNodeId, clickedPort) && viewModel.hasNode(clickedPortNodeId))
-            {
-                std::unique_ptr<PortTag> tag = PortTagFactory::getInstance().getTag(clickedPort.getPortObject(), *gatedDatabase);
-                if (tag->hasContextMenu())
-                {
-                    contextPortNode = clickedPortNodeId;
-                    contextPort     = clickedPort;
-                    ImGui::OpenPopup("ProjectWindowPortMenu");
-                }
-            }
-
             renderContextMenu();
-            renderPortContextMenu();
             renderRenamePopup();
         }
         ImGui::EndChild();
@@ -126,26 +111,33 @@ void ProjectWindow::renderContextMenu()
         return;
     }
 
-    const SceneGraphNodeItem& node = viewModel.getNodes()[viewModel.getNodeIndex(contextNode)];
-    if (node.getIsRoot())
+    if (contextNode == viewModel.getRootNode())
     {
         ImGui::TextDisabled("Scene Root");
         ImGui::EndPopup();
         return;
     }
 
-    std::unique_ptr<AssetCard> card = treeRenderer.getCardFactory().getCard(node.getAssetType(), node.getNode(), *gatedDatabase);
-    if (card->renderContextMenu(*gatedDatabase, *windows, node))
+    nlohmann::json             infoRes   = gatedDatabase
+                                             ->execute({
+                                               {      "type",         "GetAssetInfo" },
+                                               {   "version",                      1 },
+                                               { "assetGuid", contextNode.toString() }
+    })
+                                             .toJson();
+    std::string                assetType = infoRes.at("type").get<std::string>() == "GetAssetInfo" ? infoRes.at("assetType").get<std::string>() : "Node";
+    std::unique_ptr<AssetCard> card      = treeRenderer.getCardFactory().getCard(assetType, contextNode, *gatedDatabase);
+    if (card->renderContextMenu(*gatedDatabase, *windows))
     {
         ImGui::EndPopup();
         return;
     }
 
-    card->renderContextMenuItems(*gatedDatabase, *windows, viewModel, node);
+    card->renderContextMenuItems(*gatedDatabase, *windows, viewModel);
 
     if (ImGui::MenuItem("Rename..."))
     {
-        renameBuffer    = node.getName();
+        renameBuffer    = card->getName();
         openRenamePopup = true;
     }
 
@@ -158,15 +150,23 @@ void ProjectWindow::renderContextMenu()
         });
     }
 
-    if (node.getHasVisualRepresentation())
+    if (card->canHide())
     {
-        if (ImGui::MenuItem(node.getVisible() ? "Hide Subtree" : "Show Subtree"))
+        nlohmann::json visRes  = gatedDatabase
+                                   ->execute({
+                                     {      "type",   "GetAssetVisibility" },
+                                     {   "version",                      1 },
+                                     { "assetGuid", contextNode.toString() }
+        })
+                                   .toJson();
+        bool           visible = visRes.at("visible").get<bool>();
+        if (ImGui::MenuItem(visible ? "Hide Subtree" : "Show Subtree"))
         {
             gatedDatabase->execute({
               {      "type",   "SetAssetVisibility" },
               {   "version",                      1 },
               { "assetGuid", contextNode.toString() },
-              {   "visible",     !node.getVisible() },
+              {   "visible",               !visible },
               { "recursive",                   true }
             });
         }
@@ -199,22 +199,6 @@ void ProjectWindow::renderContextMenu()
           {   "version",                      1 },
           { "assetGuid", contextNode.toString() }
         });
-    }
-
-    ImGui::EndPopup();
-}
-
-void ProjectWindow::renderPortContextMenu()
-{
-    if (!ImGui::BeginPopup("ProjectWindowPortMenu"))
-    {
-        return;
-    }
-
-    if (viewModel.hasNode(contextPortNode))
-    {
-        std::unique_ptr<PortTag> tag = PortTagFactory::getInstance().getTag(contextPort.getPortObject(), *gatedDatabase);
-        tag->renderContextMenu(*windows);
     }
 
     ImGui::EndPopup();

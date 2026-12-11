@@ -7,7 +7,7 @@ SkeletonAssetCard::SkeletonAssetCard(const CADacomb::GUID& assetGuid, GatedDatab
 
 SkeletonAssetCard::~SkeletonAssetCard() {}
 
-void SkeletonAssetCard::onDoubleClick(GatedDatabase&, Windows&, const SceneGraphNodeItem&) const {}
+void SkeletonAssetCard::onDoubleClick(GatedDatabase&, Windows&) const {}
 
 std::string SkeletonAssetCard::getIcon() const
 {

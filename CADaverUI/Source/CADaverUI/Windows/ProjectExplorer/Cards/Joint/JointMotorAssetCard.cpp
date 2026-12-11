@@ -1,7 +1,6 @@
 #include "Windows/ProjectExplorer/Cards/Joint/JointMotorAssetCard.h"
 
 #include "Windows/Asset/Joint/JointMotorEditWindow.h"
-#include "Windows/ProjectExplorer/SceneGraph/SceneGraphNodeItem.h"
 #include "Windows/Windows.h"
 
 #include <imgui.h>
@@ -14,7 +13,7 @@ JointMotorAssetCard::JointMotorAssetCard(const CADacomb::GUID& assetGuid, GatedD
 
 JointMotorAssetCard::~JointMotorAssetCard() {}
 
-void JointMotorAssetCard::renderContextMenuItems(GatedDatabase&, Windows& windows, const SceneGraphViewModel&, const SceneGraphNodeItem&) const
+void JointMotorAssetCard::renderContextMenuItems(GatedDatabase&, Windows& windows, const SceneGraphViewModel&) const
 {
     if (ImGui::MenuItem("Edit Joint Motor..."))
     {
@@ -27,7 +26,7 @@ void JointMotorAssetCard::renderContextMenuItems(GatedDatabase&, Windows& window
     ImGui::Separator();
 }
 
-void JointMotorAssetCard::onDoubleClick(GatedDatabase&, Windows& windows, const SceneGraphNodeItem&) const
+void JointMotorAssetCard::onDoubleClick(GatedDatabase&, Windows& windows) const
 {
     windows.open("JointMotorEdit");
     if (auto w = std::dynamic_pointer_cast<JointMotorEditWindow>(windows.get("JointMotorEdit")))

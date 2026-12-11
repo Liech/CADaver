@@ -4,7 +4,6 @@
 #include "Windows/Conversion/Svo/SvoToStlMarchingCubesConversionModal.h"
 #include "Windows/Conversion/Svo/SvoToStlSurfaceNetsConversionModal.h"
 #include "Windows/IO/SaveAssetWindow.h"
-#include "Windows/ProjectExplorer/SceneGraph/SceneGraphNodeItem.h"
 #include "Windows/Windows.h"
 
 #include <imgui.h>
@@ -17,7 +16,7 @@ VoxelAssetCard::VoxelAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& g
 
 VoxelAssetCard::~VoxelAssetCard() {}
 
-void VoxelAssetCard::renderContextMenuItems(GatedDatabase&, Windows& windows, const SceneGraphViewModel&, const SceneGraphNodeItem&) const
+void VoxelAssetCard::renderContextMenuItems(GatedDatabase&, Windows& windows, const SceneGraphViewModel&) const
 {
     const CADacomb::GUID& assetGuid = getId();
 
@@ -66,7 +65,7 @@ void VoxelAssetCard::renderContextMenuItems(GatedDatabase&, Windows& windows, co
     ImGui::Separator();
 }
 
-void VoxelAssetCard::onDoubleClick(GatedDatabase&, Windows&, const SceneGraphNodeItem&) const {}
+void VoxelAssetCard::onDoubleClick(GatedDatabase&, Windows&) const {}
 
 std::string VoxelAssetCard::getIcon() const
 {

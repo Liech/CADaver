@@ -4,7 +4,6 @@
 #include "Windows/Conversion/Sdf/SdfToStlConversionModal.h"
 #include "Windows/Conversion/Sdf/SdfToSvoConversionModal.h"
 #include "Windows/IO/SaveAssetWindow.h"
-#include "Windows/ProjectExplorer/SceneGraph/SceneGraphNodeItem.h"
 #include "Windows/Windows.h"
 
 #include <imgui.h>
@@ -17,7 +16,7 @@ SdfAssetCard::SdfAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gated
 
 SdfAssetCard::~SdfAssetCard() {}
 
-void SdfAssetCard::renderContextMenuItems(GatedDatabase&, Windows& windows, const SceneGraphViewModel&, const SceneGraphNodeItem&) const
+void SdfAssetCard::renderContextMenuItems(GatedDatabase&, Windows& windows, const SceneGraphViewModel&) const
 {
     const CADacomb::GUID& assetGuid = getId();
 
@@ -67,7 +66,7 @@ void SdfAssetCard::renderContextMenuItems(GatedDatabase&, Windows& windows, cons
     ImGui::Separator();
 }
 
-void SdfAssetCard::onDoubleClick(GatedDatabase&, Windows& windows, const SceneGraphNodeItem&) const
+void SdfAssetCard::onDoubleClick(GatedDatabase&, Windows& windows) const
 {
     windows.open("SdfEdit");
     auto window = std::dynamic_pointer_cast<SdfEditWindow>(windows.get("SdfEdit"));

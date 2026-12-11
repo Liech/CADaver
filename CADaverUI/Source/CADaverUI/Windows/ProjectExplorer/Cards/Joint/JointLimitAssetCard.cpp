@@ -1,7 +1,6 @@
 #include "Windows/ProjectExplorer/Cards/Joint/JointLimitAssetCard.h"
 
 #include "Windows/Asset/Joint/JointLimitEditWindow.h"
-#include "Windows/ProjectExplorer/SceneGraph/SceneGraphNodeItem.h"
 #include "Windows/Windows.h"
 
 #include <imgui.h>
@@ -14,7 +13,7 @@ JointLimitAssetCard::JointLimitAssetCard(const CADacomb::GUID& assetGuid, GatedD
 
 JointLimitAssetCard::~JointLimitAssetCard() {}
 
-void JointLimitAssetCard::renderContextMenuItems(GatedDatabase&, Windows& windows, const SceneGraphViewModel&, const SceneGraphNodeItem&) const
+void JointLimitAssetCard::renderContextMenuItems(GatedDatabase&, Windows& windows, const SceneGraphViewModel&) const
 {
     if (ImGui::MenuItem("Edit Joint Limit..."))
     {
@@ -27,7 +26,7 @@ void JointLimitAssetCard::renderContextMenuItems(GatedDatabase&, Windows& window
     ImGui::Separator();
 }
 
-void JointLimitAssetCard::onDoubleClick(GatedDatabase&, Windows& windows, const SceneGraphNodeItem&) const
+void JointLimitAssetCard::onDoubleClick(GatedDatabase&, Windows& windows) const
 {
     windows.open("JointLimitEdit");
     if (auto w = std::dynamic_pointer_cast<JointLimitEditWindow>(windows.get("JointLimitEdit")))

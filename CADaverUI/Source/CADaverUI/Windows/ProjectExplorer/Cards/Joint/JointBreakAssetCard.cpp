@@ -1,7 +1,6 @@
 #include "Windows/ProjectExplorer/Cards/Joint/JointBreakAssetCard.h"
 
 #include "Windows/Asset/Joint/JointBreakEditWindow.h"
-#include "Windows/ProjectExplorer/SceneGraph/SceneGraphNodeItem.h"
 #include "Windows/Windows.h"
 
 #include <imgui.h>
@@ -14,7 +13,7 @@ JointBreakAssetCard::JointBreakAssetCard(const CADacomb::GUID& assetGuid, GatedD
 
 JointBreakAssetCard::~JointBreakAssetCard() {}
 
-void JointBreakAssetCard::renderContextMenuItems(GatedDatabase&, Windows& windows, const SceneGraphViewModel&, const SceneGraphNodeItem&) const
+void JointBreakAssetCard::renderContextMenuItems(GatedDatabase&, Windows& windows, const SceneGraphViewModel&) const
 {
     if (ImGui::MenuItem("Edit Joint Break..."))
     {
@@ -27,7 +26,7 @@ void JointBreakAssetCard::renderContextMenuItems(GatedDatabase&, Windows& window
     ImGui::Separator();
 }
 
-void JointBreakAssetCard::onDoubleClick(GatedDatabase&, Windows& windows, const SceneGraphNodeItem&) const
+void JointBreakAssetCard::onDoubleClick(GatedDatabase&, Windows& windows) const
 {
     windows.open("JointBreakEdit");
     if (auto w = std::dynamic_pointer_cast<JointBreakEditWindow>(windows.get("JointBreakEdit")))

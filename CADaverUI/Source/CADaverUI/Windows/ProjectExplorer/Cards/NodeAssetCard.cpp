@@ -7,7 +7,7 @@ NodeAssetCard::NodeAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gat
 
 NodeAssetCard::~NodeAssetCard() {}
 
-void NodeAssetCard::onDoubleClick(GatedDatabase&, Windows&, const SceneGraphNodeItem&) const {}
+void NodeAssetCard::onDoubleClick(GatedDatabase&, Windows&) const {}
 
 std::string NodeAssetCard::getIcon() const
 {

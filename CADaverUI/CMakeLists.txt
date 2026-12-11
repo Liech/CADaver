@@ -401,8 +401,6 @@ source_group("Source/Windows/ProjectExplorer/PortTag/Joint" FILES ${Windows_Proj
 set(Windows_ProjectExplorer_SceneGraph_Files
     "Source/CADaverUI/Windows/ProjectExplorer/SceneGraph/SceneGraphConnectionItem.h"
     "Source/CADaverUI/Windows/ProjectExplorer/SceneGraph/SceneGraphConnectionItem.cpp"
-    "Source/CADaverUI/Windows/ProjectExplorer/SceneGraph/SceneGraphNodeItem.h"
-    "Source/CADaverUI/Windows/ProjectExplorer/SceneGraph/SceneGraphNodeItem.cpp"
     "Source/CADaverUI/Windows/ProjectExplorer/SceneGraph/SceneGraphPortItem.h"
     "Source/CADaverUI/Windows/ProjectExplorer/SceneGraph/SceneGraphPortItem.cpp"
     "Source/CADaverUI/Windows/ProjectExplorer/SceneGraph/SceneGraphViewModel.h"

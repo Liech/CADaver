@@ -7,7 +7,7 @@ CurveAssetCard::CurveAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& g
 
 CurveAssetCard::~CurveAssetCard() {}
 
-void CurveAssetCard::onDoubleClick(GatedDatabase&, Windows&, const SceneGraphNodeItem&) const {}
+void CurveAssetCard::onDoubleClick(GatedDatabase&, Windows&) const {}
 
 std::string CurveAssetCard::getIcon() const
 {

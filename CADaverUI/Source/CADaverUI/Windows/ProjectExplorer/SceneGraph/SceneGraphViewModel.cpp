@@ -1,18 +1,12 @@
 ﻿#include "Windows/ProjectExplorer/SceneGraph/SceneGraphViewModel.h"
 
 #include "CADacomb/Scene/SceneGraph/ConnectionMode.h"
-#include "CADacomb/Scene/SceneGraph/Port/Port.h"
-#include "Database/Port/CadaverPorts.h"
 #include "Execution/GatedDatabase.h"
 
 #include <nlohmann/json.hpp>
 #include <unordered_set>
 
-SceneGraphViewModel::SceneGraphViewModel()
-  : portFactory(CadaverPorts::createPortFactory())
-  , portColors(CadaverPorts::createPortColorRegistry())
-{
-}
+SceneGraphViewModel::SceneGraphViewModel() {}
 
 SceneGraphViewModel::~SceneGraphViewModel() {}
 
@@ -39,100 +33,16 @@ void SceneGraphViewModel::refresh(GatedDatabase& gatedDatabase)
         return;
     }
 
-    nlohmann::json assetsRes = gatedDatabase
-                                 .execute({
-                                   {    "type", "GetAssets" },
-                                   { "version",           1 }
-    })
-                                 .toJson();
-
-    nlohmann::json selectedRes = gatedDatabase
-                                   .execute({
-                                     {    "type", "GetSelectedAssets" },
-                                     { "version",                   1 }
-    })
-                                   .toJson();
-
-    std::unordered_map<std::string, nlohmann::json> assetByGuid;
-    for (const nlohmann::json& assetJson : assetsRes.at("assets"))
-    {
-        assetByGuid[assetJson.at("assetGuid").get<std::string>()] = assetJson;
-    }
-
-    std::unordered_set<std::string> selectedGuids;
-    for (const nlohmann::json& selGuid : selectedRes.at("assetGuids"))
-    {
-        selectedGuids.insert(selGuid.get<std::string>());
-    }
-
     const nlohmann::json& sceneGraphJson = graphRes.at("sceneGraph");
     rootNode                             = CADacomb::GUID(sceneGraphJson.at("RootNodeId").get<std::string>());
 
     for (const nlohmann::json& nodeJson : sceneGraphJson.at("Nodes"))
     {
-        std::string    nodeIdStr = nodeJson.at("Id").get<std::string>();
-        CADacomb::GUID nodeId(nodeIdStr);
-
-        SceneGraphNodeItem item;
-        item.setNode(nodeId);
-        item.setIsRoot(nodeId == rootNode);
-        item.setSelected(selectedGuids.find(nodeIdStr) != selectedGuids.end());
-
-        if (item.getIsRoot())
-        {
-            item.setName("Root");
-            item.setAssetType("SceneRoot");
-            item.setVisible(true);
-        }
-        else
-        {
-            std::unordered_map<std::string, nlohmann::json>::const_iterator it = assetByGuid.find(nodeIdStr);
-            if (it != assetByGuid.end())
-            {
-                item.setName(it->second.at("name").get<std::string>());
-                item.setAssetType(it->second.at("type").get<std::string>());
-                item.setVisible(it->second.at("visible").get<bool>());
-                item.setHasVisualRepresentation(it->second.at("hasVisualRepresentation").get<bool>());
-            }
-            else
-            {
-                item.setName(nodeIdStr);
-                item.setAssetType("Node");
-                item.setVisible(true);
-            }
-        }
-
-        for (const nlohmann::json& portJson : nodeJson.at("Ports"))
-        {
-            std::shared_ptr<CADacomb::SceneGraph::Port> portObj = portFactory.fromJson(portJson);
-
-            SceneGraphPortItem portItem;
-            portItem.setPort(portObj->getId());
-            portItem.setName(portObj->getName());
-            portItem.setClassName(portObj->getClassName());
-            portItem.setType(portObj->getType());
-            portItem.setGender(portObj->getGender());
-            portItem.setColor(toImU32(portColors.getColor(portObj->getType())));
-            portItem.setMaxAttachments(portObj->getMaxAttachments());
-            portItem.setMaxLinks(portObj->getMaxLinks());
-            portItem.setDefaultParameters(portObj->getDefaultParameters());
-            portItem.setPortObject(portObj);
-
-            if (portObj->getGender() == CADacomb::SceneGraph::PortGender::Male)
-            {
-                item.getInputPorts().push_back(std::move(portItem));
-            }
-            else
-            {
-                item.getOutputPorts().push_back(std::move(portItem));
-            }
-        }
-
+        std::string nodeIdStr      = nodeJson.at("Id").get<std::string>();
         nodeIndexByGuid[nodeIdStr] = nodes.size();
-        nodes.push_back(std::move(item));
+        nodes.emplace_back(nodeIdStr);
     }
 
-    std::unordered_set<std::string> attachedChildren;
     for (const nlohmann::json& connJson : sceneGraphJson.at("Connections"))
     {
         std::string parentStr     = connJson.at("ParentNodeId").get<std::string>();
@@ -147,60 +57,16 @@ void SceneGraphViewModel::refresh(GatedDatabase& gatedDatabase)
             continue;
         }
 
-        size_t                                 parentIdx = parentIt->second;
-        size_t                                 childIdx  = childIt->second;
-        CADacomb::GUID                         parentPortGuid(parentPortStr);
-        CADacomb::GUID                         childPortGuid(childPortStr);
-        const std::vector<SceneGraphPortItem>& parentOutputs   = nodes[parentIdx].getOutputPorts();
-        const std::vector<SceneGraphPortItem>& childInputs     = nodes[childIdx].getInputPorts();
-        size_t                                 parentSlotIndex = parentOutputs.size();
-        size_t                                 childSlotIndex  = childInputs.size();
-
-        for (size_t i = 0; i < parentOutputs.size(); i++)
-        {
-            if (parentOutputs[i].getPort() == parentPortGuid)
-            {
-                parentSlotIndex = i;
-                break;
-            }
-        }
-        for (size_t i = 0; i < childInputs.size(); i++)
-        {
-            if (childInputs[i].getPort() == childPortGuid)
-            {
-                childSlotIndex = i;
-                break;
-            }
-        }
-
-        if (parentSlotIndex >= parentOutputs.size() || childSlotIndex >= childInputs.size())
-        {
-            continue;
-        }
-
-        CADacomb::SceneGraph::ConnectionMode mode = CADacomb::SceneGraph::connectionModeFromString(connJson.at("Mode").get<std::string>());
-        attachedChildren.insert(childStr);
-
         SceneGraphConnectionItem connItem;
         connItem.setConnection(CADacomb::GUID(connJson.at("Id").get<std::string>()));
-        connItem.setMode(mode);
+        connItem.setMode(CADacomb::SceneGraph::connectionModeFromString(connJson.at("Mode").get<std::string>()));
         connItem.setParent(CADacomb::GUID(parentStr));
-        connItem.setParentPort(parentPortGuid);
+        connItem.setParentPort(CADacomb::GUID(parentPortStr));
         connItem.setChild(CADacomb::GUID(childStr));
-        connItem.setChildPort(childPortGuid);
-        connItem.setParentNodeIndex(parentIdx);
-        connItem.setParentOutputSlotIndex(parentSlotIndex);
-        connItem.setChildNodeIndex(childIdx);
-        connItem.setChildInputSlotIndex(childSlotIndex);
+        connItem.setChildPort(CADacomb::GUID(childPortStr));
+        connItem.setParentNodeIndex(parentIt->second);
+        connItem.setChildNodeIndex(childIt->second);
         connections.push_back(std::move(connItem));
-    }
-
-    for (SceneGraphNodeItem& nodeItem : nodes)
-    {
-        if (!nodeItem.getIsRoot() && attachedChildren.find(nodeItem.getNode().toString()) == attachedChildren.end())
-        {
-            nodeItem.setIsFree(true);
-        }
     }
 
     lastDatabase      = &gatedDatabase;
@@ -212,12 +78,7 @@ const CADacomb::GUID& SceneGraphViewModel::getRootNode() const
     return rootNode;
 }
 
-const std::vector<SceneGraphNodeItem>& SceneGraphViewModel::getNodes() const
-{
-    return nodes;
-}
-
-std::vector<SceneGraphNodeItem>& SceneGraphViewModel::getNodes()
+const std::vector<CADacomb::GUID>& SceneGraphViewModel::getNodes() const
 {
     return nodes;
 }
@@ -252,10 +113,16 @@ std::vector<size_t> SceneGraphViewModel::getAttachedChildren(size_t parentNodeIn
 
 std::vector<size_t> SceneGraphViewModel::getFreeRootIndices() const
 {
+    std::unordered_set<size_t> connectedChildren;
+    for (const SceneGraphConnectionItem& conn : connections)
+    {
+        connectedChildren.insert(conn.getChildNodeIndex());
+    }
+
     std::vector<size_t> result;
     for (size_t i = 0; i < nodes.size(); i++)
     {
-        if (nodes[i].getIsFree())
+        if (nodes[i] != rootNode && connectedChildren.find(i) == connectedChildren.end())
         {
             result.push_back(i);
         }
@@ -273,11 +140,6 @@ CADacomb::GUID SceneGraphViewModel::findParentAttachment(const CADacomb::GUID& c
         }
     }
     return CADacomb::GUID();
-}
-
-ImU32 SceneGraphViewModel::toImU32(const glm::u8vec4& color)
-{
-    return IM_COL32(color.r, color.g, color.b, color.a);
 }
 
 #ifdef ISTESTPROJECT
@@ -319,9 +181,9 @@ TEST_CASE("SceneGraphViewModel/RefreshesRootAttachedAndFreeNodes")
     CHECK(model.getConnections().size() == 1);
     REQUIRE(model.hasNode(cubeGuid));
     REQUIRE(model.hasNode(noteGuid));
-    CHECK_FALSE(model.getNodes()[model.getNodeIndex(cubeGuid)].getIsFree());
-    CHECK(model.getNodes()[model.getNodeIndex(noteGuid)].getIsFree());
-    CHECK(model.getFreeRootIndices().size() == 1);
+    std::vector<size_t> freeRoots = model.getFreeRootIndices();
+    REQUIRE(freeRoots.size() == 1);
+    CHECK(model.getNodes()[freeRoots[0]] == noteGuid);
 }
 
 TEST_CASE("SceneGraphViewModel/AttachedTextNoteIsNotFree")
@@ -347,7 +209,6 @@ TEST_CASE("SceneGraphViewModel/AttachedTextNoteIsNotFree")
     model.refresh(gatedDatabase);
 
     REQUIRE(model.hasNode(noteGuid));
-    CHECK_FALSE(model.getNodes()[model.getNodeIndex(noteGuid)].getIsFree());
     CHECK(model.getFreeRootIndices().empty());
     CHECK(model.getAttachedChildren(model.getNodeIndex(cubeGuid)).size() == 1);
 }
@@ -375,7 +236,6 @@ TEST_CASE("SceneGraphViewModel/LinkedPhysicsResourceIsNotFree")
     model.refresh(gatedDatabase);
 
     REQUIRE(model.hasNode(rbGuid));
-    CHECK_FALSE(model.getNodes()[model.getNodeIndex(rbGuid)].getIsFree());
     CHECK(model.getFreeRootIndices().empty());
 }
 #endif

@@ -1,12 +1,13 @@
 ﻿#include "Windows/ProjectExplorer/SceneGraph/SceneTreeRenderer.h"
 
 #include "CADacomb/Scene/SceneGraph/ConnectionMode.h"
+#include "CADacomb/Scene/SceneGraph/Port/Port.h"
+#include "CADacomb/Scene/SceneGraph/Port/PortFactory.h"
+#include "Database/Port/CadaverPorts.h"
 #include "Execution/GatedDatabase.h"
 #include "Windows/ProjectExplorer/PortTag/PortTag.h"
 #include "Windows/ProjectExplorer/PortTag/PortTagFactory.h"
 #include "Windows/ProjectExplorer/SceneGraph/SceneGraphConnectionItem.h"
-#include "Windows/ProjectExplorer/SceneGraph/SceneGraphNodeItem.h"
-#include "Windows/ProjectExplorer/SceneGraph/SceneGraphPortItem.h"
 #include "Windows/ProjectExplorer/SceneGraph/SceneGraphViewModel.h"
 
 #include <algorithm>
@@ -79,18 +80,6 @@ bool SceneTreeRenderer::consumeRightClickNode(CADacomb::GUID& outNodeId)
     return true;
 }
 
-bool SceneTreeRenderer::consumePortClick(CADacomb::GUID& outNodeId, SceneGraphPortItem& outPort)
-{
-    if (!hasPortClick)
-    {
-        return false;
-    }
-    hasPortClick = false;
-    outNodeId    = clickedPortNode;
-    outPort      = clickedPort;
-    return true;
-}
-
 AssetCardFactory& SceneTreeRenderer::getCardFactory()
 {
     return cardFactory;
@@ -112,7 +101,7 @@ void SceneTreeRenderer::renderNodeCard(GatedDatabase&              gatedDatabase
     if (!filter.empty())
     {
         std::unordered_set<size_t> filterVisited;
-        if (!matchesFilterRecursive(model, nodeIndex, filterVisited))
+        if (!matchesFilterRecursive(gatedDatabase, model, nodeIndex, filterVisited))
         {
             return;
         }
@@ -120,29 +109,28 @@ void SceneTreeRenderer::renderNodeCard(GatedDatabase&              gatedDatabase
 
     activePath.insert(nodeIndex);
 
-    const SceneGraphNodeItem&  node = model.getNodes()[nodeIndex];
-    std::unique_ptr<AssetCard> card = cardFactory.getCard(node.getAssetType(), node.getNode(), gatedDatabase);
+    const CADacomb::GUID&      nodeId    = model.getNodes()[nodeIndex];
+    nlohmann::json             infoRes   = gatedDatabase
+                                             .execute({
+                                               {      "type",    "GetAssetInfo" },
+                                               {   "version",                 1 },
+                                               { "assetGuid", nodeId.toString() }
+    })
+                                             .toJson();
+    std::string                assetType = infoRes.at("type").get<std::string>() == "GetAssetInfo" ? infoRes.at("assetType").get<std::string>() : "Node";
+    std::unique_ptr<AssetCard> card      = cardFactory.getCard(assetType, nodeId, gatedDatabase);
 
     card->render(
-      gatedDatabase,
       windows,
       model,
       nodeIndex,
       borderColor,
       disconnectLinkId,
-      iconRenderer,
       collapsedNodes,
       [this](const CADacomb::GUID& clickedId)
       {
           rightClickNode = clickedId;
           hasRightClick  = true;
-      },
-      [this, &gatedDatabase, &model](const CADacomb::GUID& draggedId, const SceneGraphNodeItem& targetNode) { handleDropOnNode(gatedDatabase, model, draggedId, targetNode); },
-      [this](const CADacomb::GUID& clickedNodeId, const SceneGraphPortItem& port)
-      {
-          clickedPortNode = clickedNodeId;
-          clickedPort     = port;
-          hasPortClick    = true;
       },
       [this, &gatedDatabase, &windows, &model, &activePath](size_t childIndex, ImU32 childBorderColor, const CADacomb::GUID& childLinkId)
       { renderNodeCard(gatedDatabase, windows, model, childIndex, childBorderColor, childLinkId, activePath); });
@@ -162,17 +150,24 @@ void SceneTreeRenderer::handleSceneHeaderDropTarget(GatedDatabase& gatedDatabase
         CADacomb::GUID draggedId(std::string(static_cast<const char*>(payload->Data)));
         if (model.hasNode(model.getRootNode()) && model.hasNode(draggedId))
         {
-            const SceneGraphNodeItem& rootNode = model.getNodes()[model.getNodeIndex(model.getRootNode())];
-            if (!rootNode.getOutputPorts().empty())
+            nlohmann::json portsRes = gatedDatabase
+                                        .execute({
+                                          {    "type",                 "GetNodePorts" },
+                                          { "version",                              1 },
+                                          {    "node", model.getRootNode().toString() }
+            })
+                                        .toJson();
+            if (portsRes.at("type").get<std::string>() == "GetNodePorts" && !portsRes.at("ports").empty())
             {
-                const SceneGraphPortItem& rootPort = rootNode.getOutputPorts()[0];
-                std::unique_ptr<PortTag>  tag      = PortTagFactory::getInstance().getTag(rootPort.getPortObject(), gatedDatabase);
+                CADacomb::SceneGraph::PortFactory           portFactory = CadaverPorts::createPortFactory();
+                std::shared_ptr<CADacomb::SceneGraph::Port> rootPort    = portFactory.fromJson(portsRes.at("ports")[0]);
+                std::unique_ptr<PortTag>                    tag         = PortTagFactory::getInstance().getTag(rootPort, gatedDatabase);
                 gatedDatabase.execute({
-                  {    "type",           "ConnectNodeToPort" },
-                  { "version",                             1 },
-                  {    "port", rootPort.getPort().toString() },
-                  {    "node",          draggedId.toString() },
-                  {    "mode",           tag->getModeLabel() }
+                  {    "type",          "ConnectNodeToPort" },
+                  { "version",                            1 },
+                  {    "port", rootPort->getId().toString() },
+                  {    "node",         draggedId.toString() },
+                  {    "mode",          tag->getModeLabel() }
                 });
             }
         }
@@ -192,16 +187,22 @@ void SceneTreeRenderer::detachNode(GatedDatabase& gatedDatabase, const SceneGrap
             {
                 if (conn.getParent() != model.getRootNode() && model.hasNode(model.getRootNode()))
                 {
-                    const SceneGraphNodeItem& rootNode = model.getNodes()[model.getNodeIndex(model.getRootNode())];
-                    if (!rootNode.getOutputPorts().empty())
+                    nlohmann::json portsRes = gatedDatabase
+                                                .execute({
+                                                  {    "type",                 "GetNodePorts" },
+                                                  { "version",                              1 },
+                                                  {    "node", model.getRootNode().toString() }
+                    })
+                                                .toJson();
+                    if (portsRes.at("type").get<std::string>() == "GetNodePorts" && !portsRes.at("ports").empty())
                     {
-                        const SceneGraphPortItem& rootPort = rootNode.getOutputPorts()[0];
+                        std::string rootPortId = portsRes.at("ports")[0].at("Id").get<std::string>();
                         gatedDatabase.execute({
                           {                   "type",                 "ConnectPorts" },
                           {                "version",                              1 },
                           {                   "mode",                       "Attach" },
-                          {                 "parent",  rootNode.getNode().toString() },
-                          {             "parentPort",  rootPort.getPort().toString() },
+                          {                 "parent", model.getRootNode().toString() },
+                          {             "parentPort",                     rootPortId },
                           {       "parentParameters",        nlohmann::json::array() },
                           {                  "child",              nodeId.toString() },
                           {              "childPort", conn.getChildPort().toString() },
@@ -245,55 +246,7 @@ void SceneTreeRenderer::handleDetachDropTarget(GatedDatabase& gatedDatabase, con
     ImGui::EndDragDropTarget();
 }
 
-void SceneTreeRenderer::handleDropOnNode(GatedDatabase& gatedDatabase, const SceneGraphViewModel& model, const CADacomb::GUID& draggedNodeId, const SceneGraphNodeItem& targetNode)
-{
-    if (!model.hasNode(draggedNodeId))
-    {
-        return;
-    }
-
-    const SceneGraphNodeItem& draggedNode = model.getNodes()[model.getNodeIndex(draggedNodeId)];
-
-    for (const SceneGraphPortItem& targetPort : targetNode.getOutputPorts())
-    {
-        for (const SceneGraphPortItem& draggedPort : draggedNode.getInputPorts())
-        {
-            if (targetPort.getType() == draggedPort.getType())
-            {
-                std::unique_ptr<PortTag> tag = PortTagFactory::getInstance().getTag(targetPort.getPortObject(), gatedDatabase);
-                gatedDatabase.execute({
-                  {    "type",             "ConnectNodeToPort" },
-                  { "version",                               1 },
-                  {    "port", targetPort.getPort().toString() },
-                  {    "node",        draggedNodeId.toString() },
-                  {    "mode",             tag->getModeLabel() }
-                });
-                return;
-            }
-        }
-    }
-
-    for (const SceneGraphPortItem& targetPort : targetNode.getInputPorts())
-    {
-        for (const SceneGraphPortItem& draggedPort : draggedNode.getOutputPorts())
-        {
-            if (targetPort.getType() == draggedPort.getType())
-            {
-                std::unique_ptr<PortTag> tag = PortTagFactory::getInstance().getTag(targetPort.getPortObject(), gatedDatabase);
-                gatedDatabase.execute({
-                  {    "type",             "ConnectNodeToPort" },
-                  { "version",                               1 },
-                  {    "port", targetPort.getPort().toString() },
-                  {    "node",        draggedNodeId.toString() },
-                  {    "mode",             tag->getModeLabel() }
-                });
-                return;
-            }
-        }
-    }
-}
-
-bool SceneTreeRenderer::matchesFilterRecursive(const SceneGraphViewModel& model, size_t nodeIndex, std::unordered_set<size_t>& visited) const
+bool SceneTreeRenderer::matchesFilterRecursive(GatedDatabase& gatedDatabase, const SceneGraphViewModel& model, size_t nodeIndex, std::unordered_set<size_t>& visited) const
 {
     if (visited.find(nodeIndex) != visited.end())
     {
@@ -301,15 +254,15 @@ bool SceneTreeRenderer::matchesFilterRecursive(const SceneGraphViewModel& model,
     }
     visited.insert(nodeIndex);
 
-    const SceneGraphNodeItem& node = model.getNodes()[nodeIndex];
-    if (matchesFilter(node))
+    const CADacomb::GUID& nodeId = model.getNodes()[nodeIndex];
+    if (matchesFilter(gatedDatabase, nodeId))
     {
         return true;
     }
 
     for (const SceneGraphConnectionItem& conn : model.getConnections())
     {
-        if (conn.getParent() == node.getNode() && matchesFilterRecursive(model, conn.getChildNodeIndex(), visited))
+        if (conn.getParent() == nodeId && matchesFilterRecursive(gatedDatabase, model, conn.getChildNodeIndex(), visited))
         {
             return true;
         }
@@ -317,20 +270,26 @@ bool SceneTreeRenderer::matchesFilterRecursive(const SceneGraphViewModel& model,
     return false;
 }
 
-bool SceneTreeRenderer::matchesFilter(const SceneGraphNodeItem& node) const
+bool SceneTreeRenderer::matchesFilter(GatedDatabase& gatedDatabase, const CADacomb::GUID& nodeId) const
 {
     if (filter.empty())
     {
         return true;
     }
 
+    nlohmann::json infoRes   = gatedDatabase
+                                 .execute({
+                                   {      "type",    "GetAssetInfo" },
+                                   {   "version",                 1 },
+                                   { "assetGuid", nodeId.toString() }
+    })
+                                 .toJson();
+    std::string    lowerName = infoRes.at("type").get<std::string>() == "GetAssetInfo" ? infoRes.at("assetName").get<std::string>() : nodeId.toString();
+    std::string    lowerType = infoRes.at("type").get<std::string>() == "GetAssetInfo" ? infoRes.at("assetType").get<std::string>() : "Node";
+
     std::string lowerFilter = filter;
     std::transform(lowerFilter.begin(), lowerFilter.end(), lowerFilter.begin(), [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
-
-    std::string lowerName = node.getName();
     std::transform(lowerName.begin(), lowerName.end(), lowerName.begin(), [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
-
-    std::string lowerType = node.getAssetType();
     std::transform(lowerType.begin(), lowerType.end(), lowerType.begin(), [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
 
     return lowerName.find(lowerFilter) != std::string::npos || lowerType.find(lowerFilter) != std::string::npos;

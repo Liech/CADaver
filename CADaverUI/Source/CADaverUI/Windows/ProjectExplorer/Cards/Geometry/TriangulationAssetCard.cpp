@@ -5,7 +5,6 @@
 #include "Windows/Conversion/Svo/StlToSvoConversionModal.h"
 #include "Windows/Geometry/SimplifyMeshWindow.h"
 #include "Windows/IO/SaveAssetWindow.h"
-#include "Windows/ProjectExplorer/SceneGraph/SceneGraphNodeItem.h"
 #include "Windows/Windows.h"
 
 #include <imgui.h>
@@ -18,7 +17,7 @@ TriangulationAssetCard::TriangulationAssetCard(const CADacomb::GUID& assetGuid, 
 
 TriangulationAssetCard::~TriangulationAssetCard() {}
 
-void TriangulationAssetCard::renderContextMenuItems(GatedDatabase&, Windows& windows, const SceneGraphViewModel&, const SceneGraphNodeItem&) const
+void TriangulationAssetCard::renderContextMenuItems(GatedDatabase&, Windows& windows, const SceneGraphViewModel&) const
 {
     const CADacomb::GUID& assetGuid = getId();
 
@@ -77,7 +76,7 @@ void TriangulationAssetCard::renderContextMenuItems(GatedDatabase&, Windows& win
     ImGui::Separator();
 }
 
-void TriangulationAssetCard::onDoubleClick(GatedDatabase&, Windows&, const SceneGraphNodeItem&) const {}
+void TriangulationAssetCard::onDoubleClick(GatedDatabase&, Windows&) const {}
 
 std::string TriangulationAssetCard::getIcon() const
 {

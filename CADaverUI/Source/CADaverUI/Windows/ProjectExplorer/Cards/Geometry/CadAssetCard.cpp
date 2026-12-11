@@ -3,7 +3,6 @@
 #include "Windows/Conversion/Cad/CadToStlConversionModal.h"
 #include "Windows/Conversion/Cad/CadToSvoConversionModal.h"
 #include "Windows/IO/SaveAssetWindow.h"
-#include "Windows/ProjectExplorer/SceneGraph/SceneGraphNodeItem.h"
 #include "Windows/Windows.h"
 
 #include <imgui.h>
@@ -16,7 +15,7 @@ CadAssetCard::CadAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gated
 
 CadAssetCard::~CadAssetCard() {}
 
-void CadAssetCard::renderContextMenuItems(GatedDatabase&, Windows& windows, const SceneGraphViewModel&, const SceneGraphNodeItem&) const
+void CadAssetCard::renderContextMenuItems(GatedDatabase&, Windows& windows, const SceneGraphViewModel&) const
 {
     const CADacomb::GUID& assetGuid = getId();
 
@@ -56,7 +55,7 @@ void CadAssetCard::renderContextMenuItems(GatedDatabase&, Windows& windows, cons
     ImGui::Separator();
 }
 
-void CadAssetCard::onDoubleClick(GatedDatabase&, Windows&, const SceneGraphNodeItem&) const {}
+void CadAssetCard::onDoubleClick(GatedDatabase&, Windows&) const {}
 
 std::string CadAssetCard::getIcon() const
 {

@@ -10,8 +10,6 @@
 #include "Windows/ProjectExplorer/PortTag/PortTag.h"
 #include "Windows/ProjectExplorer/PortTag/PortTagFactory.h"
 #include "Windows/ProjectExplorer/SceneGraph/SceneGraphConnectionItem.h"
-#include "Windows/ProjectExplorer/SceneGraph/SceneGraphNodeItem.h"
-#include "Windows/ProjectExplorer/SceneGraph/SceneGraphPortItem.h"
 #include "Windows/ProjectExplorer/SceneGraph/SceneGraphViewModel.h"
 #include "Windows/ProjectExplorer/SvgIconRenderer.h"
 
@@ -22,7 +20,7 @@
 #include <unordered_map>
 #include <vector>
 
-SvgIconRenderer AssetCard::titleIconRenderer;
+SvgIconRenderer AssetCard::iconRenderer;
 
 AssetCard::AssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase)
   : assetGuid(assetGuid)
@@ -69,27 +67,22 @@ std::vector<std::unique_ptr<PortTag>> AssetCard::getPortTags() const
     return tags;
 }
 
-void AssetCard::render(GatedDatabase&                                                               gatedDatabase,
-                       Windows&                                                                     windows,
-                       const SceneGraphViewModel&                                                   model,
-                       size_t                                                                       nodeIndex,
-                       ImU32                                                                        borderColor,
-                       const CADacomb::GUID&                                                        disconnectLinkId,
-                       SvgIconRenderer&                                                             iconRenderer,
-                       std::unordered_set<std::string>&                                             collapsedNodes,
-                       const std::function<void(const CADacomb::GUID&)>&                            onRightClick,
-                       const std::function<void(const CADacomb::GUID&, const SceneGraphNodeItem&)>& onDropOnNode,
-                       const std::function<void(const CADacomb::GUID&, const SceneGraphPortItem&)>&,
+void AssetCard::render(Windows&                   windows,
+                       const SceneGraphViewModel& model,
+                       size_t,
+                       ImU32                                                            borderColor,
+                       const CADacomb::GUID&                                            disconnectLinkId,
+                       std::unordered_set<std::string>&                                 collapsedNodes,
+                       const std::function<void(const CADacomb::GUID&)>&                onRightClick,
                        const std::function<void(size_t, ImU32, const CADacomb::GUID&)>& onRenderChildCard) const
 {
-    const SceneGraphNodeItem& node      = model.getNodes()[nodeIndex];
-    std::string               nodeIdStr = node.getNode().toString();
+    std::string nodeIdStr = assetGuid.toString();
 
     std::vector<const SceneGraphConnectionItem*> attachConns;
     std::vector<const SceneGraphConnectionItem*> linkConns;
     for (const SceneGraphConnectionItem& conn : model.getConnections())
     {
-        if (conn.getParent() == node.getNode())
+        if (conn.getParent() == assetGuid)
         {
             if (conn.getMode() == CADacomb::SceneGraph::ConnectionMode::Attach)
             {
@@ -102,12 +95,20 @@ void AssetCard::render(GatedDatabase&                                           
         }
     }
 
-    bool hasSubtree = !attachConns.empty() || !linkConns.empty();
-    bool isExpanded = collapsedNodes.find(nodeIdStr) == collapsedNodes.end();
+    bool           hasSubtree = !attachConns.empty() || !linkConns.empty();
+    bool           isExpanded = collapsedNodes.find(nodeIdStr) == collapsedNodes.end();
+    nlohmann::json selRes     = gatedDatabase
+                                  .execute({
+                                    {      "type", "GetAssetSelection" },
+                                    {   "version",                   1 },
+                                    { "assetGuid",           nodeIdStr }
+    })
+                                  .toJson();
+    bool           isSelected = selRes.at("type").get<std::string>() == "GetAssetSelection";
 
-    ImU32 cardBg     = node.getSelected() ? IM_COL32(36, 52, 74, 240) : IM_COL32(18, 20, 24, 235);
-    ImU32 cardBorder = node.getSelected() ? IM_COL32(110, 175, 255, 255) : borderColor;
-    float borderSize = (borderColor != IM_COL32(60, 65, 75, 220) || node.getSelected()) ? 1.6f : 1.0f;
+    ImU32 cardBg     = isSelected ? IM_COL32(36, 52, 74, 240) : IM_COL32(18, 20, 24, 235);
+    ImU32 cardBorder = isSelected ? IM_COL32(110, 175, 255, 255) : borderColor;
+    float borderSize = (borderColor != IM_COL32(60, 65, 75, 220) || isSelected) ? 1.6f : 1.0f;
 
     ImGui::PushStyleColor(ImGuiCol_ChildBg, cardBg);
     ImGui::PushStyleColor(ImGuiCol_Border, cardBorder);
@@ -121,78 +122,12 @@ void AssetCard::render(GatedDatabase&                                           
     {
         if (hasSubtree)
         {
-            if (iconRenderer.renderCollapseButton("##Collapse_" + nodeIdStr, isExpanded, true))
-            {
-                if (isExpanded)
-                {
-                    collapsedNodes.insert(nodeIdStr);
-                }
-                else
-                {
-                    collapsedNodes.erase(nodeIdStr);
-                }
-                isExpanded = !isExpanded;
-            }
-            ImGui::SameLine(0.0f, 4.0f);
+            renderCollapseButton(isExpanded, collapsedNodes);
         }
 
         float nameStartX = renderTitle();
-
-        if (!node.getIsRoot() && ImGui::IsItemClicked(ImGuiMouseButton_Left))
-        {
-            const ImGuiIO& io = ImGui::GetIO();
-            gatedDatabase.execute({
-              {       "type",                                             "SelectAsset" },
-              {    "version",                                                         1 },
-              {  "assetGuid",                                                 nodeIdStr },
-              {       "mode", io.KeyCtrl ? "Remove" : (io.KeyShift ? "Add" : "Replace") },
-              { "subObjects",                                                   nullptr }
-            });
-        }
-
-        if (!node.getIsRoot() && ImGui::IsItemHovered() && ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left))
-        {
-            onDoubleClick(gatedDatabase, windows, node);
-        }
-
-        if (ImGui::IsItemClicked(ImGuiMouseButton_Right) && onRightClick)
-        {
-            onRightClick(node.getNode());
-        }
-
-        if (!node.getIsRoot() && ImGui::BeginDragDropSource(ImGuiDragDropFlags_SourceAllowNullID))
-        {
-            ImGui::SetDragDropPayload("SCENEGRAPH_NODE", nodeIdStr.c_str(), nodeIdStr.size() + 1);
-            ImGui::TextUnformatted(node.getName().c_str());
-            ImGui::EndDragDropSource();
-        }
-
-        if (ImGui::BeginDragDropTarget())
-        {
-            if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload("SCENEGRAPH_NODE"))
-            {
-                CADacomb::GUID draggedId(std::string(static_cast<const char*>(payload->Data)));
-                if (draggedId != node.getNode() && onDropOnNode)
-                {
-                    onDropOnNode(draggedId, node);
-                }
-            }
-            ImGui::EndDragDropTarget();
-        }
-
-        if (!disconnectLinkId.isEmpty())
-        {
-            ImGui::SameLine(ImGui::GetWindowContentRegionMax().x - ImGui::GetTextLineHeight());
-            if (iconRenderer.renderUnlinkButton("##Unlink_" + disconnectLinkId.toString()))
-            {
-                gatedDatabase.execute({
-                  {       "type",           "DisconnectPorts" },
-                  {    "version",                           1 },
-                  { "connection", disconnectLinkId.toString() }
-                });
-            }
-        }
-
+        handleTitleInteractions(windows, onRightClick);
+        renderUnlinkButton(disconnectLinkId);
         renderCustomBody();
 
         float portIndent = nameStartX - ImGui::GetCursorPosX();
@@ -208,61 +143,7 @@ void AssetCard::render(GatedDatabase&                                           
 
         if (hasSubtree && isExpanded)
         {
-            ImGui::Spacing();
-            ImVec2 railStart = ImGui::GetCursorScreenPos();
-            ImGui::Indent(14.0f);
-
-            for (const SceneGraphConnectionItem* conn : attachConns)
-            {
-                ImU32 portCol = IM_COL32(128, 128, 128, 255);
-                for (const SceneGraphPortItem& port : node.getOutputPorts())
-                {
-                    if (port.getPort() == conn->getParentPort())
-                    {
-                        portCol = PortTagFactory::getInstance().getTag(port.getPortObject(), gatedDatabase)->getColor();
-                        break;
-                    }
-                }
-                onRenderChildCard(conn->getChildNodeIndex(), portCol, CADacomb::GUID());
-            }
-
-            for (const SceneGraphConnectionItem* conn : linkConns)
-            {
-                ImU32 portCol = IM_COL32(128, 128, 128, 255);
-                for (const SceneGraphPortItem& port : node.getOutputPorts())
-                {
-                    if (port.getPort() == conn->getParentPort())
-                    {
-                        portCol = PortTagFactory::getInstance().getTag(port.getPortObject(), gatedDatabase)->getColor();
-                        break;
-                    }
-                }
-                onRenderChildCard(conn->getChildNodeIndex(), portCol, conn->getConnection());
-            }
-
-            ImGui::Unindent(14.0f);
-            ImVec2 afterSubtree = ImGui::GetCursorScreenPos();
-            float  railHeight   = afterSubtree.y - railStart.y - ImGui::GetStyle().ItemSpacing.y;
-            if (railHeight > 4.0f)
-            {
-                ImGui::SetCursorScreenPos(railStart);
-                bool railClicked = ImGui::InvisibleButton(("##CollapseRail_" + nodeIdStr).c_str(), ImVec2(10.0f, railHeight));
-                bool railHovered = ImGui::IsItemHovered();
-
-                ImDrawList* draw    = ImGui::GetWindowDrawList();
-                float       lineX   = railStart.x + 4.0f;
-                ImU32       railCol = railHovered ? IM_COL32(215, 230, 250, 255) : IM_COL32(105, 115, 132, 175);
-                float       thick   = railHovered ? 2.5f : 2.0f;
-                draw->AddLine(ImVec2(lineX, railStart.y + 2.0f), ImVec2(lineX, railStart.y + railHeight - 2.0f), railCol, thick);
-
-                if (railClicked)
-                {
-                    collapsedNodes.insert(nodeIdStr);
-                }
-
-                ImGui::SetCursorScreenPos(afterSubtree);
-                ImGui::Dummy(ImVec2(0.0f, 0.0f));
-            }
+            renderSubtree(attachConns, linkConns, collapsedNodes, onRenderChildCard);
         }
     }
     ImGui::EndChild();
@@ -271,12 +152,12 @@ void AssetCard::render(GatedDatabase&                                           
     ImGui::PopStyleColor(2);
 }
 
-bool AssetCard::renderContextMenu(GatedDatabase&, Windows&, const SceneGraphNodeItem&) const
+bool AssetCard::renderContextMenu(GatedDatabase&, Windows&) const
 {
     return false;
 }
 
-void AssetCard::renderContextMenuItems(GatedDatabase&, Windows&, const SceneGraphViewModel&, const SceneGraphNodeItem&) const {}
+void AssetCard::renderContextMenuItems(GatedDatabase&, Windows&, const SceneGraphViewModel&) const {}
 
 bool AssetCard::canHide() const
 {
@@ -288,6 +169,24 @@ void AssetCard::renderCustomBody() const {}
 GatedDatabase& AssetCard::getGatedDatabase() const
 {
     return gatedDatabase;
+}
+
+void AssetCard::renderCollapseButton(bool& isExpanded, std::unordered_set<std::string>& collapsedNodes) const
+{
+    std::string nodeIdStr = assetGuid.toString();
+    if (iconRenderer.renderCollapseButton("##Collapse_" + nodeIdStr, isExpanded, true))
+    {
+        if (isExpanded)
+        {
+            collapsedNodes.insert(nodeIdStr);
+        }
+        else
+        {
+            collapsedNodes.erase(nodeIdStr);
+        }
+        isExpanded = !isExpanded;
+    }
+    ImGui::SameLine(0.0f, 4.0f);
 }
 
 float AssetCard::renderTitle() const
@@ -306,7 +205,7 @@ float AssetCard::renderTitle() const
                                   .toJson();
         visible               = visRes.at("visible").get<bool>();
 
-        if (titleIconRenderer.renderVisibilityButton("##Vis_" + nodeIdStr, visible))
+        if (iconRenderer.renderVisibilityButton("##Vis_" + nodeIdStr, visible))
         {
             bool recursive = ImGui::GetIO().KeyShift;
             gatedDatabase.execute({
@@ -322,7 +221,7 @@ float AssetCard::renderTitle() const
 
     bool  isDimmed  = canHide() && !visible;
     ImU32 iconColor = isDimmed ? IM_COL32(125, 130, 140, 180) : IM_COL32(235, 240, 248, 255);
-    titleIconRenderer.renderIcon(getIcon(), ImGui::GetTextLineHeight(), iconColor);
+    iconRenderer.renderIcon(getIcon(), ImGui::GetTextLineHeight(), iconColor);
     ImGui::SameLine(0.0f, 6.0f);
 
     float nameStartX = ImGui::GetCursorPosX();
@@ -340,6 +239,124 @@ float AssetCard::renderTitle() const
     }
 
     return nameStartX;
+}
+
+void AssetCard::handleTitleInteractions(Windows& windows, const std::function<void(const CADacomb::GUID&)>& onRightClick) const
+{
+    std::string nodeIdStr = assetGuid.toString();
+
+    if (ImGui::IsItemClicked(ImGuiMouseButton_Left))
+    {
+        const ImGuiIO& io = ImGui::GetIO();
+        gatedDatabase.execute({
+          {       "type",                                             "SelectAsset" },
+          {    "version",                                                         1 },
+          {  "assetGuid",                                                 nodeIdStr },
+          {       "mode", io.KeyCtrl ? "Remove" : (io.KeyShift ? "Add" : "Replace") },
+          { "subObjects",                                                   nullptr }
+        });
+    }
+
+    if (ImGui::IsItemHovered() && ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left))
+    {
+        onDoubleClick(gatedDatabase, windows);
+    }
+
+    if (ImGui::IsItemClicked(ImGuiMouseButton_Right) && onRightClick)
+    {
+        onRightClick(assetGuid);
+    }
+
+    if (ImGui::BeginDragDropSource(ImGuiDragDropFlags_SourceAllowNullID))
+    {
+        ImGui::SetDragDropPayload("SCENEGRAPH_NODE", nodeIdStr.c_str(), nodeIdStr.size() + 1);
+        ImGui::TextUnformatted(getName().c_str());
+        ImGui::EndDragDropSource();
+    }
+
+    if (ImGui::BeginDragDropTarget())
+    {
+        if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload("SCENEGRAPH_NODE"))
+        {
+            CADacomb::GUID draggedId(std::string(static_cast<const char*>(payload->Data)));
+            if (draggedId != assetGuid)
+            {
+                handleDropOnNode(draggedId);
+            }
+        }
+        ImGui::EndDragDropTarget();
+    }
+}
+
+void AssetCard::handleDropOnNode(const CADacomb::GUID& draggedNodeId) const
+{
+    nlohmann::json targetPortsRes  = gatedDatabase
+                                       .execute({
+                                         {    "type",       "GetNodePorts" },
+                                         { "version",                    1 },
+                                         {    "node", assetGuid.toString() }
+    })
+                                       .toJson();
+    nlohmann::json draggedPortsRes = gatedDatabase
+                                       .execute({
+                                         {    "type",           "GetNodePorts" },
+                                         { "version",                        1 },
+                                         {    "node", draggedNodeId.toString() }
+    })
+                                       .toJson();
+    if (targetPortsRes.at("type").get<std::string>() != "GetNodePorts" || draggedPortsRes.at("type").get<std::string>() != "GetNodePorts")
+    {
+        return;
+    }
+
+    CADacomb::SceneGraph::PortFactory                        portFactory = CadaverPorts::createPortFactory();
+    std::vector<std::shared_ptr<CADacomb::SceneGraph::Port>> targetPorts;
+    std::vector<std::shared_ptr<CADacomb::SceneGraph::Port>> draggedPorts;
+    for (const nlohmann::json& portJson : targetPortsRes.at("ports"))
+    {
+        targetPorts.push_back(portFactory.fromJson(portJson));
+    }
+    for (const nlohmann::json& portJson : draggedPortsRes.at("ports"))
+    {
+        draggedPorts.push_back(portFactory.fromJson(portJson));
+    }
+
+    for (const std::shared_ptr<CADacomb::SceneGraph::Port>& targetPort : targetPorts)
+    {
+        for (const std::shared_ptr<CADacomb::SceneGraph::Port>& draggedPort : draggedPorts)
+        {
+            if (targetPort->isCompatibleWith(*draggedPort))
+            {
+                std::unique_ptr<PortTag> tag = PortTagFactory::getInstance().getTag(targetPort, gatedDatabase);
+                gatedDatabase.execute({
+                  {    "type",            "ConnectNodeToPort" },
+                  { "version",                              1 },
+                  {    "port", targetPort->getId().toString() },
+                  {    "node",       draggedNodeId.toString() },
+                  {    "mode",            tag->getModeLabel() }
+                });
+                return;
+            }
+        }
+    }
+}
+
+void AssetCard::renderUnlinkButton(const CADacomb::GUID& disconnectLinkId) const
+{
+    if (disconnectLinkId.isEmpty())
+    {
+        return;
+    }
+
+    ImGui::SameLine(ImGui::GetWindowContentRegionMax().x - ImGui::GetTextLineHeight());
+    if (iconRenderer.renderUnlinkButton("##Unlink_" + disconnectLinkId.toString()))
+    {
+        gatedDatabase.execute({
+          {       "type",           "DisconnectPorts" },
+          {    "version",                           1 },
+          { "connection", disconnectLinkId.toString() }
+        });
+    }
 }
 
 void AssetCard::renderPortTags(Windows& windows) const
@@ -399,5 +416,83 @@ void AssetCard::renderPortTags(Windows& windows) const
                 ImGui::EndPopup();
             }
         }
+    }
+}
+
+void AssetCard::renderSubtree(const std::vector<const SceneGraphConnectionItem*>&              attachConns,
+                              const std::vector<const SceneGraphConnectionItem*>&              linkConns,
+                              std::unordered_set<std::string>&                                 collapsedNodes,
+                              const std::function<void(size_t, ImU32, const CADacomb::GUID&)>& onRenderChildCard) const
+{
+    nlohmann::json portsRes = gatedDatabase
+                                .execute({
+                                  {    "type",       "GetNodePorts" },
+                                  { "version",                    1 },
+                                  {    "node", assetGuid.toString() }
+    })
+                                .toJson();
+
+    CADacomb::SceneGraph::PortFactory                        portFactory = CadaverPorts::createPortFactory();
+    std::vector<std::shared_ptr<CADacomb::SceneGraph::Port>> ports;
+    for (const nlohmann::json& portJson : portsRes.at("ports"))
+    {
+        ports.push_back(portFactory.fromJson(portJson));
+    }
+
+    ImGui::Spacing();
+    ImVec2 railStart = ImGui::GetCursorScreenPos();
+    ImGui::Indent(14.0f);
+
+    for (const SceneGraphConnectionItem* conn : attachConns)
+    {
+        ImU32 portCol = IM_COL32(128, 128, 128, 255);
+        for (const std::shared_ptr<CADacomb::SceneGraph::Port>& port : ports)
+        {
+            if (port->getId() == conn->getParentPort())
+            {
+                portCol = PortTagFactory::getInstance().getTag(port, gatedDatabase)->getColor();
+                break;
+            }
+        }
+        onRenderChildCard(conn->getChildNodeIndex(), portCol, CADacomb::GUID());
+    }
+
+    for (const SceneGraphConnectionItem* conn : linkConns)
+    {
+        ImU32 portCol = IM_COL32(128, 128, 128, 255);
+        for (const std::shared_ptr<CADacomb::SceneGraph::Port>& port : ports)
+        {
+            if (port->getId() == conn->getParentPort())
+            {
+                portCol = PortTagFactory::getInstance().getTag(port, gatedDatabase)->getColor();
+                break;
+            }
+        }
+        onRenderChildCard(conn->getChildNodeIndex(), portCol, conn->getConnection());
+    }
+
+    ImGui::Unindent(14.0f);
+    ImVec2 afterSubtree = ImGui::GetCursorScreenPos();
+    float  railHeight   = afterSubtree.y - railStart.y - ImGui::GetStyle().ItemSpacing.y;
+    if (railHeight > 4.0f)
+    {
+        std::string nodeIdStr = assetGuid.toString();
+        ImGui::SetCursorScreenPos(railStart);
+        bool railClicked = ImGui::InvisibleButton(("##CollapseRail_" + nodeIdStr).c_str(), ImVec2(10.0f, railHeight));
+        bool railHovered = ImGui::IsItemHovered();
+
+        ImDrawList* draw    = ImGui::GetWindowDrawList();
+        float       lineX   = railStart.x + 4.0f;
+        ImU32       railCol = railHovered ? IM_COL32(215, 230, 250, 255) : IM_COL32(105, 115, 132, 175);
+        float       thick   = railHovered ? 2.5f : 2.0f;
+        draw->AddLine(ImVec2(lineX, railStart.y + 2.0f), ImVec2(lineX, railStart.y + railHeight - 2.0f), railCol, thick);
+
+        if (railClicked)
+        {
+            collapsedNodes.insert(nodeIdStr);
+        }
+
+        ImGui::SetCursorScreenPos(afterSubtree);
+        ImGui::Dummy(ImVec2(0.0f, 0.0f));
     }
 }

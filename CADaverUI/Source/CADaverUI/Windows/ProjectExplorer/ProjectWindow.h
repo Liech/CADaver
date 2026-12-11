@@ -1,7 +1,6 @@
 ﻿#pragma once
 
 #include "CADacomb/Util/GUID.h"
-#include "Windows/ProjectExplorer/SceneGraph/SceneGraphPortItem.h"
 #include "Windows/ProjectExplorer/SceneGraph/SceneGraphViewModel.h"
 #include "Windows/ProjectExplorer/SceneGraph/SceneTreeRenderer.h"
 #include "Windows/Window.h"
@@ -25,14 +24,11 @@ class ProjectWindow : public Window
   private:
     void renderToolbar();
     void renderContextMenu();
-    void renderPortContextMenu();
     void renderRenamePopup();
 
     SceneGraphViewModel viewModel;
     SceneTreeRenderer   treeRenderer;
     CADacomb::GUID      contextNode;
-    CADacomb::GUID      contextPortNode;
-    SceneGraphPortItem  contextPort;
     std::string         filterBuffer;
     std::string         renameBuffer;
     float               width           = 340.0f;

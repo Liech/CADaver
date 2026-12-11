@@ -1,7 +1,6 @@
 #include "Windows/ProjectExplorer/Cards/Resource/RigidBodyAssetCard.h"
 
 #include "Windows/Asset/RigidBodyEditWindow.h"
-#include "Windows/ProjectExplorer/SceneGraph/SceneGraphNodeItem.h"
 #include "Windows/Windows.h"
 
 #include <imgui.h>
@@ -14,7 +13,7 @@ RigidBodyAssetCard::RigidBodyAssetCard(const CADacomb::GUID& assetGuid, GatedDat
 
 RigidBodyAssetCard::~RigidBodyAssetCard() {}
 
-void RigidBodyAssetCard::renderContextMenuItems(GatedDatabase&, Windows& windows, const SceneGraphViewModel&, const SceneGraphNodeItem&) const
+void RigidBodyAssetCard::renderContextMenuItems(GatedDatabase&, Windows& windows, const SceneGraphViewModel&) const
 {
     if (ImGui::MenuItem("Edit RigidBody..."))
     {
@@ -29,7 +28,7 @@ void RigidBodyAssetCard::renderContextMenuItems(GatedDatabase&, Windows& windows
     ImGui::Separator();
 }
 
-void RigidBodyAssetCard::onDoubleClick(GatedDatabase&, Windows& windows, const SceneGraphNodeItem&) const
+void RigidBodyAssetCard::onDoubleClick(GatedDatabase&, Windows& windows) const
 {
     windows.open("RigidBodyEdit");
     auto editWindow = std::dynamic_pointer_cast<RigidBodyEditWindow>(windows.get("RigidBodyEdit"));

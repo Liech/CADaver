@@ -4,7 +4,6 @@
 #include "Execution/GatedDatabase.h"
 #include "Windows/Conversion/Cad/ConvertClusteringToCadWindow.h"
 #include "Windows/ProjectExplorer/SceneGraph/SceneGraphConnectionItem.h"
-#include "Windows/ProjectExplorer/SceneGraph/SceneGraphNodeItem.h"
 #include "Windows/ProjectExplorer/SceneGraph/SceneGraphViewModel.h"
 #include "Windows/Windows.h"
 
@@ -18,7 +17,7 @@ FaceValuesAssetCard::FaceValuesAssetCard(const CADacomb::GUID& assetGuid, GatedD
 
 FaceValuesAssetCard::~FaceValuesAssetCard() {}
 
-void FaceValuesAssetCard::renderContextMenuItems(GatedDatabase& gatedDatabase, Windows& windows, const SceneGraphViewModel& model, const SceneGraphNodeItem&) const
+void FaceValuesAssetCard::renderContextMenuItems(GatedDatabase& gatedDatabase, Windows& windows, const SceneGraphViewModel& model) const
 {
     CADacomb::GUID parentTriangulation;
     for (const SceneGraphConnectionItem& conn : model.getConnections())
@@ -58,7 +57,7 @@ void FaceValuesAssetCard::renderContextMenuItems(GatedDatabase& gatedDatabase, W
     ImGui::Separator();
 }
 
-void FaceValuesAssetCard::onDoubleClick(GatedDatabase&, Windows&, const SceneGraphNodeItem&) const {}
+void FaceValuesAssetCard::onDoubleClick(GatedDatabase&, Windows&) const {}
 
 std::string FaceValuesAssetCard::getIcon() const
 {
