@@ -1,4 +1,4 @@
-﻿#include "Commands/TextNote/GetTextNoteCommand.h"
+#include "Commands/TextNote/GetTextNoteCommand.h"
 
 #include "Database/Asset/TextNoteAsset.h"
 #include "Database/Database.h"
@@ -28,8 +28,6 @@ std::string GetTextNoteCommand::getDescription() const
            "  \"version\": 1,\n"
            "  \"asset\": <string>\n"
            "}\n\n"
-           "Input Stream: None\n"
-           "Output Stream: None\n\n"
            "Output Syntax (JSON):\n"
            "{\n"
            "  \"type\": \"GetTextNote\",\n"

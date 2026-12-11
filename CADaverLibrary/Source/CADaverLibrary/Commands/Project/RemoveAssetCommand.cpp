@@ -1,4 +1,4 @@
-﻿#include "Commands/Project/RemoveAssetCommand.h"
+#include "Commands/Project/RemoveAssetCommand.h"
 
 #include "CADacomb/Scene/SceneGraph/SceneGraph.h"
 #include "Database/Asset.h"
@@ -31,8 +31,6 @@ std::string RemoveAssetCommand::getDescription() const
            "  \"version\": 1,\n"
            "  \"assetGuid\": <string>\n"
            "}\n\n"
-           "Input Stream: None\n"
-           "Output Stream: None\n\n"
            "Output Syntax (JSON):\n"
            "{\n"
            "  \"type\": \"RemoveAsset\",\n"

@@ -1,4 +1,4 @@
-﻿#include "Commands/Generator/GenerateFunctionSdfCommand.h"
+#include "Commands/Generator/GenerateFunctionSdfCommand.h"
 
 #include "CADacomb/Formula/FormulaLuaEvaluator.h"
 #include "Database/Asset/Geometry/SdfAsset.h"
@@ -30,8 +30,6 @@ std::string GenerateFunctionSdfCommand::getDescription() const
            "  \"assetName\": <string>,\n"
            "  \"formula\": <Formula JSON object>\n"
            "}\n\n"
-           "Input Stream: None\n"
-           "Output Stream: None\n\n"
            "Output Syntax (JSON):\n"
            "{\n"
            "  \"type\": \"GenerateFunctionSdf\",\n"

@@ -1,4 +1,4 @@
-﻿#include "Commands/Selection/PickAssetCommand.h"
+#include "Commands/Selection/PickAssetCommand.h"
 
 #include "CADacomb/Util/Ray.h"
 #include "Database/Database.h"
@@ -32,8 +32,6 @@ std::string PickAssetCommand::getDescription() const
            "  \"origin\": [x, y, z],\n"
            "  \"direction\": [dx, dy, dz]\n"
            "}\n\n"
-           "Input Stream: None\n"
-           "Output Stream: None\n\n"
            "Output Syntax (JSON):\n"
            "{\n"
            "  \"type\": \"PickAsset\",\n"

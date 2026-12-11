@@ -1,4 +1,4 @@
-﻿#include "Commands/Generator/GenerateLandscapeCommand.h"
+#include "Commands/Generator/GenerateLandscapeCommand.h"
 
 #include "CADacomb/Volume/MergeStrategy/MostPrevalentExceptMergeStrategy.h"
 #include "CADacomb/Volume/SVO/Generator/SVOLandscapeGenerator.h"
@@ -42,8 +42,6 @@ std::string GenerateLandscapeCommand::getDescription() const
            "  \"caveThreshold\": <double>,\n"
            "  \"solidThreshold\": <double>\n"
            "}\n\n"
-           "Input Stream: None\n"
-           "Output Stream: None\n\n"
            "Output Syntax (JSON):\n"
            "{\n"
            "  \"type\": \"GenerateLandscape\",\n"

@@ -1,4 +1,4 @@
-﻿#include "Commands/Preferences/UpdateSVOPreferencesCommand.h"
+#include "Commands/Preferences/UpdateSVOPreferencesCommand.h"
 
 #include "Database/Database.h"
 
@@ -39,8 +39,6 @@ std::string UpdateSVOPreferencesCommand::getDescription() const
            "    \"fixedDecision\": <int>\n"
            "  }\n"
            "}\n\n"
-           "Input Stream: None\n"
-           "Output Stream: None\n\n"
            "Output Syntax (JSON):\n"
            "{\n"
            "  \"type\": \"UpdateSVOPreferences\",\n"

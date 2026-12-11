@@ -1,4 +1,4 @@
-﻿#include "Commands/SceneGraph/ConnectPortsCommand.h"
+#include "Commands/SceneGraph/ConnectPortsCommand.h"
 
 #include "CADacomb/Scene/SceneGraph/Port/FixedPort.h"
 #include "Database/Asset.h"
@@ -37,8 +37,6 @@ std::string ConnectPortsCommand::getDescription() const
            "  \"childPort\": <string>,\n"
            "  \"childParameters\": [<double>, ...]\n"
            "}\n\n"
-           "Input Stream: None\n"
-           "Output Stream: None\n\n"
            "Output Syntax (JSON):\n"
            "{\n"
            "  \"type\": \"ConnectPorts\",\n"

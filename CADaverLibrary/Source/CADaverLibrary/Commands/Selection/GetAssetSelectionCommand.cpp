@@ -1,4 +1,4 @@
-﻿#include "Commands/Selection/GetAssetSelectionCommand.h"
+#include "Commands/Selection/GetAssetSelectionCommand.h"
 
 #include "Database/Database.h"
 
@@ -27,8 +27,6 @@ std::string GetAssetSelectionCommand::getDescription() const
            "  \"version\": 1,\n"
            "  \"assetGuid\": <string>\n"
            "}\n\n"
-           "Input Stream: None\n"
-           "Output Stream: None\n\n"
            "Output Syntax (JSON):\n"
            "{\n"
            "  \"type\": \"GetAssetSelection\",\n"
@@ -49,7 +47,7 @@ nlohmann::json GetAssetSelectionCommand::execute(Database& database)
         if (entry.getTargetGuid() == assetGuid)
         {
             return createResponse({
-                { "selection", entry.toJson() }
+              { "selection", entry.toJson() }
             });
         }
     }

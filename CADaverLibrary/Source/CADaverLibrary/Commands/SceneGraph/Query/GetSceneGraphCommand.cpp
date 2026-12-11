@@ -1,4 +1,4 @@
-﻿#include "Commands/SceneGraph/Query/GetSceneGraphCommand.h"
+#include "Commands/SceneGraph/Query/GetSceneGraphCommand.h"
 
 #include "CADacomb/Scene/SceneGraph/SceneGraph.h"
 #include "Database/Database.h"
@@ -28,8 +28,6 @@ std::string GetSceneGraphCommand::getDescription() const
            "  \"type\": \"GetSceneGraph\",\n"
            "  \"version\": 1\n"
            "}\n\n"
-           "Input Stream: None\n"
-           "Output Stream: None\n\n"
            "Output Syntax (JSON):\n"
            "{\n"
            "  \"type\": \"GetSceneGraph\",\n"

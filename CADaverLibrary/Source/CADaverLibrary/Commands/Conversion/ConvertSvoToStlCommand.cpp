@@ -1,4 +1,4 @@
-﻿#include "Commands/Conversion/ConvertSvoToStlCommand.h"
+#include "Commands/Conversion/ConvertSvoToStlCommand.h"
 
 #include "CADacomb/Util/ProgressBar.h"
 #include "Conversion/AssetConverter.h"
@@ -33,8 +33,6 @@ std::string ConvertSvoToStlCommand::getDescription() const
            "  \"targetDepth\": <int> (optional, default: -1 for leaf depth),\n"
            "  \"deleteOrigin\": <bool> (optional, default: false)\n"
            "}\n\n"
-           "Input Stream: None\n"
-           "Output Stream: None\n\n"
            "Output Syntax (JSON):\n"
            "{\n"
            "  \"type\": \"ConvertSvoToStl\",\n"

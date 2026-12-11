@@ -1,15 +1,11 @@
-﻿#include "Commands/Project/GetAssetNamesCommand.h"
+#include "Commands/Project/GetAssetNamesCommand.h"
 
 #include "Database/Asset.h"
 #include "Database/Database.h"
 
-GetAssetNamesCommand::GetAssetNamesCommand()
-{
-}
+GetAssetNamesCommand::GetAssetNamesCommand() {}
 
-GetAssetNamesCommand::~GetAssetNamesCommand()
-{
-}
+GetAssetNamesCommand::~GetAssetNamesCommand() {}
 
 std::string GetAssetNamesCommand::getType() const
 {
@@ -31,8 +27,6 @@ std::string GetAssetNamesCommand::getDescription() const
            "  \"type\": \"GetAssetNames\",\n"
            "  \"version\": 1\n"
            "}\n\n"
-           "Input Stream: None\n"
-           "Output Stream: None\n\n"
            "Output Syntax (JSON):\n"
            "{\n"
            "  \"type\": \"GetAssetNames\",\n"
@@ -55,7 +49,7 @@ nlohmann::json GetAssetNamesCommand::execute(Database& database)
     }
 
     return createResponse({
-        { "assetNames", assetNames }
+      { "assetNames", assetNames }
     });
 }
 

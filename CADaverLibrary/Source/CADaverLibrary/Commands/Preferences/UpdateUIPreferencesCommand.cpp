@@ -1,4 +1,4 @@
-﻿#include "Commands/Preferences/UpdateUIPreferencesCommand.h"
+#include "Commands/Preferences/UpdateUIPreferencesCommand.h"
 
 #include "Database/Database.h"
 
@@ -32,8 +32,6 @@ std::string UpdateUIPreferencesCommand::getDescription() const
            "    \"systemConsoleEnabled\": <bool>\n"
            "  }\n"
            "}\n\n"
-           "Input Stream: None\n"
-           "Output Stream: None\n\n"
            "Output Syntax (JSON):\n"
            "{\n"
            "  \"type\": \"UpdateUIPreferences\",\n"

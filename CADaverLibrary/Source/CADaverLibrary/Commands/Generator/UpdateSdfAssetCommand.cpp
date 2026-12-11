@@ -1,4 +1,4 @@
-﻿#include "Commands/Generator/UpdateSdfAssetCommand.h"
+#include "Commands/Generator/UpdateSdfAssetCommand.h"
 
 #include "CADacomb/Formula/FormulaLuaEvaluator.h"
 #include "Database/Asset/Geometry/SdfAsset.h"
@@ -30,8 +30,6 @@ std::string UpdateSdfAssetCommand::getDescription() const
            "  \"assetGuid\": <string>,\n"
            "  \"sdf\": <Sdf JSON object>\n"
            "}\n\n"
-           "Input Stream: None\n"
-           "Output Stream: None\n\n"
            "Output Syntax (JSON):\n"
            "{\n"
            "  \"type\": \"UpdateSdfAsset\",\n"

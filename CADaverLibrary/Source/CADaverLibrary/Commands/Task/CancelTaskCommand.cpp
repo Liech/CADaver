@@ -1,4 +1,4 @@
-﻿#include "Commands/Task/CancelTaskCommand.h"
+#include "Commands/Task/CancelTaskCommand.h"
 
 #include "Database/Asset/ProgressBarAsset.h"
 #include "Database/Database.h"
@@ -29,8 +29,6 @@ std::string CancelTaskCommand::getDescription() const
            "  \"taskGuid\": <string> (optional),\n"
            "  \"assetGuid\": <string> (optional)\n"
            "}\n\n"
-           "Input Stream: None\n"
-           "Output Stream: None\n\n"
            "Output Syntax (JSON):\n"
            "{\n"
            "  \"type\": \"CancelTask\",\n"

@@ -1,4 +1,4 @@
-﻿#include "Commands/Conversion/ConvertStlToSvoCommand.h"
+#include "Commands/Conversion/ConvertStlToSvoCommand.h"
 
 #include "CADacomb/Util/ProgressBar.h"
 #include "Conversion/AssetConverter.h"
@@ -33,8 +33,6 @@ std::string ConvertStlToSvoCommand::getDescription() const
            "  \"dimension\": <uint> (optional, default: 64),\n"
            "  \"deleteOrigin\": <bool> (optional, default: false)\n"
            "}\n\n"
-           "Input Stream: None\n"
-           "Output Stream: None\n\n"
            "Output Syntax (JSON):\n"
            "{\n"
            "  \"type\": \"ConvertStlToSvo\",\n"

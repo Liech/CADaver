@@ -1,4 +1,4 @@
-﻿#include "Commands/Search/SearchCommand.h"
+#include "Commands/Search/SearchCommand.h"
 
 #include "Execution/CommandFactory.h"
 #include "Search/AssetSearcher.h"
@@ -38,8 +38,6 @@ std::string SearchCommand::getDescription() const
            "  \"category\": \"All\" | \"Command\" | \"Concept\" | \"Asset\" | \"Note\",\n"
            "  \"maxResults\": <int>\n"
            "}\n\n"
-           "Input Stream: None\n"
-           "Output Stream: None\n\n"
            "Output Syntax (JSON):\n"
            "{\n"
            "  \"type\": \"Search\",\n"

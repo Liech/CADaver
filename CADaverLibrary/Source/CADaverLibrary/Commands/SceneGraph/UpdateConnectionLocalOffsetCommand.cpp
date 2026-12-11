@@ -1,4 +1,4 @@
-﻿#include "Commands/SceneGraph/UpdateConnectionLocalOffsetCommand.h"
+#include "Commands/SceneGraph/UpdateConnectionLocalOffsetCommand.h"
 
 #include "CADacomb/Scene/SceneGraph/SceneGraph.h"
 #include "Database/Asset.h"
@@ -32,8 +32,6 @@ std::string UpdateConnectionLocalOffsetCommand::getDescription() const
            "  \"connection\": <string>,\n"
            "  \"localOffset\": [<16 doubles>]\n"
            "}\n\n"
-           "Input Stream: None\n"
-           "Output Stream: None\n\n"
            "Output Syntax (JSON):\n"
            "{\n"
            "  \"type\": \"UpdateConnectionLocalOffset\",\n"

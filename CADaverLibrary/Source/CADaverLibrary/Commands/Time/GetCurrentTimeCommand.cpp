@@ -1,4 +1,4 @@
-﻿#include "Commands/Time/GetCurrentTimeCommand.h"
+#include "Commands/Time/GetCurrentTimeCommand.h"
 
 #include "Database/Database.h"
 
@@ -26,8 +26,6 @@ std::string GetCurrentTimeCommand::getDescription() const
            "  \"type\": \"GetCurrentTime\",\n"
            "  \"version\": 1\n"
            "}\n\n"
-           "Input Stream: None\n"
-           "Output Stream: None\n\n"
            "Output Syntax (JSON):\n"
            "{\n"
            "  \"type\": \"GetCurrentTime\",\n"

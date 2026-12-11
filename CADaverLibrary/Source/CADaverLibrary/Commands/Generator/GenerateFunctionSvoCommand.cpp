@@ -1,4 +1,4 @@
-﻿#include "Commands/Generator/GenerateFunctionSvoCommand.h"
+#include "Commands/Generator/GenerateFunctionSvoCommand.h"
 
 #include "CADacomb/Formula/FormulaLuaEmitter.h"
 #include "Database/Asset/Geometry/VoxelAsset.h"
@@ -32,8 +32,6 @@ std::string GenerateFunctionSvoCommand::getDescription() const
            "  \"dimension\": <uint>,\n"
            "  \"formula\": <Formula JSON object>\n"
            "}\n\n"
-           "Input Stream: None\n"
-           "Output Stream: None\n\n"
            "Output Syntax (JSON):\n"
            "{\n"
            "  \"type\": \"GenerateFunctionSvo\",\n"

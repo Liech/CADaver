@@ -1,4 +1,4 @@
-﻿#include "Commands/Geometry/SimplifyMeshCommand.h"
+#include "Commands/Geometry/SimplifyMeshCommand.h"
 
 #include "CADacomb/Util/ProgressBar.h"
 #include "Conversion/AssetConverter.h"
@@ -34,8 +34,6 @@ std::string SimplifyMeshCommand::getDescription() const
            "  \"targetTriangleCount\": <size_t>,\n"
            "  \"deleteOrigin\": <bool>\n"
            "}\n\n"
-           "Input Stream: None\n"
-           "Output Stream: None\n\n"
            "Output Syntax (JSON):\n"
            "{\n"
            "  \"type\": \"SimplifyMesh\",\n"

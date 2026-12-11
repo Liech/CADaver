@@ -42,8 +42,6 @@ std::string GetAssetInfoCommand::getDescription() const
            "  \"assetGuid\": <string> (optional),\n"
            "  \"assetName\": <string> (optional)\n"
            "}\n\n"
-           "Input Stream: None\n"
-           "Output Stream: None\n\n"
            "Output Syntax (JSON):\n"
            "{\n"
            "  \"type\": \"GetAssetInfo\",\n"

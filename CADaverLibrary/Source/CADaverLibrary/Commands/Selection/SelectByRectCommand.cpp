@@ -1,4 +1,4 @@
-﻿#include "Commands/Selection/SelectByRectCommand.h"
+#include "Commands/Selection/SelectByRectCommand.h"
 
 #include "Database/Database.h"
 #include "Picking/AssetPicker.h"
@@ -34,8 +34,6 @@ std::string SelectByRectCommand::getDescription() const
            "  \"visibility\": \"XRay\" | \"VisibleSurface\",\n"
            "  \"mode\": \"Replace\" | \"Add\" | \"Remove\"\n"
            "}\n\n"
-           "Input Stream: None\n"
-           "Output Stream: None\n\n"
            "Output Syntax (JSON):\n"
            "{\n"
            "  \"type\": \"SelectByRect\",\n"

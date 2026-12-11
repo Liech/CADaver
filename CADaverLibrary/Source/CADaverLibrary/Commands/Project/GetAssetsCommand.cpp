@@ -1,4 +1,4 @@
-﻿#include "Commands/Project/GetAssetsCommand.h"
+#include "Commands/Project/GetAssetsCommand.h"
 
 #include "Database/Asset.h"
 #include "Database/Asset/ProgressBarAsset.h"
@@ -28,8 +28,6 @@ std::string GetAssetsCommand::getDescription() const
            "  \"type\": \"GetAssets\",\n"
            "  \"version\": 1\n"
            "}\n\n"
-           "Input Stream: None\n"
-           "Output Stream: None\n\n"
            "Output Syntax (JSON):\n"
            "{\n"
            "  \"type\": \"GetAssets\",\n"

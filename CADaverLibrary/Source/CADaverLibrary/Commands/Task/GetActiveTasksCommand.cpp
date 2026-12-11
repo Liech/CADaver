@@ -1,4 +1,4 @@
-﻿#include "Commands/Task/GetActiveTasksCommand.h"
+#include "Commands/Task/GetActiveTasksCommand.h"
 
 #include "Database/Asset/ProgressBarAsset.h"
 #include "Database/Database.h"
@@ -27,8 +27,6 @@ std::string GetActiveTasksCommand::getDescription() const
            "  \"type\": \"GetActiveTasks\",\n"
            "  \"version\": 1\n"
            "}\n\n"
-           "Input Stream: None\n"
-           "Output Stream: None\n\n"
            "Output Syntax (JSON):\n"
            "{\n"
            "  \"type\": \"GetActiveTasks\",\n"

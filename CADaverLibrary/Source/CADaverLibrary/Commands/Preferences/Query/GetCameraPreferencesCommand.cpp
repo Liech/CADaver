@@ -1,14 +1,10 @@
-﻿#include "Commands/Preferences/Query/GetCameraPreferencesCommand.h"
+#include "Commands/Preferences/Query/GetCameraPreferencesCommand.h"
 
 #include "Database/Database.h"
 
-GetCameraPreferencesCommand::GetCameraPreferencesCommand()
-{
-}
+GetCameraPreferencesCommand::GetCameraPreferencesCommand() {}
 
-GetCameraPreferencesCommand::~GetCameraPreferencesCommand()
-{
-}
+GetCameraPreferencesCommand::~GetCameraPreferencesCommand() {}
 
 std::string GetCameraPreferencesCommand::getType() const
 {
@@ -30,8 +26,6 @@ std::string GetCameraPreferencesCommand::getDescription() const
            "  \"type\": \"GetCameraPreferences\",\n"
            "  \"version\": 1\n"
            "}\n\n"
-           "Input Stream: None\n"
-           "Output Stream: None\n\n"
            "Output Syntax (JSON):\n"
            "{\n"
            "  \"type\": \"GetCameraPreferences\",\n"
@@ -45,7 +39,7 @@ nlohmann::json GetCameraPreferencesCommand::execute(Database& database)
     const auto& cameraPreferences = database.getPreferences().getCameraPreferences();
 
     return createResponse({
-        { "preferences", cameraPreferences.toJson() }
+      { "preferences", cameraPreferences.toJson() }
     });
 }
 

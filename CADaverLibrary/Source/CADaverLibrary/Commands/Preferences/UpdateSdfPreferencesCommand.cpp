@@ -1,4 +1,4 @@
-﻿#include "Commands/Preferences/UpdateSdfPreferencesCommand.h"
+#include "Commands/Preferences/UpdateSdfPreferencesCommand.h"
 
 #include "Database/Database.h"
 
@@ -34,8 +34,6 @@ std::string UpdateSdfPreferencesCommand::getDescription() const
            "    \"ambientStrength\": <double>\n"
            "  }\n"
            "}\n\n"
-           "Input Stream: None\n"
-           "Output Stream: None\n\n"
            "Output Syntax (JSON):\n"
            "{\n"
            "  \"type\": \"UpdateSdfPreferences\",\n"

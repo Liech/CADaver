@@ -1,4 +1,4 @@
-﻿#include "Commands/Project/GetAssetVisibilityCommand.h"
+#include "Commands/Project/GetAssetVisibilityCommand.h"
 
 #include "Database/Asset.h"
 #include "Database/Database.h"
@@ -28,8 +28,6 @@ std::string GetAssetVisibilityCommand::getDescription() const
            "  \"version\": 1,\n"
            "  \"assetGuid\": <string>\n"
            "}\n\n"
-           "Input Stream: None\n"
-           "Output Stream: None\n\n"
            "Output Syntax (JSON):\n"
            "{\n"
            "  \"type\": \"GetAssetVisibility\",\n"

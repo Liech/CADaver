@@ -1,4 +1,4 @@
-﻿#pragma once
+#pragma once
 
 #include "CADacomb/Util/GUID.h"
 #include "Database/Database.h"
@@ -8,17 +8,15 @@
 #include <condition_variable>
 #include <functional>
 #include <future>
-#include <istream>
 #include <memory>
 #include <mutex>
 #include <nlohmann/json.hpp>
-#include <ostream>
 #include <string>
 #include <vector>
 
 class UndoContainer;
 
-// Guards access to the Database with a JSON and stream-based command boundary.
+// Guards access to the Database with a Polyglot::Node-based command boundary.
 class GatedDatabase
 {
   public:

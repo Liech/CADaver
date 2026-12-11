@@ -1,4 +1,4 @@
-﻿#include "Commands/Generator/GetSdfDataCommand.h"
+#include "Commands/Generator/GetSdfDataCommand.h"
 
 #include "Database/Asset/Geometry/SdfAsset.h"
 #include "Database/Database.h"
@@ -28,8 +28,6 @@ std::string GetSdfDataCommand::getDescription() const
            "  \"version\": 1,\n"
            "  \"assetGuid\": <string>\n"
            "}\n\n"
-           "Input Stream: None\n"
-           "Output Stream: None\n\n"
            "Output Syntax (JSON):\n"
            "{\n"
            "  \"type\": \"GetSdfData\",\n"

@@ -1,4 +1,4 @@
-﻿#include "Commands/Geometry/ExtrudeCadFacesCommand.h"
+#include "Commands/Geometry/ExtrudeCadFacesCommand.h"
 
 #include "CADacomb/CAD/Interface/Topology/Shape.h"
 #include "CADacomb/CAD/Sm/Kernel/KernelSm.h"
@@ -35,8 +35,6 @@ std::string ExtrudeCadFacesCommand::getDescription() const
            "  \"faceIndices\": [<integer>, ...],\n"
            "  \"distance\": <number>\n"
            "}\n\n"
-           "Input Stream: None\n"
-           "Output Stream: None\n\n"
            "Output Syntax (JSON):\n"
            "{\n"
            "  \"type\": \"ExtrudeCadFaces\",\n"

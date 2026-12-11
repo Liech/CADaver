@@ -1,4 +1,4 @@
-﻿#include "Commands/Conversion/ConvertSdfToSvoCommand.h"
+#include "Commands/Conversion/ConvertSdfToSvoCommand.h"
 
 #include "CADacomb/Util/ProgressBar.h"
 #include "Conversion/AssetConverter.h"
@@ -33,8 +33,6 @@ std::string ConvertSdfToSvoCommand::getDescription() const
            "  \"dimension\": <uint>,\n"
            "  \"deleteOrigin\": <bool>\n"
            "}\n\n"
-           "Input Stream: None\n"
-           "Output Stream: None\n\n"
            "Output Syntax (JSON):\n"
            "{\n"
            "  \"type\": \"ConvertSdfToSvo\",\n"

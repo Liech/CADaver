@@ -1,4 +1,4 @@
-﻿#include "Commands/Physics/CreateSoftBodyCommand.h"
+#include "Commands/Physics/CreateSoftBodyCommand.h"
 
 #include "CADacomb/Scene/SceneGraph/PortConnection.h"
 #include "Database/Asset/Resource/SoftBodyResource.h"
@@ -41,8 +41,6 @@ std::string CreateSoftBodyCommand::getDescription() const
            "  \"solverIterations\": <int>,\n"
            "  \"target\": <string> (empty string for unlinked, or target asset GUID)\n"
            "}\n\n"
-           "Input Stream: None\n"
-           "Output Stream: None\n\n"
            "Output Syntax (JSON):\n"
            "{\n"
            "  \"type\": \"CreateSoftBody\",\n"

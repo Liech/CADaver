@@ -1,4 +1,4 @@
-﻿#include "Commands/Physics/UpdateRigidBodyCommand.h"
+#include "Commands/Physics/UpdateRigidBodyCommand.h"
 
 #include "Database/Asset/Resource/RigidBodyResource.h"
 #include "Database/Database.h"
@@ -29,8 +29,6 @@ std::string UpdateRigidBodyCommand::getDescription() const
            "  \"asset\": <string>,\n"
            "  \"isStatic\": <bool>\n"
            "}\n\n"
-           "Input Stream: None\n"
-           "Output Stream: None\n\n"
            "Output Syntax (JSON):\n"
            "{\n"
            "  \"type\": \"UpdateRigidBody\",\n"

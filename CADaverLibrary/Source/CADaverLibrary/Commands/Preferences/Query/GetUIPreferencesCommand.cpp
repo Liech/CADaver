@@ -1,14 +1,10 @@
-﻿#include "Commands/Preferences/Query/GetUIPreferencesCommand.h"
+#include "Commands/Preferences/Query/GetUIPreferencesCommand.h"
 
 #include "Database/Database.h"
 
-GetUIPreferencesCommand::GetUIPreferencesCommand()
-{
-}
+GetUIPreferencesCommand::GetUIPreferencesCommand() {}
 
-GetUIPreferencesCommand::~GetUIPreferencesCommand()
-{
-}
+GetUIPreferencesCommand::~GetUIPreferencesCommand() {}
 
 std::string GetUIPreferencesCommand::getType() const
 {
@@ -30,8 +26,6 @@ std::string GetUIPreferencesCommand::getDescription() const
            "  \"type\": \"GetUIPreferences\",\n"
            "  \"version\": 1\n"
            "}\n\n"
-           "Input Stream: None\n"
-           "Output Stream: None\n\n"
            "Output Syntax (JSON):\n"
            "{\n"
            "  \"type\": \"GetUIPreferences\",\n"
@@ -45,7 +39,7 @@ nlohmann::json GetUIPreferencesCommand::execute(Database& database)
     const auto& uiPreferences = database.getPreferences().getUIPreferences();
 
     return createResponse({
-        { "preferences", uiPreferences.toJson() }
+      { "preferences", uiPreferences.toJson() }
     });
 }
 

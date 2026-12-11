@@ -1,4 +1,4 @@
-﻿#include "Commands/Preferences/UpdateRenderPreferencesCommand.h"
+#include "Commands/Preferences/UpdateRenderPreferencesCommand.h"
 
 #include "Database/Database.h"
 
@@ -32,8 +32,6 @@ std::string UpdateRenderPreferencesCommand::getDescription() const
            "    \"cullMode\": <int>\n"
            "  }\n"
            "}\n\n"
-           "Input Stream: None\n"
-           "Output Stream: None\n\n"
            "Output Syntax (JSON):\n"
            "{\n"
            "  \"type\": \"UpdateRenderPreferences\",\n"

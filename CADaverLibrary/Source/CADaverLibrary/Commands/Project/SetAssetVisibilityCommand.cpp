@@ -1,4 +1,4 @@
-﻿#include "Commands/Project/SetAssetVisibilityCommand.h"
+#include "Commands/Project/SetAssetVisibilityCommand.h"
 
 #include "CADacomb/Scene/SceneGraph/SceneGraph.h"
 #include "Database/Asset.h"
@@ -31,8 +31,6 @@ std::string SetAssetVisibilityCommand::getDescription() const
            "  \"visible\": <bool>,\n"
            "  \"recursive\": <bool>\n"
            "}\n\n"
-           "Input Stream: None\n"
-           "Output Stream: None\n\n"
            "Output Syntax (JSON):\n"
            "{\n"
            "  \"type\": \"SetAssetVisibility\",\n"

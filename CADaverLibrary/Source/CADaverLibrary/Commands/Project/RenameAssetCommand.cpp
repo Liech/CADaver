@@ -1,4 +1,4 @@
-﻿#include "Commands/Project/RenameAssetCommand.h"
+#include "Commands/Project/RenameAssetCommand.h"
 
 #include "Database/Asset.h"
 #include "Database/Database.h"
@@ -29,8 +29,6 @@ std::string RenameAssetCommand::getDescription() const
            "  \"asset\": <string>,\n"
            "  \"name\": <string>\n"
            "}\n\n"
-           "Input Stream: None\n"
-           "Output Stream: None\n\n"
            "Output Syntax (JSON):\n"
            "{\n"
            "  \"type\": \"RenameAsset\",\n"

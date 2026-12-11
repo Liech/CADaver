@@ -1,4 +1,4 @@
-﻿#include "Commands/Physics/UpdateSoftBodyCommand.h"
+#include "Commands/Physics/UpdateSoftBodyCommand.h"
 
 #include "Database/Asset/Resource/SoftBodyResource.h"
 #include "Database/Database.h"
@@ -39,8 +39,6 @@ std::string UpdateSoftBodyCommand::getDescription() const
            "  \"restitution\": <number>,\n"
            "  \"solverIterations\": <int>\n"
            "}\n\n"
-           "Input Stream: None\n"
-           "Output Stream: None\n\n"
            "Output Syntax (JSON):\n"
            "{\n"
            "  \"type\": \"UpdateSoftBody\",\n"

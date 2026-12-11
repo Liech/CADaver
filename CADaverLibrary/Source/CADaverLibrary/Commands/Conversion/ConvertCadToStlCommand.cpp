@@ -1,4 +1,4 @@
-﻿#include "Commands/Conversion/ConvertCadToStlCommand.h"
+#include "Commands/Conversion/ConvertCadToStlCommand.h"
 
 #include "CADacomb/Util/ProgressBar.h"
 #include "Conversion/AssetConverter.h"
@@ -33,8 +33,6 @@ std::string ConvertCadToStlCommand::getDescription() const
            "  \"precision\": <double> (optional, default: 0.1),\n"
            "  \"deleteOrigin\": <bool> (optional, default: false)\n"
            "}\n\n"
-           "Input Stream: None\n"
-           "Output Stream: None\n\n"
            "Output Syntax (JSON):\n"
            "{\n"
            "  \"type\": \"ConvertCadToStl\",\n"

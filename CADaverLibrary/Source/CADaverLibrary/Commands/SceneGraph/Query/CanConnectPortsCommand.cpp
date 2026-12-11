@@ -1,4 +1,4 @@
-﻿#include "Commands/SceneGraph/Query/CanConnectPortsCommand.h"
+#include "Commands/SceneGraph/Query/CanConnectPortsCommand.h"
 
 #include "CADacomb/Scene/SceneGraph/PortConnection.h"
 #include "CADacomb/Scene/SceneGraph/SceneGraph.h"
@@ -34,8 +34,6 @@ std::string CanConnectPortsCommand::getDescription() const
            "  \"child\": <string>,\n"
            "  \"childPort\": <string>\n"
            "}\n\n"
-           "Input Stream: None\n"
-           "Output Stream: None\n\n"
            "Output Syntax (JSON):\n"
            "{\n"
            "  \"type\": \"CanConnectPorts\",\n"

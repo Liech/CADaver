@@ -1,4 +1,4 @@
-﻿#include "Commands/Selection/GetSelectedAssetsCommand.h"
+#include "Commands/Selection/GetSelectedAssetsCommand.h"
 
 #include "Database/Database.h"
 
@@ -26,8 +26,6 @@ std::string GetSelectedAssetsCommand::getDescription() const
            "  \"type\": \"GetSelectedAssets\",\n"
            "  \"version\": 1\n"
            "}\n\n"
-           "Input Stream: None\n"
-           "Output Stream: None\n\n"
            "Output Syntax (JSON):\n"
            "{\n"
            "  \"type\": \"GetSelectedAssets\",\n"
@@ -47,7 +45,7 @@ nlohmann::json GetSelectedAssetsCommand::execute(Database& database)
     }
 
     return createResponse({
-        { "assetGuids", guidsJson }
+      { "assetGuids", guidsJson }
     });
 }
 

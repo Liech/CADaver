@@ -1,14 +1,10 @@
-﻿#include "Commands/Preferences/Query/GetSVOPreferencesCommand.h"
+#include "Commands/Preferences/Query/GetSVOPreferencesCommand.h"
 
 #include "Database/Database.h"
 
-GetSVOPreferencesCommand::GetSVOPreferencesCommand()
-{
-}
+GetSVOPreferencesCommand::GetSVOPreferencesCommand() {}
 
-GetSVOPreferencesCommand::~GetSVOPreferencesCommand()
-{
-}
+GetSVOPreferencesCommand::~GetSVOPreferencesCommand() {}
 
 std::string GetSVOPreferencesCommand::getType() const
 {
@@ -30,8 +26,6 @@ std::string GetSVOPreferencesCommand::getDescription() const
            "  \"type\": \"GetSVOPreferences\",\n"
            "  \"version\": 1\n"
            "}\n\n"
-           "Input Stream: None\n"
-           "Output Stream: None\n\n"
            "Output Syntax (JSON):\n"
            "{\n"
            "  \"type\": \"GetSVOPreferences\",\n"
@@ -45,7 +39,7 @@ nlohmann::json GetSVOPreferencesCommand::execute(Database& database)
     const auto& svoPreferences = database.getPreferences().getSVOPreferences();
 
     return createResponse({
-        { "preferences", svoPreferences.toJson() }
+      { "preferences", svoPreferences.toJson() }
     });
 }
 

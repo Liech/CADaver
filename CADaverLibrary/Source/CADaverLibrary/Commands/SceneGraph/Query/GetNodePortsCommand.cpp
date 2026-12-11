@@ -1,4 +1,4 @@
-﻿#include "Commands/SceneGraph/Query/GetNodePortsCommand.h"
+#include "Commands/SceneGraph/Query/GetNodePortsCommand.h"
 
 #include "CADacomb/Scene/SceneGraph/SceneGraph.h"
 #include "Database/Database.h"
@@ -29,8 +29,6 @@ std::string GetNodePortsCommand::getDescription() const
            "  \"version\": 1,\n"
            "  \"node\": <string>\n"
            "}\n\n"
-           "Input Stream: None\n"
-           "Output Stream: None\n\n"
            "Output Syntax (JSON):\n"
            "{\n"
            "  \"type\": \"GetNodePorts\",\n"

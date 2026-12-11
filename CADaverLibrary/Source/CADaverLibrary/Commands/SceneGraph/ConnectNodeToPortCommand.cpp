@@ -34,8 +34,6 @@ std::string ConnectNodeToPortCommand::getDescription() const
            "  \"node\": <string>,\n"
            "  \"mode\": \"Attach\" | \"Link\"\n"
            "}\n\n"
-           "Input Stream: None\n"
-           "Output Stream: None\n\n"
            "Output Syntax (JSON):\n"
            "{\n"
            "  \"type\": \"ConnectNodeToPort\",\n"

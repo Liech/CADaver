@@ -1,4 +1,4 @@
-﻿#include "Commands/SceneGraph/DisconnectPortsCommand.h"
+#include "Commands/SceneGraph/DisconnectPortsCommand.h"
 
 #include "CADacomb/Scene/SceneGraph/SceneGraph.h"
 #include "Database/Asset.h"
@@ -30,8 +30,6 @@ std::string DisconnectPortsCommand::getDescription() const
            "  \"version\": 1,\n"
            "  \"connection\": <string>\n"
            "}\n\n"
-           "Input Stream: None\n"
-           "Output Stream: None\n\n"
            "Output Syntax (JSON):\n"
            "{\n"
            "  \"type\": \"DisconnectPorts\",\n"

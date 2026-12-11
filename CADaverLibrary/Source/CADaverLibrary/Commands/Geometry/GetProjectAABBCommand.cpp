@@ -1,4 +1,4 @@
-﻿#include "Commands/Geometry/GetProjectAABBCommand.h"
+#include "Commands/Geometry/GetProjectAABBCommand.h"
 
 #include "CADacomb/Util/AABB3.h"
 #include "Database/Database.h"
@@ -31,8 +31,6 @@ std::string GetProjectAABBCommand::getDescription() const
            "  \"type\": \"GetProjectAABB\",\n"
            "  \"version\": 1\n"
            "}\n\n"
-           "Input Stream: None\n"
-           "Output Stream: None\n\n"
            "Output Syntax (JSON):\n"
            "{\n"
            "  \"type\": \"GetProjectAABB\",\n"

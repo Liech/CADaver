@@ -1,4 +1,4 @@
-﻿#include "Commands/Project/DuplicateAssetCommand.h"
+#include "Commands/Project/DuplicateAssetCommand.h"
 
 #include "CADacomb/Binary/Storage/MemoryResourceStore.h"
 #include "CADacomb/Scene/SceneGraph/Port/BasePort.h"
@@ -38,8 +38,6 @@ std::string DuplicateAssetCommand::getDescription() const
            "  \"version\": 1,\n"
            "  \"asset\": <string>\n"
            "}\n\n"
-           "Input Stream: None\n"
-           "Output Stream: None\n\n"
            "Output Syntax (JSON):\n"
            "{\n"
            "  \"type\": \"DuplicateAsset\",\n"

@@ -1,4 +1,4 @@
-﻿#include "Commands/Physics/GetRigidBodyCommand.h"
+#include "Commands/Physics/GetRigidBodyCommand.h"
 
 #include "Database/Asset/Resource/RigidBodyResource.h"
 #include "Database/Database.h"
@@ -28,8 +28,6 @@ std::string GetRigidBodyCommand::getDescription() const
            "  \"version\": 1,\n"
            "  \"asset\": <string>\n"
            "}\n\n"
-           "Input Stream: None\n"
-           "Output Stream: None\n\n"
            "Output Syntax (JSON):\n"
            "{\n"
            "  \"type\": \"GetRigidBody\",\n"

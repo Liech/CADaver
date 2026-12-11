@@ -1,4 +1,4 @@
-﻿#include "Commands/SceneGraph/UpdateConnectionParametersCommand.h"
+#include "Commands/SceneGraph/UpdateConnectionParametersCommand.h"
 
 #include "CADacomb/Scene/SceneGraph/SceneGraph.h"
 #include "Database/Asset.h"
@@ -32,8 +32,6 @@ std::string UpdateConnectionParametersCommand::getDescription() const
            "  \"parentParameters\": [<double>, ...],\n"
            "  \"childParameters\": [<double>, ...]\n"
            "}\n\n"
-           "Input Stream: None\n"
-           "Output Stream: None\n\n"
            "Output Syntax (JSON):\n"
            "{\n"
            "  \"type\": \"UpdateConnectionParameters\",\n"

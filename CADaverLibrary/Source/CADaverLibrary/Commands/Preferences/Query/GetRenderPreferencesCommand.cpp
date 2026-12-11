@@ -1,14 +1,10 @@
-﻿#include "Commands/Preferences/Query/GetRenderPreferencesCommand.h"
+#include "Commands/Preferences/Query/GetRenderPreferencesCommand.h"
 
 #include "Database/Database.h"
 
-GetRenderPreferencesCommand::GetRenderPreferencesCommand()
-{
-}
+GetRenderPreferencesCommand::GetRenderPreferencesCommand() {}
 
-GetRenderPreferencesCommand::~GetRenderPreferencesCommand()
-{
-}
+GetRenderPreferencesCommand::~GetRenderPreferencesCommand() {}
 
 std::string GetRenderPreferencesCommand::getType() const
 {
@@ -30,8 +26,6 @@ std::string GetRenderPreferencesCommand::getDescription() const
            "  \"type\": \"GetRenderPreferences\",\n"
            "  \"version\": 1\n"
            "}\n\n"
-           "Input Stream: None\n"
-           "Output Stream: None\n\n"
            "Output Syntax (JSON):\n"
            "{\n"
            "  \"type\": \"GetRenderPreferences\",\n"
@@ -45,7 +39,7 @@ nlohmann::json GetRenderPreferencesCommand::execute(Database& database)
     const auto& renderPreferences = database.getPreferences().getRenderPreferences();
 
     return createResponse({
-        { "preferences", renderPreferences.toJson() }
+      { "preferences", renderPreferences.toJson() }
     });
 }
 

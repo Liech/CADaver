@@ -1,4 +1,4 @@
-﻿#include "Commands/Preferences/Query/GetSdfPreferencesCommand.h"
+#include "Commands/Preferences/Query/GetSdfPreferencesCommand.h"
 
 #include "Database/Database.h"
 
@@ -26,8 +26,6 @@ std::string GetSdfPreferencesCommand::getDescription() const
            "  \"type\": \"GetSdfPreferences\",\n"
            "  \"version\": 1\n"
            "}\n\n"
-           "Input Stream: None\n"
-           "Output Stream: None\n\n"
            "Output Syntax (JSON):\n"
            "{\n"
            "  \"type\": \"GetSdfPreferences\",\n"

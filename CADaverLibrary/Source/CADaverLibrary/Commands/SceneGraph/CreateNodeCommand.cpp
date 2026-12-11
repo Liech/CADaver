@@ -1,4 +1,4 @@
-﻿#include "Commands/SceneGraph/CreateNodeCommand.h"
+#include "Commands/SceneGraph/CreateNodeCommand.h"
 
 #include "CADacomb/Scene/SceneGraph/PortConnection.h"
 #include "Database/Asset/NodeAsset.h"
@@ -30,8 +30,6 @@ std::string CreateNodeCommand::getDescription() const
            "  \"name\": <string>,\n"
            "  \"parent\": <string> (empty string for Root, or parent asset GUID)\n"
            "}\n\n"
-           "Input Stream: None\n"
-           "Output Stream: None\n\n"
            "Output Syntax (JSON):\n"
            "{\n"
            "  \"type\": \"CreateNode\",\n"

@@ -1,4 +1,4 @@
-﻿#include "Commands/TextNote/UpdateTextNoteCommand.h"
+#include "Commands/TextNote/UpdateTextNoteCommand.h"
 
 #include "Database/Asset/TextNoteAsset.h"
 #include "Database/Database.h"
@@ -29,8 +29,6 @@ std::string UpdateTextNoteCommand::getDescription() const
            "  \"asset\": <string>,\n"
            "  \"text\": <string>\n"
            "}\n\n"
-           "Input Stream: None\n"
-           "Output Stream: None\n\n"
            "Output Syntax (JSON):\n"
            "{\n"
            "  \"type\": \"UpdateTextNote\",\n"

@@ -1,4 +1,4 @@
-﻿#include "Commands/Time/StepTimeCommand.h"
+#include "Commands/Time/StepTimeCommand.h"
 
 #include "CADacomb/Scene/SceneGraph/ConnectionMode.h"
 #include "CADacomb/Scene/SceneGraph/Port/BasePort.h"
@@ -35,8 +35,6 @@ std::string StepTimeCommand::getDescription() const
            "  \"deltaTime\": <double> (optional, default: 0.016666666666666666),\n"
            "  \"mergeGuid\": <string> (optional)\n"
            "}\n\n"
-           "Input Stream: None\n"
-           "Output Stream: None\n\n"
            "Output Syntax (JSON):\n"
            "{\n"
            "  \"type\": \"StepTime\",\n"

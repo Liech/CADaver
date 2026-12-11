@@ -1,4 +1,4 @@
-﻿#include "Commands/Physics/GetSoftBodyCommand.h"
+#include "Commands/Physics/GetSoftBodyCommand.h"
 
 #include "Database/Asset/Resource/SoftBodyResource.h"
 #include "Database/Database.h"
@@ -28,8 +28,6 @@ std::string GetSoftBodyCommand::getDescription() const
            "  \"version\": 1,\n"
            "  \"asset\": <string>\n"
            "}\n\n"
-           "Input Stream: None\n"
-           "Output Stream: None\n\n"
            "Output Syntax (JSON):\n"
            "{\n"
            "  \"type\": \"GetSoftBody\",\n"

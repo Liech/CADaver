@@ -1,4 +1,4 @@
-﻿#include "Commands/Project/ClearProjectCommand.h"
+#include "Commands/Project/ClearProjectCommand.h"
 
 #include "Database/Asset.h"
 #include "Database/Database.h"
@@ -27,8 +27,6 @@ std::string ClearProjectCommand::getDescription() const
            "  \"type\": \"ClearProject\",\n"
            "  \"version\": 1\n"
            "}\n\n"
-           "Input Stream: None\n"
-           "Output Stream: None\n\n"
            "Output Syntax (JSON):\n"
            "{\n"
            "  \"type\": \"ClearProject\",\n"

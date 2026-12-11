@@ -1,14 +1,10 @@
-﻿#include "Commands/Project/GetAssetCountCommand.h"
+#include "Commands/Project/GetAssetCountCommand.h"
 
 #include "Database/Database.h"
 
-GetAssetCountCommand::GetAssetCountCommand()
-{
-}
+GetAssetCountCommand::GetAssetCountCommand() {}
 
-GetAssetCountCommand::~GetAssetCountCommand()
-{
-}
+GetAssetCountCommand::~GetAssetCountCommand() {}
 
 std::string GetAssetCountCommand::getType() const
 {
@@ -30,8 +26,6 @@ std::string GetAssetCountCommand::getDescription() const
            "  \"type\": \"GetAssetCount\",\n"
            "  \"version\": 1\n"
            "}\n\n"
-           "Input Stream: None\n"
-           "Output Stream: None\n\n"
            "Output Syntax (JSON):\n"
            "{\n"
            "  \"type\": \"GetAssetCount\",\n"
@@ -45,7 +39,7 @@ nlohmann::json GetAssetCountCommand::execute(Database& database)
     size_t count = database.getProject().getAssetCount();
 
     return createResponse({
-        { "count", count }
+      { "count", count }
     });
 }
 

@@ -1,4 +1,4 @@
-﻿#include "Commands/Physics/CreateRigidBodyCommand.h"
+#include "Commands/Physics/CreateRigidBodyCommand.h"
 
 #include "CADacomb/Scene/SceneGraph/PortConnection.h"
 #include "Database/Asset/Resource/RigidBodyResource.h"
@@ -31,8 +31,6 @@ std::string CreateRigidBodyCommand::getDescription() const
            "  \"isStatic\": <bool>,\n"
            "  \"target\": <string> (empty string for unlinked, or target asset GUID)\n"
            "}\n\n"
-           "Input Stream: None\n"
-           "Output Stream: None\n\n"
            "Output Syntax (JSON):\n"
            "{\n"
            "  \"type\": \"CreateRigidBody\",\n"

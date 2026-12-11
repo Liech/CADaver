@@ -29,8 +29,6 @@ std::string GetPortConnectionCountCommand::getDescription() const
            "  \"version\": 1,\n"
            "  \"port\": <string>\n"
            "}\n\n"
-           "Input Stream: None\n"
-           "Output Stream: None\n\n"
            "Output Syntax (JSON):\n"
            "{\n"
            "  \"type\": \"GetPortConnectionCount\",\n"

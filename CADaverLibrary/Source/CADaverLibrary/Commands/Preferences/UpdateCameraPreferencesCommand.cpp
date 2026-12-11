@@ -1,4 +1,4 @@
-﻿#include "Commands/Preferences/UpdateCameraPreferencesCommand.h"
+#include "Commands/Preferences/UpdateCameraPreferencesCommand.h"
 
 #include "Database/Database.h"
 
@@ -35,8 +35,6 @@ std::string UpdateCameraPreferencesCommand::getDescription() const
            "    \"resolution\": [<float>, <float>]\n"
            "  }\n"
            "}\n\n"
-           "Input Stream: None\n"
-           "Output Stream: None\n\n"
            "Output Syntax (JSON):\n"
            "{\n"
            "  \"type\": \"UpdateCameraPreferences\",\n"

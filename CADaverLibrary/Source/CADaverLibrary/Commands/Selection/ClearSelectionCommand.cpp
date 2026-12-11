@@ -1,4 +1,4 @@
-﻿#include "Commands/Selection/ClearSelectionCommand.h"
+#include "Commands/Selection/ClearSelectionCommand.h"
 
 #include "Database/Database.h"
 
@@ -26,8 +26,6 @@ std::string ClearSelectionCommand::getDescription() const
            "  \"type\": \"ClearSelection\",\n"
            "  \"version\": 1\n"
            "}\n\n"
-           "Input Stream: None\n"
-           "Output Stream: None\n\n"
            "Output Syntax (JSON):\n"
            "{\n"
            "  \"type\": \"ClearSelection\",\n"

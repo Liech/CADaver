@@ -1,4 +1,4 @@
-﻿#include "Commands/Selection/SelectAssetCommand.h"
+#include "Commands/Selection/SelectAssetCommand.h"
 
 #include "Database/Database.h"
 #include "Database/Selection/SelectionEntry.h"
@@ -32,8 +32,6 @@ std::string SelectAssetCommand::getDescription() const
            "  \"mode\": \"Replace\" | \"Add\" | \"Remove\",\n"
            "  \"subObjects\": <object|null>\n"
            "}\n\n"
-           "Input Stream: None\n"
-           "Output Stream: None\n\n"
            "Output Syntax (JSON):\n"
            "{\n"
            "  \"type\": \"SelectAsset\",\n"
