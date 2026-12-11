@@ -6,7 +6,7 @@
 class TriangulationSkinningAssetCard : public AssetCard
 {
   public:
-    TriangulationSkinningAssetCard(const CADacomb::GUID& assetGuid);
+    TriangulationSkinningAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase);
     virtual ~TriangulationSkinningAssetCard();
 
     void        onDoubleClick(GatedDatabase& gatedDatabase, Windows& windows, const SceneGraphNodeItem& node) const override;

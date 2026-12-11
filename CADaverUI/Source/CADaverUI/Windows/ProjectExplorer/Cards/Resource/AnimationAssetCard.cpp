@@ -1,7 +1,7 @@
 #include "Windows/ProjectExplorer/Cards/Resource/AnimationAssetCard.h"
 
-AnimationAssetCard::AnimationAssetCard(const CADacomb::GUID& assetGuid)
-  : AssetCard(assetGuid)
+AnimationAssetCard::AnimationAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase)
+  : AssetCard(assetGuid, gatedDatabase)
 {
 }
 

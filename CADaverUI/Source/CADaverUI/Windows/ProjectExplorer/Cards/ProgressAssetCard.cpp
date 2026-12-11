@@ -10,8 +10,8 @@
 #include <memory>
 #include <nlohmann/json.hpp>
 
-ProgressAssetCard::ProgressAssetCard(const CADacomb::GUID& assetGuid)
-  : AssetCard(assetGuid)
+ProgressAssetCard::ProgressAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase)
+  : AssetCard(assetGuid, gatedDatabase)
 {
 }
 

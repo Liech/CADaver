@@ -1,4 +1,4 @@
-﻿#include "Windows/ProjectExplorer/Cards/Resource/SoftBodyAssetCard.h"
+#include "Windows/ProjectExplorer/Cards/Resource/SoftBodyAssetCard.h"
 
 #include "Windows/Asset/SoftBodyEditWindow.h"
 #include "Windows/ProjectExplorer/SceneGraph/SceneGraphNodeItem.h"
@@ -7,8 +7,8 @@
 #include <imgui.h>
 #include <memory>
 
-SoftBodyAssetCard::SoftBodyAssetCard(const CADacomb::GUID& assetGuid)
-  : AssetCard(assetGuid)
+SoftBodyAssetCard::SoftBodyAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase)
+  : AssetCard(assetGuid, gatedDatabase)
 {
 }
 

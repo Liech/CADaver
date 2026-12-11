@@ -6,8 +6,8 @@
 #include <imgui.h>
 #include <memory>
 
-VectorGraphicsAssetCard::VectorGraphicsAssetCard(const CADacomb::GUID& assetGuid)
-  : AssetCard(assetGuid)
+VectorGraphicsAssetCard::VectorGraphicsAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase)
+  : AssetCard(assetGuid, gatedDatabase)
 {
 }
 

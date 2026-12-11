@@ -1,4 +1,4 @@
-﻿#include "Windows/ProjectExplorer/Cards/Geometry/SdfAssetCard.h"
+#include "Windows/ProjectExplorer/Cards/Geometry/SdfAssetCard.h"
 
 #include "Windows/Asset/SdfEditWindow.h"
 #include "Windows/Conversion/Sdf/SdfToStlConversionModal.h"
@@ -10,8 +10,8 @@
 #include <imgui.h>
 #include <memory>
 
-SdfAssetCard::SdfAssetCard(const CADacomb::GUID& assetGuid)
-  : AssetCard(assetGuid)
+SdfAssetCard::SdfAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase)
+  : AssetCard(assetGuid, gatedDatabase)
 {
 }
 

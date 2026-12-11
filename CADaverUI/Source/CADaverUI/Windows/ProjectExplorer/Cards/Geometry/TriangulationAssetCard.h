@@ -6,7 +6,7 @@
 class TriangulationAssetCard : public AssetCard
 {
   public:
-    TriangulationAssetCard(const CADacomb::GUID& assetGuid);
+    TriangulationAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase);
     virtual ~TriangulationAssetCard();
 
     void        renderContextMenuItems(GatedDatabase& gatedDatabase, Windows& windows, const SceneGraphViewModel& model, const SceneGraphNodeItem& node) const override;

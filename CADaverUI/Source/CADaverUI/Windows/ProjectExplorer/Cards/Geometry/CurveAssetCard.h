@@ -6,7 +6,7 @@
 class CurveAssetCard : public AssetCard
 {
   public:
-    CurveAssetCard(const CADacomb::GUID& assetGuid);
+    CurveAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase);
     virtual ~CurveAssetCard();
 
     void        onDoubleClick(GatedDatabase& gatedDatabase, Windows& windows, const SceneGraphNodeItem& node) const override;

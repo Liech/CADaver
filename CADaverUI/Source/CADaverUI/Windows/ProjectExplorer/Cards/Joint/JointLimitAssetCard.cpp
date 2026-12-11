@@ -1,4 +1,4 @@
-﻿#include "Windows/ProjectExplorer/Cards/Joint/JointLimitAssetCard.h"
+#include "Windows/ProjectExplorer/Cards/Joint/JointLimitAssetCard.h"
 
 #include "Windows/Asset/Joint/JointLimitEditWindow.h"
 #include "Windows/ProjectExplorer/SceneGraph/SceneGraphNodeItem.h"
@@ -7,8 +7,8 @@
 #include <imgui.h>
 #include <memory>
 
-JointLimitAssetCard::JointLimitAssetCard(const CADacomb::GUID& assetGuid)
-  : AssetCard(assetGuid)
+JointLimitAssetCard::JointLimitAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase)
+  : AssetCard(assetGuid, gatedDatabase)
 {
 }
 

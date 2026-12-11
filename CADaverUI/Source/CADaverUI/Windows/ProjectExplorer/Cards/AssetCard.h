@@ -4,11 +4,13 @@
 
 #include <functional>
 #include <imgui.h>
+#include <memory>
 #include <string>
 #include <unordered_set>
 #include <vector>
 
 class GatedDatabase;
+class PortTag;
 class SceneGraphNodeItem;
 class SceneGraphPortItem;
 class SceneGraphViewModel;
@@ -19,10 +21,12 @@ class Windows;
 class AssetCard
 {
   public:
-    AssetCard(const CADacomb::GUID& assetGuid);
+    AssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase);
     virtual ~AssetCard();
 
-    const CADacomb::GUID& getId() const;
+    const CADacomb::GUID&                 getId() const;
+    std::string                           getName() const;
+    std::vector<std::unique_ptr<PortTag>> getPortTags() const;
 
     void render(GatedDatabase&                                                               gatedDatabase,
                 Windows&                                                                     windows,
@@ -43,7 +47,8 @@ class AssetCard
     virtual std::string getIcon() const                                                                                     = 0;
 
   protected:
-    virtual void renderCustomBody(GatedDatabase& gatedDatabase, const SceneGraphNodeItem& node) const;
+    virtual void   renderCustomBody(GatedDatabase& gatedDatabase, const SceneGraphNodeItem& node) const;
+    GatedDatabase& getGatedDatabase() const;
 
   private:
     size_t countPortConnections(const SceneGraphViewModel& model, const SceneGraphNodeItem& node, const SceneGraphPortItem& port, bool isOutput) const;
@@ -60,4 +65,5 @@ class AssetCard
     ImU32  findPortColor(const SceneGraphNodeItem& node, const CADacomb::GUID& portId) const;
 
     CADacomb::GUID assetGuid;
+    GatedDatabase& gatedDatabase;
 };

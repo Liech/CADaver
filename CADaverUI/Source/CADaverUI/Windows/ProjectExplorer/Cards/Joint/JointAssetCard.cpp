@@ -1,4 +1,4 @@
-﻿#include "Windows/ProjectExplorer/Cards/Joint/JointAssetCard.h"
+#include "Windows/ProjectExplorer/Cards/Joint/JointAssetCard.h"
 
 #include "Execution/GatedDatabase.h"
 #include "Windows/Asset/Joint/JointBreakEditWindow.h"
@@ -11,8 +11,8 @@
 #include <imgui.h>
 #include <memory>
 
-JointAssetCard::JointAssetCard(const CADacomb::GUID& assetGuid)
-  : AssetCard(assetGuid)
+JointAssetCard::JointAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase)
+  : AssetCard(assetGuid, gatedDatabase)
 {
 }
 

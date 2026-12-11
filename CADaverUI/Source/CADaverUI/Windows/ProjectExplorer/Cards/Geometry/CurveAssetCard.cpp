@@ -1,7 +1,7 @@
 #include "Windows/ProjectExplorer/Cards/Geometry/CurveAssetCard.h"
 
-CurveAssetCard::CurveAssetCard(const CADacomb::GUID& assetGuid)
-  : AssetCard(assetGuid)
+CurveAssetCard::CurveAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase)
+  : AssetCard(assetGuid, gatedDatabase)
 {
 }
 

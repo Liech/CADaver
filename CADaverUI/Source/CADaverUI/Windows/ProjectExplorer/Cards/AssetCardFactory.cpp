@@ -27,43 +27,44 @@
 
 AssetCardFactory::AssetCardFactory()
 {
-    registerCard("AnimationResource", [](const CADacomb::GUID& assetGuid) { return std::make_unique<AnimationAssetCard>(assetGuid); });
-    registerCard("Cad", [](const CADacomb::GUID& assetGuid) { return std::make_unique<CadAssetCard>(assetGuid); });
-    registerCard("Curve", [](const CADacomb::GUID& assetGuid) { return std::make_unique<CurveAssetCard>(assetGuid); });
-    registerCard("FaceValuesResource", [](const CADacomb::GUID& assetGuid) { return std::make_unique<FaceValuesAssetCard>(assetGuid); });
-    registerCard("Joint", [](const CADacomb::GUID& assetGuid) { return std::make_unique<JointAssetCard>(assetGuid); });
-    registerCard("JointBreakResource", [](const CADacomb::GUID& assetGuid) { return std::make_unique<JointBreakAssetCard>(assetGuid); });
-    registerCard("JointLimitResource", [](const CADacomb::GUID& assetGuid) { return std::make_unique<JointLimitAssetCard>(assetGuid); });
-    registerCard("JointMotorResource", [](const CADacomb::GUID& assetGuid) { return std::make_unique<JointMotorAssetCard>(assetGuid); });
-    registerCard("Node", [](const CADacomb::GUID& assetGuid) { return std::make_unique<NodeAssetCard>(assetGuid); });
-    registerCard("Progress", [](const CADacomb::GUID& assetGuid) { return std::make_unique<ProgressAssetCard>(assetGuid); });
-    registerCard("RigidBodyResource", [](const CADacomb::GUID& assetGuid) { return std::make_unique<RigidBodyAssetCard>(assetGuid); });
-    registerCard("Sdf", [](const CADacomb::GUID& assetGuid) { return std::make_unique<SdfAssetCard>(assetGuid); });
-    registerCard("Skeleton", [](const CADacomb::GUID& assetGuid) { return std::make_unique<SkeletonAssetCard>(assetGuid); });
-    registerCard("SoftBodyResource", [](const CADacomb::GUID& assetGuid) { return std::make_unique<SoftBodyAssetCard>(assetGuid); });
-    registerCard("TextNote", [](const CADacomb::GUID& assetGuid) { return std::make_unique<TextNoteAssetCard>(assetGuid); });
-    registerCard("Texture", [](const CADacomb::GUID& assetGuid) { return std::make_unique<TextureAssetCard>(assetGuid); });
-    registerCard("TextureResource", [](const CADacomb::GUID& assetGuid) { return std::make_unique<TextureResourceAssetCard>(assetGuid); });
-    registerCard("Triangulation", [](const CADacomb::GUID& assetGuid) { return std::make_unique<TriangulationAssetCard>(assetGuid); });
-    registerCard("TriangulationSkinningResource", [](const CADacomb::GUID& assetGuid) { return std::make_unique<TriangulationSkinningAssetCard>(assetGuid); });
-    registerCard("UVResource", [](const CADacomb::GUID& assetGuid) { return std::make_unique<UVAssetCard>(assetGuid); });
-    registerCard("VectorGraphics", [](const CADacomb::GUID& assetGuid) { return std::make_unique<VectorGraphicsAssetCard>(assetGuid); });
-    registerCard("Voxel", [](const CADacomb::GUID& assetGuid) { return std::make_unique<VoxelAssetCard>(assetGuid); });
+    registerCard("AnimationResource", [](const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase) { return std::make_unique<AnimationAssetCard>(assetGuid, gatedDatabase); });
+    registerCard("Cad", [](const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase) { return std::make_unique<CadAssetCard>(assetGuid, gatedDatabase); });
+    registerCard("Curve", [](const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase) { return std::make_unique<CurveAssetCard>(assetGuid, gatedDatabase); });
+    registerCard("FaceValuesResource", [](const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase) { return std::make_unique<FaceValuesAssetCard>(assetGuid, gatedDatabase); });
+    registerCard("Joint", [](const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase) { return std::make_unique<JointAssetCard>(assetGuid, gatedDatabase); });
+    registerCard("JointBreakResource", [](const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase) { return std::make_unique<JointBreakAssetCard>(assetGuid, gatedDatabase); });
+    registerCard("JointLimitResource", [](const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase) { return std::make_unique<JointLimitAssetCard>(assetGuid, gatedDatabase); });
+    registerCard("JointMotorResource", [](const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase) { return std::make_unique<JointMotorAssetCard>(assetGuid, gatedDatabase); });
+    registerCard("Node", [](const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase) { return std::make_unique<NodeAssetCard>(assetGuid, gatedDatabase); });
+    registerCard("Progress", [](const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase) { return std::make_unique<ProgressAssetCard>(assetGuid, gatedDatabase); });
+    registerCard("RigidBodyResource", [](const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase) { return std::make_unique<RigidBodyAssetCard>(assetGuid, gatedDatabase); });
+    registerCard("Sdf", [](const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase) { return std::make_unique<SdfAssetCard>(assetGuid, gatedDatabase); });
+    registerCard("Skeleton", [](const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase) { return std::make_unique<SkeletonAssetCard>(assetGuid, gatedDatabase); });
+    registerCard("SoftBodyResource", [](const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase) { return std::make_unique<SoftBodyAssetCard>(assetGuid, gatedDatabase); });
+    registerCard("TextNote", [](const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase) { return std::make_unique<TextNoteAssetCard>(assetGuid, gatedDatabase); });
+    registerCard("Texture", [](const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase) { return std::make_unique<TextureAssetCard>(assetGuid, gatedDatabase); });
+    registerCard("TextureResource", [](const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase) { return std::make_unique<TextureResourceAssetCard>(assetGuid, gatedDatabase); });
+    registerCard("Triangulation", [](const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase) { return std::make_unique<TriangulationAssetCard>(assetGuid, gatedDatabase); });
+    registerCard("TriangulationSkinningResource",
+                 [](const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase) { return std::make_unique<TriangulationSkinningAssetCard>(assetGuid, gatedDatabase); });
+    registerCard("UVResource", [](const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase) { return std::make_unique<UVAssetCard>(assetGuid, gatedDatabase); });
+    registerCard("VectorGraphics", [](const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase) { return std::make_unique<VectorGraphicsAssetCard>(assetGuid, gatedDatabase); });
+    registerCard("Voxel", [](const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase) { return std::make_unique<VoxelAssetCard>(assetGuid, gatedDatabase); });
 }
 
 AssetCardFactory::~AssetCardFactory() {}
 
-void AssetCardFactory::registerCard(const std::string& assetType, std::function<std::unique_ptr<AssetCard>(const CADacomb::GUID&)> creator)
+void AssetCardFactory::registerCard(const std::string& assetType, std::function<std::unique_ptr<AssetCard>(const CADacomb::GUID&, GatedDatabase&)> creator)
 {
     creators[assetType] = std::move(creator);
 }
 
-std::unique_ptr<AssetCard> AssetCardFactory::getCard(const std::string& assetType, const CADacomb::GUID& assetGuid) const
+std::unique_ptr<AssetCard> AssetCardFactory::getCard(const std::string& assetType, const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase) const
 {
-    std::unordered_map<std::string, std::function<std::unique_ptr<AssetCard>(const CADacomb::GUID&)>>::const_iterator creatorIt = creators.find(assetType);
+    std::unordered_map<std::string, std::function<std::unique_ptr<AssetCard>(const CADacomb::GUID&, GatedDatabase&)>>::const_iterator creatorIt = creators.find(assetType);
     if (creatorIt != creators.end() && creatorIt->second)
     {
-        std::unique_ptr<AssetCard> created = creatorIt->second(assetGuid);
+        std::unique_ptr<AssetCard> created = creatorIt->second(assetGuid, gatedDatabase);
         if (created)
         {
             return created;

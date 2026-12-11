@@ -134,7 +134,7 @@ void ProjectWindow::renderContextMenu()
         return;
     }
 
-    std::unique_ptr<AssetCard> card = treeRenderer.getCardFactory().getCard(node.getAssetType(), node.getNode());
+    std::unique_ptr<AssetCard> card = treeRenderer.getCardFactory().getCard(node.getAssetType(), node.getNode(), *gatedDatabase);
     if (card->renderContextMenu(*gatedDatabase, *windows, node))
     {
         ImGui::EndPopup();

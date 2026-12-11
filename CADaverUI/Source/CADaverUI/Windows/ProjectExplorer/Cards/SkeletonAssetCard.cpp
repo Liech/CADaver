@@ -1,7 +1,7 @@
 #include "Windows/ProjectExplorer/Cards/SkeletonAssetCard.h"
 
-SkeletonAssetCard::SkeletonAssetCard(const CADacomb::GUID& assetGuid)
-  : AssetCard(assetGuid)
+SkeletonAssetCard::SkeletonAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase)
+  : AssetCard(assetGuid, gatedDatabase)
 {
 }
 

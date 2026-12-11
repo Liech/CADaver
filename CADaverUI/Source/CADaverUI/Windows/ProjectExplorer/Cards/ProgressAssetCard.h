@@ -6,7 +6,7 @@
 class ProgressAssetCard : public AssetCard
 {
   public:
-    ProgressAssetCard(const CADacomb::GUID& assetGuid);
+    ProgressAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase);
     virtual ~ProgressAssetCard();
 
     bool        renderContextMenu(GatedDatabase& gatedDatabase, Windows& windows, const SceneGraphNodeItem& node) const override;

@@ -6,8 +6,8 @@
 #include <imgui.h>
 #include <memory>
 
-TextureResourceAssetCard::TextureResourceAssetCard(const CADacomb::GUID& assetGuid)
-  : AssetCard(assetGuid)
+TextureResourceAssetCard::TextureResourceAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase)
+  : AssetCard(assetGuid, gatedDatabase)
 {
 }
 

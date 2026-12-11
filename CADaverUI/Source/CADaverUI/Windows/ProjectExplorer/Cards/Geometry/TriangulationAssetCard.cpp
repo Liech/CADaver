@@ -1,4 +1,4 @@
-﻿#include "Windows/ProjectExplorer/Cards/Geometry/TriangulationAssetCard.h"
+#include "Windows/ProjectExplorer/Cards/Geometry/TriangulationAssetCard.h"
 
 #include "Windows/Conversion/Cad/ConvertClusteringToCadWindow.h"
 #include "Windows/Conversion/Cad/ConvertStlToCadWindow.h"
@@ -11,8 +11,8 @@
 #include <imgui.h>
 #include <memory>
 
-TriangulationAssetCard::TriangulationAssetCard(const CADacomb::GUID& assetGuid)
-  : AssetCard(assetGuid)
+TriangulationAssetCard::TriangulationAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase)
+  : AssetCard(assetGuid, gatedDatabase)
 {
 }
 

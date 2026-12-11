@@ -1,6 +1,9 @@
 #include "Windows/ProjectExplorer/Cards/AssetCard.h"
 
 #include "CADacomb/Scene/SceneGraph/ConnectionMode.h"
+#include "CADacomb/Scene/SceneGraph/Port/Port.h"
+#include "CADacomb/Scene/SceneGraph/Port/PortFactory.h"
+#include "Database/Port/CadaverPorts.h"
 #include "Execution/GatedDatabase.h"
 #include "Windows/ProjectExplorer/PortPillRenderer.h"
 #include "Windows/ProjectExplorer/PortTag/PortTag.h"
@@ -13,11 +16,13 @@
 
 #include <limits>
 #include <memory>
+#include <nlohmann/json.hpp>
 #include <string>
 #include <vector>
 
-AssetCard::AssetCard(const CADacomb::GUID& assetGuid)
+AssetCard::AssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase)
   : assetGuid(assetGuid)
+  , gatedDatabase(gatedDatabase)
 {
 }
 
@@ -26,6 +31,38 @@ AssetCard::~AssetCard() {}
 const CADacomb::GUID& AssetCard::getId() const
 {
     return assetGuid;
+}
+
+std::string AssetCard::getName() const
+{
+    nlohmann::json res = gatedDatabase
+                           .execute({
+                             {      "type",       "GetAssetInfo" },
+                             {   "version",                    1 },
+                             { "assetGuid", assetGuid.toString() }
+    })
+                           .toJson();
+    return res.at("assetName").get<std::string>();
+}
+
+std::vector<std::unique_ptr<PortTag>> AssetCard::getPortTags() const
+{
+    nlohmann::json res = gatedDatabase
+                           .execute({
+                             {    "type",       "GetNodePorts" },
+                             { "version",                    1 },
+                             {    "node", assetGuid.toString() }
+    })
+                           .toJson();
+
+    CADacomb::SceneGraph::PortFactory     portFactory = CadaverPorts::createPortFactory();
+    std::vector<std::unique_ptr<PortTag>> tags;
+    for (const nlohmann::json& portJson : res.at("ports"))
+    {
+        std::shared_ptr<CADacomb::SceneGraph::Port> port = portFactory.fromJson(portJson);
+        tags.push_back(PortTagFactory::getInstance().getTag(port));
+    }
+    return tags;
 }
 
 void AssetCard::render(GatedDatabase&                                                               gatedDatabase,
@@ -258,6 +295,11 @@ bool AssetCard::renderContextMenu(GatedDatabase&, Windows&, const SceneGraphNode
 void AssetCard::renderContextMenuItems(GatedDatabase&, Windows&, const SceneGraphViewModel&, const SceneGraphNodeItem&) const {}
 
 void AssetCard::renderCustomBody(GatedDatabase&, const SceneGraphNodeItem&) const {}
+
+GatedDatabase& AssetCard::getGatedDatabase() const
+{
+    return gatedDatabase;
+}
 
 size_t AssetCard::countPortConnections(const SceneGraphViewModel& model, const SceneGraphNodeItem& node, const SceneGraphPortItem& port, bool isOutput) const
 {

@@ -6,7 +6,7 @@
 class SoftBodyAssetCard : public AssetCard
 {
   public:
-    SoftBodyAssetCard(const CADacomb::GUID& assetGuid);
+    SoftBodyAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase);
     virtual ~SoftBodyAssetCard();
 
     void        renderContextMenuItems(GatedDatabase& gatedDatabase, Windows& windows, const SceneGraphViewModel& model, const SceneGraphNodeItem& node) const override;

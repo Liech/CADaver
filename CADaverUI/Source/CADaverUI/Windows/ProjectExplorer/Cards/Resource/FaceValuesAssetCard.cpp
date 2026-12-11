@@ -1,4 +1,4 @@
-﻿#include "Windows/ProjectExplorer/Cards/Resource/FaceValuesAssetCard.h"
+#include "Windows/ProjectExplorer/Cards/Resource/FaceValuesAssetCard.h"
 
 #include "CADacomb/Scene/SceneGraph/ConnectionMode.h"
 #include "Execution/GatedDatabase.h"
@@ -11,8 +11,8 @@
 #include <imgui.h>
 #include <memory>
 
-FaceValuesAssetCard::FaceValuesAssetCard(const CADacomb::GUID& assetGuid)
-  : AssetCard(assetGuid)
+FaceValuesAssetCard::FaceValuesAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase)
+  : AssetCard(assetGuid, gatedDatabase)
 {
 }
 

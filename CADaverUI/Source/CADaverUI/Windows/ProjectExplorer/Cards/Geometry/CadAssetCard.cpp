@@ -1,4 +1,4 @@
-﻿#include "Windows/ProjectExplorer/Cards/Geometry/CadAssetCard.h"
+#include "Windows/ProjectExplorer/Cards/Geometry/CadAssetCard.h"
 
 #include "Windows/Conversion/Cad/CadToStlConversionModal.h"
 #include "Windows/Conversion/Cad/CadToSvoConversionModal.h"
@@ -9,8 +9,8 @@
 #include <imgui.h>
 #include <memory>
 
-CadAssetCard::CadAssetCard(const CADacomb::GUID& assetGuid)
-  : AssetCard(assetGuid)
+CadAssetCard::CadAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase)
+  : AssetCard(assetGuid, gatedDatabase)
 {
 }
 

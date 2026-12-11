@@ -1,4 +1,4 @@
-﻿#include "Windows/ProjectExplorer/Cards/Geometry/VoxelAssetCard.h"
+#include "Windows/ProjectExplorer/Cards/Geometry/VoxelAssetCard.h"
 
 #include "Windows/Conversion/Svo/SvoToStlConversionModal.h"
 #include "Windows/Conversion/Svo/SvoToStlMarchingCubesConversionModal.h"
@@ -10,8 +10,8 @@
 #include <imgui.h>
 #include <memory>
 
-VoxelAssetCard::VoxelAssetCard(const CADacomb::GUID& assetGuid)
-  : AssetCard(assetGuid)
+VoxelAssetCard::VoxelAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase)
+  : AssetCard(assetGuid, gatedDatabase)
 {
 }
 

@@ -1,4 +1,4 @@
-﻿#include "Windows/ProjectExplorer/Cards/TextNoteAssetCard.h"
+#include "Windows/ProjectExplorer/Cards/TextNoteAssetCard.h"
 
 #include "Windows/Asset/TextNoteEditWindow.h"
 #include "Windows/ProjectExplorer/SceneGraph/SceneGraphNodeItem.h"
@@ -7,8 +7,8 @@
 #include <imgui.h>
 #include <memory>
 
-TextNoteAssetCard::TextNoteAssetCard(const CADacomb::GUID& assetGuid)
-  : AssetCard(assetGuid)
+TextNoteAssetCard::TextNoteAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase)
+  : AssetCard(assetGuid, gatedDatabase)
 {
 }
 

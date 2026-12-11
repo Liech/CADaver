@@ -1,7 +1,7 @@
 #include "Windows/ProjectExplorer/Cards/Resource/TriangulationSkinningAssetCard.h"
 
-TriangulationSkinningAssetCard::TriangulationSkinningAssetCard(const CADacomb::GUID& assetGuid)
-  : AssetCard(assetGuid)
+TriangulationSkinningAssetCard::TriangulationSkinningAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase)
+  : AssetCard(assetGuid, gatedDatabase)
 {
 }
 

@@ -7,6 +7,8 @@
 #include <string>
 #include <unordered_map>
 
+class GatedDatabase;
+
 // Factory returning specialized AssetCard widgets per asset type, falling back to the base AssetCard.
 class AssetCardFactory
 {
@@ -14,9 +16,9 @@ class AssetCardFactory
     AssetCardFactory();
     virtual ~AssetCardFactory();
 
-    void                       registerCard(const std::string& assetType, std::function<std::unique_ptr<AssetCard>(const CADacomb::GUID&)> creator);
-    std::unique_ptr<AssetCard> getCard(const std::string& assetType, const CADacomb::GUID& assetGuid) const;
+    void                       registerCard(const std::string& assetType, std::function<std::unique_ptr<AssetCard>(const CADacomb::GUID&, GatedDatabase&)> creator);
+    std::unique_ptr<AssetCard> getCard(const std::string& assetType, const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase) const;
 
   private:
-    std::unordered_map<std::string, std::function<std::unique_ptr<AssetCard>(const CADacomb::GUID&)>> creators;
+    std::unordered_map<std::string, std::function<std::unique_ptr<AssetCard>(const CADacomb::GUID&, GatedDatabase&)>> creators;
 };

@@ -121,7 +121,7 @@ void SceneTreeRenderer::renderNodeCard(GatedDatabase&              gatedDatabase
     activePath.insert(nodeIndex);
 
     const SceneGraphNodeItem&  node = model.getNodes()[nodeIndex];
-    std::unique_ptr<AssetCard> card = cardFactory.getCard(node.getAssetType(), node.getNode());
+    std::unique_ptr<AssetCard> card = cardFactory.getCard(node.getAssetType(), node.getNode(), gatedDatabase);
 
     card->render(
       gatedDatabase,

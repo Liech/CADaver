@@ -1,4 +1,4 @@
-﻿#include "Windows/ProjectExplorer/Cards/Resource/RigidBodyAssetCard.h"
+#include "Windows/ProjectExplorer/Cards/Resource/RigidBodyAssetCard.h"
 
 #include "Windows/Asset/RigidBodyEditWindow.h"
 #include "Windows/ProjectExplorer/SceneGraph/SceneGraphNodeItem.h"
@@ -7,8 +7,8 @@
 #include <imgui.h>
 #include <memory>
 
-RigidBodyAssetCard::RigidBodyAssetCard(const CADacomb::GUID& assetGuid)
-  : AssetCard(assetGuid)
+RigidBodyAssetCard::RigidBodyAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase)
+  : AssetCard(assetGuid, gatedDatabase)
 {
 }
 

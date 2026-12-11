@@ -1,4 +1,4 @@
-﻿#include "Windows/ProjectExplorer/Cards/Joint/JointBreakAssetCard.h"
+#include "Windows/ProjectExplorer/Cards/Joint/JointBreakAssetCard.h"
 
 #include "Windows/Asset/Joint/JointBreakEditWindow.h"
 #include "Windows/ProjectExplorer/SceneGraph/SceneGraphNodeItem.h"
@@ -7,8 +7,8 @@
 #include <imgui.h>
 #include <memory>
 
-JointBreakAssetCard::JointBreakAssetCard(const CADacomb::GUID& assetGuid)
-  : AssetCard(assetGuid)
+JointBreakAssetCard::JointBreakAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase)
+  : AssetCard(assetGuid, gatedDatabase)
 {
 }
 

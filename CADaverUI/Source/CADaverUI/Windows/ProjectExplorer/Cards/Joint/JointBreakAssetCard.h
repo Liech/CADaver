@@ -6,7 +6,7 @@
 class JointBreakAssetCard : public AssetCard
 {
   public:
-    JointBreakAssetCard(const CADacomb::GUID& assetGuid);
+    JointBreakAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase);
     virtual ~JointBreakAssetCard();
 
     void        renderContextMenuItems(GatedDatabase& gatedDatabase, Windows& windows, const SceneGraphViewModel& model, const SceneGraphNodeItem& node) const override;

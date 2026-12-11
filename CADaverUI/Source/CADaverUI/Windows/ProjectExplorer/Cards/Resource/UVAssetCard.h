@@ -6,7 +6,7 @@
 class UVAssetCard : public AssetCard
 {
   public:
-    UVAssetCard(const CADacomb::GUID& assetGuid);
+    UVAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase);
     virtual ~UVAssetCard();
 
     void        onDoubleClick(GatedDatabase& gatedDatabase, Windows& windows, const SceneGraphNodeItem& node) const override;

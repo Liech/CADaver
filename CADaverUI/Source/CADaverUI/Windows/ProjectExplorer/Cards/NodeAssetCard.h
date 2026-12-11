@@ -6,7 +6,7 @@
 class NodeAssetCard : public AssetCard
 {
   public:
-    NodeAssetCard(const CADacomb::GUID& assetGuid);
+    NodeAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase);
     virtual ~NodeAssetCard();
 
     void        onDoubleClick(GatedDatabase& gatedDatabase, Windows& windows, const SceneGraphNodeItem& node) const override;

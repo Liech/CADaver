@@ -1,7 +1,7 @@
 #include "Windows/ProjectExplorer/Cards/Resource/UVAssetCard.h"
 
-UVAssetCard::UVAssetCard(const CADacomb::GUID& assetGuid)
-  : AssetCard(assetGuid)
+UVAssetCard::UVAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase)
+  : AssetCard(assetGuid, gatedDatabase)
 {
 }
 

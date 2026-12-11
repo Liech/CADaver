@@ -6,7 +6,7 @@
 class FaceValuesAssetCard : public AssetCard
 {
   public:
-    FaceValuesAssetCard(const CADacomb::GUID& assetGuid);
+    FaceValuesAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase);
     virtual ~FaceValuesAssetCard();
 
     void        renderContextMenuItems(GatedDatabase& gatedDatabase, Windows& windows, const SceneGraphViewModel& model, const SceneGraphNodeItem& node) const override;

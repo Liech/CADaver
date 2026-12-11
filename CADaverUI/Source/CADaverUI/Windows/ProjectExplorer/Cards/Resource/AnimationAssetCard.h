@@ -6,7 +6,7 @@
 class AnimationAssetCard : public AssetCard
 {
   public:
-    AnimationAssetCard(const CADacomb::GUID& assetGuid);
+    AnimationAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase);
     virtual ~AnimationAssetCard();
 
     void        onDoubleClick(GatedDatabase& gatedDatabase, Windows& windows, const SceneGraphNodeItem& node) const override;
