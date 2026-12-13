@@ -1,10 +1,12 @@
 ﻿#include "Commands/Project/GetAssetInfoCommand.h"
 
 #include "Database/Asset.h"
+#include "Database/Asset/ColorGradientAsset.h"
 #include "Database/Asset/Geometry/CadAsset.h"
 #include "Database/Asset/Geometry/TriangulationAsset.h"
 #include "Database/Asset/Geometry/VoxelAsset1Bit.h"
 #include "Database/Asset/Geometry/VoxelAsset8Bit.h"
+#include "Database/Asset/GradientAsset.h"
 #include "Database/Asset/Resource/AnimationResource.h"
 #include "Database/Asset/Resource/ColorTableResource.h"
 #include "Database/Asset/Resource/FaceValuesResource.h"
@@ -200,6 +202,17 @@ Polyglot::Node GetAssetInfoCommand::execute(Database& database)
     else if (auto colorTableResource = std::dynamic_pointer_cast<const ColorTableResource>(foundAsset))
     {
         response["colorCount"] = colorTableResource->getColorTable().getSize();
+    }
+    else if (auto gradientAsset = std::dynamic_pointer_cast<const GradientAsset>(foundAsset))
+    {
+        response["stopCount"]     = gradientAsset->getGradient().getStops().size();
+        response["interpolation"] = static_cast<int>(gradientAsset->getGradient().getInterpolation());
+    }
+    else if (auto colorGradientAsset = std::dynamic_pointer_cast<const ColorGradientAsset>(foundAsset))
+    {
+        response["stopCount"]     = colorGradientAsset->getColorGradient().getStops().size();
+        response["interpolation"] = static_cast<int>(colorGradientAsset->getColorGradient().getInterpolation());
+        response["colorSpace"]    = static_cast<int>(colorGradientAsset->getColorGradient().getColorSpace());
     }
     else if (auto vecAsset = std::dynamic_pointer_cast<const VectorGraphicsAsset>(foundAsset))
     {

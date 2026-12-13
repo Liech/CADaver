@@ -31,6 +31,12 @@
 #include "Commands/Geometry/SimplifyMeshCommand.h"
 #include "Commands/Geometry/SplitClustersToAssetsCommand.h"
 #include "Commands/Geometry/UpdateCurvePointsCommand.h"
+#include "Commands/Gradient/CreateColorGradientCommand.h"
+#include "Commands/Gradient/CreateGradientCommand.h"
+#include "Commands/Gradient/GetColorGradientCommand.h"
+#include "Commands/Gradient/GetGradientCommand.h"
+#include "Commands/Gradient/UpdateColorGradientCommand.h"
+#include "Commands/Gradient/UpdateGradientCommand.h"
 #include "Commands/IO/LoadAssetCommand.h"
 #include "Commands/IO/LoadProjectCommand.h"
 #include "Commands/IO/SaveAssetCommand.h"
@@ -197,6 +203,12 @@ void CommandFactory::registerCommands()
     registerCommand("CreateColorTable", []() { return std::make_unique<CreateColorTableCommand>(); });
     registerCommand("GetColorTable", []() { return std::make_unique<GetColorTableCommand>(); });
     registerCommand("UpdateColorTable", []() { return std::make_unique<UpdateColorTableCommand>(); });
+    registerCommand("CreateGradient", []() { return std::make_unique<CreateGradientCommand>(); });
+    registerCommand("GetGradient", []() { return std::make_unique<GetGradientCommand>(); });
+    registerCommand("UpdateGradient", []() { return std::make_unique<UpdateGradientCommand>(); });
+    registerCommand("CreateColorGradient", []() { return std::make_unique<CreateColorGradientCommand>(); });
+    registerCommand("GetColorGradient", []() { return std::make_unique<GetColorGradientCommand>(); });
+    registerCommand("UpdateColorGradient", []() { return std::make_unique<UpdateColorGradientCommand>(); });
     registerCommand("CreateRigidBody", []() { return std::make_unique<CreateRigidBodyCommand>(); });
     registerCommand("GetRigidBody", []() { return std::make_unique<GetRigidBodyCommand>(); });
     registerCommand("UpdateRigidBody", []() { return std::make_unique<UpdateRigidBodyCommand>(); });
@@ -338,6 +350,12 @@ TEST_CASE("CommandFactory/DefaultRegisteredCommands")
     CHECK(factory.create("CreateColorTable") != nullptr);
     CHECK(factory.create("GetColorTable") != nullptr);
     CHECK(factory.create("UpdateColorTable") != nullptr);
+    CHECK(factory.create("CreateGradient") != nullptr);
+    CHECK(factory.create("GetGradient") != nullptr);
+    CHECK(factory.create("UpdateGradient") != nullptr);
+    CHECK(factory.create("CreateColorGradient") != nullptr);
+    CHECK(factory.create("GetColorGradient") != nullptr);
+    CHECK(factory.create("UpdateColorGradient") != nullptr);
     CHECK(factory.create("CreateRigidBody") != nullptr);
     CHECK(factory.create("GetRigidBody") != nullptr);
     CHECK(factory.create("UpdateRigidBody") != nullptr);
@@ -366,6 +384,6 @@ TEST_CASE("CommandFactory/DefaultRegisteredCommands")
     CHECK(factory.create("ConnectNodeToPort") != nullptr);
     CHECK(factory.create("GetPortConnectionCount") != nullptr);
     CHECK(factory.create("GetTexturePreview") != nullptr);
-    CHECK(factory.getAllCommands().size() == 103);
+    CHECK(factory.getAllCommands().size() == 109);
 }
 #endif

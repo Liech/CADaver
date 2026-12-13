@@ -1,0 +1,112 @@
+﻿#include "Database/Asset/GradientAsset.h"
+
+#include "Database/Port/Gradient/GradientSourcePort.h"
+
+#include <stdexcept>
+
+GradientAsset::GradientAsset() {}
+
+GradientAsset::~GradientAsset() {}
+
+std::string GradientAsset::getType() const
+{
+    return "Gradient";
+}
+
+std::vector<std::unique_ptr<CADacomb::SceneGraph::Port>> GradientAsset::createPorts() const
+{
+    std::vector<std::unique_ptr<CADacomb::SceneGraph::Port>> ports;
+    ports.push_back(std::make_unique<GradientSourcePort>());
+    return ports;
+}
+
+size_t GradientAsset::getSizeInBytes() const
+{
+    size_t size = sizeof(GradientAsset);
+    size += getName().capacity();
+    size += gradient.getStops().capacity() * sizeof(CADacomb::Interpolation::GradientStop<double>);
+    return size;
+}
+
+bool GradientAsset::hasVisualRepresentation() const
+{
+    return false;
+}
+
+const CADacomb::Interpolation::Gradient& GradientAsset::getGradient() const
+{
+    return gradient;
+}
+
+void GradientAsset::setGradient(const CADacomb::Interpolation::Gradient& newGradient)
+{
+    gradient = newGradient;
+    markModified();
+}
+
+nlohmann::json GradientAsset::toJson(CADacomb::ResourceStore& resourceStore) const
+{
+    nlohmann::json json = Asset::toJson(resourceStore);
+    json["AssetData"]   = {
+        {  "Version",                 1 },
+        { "Gradient", gradient.toJson() }
+    };
+    return json;
+}
+
+void GradientAsset::fromJson(const nlohmann::json& json, const CADacomb::ResourceStore& resourceStore)
+{
+    Asset::fromJson(json, resourceStore);
+
+    const nlohmann::json& assetData = json.at("AssetData");
+    int                   version   = assetData.at("Version").get<int>();
+    if (version != 1)
+    {
+        throw std::runtime_error("Unsupported GradientAsset version");
+    }
+
+    gradient = CADacomb::Interpolation::Gradient::fromJson(assetData.at("Gradient"));
+    markModified();
+}
+
+#ifdef ISTESTPROJECT
+#include "CADacomb/Binary/Storage/MemoryResourceStore.h"
+
+#include <catch2/catch_approx.hpp>
+#include <catch2/catch_test_macros.hpp>
+
+TEST_CASE("GradientAsset/JsonRoundTrip")
+{
+    CADacomb::Interpolation::Gradient grad;
+    grad.setInterpolation(CADacomb::Interpolation::InterpolationCurve::Smoothstep);
+    grad.addStop(0.0, 0.25);
+    grad.addStop(0.5, 1.0);
+    grad.addStop(1.0, 0.1);
+
+    GradientAsset original;
+    original.setName("SpineRadius");
+    original.setGradient(grad);
+
+    CHECK(original.getType() == "Gradient");
+    CHECK_FALSE(original.hasVisualRepresentation());
+    std::vector<std::unique_ptr<CADacomb::SceneGraph::Port>> ports = original.createPorts();
+    REQUIRE(ports.size() == 1);
+    CHECK(ports[0]->getClassName() == "GradientSourcePort");
+    CHECK(ports[0]->getMaxAttachments() == 0);
+    CHECK(ports[0]->getMaxLinks() > 0);
+    CHECK(original.getGradient().getStops().size() == 3);
+    CHECK(original.getSizeInBytes() > sizeof(GradientAsset));
+
+    CADacomb::MemoryResourceStore store;
+    nlohmann::json                json = original.toJson(store);
+
+    GradientAsset restored;
+    restored.fromJson(json, store);
+
+    CHECK(restored.getId() == original.getId());
+    CHECK(restored.getName() == "SpineRadius");
+    CHECK(restored.getGradient().getInterpolation() == CADacomb::Interpolation::InterpolationCurve::Smoothstep);
+    REQUIRE(restored.getGradient().getStops().size() == 3);
+    CHECK(restored.getGradient().evaluate(0.5) == Catch::Approx(1.0));
+}
+#endif

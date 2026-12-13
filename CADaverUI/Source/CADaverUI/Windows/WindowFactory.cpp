@@ -4,7 +4,9 @@
 #include "Windows/About/CommandsInfoWindow.h"
 #include "Windows/About/ConceptsInfoWindow.h"
 #include "Windows/About/WindowsInfoWindow.h"
+#include "Windows/Asset/ColorGradientEditWindow.h"
 #include "Windows/Asset/ColorTableEditWindow.h"
+#include "Windows/Asset/GradientEditWindow.h"
 #include "Windows/Asset/Joint/JointBreakEditWindow.h"
 #include "Windows/Asset/Joint/JointEditWindow.h"
 #include "Windows/Asset/Joint/JointLimitEditWindow.h"
@@ -117,6 +119,8 @@ void WindowFactory::registerWindows()
     registerWindow("TaskNotification", []() { return std::make_shared<TaskNotificationModal>(); });
     registerWindow("TextNoteEdit", []() { return std::make_shared<TextNoteEditWindow>(); });
     registerWindow("ColorTableEdit", []() { return std::make_shared<ColorTableEditWindow>(); });
+    registerWindow("GradientEdit", []() { return std::make_shared<GradientEditWindow>(); });
+    registerWindow("ColorGradientEdit", []() { return std::make_shared<ColorGradientEditWindow>(); });
     registerWindow("RigidBodyEdit", []() { return std::make_shared<RigidBodyEditWindow>(); });
     registerWindow("JointEdit", []() { return std::make_shared<JointEditWindow>(); });
     registerWindow("JointLimitEdit", []() { return std::make_shared<JointLimitEditWindow>(); });
@@ -161,6 +165,8 @@ TEST_CASE("WindowFactory/DefaultRegisteredWindows")
     CHECK(factory.create("TaskNotification") != nullptr);
     CHECK(factory.create("TextNoteEdit") != nullptr);
     CHECK(factory.create("ColorTableEdit") != nullptr);
+    CHECK(factory.create("GradientEdit") != nullptr);
+    CHECK(factory.create("ColorGradientEdit") != nullptr);
     CHECK(factory.create("RigidBodyEdit") != nullptr);
     CHECK(factory.create("JointEdit") != nullptr);
     CHECK(factory.create("JointLimitEdit") != nullptr);
@@ -173,6 +179,6 @@ TEST_CASE("WindowFactory/DefaultRegisteredWindows")
     CHECK(factory.create("FunctionAssetGenerator") != nullptr);
     CHECK(factory.create("Console") != nullptr);
     CHECK(factory.create("Project") != nullptr);
-    CHECK(factory.getAllWindows().size() == 38);
+    CHECK(factory.getAllWindows().size() == 40);
 }
 #endif

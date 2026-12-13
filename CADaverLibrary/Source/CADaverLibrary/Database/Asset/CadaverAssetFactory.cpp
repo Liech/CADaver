@@ -1,11 +1,13 @@
 ﻿#include "Database/Asset/CadaverAssetFactory.h"
 
+#include "Database/Asset/ColorGradientAsset.h"
 #include "Database/Asset/Geometry/CadAsset.h"
 #include "Database/Asset/Geometry/CurveAsset.h"
 #include "Database/Asset/Geometry/SdfAsset.h"
 #include "Database/Asset/Geometry/TriangulationAsset.h"
 #include "Database/Asset/Geometry/VoxelAsset1Bit.h"
 #include "Database/Asset/Geometry/VoxelAsset8Bit.h"
+#include "Database/Asset/GradientAsset.h"
 #include "Database/Asset/Joint/JointAsset.h"
 #include "Database/Asset/Joint/JointBreakResource.h"
 #include "Database/Asset/Joint/JointLimitResource.h"
@@ -28,9 +30,11 @@ CadaverAssetFactory::CadaverAssetFactory()
 {
     registerAsset("AnimationResource", []() { return std::make_unique<AnimationResource>(); });
     registerAsset("Cad", []() { return std::make_unique<CadAsset>(); });
+    registerAsset("ColorGradient", []() { return std::make_unique<ColorGradientAsset>(); });
     registerAsset("ColorTableResource", []() { return std::make_unique<ColorTableResource>(); });
     registerAsset("Curve", []() { return std::make_unique<CurveAsset>(); });
     registerAsset("FaceValuesResource", []() { return std::make_unique<FaceValuesResource>(); });
+    registerAsset("Gradient", []() { return std::make_unique<GradientAsset>(); });
     registerAsset("Joint", []() { return std::make_unique<JointAsset>(); });
     registerAsset("JointBreakResource", []() { return std::make_unique<JointBreakResource>(); });
     registerAsset("JointLimitResource", []() { return std::make_unique<JointLimitResource>(); });

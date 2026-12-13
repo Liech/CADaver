@@ -183,6 +183,22 @@ set(Command_ColorTable_Files
 )
 source_group("Source/Commands/ColorTable" FILES ${Command_ColorTable_Files})
 
+set(Command_Gradient_Files
+    "Source/CADaverLibrary/Commands/Gradient/CreateGradientCommand.h"
+    "Source/CADaverLibrary/Commands/Gradient/CreateGradientCommand.cpp"
+    "Source/CADaverLibrary/Commands/Gradient/GetGradientCommand.h"
+    "Source/CADaverLibrary/Commands/Gradient/GetGradientCommand.cpp"
+    "Source/CADaverLibrary/Commands/Gradient/UpdateGradientCommand.h"
+    "Source/CADaverLibrary/Commands/Gradient/UpdateGradientCommand.cpp"
+    "Source/CADaverLibrary/Commands/Gradient/CreateColorGradientCommand.h"
+    "Source/CADaverLibrary/Commands/Gradient/CreateColorGradientCommand.cpp"
+    "Source/CADaverLibrary/Commands/Gradient/GetColorGradientCommand.h"
+    "Source/CADaverLibrary/Commands/Gradient/GetColorGradientCommand.cpp"
+    "Source/CADaverLibrary/Commands/Gradient/UpdateColorGradientCommand.h"
+    "Source/CADaverLibrary/Commands/Gradient/UpdateColorGradientCommand.cpp"
+)
+source_group("Source/Commands/Gradient" FILES ${Command_Gradient_Files})
+
 set(Command_Texture_Files
     "Source/CADaverLibrary/Commands/Texture/GetTexturePreviewCommand.h"
     "Source/CADaverLibrary/Commands/Texture/GetTexturePreviewCommand.cpp"
@@ -500,6 +516,14 @@ set(Database_Port_Target_Files
 )
 source_group("Source/Database/Port/Target" FILES ${Database_Port_Target_Files})
 
+set(Database_Port_Gradient_Files
+    "Source/CADaverLibrary/Database/Port/Gradient/ColorGradientSourcePort.h"
+    "Source/CADaverLibrary/Database/Port/Gradient/ColorGradientSourcePort.cpp"
+    "Source/CADaverLibrary/Database/Port/Gradient/GradientSourcePort.h"
+    "Source/CADaverLibrary/Database/Port/Gradient/GradientSourcePort.cpp"
+)
+source_group("Source/Database/Port/Gradient" FILES ${Database_Port_Gradient_Files})
+
 set(Database_Selection_Files
     "Source/CADaverLibrary/Database/Selection/AnyTrueMergeStrategy.h"
     "Source/CADaverLibrary/Database/Selection/AnyTrueMergeStrategy.cpp"
@@ -613,6 +637,10 @@ source_group("Source/Search" FILES ${Search_Files})
 set(Database_Asset_Files
     "Source/CADaverLibrary/Database/Asset/CadaverAssetFactory.h"
     "Source/CADaverLibrary/Database/Asset/CadaverAssetFactory.cpp"
+    "Source/CADaverLibrary/Database/Asset/ColorGradientAsset.h"
+    "Source/CADaverLibrary/Database/Asset/ColorGradientAsset.cpp"
+    "Source/CADaverLibrary/Database/Asset/GradientAsset.h"
+    "Source/CADaverLibrary/Database/Asset/GradientAsset.cpp"
     "Source/CADaverLibrary/Database/Asset/ProgressBarAsset.h"
     "Source/CADaverLibrary/Database/Asset/ProgressBarAsset.cpp"
     "Source/CADaverLibrary/Database/Asset/NodeAsset.h"
@@ -690,6 +718,7 @@ set(ALL_FILES
     ${Command_Project_Files}
     ${Command_TextNote_Files}
     ${Command_ColorTable_Files}
+    ${Command_Gradient_Files}
     ${Command_Texture_Files}
     ${Command_Physics_Files}
     ${Command_Physics_Joint_Files}
@@ -714,6 +743,7 @@ set(ALL_FILES
     ${Database_Port_Joint_Files}
     ${Database_Port_Source_Files}
     ${Database_Port_Target_Files}
+    ${Database_Port_Gradient_Files}
     ${Database_Selection_Files}
     ${Database_Asset_Files}
     ${Database_Asset_Geometry_Files}
