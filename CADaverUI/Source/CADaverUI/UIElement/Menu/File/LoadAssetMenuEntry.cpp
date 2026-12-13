@@ -25,11 +25,12 @@ std::string LoadAssetMenuEntry::getDescription() const
 void LoadAssetMenuEntry::click()
 {
     LoadFileDialog dialog;
-    dialog.addFilter("All Supported Assets", { "step", "stp", "stl", "fbx", "cadacombsvo", "svo", "png", "jpg", "jpeg", "svg" });
+    dialog.addFilter("All Supported Assets", { "step", "stp", "stl", "fbx", "cadacombsvo", "svo", "vox", "png", "jpg", "jpeg", "svg" });
     dialog.addFilter("STEP File", { "step", "stp" });
     dialog.addFilter("STL File", { "stl" });
     dialog.addFilter("FBX File", { "fbx" });
     dialog.addFilter("SVO Voxel File", { "cadacombsvo", "svo" });
+    dialog.addFilter("MagicaVoxel File", { "vox" });
     dialog.addFilter("Image File", { "png", "jpg", "jpeg" });
     dialog.addFilter("SVG Vector Graphics", { "svg" });
     dialog.execute();

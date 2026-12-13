@@ -106,6 +106,8 @@ set(IO_AssetLoader_Files
     "Source/CADaverLibrary/IO/AssetLoader/TriangulationAssetLoader.cpp"
     "Source/CADaverLibrary/IO/AssetLoader/VectorGraphicsAssetLoader.h"
     "Source/CADaverLibrary/IO/AssetLoader/VectorGraphicsAssetLoader.cpp"
+    "Source/CADaverLibrary/IO/AssetLoader/VoxAssetLoader.h"
+    "Source/CADaverLibrary/IO/AssetLoader/VoxAssetLoader.cpp"
     "Source/CADaverLibrary/IO/AssetLoader/VoxelAssetLoader.h"
     "Source/CADaverLibrary/IO/AssetLoader/VoxelAssetLoader.cpp"
 )

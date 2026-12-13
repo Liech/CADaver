@@ -7,14 +7,15 @@
     {
       "kind": "git",
       "repository": "https://github.com/Liech/vcpkg-registry",
-      "baseline": "aab0dc34ae4e99ef29ac3d0f0b98cdffaf82caba",
+      "baseline": "b8d27fc44bfb96df9fe0a4199db03e830635d1aa",
       "packages": [
         "vulcant",
         "polyglot",
         "cadacomb",
         "smlib",
         "ufbx",
-        "stl-reader-modified"
+        "stl-reader-modified",
+        "opengametools"
       ]
     }
   ]

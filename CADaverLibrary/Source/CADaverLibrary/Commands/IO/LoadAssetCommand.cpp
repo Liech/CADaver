@@ -2,6 +2,7 @@
 
 #include "Database/Asset.h"
 #include "Database/Asset/Resource/AnimationResource.h"
+#include "Database/Asset/Resource/ColorTableResource.h"
 #include "Database/Asset/Resource/TextureResource.h"
 #include "Database/Asset/Resource/TriangulationSkinningResource.h"
 #include "Database/Asset/Resource/UVResource.h"
@@ -154,6 +155,10 @@ void LoadAssetCommand::linkBundle(Database& database) const
         else if (std::dynamic_pointer_cast<SkeletonAsset>(asset))
         {
             skeletonAsset = asset;
+        }
+        else if (std::dynamic_pointer_cast<ColorTableResource>(asset))
+        {
+            project.linkResource(primary->getId(), asset->getId(), "ColorTable");
         }
         else if (std::dynamic_pointer_cast<AnimationResource>(asset))
         {

@@ -6,6 +6,7 @@
 #include "IO/AssetLoader/TextureAssetLoader.h"
 #include "IO/AssetLoader/TriangulationAssetLoader.h"
 #include "IO/AssetLoader/VectorGraphicsAssetLoader.h"
+#include "IO/AssetLoader/VoxAssetLoader.h"
 #include "IO/AssetLoader/VoxelAssetLoader.h"
 #include "Utility/IOValueGrabber.h"
 
@@ -78,6 +79,7 @@ void AssetLoaderFactory::registerLoaders()
     creators["Texture"]        = []() { return std::make_unique<TextureAssetLoader>(); };
     creators["Triangulation"]  = []() { return std::make_unique<TriangulationAssetLoader>(); };
     creators["VectorGraphics"] = []() { return std::make_unique<VectorGraphicsAssetLoader>(); };
+    creators["Vox"]            = []() { return std::make_unique<VoxAssetLoader>(); };
     creators["Voxel"]          = []() { return std::make_unique<VoxelAssetLoader>(); };
 
     extensionToType["step"]           = "Cad";
@@ -96,6 +98,7 @@ void AssetLoaderFactory::registerLoaders()
     extensionToType["cadacombsvo"]    = "Voxel";
     extensionToType["svo"]            = "Voxel";
     extensionToType["voxel"]          = "Voxel";
+    extensionToType["vox"]            = "Vox";
 }
 
 std::string AssetLoaderFactory::extractExtension(const std::string& pathStr) const
@@ -121,6 +124,7 @@ TEST_CASE("AssetLoaderFactory/CreateAndResolve")
     CHECK(factory.create("Texture") != nullptr);
     CHECK(factory.create("Triangulation") != nullptr);
     CHECK(factory.create("Voxel") != nullptr);
+    CHECK(factory.create("Vox") != nullptr);
     CHECK(factory.create("Unknown") == nullptr);
 
     CHECK(factory.resolveAssetType("Cad", Polyglot::Node("dummy"), "model") == "Cad");
@@ -130,5 +134,6 @@ TEST_CASE("AssetLoaderFactory/CreateAndResolve")
     CHECK(factory.resolveAssetType("", Polyglot::Node("image.PNG"), "Image") == "Texture");
     CHECK(factory.resolveAssetType("", Polyglot::Node("mesh.STL"), "Mesh") == "Triangulation");
     CHECK(factory.resolveAssetType("", Polyglot::Node("vol.cadacombsvo"), "Vol") == "Voxel");
+    CHECK(factory.resolveAssetType("", Polyglot::Node("castle.VOX"), "Castle") == "Vox");
 }
 #endif
