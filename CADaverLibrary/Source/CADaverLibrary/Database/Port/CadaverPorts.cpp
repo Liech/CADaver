@@ -10,6 +10,7 @@
 #include "Database/Port/Joint/JointMotorTargetPort.h"
 #include "Database/Port/Joint/SingleBasePort.h"
 #include "Database/Port/Source/AnimationSourcePort.h"
+#include "Database/Port/Source/ColorTableSourcePort.h"
 #include "Database/Port/Source/FaceValuesSourcePort.h"
 #include "Database/Port/Source/PhysicsSourcePort.h"
 #include "Database/Port/Source/SkeletonSourcePort.h"
@@ -18,6 +19,7 @@
 #include "Database/Port/Source/TextureSourcePort.h"
 #include "Database/Port/Source/UVSourcePort.h"
 #include "Database/Port/Target/AnimationTargetPort.h"
+#include "Database/Port/Target/ColorTableTargetPort.h"
 #include "Database/Port/Target/FaceValuesTargetPort.h"
 #include "Database/Port/Target/PhysicsTargetPort.h"
 #include "Database/Port/Target/SkeletonTargetPort.h"
@@ -41,6 +43,8 @@ CADacomb::SceneGraph::PortFactory CadaverPorts::createPortFactory()
     factory.registerPort("UVTargetPort", []() { return std::make_unique<UVTargetPort>(); });
     factory.registerPort("FaceValuesSourcePort", []() { return std::make_unique<FaceValuesSourcePort>(); });
     factory.registerPort("FaceValuesTargetPort", []() { return std::make_unique<FaceValuesTargetPort>(); });
+    factory.registerPort("ColorTableSourcePort", []() { return std::make_unique<ColorTableSourcePort>(); });
+    factory.registerPort("ColorTableTargetPort", []() { return std::make_unique<ColorTableTargetPort>(); });
     factory.registerPort("SkinningSourcePort", []() { return std::make_unique<SkinningSourcePort>(); });
     factory.registerPort("SkinningTargetPort", []() { return std::make_unique<SkinningTargetPort>(); });
     factory.registerPort("SkeletonSourcePort", []() { return std::make_unique<SkeletonSourcePort>(); });
@@ -66,6 +70,7 @@ CADacomb::SceneGraph::PortColorRegistry CadaverPorts::createPortColorRegistry()
     registry.registerColor("Physics", glm::u8vec4(235, 110, 52, 255));
     registry.registerColor("UV", glm::u8vec4(99, 99, 199, 255));
     registry.registerColor("FaceValues", glm::u8vec4(214, 112, 180, 255));
+    registry.registerColor("ColorTable", glm::u8vec4(230, 145, 56, 255));
     registry.registerColor("Skinning", glm::u8vec4(90, 190, 210, 255));
     registry.registerColor("Skeleton", glm::u8vec4(220, 210, 175, 255));
     registry.registerColor("Animation", glm::u8vec4(100, 200, 110, 255));

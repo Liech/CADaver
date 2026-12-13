@@ -165,6 +165,16 @@ set(Command_TextNote_Files
 )
 source_group("Source/Commands/TextNote" FILES ${Command_TextNote_Files})
 
+set(Command_ColorTable_Files
+    "Source/CADaverLibrary/Commands/ColorTable/CreateColorTableCommand.h"
+    "Source/CADaverLibrary/Commands/ColorTable/CreateColorTableCommand.cpp"
+    "Source/CADaverLibrary/Commands/ColorTable/GetColorTableCommand.h"
+    "Source/CADaverLibrary/Commands/ColorTable/GetColorTableCommand.cpp"
+    "Source/CADaverLibrary/Commands/ColorTable/UpdateColorTableCommand.h"
+    "Source/CADaverLibrary/Commands/ColorTable/UpdateColorTableCommand.cpp"
+)
+source_group("Source/Commands/ColorTable" FILES ${Command_ColorTable_Files})
+
 set(Command_Texture_Files
     "Source/CADaverLibrary/Commands/Texture/GetTexturePreviewCommand.h"
     "Source/CADaverLibrary/Commands/Texture/GetTexturePreviewCommand.cpp"
@@ -443,6 +453,8 @@ source_group("Source/Database/Port/Joint" FILES ${Database_Port_Joint_Files})
 set(Database_Port_Source_Files
     "Source/CADaverLibrary/Database/Port/Source/AnimationSourcePort.h"
     "Source/CADaverLibrary/Database/Port/Source/AnimationSourcePort.cpp"
+    "Source/CADaverLibrary/Database/Port/Source/ColorTableSourcePort.h"
+    "Source/CADaverLibrary/Database/Port/Source/ColorTableSourcePort.cpp"
     "Source/CADaverLibrary/Database/Port/Source/FaceValuesSourcePort.h"
     "Source/CADaverLibrary/Database/Port/Source/FaceValuesSourcePort.cpp"
     "Source/CADaverLibrary/Database/Port/Source/PhysicsSourcePort.h"
@@ -463,6 +475,8 @@ source_group("Source/Database/Port/Source" FILES ${Database_Port_Source_Files})
 set(Database_Port_Target_Files
     "Source/CADaverLibrary/Database/Port/Target/AnimationTargetPort.h"
     "Source/CADaverLibrary/Database/Port/Target/AnimationTargetPort.cpp"
+    "Source/CADaverLibrary/Database/Port/Target/ColorTableTargetPort.h"
+    "Source/CADaverLibrary/Database/Port/Target/ColorTableTargetPort.cpp"
     "Source/CADaverLibrary/Database/Port/Target/FaceValuesTargetPort.h"
     "Source/CADaverLibrary/Database/Port/Target/FaceValuesTargetPort.cpp"
     "Source/CADaverLibrary/Database/Port/Target/PhysicsTargetPort.h"
@@ -624,6 +638,8 @@ source_group("Source/Database/Asset/Geometry" FILES ${Database_Asset_Geometry_Fi
 set(Database_Asset_Resource_Files
     "Source/CADaverLibrary/Database/Asset/Resource/AnimationResource.h"
     "Source/CADaverLibrary/Database/Asset/Resource/AnimationResource.cpp"
+    "Source/CADaverLibrary/Database/Asset/Resource/ColorTableResource.h"
+    "Source/CADaverLibrary/Database/Asset/Resource/ColorTableResource.cpp"
     "Source/CADaverLibrary/Database/Asset/Resource/FaceValuesResource.h"
     "Source/CADaverLibrary/Database/Asset/Resource/FaceValuesResource.cpp"
     "Source/CADaverLibrary/Database/Asset/Resource/RigidBodyResource.h"
@@ -663,6 +679,7 @@ set(ALL_FILES
     ${IO_AssetSaver_Files}
     ${Command_Project_Files}
     ${Command_TextNote_Files}
+    ${Command_ColorTable_Files}
     ${Command_Texture_Files}
     ${Command_Physics_Files}
     ${Command_Physics_Joint_Files}

@@ -12,6 +12,7 @@
 #include "Windows/ProjectExplorer/Cards/NodeAssetCard.h"
 #include "Windows/ProjectExplorer/Cards/ProgressAssetCard.h"
 #include "Windows/ProjectExplorer/Cards/Resource/AnimationAssetCard.h"
+#include "Windows/ProjectExplorer/Cards/Resource/ColorTableAssetCard.h"
 #include "Windows/ProjectExplorer/Cards/Resource/FaceValuesAssetCard.h"
 #include "Windows/ProjectExplorer/Cards/Resource/RigidBodyAssetCard.h"
 #include "Windows/ProjectExplorer/Cards/Resource/SoftBodyAssetCard.h"
@@ -29,6 +30,7 @@ AssetCardFactory::AssetCardFactory()
 {
     registerCard("AnimationResource", [](const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase) { return std::make_unique<AnimationAssetCard>(assetGuid, gatedDatabase); });
     registerCard("Cad", [](const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase) { return std::make_unique<CadAssetCard>(assetGuid, gatedDatabase); });
+    registerCard("ColorTableResource", [](const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase) { return std::make_unique<ColorTableAssetCard>(assetGuid, gatedDatabase); });
     registerCard("Curve", [](const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase) { return std::make_unique<CurveAssetCard>(assetGuid, gatedDatabase); });
     registerCard("FaceValuesResource", [](const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase) { return std::make_unique<FaceValuesAssetCard>(assetGuid, gatedDatabase); });
     registerCard("Joint", [](const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase) { return std::make_unique<JointAssetCard>(assetGuid, gatedDatabase); });

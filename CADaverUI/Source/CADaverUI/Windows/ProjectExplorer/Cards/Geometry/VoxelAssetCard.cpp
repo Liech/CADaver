@@ -88,9 +88,17 @@ void VoxelAssetCard::renderCustomBody()
         return;
     }
 
-    uint32_t dim = res.value("dimension", static_cast<uint32_t>(0));
+    uint32_t    dim      = res.value("dimension", static_cast<uint32_t>(0));
+    std::string datatype = res.value("voxelDatatype", std::string());
     if (dim > 0)
     {
-        ImGui::TextDisabled("%u^3", dim);
+        if (!datatype.empty())
+        {
+            ImGui::TextDisabled("%u^3 (%s)", dim, datatype.c_str());
+        }
+        else
+        {
+            ImGui::TextDisabled("%u^3", dim);
+        }
     }
 }

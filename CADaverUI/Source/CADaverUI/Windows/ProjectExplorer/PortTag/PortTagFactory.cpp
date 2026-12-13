@@ -60,6 +60,9 @@ PortTagFactory::PortTagFactory()
     registerTagByType("Text",
                       [](const std::shared_ptr<CADacomb::SceneGraph::Port>& port, GatedDatabase& gatedDatabase)
                       { return std::make_unique<LinkPortTag>(port, "TextNote", "Links a Text note resource to this asset.", gatedDatabase); });
+    registerTagByType("ColorTable",
+                      [](const std::shared_ptr<CADacomb::SceneGraph::Port>& port, GatedDatabase& gatedDatabase)
+                      { return std::make_unique<LinkPortTag>(port, "ColorTableResource", "Links a ColorTable resource for indexed voxel coloring.", gatedDatabase); });
 }
 
 PortTagFactory::~PortTagFactory() {}

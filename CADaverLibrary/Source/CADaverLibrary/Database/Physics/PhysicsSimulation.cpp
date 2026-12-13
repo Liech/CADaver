@@ -167,9 +167,12 @@ void PhysicsSimulation::rebuildWorld(Project& project)
 
         if (auto voxelAsset = std::dynamic_pointer_cast<VoxelAsset>(asset))
         {
-            auto body                      = physics->createRigidBody(voxelAsset->getSVO(), voxelAsset->getAABB(), voxelAsset->getWorldTransform(), isStatic);
-            bodies[voxelAsset->getId()]    = body;
-            assetRevisions[asset->getId()] = asset->getRevision();
+            if (voxelAsset->getDatatype() == CADacomb::Datatype::Bool)
+            {
+                auto body                      = physics->createRigidBody(voxelAsset->getSVO(), voxelAsset->getAABB(), voxelAsset->getWorldTransform(), isStatic);
+                bodies[voxelAsset->getId()]    = body;
+                assetRevisions[asset->getId()] = asset->getRevision();
+            }
             continue;
         }
 

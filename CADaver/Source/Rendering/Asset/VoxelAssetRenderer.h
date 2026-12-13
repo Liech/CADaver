@@ -1,6 +1,7 @@
 ﻿#pragma once
 
 #include "../AssetRenderer.h"
+#include "CADacomb/Util/GUID.h"
 #include "CADacombRender/SVORaycast/Renderer/SVORaycastRenderer.h"
 #include "CADacombRender/SVORaycast/TetraProxy/SVOTetraRaycastRenderer.h"
 #include "Vulcant/Toolkit/SceneData.h"
@@ -26,6 +27,7 @@ class VoxelAssetRenderer : public AssetRenderer
 
   private:
     void updateSelectionRaycast(Renderer& renderer);
+    void syncColorTable(Renderer& renderer, bool forceUpload);
 
     std::shared_ptr<const VoxelAsset>                          asset;
     std::unique_ptr<CADacomb::Render::SVORaycastRenderer>      raycastRenderer;
@@ -33,10 +35,13 @@ class VoxelAssetRenderer : public AssetRenderer
     std::unique_ptr<CADacomb::Render::SVOTetraRaycastRenderer> tetraRaycastRenderer;
     std::chrono::steady_clock::time_point                      wobbleStartTime = std::chrono::steady_clock::now();
 
-    int    lastRenderMode          = -1;
-    size_t lastRevision            = 0;
-    size_t lastRebuildCounter      = 0;
-    size_t lastSelectionRevision   = std::numeric_limits<size_t>::max();
-    bool   hasSelectionRaycastData = false;
-    bool   dirty                   = true;
+    CADacomb::GUID lastColorTableGuid;
+    int            lastRenderMode          = -1;
+    size_t         lastRevision            = 0;
+    size_t         lastRebuildCounter      = 0;
+    size_t         lastSelectionRevision   = std::numeric_limits<size_t>::max();
+    size_t         lastColorTableRevision  = std::numeric_limits<size_t>::max();
+    bool           lastColorTableActive    = false;
+    bool           hasSelectionRaycastData = false;
+    bool           dirty                   = true;
 };

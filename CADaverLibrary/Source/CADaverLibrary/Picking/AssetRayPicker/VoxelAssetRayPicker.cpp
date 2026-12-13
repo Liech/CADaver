@@ -25,11 +25,9 @@ CADacomb::AABB3 VoxelAssetRayPicker::getAABB(const Asset& asset) const
     return voxelAsset.getAABB();
 }
 
-bool VoxelAssetRayPicker::pickClosestVoxel(const CADacomb::Ray& ray, const VoxelAsset& voxelAsset, double& outDistance, glm::ivec3& outVoxelCoord)
+template<typename T>
+bool VoxelAssetRayPicker::pickClosestVoxelFromSVO(const CADacomb::Ray& ray, const CADacomb::SVO<T>& svo, const CADacomb::AABB3& aabb, double& outDistance, glm::ivec3& outVoxelCoord)
 {
-    const auto& svo  = voxelAsset.getSVO();
-    const auto& aabb = voxelAsset.getAABB();
-
     double entryDist = 0.0;
     if (!AssetPicker::intersectAABB(ray, aabb, entryDist))
     {
@@ -68,10 +66,10 @@ bool VoxelAssetRayPicker::pickClosestVoxel(const CADacomb::Ray& ray, const Voxel
         glm::ivec3 nodeOffset = stackOffset[stackTop];
         uint32_t   nodeDim    = stackDim[stackTop];
 
-        const CADacomb::SVONode<bool>& node = raw[nodeIdx];
+        const CADacomb::SVONode<T>& node = raw[nodeIdx];
         if (node.childPointer == 0xFFFFFFFFu)
         {
-            if (!node.value)
+            if (node.value == T{})
             {
                 continue;
             }
@@ -96,9 +94,9 @@ bool VoxelAssetRayPicker::pickClosestVoxel(const CADacomb::Ray& ray, const Voxel
 
         for (uint32_t octant = 0; octant < 8; octant++)
         {
-            uint32_t                       childIdx = node.childPointer + octant;
-            const CADacomb::SVONode<bool>& child    = raw[childIdx];
-            if (child.childPointer == 0xFFFFFFFFu && !child.value)
+            uint32_t                    childIdx = node.childPointer + octant;
+            const CADacomb::SVONode<T>& child    = raw[childIdx];
+            if (child.childPointer == 0xFFFFFFFFu && child.value == T{})
             {
                 continue;
             }
@@ -160,6 +158,15 @@ bool VoxelAssetRayPicker::pickClosestVoxel(const CADacomb::Ray& ray, const Voxel
     return true;
 }
 
+bool VoxelAssetRayPicker::pickClosestVoxel(const CADacomb::Ray& ray, const VoxelAsset& voxelAsset, double& outDistance, glm::ivec3& outVoxelCoord)
+{
+    if (voxelAsset.getDatatype() == CADacomb::Datatype::UInt8)
+    {
+        return pickClosestVoxelFromSVO(ray, voxelAsset.getUInt8SVO(), voxelAsset.getAABB(), outDistance, outVoxelCoord);
+    }
+    return pickClosestVoxelFromSVO(ray, voxelAsset.getSVO(), voxelAsset.getAABB(), outDistance, outVoxelCoord);
+}
+
 PickResult VoxelAssetRayPicker::pick(const CADacomb::Ray& ray, const Asset& asset) const
 {
     PickResult  result;
@@ -170,7 +177,7 @@ PickResult VoxelAssetRayPicker::pick(const CADacomb::Ray& ray, const Asset& asse
     if (pickClosestVoxel(ray, voxelAsset, closestDistance, voxelCoord))
     {
         result.setHit(asset.getId(), asset.getType(), closestDistance, ray.getOrigin() + ray.getDirection() * closestDistance);
-        auto voxelSelection = std::make_shared<VoxelSubObjectSelection>(voxelAsset.getSVO().getDimension());
+        auto voxelSelection = std::make_shared<VoxelSubObjectSelection>(voxelAsset.getDimension());
         voxelSelection->setVoxel(voxelCoord, true);
         result.setSubObject(voxelSelection);
     }
@@ -213,16 +220,17 @@ void VoxelAssetRayPicker::releaseBlock(CADacomb::PagedVector<CADacomb::SVONode<b
     }
 }
 
-void VoxelAssetRayPicker::copySubtree(const CADacomb::PagedVector<CADacomb::SVONode<bool>>& srcNodes,
-                                      uint32_t                                              srcIndex,
-                                      CADacomb::PagedVector<CADacomb::SVONode<bool>>&       dstNodes,
-                                      std::vector<uint32_t>&                                freeBlocks,
-                                      uint32_t                                              dstIndex)
+template<typename T>
+void VoxelAssetRayPicker::copySubtree(const CADacomb::PagedVector<CADacomb::SVONode<T>>& srcNodes,
+                                      uint32_t                                           srcIndex,
+                                      CADacomb::PagedVector<CADacomb::SVONode<bool>>&    dstNodes,
+                                      std::vector<uint32_t>&                             freeBlocks,
+                                      uint32_t                                           dstIndex)
 {
-    const CADacomb::SVONode<bool>& srcNode = srcNodes[srcIndex];
+    const CADacomb::SVONode<T>& srcNode = srcNodes[srcIndex];
     if (srcNode.childPointer == 0xFFFFFFFF)
     {
-        dstNodes[dstIndex] = CADacomb::SVONode<bool>{ 0xFFFFFFFF, srcNode.value };
+        dstNodes[dstIndex] = CADacomb::SVONode<bool>{ 0xFFFFFFFF, srcNode.value != T{} };
         return;
     }
 
@@ -337,17 +345,18 @@ void VoxelAssetRayPicker::buildSolidFrustumNode(const SelectionFrustum&         
     dstNodes[dstIndex] = CADacomb::SVONode<bool>{ childStart, anyTrue };
 }
 
-void VoxelAssetRayPicker::buildFrustumNode(const SelectionFrustum&                               localFrustum,
-                                           const glm::dvec3&                                     aabbMin,
-                                           const glm::dvec3&                                     voxelScale,
-                                           const CADacomb::PagedVector<CADacomb::SVONode<bool>>& srcNodes,
-                                           uint32_t                                              srcIndex,
-                                           const glm::ivec3&                                     offset,
-                                           uint32_t                                              nodeDim,
-                                           RectSelectionContainment                              containment,
-                                           CADacomb::PagedVector<CADacomb::SVONode<bool>>&       dstNodes,
-                                           std::vector<uint32_t>&                                freeBlocks,
-                                           uint32_t                                              dstIndex)
+template<typename T>
+void VoxelAssetRayPicker::buildFrustumNode(const SelectionFrustum&                            localFrustum,
+                                           const glm::dvec3&                                  aabbMin,
+                                           const glm::dvec3&                                  voxelScale,
+                                           const CADacomb::PagedVector<CADacomb::SVONode<T>>& srcNodes,
+                                           uint32_t                                           srcIndex,
+                                           const glm::ivec3&                                  offset,
+                                           uint32_t                                           nodeDim,
+                                           RectSelectionContainment                           containment,
+                                           CADacomb::PagedVector<CADacomb::SVONode<bool>>&    dstNodes,
+                                           std::vector<uint32_t>&                             freeBlocks,
+                                           uint32_t                                           dstIndex)
 {
     CADacomb::AABB3    nodeAABB(aabbMin + glm::dvec3(offset) * voxelScale, aabbMin + glm::dvec3(offset + glm::ivec3(nodeDim)) * voxelScale);
     FrustumContainment classification = localFrustum.classifyAABB(nodeAABB);
@@ -358,7 +367,7 @@ void VoxelAssetRayPicker::buildFrustumNode(const SelectionFrustum&              
         return;
     }
 
-    const CADacomb::SVONode<bool>& srcNode = srcNodes[srcIndex];
+    const CADacomb::SVONode<T>& srcNode = srcNodes[srcIndex];
 
     if (classification == FrustumContainment::Inside)
     {
@@ -368,7 +377,7 @@ void VoxelAssetRayPicker::buildFrustumNode(const SelectionFrustum&              
 
     if (srcNode.childPointer == 0xFFFFFFFF)
     {
-        if (!srcNode.value)
+        if (srcNode.value == T{})
         {
             dstNodes[dstIndex] = CADacomb::SVONode<bool>{ 0xFFFFFFFF, false };
             return;
@@ -423,11 +432,10 @@ void VoxelAssetRayPicker::buildFrustumNode(const SelectionFrustum&              
 std::shared_ptr<SubObjectSelection> VoxelAssetRayPicker::pickFrustum(const SelectionFrustum& localFrustum, const Asset& asset, RectSelectionContainment containment) const
 {
     const auto& voxelAsset = static_cast<const VoxelAsset&>(asset);
-    const auto& svo        = voxelAsset.getSVO();
     const auto& aabb       = voxelAsset.getAABB();
-    uint32_t    dimension  = svo.getDimension();
+    uint32_t    dimension  = voxelAsset.getDimension();
 
-    if (svo.getRaw().empty() || localFrustum.classifyAABB(aabb) == FrustumContainment::Outside)
+    if (!voxelAsset.hasSVO() || dimension == 0 || localFrustum.classifyAABB(aabb) == FrustumContainment::Outside)
     {
         return std::make_shared<VoxelSubObjectSelection>(dimension);
     }
@@ -438,7 +446,24 @@ std::shared_ptr<SubObjectSelection> VoxelAssetRayPicker::pickFrustum(const Selec
     dstNodes.push_back(CADacomb::SVONode<bool>{ 0xFFFFFFFF, false });
     std::vector<uint32_t> freeBlocks;
 
-    buildFrustumNode(localFrustum, aabb.getMin(), voxelScale, svo.getRaw(), 0, glm::ivec3(0), dimension, containment, dstNodes, freeBlocks, 0);
+    if (voxelAsset.getDatatype() == CADacomb::Datatype::UInt8)
+    {
+        const auto& raw = voxelAsset.getUInt8SVO().getRaw();
+        if (raw.empty())
+        {
+            return std::make_shared<VoxelSubObjectSelection>(dimension);
+        }
+        buildFrustumNode(localFrustum, aabb.getMin(), voxelScale, raw, 0, glm::ivec3(0), dimension, containment, dstNodes, freeBlocks, 0);
+    }
+    else
+    {
+        const auto& raw = voxelAsset.getSVO().getRaw();
+        if (raw.empty())
+        {
+            return std::make_shared<VoxelSubObjectSelection>(dimension);
+        }
+        buildFrustumNode(localFrustum, aabb.getMin(), voxelScale, raw, 0, glm::ivec3(0), dimension, containment, dstNodes, freeBlocks, 0);
+    }
 
     auto selectionSvo = std::make_unique<CADacomb::SVO<bool>>(dimension, std::move(dstNodes), std::move(freeBlocks), AnyTrueMergeStrategy::instance());
     return std::make_shared<VoxelSubObjectSelection>(std::move(selectionSvo));
@@ -561,7 +586,7 @@ std::shared_ptr<SubObjectSelection> VoxelAssetRayPicker::buildVisibleSelection(c
                                                                                const std::set<size_t>&  visibleSubObjects) const
 {
     const auto& voxelAsset = static_cast<const VoxelAsset&>(asset);
-    uint32_t    dimension  = voxelAsset.getSVO().getDimension();
+    uint32_t    dimension  = voxelAsset.getDimension();
     const auto& aabb       = voxelAsset.getAABB();
     glm::dvec3  voxelScale = aabb.getSize() / static_cast<double>(dimension);
 

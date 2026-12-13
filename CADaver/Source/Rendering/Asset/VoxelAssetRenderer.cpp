@@ -1,7 +1,9 @@
 ﻿#include "VoxelAssetRenderer.h"
 
 #include "Database/Asset/Geometry/VoxelAsset.h"
+#include "Database/Asset/Resource/ColorTableResource.h"
 #include "Database/Preferences/SVOPreferences.h"
+#include "Database/Project.h"
 #include "Database/Selection/Selection.h"
 #include "Database/Selection/SelectionEntry.h"
 #include "Database/Selection/VoxelSubObjectSelection.h"
@@ -65,9 +67,52 @@ void VoxelAssetRenderer::updateSelectionRaycast(Renderer& renderer)
     }
 }
 
+void VoxelAssetRenderer::syncColorTable(Renderer& renderer, bool forceUpload)
+{
+    const Project& project = renderer.getProject();
+    auto           linked  = std::dynamic_pointer_cast<const ColorTableResource>(project.getLinkedAsset(asset->getId(), "ColorTable"));
+
+    bool           active   = linked && linked->getVisible() && !linked->getColorTable().isEmpty();
+    CADacomb::GUID guid     = active ? linked->getId() : CADacomb::GUID();
+    size_t         revision = active ? linked->getRevision() : 0;
+
+    if (!forceUpload && active == lastColorTableActive && guid == lastColorTableGuid && revision == lastColorTableRevision)
+    {
+        return;
+    }
+
+    lastColorTableActive   = active;
+    lastColorTableGuid     = guid;
+    lastColorTableRevision = revision;
+
+    if (raycastRenderer)
+    {
+        if (active)
+        {
+            raycastRenderer->setColorTable(linked->getColorTable());
+        }
+        else
+        {
+            raycastRenderer->clearColorTable();
+        }
+    }
+
+    if (tetraRaycastRenderer)
+    {
+        if (active)
+        {
+            tetraRaycastRenderer->setColorTable(linked->getColorTable());
+        }
+        else
+        {
+            tetraRaycastRenderer->clearColorTable();
+        }
+    }
+}
+
 void VoxelAssetRenderer::render(Renderer& renderer, GatedDatabase& gatedDatabase, const Vulcant::Toolkit::SceneData& worldSceneData)
 {
-    if (!asset)
+    if (!asset || !asset->hasSVO())
     {
         return;
     }
@@ -82,11 +127,13 @@ void VoxelAssetRenderer::render(Renderer& renderer, GatedDatabase& gatedDatabase
         svoPrefs.fromNode(svoPrefRes["preferences"]);
     }
 
-    int renderMode = svoPrefs.getRenderMode();
+    int  renderMode      = svoPrefs.getRenderMode();
+    bool forceColorTable = false;
     if (renderMode != lastRenderMode)
     {
-        lastRenderMode = renderMode;
-        dirty          = true;
+        lastRenderMode  = renderMode;
+        dirty           = true;
+        forceColorTable = true;
         if (renderMode != 0)
         {
             raycastRenderer.reset();
@@ -109,15 +156,25 @@ void VoxelAssetRenderer::render(Renderer& renderer, GatedDatabase& gatedDatabase
             tetraRaycastRenderer = std::make_unique<CADacomb::Render::SVOTetraRaycastRenderer>(renderer.getDevice());
             wobbleStartTime      = std::chrono::steady_clock::now();
             dirty                = true;
+            forceColorTable      = true;
         }
 
         if (dirty || asset->getRevision() != lastRevision || lastRebuildCounter != svoPrefs.getRebuildCounter())
         {
-            tetraRaycastRenderer->uploadSVO(asset->getSVO(), asset->getAABB(), 4u);
+            if (asset->getDatatype() == CADacomb::Datatype::UInt8)
+            {
+                tetraRaycastRenderer->uploadSVO(asset->getUInt8SVO(), asset->getAABB(), 4u);
+            }
+            else
+            {
+                tetraRaycastRenderer->uploadSVO(asset->getSVO(), asset->getAABB(), 4u);
+            }
             dirty              = false;
             lastRevision       = asset->getRevision();
             lastRebuildCounter = svoPrefs.getRebuildCounter();
         }
+
+        syncColorTable(renderer, forceColorTable);
 
         float elapsedSeconds = std::chrono::duration<float>(std::chrono::steady_clock::now() - wobbleStartTime).count();
         tetraRaycastRenderer->deformSine(asset->getAABB(), elapsedSeconds, 0.08f);
@@ -137,17 +194,27 @@ void VoxelAssetRenderer::render(Renderer& renderer, GatedDatabase& gatedDatabase
     {
         raycastRenderer = std::make_unique<CADacomb::Render::SVORaycastRenderer>(renderer.getDevice());
         dirty           = true;
+        forceColorTable = true;
     }
 
     updateSelectionRaycast(renderer);
 
     if (dirty || asset->getRevision() != lastRevision || lastRebuildCounter != svoPrefs.getRebuildCounter())
     {
-        raycastRenderer->uploadSVO(asset->getSVO());
+        if (asset->getDatatype() == CADacomb::Datatype::UInt8)
+        {
+            raycastRenderer->uploadSVO(asset->getUInt8SVO());
+        }
+        else
+        {
+            raycastRenderer->uploadSVO(asset->getSVO());
+        }
         dirty              = false;
         lastRevision       = asset->getRevision();
         lastRebuildCounter = svoPrefs.getRebuildCounter();
     }
+
+    syncColorTable(renderer, forceColorTable);
 
     if (hasSelectionRaycastData && selectionRaycastRenderer)
     {

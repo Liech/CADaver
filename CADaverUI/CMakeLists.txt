@@ -351,6 +351,8 @@ source_group("Source/Windows/ProjectExplorer/Cards/Joint" FILES ${Windows_Projec
 set(Windows_ProjectExplorer_Cards_Resource_Files
     "Source/CADaverUI/Windows/ProjectExplorer/Cards/Resource/AnimationAssetCard.h"
     "Source/CADaverUI/Windows/ProjectExplorer/Cards/Resource/AnimationAssetCard.cpp"
+    "Source/CADaverUI/Windows/ProjectExplorer/Cards/Resource/ColorTableAssetCard.h"
+    "Source/CADaverUI/Windows/ProjectExplorer/Cards/Resource/ColorTableAssetCard.cpp"
     "Source/CADaverUI/Windows/ProjectExplorer/Cards/Resource/FaceValuesAssetCard.h"
     "Source/CADaverUI/Windows/ProjectExplorer/Cards/Resource/FaceValuesAssetCard.cpp"
     "Source/CADaverUI/Windows/ProjectExplorer/Cards/Resource/RigidBodyAssetCard.h"

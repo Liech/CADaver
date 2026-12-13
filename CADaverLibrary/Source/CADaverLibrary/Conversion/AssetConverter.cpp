@@ -11,8 +11,8 @@
 #include "CADacomb/Volume/Flat/MarchingCubes.h"
 #include "CADacomb/Volume/Flat/SurfaceNets.h"
 #include "CADacomb/Volume/SVO/Blocky/SVOBlockyTriangulation.h"
-#include "CADacomb/Volume/SVO/SVO.h"
 #include "CADacomb/Volume/SVO/Generator/SVOVoxelizer.h"
+#include "CADacomb/Volume/SVO/SVO.h"
 #include "Database/Asset/Geometry/CadAsset.h"
 #include "Database/Asset/Geometry/SdfAsset.h"
 #include "Database/Asset/Geometry/TriangulationAsset.h"
@@ -177,8 +177,8 @@ std::shared_ptr<TriangulationAsset> AssetConverter::svoToStlBlocky(const VoxelAs
 {
     CADacomb::ProgressBar bar(1, "Extracting blocky mesh from SVO");
 
-    const CADacomb::SVO<bool>& svo = asset.getSVO();
-    if (svo.getDimension() == 0 || bar.isCanceled())
+    uint32_t dimension = asset.getDimension();
+    if (dimension == 0 || bar.isCanceled())
     {
         return nullptr;
     }
@@ -189,7 +189,15 @@ std::shared_ptr<TriangulationAsset> AssetConverter::svoToStlBlocky(const VoxelAs
     options.size                    = aabb.getSize();
     options.targetDepth             = targetDepth;
 
-    auto triangulation = CADacomb::SVOBlockyTriangulation::triangulate(svo, options);
+    std::unique_ptr<CADacomb::Triangulation> triangulation;
+    if (asset.getDatatype() == CADacomb::Datatype::UInt8)
+    {
+        triangulation = CADacomb::SVOBlockyTriangulation::triangulate(asset.getUInt8SVO(), options);
+    }
+    else
+    {
+        triangulation = CADacomb::SVOBlockyTriangulation::triangulate(asset.getSVO(), options);
+    }
     if (!triangulation || bar.isCanceled())
     {
         return nullptr;
@@ -215,8 +223,7 @@ std::shared_ptr<TriangulationAsset> AssetConverter::svoToStlSurfaceNets(const Vo
 {
     CADacomb::ProgressBar bar(2, "Extracting SurfaceNets mesh from SVO");
 
-    const CADacomb::SVO<bool>& svo       = asset.getSVO();
-    uint32_t                   dimension = svo.getDimension();
+    uint32_t dimension = asset.getDimension();
     if (dimension == 0 || bar.isCanceled())
     {
         return nullptr;
@@ -237,7 +244,20 @@ std::shared_ptr<TriangulationAsset> AssetConverter::svoToStlSurfaceNets(const Vo
 
     uint32_t          gridDim = 1u << effectiveDepth;
     std::vector<bool> rawGrid;
-    svo.get3DArray(rawGrid, glm::ivec3(0), glm::ivec3(static_cast<int>(dimension)), effectiveDepth);
+    if (asset.getDatatype() == CADacomb::Datatype::UInt8)
+    {
+        std::vector<uint8_t> u8Grid;
+        asset.getUInt8SVO().get3DArray(u8Grid, glm::ivec3(0), glm::ivec3(static_cast<int>(dimension)), effectiveDepth);
+        rawGrid.resize(u8Grid.size());
+        for (size_t i = 0; i < u8Grid.size(); i++)
+        {
+            rawGrid[i] = (u8Grid[i] != 0);
+        }
+    }
+    else
+    {
+        asset.getSVO().get3DArray(rawGrid, glm::ivec3(0), glm::ivec3(static_cast<int>(dimension)), effectiveDepth);
+    }
     bar.addProgress(1);
     if (bar.isCanceled())
     {
@@ -290,8 +310,7 @@ std::shared_ptr<TriangulationAsset> AssetConverter::svoToStlMarchingCubes(const 
 {
     CADacomb::ProgressBar bar(2, "Extracting Marching Cubes mesh from SVO");
 
-    const CADacomb::SVO<bool>& svo       = asset.getSVO();
-    uint32_t                   dimension = svo.getDimension();
+    uint32_t dimension = asset.getDimension();
     if (dimension == 0 || bar.isCanceled())
     {
         return nullptr;
@@ -312,7 +331,20 @@ std::shared_ptr<TriangulationAsset> AssetConverter::svoToStlMarchingCubes(const 
 
     uint32_t          gridDim = 1u << effectiveDepth;
     std::vector<bool> rawGrid;
-    svo.get3DArray(rawGrid, glm::ivec3(0), glm::ivec3(static_cast<int>(dimension)), effectiveDepth);
+    if (asset.getDatatype() == CADacomb::Datatype::UInt8)
+    {
+        std::vector<uint8_t> u8Grid;
+        asset.getUInt8SVO().get3DArray(u8Grid, glm::ivec3(0), glm::ivec3(static_cast<int>(dimension)), effectiveDepth);
+        rawGrid.resize(u8Grid.size());
+        for (size_t i = 0; i < u8Grid.size(); i++)
+        {
+            rawGrid[i] = (u8Grid[i] != 0);
+        }
+    }
+    else
+    {
+        asset.getSVO().get3DArray(rawGrid, glm::ivec3(0), glm::ivec3(static_cast<int>(dimension)), effectiveDepth);
+    }
     bar.addProgress(1);
     if (bar.isCanceled())
     {

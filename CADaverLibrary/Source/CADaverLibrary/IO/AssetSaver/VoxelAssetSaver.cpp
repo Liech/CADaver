@@ -22,7 +22,7 @@ bool VoxelAssetSaver::save(const Asset& asset, const Polyglot::Node& destination
 
     const auto&        voxelAsset = static_cast<const VoxelAsset&>(asset);
     std::ostringstream stream(std::ios::binary);
-    CADacomb::SVOFile::save(stream, voxelAsset.getSVO(), voxelAsset.getAABB());
+    CADacomb::SVOFile::save(stream, voxelAsset.getAnySVO(), voxelAsset.getAABB());
     bar.addProgress(1);
     if (bar.isCanceled())
     {

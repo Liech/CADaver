@@ -1,6 +1,7 @@
 ﻿#pragma once
 
 #include "CADacomb/Util/PagedVector.h"
+#include "CADacomb/Volume/SVO/SVO.h"
 #include "CADacomb/Volume/SVO/SVONode.h"
 #include "Picking/AssetRayPicker/AssetRayPicker.h"
 
@@ -29,34 +30,38 @@ class VoxelAssetRayPicker : public AssetRayPicker
                                                                       const std::set<size_t>&  visibleSubObjects) const override;
 
   private:
-    static bool       pickClosestVoxel(const CADacomb::Ray& ray, const VoxelAsset& voxelAsset, double& outDistance, glm::ivec3& outVoxelCoord);
-    static uint32_t   allocateBlock(CADacomb::PagedVector<CADacomb::SVONode<bool>>& dstNodes, std::vector<uint32_t>& freeBlocks);
-    static void       releaseBlock(CADacomb::PagedVector<CADacomb::SVONode<bool>>& dstNodes, std::vector<uint32_t>& freeBlocks, uint32_t blockStart);
-    static void       copySubtree(const CADacomb::PagedVector<CADacomb::SVONode<bool>>& srcNodes,
-                                  uint32_t                                              srcIndex,
-                                  CADacomb::PagedVector<CADacomb::SVONode<bool>>&       dstNodes,
-                                  std::vector<uint32_t>&                                freeBlocks,
-                                  uint32_t                                              dstIndex);
-    static void       buildSolidFrustumNode(const SelectionFrustum&                         localFrustum,
-                                            const glm::dvec3&                               aabbMin,
-                                            const glm::dvec3&                               voxelScale,
-                                            const glm::ivec3&                               offset,
-                                            uint32_t                                        nodeDim,
-                                            RectSelectionContainment                        containment,
-                                            CADacomb::PagedVector<CADacomb::SVONode<bool>>& dstNodes,
-                                            std::vector<uint32_t>&                          freeBlocks,
-                                            uint32_t                                        dstIndex);
-    static void       buildFrustumNode(const SelectionFrustum&                               localFrustum,
-                                       const glm::dvec3&                                     aabbMin,
-                                       const glm::dvec3&                                     voxelScale,
-                                       const CADacomb::PagedVector<CADacomb::SVONode<bool>>& srcNodes,
-                                       uint32_t                                              srcIndex,
-                                       const glm::ivec3&                                     offset,
-                                       uint32_t                                              nodeDim,
-                                       RectSelectionContainment                              containment,
-                                       CADacomb::PagedVector<CADacomb::SVONode<bool>>&       dstNodes,
-                                       std::vector<uint32_t>&                                freeBlocks,
-                                       uint32_t                                              dstIndex);
+    template<typename T>
+    static bool     pickClosestVoxelFromSVO(const CADacomb::Ray& ray, const CADacomb::SVO<T>& svo, const CADacomb::AABB3& aabb, double& outDistance, glm::ivec3& outVoxelCoord);
+    static bool     pickClosestVoxel(const CADacomb::Ray& ray, const VoxelAsset& voxelAsset, double& outDistance, glm::ivec3& outVoxelCoord);
+    static uint32_t allocateBlock(CADacomb::PagedVector<CADacomb::SVONode<bool>>& dstNodes, std::vector<uint32_t>& freeBlocks);
+    static void     releaseBlock(CADacomb::PagedVector<CADacomb::SVONode<bool>>& dstNodes, std::vector<uint32_t>& freeBlocks, uint32_t blockStart);
+    template<typename T>
+    static void copySubtree(const CADacomb::PagedVector<CADacomb::SVONode<T>>& srcNodes,
+                            uint32_t                                           srcIndex,
+                            CADacomb::PagedVector<CADacomb::SVONode<bool>>&    dstNodes,
+                            std::vector<uint32_t>&                             freeBlocks,
+                            uint32_t                                           dstIndex);
+    static void buildSolidFrustumNode(const SelectionFrustum&                         localFrustum,
+                                      const glm::dvec3&                               aabbMin,
+                                      const glm::dvec3&                               voxelScale,
+                                      const glm::ivec3&                               offset,
+                                      uint32_t                                        nodeDim,
+                                      RectSelectionContainment                        containment,
+                                      CADacomb::PagedVector<CADacomb::SVONode<bool>>& dstNodes,
+                                      std::vector<uint32_t>&                          freeBlocks,
+                                      uint32_t                                        dstIndex);
+    template<typename T>
+    static void       buildFrustumNode(const SelectionFrustum&                            localFrustum,
+                                       const glm::dvec3&                                  aabbMin,
+                                       const glm::dvec3&                                  voxelScale,
+                                       const CADacomb::PagedVector<CADacomb::SVONode<T>>& srcNodes,
+                                       uint32_t                                           srcIndex,
+                                       const glm::ivec3&                                  offset,
+                                       uint32_t                                           nodeDim,
+                                       RectSelectionContainment                           containment,
+                                       CADacomb::PagedVector<CADacomb::SVONode<bool>>&    dstNodes,
+                                       std::vector<uint32_t>&                             freeBlocks,
+                                       uint32_t                                           dstIndex);
     static size_t     encodeVoxelCoord(const glm::ivec3& coord);
     static glm::ivec3 decodeVoxelCoord(size_t encoded);
 };

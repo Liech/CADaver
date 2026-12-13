@@ -93,20 +93,23 @@ Polyglot::Node GetAssetInfoCommand::execute(Database& database)
         return createErrorResponse("AssetNotFound", "Asset not found");
     }
 
-    uint32_t dimension  = 0;
-    auto     voxelAsset = std::dynamic_pointer_cast<const VoxelAsset>(foundAsset);
+    uint32_t    dimension = 0;
+    std::string voxelDatatype;
+    auto        voxelAsset = std::dynamic_pointer_cast<const VoxelAsset>(foundAsset);
     if (voxelAsset)
     {
-        dimension = voxelAsset->getSVO().getDimension();
+        dimension     = voxelAsset->getDimension();
+        voxelDatatype = CADacomb::toString(voxelAsset->getDatatype());
     }
 
     Polyglot::Node response = createResponse({
-      {   "assetGuid", foundAsset->getId().toString() },
-      {   "assetName",          foundAsset->getName() },
-      {   "assetType",          foundAsset->getType() },
-      { "sizeInBytes",   foundAsset->getSizeInBytes() },
-      {    "revision",      foundAsset->getRevision() },
-      {   "dimension",                      dimension }
+      {     "assetGuid", foundAsset->getId().toString() },
+      {     "assetName",          foundAsset->getName() },
+      {     "assetType",          foundAsset->getType() },
+      {   "sizeInBytes",   foundAsset->getSizeInBytes() },
+      {      "revision",      foundAsset->getRevision() },
+      {     "dimension",                      dimension },
+      { "voxelDatatype",                  voxelDatatype }
     });
 
     if (auto triAsset = std::dynamic_pointer_cast<const TriangulationAsset>(foundAsset))

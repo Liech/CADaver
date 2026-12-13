@@ -11,6 +11,7 @@
 #include "Database/Asset/Joint/JointMotorResource.h"
 #include "Database/Asset/NodeAsset.h"
 #include "Database/Asset/Resource/AnimationResource.h"
+#include "Database/Asset/Resource/ColorTableResource.h"
 #include "Database/Asset/Resource/FaceValuesResource.h"
 #include "Database/Asset/Resource/RigidBodyResource.h"
 #include "Database/Asset/Resource/SoftBodyResource.h"
@@ -26,6 +27,7 @@ CadaverAssetFactory::CadaverAssetFactory()
 {
     registerAsset("AnimationResource", []() { return std::make_unique<AnimationResource>(); });
     registerAsset("Cad", []() { return std::make_unique<CadAsset>(); });
+    registerAsset("ColorTableResource", []() { return std::make_unique<ColorTableResource>(); });
     registerAsset("Curve", []() { return std::make_unique<CurveAsset>(); });
     registerAsset("FaceValuesResource", []() { return std::make_unique<FaceValuesResource>(); });
     registerAsset("Joint", []() { return std::make_unique<JointAsset>(); });

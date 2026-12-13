@@ -1,5 +1,8 @@
 ﻿#include "Execution/CommandFactory.h"
 
+#include "Commands/ColorTable/CreateColorTableCommand.h"
+#include "Commands/ColorTable/GetColorTableCommand.h"
+#include "Commands/ColorTable/UpdateColorTableCommand.h"
 #include "Commands/Conversion/ConvertCadToStlCommand.h"
 #include "Commands/Conversion/ConvertCadToSvoCommand.h"
 #include "Commands/Conversion/ConvertClusteringToCadCommand.h"
@@ -187,6 +190,9 @@ void CommandFactory::registerCommands()
     registerCommand("CreateTextNote", []() { return std::make_unique<CreateTextNoteCommand>(); });
     registerCommand("GetTextNote", []() { return std::make_unique<GetTextNoteCommand>(); });
     registerCommand("UpdateTextNote", []() { return std::make_unique<UpdateTextNoteCommand>(); });
+    registerCommand("CreateColorTable", []() { return std::make_unique<CreateColorTableCommand>(); });
+    registerCommand("GetColorTable", []() { return std::make_unique<GetColorTableCommand>(); });
+    registerCommand("UpdateColorTable", []() { return std::make_unique<UpdateColorTableCommand>(); });
     registerCommand("CreateRigidBody", []() { return std::make_unique<CreateRigidBodyCommand>(); });
     registerCommand("GetRigidBody", []() { return std::make_unique<GetRigidBodyCommand>(); });
     registerCommand("UpdateRigidBody", []() { return std::make_unique<UpdateRigidBodyCommand>(); });
@@ -323,6 +329,9 @@ TEST_CASE("CommandFactory/DefaultRegisteredCommands")
     CHECK(factory.create("CreateTextNote") != nullptr);
     CHECK(factory.create("GetTextNote") != nullptr);
     CHECK(factory.create("UpdateTextNote") != nullptr);
+    CHECK(factory.create("CreateColorTable") != nullptr);
+    CHECK(factory.create("GetColorTable") != nullptr);
+    CHECK(factory.create("UpdateColorTable") != nullptr);
     CHECK(factory.create("CreateRigidBody") != nullptr);
     CHECK(factory.create("GetRigidBody") != nullptr);
     CHECK(factory.create("UpdateRigidBody") != nullptr);
@@ -351,6 +360,6 @@ TEST_CASE("CommandFactory/DefaultRegisteredCommands")
     CHECK(factory.create("ConnectNodeToPort") != nullptr);
     CHECK(factory.create("GetPortConnectionCount") != nullptr);
     CHECK(factory.create("GetTexturePreview") != nullptr);
-    CHECK(factory.getAllCommands().size() == 98);
+    CHECK(factory.getAllCommands().size() == 101);
 }
 #endif
