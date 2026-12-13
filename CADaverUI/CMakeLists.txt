@@ -141,6 +141,8 @@ set(Windows_Asset_Files
     "Source/CADaverUI/Windows/Asset/SdfEditWindow.cpp"
     "Source/CADaverUI/Windows/Asset/SoftBodyEditWindow.h"
     "Source/CADaverUI/Windows/Asset/SoftBodyEditWindow.cpp"
+    "Source/CADaverUI/Windows/Asset/ColorTableEditWindow.h"
+    "Source/CADaverUI/Windows/Asset/ColorTableEditWindow.cpp"
     "Source/CADaverUI/Windows/Asset/TextNoteEditWindow.h"
     "Source/CADaverUI/Windows/Asset/TextNoteEditWindow.cpp"
 )

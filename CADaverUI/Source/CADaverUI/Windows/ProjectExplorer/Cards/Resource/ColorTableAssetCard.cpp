@@ -2,6 +2,8 @@
 
 #include "CADacomb/Interpolation/Color.h"
 #include "Execution/GatedDatabase.h"
+#include "Windows/Asset/ColorTableEditWindow.h"
+#include "Windows/Windows.h"
 
 #include <algorithm>
 #include <imgui.h>
@@ -14,9 +16,29 @@ ColorTableAssetCard::ColorTableAssetCard(const CADacomb::GUID& assetGuid, GatedD
 
 ColorTableAssetCard::~ColorTableAssetCard() {}
 
-void ColorTableAssetCard::renderContextMenuItems(GatedDatabase&, Windows&) const {}
+void ColorTableAssetCard::renderContextMenuItems(GatedDatabase&, Windows& windows) const
+{
+    if (ImGui::MenuItem("Edit Palette..."))
+    {
+        windows.open("ColorTableEdit");
+        auto editWindow = std::dynamic_pointer_cast<ColorTableEditWindow>(windows.get("ColorTableEdit"));
+        if (editWindow)
+        {
+            editWindow->setTarget(getId());
+        }
+    }
+    ImGui::Separator();
+}
 
-void ColorTableAssetCard::onDoubleClick(GatedDatabase&, Windows&) const {}
+void ColorTableAssetCard::onDoubleClick(GatedDatabase&, Windows& windows) const
+{
+    windows.open("ColorTableEdit");
+    auto editWindow = std::dynamic_pointer_cast<ColorTableEditWindow>(windows.get("ColorTableEdit"));
+    if (editWindow)
+    {
+        editWindow->setTarget(getId());
+    }
+}
 
 std::string ColorTableAssetCard::getIcon() const
 {
