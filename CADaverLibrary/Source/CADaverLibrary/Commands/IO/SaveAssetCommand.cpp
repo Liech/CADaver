@@ -1,10 +1,17 @@
 ﻿#include "Commands/IO/SaveAssetCommand.h"
 
 #include "Database/Asset.h"
+#include "Database/Asset/Resource/ColorTableResource.h"
 #include "Database/Asset/Resource/TextureResource.h"
 #include "Database/Database.h"
 #include "IO/AssetSaver/AssetSaver.h"
 #include "IO/AssetSaver/AssetSaverFactory.h"
+#include "IO/AssetSaver/VoxAssetSaver.h"
+#include "Utility/IOValueGrabber.h"
+
+#include <algorithm>
+#include <cctype>
+#include <filesystem>
 
 SaveAssetCommand::SaveAssetCommand() {}
 
@@ -39,9 +46,33 @@ std::string SaveAssetCommand::getDescription() const
            "}";
 }
 
-std::vector<CADacomb::GUID> SaveAssetCommand::getRequiredAssets() const
+std::vector<CADacomb::GUID> SaveAssetCommand::getRequiredAssets(const Database& database) const
 {
-    return { assetGuid };
+    std::vector<CADacomb::GUID> required = { assetGuid };
+    auto                        asset    = database.getProject().getAsset(assetGuid);
+    if (!asset)
+    {
+        return required;
+    }
+
+    if (asset->getType() == "Texture")
+    {
+        auto linkedTexture = database.getProject().getLinkedTexture(assetGuid);
+        if (linkedTexture)
+        {
+            required.push_back(linkedTexture->getId());
+        }
+    }
+    else if (asset->getType() == "Voxel")
+    {
+        auto linkedTable = database.getProject().getLinkedAsset(assetGuid, "ColorTable");
+        if (linkedTable)
+        {
+            required.push_back(linkedTable->getId());
+        }
+    }
+
+    return required;
 }
 
 void SaveAssetCommand::setInput(const Polyglot::Node& node)
@@ -65,6 +96,23 @@ Polyglot::Node SaveAssetCommand::execute(Database& database)
         if (!assetToSave)
         {
             return createErrorResponse("TextureNotLinked", "TextureAsset has no linked TextureResource: " + assetGuid.toString());
+        }
+    }
+
+    if (assetToSave->getType() == "Voxel" && IOValueGrabber::isFilePath(destination))
+    {
+        std::string ext = std::filesystem::path(IOValueGrabber::grabFilePath(destination)).extension().string();
+        std::transform(ext.begin(), ext.end(), ext.begin(), [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
+        if (ext == ".vox")
+        {
+            auto                                linkedTable = std::dynamic_pointer_cast<const ColorTableResource>(database.getProject().getLinkedAsset(assetGuid, "ColorTable"));
+            CADacomb::Interpolation::ColorTable palette     = linkedTable ? linkedTable->getColorTable() : CADacomb::Interpolation::ColorTable();
+            VoxAssetSaver                       voxSaver(palette);
+            if (!voxSaver.save(*assetToSave, destination))
+            {
+                return createErrorResponse("WriteFailed", "Failed to save VOX asset: " + baseAsset->getName());
+            }
+            return createResponse();
         }
     }
 
@@ -97,7 +145,8 @@ TEST_CASE("SaveAssetCommand/TypeAndVersion")
     CHECK(cmd.getType() == "SaveAsset");
     CHECK(cmd.getVersion() == 1);
     CHECK_FALSE(cmd.getDescription().empty());
-    REQUIRE(cmd.getRequiredAssets().size() == 1);
-    CHECK(cmd.getRequiredAssets().front() == guid);
+    Database db;
+    REQUIRE(cmd.getRequiredAssets(db).size() == 1);
+    CHECK(cmd.getRequiredAssets(db).front() == guid);
 }
 #endif

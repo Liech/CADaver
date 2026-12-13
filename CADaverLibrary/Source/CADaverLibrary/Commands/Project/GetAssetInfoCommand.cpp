@@ -5,6 +5,7 @@
 #include "Database/Asset/Geometry/TriangulationAsset.h"
 #include "Database/Asset/Geometry/VoxelAsset.h"
 #include "Database/Asset/Resource/AnimationResource.h"
+#include "Database/Asset/Resource/ColorTableResource.h"
 #include "Database/Asset/Resource/FaceValuesResource.h"
 #include "Database/Asset/Resource/TextureResource.h"
 #include "Database/Asset/Resource/TriangulationSkinningResource.h"
@@ -183,6 +184,21 @@ Polyglot::Node GetAssetInfoCommand::execute(Database& database)
     {
         response["worldWidth"]  = texAsset->getWorldSize().x;
         response["worldHeight"] = texAsset->getWorldSize().y;
+        auto linkedTexture      = database.getProject().getLinkedTexture(foundAsset->getId());
+        if (linkedTexture)
+        {
+            response["linkedTextureGuid"]     = linkedTexture->getId().toString();
+            response["linkedTextureRevision"] = linkedTexture->getRevision();
+        }
+        else
+        {
+            response["linkedTextureGuid"]     = "";
+            response["linkedTextureRevision"] = static_cast<size_t>(0);
+        }
+    }
+    else if (auto colorTableResource = std::dynamic_pointer_cast<const ColorTableResource>(foundAsset))
+    {
+        response["colorCount"] = colorTableResource->getColorTable().getSize();
     }
     else if (auto vecAsset = std::dynamic_pointer_cast<const VectorGraphicsAsset>(foundAsset))
     {

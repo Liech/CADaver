@@ -204,6 +204,7 @@ TEST_CASE("LoadAssetCommand/TypeAndVersion")
     CHECK(cmd.getType() == "LoadAsset");
     CHECK(cmd.getVersion() == 1);
     CHECK_FALSE(cmd.getDescription().empty());
-    CHECK(cmd.getRequiredAssets().empty());
+    Database db;
+    CHECK(cmd.getRequiredAssets(db).empty());
 }
 #endif

@@ -6,7 +6,7 @@ Command::Command() {}
 
 Command::~Command() {}
 
-std::vector<CADacomb::GUID> Command::getRequiredAssets() const
+std::vector<CADacomb::GUID> Command::getRequiredAssets(const Database&) const
 {
     return {};
 }

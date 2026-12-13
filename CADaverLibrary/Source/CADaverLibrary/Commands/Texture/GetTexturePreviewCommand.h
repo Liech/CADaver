@@ -22,7 +22,4 @@ class GetTexturePreviewCommand : public Command
   private:
     CADacomb::GUID assetGuid;
     uint32_t       maxSize = 16;
-    CADacomb::GUID knownSourceGuid;
-    size_t         knownRevision = 0;
-    bool           hasKnownState = false;
 };

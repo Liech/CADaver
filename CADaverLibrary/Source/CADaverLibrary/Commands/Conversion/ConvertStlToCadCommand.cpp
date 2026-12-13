@@ -45,7 +45,7 @@ std::string ConvertStlToCadCommand::getDescription() const
            "}";
 }
 
-std::vector<CADacomb::GUID> ConvertStlToCadCommand::getRequiredAssets() const
+std::vector<CADacomb::GUID> ConvertStlToCadCommand::getRequiredAssets(const Database&) const
 {
     return { assetGuid };
 }

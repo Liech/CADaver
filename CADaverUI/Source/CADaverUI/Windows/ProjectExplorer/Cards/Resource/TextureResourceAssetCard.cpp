@@ -38,47 +38,43 @@ std::string TextureResourceAssetCard::getIcon() const
 
 void TextureResourceAssetCard::renderCustomBody()
 {
-    Polyglot::Node previewCmd = {
-        {      "type", "GetTexturePreview" },
-        {   "version",                   1 },
-        { "assetGuid",  getId().toString() },
-        {   "maxSize",                  16 }
-    };
-    if (hasTexture && !cachedSourceId.empty())
-    {
-        previewCmd["knownSourceGuid"] = cachedSourceId;
-        previewCmd["knownRevision"]   = cachedRevision;
-    }
-
-    Polyglot::Node previewRes = getGatedDatabase().execute(previewCmd);
-    if (!previewRes.contains("type") || previewRes["type"].asString() != "GetTexturePreview")
+    Polyglot::Node infoRes = getGatedDatabase().execute({
+      {      "type",     "GetAssetInfo" },
+      {   "version",                  1 },
+      { "assetGuid", getId().toString() }
+    });
+    if (!infoRes.contains("type") || infoRes["type"].asString() != "GetAssetInfo")
     {
         return;
     }
 
-    bool resHasTexture = previewRes["hasTexture"].asBool();
-    bool unchanged     = previewRes["unchanged"].asBool();
-    if (!resHasTexture)
+    size_t currentRevision = infoRes["revision"].asSize();
+    if (!hasCache || currentRevision != cachedRevision)
     {
+        cachedRevision = currentRevision;
         hasTexture     = false;
-        cachedSourceId = "";
-        cachedRevision = 0;
         textureWidth   = 0;
         textureHeight  = 0;
         previewWidth   = 0;
         previewHeight  = 0;
         previewPixels.clear();
-    }
-    else if (!unchanged)
-    {
-        hasTexture     = true;
-        cachedSourceId = previewRes["sourceGuid"].asString();
-        cachedRevision = previewRes["revision"].asSize();
-        textureWidth   = static_cast<uint32_t>(previewRes["width"].asInt());
-        textureHeight  = static_cast<uint32_t>(previewRes["height"].asInt());
-        previewWidth   = static_cast<uint32_t>(previewRes["previewWidth"].asInt());
-        previewHeight  = static_cast<uint32_t>(previewRes["previewHeight"].asInt());
-        previewPixels  = previewRes["pixels"].isBinary() ? previewRes["pixels"].asBinary() : std::vector<uint8_t>{};
+
+        Polyglot::Node previewRes = getGatedDatabase().execute({
+          {      "type", "GetTexturePreview" },
+          {   "version",                   1 },
+          { "assetGuid",  getId().toString() },
+          {   "maxSize",                  16 }
+        });
+        if (previewRes.contains("type") && previewRes["type"].asString() == "GetTexturePreview" && previewRes["hasTexture"].asBool())
+        {
+            hasTexture    = true;
+            textureWidth  = static_cast<uint32_t>(previewRes["width"].asInt());
+            textureHeight = static_cast<uint32_t>(previewRes["height"].asInt());
+            previewWidth  = static_cast<uint32_t>(previewRes["previewWidth"].asInt());
+            previewHeight = static_cast<uint32_t>(previewRes["previewHeight"].asInt());
+            previewPixels = previewRes["pixels"].isBinary() ? previewRes["pixels"].asBinary() : std::vector<uint8_t>{};
+        }
+        hasCache = true;
     }
 
     if (hasTexture && previewWidth > 0 && previewHeight > 0 && previewPixels.size() >= static_cast<size_t>(previewWidth) * previewHeight * 4)

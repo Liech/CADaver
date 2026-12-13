@@ -128,6 +128,8 @@ set(IO_AssetSaver_Files
     "Source/CADaverLibrary/IO/AssetSaver/TriangulationAssetSaver.cpp"
     "Source/CADaverLibrary/IO/AssetSaver/VectorGraphicsAssetSaver.h"
     "Source/CADaverLibrary/IO/AssetSaver/VectorGraphicsAssetSaver.cpp"
+    "Source/CADaverLibrary/IO/AssetSaver/VoxAssetSaver.h"
+    "Source/CADaverLibrary/IO/AssetSaver/VoxAssetSaver.cpp"
     "Source/CADaverLibrary/IO/AssetSaver/VoxelAssetSaver.h"
     "Source/CADaverLibrary/IO/AssetSaver/VoxelAssetSaver.cpp"
 )

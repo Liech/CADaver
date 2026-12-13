@@ -25,23 +25,47 @@ std::string ColorTableAssetCard::getIcon() const
 
 void ColorTableAssetCard::renderCustomBody()
 {
-    nlohmann::json res = getGatedDatabase()
-                           .execute({
-                             {      "type",    "GetColorTable" },
-                             {   "version",                  1 },
-                             { "assetGuid", getId().toString() }
-    })
-                           .toJson();
-    if (res.value("type", std::string()) != "GetColorTable" || !res.contains("colors") || !res.at("colors").is_array())
+    Polyglot::Node infoRes = getGatedDatabase().execute({
+      {      "type",     "GetAssetInfo" },
+      {   "version",                  1 },
+      { "assetGuid", getId().toString() }
+    });
+    if (!infoRes.contains("type") || infoRes["type"].asString() != "GetAssetInfo")
     {
         return;
     }
 
-    const nlohmann::json& colorsJson = res.at("colors");
-    ImGui::TextDisabled("%zu colors", colorsJson.size());
+    size_t currentRevision = infoRes["revision"].asSize();
+    if (!hasCache || currentRevision != cachedRevision)
+    {
+        cachedRevision   = currentRevision;
+        cachedColorCount = infoRes.contains("colorCount") ? infoRes["colorCount"].asSize() : 0;
+        cachedSwatches.clear();
 
-    size_t maxPreview = std::min<size_t>(colorsJson.size(), 16);
-    if (maxPreview == 0)
+        Polyglot::Node res = getGatedDatabase().execute({
+          {      "type",    "GetColorTable" },
+          {   "version",                  1 },
+          { "assetGuid", getId().toString() }
+        });
+        if (res.contains("type") && res["type"].asString() == "GetColorTable" && res.contains("colors") && res["colors"].isArray())
+        {
+            const std::vector<Polyglot::Node>& colorsArr = res["colors"].asArray();
+            cachedColorCount                             = colorsArr.size();
+            size_t maxPreview                            = std::min<size_t>(cachedColorCount, 16);
+            cachedSwatches.reserve(maxPreview);
+            for (size_t i = 0; i < maxPreview; i++)
+            {
+                CADacomb::Interpolation::Color color = CADacomb::Interpolation::Color::fromJson(colorsArr[i].toJson());
+                glm::vec4                      srgb  = color.toSRGB();
+                cachedSwatches.push_back(ImGui::ColorConvertFloat4ToU32(ImVec4(srgb.r, srgb.g, srgb.b, 1.0f)));
+            }
+        }
+        hasCache = true;
+    }
+
+    ImGui::TextDisabled("%zu colors", cachedColorCount);
+
+    if (cachedSwatches.empty())
     {
         return;
     }
@@ -51,15 +75,12 @@ void ColorTableAssetCard::renderCustomBody()
     float       swatch   = 10.0f;
     float       spacing  = 2.0f;
 
-    for (size_t i = 0; i < maxPreview; i++)
+    for (size_t i = 0; i < cachedSwatches.size(); i++)
     {
-        CADacomb::Interpolation::Color color = CADacomb::Interpolation::Color::fromJson(colorsJson.at(i));
-        glm::vec4                      srgb  = color.toSRGB();
-        ImU32                          col   = ImGui::ColorConvertFloat4ToU32(ImVec4(srgb.r, srgb.g, srgb.b, 1.0f));
-        ImVec2                         pMin(origin.x + static_cast<float>(i) * (swatch + spacing), origin.y);
-        ImVec2                         pMax(pMin.x + swatch, pMin.y + swatch);
-        drawList->AddRectFilled(pMin, pMax, col, 2.0f);
+        ImVec2 pMin(origin.x + static_cast<float>(i) * (swatch + spacing), origin.y);
+        ImVec2 pMax(pMin.x + swatch, pMin.y + swatch);
+        drawList->AddRectFilled(pMin, pMax, cachedSwatches[i], 2.0f);
     }
 
-    ImGui::Dummy(ImVec2(static_cast<float>(maxPreview) * (swatch + spacing), swatch + 2.0f));
+    ImGui::Dummy(ImVec2(static_cast<float>(cachedSwatches.size()) * (swatch + spacing), swatch + 2.0f));
 }

@@ -42,7 +42,7 @@ std::string ConvertSvoToStlCommand::getDescription() const
            "}";
 }
 
-std::vector<CADacomb::GUID> ConvertSvoToStlCommand::getRequiredAssets() const
+std::vector<CADacomb::GUID> ConvertSvoToStlCommand::getRequiredAssets(const Database&) const
 {
     return { assetGuid };
 }

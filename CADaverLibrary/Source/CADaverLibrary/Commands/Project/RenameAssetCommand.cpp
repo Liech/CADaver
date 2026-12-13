@@ -36,7 +36,7 @@ std::string RenameAssetCommand::getDescription() const
            "}";
 }
 
-std::vector<CADacomb::GUID> RenameAssetCommand::getRequiredAssets() const
+std::vector<CADacomb::GUID> RenameAssetCommand::getRequiredAssets(const Database&) const
 {
     return { asset };
 }

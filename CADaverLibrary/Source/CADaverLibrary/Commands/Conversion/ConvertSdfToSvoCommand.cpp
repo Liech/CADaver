@@ -41,7 +41,7 @@ std::string ConvertSdfToSvoCommand::getDescription() const
            "}";
 }
 
-std::vector<CADacomb::GUID> ConvertSdfToSvoCommand::getRequiredAssets() const
+std::vector<CADacomb::GUID> ConvertSdfToSvoCommand::getRequiredAssets(const Database&) const
 {
     return { assetGuid };
 }

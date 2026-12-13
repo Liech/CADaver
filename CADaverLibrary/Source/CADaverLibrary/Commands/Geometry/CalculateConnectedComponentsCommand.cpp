@@ -44,7 +44,7 @@ std::string CalculateConnectedComponentsCommand::getDescription() const
            "}";
 }
 
-std::vector<CADacomb::GUID> CalculateConnectedComponentsCommand::getRequiredAssets() const
+std::vector<CADacomb::GUID> CalculateConnectedComponentsCommand::getRequiredAssets(const Database&) const
 {
     return { assetGuid };
 }

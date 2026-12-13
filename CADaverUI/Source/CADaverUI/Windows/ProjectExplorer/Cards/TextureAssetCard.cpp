@@ -39,53 +39,49 @@ std::string TextureAssetCard::getIcon() const
 
 void TextureAssetCard::renderCustomBody()
 {
-    nlohmann::json infoRes = getGatedDatabase()
-                               .execute({
-                                 {      "type",     "GetAssetInfo" },
-                                 {   "version",                  1 },
-                                 { "assetGuid", getId().toString() }
-    })
-                               .toJson();
-
-    Polyglot::Node previewCmd = {
-        {      "type", "GetTexturePreview" },
-        {   "version",                   1 },
-        { "assetGuid",  getId().toString() },
-        {   "maxSize",                  16 }
-    };
-    if (hasTexture && !cachedSourceId.empty())
+    Polyglot::Node infoNode = getGatedDatabase().execute({
+      {      "type",     "GetAssetInfo" },
+      {   "version",                  1 },
+      { "assetGuid", getId().toString() }
+    });
+    if (!infoNode.contains("type") || infoNode["type"].asString() != "GetAssetInfo")
     {
-        previewCmd["knownSourceGuid"] = cachedSourceId;
-        previewCmd["knownRevision"]   = cachedRevision;
+        return;
     }
 
-    Polyglot::Node previewRes = getGatedDatabase().execute(previewCmd);
-    if (previewRes.contains("type") && previewRes["type"].asString() == "GetTexturePreview")
+    std::string linkedGuid     = infoNode.contains("linkedTextureGuid") ? infoNode["linkedTextureGuid"].asString() : "";
+    size_t      linkedRevision = infoNode.contains("linkedTextureRevision") ? infoNode["linkedTextureRevision"].asSize() : 0;
+
+    if (!hasCache || linkedGuid != cachedSourceId || linkedRevision != cachedRevision)
     {
-        bool resHasTexture = previewRes["hasTexture"].asBool();
-        bool unchanged     = previewRes["unchanged"].asBool();
-        if (!resHasTexture)
+        cachedSourceId = linkedGuid;
+        cachedRevision = linkedRevision;
+        hasTexture     = false;
+        textureWidth   = 0;
+        textureHeight  = 0;
+        previewWidth   = 0;
+        previewHeight  = 0;
+        previewPixels.clear();
+
+        if (!linkedGuid.empty())
         {
-            hasTexture     = false;
-            cachedSourceId = "";
-            cachedRevision = 0;
-            textureWidth   = 0;
-            textureHeight  = 0;
-            previewWidth   = 0;
-            previewHeight  = 0;
-            previewPixels.clear();
+            Polyglot::Node previewRes = getGatedDatabase().execute({
+              {      "type", "GetTexturePreview" },
+              {   "version",                   1 },
+              { "assetGuid",  getId().toString() },
+              {   "maxSize",                  16 }
+            });
+            if (previewRes.contains("type") && previewRes["type"].asString() == "GetTexturePreview" && previewRes["hasTexture"].asBool())
+            {
+                hasTexture    = true;
+                textureWidth  = static_cast<uint32_t>(previewRes["width"].asInt());
+                textureHeight = static_cast<uint32_t>(previewRes["height"].asInt());
+                previewWidth  = static_cast<uint32_t>(previewRes["previewWidth"].asInt());
+                previewHeight = static_cast<uint32_t>(previewRes["previewHeight"].asInt());
+                previewPixels = previewRes["pixels"].isBinary() ? previewRes["pixels"].asBinary() : std::vector<uint8_t>{};
+            }
         }
-        else if (!unchanged)
-        {
-            hasTexture     = true;
-            cachedSourceId = previewRes["sourceGuid"].asString();
-            cachedRevision = previewRes["revision"].asSize();
-            textureWidth   = static_cast<uint32_t>(previewRes["width"].asInt());
-            textureHeight  = static_cast<uint32_t>(previewRes["height"].asInt());
-            previewWidth   = static_cast<uint32_t>(previewRes["previewWidth"].asInt());
-            previewHeight  = static_cast<uint32_t>(previewRes["previewHeight"].asInt());
-            previewPixels  = previewRes["pixels"].isBinary() ? previewRes["pixels"].asBinary() : std::vector<uint8_t>{};
-        }
+        hasCache = true;
     }
 
     if (hasTexture && previewWidth > 0 && previewHeight > 0 && previewPixels.size() >= static_cast<size_t>(previewWidth) * previewHeight * 4)
@@ -114,8 +110,8 @@ void TextureAssetCard::renderCustomBody()
         ImGui::AlignTextToFramePadding();
     }
 
-    double worldW = infoRes.value("worldWidth", 0.0);
-    double worldH = infoRes.value("worldHeight", 0.0);
+    double worldW = infoNode.contains("worldWidth") ? infoNode["worldWidth"].asDouble() : 0.0;
+    double worldH = infoNode.contains("worldHeight") ? infoNode["worldHeight"].asDouble() : 0.0;
     if (hasTexture)
     {
         ImGui::TextDisabled("%u x %u | %.2g x %.2g", textureWidth, textureHeight, worldW, worldH);

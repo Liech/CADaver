@@ -46,11 +46,16 @@ std::string SplitClustersToAssetsCommand::getDescription() const
            "}";
 }
 
-std::vector<CADacomb::GUID> SplitClustersToAssetsCommand::getRequiredAssets() const
+std::vector<CADacomb::GUID> SplitClustersToAssetsCommand::getRequiredAssets(const Database& database) const
 {
     if (!componentGuid.isEmpty())
     {
         return { assetGuid, componentGuid };
+    }
+    auto linked = database.getProject().getLinkedAsset(assetGuid, "FaceValues");
+    if (linked)
+    {
+        return { assetGuid, linked->getId() };
     }
     return { assetGuid };
 }

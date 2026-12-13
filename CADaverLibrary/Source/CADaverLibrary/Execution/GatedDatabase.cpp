@@ -230,13 +230,26 @@ std::future<Polyglot::Node> GatedDatabase::executeAsync(const Polyglot::Node& co
     }
     cmd->setInput(commandNode);
 
-    auto                                                                                                                                                    requiredGuids = cmd->getRequiredAssets();
-    std::vector<std::shared_ptr<Asset>>                                                                                                                     abductedAssets;
-    std::vector<glm::dmat4>                                                                                                                                 abductedTransformations;
-    std::vector<std::tuple<CADacomb::GUID, size_t, CADacomb::GUID, size_t, std::vector<double>, std::vector<double>>>                                       abductedLinks;
+    auto                                                                                                              requiredGuids = cmd->getRequiredAssets(database);
+    std::vector<std::shared_ptr<Asset>>                                                                               abductedAssets;
+    std::vector<glm::dmat4>                                                                                           abductedTransformations;
+    std::vector<std::tuple<CADacomb::GUID, size_t, CADacomb::GUID, size_t, std::vector<double>, std::vector<double>>> abductedLinks;
     std::vector<std::tuple<CADacomb::SceneGraph::ConnectionMode, CADacomb::GUID, size_t, CADacomb::GUID, size_t, std::vector<double>, std::vector<double>>> preservedExternalConnections;
     for (const auto& guid : requiredGuids)
     {
+        bool alreadyAbducted = false;
+        for (const auto& existing : abductedAssets)
+        {
+            if (existing->getId() == guid)
+            {
+                alreadyAbducted = true;
+                break;
+            }
+        }
+        if (alreadyAbducted)
+        {
+            continue;
+        }
         auto asset = database.getProject().getAsset(guid);
         if (asset)
         {
@@ -666,7 +679,12 @@ std::future<Polyglot::Node> GatedDatabase::executeAsync(const Polyglot::Node& co
 }
 
 #ifdef ISTESTPROJECT
+#include "CADacomb/Volume/MagicaVox/VoxIO.h"
+#include "CADacomb/Volume/MergeStrategy/MostPrevalentExceptMergeStrategy.h"
+
+#include <catch2/catch_approx.hpp>
 #include <catch2/catch_test_macros.hpp>
+#include <filesystem>
 
 TEST_CASE("GatedDatabase/LogCallback")
 {
@@ -680,5 +698,53 @@ TEST_CASE("GatedDatabase/LogCallback")
     });
 
     CHECK(logs.size() >= 2);
+}
+
+TEST_CASE("GatedDatabase/ExecuteAsyncSaveVoxPreservesLinkedColorTable")
+{
+    CADacomb::SVO<uint8_t> svo(4u, static_cast<uint8_t>(0), CADacomb::MostPrevalentExceptMergeStrategy<uint8_t, 0>::instance());
+    svo.setVoxel(glm::ivec3(0, 0, 0), static_cast<uint8_t>(1));
+    svo.setVoxel(glm::ivec3(1, 0, 0), static_cast<uint8_t>(2));
+    CADacomb::Interpolation::ColorTable palette(
+      { CADacomb::Interpolation::Color(0.0f, 0.0f, 0.0f, 0.0f), CADacomb::Interpolation::Color::fromSRGB(1.0f, 0.0f, 0.0f, 1.0f), CADacomb::Interpolation::Color::fromSRGB(0.0f, 1.0f, 0.0f, 1.0f) });
+    std::vector<uint8_t> inputBytes = CADacomb::VoxIO::saveToBytes(svo, palette);
+    REQUIRE_FALSE(inputBytes.empty());
+
+    GatedDatabase  gatedDatabase;
+    Polyglot::Node loadRes = gatedDatabase.execute({
+      {      "type", "LoadAsset" },
+      {   "version",           1 },
+      {      "name", "TestColor" },
+      { "assetType",       "Vox" },
+      {    "source",  inputBytes }
+    });
+    REQUIRE(loadRes["type"].asString() == "LoadAsset");
+    std::string voxelGuid = loadRes["assetGuid"].asString();
+
+    std::promise<void> completedPromise;
+    std::future<void>  completedFuture = completedPromise.get_future();
+    gatedDatabase.setSuccessCallback([&completedPromise](const std::string&) { completedPromise.set_value(); });
+
+    std::filesystem::path tempPath = std::filesystem::temp_directory_path() / "gated_db_vox_palette_test.vox";
+    auto                  future   = gatedDatabase.executeAsync({
+      {        "type",       "SaveAsset" },
+      {     "version",                 1 },
+      {   "assetGuid",         voxelGuid },
+      { "destination", tempPath.string() }
+    });
+    Polyglot::Node        result   = future.get();
+    completedFuture.get();
+
+    REQUIRE(result["type"].asString() == "SaveAsset");
+    REQUIRE(std::filesystem::exists(tempPath));
+
+    CADacomb::VoxSceneData loaded = CADacomb::VoxIO::loadFromFile(tempPath.string());
+    std::filesystem::remove(tempPath);
+
+    REQUIRE(loaded.hasSVO());
+    REQUIRE(loaded.colorTable.getSize() == 256u);
+    CHECK(loaded.colorTable.getColor(1).r == Catch::Approx(1.0f).margin(0.02f));
+    CHECK(loaded.colorTable.getColor(1).g == Catch::Approx(0.0f).margin(0.02f));
+    CHECK(loaded.colorTable.getColor(2).g == Catch::Approx(1.0f).margin(0.02f));
 }
 #endif

@@ -21,8 +21,8 @@ class TextureResourceAssetCard : public AssetCard
     void        renderCustomBody() override;
 
   private:
-    bool                 hasTexture = false;
-    std::string          cachedSourceId;
+    bool                 hasCache       = false;
+    bool                 hasTexture     = false;
     size_t               cachedRevision = 0;
     uint32_t             textureWidth   = 0;
     uint32_t             textureHeight  = 0;

@@ -41,7 +41,7 @@ std::string ConvertSvoToStlSurfaceNetsCommand::getDescription() const
            "}";
 }
 
-std::vector<CADacomb::GUID> ConvertSvoToStlSurfaceNetsCommand::getRequiredAssets() const
+std::vector<CADacomb::GUID> ConvertSvoToStlSurfaceNetsCommand::getRequiredAssets(const Database&) const
 {
     return { assetGuid };
 }

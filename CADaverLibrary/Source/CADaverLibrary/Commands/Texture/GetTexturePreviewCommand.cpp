@@ -44,12 +44,6 @@ void GetTexturePreviewCommand::setInput(const Polyglot::Node& node)
         int requested = node["maxSize"].asInt();
         maxSize       = static_cast<uint32_t>(std::clamp(requested, 1, 32));
     }
-    if (node.contains("knownSourceGuid") && node.contains("knownRevision"))
-    {
-        knownSourceGuid = CADacomb::GUID(node["knownSourceGuid"].asString());
-        knownRevision   = node["knownRevision"].asSize();
-        hasKnownState   = true;
-    }
 }
 
 Polyglot::Node GetTexturePreviewCommand::execute(Database& database)
@@ -76,24 +70,11 @@ Polyglot::Node GetTexturePreviewCommand::execute(Database& database)
     {
         return createResponse({
           {    "hasTexture",                                  false },
-          {     "unchanged",                                  false },
-          {    "sourceGuid",                                     "" },
-          {      "revision",                                      0 },
           {         "width",                                      0 },
           {        "height",                                      0 },
           {  "previewWidth",                                      0 },
           { "previewHeight",                                      0 },
           {        "pixels", Polyglot::Node(std::vector<uint8_t>{}) }
-        });
-    }
-
-    if (hasKnownState && textureResource->getId() == knownSourceGuid && textureResource->getRevision() == knownRevision)
-    {
-        return createResponse({
-          { "hasTexture",                                true },
-          {  "unchanged",                                true },
-          { "sourceGuid", textureResource->getId().toString() },
-          {   "revision",      textureResource->getRevision() }
         });
     }
 
@@ -157,15 +138,12 @@ Polyglot::Node GetTexturePreviewCommand::execute(Database& database)
     }
 
     return createResponse({
-      {    "hasTexture",                                true },
-      {     "unchanged",                               false },
-      {    "sourceGuid", textureResource->getId().toString() },
-      {      "revision",      textureResource->getRevision() },
-      {         "width",                               width },
-      {        "height",                              height },
-      {  "previewWidth",                        previewWidth },
-      { "previewHeight",                       previewHeight },
-      {        "pixels",          Polyglot::Node(rgbaPixels) }
+      {    "hasTexture",                       true },
+      {         "width",                      width },
+      {        "height",                     height },
+      {  "previewWidth",               previewWidth },
+      { "previewHeight",              previewHeight },
+      {        "pixels", Polyglot::Node(rgbaPixels) }
     });
 }
 

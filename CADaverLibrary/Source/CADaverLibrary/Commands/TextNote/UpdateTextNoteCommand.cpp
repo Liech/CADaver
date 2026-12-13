@@ -36,7 +36,7 @@ std::string UpdateTextNoteCommand::getDescription() const
            "}";
 }
 
-std::vector<CADacomb::GUID> UpdateTextNoteCommand::getRequiredAssets() const
+std::vector<CADacomb::GUID> UpdateTextNoteCommand::getRequiredAssets(const Database&) const
 {
     return { asset };
 }

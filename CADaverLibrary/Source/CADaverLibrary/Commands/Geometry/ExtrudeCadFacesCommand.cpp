@@ -43,7 +43,7 @@ std::string ExtrudeCadFacesCommand::getDescription() const
            "}";
 }
 
-std::vector<CADacomb::GUID> ExtrudeCadFacesCommand::getRequiredAssets() const
+std::vector<CADacomb::GUID> ExtrudeCadFacesCommand::getRequiredAssets(const Database&) const
 {
     return { assetGuid };
 }

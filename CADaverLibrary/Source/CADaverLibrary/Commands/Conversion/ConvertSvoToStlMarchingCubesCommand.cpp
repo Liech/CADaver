@@ -41,7 +41,7 @@ std::string ConvertSvoToStlMarchingCubesCommand::getDescription() const
            "}";
 }
 
-std::vector<CADacomb::GUID> ConvertSvoToStlMarchingCubesCommand::getRequiredAssets() const
+std::vector<CADacomb::GUID> ConvertSvoToStlMarchingCubesCommand::getRequiredAssets(const Database&) const
 {
     return { assetGuid };
 }

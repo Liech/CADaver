@@ -40,8 +40,16 @@ std::string SetAssetVisibilityCommand::getDescription() const
            "}";
 }
 
-std::vector<CADacomb::GUID> SetAssetVisibilityCommand::getRequiredAssets() const
+std::vector<CADacomb::GUID> SetAssetVisibilityCommand::getRequiredAssets(const Database& database) const
 {
+    if (recursive)
+    {
+        std::shared_ptr<const CADacomb::SceneGraph::SceneGraph> graph = database.getProject().getSceneGraph().lock();
+        if (graph)
+        {
+            return collectSubtree(*graph, assetGuid);
+        }
+    }
     return { assetGuid };
 }
 

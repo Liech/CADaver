@@ -21,7 +21,7 @@ class Command
     virtual int         getVersion() const     = 0;
     virtual std::string getDescription() const = 0;
 
-    virtual std::vector<CADacomb::GUID> getRequiredAssets() const;
+    virtual std::vector<CADacomb::GUID> getRequiredAssets(const Database& database) const;
 
     virtual void           setInput(const Polyglot::Node& node);
     virtual Polyglot::Node execute(Database& database) = 0;

@@ -43,7 +43,7 @@ std::string SimplifyMeshCommand::getDescription() const
            "}";
 }
 
-std::vector<CADacomb::GUID> SimplifyMeshCommand::getRequiredAssets() const
+std::vector<CADacomb::GUID> SimplifyMeshCommand::getRequiredAssets(const Database&) const
 {
     return { assetGuid };
 }

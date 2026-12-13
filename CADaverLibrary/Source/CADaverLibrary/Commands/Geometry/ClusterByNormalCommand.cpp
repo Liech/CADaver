@@ -52,7 +52,7 @@ std::string ClusterByNormalCommand::getDescription() const
            "}";
 }
 
-std::vector<CADacomb::GUID> ClusterByNormalCommand::getRequiredAssets() const
+std::vector<CADacomb::GUID> ClusterByNormalCommand::getRequiredAssets(const Database&) const
 {
     return { assetGuid };
 }

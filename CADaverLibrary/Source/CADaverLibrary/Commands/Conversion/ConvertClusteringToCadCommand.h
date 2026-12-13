@@ -21,7 +21,7 @@ class ConvertClusteringToCadCommand : public Command
     int         getVersion() const override;
     std::string getDescription() const override;
 
-    std::vector<CADacomb::GUID> getRequiredAssets() const override;
+    std::vector<CADacomb::GUID> getRequiredAssets(const Database& database) const override;
 
     void           setInput(const Polyglot::Node& node) override;
     Polyglot::Node execute(Database& database) override;

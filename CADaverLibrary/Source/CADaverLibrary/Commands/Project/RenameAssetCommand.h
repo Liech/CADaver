@@ -16,7 +16,7 @@ class RenameAssetCommand : public Command
     virtual int         getVersion() const override;
     virtual std::string getDescription() const override;
 
-    virtual std::vector<CADacomb::GUID> getRequiredAssets() const override;
+    virtual std::vector<CADacomb::GUID> getRequiredAssets(const Database& database) const override;
 
     virtual void           setInput(const Polyglot::Node& node) override;
     virtual Polyglot::Node execute(Database& database) override;

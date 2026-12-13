@@ -43,7 +43,7 @@ std::string ConvertCadToSvoCommand::getDescription() const
            "}";
 }
 
-std::vector<CADacomb::GUID> ConvertCadToSvoCommand::getRequiredAssets() const
+std::vector<CADacomb::GUID> ConvertCadToSvoCommand::getRequiredAssets(const Database&) const
 {
     return { assetGuid };
 }

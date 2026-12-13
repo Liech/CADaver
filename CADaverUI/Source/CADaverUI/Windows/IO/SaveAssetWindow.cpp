@@ -128,6 +128,7 @@ void SaveAssetWindow::browseFile()
     else if (assetType == "Voxel")
     {
         dialog.addFilter("SVO Voxel File", { "cadacombsvo", "svo" });
+        dialog.addFilter("MagicaVoxel File", { "vox" });
         dialog.setSaveFileName(defaultName + ".cadacombsvo");
     }
     else if (assetType == "Texture")
@@ -142,7 +143,7 @@ void SaveAssetWindow::browseFile()
     }
     else
     {
-        dialog.addFilter("All Supported Assets", { "step", "stp", "stl", "cadacombsvo", "svo", "png", "svg" });
+        dialog.addFilter("All Supported Assets", { "step", "stp", "stl", "cadacombsvo", "svo", "vox", "png", "svg" });
         dialog.setSaveFileName(defaultName);
     }
 

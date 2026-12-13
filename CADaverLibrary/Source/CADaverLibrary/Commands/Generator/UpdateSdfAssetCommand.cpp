@@ -38,7 +38,7 @@ std::string UpdateSdfAssetCommand::getDescription() const
            "}";
 }
 
-std::vector<CADacomb::GUID> UpdateSdfAssetCommand::getRequiredAssets() const
+std::vector<CADacomb::GUID> UpdateSdfAssetCommand::getRequiredAssets(const Database&) const
 {
     return { assetGuid };
 }
