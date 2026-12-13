@@ -88,7 +88,7 @@ Polyglot::Node GetProjectAABBCommand::execute(Database& database)
 }
 
 #ifdef ISTESTPROJECT
-#include "Database/Asset/Geometry/VoxelAsset.h"
+#include "Database/Asset/Geometry/VoxelAsset1Bit.h"
 
 #include <catch2/catch_test_macros.hpp>
 #include <glm/gtc/matrix_transform.hpp>
@@ -107,9 +107,9 @@ TEST_CASE("GetProjectAABBCommand/EmptyProject")
 TEST_CASE("GetProjectAABBCommand/CombinedBounds")
 {
     Database database;
-    auto     a1 = std::make_shared<VoxelAsset>();
+    auto     a1 = std::make_shared<VoxelAsset1Bit>();
     a1->setAABB(CADacomb::AABB3(glm::vec3(-2.0f, -3.0f, -4.0f), glm::vec3(1.0f, 1.0f, 1.0f)));
-    auto a2 = std::make_shared<VoxelAsset>();
+    auto a2 = std::make_shared<VoxelAsset1Bit>();
     a2->setAABB(CADacomb::AABB3(glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(5.0f, 6.0f, 7.0f)));
     database.getProject().addAsset(a1);
     database.getProject().addAsset(a2);

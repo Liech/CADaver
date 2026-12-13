@@ -56,7 +56,7 @@ cb_load_res = cadaver({
     "type": "LoadAsset",
     "version": 1,
     "name": "CallbackSvo",
-    "assetType": "Voxel",
+    "assetType": "Voxel1Bit",
     "source": load_source
 })
 assert cb_load_res.get("type") == "LoadAsset", f"LoadAsset with callback failed: {cb_load_res}"

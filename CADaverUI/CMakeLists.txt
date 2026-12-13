@@ -331,8 +331,10 @@ set(Windows_ProjectExplorer_Cards_Geometry_Files
     "Source/CADaverUI/Windows/ProjectExplorer/Cards/Geometry/SdfAssetCard.cpp"
     "Source/CADaverUI/Windows/ProjectExplorer/Cards/Geometry/TriangulationAssetCard.h"
     "Source/CADaverUI/Windows/ProjectExplorer/Cards/Geometry/TriangulationAssetCard.cpp"
-    "Source/CADaverUI/Windows/ProjectExplorer/Cards/Geometry/VoxelAssetCard.h"
-    "Source/CADaverUI/Windows/ProjectExplorer/Cards/Geometry/VoxelAssetCard.cpp"
+    "Source/CADaverUI/Windows/ProjectExplorer/Cards/Geometry/VoxelAsset1BitCard.h"
+    "Source/CADaverUI/Windows/ProjectExplorer/Cards/Geometry/VoxelAsset1BitCard.cpp"
+    "Source/CADaverUI/Windows/ProjectExplorer/Cards/Geometry/VoxelAsset8BitCard.h"
+    "Source/CADaverUI/Windows/ProjectExplorer/Cards/Geometry/VoxelAsset8BitCard.cpp"
 )
 source_group("Source/Windows/ProjectExplorer/Cards/Geometry" FILES ${Windows_ProjectExplorer_Cards_Geometry_Files})
 

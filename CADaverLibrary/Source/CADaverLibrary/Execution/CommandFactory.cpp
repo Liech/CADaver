@@ -13,6 +13,8 @@
 #include "Commands/Conversion/ConvertSvoToStlCommand.h"
 #include "Commands/Conversion/ConvertSvoToStlMarchingCubesCommand.h"
 #include "Commands/Conversion/ConvertSvoToStlSurfaceNetsCommand.h"
+#include "Commands/Conversion/Voxel/ConvertVoxel1BitTo8BitCommand.h"
+#include "Commands/Conversion/Voxel/ConvertVoxel8BitTo1BitCommand.h"
 #include "Commands/Generator/GenerateBaseShapeCommand.h"
 #include "Commands/Generator/GenerateFunctionSdfCommand.h"
 #include "Commands/Generator/GenerateFunctionSvoCommand.h"
@@ -165,6 +167,8 @@ void CommandFactory::registerCommands()
     registerCommand("ConvertSvoToStl", []() { return std::make_unique<ConvertSvoToStlCommand>(); });
     registerCommand("ConvertSvoToStlMarchingCubes", []() { return std::make_unique<ConvertSvoToStlMarchingCubesCommand>(); });
     registerCommand("ConvertSvoToStlSurfaceNets", []() { return std::make_unique<ConvertSvoToStlSurfaceNetsCommand>(); });
+    registerCommand("ConvertVoxel1BitTo8Bit", []() { return std::make_unique<ConvertVoxel1BitTo8BitCommand>(); });
+    registerCommand("ConvertVoxel8BitTo1Bit", []() { return std::make_unique<ConvertVoxel8BitTo1BitCommand>(); });
     registerCommand("GenerateBaseShape", []() { return std::make_unique<GenerateBaseShapeCommand>(); });
     registerCommand("GenerateFunctionSdf", []() { return std::make_unique<GenerateFunctionSdfCommand>(); });
     registerCommand("GenerateFunctionSvo", []() { return std::make_unique<GenerateFunctionSvoCommand>(); });
@@ -287,6 +291,8 @@ TEST_CASE("CommandFactory/DefaultRegisteredCommands")
     CHECK(factory.create("ConvertSvoToStl") != nullptr);
     CHECK(factory.create("ConvertSvoToStlMarchingCubes") != nullptr);
     CHECK(factory.create("ConvertSvoToStlSurfaceNets") != nullptr);
+    CHECK(factory.create("ConvertVoxel1BitTo8Bit") != nullptr);
+    CHECK(factory.create("ConvertVoxel8BitTo1Bit") != nullptr);
     CHECK(factory.create("GenerateLandscape") != nullptr);
     CHECK(factory.create("LoadAsset") != nullptr);
     CHECK(factory.create("LoadProject") != nullptr);
@@ -360,6 +366,6 @@ TEST_CASE("CommandFactory/DefaultRegisteredCommands")
     CHECK(factory.create("ConnectNodeToPort") != nullptr);
     CHECK(factory.create("GetPortConnectionCount") != nullptr);
     CHECK(factory.create("GetTexturePreview") != nullptr);
-    CHECK(factory.getAllCommands().size() == 101);
+    CHECK(factory.getAllCommands().size() == 103);
 }
 #endif

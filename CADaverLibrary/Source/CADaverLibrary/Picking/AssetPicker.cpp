@@ -235,7 +235,7 @@ bool AssetPicker::intersectAABB(const CADacomb::Ray& ray, const CADacomb::AABB3&
 }
 
 #ifdef ISTESTPROJECT
-#include "Database/Asset/Geometry/VoxelAsset.h"
+#include "Database/Asset/Geometry/VoxelAsset1Bit.h"
 
 #include <catch2/catch_approx.hpp>
 #include <catch2/catch_test_macros.hpp>
@@ -243,7 +243,7 @@ bool AssetPicker::intersectAABB(const CADacomb::Ray& ray, const CADacomb::AABB3&
 
 TEST_CASE("AssetPicker/PicksInTransformedAssetSpace")
 {
-    auto asset = std::make_shared<VoxelAsset>();
+    auto asset = std::make_shared<VoxelAsset1Bit>();
     auto svo   = std::make_unique<CADacomb::SVO<bool>>(8, false);
     svo->setVoxel(glm::ivec3(6, 4, 4), true);
     asset->setSVO(std::move(svo));
@@ -266,7 +266,7 @@ TEST_CASE("AssetPicker/PicksInTransformedAssetSpace")
 
 TEST_CASE("AssetPicker/SkipsHiddenAssets")
 {
-    auto asset = std::make_shared<VoxelAsset>();
+    auto asset = std::make_shared<VoxelAsset1Bit>();
     auto svo   = std::make_unique<CADacomb::SVO<bool>>(8, false);
     svo->setVoxel(glm::ivec3(4, 4, 4), true);
     asset->setSVO(std::move(svo));

@@ -54,7 +54,7 @@ Polyglot::Node GetAssetNamesCommand::execute(Database& database)
 }
 
 #ifdef ISTESTPROJECT
-#include "Database/Asset/Geometry/VoxelAsset.h"
+#include "Database/Asset/Geometry/VoxelAsset1Bit.h"
 #include <catch2/catch_test_macros.hpp>
 
 TEST_CASE("GetAssetNamesCommand/EmptyProject")
@@ -71,9 +71,9 @@ TEST_CASE("GetAssetNamesCommand/EmptyProject")
 TEST_CASE("GetAssetNamesCommand/WithAssets")
 {
     Database database;
-    auto     asset1 = std::make_shared<VoxelAsset>();
+    auto     asset1 = std::make_shared<VoxelAsset1Bit>();
     asset1->setName("FirstAsset");
-    auto asset2 = std::make_shared<VoxelAsset>();
+    auto asset2 = std::make_shared<VoxelAsset1Bit>();
     asset2->setName("SecondAsset");
 
     database.getProject().addAsset(asset1);

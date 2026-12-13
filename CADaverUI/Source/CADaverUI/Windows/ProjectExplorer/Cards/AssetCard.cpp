@@ -442,23 +442,26 @@ void AssetCard::renderCardContextMenu(Windows& windows)
 
     if (canHide())
     {
-        nlohmann::json visRes  = gatedDatabase
-                                   .execute({
-                                     {      "type", "GetAssetVisibility" },
-                                     {   "version",                    1 },
-                                     { "assetGuid",            nodeIdStr }
+        nlohmann::json visRes = gatedDatabase
+                                  .execute({
+                                    {      "type", "GetAssetVisibility" },
+                                    {   "version",                    1 },
+                                    { "assetGuid",            nodeIdStr }
         })
-                                   .toJson();
-        bool           visible = visRes.at("visible").get<bool>();
-        if (ImGui::MenuItem(visible ? "Hide Subtree" : "Show Subtree"))
+                                  .toJson();
+        if (visRes.contains("visible"))
         {
-            gatedDatabase.execute({
-              {      "type", "SetAssetVisibility" },
-              {   "version",                    1 },
-              { "assetGuid",            nodeIdStr },
-              {   "visible",             !visible },
-              { "recursive",                 true }
-            });
+            bool visible = visRes.at("visible").get<bool>();
+            if (ImGui::MenuItem(visible ? "Hide Subtree" : "Show Subtree"))
+            {
+                gatedDatabase.execute({
+                  {      "type", "SetAssetVisibility" },
+                  {   "version",                    1 },
+                  { "assetGuid",            nodeIdStr },
+                  {   "visible",             !visible },
+                  { "recursive",                 true }
+                });
+            }
         }
     }
 
@@ -479,12 +482,15 @@ void AssetCard::renderCardContextMenu(Windows& windows)
                                 .toJson();
 
     std::string childAttachPortId;
-    for (const nlohmann::json& conn : connsRes.at("connections"))
+    if (connsRes.contains("connections"))
     {
-        if (conn.at("Mode").get<std::string>() == "Attach" && conn.at("ChildNodeId").get<std::string>() == nodeIdStr && conn.at("ParentNodeId").get<std::string>() != rootNodeId)
+        for (const nlohmann::json& conn : connsRes.at("connections"))
         {
-            childAttachPortId = conn.at("ChildPortId").get<std::string>();
-            break;
+            if (conn.at("Mode").get<std::string>() == "Attach" && conn.at("ChildNodeId").get<std::string>() == nodeIdStr && conn.at("ParentNodeId").get<std::string>() != rootNodeId)
+            {
+                childAttachPortId = conn.at("ChildPortId").get<std::string>();
+                break;
+            }
         }
     }
 

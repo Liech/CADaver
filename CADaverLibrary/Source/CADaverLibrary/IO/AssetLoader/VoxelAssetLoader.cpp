@@ -2,7 +2,8 @@
 
 #include "CADacomb/Util/ProgressBar.h"
 #include "CADacomb/Volume/SVO/SVOFile.h"
-#include "Database/Asset/Geometry/VoxelAsset.h"
+#include "Database/Asset/Geometry/VoxelAsset1Bit.h"
+#include "Database/Asset/Geometry/VoxelAsset8Bit.h"
 #include "Utility/IOValueGrabber.h"
 
 #include <sstream>
@@ -35,16 +36,35 @@ std::shared_ptr<Asset> VoxelAssetLoader::load(const std::string& name, const Pol
         return nullptr;
     }
 
-    auto asset = std::make_shared<VoxelAsset>();
-    asset->setName(name);
-    asset->setAnySVO(std::move(svo));
-
-    if (bounds.getSize().x <= 0.0 || bounds.getSize().y <= 0.0 || bounds.getSize().z <= 0.0)
+    if (auto* rawU8 = dynamic_cast<CADacomb::SVO<uint8_t>*>(svo.get()))
     {
-        bounds = CADacomb::AABB3(glm::dvec3(0.0), glm::dvec3(static_cast<double>(asset->getDimension())));
+        svo.release();
+        auto asset = std::make_shared<VoxelAsset8Bit>();
+        asset->setName(name);
+        asset->setSVO(std::unique_ptr<CADacomb::SVO<uint8_t>>(rawU8));
+        if (bounds.getSize().x <= 0.0 || bounds.getSize().y <= 0.0 || bounds.getSize().z <= 0.0)
+        {
+            bounds = CADacomb::AABB3(glm::dvec3(0.0), glm::dvec3(static_cast<double>(asset->getDimension())));
+        }
+        asset->setAABB(bounds);
+        bar.addProgress(1);
+        return asset;
     }
-    asset->setAABB(bounds);
 
-    bar.addProgress(1);
-    return asset;
+    if (auto* rawBool = dynamic_cast<CADacomb::SVO<bool>*>(svo.get()))
+    {
+        svo.release();
+        auto asset = std::make_shared<VoxelAsset1Bit>();
+        asset->setName(name);
+        asset->setSVO(std::unique_ptr<CADacomb::SVO<bool>>(rawBool));
+        if (bounds.getSize().x <= 0.0 || bounds.getSize().y <= 0.0 || bounds.getSize().z <= 0.0)
+        {
+            bounds = CADacomb::AABB3(glm::dvec3(0.0), glm::dvec3(static_cast<double>(asset->getDimension())));
+        }
+        asset->setAABB(bounds);
+        bar.addProgress(1);
+        return asset;
+    }
+
+    return nullptr;
 }

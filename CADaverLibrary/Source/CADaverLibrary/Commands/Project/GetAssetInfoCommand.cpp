@@ -3,7 +3,8 @@
 #include "Database/Asset.h"
 #include "Database/Asset/Geometry/CadAsset.h"
 #include "Database/Asset/Geometry/TriangulationAsset.h"
-#include "Database/Asset/Geometry/VoxelAsset.h"
+#include "Database/Asset/Geometry/VoxelAsset1Bit.h"
+#include "Database/Asset/Geometry/VoxelAsset8Bit.h"
 #include "Database/Asset/Resource/AnimationResource.h"
 #include "Database/Asset/Resource/ColorTableResource.h"
 #include "Database/Asset/Resource/FaceValuesResource.h"
@@ -94,23 +95,23 @@ Polyglot::Node GetAssetInfoCommand::execute(Database& database)
         return createErrorResponse("AssetNotFound", "Asset not found");
     }
 
-    uint32_t    dimension = 0;
-    std::string voxelDatatype;
-    auto        voxelAsset = std::dynamic_pointer_cast<const VoxelAsset>(foundAsset);
-    if (voxelAsset)
+    uint32_t dimension = 0;
+    if (auto voxel1 = std::dynamic_pointer_cast<const VoxelAsset1Bit>(foundAsset))
     {
-        dimension     = voxelAsset->getDimension();
-        voxelDatatype = CADacomb::toString(voxelAsset->getDatatype());
+        dimension = voxel1->getDimension();
+    }
+    else if (auto voxel8 = std::dynamic_pointer_cast<const VoxelAsset8Bit>(foundAsset))
+    {
+        dimension = voxel8->getDimension();
     }
 
     Polyglot::Node response = createResponse({
-      {     "assetGuid", foundAsset->getId().toString() },
-      {     "assetName",          foundAsset->getName() },
-      {     "assetType",          foundAsset->getType() },
-      {   "sizeInBytes",   foundAsset->getSizeInBytes() },
-      {      "revision",      foundAsset->getRevision() },
-      {     "dimension",                      dimension },
-      { "voxelDatatype",                  voxelDatatype }
+      {   "assetGuid", foundAsset->getId().toString() },
+      {   "assetName",          foundAsset->getName() },
+      {   "assetType",          foundAsset->getType() },
+      { "sizeInBytes",   foundAsset->getSizeInBytes() },
+      {    "revision",      foundAsset->getRevision() },
+      {   "dimension",                      dimension }
     });
 
     if (auto triAsset = std::dynamic_pointer_cast<const TriangulationAsset>(foundAsset))
@@ -215,7 +216,8 @@ Polyglot::Node GetAssetInfoCommand::execute(Database& database)
 }
 
 #ifdef ISTESTPROJECT
-#include "Database/Asset/Geometry/VoxelAsset.h"
+#include "Database/Asset/Geometry/VoxelAsset1Bit.h"
+#include "Database/Asset/Geometry/VoxelAsset8Bit.h"
 #include <catch2/catch_test_macros.hpp>
 
 TEST_CASE("GetAssetInfoCommand/NotFound")
@@ -237,7 +239,7 @@ TEST_CASE("GetAssetInfoCommand/NotFound")
 TEST_CASE("GetAssetInfoCommand/FindByGuid")
 {
     Database database;
-    auto     asset = std::make_shared<VoxelAsset>();
+    auto     asset = std::make_shared<VoxelAsset1Bit>();
     asset->setName("VoxelModel");
     asset->setSVO(std::make_unique<CADacomb::SVO<bool>>(16, false));
     database.getProject().addAsset(asset);
@@ -253,7 +255,7 @@ TEST_CASE("GetAssetInfoCommand/FindByGuid")
     CHECK(result.at("type") == "GetAssetInfo");
     CHECK(result.at("assetGuid") == asset->getId().toString());
     CHECK(result.at("assetName") == "VoxelModel");
-    CHECK(result.at("assetType") == "Voxel");
+    CHECK(result.at("assetType") == "Voxel1Bit");
     CHECK(result.at("sizeInBytes") == asset->getSizeInBytes());
     CHECK(result.at("revision") == asset->getRevision());
     CHECK(result.at("dimension") == 16);
@@ -262,7 +264,7 @@ TEST_CASE("GetAssetInfoCommand/FindByGuid")
 TEST_CASE("GetAssetInfoCommand/FindByName")
 {
     Database database;
-    auto     asset = std::make_shared<VoxelAsset>();
+    auto     asset = std::make_shared<VoxelAsset1Bit>();
     asset->setName("NamedModel");
     asset->setSVO(std::make_unique<CADacomb::SVO<bool>>(32, false));
     database.getProject().addAsset(asset);
@@ -278,7 +280,7 @@ TEST_CASE("GetAssetInfoCommand/FindByName")
     CHECK(result.at("type") == "GetAssetInfo");
     CHECK(result.at("assetGuid") == asset->getId().toString());
     CHECK(result.at("assetName") == "NamedModel");
-    CHECK(result.at("assetType") == "Voxel");
+    CHECK(result.at("assetType") == "Voxel1Bit");
     CHECK(result.at("dimension") == 32);
 }
 #endif

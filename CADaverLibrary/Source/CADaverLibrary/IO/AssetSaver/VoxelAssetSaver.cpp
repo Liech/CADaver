@@ -2,7 +2,8 @@
 
 #include "CADacomb/Util/ProgressBar.h"
 #include "CADacomb/Volume/SVO/SVOFile.h"
-#include "Database/Asset/Geometry/VoxelAsset.h"
+#include "Database/Asset/Geometry/VoxelAsset1Bit.h"
+#include "Database/Asset/Geometry/VoxelAsset8Bit.h"
 #include "Utility/IOValueGrabber.h"
 
 #include <sstream>
@@ -20,9 +21,28 @@ bool VoxelAssetSaver::save(const Asset& asset, const Polyglot::Node& destination
         return false;
     }
 
-    const auto&        voxelAsset = static_cast<const VoxelAsset&>(asset);
     std::ostringstream stream(std::ios::binary);
-    CADacomb::SVOFile::save(stream, voxelAsset.getAnySVO(), voxelAsset.getAABB());
+    if (const auto* voxel1 = dynamic_cast<const VoxelAsset1Bit*>(&asset))
+    {
+        if (!voxel1->hasSVO())
+        {
+            return false;
+        }
+        CADacomb::SVOFile::save(stream, voxel1->getSVO(), voxel1->getAABB());
+    }
+    else if (const auto* voxel8 = dynamic_cast<const VoxelAsset8Bit*>(&asset))
+    {
+        if (!voxel8->hasSVO())
+        {
+            return false;
+        }
+        CADacomb::SVOFile::save(stream, voxel8->getSVO(), voxel8->getAABB());
+    }
+    else
+    {
+        return false;
+    }
+
     bar.addProgress(1);
     if (bar.isCanceled())
     {
@@ -47,8 +67,8 @@ bool VoxelAssetSaver::save(const Asset& asset, const Polyglot::Node& destination
 
 TEST_CASE("VoxelAssetSaver/RoundTripsSvoAndBounds")
 {
-    VoxelAsset asset;
-    auto       svo = std::make_unique<CADacomb::SVO<bool>>(4, false);
+    VoxelAsset1Bit asset;
+    auto           svo = std::make_unique<CADacomb::SVO<bool>>(4, false);
     svo->setVoxel(glm::ivec3(1, 2, 3), true);
     asset.setSVO(std::move(svo));
     asset.setAABB(CADacomb::AABB3(glm::dvec3(0.0), glm::dvec3(4.0)));
@@ -67,7 +87,7 @@ TEST_CASE("VoxelAssetSaver/RoundTripsSvoAndBounds")
 
     VoxelAssetLoader loader;
     auto             loadedBase = loader.load("TestVoxel", Polyglot::Node(savedBytes));
-    auto             loaded     = std::dynamic_pointer_cast<VoxelAsset>(loadedBase);
+    auto             loaded     = std::dynamic_pointer_cast<VoxelAsset1Bit>(loadedBase);
     REQUIRE(loaded != nullptr);
     CHECK(loaded->getAABB().getMin() == glm::dvec3(0.0));
     CHECK(loaded->getAABB().getMax() == glm::dvec3(4.0));

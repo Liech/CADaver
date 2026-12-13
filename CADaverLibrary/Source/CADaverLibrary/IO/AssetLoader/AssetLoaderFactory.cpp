@@ -80,7 +80,8 @@ void AssetLoaderFactory::registerLoaders()
     creators["Triangulation"]  = []() { return std::make_unique<TriangulationAssetLoader>(); };
     creators["VectorGraphics"] = []() { return std::make_unique<VectorGraphicsAssetLoader>(); };
     creators["Vox"]            = []() { return std::make_unique<VoxAssetLoader>(); };
-    creators["Voxel"]          = []() { return std::make_unique<VoxelAssetLoader>(); };
+    creators["Voxel1Bit"]      = []() { return std::make_unique<VoxelAssetLoader>(); };
+    creators["Voxel8Bit"]      = []() { return std::make_unique<VoxelAssetLoader>(); };
 
     extensionToType["step"]           = "Cad";
     extensionToType["stp"]            = "Cad";
@@ -95,9 +96,10 @@ void AssetLoaderFactory::registerLoaders()
     extensionToType["triangulation"]  = "Triangulation";
     extensionToType["svg"]            = "VectorGraphics";
     extensionToType["vectorgraphics"] = "VectorGraphics";
-    extensionToType["cadacombsvo"]    = "Voxel";
-    extensionToType["svo"]            = "Voxel";
-    extensionToType["voxel"]          = "Voxel";
+    extensionToType["cadacombsvo"]    = "Voxel1Bit";
+    extensionToType["svo"]            = "Voxel1Bit";
+    extensionToType["voxel1bit"]      = "Voxel1Bit";
+    extensionToType["voxel8bit"]      = "Voxel8Bit";
     extensionToType["vox"]            = "Vox";
 }
 
@@ -123,7 +125,8 @@ TEST_CASE("AssetLoaderFactory/CreateAndResolve")
     CHECK(factory.create("Sdf") != nullptr);
     CHECK(factory.create("Texture") != nullptr);
     CHECK(factory.create("Triangulation") != nullptr);
-    CHECK(factory.create("Voxel") != nullptr);
+    CHECK(factory.create("Voxel1Bit") != nullptr);
+    CHECK(factory.create("Voxel8Bit") != nullptr);
     CHECK(factory.create("Vox") != nullptr);
     CHECK(factory.create("Unknown") == nullptr);
 
@@ -133,7 +136,7 @@ TEST_CASE("AssetLoaderFactory/CreateAndResolve")
     CHECK(factory.resolveAssetType("", Polyglot::Node("bone.SDF"), "Bone") == "Sdf");
     CHECK(factory.resolveAssetType("", Polyglot::Node("image.PNG"), "Image") == "Texture");
     CHECK(factory.resolveAssetType("", Polyglot::Node("mesh.STL"), "Mesh") == "Triangulation");
-    CHECK(factory.resolveAssetType("", Polyglot::Node("vol.cadacombsvo"), "Vol") == "Voxel");
+    CHECK(factory.resolveAssetType("", Polyglot::Node("vol.cadacombsvo"), "Vol") == "Voxel1Bit");
     CHECK(factory.resolveAssetType("", Polyglot::Node("castle.VOX"), "Castle") == "Vox");
 }
 #endif

@@ -1,6 +1,7 @@
-﻿#include "Windows/ProjectExplorer/Cards/Geometry/VoxelAssetCard.h"
+﻿#include "UI/ContextMenu/Asset/VoxelAsset1BitContextMenu.h"
 
 #include "Execution/GatedDatabase.h"
+#include "Windows/Asset/RigidBodyEditWindow.h"
 #include "Windows/Conversion/Svo/SvoToStlConversionModal.h"
 #include "Windows/Conversion/Svo/SvoToStlMarchingCubesConversionModal.h"
 #include "Windows/Conversion/Svo/SvoToStlSurfaceNetsConversionModal.h"
@@ -9,19 +10,13 @@
 
 #include <imgui.h>
 #include <memory>
-#include <nlohmann/json.hpp>
 
-VoxelAssetCard::VoxelAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase)
-  : AssetCard(assetGuid, gatedDatabase)
+VoxelAsset1BitContextMenu::VoxelAsset1BitContextMenu() {}
+
+VoxelAsset1BitContextMenu::~VoxelAsset1BitContextMenu() {}
+
+void VoxelAsset1BitContextMenu::render(GatedDatabase& gatedDatabase, Windows& windows, const CADacomb::GUID& assetGuid)
 {
-}
-
-VoxelAssetCard::~VoxelAssetCard() {}
-
-void VoxelAssetCard::renderContextMenuItems(GatedDatabase&, Windows& windows) const
-{
-    const CADacomb::GUID& assetGuid = getId();
-
     if (ImGui::MenuItem("Save..."))
     {
         windows.open("SaveAsset");
@@ -34,6 +29,15 @@ void VoxelAssetCard::renderContextMenuItems(GatedDatabase&, Windows& windows) co
 
     if (ImGui::BeginMenu("Converter"))
     {
+        if (ImGui::MenuItem("Voxel 8-Bit"))
+        {
+            gatedDatabase.executeAsync({
+              {      "type", "ConvertVoxel1BitTo8Bit" },
+              {   "version",                        1 },
+              { "assetGuid",     assetGuid.toString() }
+            });
+        }
+        ImGui::Separator();
         if (ImGui::MenuItem("STL (Blocky)..."))
         {
             windows.open("SvoToStlConversion");
@@ -64,41 +68,25 @@ void VoxelAssetCard::renderContextMenuItems(GatedDatabase&, Windows& windows) co
         ImGui::EndMenu();
     }
 
-    ImGui::Separator();
-}
-
-void VoxelAssetCard::onDoubleClick(GatedDatabase&, Windows&) const {}
-
-std::string VoxelAssetCard::getIcon() const
-{
-    return "Voxel";
-}
-
-void VoxelAssetCard::renderCustomBody()
-{
-    nlohmann::json res = getGatedDatabase()
-                           .execute({
-                             {      "type",     "GetAssetInfo" },
-                             {   "version",                  1 },
-                             { "assetGuid", getId().toString() }
-    })
-                           .toJson();
-    if (res.value("type", std::string()) != "GetAssetInfo")
+    if (ImGui::MenuItem("Add RigidBody..."))
     {
-        return;
-    }
-
-    uint32_t    dim      = res.value("dimension", static_cast<uint32_t>(0));
-    std::string datatype = res.value("voxelDatatype", std::string());
-    if (dim > 0)
-    {
-        if (!datatype.empty())
+        nlohmann::json result = gatedDatabase
+                                  .execute({
+                                    {     "type",    "CreateRigidBody" },
+                                    {  "version",                    1 },
+                                    {     "name",          "RigidBody" },
+                                    { "isStatic",                false },
+                                    {   "target", assetGuid.toString() }
+        })
+                                  .toJson();
+        if (result.at("type").get<std::string>() == "CreateRigidBody")
         {
-            ImGui::TextDisabled("%u^3 (%s)", dim, datatype.c_str());
-        }
-        else
-        {
-            ImGui::TextDisabled("%u^3", dim);
+            windows.open("RigidBodyEdit");
+            auto editWindow = std::dynamic_pointer_cast<RigidBodyEditWindow>(windows.get("RigidBodyEdit"));
+            if (editWindow)
+            {
+                editWindow->setTarget(CADacomb::GUID(result.at("asset").get<std::string>()));
+            }
         }
     }
 }

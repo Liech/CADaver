@@ -1,6 +1,6 @@
-﻿#include "VoxelAssetRenderer.h"
+﻿#include "VoxelAsset8BitRenderer.h"
 
-#include "Database/Asset/Geometry/VoxelAsset.h"
+#include "Database/Asset/Geometry/VoxelAsset8Bit.h"
 #include "Database/Asset/Resource/ColorTableResource.h"
 #include "Database/Preferences/SVOPreferences.h"
 #include "Database/Project.h"
@@ -12,27 +12,27 @@
 
 #include <cstdint>
 
-VoxelAssetRenderer::VoxelAssetRenderer() {}
+VoxelAsset8BitRenderer::VoxelAsset8BitRenderer() {}
 
-VoxelAssetRenderer::VoxelAssetRenderer(std::shared_ptr<const VoxelAsset> assetInput)
+VoxelAsset8BitRenderer::VoxelAsset8BitRenderer(std::shared_ptr<const VoxelAsset8Bit> assetInput)
   : asset(std::move(assetInput))
 {
 }
 
-VoxelAssetRenderer::~VoxelAssetRenderer()
+VoxelAsset8BitRenderer::~VoxelAsset8BitRenderer()
 {
     raycastRenderer.reset();
     selectionRaycastRenderer.reset();
     tetraRaycastRenderer.reset();
 }
 
-void VoxelAssetRenderer::setAsset(const std::shared_ptr<const Asset>& newAsset)
+void VoxelAsset8BitRenderer::setAsset(const std::shared_ptr<const Asset>& newAsset)
 {
-    asset = std::dynamic_pointer_cast<const VoxelAsset>(newAsset);
+    asset = std::dynamic_pointer_cast<const VoxelAsset8Bit>(newAsset);
     dirty = true;
 }
 
-void VoxelAssetRenderer::updateSelectionRaycast(Renderer& renderer)
+void VoxelAsset8BitRenderer::updateSelectionRaycast(Renderer& renderer)
 {
     const Selection& selection                = renderer.getSelection();
     size_t           currentSelectionRevision = selection.getRevision();
@@ -67,7 +67,7 @@ void VoxelAssetRenderer::updateSelectionRaycast(Renderer& renderer)
     }
 }
 
-void VoxelAssetRenderer::syncColorTable(Renderer& renderer, bool forceUpload)
+void VoxelAsset8BitRenderer::syncColorTable(Renderer& renderer, bool forceUpload)
 {
     const Project& project = renderer.getProject();
     auto           linked  = std::dynamic_pointer_cast<const ColorTableResource>(project.getLinkedAsset(asset->getId(), "ColorTable"));
@@ -110,7 +110,7 @@ void VoxelAssetRenderer::syncColorTable(Renderer& renderer, bool forceUpload)
     }
 }
 
-void VoxelAssetRenderer::render(Renderer& renderer, GatedDatabase& gatedDatabase, const Vulcant::Toolkit::SceneData& worldSceneData)
+void VoxelAsset8BitRenderer::render(Renderer& renderer, GatedDatabase& gatedDatabase, const Vulcant::Toolkit::SceneData& worldSceneData)
 {
     if (!asset || !asset->hasSVO())
     {
@@ -161,14 +161,7 @@ void VoxelAssetRenderer::render(Renderer& renderer, GatedDatabase& gatedDatabase
 
         if (dirty || asset->getRevision() != lastRevision || lastRebuildCounter != svoPrefs.getRebuildCounter())
         {
-            if (asset->getDatatype() == CADacomb::Datatype::UInt8)
-            {
-                tetraRaycastRenderer->uploadSVO(asset->getUInt8SVO(), asset->getAABB(), 4u);
-            }
-            else
-            {
-                tetraRaycastRenderer->uploadSVO(asset->getSVO(), asset->getAABB(), 4u);
-            }
+            tetraRaycastRenderer->uploadSVO(asset->getSVO(), asset->getAABB(), 4u);
             dirty              = false;
             lastRevision       = asset->getRevision();
             lastRebuildCounter = svoPrefs.getRebuildCounter();
@@ -201,14 +194,7 @@ void VoxelAssetRenderer::render(Renderer& renderer, GatedDatabase& gatedDatabase
 
     if (dirty || asset->getRevision() != lastRevision || lastRebuildCounter != svoPrefs.getRebuildCounter())
     {
-        if (asset->getDatatype() == CADacomb::Datatype::UInt8)
-        {
-            raycastRenderer->uploadSVO(asset->getUInt8SVO());
-        }
-        else
-        {
-            raycastRenderer->uploadSVO(asset->getSVO());
-        }
+        raycastRenderer->uploadSVO(asset->getSVO());
         dirty              = false;
         lastRevision       = asset->getRevision();
         lastRebuildCounter = svoPrefs.getRebuildCounter();
@@ -240,4 +226,4 @@ void VoxelAssetRenderer::render(Renderer& renderer, GatedDatabase& gatedDatabase
                             maxDepth);
 }
 
-void VoxelAssetRenderer::renderSelectionMask(Renderer&, Vulcant::VulcantImage&, const Vulcant::Toolkit::SceneData&) {}
+void VoxelAsset8BitRenderer::renderSelectionMask(Renderer&, Vulcant::VulcantImage&, const Vulcant::Toolkit::SceneData&) {}

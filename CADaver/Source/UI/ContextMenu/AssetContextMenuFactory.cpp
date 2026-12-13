@@ -6,7 +6,8 @@
 #include "UI/ContextMenu/Asset/TextureAssetContextMenu.h"
 #include "UI/ContextMenu/Asset/TriangulationAssetContextMenu.h"
 #include "UI/ContextMenu/Asset/VectorGraphicsAssetContextMenu.h"
-#include "UI/ContextMenu/Asset/VoxelAssetContextMenu.h"
+#include "UI/ContextMenu/Asset/VoxelAsset1BitContextMenu.h"
+#include "UI/ContextMenu/Asset/VoxelAsset8BitContextMenu.h"
 
 AssetContextMenuFactory::AssetContextMenuFactory()
 {
@@ -39,5 +40,6 @@ void AssetContextMenuFactory::registerMenus()
     registerMenu("Texture", []() { return std::make_unique<TextureAssetContextMenu>(); });
     registerMenu("Triangulation", []() { return std::make_unique<TriangulationAssetContextMenu>(); });
     registerMenu("VectorGraphics", []() { return std::make_unique<VectorGraphicsAssetContextMenu>(); });
-    registerMenu("Voxel", []() { return std::make_unique<VoxelAssetContextMenu>(); });
+    registerMenu("Voxel1Bit", []() { return std::make_unique<VoxelAsset1BitContextMenu>(); });
+    registerMenu("Voxel8Bit", []() { return std::make_unique<VoxelAsset8BitContextMenu>(); });
 }

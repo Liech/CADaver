@@ -146,8 +146,10 @@ set(Rendering_Asset_Files
     "Source/Rendering/Asset/TriangulationAssetRenderer.cpp"
     "Source/Rendering/Asset/VectorGraphicsAssetRenderer.h"
     "Source/Rendering/Asset/VectorGraphicsAssetRenderer.cpp"
-    "Source/Rendering/Asset/VoxelAssetRenderer.h"
-    "Source/Rendering/Asset/VoxelAssetRenderer.cpp"
+    "Source/Rendering/Asset/VoxelAsset1BitRenderer.h"
+    "Source/Rendering/Asset/VoxelAsset1BitRenderer.cpp"
+    "Source/Rendering/Asset/VoxelAsset8BitRenderer.h"
+    "Source/Rendering/Asset/VoxelAsset8BitRenderer.cpp"
 )
 source_group("Source/Rendering/Asset" FILES ${Rendering_Asset_Files})
 
@@ -226,8 +228,10 @@ set(UI_ContextMenu_Asset_Files
     "Source/UI/ContextMenu/Asset/TriangulationAssetContextMenu.cpp"
     "Source/UI/ContextMenu/Asset/VectorGraphicsAssetContextMenu.h"
     "Source/UI/ContextMenu/Asset/VectorGraphicsAssetContextMenu.cpp"
-    "Source/UI/ContextMenu/Asset/VoxelAssetContextMenu.h"
-    "Source/UI/ContextMenu/Asset/VoxelAssetContextMenu.cpp"
+    "Source/UI/ContextMenu/Asset/VoxelAsset1BitContextMenu.h"
+    "Source/UI/ContextMenu/Asset/VoxelAsset1BitContextMenu.cpp"
+    "Source/UI/ContextMenu/Asset/VoxelAsset8BitContextMenu.h"
+    "Source/UI/ContextMenu/Asset/VoxelAsset8BitContextMenu.cpp"
 )
 source_group("Source/UI/ContextMenu/Asset" FILES ${UI_ContextMenu_Asset_Files})
 

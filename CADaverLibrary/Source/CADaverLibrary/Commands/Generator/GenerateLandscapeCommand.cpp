@@ -2,7 +2,7 @@
 
 #include "CADacomb/Volume/MergeStrategy/MostPrevalentExceptMergeStrategy.h"
 #include "CADacomb/Volume/SVO/Generator/SVOLandscapeGenerator.h"
-#include "Database/Asset/Geometry/VoxelAsset.h"
+#include "Database/Asset/Geometry/VoxelAsset1Bit.h"
 #include "Database/Database.h"
 
 GenerateLandscapeCommand::GenerateLandscapeCommand() {}
@@ -76,7 +76,7 @@ Polyglot::Node GenerateLandscapeCommand::execute(Database& database)
         return createErrorResponse("GenerationFailed", "Failed to generate landscape SVO");
     }
 
-    auto voxelAsset = std::make_shared<VoxelAsset>();
+    auto voxelAsset = std::make_shared<VoxelAsset1Bit>();
     voxelAsset->setName(assetName);
     voxelAsset->setSVO(std::move(svo));
     voxelAsset->setAABB(CADacomb::AABB3(glm::dvec3(0.0), glm::dvec3(static_cast<double>(dimension))));

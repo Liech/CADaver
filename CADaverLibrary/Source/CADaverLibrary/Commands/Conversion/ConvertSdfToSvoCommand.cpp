@@ -3,7 +3,7 @@
 #include "CADacomb/Util/ProgressBar.h"
 #include "Conversion/AssetConverter.h"
 #include "Database/Asset/Geometry/SdfAsset.h"
-#include "Database/Asset/Geometry/VoxelAsset.h"
+#include "Database/Asset/Geometry/VoxelAsset1Bit.h"
 #include "Database/Database.h"
 
 ConvertSdfToSvoCommand::ConvertSdfToSvoCommand() {}
@@ -153,7 +153,7 @@ TEST_CASE("ConvertSdfToSvoCommand/ConvertAndUndoRedo")
 
     CADacomb::GUID svoGuid(result.at("assetGuid").get<std::string>());
     REQUIRE(database.getProject().hasAsset(svoGuid));
-    CHECK(database.getProject().getAsset(svoGuid)->getType() == "Voxel");
+    CHECK(database.getProject().getAsset(svoGuid)->getType() == "Voxel1Bit");
 
     cmd.undo(database);
     CHECK_FALSE(database.getProject().hasAsset(svoGuid));

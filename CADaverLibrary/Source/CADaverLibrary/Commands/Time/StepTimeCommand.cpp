@@ -241,7 +241,7 @@ bool StepTimeCommand::hasLinkedSoftBody(const Project& project, const CADacomb::
 #include "Commands/Physics/CreateSoftBodyCommand.h"
 #include "Commands/Physics/Joint/CreateJointCommand.h"
 #include "Database/Asset/Geometry/CadAsset.h"
-#include "Database/Asset/Geometry/VoxelAsset.h"
+#include "Database/Asset/Geometry/VoxelAsset1Bit.h"
 #include "Database/Asset/Joint/JointAsset.h"
 #include "Database/Asset/Resource/RigidBodyResource.h"
 #include "Execution/GatedDatabase.h"
@@ -459,7 +459,7 @@ TEST_CASE("StepTimeCommand/VoxelAssetSVORigidBodyAndDynamicChange")
             floorSvo->setVoxel(glm::ivec3(x, 7, z), true);
         }
     }
-    auto floorAsset = std::make_shared<VoxelAsset>();
+    auto floorAsset = std::make_shared<VoxelAsset1Bit>();
     floorAsset->setName("VoxelFloor");
     floorAsset->setSVO(std::move(floorSvo));
     floorAsset->setAABB(CADacomb::AABB3(glm::dvec3(-8.0, -8.0, -8.0), glm::dvec3(8.0, 8.0, 8.0)));
@@ -473,7 +473,7 @@ TEST_CASE("StepTimeCommand/VoxelAssetSVORigidBodyAndDynamicChange")
     floorRbCmd.execute(db);
 
     auto blockSvo   = std::make_unique<CADacomb::SVO<bool>>(4, true);
-    auto blockAsset = std::make_shared<VoxelAsset>();
+    auto blockAsset = std::make_shared<VoxelAsset1Bit>();
     blockAsset->setName("VoxelBlock");
     blockAsset->setSVO(std::move(blockSvo));
     blockAsset->setAABB(CADacomb::AABB3(glm::dvec3(-0.5, -0.5, -0.5), glm::dvec3(0.5, 0.5, 0.5)));
@@ -539,7 +539,7 @@ TEST_CASE("StepTimeCommand/SteppedMultiLeafSVOTerrainCollision")
             }
         }
     }
-    auto terrainAsset = std::make_shared<VoxelAsset>();
+    auto terrainAsset = std::make_shared<VoxelAsset1Bit>();
     terrainAsset->setName("SteppedTerrain");
     terrainAsset->setSVO(std::move(terrainSvo));
     terrainAsset->setAABB(CADacomb::AABB3(glm::dvec3(-16.0, -16.0, -16.0), glm::dvec3(16.0, 16.0, 16.0)));
@@ -566,7 +566,7 @@ TEST_CASE("StepTimeCommand/SteppedMultiLeafSVOTerrainCollision")
             }
         }
     }
-    auto fallingAsset = std::make_shared<VoxelAsset>();
+    auto fallingAsset = std::make_shared<VoxelAsset1Bit>();
     fallingAsset->setName("MultiLeafFalling");
     fallingAsset->setSVO(std::move(fallingSvo));
     fallingAsset->setAABB(CADacomb::AABB3(glm::dvec3(-2.0, -2.0, -2.0), glm::dvec3(2.0, 2.0, 2.0)));

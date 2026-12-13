@@ -52,6 +52,10 @@ set(Command_Conversion_Files
     "Source/CADaverLibrary/Commands/Conversion/ConvertSvoToStlMarchingCubesCommand.cpp"
     "Source/CADaverLibrary/Commands/Conversion/ConvertSvoToStlSurfaceNetsCommand.h"
     "Source/CADaverLibrary/Commands/Conversion/ConvertSvoToStlSurfaceNetsCommand.cpp"
+    "Source/CADaverLibrary/Commands/Conversion/Voxel/ConvertVoxel1BitTo8BitCommand.h"
+    "Source/CADaverLibrary/Commands/Conversion/Voxel/ConvertVoxel1BitTo8BitCommand.cpp"
+    "Source/CADaverLibrary/Commands/Conversion/Voxel/ConvertVoxel8BitTo1BitCommand.h"
+    "Source/CADaverLibrary/Commands/Conversion/Voxel/ConvertVoxel8BitTo1BitCommand.cpp"
 )
 source_group("Source/Commands/Conversion" FILES ${Command_Conversion_Files})
 
@@ -634,8 +638,10 @@ set(Database_Asset_Geometry_Files
     "Source/CADaverLibrary/Database/Asset/Geometry/SdfAsset.cpp"
     "Source/CADaverLibrary/Database/Asset/Geometry/TriangulationAsset.h"
     "Source/CADaverLibrary/Database/Asset/Geometry/TriangulationAsset.cpp"
-    "Source/CADaverLibrary/Database/Asset/Geometry/VoxelAsset.h"
-    "Source/CADaverLibrary/Database/Asset/Geometry/VoxelAsset.cpp"
+    "Source/CADaverLibrary/Database/Asset/Geometry/VoxelAsset1Bit.h"
+    "Source/CADaverLibrary/Database/Asset/Geometry/VoxelAsset1Bit.cpp"
+    "Source/CADaverLibrary/Database/Asset/Geometry/VoxelAsset8Bit.h"
+    "Source/CADaverLibrary/Database/Asset/Geometry/VoxelAsset8Bit.cpp"
 )
 source_group("Source/Database/Asset/Geometry" FILES ${Database_Asset_Geometry_Files})
 

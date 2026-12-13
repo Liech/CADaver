@@ -35,7 +35,8 @@ void AssetSaverFactory::registerSavers()
     creators["Triangulation"]   = []() { return std::make_unique<TriangulationAssetSaver>(); };
     creators["VectorGraphics"]  = []() { return std::make_unique<VectorGraphicsAssetSaver>(); };
     creators["Vox"]             = []() { return std::make_unique<VoxAssetSaver>(); };
-    creators["Voxel"]           = []() { return std::make_unique<VoxelAssetSaver>(); };
+    creators["Voxel1Bit"]       = []() { return std::make_unique<VoxelAssetSaver>(); };
+    creators["Voxel8Bit"]       = []() { return std::make_unique<VoxelAssetSaver>(); };
 }
 
 #ifdef ISTESTPROJECT
@@ -49,7 +50,8 @@ TEST_CASE("AssetSaverFactory/CreateSavers")
     CHECK(factory.create("Texture") != nullptr);
     CHECK(factory.create("Triangulation") != nullptr);
     CHECK(factory.create("VectorGraphics") != nullptr);
-    CHECK(factory.create("Voxel") != nullptr);
+    CHECK(factory.create("Voxel1Bit") != nullptr);
+    CHECK(factory.create("Voxel8Bit") != nullptr);
     CHECK(factory.create("Vox") != nullptr);
     CHECK(factory.create("Unknown") == nullptr);
 }

@@ -44,7 +44,7 @@ Polyglot::Node GetAssetCountCommand::execute(Database& database)
 }
 
 #ifdef ISTESTPROJECT
-#include "Database/Asset/Geometry/VoxelAsset.h"
+#include "Database/Asset/Geometry/VoxelAsset1Bit.h"
 #include <catch2/catch_test_macros.hpp>
 
 TEST_CASE("GetAssetCountCommand/EmptyProject")
@@ -61,7 +61,7 @@ TEST_CASE("GetAssetCountCommand/EmptyProject")
 TEST_CASE("GetAssetCountCommand/WithAssets")
 {
     Database database;
-    auto     asset = std::make_shared<VoxelAsset>();
+    auto     asset = std::make_shared<VoxelAsset1Bit>();
     asset->setName("CountedAsset");
     database.getProject().addAsset(asset);
 

@@ -6,7 +6,7 @@
 #include <imgui.h>
 
 SvoToStlConversionModal::SvoToStlConversionModal()
-  : assetComboBox("Voxel")
+  : assetComboBox("Voxel1Bit")
 {
 }
 

@@ -3,7 +3,7 @@
 #include "CADacomb/Util/ProgressBar.h"
 #include "Conversion/AssetConverter.h"
 #include "Database/Asset/Geometry/TriangulationAsset.h"
-#include "Database/Asset/Geometry/VoxelAsset.h"
+#include "Database/Asset/Geometry/VoxelAsset1Bit.h"
 #include "Database/Database.h"
 
 ConvertSvoToStlCommand::ConvertSvoToStlCommand() {}
@@ -64,7 +64,7 @@ Polyglot::Node ConvertSvoToStlCommand::execute(Database& database)
         return createErrorResponse("AssetNotFound", "Asset not found: " + assetGuid.toString());
     }
 
-    auto voxelAsset = std::dynamic_pointer_cast<VoxelAsset>(baseAsset);
+    auto voxelAsset = std::dynamic_pointer_cast<VoxelAsset1Bit>(baseAsset);
     if (!voxelAsset || bar.isCanceled())
     {
         return createErrorResponse("NotVoxelAsset", "Asset is not a VoxelAsset");

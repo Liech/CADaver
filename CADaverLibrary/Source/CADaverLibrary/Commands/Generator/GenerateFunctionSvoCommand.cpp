@@ -1,7 +1,7 @@
 ﻿#include "Commands/Generator/GenerateFunctionSvoCommand.h"
 
 #include "CADacomb/Formula/FormulaLuaEmitter.h"
-#include "Database/Asset/Geometry/VoxelAsset.h"
+#include "Database/Asset/Geometry/VoxelAsset1Bit.h"
 #include "Database/Database.h"
 #include "Utility/LuaSVOField.h"
 
@@ -62,7 +62,7 @@ Polyglot::Node GenerateFunctionSvoCommand::execute(Database& database)
         return createErrorResponse("GenerationFailed", error.empty() ? "Failed to generate function SVO" : error);
     }
 
-    auto voxelAsset = std::make_shared<VoxelAsset>();
+    auto voxelAsset = std::make_shared<VoxelAsset1Bit>();
     voxelAsset->setName(assetName);
     voxelAsset->setSVO(std::move(svo));
     voxelAsset->setAABB(CADacomb::AABB3(glm::dvec3(0.0), glm::dvec3(static_cast<double>(dimension))));

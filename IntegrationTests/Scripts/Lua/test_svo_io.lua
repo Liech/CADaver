@@ -55,7 +55,7 @@ local cb_load_res = cadaver({
     type = "LoadAsset",
     version = 1,
     name = "LuaCallbackSvo",
-    assetType = "Voxel",
+    assetType = "Voxel1Bit",
     source = load_source
 })
 assert(cb_load_res.type == "LoadAsset", "LoadAsset with callback failed in Lua")

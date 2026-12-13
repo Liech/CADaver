@@ -8,7 +8,8 @@
 #include "Asset/TextureAssetRenderer.h"
 #include "Asset/TriangulationAssetRenderer.h"
 #include "Asset/VectorGraphicsAssetRenderer.h"
-#include "Asset/VoxelAssetRenderer.h"
+#include "Asset/VoxelAsset1BitRenderer.h"
+#include "Asset/VoxelAsset8BitRenderer.h"
 #include "AssetRenderer.h"
 
 AssetRenderFactory::AssetRenderFactory()
@@ -49,7 +50,8 @@ void AssetRenderFactory::registerRenderers()
     registerRenderer("Sdf", []() { return std::make_shared<SdfAssetRenderer>(); });
     registerRenderer("Texture", []() { return std::make_shared<TextureAssetRenderer>(); });
     registerRenderer("VectorGraphics", []() { return std::make_shared<VectorGraphicsAssetRenderer>(); });
-    registerRenderer("Voxel", []() { return std::make_shared<VoxelAssetRenderer>(); });
+    registerRenderer("Voxel1Bit", []() { return std::make_shared<VoxelAsset1BitRenderer>(); });
+    registerRenderer("Voxel8Bit", []() { return std::make_shared<VoxelAsset8BitRenderer>(); });
 }
 
 #ifdef ISTESTPROJECT

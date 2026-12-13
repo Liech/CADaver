@@ -2,7 +2,7 @@
 
 #include "CADacomb/Util/ProgressBar.h"
 #include "CADacomb/Volume/MagicaVox/VoxIO.h"
-#include "Database/Asset/Geometry/VoxelAsset.h"
+#include "Database/Asset/Geometry/VoxelAsset8Bit.h"
 #include "Database/Asset/Resource/ColorTableResource.h"
 #include "Utility/IOValueGrabber.h"
 
@@ -40,7 +40,7 @@ std::vector<std::shared_ptr<Asset>> VoxAssetLoader::loadBundle(const std::string
         return {};
     }
 
-    auto voxelAsset = std::make_shared<VoxelAsset>();
+    auto voxelAsset = std::make_shared<VoxelAsset8Bit>();
     voxelAsset->setName(name);
     voxelAsset->setSVO(std::move(sceneData.svo));
     voxelAsset->setAABB(sceneData.aabb);

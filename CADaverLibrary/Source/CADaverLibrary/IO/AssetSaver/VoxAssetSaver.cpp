@@ -2,8 +2,7 @@
 
 #include "CADacomb/Util/ProgressBar.h"
 #include "CADacomb/Volume/MagicaVox/VoxIO.h"
-#include "CADacomb/Volume/MergeStrategy/MostPrevalentExceptMergeStrategy.h"
-#include "Database/Asset/Geometry/VoxelAsset.h"
+#include "Database/Asset/Geometry/VoxelAsset8Bit.h"
 #include "Utility/IOValueGrabber.h"
 
 #include <cstdint>
@@ -26,8 +25,8 @@ bool VoxAssetSaver::save(const Asset& asset, const Polyglot::Node& destination) 
         return false;
     }
 
-    const auto& voxelAsset = static_cast<const VoxelAsset&>(asset);
-    if (!voxelAsset.hasSVO())
+    const auto* voxelAsset = dynamic_cast<const VoxelAsset8Bit*>(&asset);
+    if (!voxelAsset || !voxelAsset->hasSVO())
     {
         return false;
     }
@@ -38,35 +37,7 @@ bool VoxAssetSaver::save(const Asset& asset, const Polyglot::Node& destination) 
         effectivePalette.setColors({ CADacomb::Interpolation::Color(0.0f, 0.0f, 0.0f, 0.0f), CADacomb::Interpolation::Color(0.6f, 0.75f, 0.9f, 1.0f) });
     }
 
-    std::vector<uint8_t> bytes;
-    if (voxelAsset.getDatatype() == CADacomb::Datatype::UInt8)
-    {
-        bytes = CADacomb::VoxIO::saveToBytes(voxelAsset.getUInt8SVO(), effectivePalette);
-    }
-    else
-    {
-        const CADacomb::SVO<bool>& boolSvo = voxelAsset.getSVO();
-        CADacomb::SVO<uint8_t>     u8Svo(boolSvo.getDimension(), static_cast<uint8_t>(0), CADacomb::MostPrevalentExceptMergeStrategy<uint8_t, 0>::instance());
-        boolSvo.traverseLeaves(
-          [&](const CADacomb::SVONode<bool>& node, const glm::ivec3& offset, uint32_t nodeDim, int)
-          {
-              if (!node.value)
-              {
-                  return;
-              }
-              for (uint32_t dz = 0u; dz < nodeDim; dz++)
-              {
-                  for (uint32_t dy = 0u; dy < nodeDim; dy++)
-                  {
-                      for (uint32_t dx = 0u; dx < nodeDim; dx++)
-                      {
-                          u8Svo.setVoxel(offset + glm::ivec3(static_cast<int>(dx), static_cast<int>(dy), static_cast<int>(dz)), static_cast<uint8_t>(1));
-                      }
-                  }
-              }
-          });
-        bytes = CADacomb::VoxIO::saveToBytes(u8Svo, effectivePalette);
-    }
+    std::vector<uint8_t> bytes = CADacomb::VoxIO::saveToBytes(voxelAsset->getSVO(), effectivePalette);
 
     bar.addProgress(1);
     if (bytes.empty() || bar.isCanceled())
@@ -84,6 +55,7 @@ bool VoxAssetSaver::save(const Asset& asset, const Polyglot::Node& destination) 
 }
 
 #ifdef ISTESTPROJECT
+#include "CADacomb/Volume/MergeStrategy/MostPrevalentExceptMergeStrategy.h"
 #include "Database/Asset/Resource/ColorTableResource.h"
 #include "IO/AssetLoader/VoxAssetLoader.h"
 
@@ -92,8 +64,8 @@ bool VoxAssetSaver::save(const Asset& asset, const Polyglot::Node& destination) 
 
 TEST_CASE("VoxAssetSaver/RoundTripsVoxelAndColorTable")
 {
-    VoxelAsset asset;
-    auto       svo = std::make_unique<CADacomb::SVO<uint8_t>>(4u, static_cast<uint8_t>(0), CADacomb::MostPrevalentExceptMergeStrategy<uint8_t, 0>::instance());
+    VoxelAsset8Bit asset;
+    auto           svo = std::make_unique<CADacomb::SVO<uint8_t>>(4u, static_cast<uint8_t>(0), CADacomb::MostPrevalentExceptMergeStrategy<uint8_t, 0>::instance());
     svo->setVoxel(glm::ivec3(0, 0, 0), static_cast<uint8_t>(1));
     svo->setVoxel(glm::ivec3(1, 2, 1), static_cast<uint8_t>(2));
     asset.setSVO(std::move(svo));
@@ -117,13 +89,12 @@ TEST_CASE("VoxAssetSaver/RoundTripsVoxelAndColorTable")
     auto           bundle = loader.loadBundle("SavedVox", Polyglot::Node(savedBytes));
     REQUIRE(bundle.size() == 2);
 
-    auto loadedVoxel = std::dynamic_pointer_cast<VoxelAsset>(bundle[0]);
+    auto loadedVoxel = std::dynamic_pointer_cast<VoxelAsset8Bit>(bundle[0]);
     auto loadedTable = std::dynamic_pointer_cast<ColorTableResource>(bundle[1]);
     REQUIRE(loadedVoxel != nullptr);
     REQUIRE(loadedTable != nullptr);
-    CHECK(loadedVoxel->getDatatype() == CADacomb::Datatype::UInt8);
-    CHECK(loadedVoxel->getUInt8SVO().getVoxel(glm::ivec3(0, 0, 0)) == 1u);
-    CHECK(loadedVoxel->getUInt8SVO().getVoxel(glm::ivec3(1, 2, 1)) == 2u);
+    CHECK(loadedVoxel->getSVO().getVoxel(glm::ivec3(0, 0, 0)) == 1u);
+    CHECK(loadedVoxel->getSVO().getVoxel(glm::ivec3(1, 2, 1)) == 2u);
     CHECK(loadedTable->getColorTable().getColor(1).r == Catch::Approx(1.0f).margin(0.02f));
 }
 #endif

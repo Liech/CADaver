@@ -43,7 +43,8 @@ void AssetRayPickerFactory::registerPickers()
     registerPicker("Sdf", []() { return std::make_unique<SdfAssetRayPicker>(); });
     registerPicker("Texture", []() { return std::make_unique<TextureAssetRayPicker>(); });
     registerPicker("VectorGraphics", []() { return std::make_unique<VectorGraphicsAssetRayPicker>(); });
-    registerPicker("Voxel", []() { return std::make_unique<VoxelAssetRayPicker>(); });
+    registerPicker("Voxel1Bit", []() { return std::make_unique<VoxelAssetRayPicker>(); });
+    registerPicker("Voxel8Bit", []() { return std::make_unique<VoxelAssetRayPicker>(); });
 }
 
 #ifdef ISTESTPROJECT
@@ -59,7 +60,8 @@ TEST_CASE("AssetRayPickerFactory/CreatePickers")
     CHECK(factory.create("Sdf") != nullptr);
     CHECK(factory.create("Texture") != nullptr);
     CHECK(factory.create("VectorGraphics") != nullptr);
-    CHECK(factory.create("Voxel") != nullptr);
+    CHECK(factory.create("Voxel1Bit") != nullptr);
+    CHECK(factory.create("Voxel8Bit") != nullptr);
     CHECK(factory.create("Unknown") == nullptr);
 }
 #endif

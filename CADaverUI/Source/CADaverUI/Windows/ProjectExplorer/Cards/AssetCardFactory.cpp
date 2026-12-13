@@ -4,7 +4,8 @@
 #include "Windows/ProjectExplorer/Cards/Geometry/CurveAssetCard.h"
 #include "Windows/ProjectExplorer/Cards/Geometry/SdfAssetCard.h"
 #include "Windows/ProjectExplorer/Cards/Geometry/TriangulationAssetCard.h"
-#include "Windows/ProjectExplorer/Cards/Geometry/VoxelAssetCard.h"
+#include "Windows/ProjectExplorer/Cards/Geometry/VoxelAsset1BitCard.h"
+#include "Windows/ProjectExplorer/Cards/Geometry/VoxelAsset8BitCard.h"
 #include "Windows/ProjectExplorer/Cards/Joint/JointAssetCard.h"
 #include "Windows/ProjectExplorer/Cards/Joint/JointBreakAssetCard.h"
 #include "Windows/ProjectExplorer/Cards/Joint/JointLimitAssetCard.h"
@@ -51,7 +52,8 @@ AssetCardFactory::AssetCardFactory()
                  [](const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase) { return std::make_unique<TriangulationSkinningAssetCard>(assetGuid, gatedDatabase); });
     registerCard("UVResource", [](const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase) { return std::make_unique<UVAssetCard>(assetGuid, gatedDatabase); });
     registerCard("VectorGraphics", [](const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase) { return std::make_unique<VectorGraphicsAssetCard>(assetGuid, gatedDatabase); });
-    registerCard("Voxel", [](const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase) { return std::make_unique<VoxelAssetCard>(assetGuid, gatedDatabase); });
+    registerCard("Voxel1Bit", [](const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase) { return std::make_unique<VoxelAsset1BitCard>(assetGuid, gatedDatabase); });
+    registerCard("Voxel8Bit", [](const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase) { return std::make_unique<VoxelAsset8BitCard>(assetGuid, gatedDatabase); });
 }
 
 AssetCardFactory::~AssetCardFactory() {}

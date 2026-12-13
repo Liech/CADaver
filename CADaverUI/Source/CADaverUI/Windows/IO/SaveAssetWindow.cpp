@@ -125,11 +125,16 @@ void SaveAssetWindow::browseFile()
         dialog.addFilter("STL File", { "stl" });
         dialog.setSaveFileName(defaultName + ".stl");
     }
-    else if (assetType == "Voxel")
+    else if (assetType == "Voxel1Bit")
     {
         dialog.addFilter("SVO Voxel File", { "cadacombsvo", "svo" });
-        dialog.addFilter("MagicaVoxel File", { "vox" });
         dialog.setSaveFileName(defaultName + ".cadacombsvo");
+    }
+    else if (assetType == "Voxel8Bit")
+    {
+        dialog.addFilter("MagicaVoxel File", { "vox" });
+        dialog.addFilter("SVO Voxel File", { "cadacombsvo", "svo" });
+        dialog.setSaveFileName(defaultName + ".vox");
     }
     else if (assetType == "Texture")
     {
@@ -201,9 +206,13 @@ std::string SaveAssetWindow::getDefaultExtension(const std::string& assetType) c
     {
         return ".stl";
     }
-    if (assetType == "Voxel")
+    if (assetType == "Voxel1Bit")
     {
         return ".cadacombsvo";
+    }
+    if (assetType == "Voxel8Bit")
+    {
+        return ".vox";
     }
     if (assetType == "Texture")
     {

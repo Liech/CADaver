@@ -63,7 +63,7 @@ std::vector<CADacomb::GUID> SaveAssetCommand::getRequiredAssets(const Database& 
             required.push_back(linkedTexture->getId());
         }
     }
-    else if (asset->getType() == "Voxel")
+    else if (asset->getType() == "Voxel8Bit")
     {
         auto linkedTable = database.getProject().getLinkedAsset(assetGuid, "ColorTable");
         if (linkedTable)
@@ -99,7 +99,7 @@ Polyglot::Node SaveAssetCommand::execute(Database& database)
         }
     }
 
-    if (assetToSave->getType() == "Voxel" && IOValueGrabber::isFilePath(destination))
+    if (assetToSave->getType() == "Voxel8Bit" && IOValueGrabber::isFilePath(destination))
     {
         std::string ext = std::filesystem::path(IOValueGrabber::grabFilePath(destination)).extension().string();
         std::transform(ext.begin(), ext.end(), ext.begin(), [](unsigned char c) { return static_cast<char>(std::tolower(c)); });

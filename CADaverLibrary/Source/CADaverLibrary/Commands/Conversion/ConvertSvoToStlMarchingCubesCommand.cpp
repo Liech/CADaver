@@ -3,7 +3,7 @@
 #include "CADacomb/Util/ProgressBar.h"
 #include "Conversion/AssetConverter.h"
 #include "Database/Asset/Geometry/TriangulationAsset.h"
-#include "Database/Asset/Geometry/VoxelAsset.h"
+#include "Database/Asset/Geometry/VoxelAsset1Bit.h"
 #include "Database/Database.h"
 
 ConvertSvoToStlMarchingCubesCommand::ConvertSvoToStlMarchingCubesCommand() {}
@@ -63,7 +63,7 @@ Polyglot::Node ConvertSvoToStlMarchingCubesCommand::execute(Database& database)
         return createErrorResponse("AssetNotFound", "Asset not found: " + assetGuid.toString());
     }
 
-    auto voxelAsset = std::dynamic_pointer_cast<VoxelAsset>(baseAsset);
+    auto voxelAsset = std::dynamic_pointer_cast<VoxelAsset1Bit>(baseAsset);
     if (!voxelAsset || bar.isCanceled())
     {
         return createErrorResponse("NotVoxelAsset", "Asset is not a VoxelAsset");
@@ -148,7 +148,7 @@ size_t ConvertSvoToStlMarchingCubesCommand::getUndoSize() const
 TEST_CASE("ConvertSvoToStlMarchingCubesCommand/ConvertsAndUndoes")
 {
     Database database;
-    auto     voxel = std::make_shared<VoxelAsset>();
+    auto     voxel = std::make_shared<VoxelAsset1Bit>();
     voxel->setName("Box.cadacombsvo");
     auto svo = std::make_unique<CADacomb::SVO<bool>>(8, false);
     for (int z = 2; z < 6; z++)

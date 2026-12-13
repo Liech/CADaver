@@ -5,7 +5,7 @@
 #include "CADacomb/Scene/SceneGraph/PortConnection.h"
 #include "Database/Asset/Geometry/CadAsset.h"
 #include "Database/Asset/Geometry/TriangulationAsset.h"
-#include "Database/Asset/Geometry/VoxelAsset.h"
+#include "Database/Asset/Geometry/VoxelAsset1Bit.h"
 #include "Database/Asset/Joint/JointAsset.h"
 #include "Database/Asset/Joint/JointBreakResource.h"
 #include "Database/Asset/Joint/JointLimitResource.h"
@@ -165,14 +165,11 @@ void PhysicsSimulation::rebuildWorld(Project& project)
 
         bool isStatic = rbRes->isStatic();
 
-        if (auto voxelAsset = std::dynamic_pointer_cast<VoxelAsset>(asset))
+        if (auto voxelAsset = std::dynamic_pointer_cast<VoxelAsset1Bit>(asset))
         {
-            if (voxelAsset->getDatatype() == CADacomb::Datatype::Bool)
-            {
-                auto body                      = physics->createRigidBody(voxelAsset->getSVO(), voxelAsset->getAABB(), voxelAsset->getWorldTransform(), isStatic);
-                bodies[voxelAsset->getId()]    = body;
-                assetRevisions[asset->getId()] = asset->getRevision();
-            }
+            auto body                      = physics->createRigidBody(voxelAsset->getSVO(), voxelAsset->getAABB(), voxelAsset->getWorldTransform(), isStatic);
+            bodies[voxelAsset->getId()]    = body;
+            assetRevisions[asset->getId()] = asset->getRevision();
             continue;
         }
 

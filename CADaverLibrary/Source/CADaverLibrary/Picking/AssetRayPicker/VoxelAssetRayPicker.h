@@ -10,9 +10,7 @@
 #include <glm/glm.hpp>
 #include <vector>
 
-class VoxelAsset;
-
-// Ray and frustum picker for VoxelAsset.
+// Ray and frustum picker for VoxelAsset1Bit and VoxelAsset8Bit.
 class VoxelAssetRayPicker : public AssetRayPicker
 {
   public:
@@ -32,7 +30,8 @@ class VoxelAssetRayPicker : public AssetRayPicker
   private:
     template<typename T>
     static bool     pickClosestVoxelFromSVO(const CADacomb::Ray& ray, const CADacomb::SVO<T>& svo, const CADacomb::AABB3& aabb, double& outDistance, glm::ivec3& outVoxelCoord);
-    static bool     pickClosestVoxel(const CADacomb::Ray& ray, const VoxelAsset& voxelAsset, double& outDistance, glm::ivec3& outVoxelCoord);
+    static bool     pickClosestVoxel(const CADacomb::Ray& ray, const Asset& asset, double& outDistance, glm::ivec3& outVoxelCoord);
+    static uint32_t getVoxelDimension(const Asset& asset);
     static uint32_t allocateBlock(CADacomb::PagedVector<CADacomb::SVONode<bool>>& dstNodes, std::vector<uint32_t>& freeBlocks);
     static void     releaseBlock(CADacomb::PagedVector<CADacomb::SVONode<bool>>& dstNodes, std::vector<uint32_t>& freeBlocks, uint32_t blockStart);
     template<typename T>

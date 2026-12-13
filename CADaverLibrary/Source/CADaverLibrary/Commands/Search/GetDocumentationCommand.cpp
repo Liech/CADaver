@@ -5,7 +5,8 @@
 #include "Database/Asset.h"
 #include "Database/Asset/Geometry/CadAsset.h"
 #include "Database/Asset/Geometry/TriangulationAsset.h"
-#include "Database/Asset/Geometry/VoxelAsset.h"
+#include "Database/Asset/Geometry/VoxelAsset1Bit.h"
+#include "Database/Asset/Geometry/VoxelAsset8Bit.h"
 #include "Database/Asset/ProgressBarAsset.h"
 #include "Database/Asset/TextNoteAsset.h"
 #include "Database/Database.h"
@@ -102,10 +103,14 @@ Polyglot::Node GetDocumentationCommand::execute(Database& database)
                 std::string content =
                   "Asset Name: " + asset->getName() + "\n" + "Type: " + asset->getType() + "\n" + "GUID: " + asset->getId().toString() + "\n" + "Revision: " + std::to_string(asset->getRevision());
 
-                auto voxel = std::dynamic_pointer_cast<const VoxelAsset>(asset);
-                if (voxel)
+                if (auto voxel1 = std::dynamic_pointer_cast<const VoxelAsset1Bit>(asset))
                 {
-                    uint32_t dim = voxel->getSVO().getDimension();
+                    uint32_t dim = voxel1->getDimension();
+                    content += "\nResolution: " + std::to_string(dim) + "x" + std::to_string(dim) + "x" + std::to_string(dim);
+                }
+                else if (auto voxel8 = std::dynamic_pointer_cast<const VoxelAsset8Bit>(asset))
+                {
+                    uint32_t dim = voxel8->getDimension();
                     content += "\nResolution: " + std::to_string(dim) + "x" + std::to_string(dim) + "x" + std::to_string(dim);
                 }
 

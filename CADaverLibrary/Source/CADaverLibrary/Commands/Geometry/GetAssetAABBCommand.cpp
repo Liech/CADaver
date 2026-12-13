@@ -100,7 +100,7 @@ Polyglot::Node GetAssetAABBCommand::execute(Database& database)
 }
 
 #ifdef ISTESTPROJECT
-#include "Database/Asset/Geometry/VoxelAsset.h"
+#include "Database/Asset/Geometry/VoxelAsset1Bit.h"
 
 #include <catch2/catch_test_macros.hpp>
 #include <glm/gtc/matrix_transform.hpp>
@@ -124,7 +124,7 @@ TEST_CASE("GetAssetAABBCommand/NotFound")
 TEST_CASE("GetAssetAABBCommand/VoxelAABB")
 {
     Database database;
-    auto     voxelAsset = std::make_shared<VoxelAsset>();
+    auto     voxelAsset = std::make_shared<VoxelAsset1Bit>();
     voxelAsset->setName("BoxModel");
     voxelAsset->setAABB(CADacomb::AABB3(glm::vec3(-5, -5, -5), glm::vec3(5, 5, 5)));
     database.getProject().addAsset(voxelAsset);

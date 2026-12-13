@@ -4,7 +4,8 @@
 #include "Database/Asset/Geometry/CurveAsset.h"
 #include "Database/Asset/Geometry/SdfAsset.h"
 #include "Database/Asset/Geometry/TriangulationAsset.h"
-#include "Database/Asset/Geometry/VoxelAsset.h"
+#include "Database/Asset/Geometry/VoxelAsset1Bit.h"
+#include "Database/Asset/Geometry/VoxelAsset8Bit.h"
 #include "Database/Asset/Joint/JointAsset.h"
 #include "Database/Asset/Joint/JointBreakResource.h"
 #include "Database/Asset/Joint/JointLimitResource.h"
@@ -46,7 +47,8 @@ CadaverAssetFactory::CadaverAssetFactory()
     registerAsset("TriangulationSkinningResource", []() { return std::make_unique<TriangulationSkinningResource>(); });
     registerAsset("UVResource", []() { return std::make_unique<UVResource>(); });
     registerAsset("VectorGraphics", []() { return std::make_unique<VectorGraphicsAsset>(); });
-    registerAsset("Voxel", []() { return std::make_unique<VoxelAsset>(); });
+    registerAsset("Voxel1Bit", []() { return std::make_unique<VoxelAsset1Bit>(); });
+    registerAsset("Voxel8Bit", []() { return std::make_unique<VoxelAsset8Bit>(); });
 }
 
 CadaverAssetFactory::~CadaverAssetFactory() {}
@@ -58,6 +60,7 @@ CadaverAssetFactory::~CadaverAssetFactory() {}
 #include "CADacomb/Scene/Asset/AssetRegistry.h"
 #include "CADacomb/Scene/SceneGraph/Port/PortFactory.h"
 #include "CADacomb/VectorGraphics/Svg/SvgReader.h"
+#include "CADacomb/Volume/MergeStrategy/MostPrevalentExceptMergeStrategy.h"
 #include "Database/Port/CadaverPorts.h"
 #include "Database/Project.h"
 
@@ -98,11 +101,19 @@ TEST_CASE("CadaverAssetFactory/RegistryRoundTripAllAssetTypes")
 
     auto svo = std::make_unique<CADacomb::SVO<bool>>(8, false);
     svo->setVoxel(glm::ivec3(1, 2, 3), true);
-    auto voxelAsset = std::make_shared<VoxelAsset>();
+    auto voxelAsset = std::make_shared<VoxelAsset1Bit>();
     voxelAsset->setName("VoxelPart");
     voxelAsset->setSVO(std::move(svo));
     voxelAsset->setAABB(CADacomb::AABB3(glm::dvec3(0.0), glm::dvec3(8.0)));
     project.addAsset(voxelAsset);
+
+    auto svo8 = std::make_unique<CADacomb::SVO<uint8_t>>(8, static_cast<uint8_t>(0), CADacomb::MostPrevalentExceptMergeStrategy<uint8_t, 0>::instance());
+    svo8->setVoxel(glm::ivec3(2, 1, 0), static_cast<uint8_t>(7));
+    auto voxel8Asset = std::make_shared<VoxelAsset8Bit>();
+    voxel8Asset->setName("Voxel8Part");
+    voxel8Asset->setSVO(std::move(svo8));
+    voxel8Asset->setAABB(CADacomb::AABB3(glm::dvec3(0.0), glm::dvec3(8.0)));
+    project.addAsset(voxel8Asset);
 
     auto              sdfAsset = std::make_shared<SdfAsset>();
     CADacomb::Formula formula;
@@ -154,7 +165,7 @@ TEST_CASE("CadaverAssetFactory/RegistryRoundTripAllAssetTypes")
     CADacomb::Scene::AssetRegistry    restoredRegistry;
     restoredRegistry.fromJson(registryJson, factory, portFactory, store);
 
-    CHECK(restoredRegistry.getAssets().size() == 9);
+    CHECK(restoredRegistry.getAssets().size() == 10);
 
     auto restoredTri = std::dynamic_pointer_cast<TriangulationAsset>(restoredRegistry.getAsset(triAsset->getId()).lock());
     REQUIRE(restoredTri != nullptr);
@@ -174,9 +185,13 @@ TEST_CASE("CadaverAssetFactory/RegistryRoundTripAllAssetTypes")
     CHECK(restoredCad->getWorldTransform() == cadTransform);
     CHECK(restoredCad->getCadShape().getAABB().getMax().z == Catch::Approx(3.0).margin(1e-4));
 
-    auto restoredVoxel = std::dynamic_pointer_cast<VoxelAsset>(restoredRegistry.getAsset(voxelAsset->getId()).lock());
+    auto restoredVoxel = std::dynamic_pointer_cast<VoxelAsset1Bit>(restoredRegistry.getAsset(voxelAsset->getId()).lock());
     REQUIRE(restoredVoxel != nullptr);
     CHECK(restoredVoxel->getSVO().getVoxel(glm::ivec3(1, 2, 3)));
+
+    auto restoredVoxel8 = std::dynamic_pointer_cast<VoxelAsset8Bit>(restoredRegistry.getAsset(voxel8Asset->getId()).lock());
+    REQUIRE(restoredVoxel8 != nullptr);
+    CHECK(restoredVoxel8->getSVO().getVoxel(glm::ivec3(2, 1, 0)) == 7u);
 
     auto restoredSdf = std::dynamic_pointer_cast<SdfAsset>(restoredRegistry.getAsset(sdfAsset->getId()).lock());
     REQUIRE(restoredSdf != nullptr);
