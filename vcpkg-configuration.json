@@ -7,7 +7,7 @@
     {
       "kind": "git",
       "repository": "https://github.com/Liech/vcpkg-registry",
-      "baseline": "9b8236cd86a1a0125a17d0e3858b454f81fadcf4",
+      "baseline": "aab0dc34ae4e99ef29ac3d0f0b98cdffaf82caba",
       "packages": [
         "vulcant",
         "polyglot",

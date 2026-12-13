@@ -20,7 +20,7 @@ std::string GetSVOPreferencesCommand::getDescription() const
 {
     return "Command: GetSVOPreferences\n"
            "Version: 1\n"
-           "Purpose: Queries current Sparse Voxel Octree (SVO) mesher, LOD, and resolution preferences.\n\n"
+           "Purpose: Queries current GPU Sparse Voxel Octree (SVO) raycasting preferences.\n\n"
            "Input Syntax (JSON):\n"
            "{\n"
            "  \"type\": \"GetSVOPreferences\",\n"

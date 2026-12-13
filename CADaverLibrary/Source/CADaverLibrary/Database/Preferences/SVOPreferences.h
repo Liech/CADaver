@@ -3,9 +3,8 @@
 #include "Polyglot/Node.h"
 
 #include <nlohmann/json.hpp>
-#include <string>
 
-// Holds settings for SVO LOD meshing and visualization strategies.
+// Holds settings for GPU SVO raycasting.
 class SVOPreferences
 {
   public:
@@ -21,38 +20,11 @@ class SVOPreferences
     int  getRenderMode() const;
     void setRenderMode(int mode);
 
-    int  getStrategyType() const;
-    void setStrategyType(int type);
-
-    int  getChunkSize() const;
-    void setChunkSize(int size);
-
-    int  getVertexCapacity() const;
-    void setVertexCapacity(int capacity);
-
     double getMinPixelSize() const;
     void   setMinPixelSize(double size);
 
-    double getMaxPixelSize() const;
-    void   setMaxPixelSize(double size);
-
-    double getTargetFillRatio() const;
-    void   setTargetFillRatio(double ratio);
-
     int  getMaxDepth() const;
     void setMaxDepth(int depth);
-
-    bool isFrustumCullingEnabled() const;
-    void setFrustumCullingEnabled(bool enabled);
-
-    double getNearDistance() const;
-    void   setNearDistance(double distance);
-
-    double getFarDistance() const;
-    void   setFarDistance(double distance);
-
-    int  getFixedDecision() const;
-    void setFixedDecision(int decision);
 
     bool   isRebuildRequested() const;
     void   requestRebuild();
@@ -64,19 +36,10 @@ class SVOPreferences
     void markDirty();
 
   private:
-    double minPixelSize          = 1.0;
-    double maxPixelSize          = 4.0;
-    double targetFillRatio       = 0.85;
-    double nearDistance          = 10.0;
-    double farDistance           = 100.0;
-    int    renderMode            = 0;
-    int    strategyType          = 0;
-    int    chunkSize             = 32;
-    int    vertexCapacity        = 2000000;
-    int    maxDepth              = -1;
-    int    fixedDecision         = 1;
-    bool   frustumCullingEnabled = true;
-    bool   rebuildRequested      = false;
-    size_t rebuildCounter        = 0;
-    bool   dirty                 = true;
+    double minPixelSize     = 1.0;
+    int    renderMode       = 0;
+    int    maxDepth         = -1;
+    bool   rebuildRequested = false;
+    size_t rebuildCounter   = 0;
+    bool   dirty            = true;
 };
