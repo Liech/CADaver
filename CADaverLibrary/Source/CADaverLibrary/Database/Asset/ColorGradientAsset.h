@@ -23,6 +23,9 @@ class ColorGradientAsset : public Asset
     nlohmann::json toJson(CADacomb::ResourceStore& resourceStore) const override;
     void           fromJson(const nlohmann::json& json, const CADacomb::ResourceStore& resourceStore) override;
 
+    static std::string                                 colorSpaceToString(CADacomb::Interpolation::ColorInterpolation space);
+    static CADacomb::Interpolation::ColorInterpolation colorSpaceFromString(const std::string& value);
+
   private:
     CADacomb::Interpolation::ColorGradient colorGradient;
 };

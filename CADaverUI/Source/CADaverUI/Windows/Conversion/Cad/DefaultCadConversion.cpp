@@ -23,9 +23,15 @@ void DefaultCadConversion::start(GatedDatabase& gatedDatabase, Defer& defer, con
 void DefaultCadConversion::launch()
 {
     clusterFuture = gatedDatabase->executeAsync({
-      {      "type",    "ClusterByNormal" },
-      {   "version",                    1 },
-      { "assetGuid", assetGuid.toString() }
+      {                    "type",    "ClusterByNormal" },
+      {                 "version",                    1 },
+      {               "assetGuid", assetGuid.toString() },
+      { "neighborThresholdActive",                 true },
+      {       "neighborThreshold",                 35.0 },
+      {  "overallThresholdActive",                false },
+      {        "overallThreshold",                 45.0 },
+      {            "withoutHoles",                false },
+      {                    "name",    "Normal Clusters" }
     });
     schedulePoll();
 }
@@ -51,10 +57,14 @@ void DefaultCadConversion::poll()
     }
 
     gatedDatabase->executeAsync({
-      {          "type",                      "ConvertClusteringToCad" },
-      {       "version",                                             1 },
-      {     "assetGuid",                          assetGuid.toString() },
-      { "componentGuid", result.at("componentGuid").get<std::string>() }
+      {                      "type",                      "ConvertClusteringToCad" },
+      {                   "version",                                             1 },
+      {                 "assetGuid",                          assetGuid.toString() },
+      {             "componentGuid", result.at("componentGuid").get<std::string>() },
+      {        "planarityTolerance",                                          1e-3 },
+      { "boundarySimplifyTolerance",                                          1e-4 },
+      {           "stitchTolerance",                                          1e-3 },
+      {              "tryMakeSolid",                                          true }
     });
 }
 
@@ -69,9 +79,9 @@ TEST_CASE("DefaultCadConversion/ClustersAndConvertsCube")
     gatedDatabase.setDispatchCallback([&deferQueue](std::function<void()> task) { deferQueue.defer(std::move(task)); });
 
     Polyglot::Node generated = gatedDatabase.execute({
-      {    "type", "GenerateBaseShape" },
-      { "version",                   1 },
-      {   "shape",              "cube" }
+      {      "type", "GenerateCube" },
+      {   "version",              1 },
+      { "assetName",         "cube" }
     });
     CADacomb::GUID assetGuid(generated.toJson().at("assetGuid").get<std::string>());
 

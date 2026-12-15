@@ -39,11 +39,7 @@ std::string GetTexturePreviewCommand::getDescription() const
 void GetTexturePreviewCommand::setInput(const Polyglot::Node& node)
 {
     assetGuid = CADacomb::GUID(node["assetGuid"].asString());
-    if (node.contains("maxSize"))
-    {
-        int requested = node["maxSize"].asInt();
-        maxSize       = static_cast<uint32_t>(std::clamp(requested, 1, 32));
-    }
+    maxSize   = static_cast<uint32_t>(std::clamp(node["maxSize"].asInt(), 1, 32));
 }
 
 Polyglot::Node GetTexturePreviewCommand::execute(Database& database)

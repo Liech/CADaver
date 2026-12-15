@@ -23,6 +23,9 @@ class GradientAsset : public Asset
     nlohmann::json toJson(CADacomb::ResourceStore& resourceStore) const override;
     void           fromJson(const nlohmann::json& json, const CADacomb::ResourceStore& resourceStore) override;
 
+    static std::string                                 interpolationToString(CADacomb::Interpolation::InterpolationCurve curve);
+    static CADacomb::Interpolation::InterpolationCurve interpolationFromString(const std::string& value);
+
   private:
     CADacomb::Interpolation::Gradient gradient;
 };

@@ -34,9 +34,10 @@ void VoxelAsset8BitCard::renderContextMenuItems(GatedDatabase& gatedDatabase, Wi
         if (ImGui::MenuItem("Voxel 1-Bit"))
         {
             gatedDatabase.executeAsync({
-              {      "type", "ConvertVoxel8BitTo1Bit" },
-              {   "version",                        1 },
-              { "assetGuid",     assetGuid.toString() }
+              {         "type", "ConvertVoxel8BitTo1Bit" },
+              {      "version",                        1 },
+              {    "assetGuid",     assetGuid.toString() },
+              { "deleteOrigin",                    false }
             });
         }
         ImGui::EndMenu();

@@ -26,10 +26,6 @@ class UpdateColorGradientCommand : public Command
     virtual size_t getUndoSize() const override;
 
   private:
-    static CADacomb::Interpolation::InterpolationCurve parseInterpolation(const Polyglot::Node& node);
-    static CADacomb::Interpolation::ColorInterpolation parseColorSpace(const Polyglot::Node& node);
-    static CADacomb::Interpolation::Color              parseColor(const Polyglot::Node& node);
-
     CADacomb::GUID                         assetGuid;
     CADacomb::Interpolation::ColorGradient newColorGradient;
     CADacomb::Interpolation::ColorGradient previousColorGradient;

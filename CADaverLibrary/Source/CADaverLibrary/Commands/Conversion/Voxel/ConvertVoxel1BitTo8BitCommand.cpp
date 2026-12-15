@@ -52,18 +52,8 @@ std::vector<CADacomb::GUID> ConvertVoxel1BitTo8BitCommand::getRequiredAssets(con
 void ConvertVoxel1BitTo8BitCommand::setInput(const Polyglot::Node& node)
 {
     assetGuid    = node["assetGuid"].asString();
-    fillIndex    = 1u;
-    deleteOrigin = false;
-
-    if (node.contains("fillIndex"))
-    {
-        int raw   = std::clamp(node["fillIndex"].asInt(), 1, 255);
-        fillIndex = static_cast<uint8_t>(raw);
-    }
-    if (node.contains("deleteOrigin"))
-    {
-        deleteOrigin = node["deleteOrigin"].asBool();
-    }
+    fillIndex    = static_cast<uint8_t>(std::clamp(node["fillIndex"].asInt(), 1, 255));
+    deleteOrigin = node["deleteOrigin"].asBool();
 }
 
 Polyglot::Node ConvertVoxel1BitTo8BitCommand::execute(Database& database)
@@ -165,8 +155,9 @@ TEST_CASE("ConvertVoxel1BitTo8BitCommand/ConvertsAndSupportsUndoRedo")
 
     ConvertVoxel1BitTo8BitCommand cmd;
     cmd.setInput(Polyglot::Node({
-      { "assetGuid", voxel1->getId().toString() },
-      { "fillIndex",                          7 }
+      {    "assetGuid", voxel1->getId().toString() },
+      {    "fillIndex",                          7 },
+      { "deleteOrigin",                      false }
     }));
 
     Polyglot::Node res = cmd.execute(database);

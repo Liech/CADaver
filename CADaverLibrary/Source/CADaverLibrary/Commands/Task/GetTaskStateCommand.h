@@ -19,5 +19,4 @@ class GetTaskStateCommand : public Command
 
   private:
     CADacomb::GUID taskGuid;
-    CADacomb::GUID assetGuid;
 };

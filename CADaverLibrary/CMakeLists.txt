@@ -60,8 +60,6 @@ set(Command_Conversion_Files
 source_group("Source/Commands/Conversion" FILES ${Command_Conversion_Files})
 
 set(Command_Generator_Files
-    "Source/CADaverLibrary/Commands/Generator/GenerateBaseShapeCommand.h"
-    "Source/CADaverLibrary/Commands/Generator/GenerateBaseShapeCommand.cpp"
     "Source/CADaverLibrary/Commands/Generator/GenerateFunctionSdfCommand.h"
     "Source/CADaverLibrary/Commands/Generator/GenerateFunctionSdfCommand.cpp"
     "Source/CADaverLibrary/Commands/Generator/GenerateFunctionSvoCommand.h"
@@ -74,6 +72,44 @@ set(Command_Generator_Files
     "Source/CADaverLibrary/Commands/Generator/UpdateSdfAssetCommand.cpp"
 )
 source_group("Source/Commands/Generator" FILES ${Command_Generator_Files})
+
+set(Command_Generator_Shape_Basic_Files
+    "Source/CADaverLibrary/Commands/Generator/Shape/Basic/GenerateBoxCommand.h"
+    "Source/CADaverLibrary/Commands/Generator/Shape/Basic/GenerateBoxCommand.cpp"
+    "Source/CADaverLibrary/Commands/Generator/Shape/Basic/GenerateConeCommand.h"
+    "Source/CADaverLibrary/Commands/Generator/Shape/Basic/GenerateConeCommand.cpp"
+    "Source/CADaverLibrary/Commands/Generator/Shape/Basic/GenerateCubeCommand.h"
+    "Source/CADaverLibrary/Commands/Generator/Shape/Basic/GenerateCubeCommand.cpp"
+    "Source/CADaverLibrary/Commands/Generator/Shape/Basic/GenerateCylinderCommand.h"
+    "Source/CADaverLibrary/Commands/Generator/Shape/Basic/GenerateCylinderCommand.cpp"
+    "Source/CADaverLibrary/Commands/Generator/Shape/Basic/GenerateFrustumCommand.h"
+    "Source/CADaverLibrary/Commands/Generator/Shape/Basic/GenerateFrustumCommand.cpp"
+    "Source/CADaverLibrary/Commands/Generator/Shape/Basic/GeneratePyramidCommand.h"
+    "Source/CADaverLibrary/Commands/Generator/Shape/Basic/GeneratePyramidCommand.cpp"
+    "Source/CADaverLibrary/Commands/Generator/Shape/Basic/GenerateSphereCommand.h"
+    "Source/CADaverLibrary/Commands/Generator/Shape/Basic/GenerateSphereCommand.cpp"
+    "Source/CADaverLibrary/Commands/Generator/Shape/Basic/GenerateTorusCommand.h"
+    "Source/CADaverLibrary/Commands/Generator/Shape/Basic/GenerateTorusCommand.cpp"
+)
+source_group("Source/Commands/Generator/Shape/Basic" FILES ${Command_Generator_Shape_Basic_Files})
+
+set(Command_Generator_Shape_Complex_Files
+    "Source/CADaverLibrary/Commands/Generator/Shape/Complex/GenerateCapsuleCommand.h"
+    "Source/CADaverLibrary/Commands/Generator/Shape/Complex/GenerateCapsuleCommand.cpp"
+    "Source/CADaverLibrary/Commands/Generator/Shape/Complex/GenerateCubeWithHoleCommand.h"
+    "Source/CADaverLibrary/Commands/Generator/Shape/Complex/GenerateCubeWithHoleCommand.cpp"
+    "Source/CADaverLibrary/Commands/Generator/Shape/Complex/GenerateLBracketCommand.h"
+    "Source/CADaverLibrary/Commands/Generator/Shape/Complex/GenerateLBracketCommand.cpp"
+    "Source/CADaverLibrary/Commands/Generator/Shape/Complex/GenerateOctahedronCommand.h"
+    "Source/CADaverLibrary/Commands/Generator/Shape/Complex/GenerateOctahedronCommand.cpp"
+    "Source/CADaverLibrary/Commands/Generator/Shape/Complex/GeneratePlateWithHolesCommand.h"
+    "Source/CADaverLibrary/Commands/Generator/Shape/Complex/GeneratePlateWithHolesCommand.cpp"
+    "Source/CADaverLibrary/Commands/Generator/Shape/Complex/GeneratePrismCommand.h"
+    "Source/CADaverLibrary/Commands/Generator/Shape/Complex/GeneratePrismCommand.cpp"
+    "Source/CADaverLibrary/Commands/Generator/Shape/Complex/GenerateSteppedBlockCommand.h"
+    "Source/CADaverLibrary/Commands/Generator/Shape/Complex/GenerateSteppedBlockCommand.cpp"
+)
+source_group("Source/Commands/Generator/Shape/Complex" FILES ${Command_Generator_Shape_Complex_Files})
 
 set(Command_IO_Files
     "Source/CADaverLibrary/Commands/IO/LoadAssetCommand.h"
@@ -731,6 +767,8 @@ set(ALL_FILES
     ${Command_Files}
     ${Command_Conversion_Files}
     ${Command_Generator_Files}
+    ${Command_Generator_Shape_Basic_Files}
+    ${Command_Generator_Shape_Complex_Files}
     ${Command_IO_Files}
     ${IO_Files}
     ${IO_AssetLoader_Files}

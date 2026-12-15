@@ -53,17 +53,8 @@ std::vector<CADacomb::GUID> ConvertStlToCadCommand::getRequiredAssets(const Data
 void ConvertStlToCadCommand::setInput(const Polyglot::Node& node)
 {
     assetGuid       = CADacomb::GUID(node["assetGuid"].asString());
-    stitchTolerance = 1e-4;
-    tryMakeSolid    = true;
-
-    if (node.contains("stitchTolerance") && !node["stitchTolerance"].isNull())
-    {
-        stitchTolerance = node["stitchTolerance"].asDouble();
-    }
-    if (node.contains("tryMakeSolid") && !node["tryMakeSolid"].isNull())
-    {
-        tryMakeSolid = node["tryMakeSolid"].asBool();
-    }
+    stitchTolerance = node["stitchTolerance"].asDouble();
+    tryMakeSolid    = node["tryMakeSolid"].asBool();
 }
 
 Polyglot::Node ConvertStlToCadCommand::execute(Database& database)

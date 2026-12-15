@@ -32,20 +32,35 @@ bool ProgressAssetCard::renderContextMenu(GatedDatabase& gatedDatabase, Windows&
 
     if (ImGui::MenuItem("Cancel"))
     {
-        nlohmann::json stateRes      = gatedDatabase
+        std::string    resolvedTaskGuid;
+        std::string    operationName = getName();
+        nlohmann::json activeRes     = gatedDatabase
                                          .execute({
-                                           {      "type",       "GetTaskState" },
-                                           {   "version",                    1 },
-                                           { "assetGuid", assetGuid.toString() }
+                                           {    "type", "GetActiveTasks" },
+                                           { "version",                1 }
         })
                                          .toJson();
-        std::string    operationName = stateRes.value("operationName", getName());
+        if (activeRes.contains("tasks") && activeRes["tasks"].is_array())
+        {
+            for (const auto& task : activeRes["tasks"])
+            {
+                if (task.value("assetGuid", "") == assetGuid.toString())
+                {
+                    resolvedTaskGuid = task.value("taskGuid", "");
+                    operationName    = task.value("operationName", operationName);
+                    break;
+                }
+            }
+        }
 
-        gatedDatabase.execute({
-          {      "type",         "CancelTask" },
-          {   "version",                    1 },
-          { "assetGuid", assetGuid.toString() }
-        });
+        if (!resolvedTaskGuid.empty())
+        {
+            gatedDatabase.execute({
+              {     "type",     "CancelTask" },
+              {  "version",                1 },
+              { "taskGuid", resolvedTaskGuid }
+            });
+        }
 
         windows.open("TaskNotification");
         auto modal = std::dynamic_pointer_cast<TaskNotificationModal>(windows.get("TaskNotification"));
@@ -80,14 +95,24 @@ bool ProgressAssetCard::canHide() const
 
 void ProgressAssetCard::renderCustomBody()
 {
-    nlohmann::json stateRes = getGatedDatabase()
-                                .execute({
-                                  {      "type",     "GetTaskState" },
-                                  {   "version",                  1 },
-                                  { "assetGuid", getId().toString() }
+    float          progress  = 0.0f;
+    nlohmann::json activeRes = getGatedDatabase()
+                                 .execute({
+                                   {    "type", "GetActiveTasks" },
+                                   { "version",                1 }
     })
-                                .toJson();
-    float          progress = stateRes.value("progress", 0.0f);
+                                 .toJson();
+    if (activeRes.contains("tasks") && activeRes["tasks"].is_array())
+    {
+        for (const auto& task : activeRes["tasks"])
+        {
+            if (task.value("assetGuid", "") == getId().toString())
+            {
+                progress = task.value("progress", 0.0f);
+                break;
+            }
+        }
+    }
 
     ImGui::Spacing();
     ImGui::ProgressBar(progress, ImVec2(-1.0f, 14.0f));

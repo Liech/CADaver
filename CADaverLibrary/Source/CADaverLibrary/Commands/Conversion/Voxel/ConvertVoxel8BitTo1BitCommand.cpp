@@ -49,12 +49,7 @@ std::vector<CADacomb::GUID> ConvertVoxel8BitTo1BitCommand::getRequiredAssets(con
 void ConvertVoxel8BitTo1BitCommand::setInput(const Polyglot::Node& node)
 {
     assetGuid    = node["assetGuid"].asString();
-    deleteOrigin = false;
-
-    if (node.contains("deleteOrigin"))
-    {
-        deleteOrigin = node["deleteOrigin"].asBool();
-    }
+    deleteOrigin = node["deleteOrigin"].asBool();
 }
 
 Polyglot::Node ConvertVoxel8BitTo1BitCommand::execute(Database& database)
@@ -158,7 +153,8 @@ TEST_CASE("ConvertVoxel8BitTo1BitCommand/ConvertsAndSupportsUndoRedo")
 
     ConvertVoxel8BitTo1BitCommand cmd;
     cmd.setInput(Polyglot::Node({
-      { "assetGuid", voxel8->getId().toString() }
+      {    "assetGuid", voxel8->getId().toString() },
+      { "deleteOrigin",                      false }
     }));
 
     Polyglot::Node res = cmd.execute(database);

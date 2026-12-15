@@ -118,7 +118,8 @@ void ClusterByNormalWindow::executeCluster()
               {       "neighborThreshold",    neighborAngleDegrees },
               {  "overallThresholdActive",           overallActive },
               {        "overallThreshold",     overallAngleDegrees },
-              {            "withoutHoles",                 noHoles }
+              {            "withoutHoles",                 noHoles },
+              {                    "name",       "Normal Clusters" }
           };
           db->executeAsync(command);
       });

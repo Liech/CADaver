@@ -6,6 +6,7 @@
 #include "CADacomb/Scene/SceneGraph/Port/PortGender.h"
 #include "Database/Port/CadaverPorts.h"
 #include "Execution/GatedDatabase.h"
+#include "Utility/MatrixJson.h"
 #include "Windows/ProjectExplorer/PortPillRenderer.h"
 #include "Windows/ProjectExplorer/PortTag/PortTag.h"
 #include "Windows/ProjectExplorer/PortTag/PortTagFactory.h"
@@ -515,6 +516,7 @@ void AssetCard::renderCardContextMenu(Windows& windows)
               {                  "child",                                               nodeIdStr },
               {              "childPort",                                       childAttachPortId },
               {        "childParameters",                                 nlohmann::json::array() },
+              {            "localOffset",                     MatrixJson::toJson(glm::dmat4(1.0)) },
               { "preserveWorldTransform",                                                    true }
             });
         }

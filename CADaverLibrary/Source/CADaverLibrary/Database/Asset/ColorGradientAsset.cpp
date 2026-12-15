@@ -69,6 +69,55 @@ void ColorGradientAsset::fromJson(const nlohmann::json& json, const CADacomb::Re
     markModified();
 }
 
+std::string ColorGradientAsset::colorSpaceToString(CADacomb::Interpolation::ColorInterpolation space)
+{
+    switch (space)
+    {
+        case CADacomb::Interpolation::ColorInterpolation::LinearRGB:
+            return "LinearRGB";
+        case CADacomb::Interpolation::ColorInterpolation::SRGB:
+            return "SRGB";
+        case CADacomb::Interpolation::ColorInterpolation::HSV:
+            return "HSV";
+        case CADacomb::Interpolation::ColorInterpolation::HSL:
+            return "HSL";
+        case CADacomb::Interpolation::ColorInterpolation::Oklab:
+            return "Oklab";
+        case CADacomb::Interpolation::ColorInterpolation::Oklch:
+            return "Oklch";
+    }
+    return "Oklab";
+}
+
+CADacomb::Interpolation::ColorInterpolation ColorGradientAsset::colorSpaceFromString(const std::string& value)
+{
+    if (value == "LinearRGB")
+    {
+        return CADacomb::Interpolation::ColorInterpolation::LinearRGB;
+    }
+    if (value == "SRGB")
+    {
+        return CADacomb::Interpolation::ColorInterpolation::SRGB;
+    }
+    if (value == "HSV")
+    {
+        return CADacomb::Interpolation::ColorInterpolation::HSV;
+    }
+    if (value == "HSL")
+    {
+        return CADacomb::Interpolation::ColorInterpolation::HSL;
+    }
+    if (value == "Oklab")
+    {
+        return CADacomb::Interpolation::ColorInterpolation::Oklab;
+    }
+    if (value == "Oklch")
+    {
+        return CADacomb::Interpolation::ColorInterpolation::Oklch;
+    }
+    throw std::invalid_argument("Unknown color space: " + value);
+}
+
 #ifdef ISTESTPROJECT
 #include "CADacomb/Binary/Storage/MemoryResourceStore.h"
 

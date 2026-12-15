@@ -48,7 +48,8 @@ void CalculateConnectedComponentsWindow::render()
                       {          "type", "SplitClustersToAssets" },
                       {       "version",                       1 },
                       {     "assetGuid",   targetGuid.toString() },
-                      { "componentGuid",           componentGuid }
+                      { "componentGuid",           componentGuid },
+                      {  "deleteOrigin",                   false }
                   };
                   db->executeAsync(splitCmd);
               });
@@ -112,7 +113,8 @@ void CalculateConnectedComponentsWindow::executeCalculate()
           Polyglot::Node command = {
               {      "type", "CalculateConnectedComponents" },
               {   "version",                              1 },
-              { "assetGuid",        selectedGuid.toString() }
+              { "assetGuid",        selectedGuid.toString() },
+              {      "name",         "Connected Components" }
           };
           std::future<Polyglot::Node> future = db->executeAsync(command);
           if (doSplit)

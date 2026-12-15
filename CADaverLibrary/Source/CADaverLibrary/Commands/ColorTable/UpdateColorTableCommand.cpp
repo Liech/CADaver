@@ -27,7 +27,7 @@ std::string UpdateColorTableCommand::getDescription() const
            "  \"type\": \"UpdateColorTable\",\n"
            "  \"version\": 1,\n"
            "  \"assetGuid\": <string>,\n"
-           "  \"colors\": [ {\"r\": <float>, \"g\": <float>, \"b\": <float>, \"a\": <float>}, ... ]\n"
+           "  \"colors\": [ [<float>, <float>, <float>, <float>], ... ]\n"
            "}\n\n"
            "Output Syntax (JSON):\n"
            "{\n"
@@ -40,19 +40,9 @@ void UpdateColorTableCommand::setInput(const Polyglot::Node& input)
 {
     assetGuid = CADacomb::GUID(input["assetGuid"].asString());
     newColors.clear();
-    if (input.contains("colors") && input["colors"].isArray())
+    for (const Polyglot::Node& entry : input["colors"].asArray())
     {
-        for (const Polyglot::Node& entry : input["colors"].asArray())
-        {
-            if (entry.isString())
-            {
-                newColors.push_back(CADacomb::Interpolation::Color::fromHex(entry.asString()));
-            }
-            else
-            {
-                newColors.push_back(CADacomb::Interpolation::Color::fromJson(entry.toJson()));
-            }
-        }
+        newColors.push_back(CADacomb::Interpolation::Color::fromJson(entry.toJson()));
     }
 }
 

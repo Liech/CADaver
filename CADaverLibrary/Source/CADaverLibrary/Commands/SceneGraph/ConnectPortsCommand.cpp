@@ -50,12 +50,12 @@ void ConnectPortsCommand::setInput(const Polyglot::Node& input)
     mode                   = CADacomb::SceneGraph::connectionModeFromString(input["mode"].asString());
     parent                 = CADacomb::GUID(input["parent"].asString());
     parentPort             = CADacomb::GUID(input["parentPort"].asString());
-    parentParameters       = input.contains("parentParameters") ? input["parentParameters"].toJson().get<std::vector<double>>() : std::vector<double>();
+    parentParameters       = input["parentParameters"].toJson().get<std::vector<double>>();
     child                  = CADacomb::GUID(input["child"].asString());
     childPort              = CADacomb::GUID(input["childPort"].asString());
-    childParameters        = input.contains("childParameters") ? input["childParameters"].toJson().get<std::vector<double>>() : std::vector<double>();
-    localOffset            = input.contains("localOffset") ? MatrixJson::fromJson(input["localOffset"].toJson()) : glm::dmat4(1.0);
-    preserveWorldTransform = input.contains("preserveWorldTransform") ? input["preserveWorldTransform"].asBool() : false;
+    childParameters        = input["childParameters"].toJson().get<std::vector<double>>();
+    localOffset            = MatrixJson::fromJson(input["localOffset"].toJson());
+    preserveWorldTransform = input["preserveWorldTransform"].asBool();
 }
 
 Polyglot::Node ConnectPortsCommand::execute(Database& database)
@@ -211,14 +211,15 @@ TEST_CASE("ConnectPortsCommand/ConnectUndoAndRedo")
 
     ConnectPortsCommand cmd;
     cmd.setInput(Polyglot::Node({
-      {             "mode",                                "Attach" },
-      {           "parent",                root->getId().toString() },
-      {       "parentPort", root->getPorts()[0]->getId().toString() },
-      { "parentParameters",                 nlohmann::json::array() },
-      {            "child",               asset->getId().toString() },
-      {        "childPort", node->getPorts()[0]->getId().toString() },
-      {  "childParameters",                 nlohmann::json::array() },
-      {      "localOffset",         MatrixJson::toJson(translation) }
+      {                   "mode",                                "Attach" },
+      {                 "parent",                root->getId().toString() },
+      {             "parentPort", root->getPorts()[0]->getId().toString() },
+      {       "parentParameters",                 nlohmann::json::array() },
+      {                  "child",               asset->getId().toString() },
+      {              "childPort", node->getPorts()[0]->getId().toString() },
+      {        "childParameters",                 nlohmann::json::array() },
+      {            "localOffset",         MatrixJson::toJson(translation) },
+      { "preserveWorldTransform",                                   false }
     }));
 
     nlohmann::json res = cmd.execute(database).toJson();
@@ -257,14 +258,15 @@ TEST_CASE("ConnectPortsCommand/ReattachReplacesPreviousAndUndoesCleanly")
 
     ConnectPortsCommand cmd;
     cmd.setInput(Polyglot::Node({
-      {             "mode",                                      "Attach" },
-      {           "parent",               parentAsset->getId().toString() },
-      {       "parentPort", parentNode->getPorts()[1]->getId().toString() },
-      { "parentParameters",                       nlohmann::json::array() },
-      {            "child",                childAsset->getId().toString() },
-      {        "childPort",  childNode->getPorts()[0]->getId().toString() },
-      {  "childParameters",                       nlohmann::json::array() },
-      {      "localOffset",               MatrixJson::toJson(localOffset) }
+      {                   "mode",                                      "Attach" },
+      {                 "parent",               parentAsset->getId().toString() },
+      {             "parentPort", parentNode->getPorts()[1]->getId().toString() },
+      {       "parentParameters",                       nlohmann::json::array() },
+      {                  "child",                childAsset->getId().toString() },
+      {              "childPort",  childNode->getPorts()[0]->getId().toString() },
+      {        "childParameters",                       nlohmann::json::array() },
+      {            "localOffset",               MatrixJson::toJson(localOffset) },
+      { "preserveWorldTransform",                                         false }
     }));
 
     nlohmann::json res = cmd.execute(database).toJson();
@@ -281,13 +283,15 @@ TEST_CASE("ConnectPortsCommand/ReattachReplacesPreviousAndUndoesCleanly")
 
     ConnectPortsCommand invalidCycle;
     invalidCycle.setInput(Polyglot::Node({
-      {             "mode",                                      "Attach" },
-      {           "parent",                childAsset->getId().toString() },
-      {       "parentPort",  childNode->getPorts()[1]->getId().toString() },
-      { "parentParameters",                       nlohmann::json::array() },
-      {            "child",               parentAsset->getId().toString() },
-      {        "childPort", parentNode->getPorts()[0]->getId().toString() },
-      {  "childParameters",                       nlohmann::json::array() }
+      {                   "mode",                                      "Attach" },
+      {                 "parent",                childAsset->getId().toString() },
+      {             "parentPort",  childNode->getPorts()[1]->getId().toString() },
+      {       "parentParameters",                       nlohmann::json::array() },
+      {                  "child",               parentAsset->getId().toString() },
+      {              "childPort", parentNode->getPorts()[0]->getId().toString() },
+      {        "childParameters",                       nlohmann::json::array() },
+      {            "localOffset",           MatrixJson::toJson(glm::dmat4(1.0)) },
+      { "preserveWorldTransform",                                         false }
     }));
     nlohmann::json err = invalidCycle.execute(database).toJson();
     CHECK(err.at("type").get<std::string>() == "Error");

@@ -29,15 +29,11 @@ names_res = cadaver({"type": "GetAssetNames", "version": 1})
 assert names_res.get("type") == "GetAssetNames", f"GetAssetNames failed: {names_res}"
 assert "IntegrationLandscape" in names_res.get("assetNames", []), f"Expected IntegrationLandscape in names, got: {names_res}"
 
-info_res_by_name = cadaver({"type": "GetAssetInfo", "version": 1, "assetName": "IntegrationLandscape"})
-assert info_res_by_name.get("type") == "GetAssetInfo", f"GetAssetInfo by name failed: {info_res_by_name}"
-assert info_res_by_name.get("assetGuid") == gen_res.get("assetGuid"), f"GUID mismatch: {info_res_by_name}"
-
 info_res_by_guid = cadaver({"type": "GetAssetInfo", "version": 1, "assetGuid": gen_res.get("assetGuid")})
 assert info_res_by_guid.get("type") == "GetAssetInfo", f"GetAssetInfo by guid failed: {info_res_by_guid}"
 assert info_res_by_guid.get("assetName") == "IntegrationLandscape", f"Name mismatch: {info_res_by_guid}"
 
-asset_aabb = cadaver({"type": "GetAssetAABB", "version": 1, "assetName": "IntegrationLandscape"})
+asset_aabb = cadaver({"type": "GetAssetAABB", "version": 1, "assetGuid": gen_res.get("assetGuid")})
 assert asset_aabb.get("type") == "GetAssetAABB", f"GetAssetAABB failed: {asset_aabb}"
 assert len(asset_aabb.get("min", [])) == 3, f"Expected 3D min vector: {asset_aabb}"
 

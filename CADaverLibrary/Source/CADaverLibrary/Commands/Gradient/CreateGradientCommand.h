@@ -28,8 +28,6 @@ class CreateGradientCommand : public Command
     virtual size_t getUndoSize() const override;
 
   private:
-    static CADacomb::Interpolation::InterpolationCurve parseInterpolation(const Polyglot::Node& node);
-
     std::string                       name;
     CADacomb::Interpolation::Gradient gradient;
     std::shared_ptr<GradientAsset>    createdAsset;

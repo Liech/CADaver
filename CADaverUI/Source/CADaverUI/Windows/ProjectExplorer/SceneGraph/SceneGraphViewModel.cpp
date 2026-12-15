@@ -149,9 +149,9 @@ TEST_CASE("SceneGraphViewModel/RefreshesRootAttachedAndFreeNodes")
 {
     GatedDatabase  gatedDatabase;
     Polyglot::Node cubeRes = gatedDatabase.execute({
-      {    "type", "GenerateBaseShape" },
-      { "version",                   1 },
-      {   "shape",              "cube" }
+      {      "type", "GenerateCube" },
+      {   "version",              1 },
+      { "assetName",         "cube" }
     });
     CADacomb::GUID cubeGuid(cubeRes["assetGuid"].asString());
 
@@ -190,9 +190,9 @@ TEST_CASE("SceneGraphViewModel/AttachedTextNoteIsNotFree")
 {
     GatedDatabase  gatedDatabase;
     Polyglot::Node cubeRes = gatedDatabase.execute({
-      {    "type", "GenerateBaseShape" },
-      { "version",                   1 },
-      {   "shape",              "cube" }
+      {      "type", "GenerateCube" },
+      {   "version",              1 },
+      { "assetName",         "cube" }
     });
     CADacomb::GUID cubeGuid(cubeRes["assetGuid"].asString());
 
@@ -217,9 +217,9 @@ TEST_CASE("SceneGraphViewModel/LinkedPhysicsResourceIsNotFree")
 {
     GatedDatabase  gatedDatabase;
     Polyglot::Node cubeRes = gatedDatabase.execute({
-      {    "type", "GenerateBaseShape" },
-      { "version",                   1 },
-      {   "shape",              "cube" }
+      {      "type", "GenerateCube" },
+      {   "version",              1 },
+      { "assetName",         "cube" }
     });
     CADacomb::GUID cubeGuid(cubeRes["assetGuid"].asString());
 

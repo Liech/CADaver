@@ -42,16 +42,9 @@ std::string SelectAssetCommand::getDescription() const
 
 void SelectAssetCommand::setInput(const Polyglot::Node& node)
 {
-    assetGuid = CADacomb::GUID(node["assetGuid"].asString());
-    mode      = node["mode"].asString();
-    if (node.contains("subObjects"))
-    {
-        subObjectsJson = node["subObjects"].toJson();
-    }
-    else
-    {
-        subObjectsJson = nullptr;
-    }
+    assetGuid      = CADacomb::GUID(node["assetGuid"].asString());
+    mode           = node["mode"].asString();
+    subObjectsJson = node["subObjects"].toJson();
 }
 
 Polyglot::Node SelectAssetCommand::execute(Database& database)

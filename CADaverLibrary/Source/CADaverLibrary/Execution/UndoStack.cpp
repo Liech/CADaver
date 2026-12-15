@@ -175,9 +175,9 @@ TEST_CASE("UndoStack/MergesTransformCommandsWithSameMergeGuid")
     UndoStack     stack(gatedDatabase);
 
     Polyglot::Node genRes         = gatedDatabase.execute({
-      {    "type", "GenerateBaseShape" },
-      { "version",                   1 },
-      {   "shape",              "cube" }
+      {      "type", "GenerateCube" },
+      {   "version",              1 },
+      { "assetName",         "cube" }
     });
     std::string    assetGuid      = genRes["assetGuid"].asString();
     nlohmann::json connsRes       = gatedDatabase
@@ -234,9 +234,9 @@ TEST_CASE("UndoStack/DoesNotMergeWithZeroOrDifferentMergeGuid")
     UndoStack     stack(gatedDatabase);
 
     Polyglot::Node genRes         = gatedDatabase.execute({
-      {    "type", "GenerateBaseShape" },
-      { "version",                   1 },
-      {   "shape",              "cube" }
+      {      "type", "GenerateCube" },
+      {   "version",              1 },
+      { "assetName",         "cube" }
     });
     std::string    assetGuid      = genRes["assetGuid"].asString();
     nlohmann::json connsRes       = gatedDatabase
@@ -290,9 +290,9 @@ TEST_CASE("UndoStack/OnUndoCallback")
     CHECK(callbackCount == 0);
 
     gatedDatabase.execute({
-      {    "type", "GenerateBaseShape" },
-      { "version",                   1 },
-      {   "shape",              "cube" }
+      {      "type", "GenerateCube" },
+      {   "version",              1 },
+      { "assetName",         "cube" }
     });
     stack.undo();
     CHECK(callbackCount == 1);

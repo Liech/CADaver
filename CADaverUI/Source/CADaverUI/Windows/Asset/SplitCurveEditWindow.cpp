@@ -1,5 +1,6 @@
 ﻿#include "Windows/Asset/SplitCurveEditWindow.h"
 
+#include "Database/Asset/Geometry/SplitCurveAsset.h"
 #include "Execution/Defer.h"
 #include "Execution/GatedDatabase.h"
 
@@ -96,12 +97,12 @@ void SplitCurveEditWindow::commitSettings()
       [this, guidToUpdate, modeToSave, countToSave, distanceToSave]()
       {
           gatedDatabase->execute({
-            {      "type",           "UpdateSplitCurve" },
-            {   "version",                            1 },
-            { "assetGuid",      guidToUpdate.toString() },
-            {      "mode", static_cast<int>(modeToSave) },
-            {     "count",                  countToSave },
-            {  "distance",               distanceToSave }
+            {      "type",                        "UpdateSplitCurve" },
+            {   "version",                                         1 },
+            { "assetGuid",                   guidToUpdate.toString() },
+            {      "mode", SplitCurveAsset::modeToString(modeToSave) },
+            {     "count",                               countToSave },
+            {  "distance",                            distanceToSave }
           });
       });
 }

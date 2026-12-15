@@ -15,6 +15,7 @@ load_res = cadaver({
     "type": "LoadAsset",
     "version": 1,
     "name": "FileStep",
+    "assetType": "",
     "source": step_path
 })
 assert load_res.get("type") == "LoadAsset", f"LoadAsset with filepath failed: {load_res}"
@@ -74,6 +75,7 @@ file_load_res = cadaver({
     "type": "LoadAsset",
     "version": 1,
     "name": "SavedFileStep",
+    "assetType": "",
     "source": temp_out_path
 })
 assert file_load_res.get("type") == "LoadAsset", f"LoadAsset with saved file failed: {file_load_res}"

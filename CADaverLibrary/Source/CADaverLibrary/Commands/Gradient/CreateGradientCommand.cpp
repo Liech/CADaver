@@ -27,7 +27,7 @@ std::string CreateGradientCommand::getDescription() const
            "  \"type\": \"CreateGradient\",\n"
            "  \"version\": 1,\n"
            "  \"name\": <string>,\n"
-           "  \"interpolation\": \"Step\"|\"Linear\"|\"Smoothstep\"|\"Smootherstep\"|\"EaseIn\"|\"EaseOut\"|\"EaseInOut\"|\"MonotoneCubic\"|\"CatmullRom\"|<int>,\n"
+           "  \"interpolation\": \"Step\"|\"Linear\"|\"Smoothstep\"|\"Smootherstep\"|\"EaseIn\"|\"EaseOut\"|\"EaseInOut\"|\"MonotoneCubic\"|\"CatmullRom\",\n"
            "  \"stops\": [ {\"position\": <double>, \"value\": <double>}, ... ]\n"
            "}\n\n"
            "Output Syntax (JSON):\n"
@@ -38,63 +38,11 @@ std::string CreateGradientCommand::getDescription() const
            "}";
 }
 
-CADacomb::Interpolation::InterpolationCurve CreateGradientCommand::parseInterpolation(const Polyglot::Node& node)
-{
-    if (node.isString())
-    {
-        std::string value = node.asString();
-        if (value == "Step")
-        {
-            return CADacomb::Interpolation::InterpolationCurve::Step;
-        }
-        if (value == "Linear")
-        {
-            return CADacomb::Interpolation::InterpolationCurve::Linear;
-        }
-        if (value == "Smoothstep")
-        {
-            return CADacomb::Interpolation::InterpolationCurve::Smoothstep;
-        }
-        if (value == "Smootherstep")
-        {
-            return CADacomb::Interpolation::InterpolationCurve::Smootherstep;
-        }
-        if (value == "EaseIn")
-        {
-            return CADacomb::Interpolation::InterpolationCurve::EaseIn;
-        }
-        if (value == "EaseOut")
-        {
-            return CADacomb::Interpolation::InterpolationCurve::EaseOut;
-        }
-        if (value == "EaseInOut")
-        {
-            return CADacomb::Interpolation::InterpolationCurve::EaseInOut;
-        }
-        if (value == "MonotoneCubic")
-        {
-            return CADacomb::Interpolation::InterpolationCurve::MonotoneCubic;
-        }
-        if (value == "CatmullRom")
-        {
-            return CADacomb::Interpolation::InterpolationCurve::CatmullRom;
-        }
-        return CADacomb::Interpolation::InterpolationCurve::Linear;
-    }
-
-    int idx = node.asInt();
-    if (idx < 0 || idx > static_cast<int>(CADacomb::Interpolation::InterpolationCurve::CatmullRom))
-    {
-        return CADacomb::Interpolation::InterpolationCurve::Linear;
-    }
-    return static_cast<CADacomb::Interpolation::InterpolationCurve>(idx);
-}
-
 void CreateGradientCommand::setInput(const Polyglot::Node& input)
 {
     name     = input["name"].asString();
     gradient = CADacomb::Interpolation::Gradient();
-    gradient.setInterpolation(parseInterpolation(input["interpolation"]));
+    gradient.setInterpolation(GradientAsset::interpolationFromString(input["interpolation"].asString()));
 
     for (const Polyglot::Node& entry : input["stops"].asArray())
     {

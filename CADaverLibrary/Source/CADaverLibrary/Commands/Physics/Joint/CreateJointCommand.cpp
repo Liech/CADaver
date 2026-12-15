@@ -46,7 +46,7 @@ void CreateJointCommand::setInput(const Polyglot::Node& input)
     name      = input["name"].asString();
     preset    = CADacomb::Physics::jointPresetFromString(input["preset"].asString());
     swingType = CADacomb::Physics::jointSwingTypeFromString(input["swingType"].asString());
-    parent    = input.contains("parent") ? CADacomb::GUID(input["parent"].asString()) : CADacomb::GUID();
+    parent    = CADacomb::GUID(input["parent"].asString());
 }
 
 Polyglot::Node CreateJointCommand::execute(Database& database)

@@ -39,13 +39,12 @@ std::string GetAssetInfoCommand::getDescription() const
 {
     return "Command: GetAssetInfo\n"
            "Version: 1\n"
-           "Purpose: Queries detailed metadata for a specific asset by GUID or name.\n\n"
+           "Purpose: Queries detailed metadata for a specific asset by GUID.\n\n"
            "Input Syntax (JSON):\n"
            "{\n"
            "  \"type\": \"GetAssetInfo\",\n"
            "  \"version\": 1,\n"
-           "  \"assetGuid\": <string> (optional),\n"
-           "  \"assetName\": <string> (optional)\n"
+           "  \"assetGuid\": <string>\n"
            "}\n\n"
            "Output Syntax (JSON):\n"
            "{\n"
@@ -61,38 +60,12 @@ std::string GetAssetInfoCommand::getDescription() const
 
 void GetAssetInfoCommand::setInput(const Polyglot::Node& node)
 {
-    if (node.contains("assetGuid"))
-    {
-        assetGuid = node["assetGuid"].asString();
-    }
-    if (node.contains("assetName"))
-    {
-        assetName = node["assetName"].asString();
-    }
+    assetGuid = CADacomb::GUID(node["assetGuid"].asString());
 }
 
 Polyglot::Node GetAssetInfoCommand::execute(Database& database)
 {
-    std::shared_ptr<Asset> foundAsset = nullptr;
-
-    if (!assetGuid.isEmpty())
-    {
-        foundAsset = database.getProject().getAsset(assetGuid);
-    }
-
-    if (!foundAsset && !assetName.empty())
-    {
-        const auto& assets = database.getProject().getAssets();
-        for (const auto& asset : assets)
-        {
-            if (asset && asset->getName() == assetName)
-            {
-                foundAsset = asset;
-                break;
-            }
-        }
-    }
-
+    std::shared_ptr<Asset> foundAsset = database.getProject().getAsset(assetGuid);
     if (!foundAsset)
     {
         return createErrorResponse("AssetNotFound", "Asset not found");
@@ -247,9 +220,9 @@ TEST_CASE("GetAssetInfoCommand/NotFound")
     Database            database;
     GetAssetInfoCommand cmd;
     cmd.setInput({
-      {      "type", "GetAssetInfo" },
-      {   "version",              1 },
-      { "assetName",  "NonExistent" }
+      {      "type",                      "GetAssetInfo" },
+      {   "version",                                   1 },
+      { "assetGuid", CADacomb::GUID::random().toString() }
     });
 
     nlohmann::json result = cmd.execute(database).toJson();
@@ -283,26 +256,4 @@ TEST_CASE("GetAssetInfoCommand/FindByGuid")
     CHECK(result.at("dimension") == 16);
 }
 
-TEST_CASE("GetAssetInfoCommand/FindByName")
-{
-    Database database;
-    auto     asset = std::make_shared<VoxelAsset1Bit>();
-    asset->setName("NamedModel");
-    asset->setSVO(std::make_unique<CADacomb::SVO<bool>>(32, false));
-    database.getProject().addAsset(asset);
-
-    GetAssetInfoCommand cmd;
-    cmd.setInput({
-      {      "type", "GetAssetInfo" },
-      {   "version",              1 },
-      { "assetName",   "NamedModel" }
-    });
-
-    nlohmann::json result = cmd.execute(database).toJson();
-    CHECK(result.at("type") == "GetAssetInfo");
-    CHECK(result.at("assetGuid") == asset->getId().toString());
-    CHECK(result.at("assetName") == "NamedModel");
-    CHECK(result.at("assetType") == "Voxel1Bit");
-    CHECK(result.at("dimension") == 32);
-}
 #endif

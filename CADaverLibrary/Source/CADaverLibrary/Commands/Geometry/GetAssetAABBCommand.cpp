@@ -28,8 +28,7 @@ std::string GetAssetAABBCommand::getDescription() const
            "{\n"
            "  \"type\": \"GetAssetAABB\",\n"
            "  \"version\": 1,\n"
-           "  \"assetGuid\": <string> (optional),\n"
-           "  \"assetName\": <string> (optional)\n"
+           "  \"assetGuid\": <string>\n"
            "}\n\n"
            "Output Syntax (JSON):\n"
            "{\n"
@@ -43,38 +42,12 @@ std::string GetAssetAABBCommand::getDescription() const
 
 void GetAssetAABBCommand::setInput(const Polyglot::Node& node)
 {
-    if (node.contains("assetGuid"))
-    {
-        assetGuid = node["assetGuid"].asString();
-    }
-    if (node.contains("assetName"))
-    {
-        assetName = node["assetName"].asString();
-    }
+    assetGuid = CADacomb::GUID(node["assetGuid"].asString());
 }
 
 Polyglot::Node GetAssetAABBCommand::execute(Database& database)
 {
-    std::shared_ptr<Asset> foundAsset = nullptr;
-
-    if (!assetGuid.isEmpty())
-    {
-        foundAsset = database.getProject().getAsset(assetGuid);
-    }
-
-    if (!foundAsset && !assetName.empty())
-    {
-        const auto& assets = database.getProject().getAssets();
-        for (const auto& asset : assets)
-        {
-            if (asset && asset->getName() == assetName)
-            {
-                foundAsset = asset;
-                break;
-            }
-        }
-    }
-
+    std::shared_ptr<Asset> foundAsset = database.getProject().getAsset(assetGuid);
     if (!foundAsset)
     {
         return createErrorResponse("AssetNotFound", "Asset not found");
@@ -110,9 +83,9 @@ TEST_CASE("GetAssetAABBCommand/NotFound")
     Database            database;
     GetAssetAABBCommand cmd;
     cmd.setInput({
-      {      "type", "GetAssetAABB" },
-      {   "version",              1 },
-      { "assetName",  "NonExistent" }
+      {      "type",                      "GetAssetAABB" },
+      {   "version",                                   1 },
+      { "assetGuid", CADacomb::GUID::random().toString() }
     });
 
     nlohmann::json result = cmd.execute(database).toJson();
@@ -132,9 +105,9 @@ TEST_CASE("GetAssetAABBCommand/VoxelAABB")
 
     GetAssetAABBCommand cmd;
     cmd.setInput({
-      {      "type", "GetAssetAABB" },
-      {   "version",              1 },
-      { "assetName",     "BoxModel" }
+      {      "type",                 "GetAssetAABB" },
+      {   "version",                              1 },
+      { "assetGuid", voxelAsset->getId().toString() }
     });
 
     nlohmann::json result = cmd.execute(database).toJson();

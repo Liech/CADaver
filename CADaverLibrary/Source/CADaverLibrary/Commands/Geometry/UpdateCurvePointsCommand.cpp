@@ -46,12 +46,9 @@ void UpdateCurvePointsCommand::setInput(const Polyglot::Node& node)
         newPoints.emplace_back(ptJson.at(0).get<double>(), ptJson.at(1).get<double>(), ptJson.at(2).get<double>());
     }
 
-    hasFlags = node.contains("closed") && node.contains("interpolate");
-    if (hasFlags)
-    {
-        newClosed      = node["closed"].asBool();
-        newInterpolate = node["interpolate"].asBool();
-    }
+    hasFlags       = true;
+    newClosed      = node["closed"].asBool();
+    newInterpolate = node["interpolate"].asBool();
 }
 
 Polyglot::Node UpdateCurvePointsCommand::execute(Database& database)
@@ -188,7 +185,9 @@ TEST_CASE("UpdateCurvePointsCommand/UpdateAndUndo")
     UpdateCurvePointsCommand cmd;
     cmd.setInput(Polyglot::Node({
       {     "assetGuid",                curve->getId().toString() },
-      { "controlPoints", { { 0.0, 0.0, 0.0 }, { 5.0, 2.0, 1.0 } } }
+      { "controlPoints", { { 0.0, 0.0, 0.0 }, { 5.0, 2.0, 1.0 } } },
+      {        "closed",                                    false },
+      {   "interpolate",                                     true }
     }));
 
     nlohmann::json res = cmd.execute(database).toJson();

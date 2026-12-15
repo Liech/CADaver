@@ -52,7 +52,7 @@ std::vector<CADacomb::GUID> CalculateConnectedComponentsCommand::getRequiredAsse
 void CalculateConnectedComponentsCommand::setInput(const Polyglot::Node& node)
 {
     assetGuid = CADacomb::GUID(node["assetGuid"].asString());
-    name      = node.contains("name") ? node["name"].asString() : "";
+    name      = node["name"].asString();
 }
 
 Polyglot::Node CalculateConnectedComponentsCommand::execute(Database& database)
@@ -196,7 +196,8 @@ TEST_CASE("CalculateConnectedComponentsCommand/FindsDisconnectedTrianglesAndSele
 
     CalculateConnectedComponentsCommand cmd;
     cmd.setInput(Polyglot::Node({
-      { "assetGuid", triAsset->getId().toString() }
+      { "assetGuid", triAsset->getId().toString() },
+      {      "name",                           "" }
     }));
 
     nlohmann::json res = cmd.execute(database).toJson();
@@ -230,7 +231,8 @@ TEST_CASE("CalculateConnectedComponentsCommand/RejectsNonTriangulationAsset")
 
     CalculateConnectedComponentsCommand cmd;
     cmd.setInput(Polyglot::Node({
-      { "assetGuid", cadAsset->getId().toString() }
+      { "assetGuid", cadAsset->getId().toString() },
+      {      "name",                           "" }
     }));
 
     nlohmann::json res = cmd.execute(database).toJson();

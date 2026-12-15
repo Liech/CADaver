@@ -29,8 +29,6 @@ class CreateSplitCurveCommand : public Command
     virtual size_t getUndoSize() const override;
 
   private:
-    static CADacomb::CAD::CurveSplitMode parseMode(const Polyglot::Node& node);
-
     std::string                      name;
     CADacomb::CAD::CurveSplitMode    mode     = CADacomb::CAD::CurveSplitMode::FixedCount;
     size_t                           count    = 8;

@@ -5,6 +5,7 @@
 #include "CADacomb/Scene/SceneGraph/Port/PortFactory.h"
 #include "Database/Port/CadaverPorts.h"
 #include "Execution/GatedDatabase.h"
+#include "Utility/MatrixJson.h"
 #include "Windows/ProjectExplorer/PortTag/PortTag.h"
 #include "Windows/ProjectExplorer/PortTag/PortTagFactory.h"
 #include "Windows/ProjectExplorer/SceneGraph/SceneGraphConnectionItem.h"
@@ -304,16 +305,17 @@ void SceneTreeRenderer::detachNode(GatedDatabase& gatedDatabase, const SceneGrap
                     {
                         std::string rootPortId = portsRes.at("ports")[0].at("Id").get<std::string>();
                         gatedDatabase.execute({
-                          {                   "type",                 "ConnectPorts" },
-                          {                "version",                              1 },
-                          {                   "mode",                       "Attach" },
-                          {                 "parent", model.getRootNode().toString() },
-                          {             "parentPort",                     rootPortId },
-                          {       "parentParameters",        nlohmann::json::array() },
-                          {                  "child",              nodeId.toString() },
-                          {              "childPort", conn.getChildPort().toString() },
-                          {        "childParameters",        nlohmann::json::array() },
-                          { "preserveWorldTransform",                           true }
+                          {                   "type",                      "ConnectPorts" },
+                          {                "version",                                   1 },
+                          {                   "mode",                            "Attach" },
+                          {                 "parent",      model.getRootNode().toString() },
+                          {             "parentPort",                          rootPortId },
+                          {       "parentParameters",             nlohmann::json::array() },
+                          {                  "child",                   nodeId.toString() },
+                          {              "childPort",      conn.getChildPort().toString() },
+                          {        "childParameters",             nlohmann::json::array() },
+                          {            "localOffset", MatrixJson::toJson(glm::dmat4(1.0)) },
+                          { "preserveWorldTransform",                                true }
                         });
                     }
                 }

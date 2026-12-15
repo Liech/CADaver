@@ -128,10 +128,11 @@ void LoadAssetWindow::executeLoad()
       [db, finalName, source]()
       {
           Polyglot::Node command = {
-              {    "type", "LoadAsset" },
-              { "version",           1 },
-              {    "name",   finalName },
-              {  "source",      source }
+              {      "type", "LoadAsset" },
+              {   "version",           1 },
+              {      "name",   finalName },
+              {    "source",      source },
+              { "assetType",          "" }
           };
           db->executeAsync(command);
       });

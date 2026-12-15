@@ -29,7 +29,7 @@ std::string UpdateSplitCurveCommand::getDescription() const
            "  \"type\": \"UpdateSplitCurve\",\n"
            "  \"version\": 1,\n"
            "  \"assetGuid\": <string>,\n"
-           "  \"mode\": \"FixedCount\"|\"Distance\"|<int>,\n"
+           "  \"mode\": \"FixedCount\"|\"Distance\",\n"
            "  \"count\": <size_t>,\n"
            "  \"distance\": <double>\n"
            "}\n\n"
@@ -40,24 +40,10 @@ std::string UpdateSplitCurveCommand::getDescription() const
            "}";
 }
 
-CADacomb::CAD::CurveSplitMode UpdateSplitCurveCommand::parseMode(const Polyglot::Node& node)
-{
-    if (node.isString())
-    {
-        return SplitCurveAsset::modeFromString(node.asString());
-    }
-    int idx = node.asInt();
-    if (idx == static_cast<int>(CADacomb::CAD::CurveSplitMode::Distance))
-    {
-        return CADacomb::CAD::CurveSplitMode::Distance;
-    }
-    return CADacomb::CAD::CurveSplitMode::FixedCount;
-}
-
 void UpdateSplitCurveCommand::setInput(const Polyglot::Node& input)
 {
     assetGuid   = CADacomb::GUID(input["assetGuid"].asString());
-    newMode     = parseMode(input["mode"]);
+    newMode     = SplitCurveAsset::modeFromString(input["mode"].asString());
     newCount    = std::max<size_t>(input["count"].asSize(), 1);
     newDistance = std::max(input["distance"].asDouble(), 1e-4);
 }

@@ -20,7 +20,8 @@ std::string BaseShapeGeneratorWindow::getDescription() const
     return "Window: BaseShapeGenerator\n"
            "Title: Base Shape Generator\n"
            "Purpose: Configures parametric geometry options and generates a TriangulationAsset.\n\n"
-           "Dispatched Command: GenerateBaseShape (async)";
+           "Dispatched Commands: GenerateCube, GenerateBox, GeneratePyramid, GenerateCylinder, GenerateCone, GenerateFrustum, GenerateSphere, GenerateTorus, GenerateCapsule, GeneratePrism, "
+           "GenerateOctahedron, GenerateCubeWithHole, GenerateLBracket, GenerateSteppedBlock, GeneratePlateWithHoles (async)";
 }
 
 void BaseShapeGeneratorWindow::startGenerate()
@@ -30,55 +31,178 @@ void BaseShapeGeneratorWindow::startGenerate()
         return;
     }
 
-    static const std::vector<std::string> shapeIds = {
-        "cube",
-        "box",
-        "pyramid",
-        "cylinder",
-        "cone",
-        "frustum",
-        "sphere",
-        "torus",
-        "capsule",
-        "prism",
-        "octahedron",
-        "cubeWithHole",
-        "lBracket",
-        "steppedBlock",
-        "plateWithHoles"
-    };
+    static const std::vector<std::string> shapeIds = { "cube",    "box",   "pyramid",    "cylinder",     "cone",     "frustum",      "sphere",        "torus",
+                                                       "capsule", "prism", "octahedron", "cubeWithHole", "lBracket", "steppedBlock", "plateWithHoles" };
 
-    std::string shapeId = shapeIds[static_cast<size_t>(selectedShapeIndex)];
+    std::string    shapeId = shapeIds[static_cast<size_t>(selectedShapeIndex)];
+    std::string    nameOut = assetName.empty() ? shapeId : assetName;
+    Polyglot::Node command;
 
-    Polyglot::Node command = {
-        {          "type", "GenerateBaseShape" },
-        {       "version",                   1 },
-        {         "shape",             shapeId },
-        {     "assetName",           assetName },
-        {         "width",               width },
-        {         "depth",               depth },
-        {        "height",              height },
-        {        "length",              length },
-        {     "thickness",           thickness },
-        {        "radius",              radius },
-        {  "bottomRadius",        bottomRadius },
-        {     "topRadius",           topRadius },
-        {   "majorRadius",         majorRadius },
-        {   "minorRadius",         minorRadius },
-        {    "holeRadius",          holeRadius },
-        {      "segments",            segments },
-        {         "rings",               rings },
-        { "majorSegments",       majorSegments },
-        { "minorSegments",       minorSegments },
-        {         "sides",               sides }
-    };
+    if (shapeId == "cube")
+    {
+        command = {
+            {      "type", "GenerateCube" },
+            {   "version",              1 },
+            { "assetName",        nameOut }
+        };
+    }
+    else if (shapeId == "box")
+    {
+        command = {
+            {      "type", "GenerateBox" },
+            {   "version",             1 },
+            { "assetName",       nameOut },
+            {     "width",         width },
+            {     "depth",         depth },
+            {    "height",        height }
+        };
+    }
+    else if (shapeId == "pyramid")
+    {
+        command = {
+            {      "type", "GeneratePyramid" },
+            {   "version",                 1 },
+            { "assetName",           nameOut }
+        };
+    }
+    else if (shapeId == "cylinder")
+    {
+        command = {
+            {      "type", "GenerateCylinder" },
+            {   "version",                  1 },
+            { "assetName",            nameOut },
+            {  "segments",           segments },
+            {    "radius",             radius },
+            {    "height",             height }
+        };
+    }
+    else if (shapeId == "cone")
+    {
+        command = {
+            {      "type", "GenerateCone" },
+            {   "version",              1 },
+            { "assetName",        nameOut },
+            {  "segments",       segments },
+            {    "radius",         radius },
+            {    "height",         height }
+        };
+    }
+    else if (shapeId == "frustum")
+    {
+        command = {
+            {         "type", "GenerateFrustum" },
+            {      "version",                 1 },
+            {    "assetName",           nameOut },
+            {     "segments",          segments },
+            { "bottomRadius",      bottomRadius },
+            {    "topRadius",         topRadius },
+            {       "height",            height }
+        };
+    }
+    else if (shapeId == "sphere")
+    {
+        command = {
+            {      "type", "GenerateSphere" },
+            {   "version",                1 },
+            { "assetName",          nameOut },
+            {  "segments",         segments },
+            {     "rings",            rings },
+            {    "radius",           radius }
+        };
+    }
+    else if (shapeId == "torus")
+    {
+        command = {
+            {          "type", "GenerateTorus" },
+            {       "version",               1 },
+            {     "assetName",         nameOut },
+            { "majorSegments",   majorSegments },
+            { "minorSegments",   minorSegments },
+            {   "majorRadius",     majorRadius },
+            {   "minorRadius",     minorRadius }
+        };
+    }
+    else if (shapeId == "capsule")
+    {
+        command = {
+            {      "type", "GenerateCapsule" },
+            {   "version",                 1 },
+            { "assetName",           nameOut },
+            {  "segments",          segments },
+            {     "rings",             rings },
+            {    "radius",            radius },
+            {    "height",            height }
+        };
+    }
+    else if (shapeId == "prism")
+    {
+        command = {
+            {      "type", "GeneratePrism" },
+            {   "version",               1 },
+            { "assetName",         nameOut },
+            {     "sides",           sides },
+            {    "radius",          radius },
+            {    "height",          height }
+        };
+    }
+    else if (shapeId == "octahedron")
+    {
+        command = {
+            {      "type", "GenerateOctahedron" },
+            {   "version",                    1 },
+            { "assetName",              nameOut },
+            {    "radius",               radius }
+        };
+    }
+    else if (shapeId == "cubeWithHole")
+    {
+        command = {
+            {       "type", "GenerateCubeWithHole" },
+            {    "version",                      1 },
+            {  "assetName",                nameOut },
+            {   "segments",               segments },
+            { "holeRadius",             holeRadius }
+        };
+    }
+    else if (shapeId == "lBracket")
+    {
+        command = {
+            {      "type", "GenerateLBracket" },
+            {   "version",                  1 },
+            { "assetName",            nameOut },
+            {    "length",             length },
+            {     "width",              width },
+            {    "height",             height },
+            { "thickness",          thickness }
+        };
+    }
+    else if (shapeId == "steppedBlock")
+    {
+        command = {
+            {      "type", "GenerateSteppedBlock" },
+            {   "version",                      1 },
+            { "assetName",                nameOut },
+            {    "length",                 length },
+            {     "width",                  width },
+            {    "height",                 height }
+        };
+    }
+    else
+    {
+        command = {
+            {       "type", "GeneratePlateWithHoles" },
+            {    "version",                        1 },
+            {  "assetName",                  nameOut },
+            {   "segments",                 segments },
+            {     "length",                   length },
+            {      "width",                    width },
+            {  "thickness",                thickness },
+            { "holeRadius",               holeRadius }
+        };
+    }
 
     GatedDatabase* db = gatedDatabase;
-    defer->defer(
-      [db, command]()
-      {
-          db->executeAsync(command);
-      });
+    defer->defer([db, command]() { db->executeAsync(command); });
 }
 
 void BaseShapeGeneratorWindow::render()
@@ -88,41 +212,11 @@ void BaseShapeGeneratorWindow::render()
         return;
     }
 
-    static const char* shapeLabels[] = {
-        "Cube",
-        "Box",
-        "Pyramid",
-        "Cylinder",
-        "Cone",
-        "Frustum",
-        "Sphere",
-        "Torus",
-        "Capsule",
-        "Prism",
-        "Octahedron",
-        "Cube With Hole",
-        "L-Bracket",
-        "Stepped Block",
-        "Plate With Holes"
-    };
+    static const char* shapeLabels[] = { "Cube",    "Box",   "Pyramid",    "Cylinder",       "Cone",      "Frustum",       "Sphere",          "Torus",
+                                         "Capsule", "Prism", "Octahedron", "Cube With Hole", "L-Bracket", "Stepped Block", "Plate With Holes" };
 
-    static const std::vector<std::string> shapeIds = {
-        "cube",
-        "box",
-        "pyramid",
-        "cylinder",
-        "cone",
-        "frustum",
-        "sphere",
-        "torus",
-        "capsule",
-        "prism",
-        "octahedron",
-        "cubeWithHole",
-        "lBracket",
-        "steppedBlock",
-        "plateWithHoles"
-    };
+    static const std::vector<std::string> shapeIds = { "cube",    "box",   "pyramid",    "cylinder",     "cone",     "frustum",      "sphere",        "torus",
+                                                       "capsule", "prism", "octahedron", "cubeWithHole", "lBracket", "steppedBlock", "plateWithHoles" };
 
     ImGui::SetNextWindowSize(ImVec2(420.0f, 380.0f), ImGuiCond_FirstUseEver);
     if (ImGui::Begin("Base Shape Generator", &openState))

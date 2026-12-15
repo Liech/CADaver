@@ -1,5 +1,6 @@
 ﻿#include "Windows/Asset/GradientEditWindow.h"
 
+#include "Database/Asset/GradientAsset.h"
 #include "Execution/Defer.h"
 #include "Execution/GatedDatabase.h"
 
@@ -131,11 +132,11 @@ void GradientEditWindow::commitGradient()
           }
 
           gatedDatabase->execute({
-            {          "type",                                "UpdateGradient" },
-            {       "version",                                               1 },
-            {     "assetGuid",                         guidToUpdate.toString() },
-            { "interpolation", static_cast<int>(gradToSave.getInterpolation()) },
-            {         "stops",                                       stopsNode }
+            {          "type",                                                    "UpdateGradient" },
+            {       "version",                                                                   1 },
+            {     "assetGuid",                                             guidToUpdate.toString() },
+            { "interpolation", GradientAsset::interpolationToString(gradToSave.getInterpolation()) },
+            {         "stops",                                                           stopsNode }
           });
       });
 }

@@ -21,13 +21,12 @@ std::string GetTaskStateCommand::getDescription() const
 {
     return "Command: GetTaskState\n"
            "Version: 1\n"
-           "Purpose: Queries the progress and status of a background task by taskGuid or assetGuid.\n\n"
+           "Purpose: Queries the progress and status of a background task by taskGuid.\n\n"
            "Input Syntax (JSON):\n"
            "{\n"
            "  \"type\": \"GetTaskState\",\n"
            "  \"version\": 1,\n"
-           "  \"taskGuid\": <string> (optional),\n"
-           "  \"assetGuid\": <string> (optional)\n"
+           "  \"taskGuid\": <string>\n"
            "}\n\n"
            "Output Syntax (JSON):\n"
            "{\n"
@@ -44,14 +43,7 @@ std::string GetTaskStateCommand::getDescription() const
 
 void GetTaskStateCommand::setInput(const Polyglot::Node& node)
 {
-    if (node.contains("taskGuid"))
-    {
-        taskGuid = node["taskGuid"].asString();
-    }
-    if (node.contains("assetGuid"))
-    {
-        assetGuid = node["assetGuid"].asString();
-    }
+    taskGuid = CADacomb::GUID(node["taskGuid"].asString());
 }
 
 Polyglot::Node GetTaskStateCommand::execute(Database& database)
@@ -62,18 +54,10 @@ Polyglot::Node GetTaskStateCommand::execute(Database& database)
     for (const auto& asset : assets)
     {
         auto progressAsset = std::dynamic_pointer_cast<ProgressBarAsset>(asset);
-        if (progressAsset)
+        if (progressAsset && progressAsset->getTaskGuid() == taskGuid)
         {
-            if (!taskGuid.isEmpty() && progressAsset->getTaskGuid() == taskGuid)
-            {
-                foundTask = progressAsset;
-                break;
-            }
-            if (!assetGuid.isEmpty() && progressAsset->getId() == assetGuid)
-            {
-                foundTask = progressAsset;
-                break;
-            }
+            foundTask = progressAsset;
+            break;
         }
     }
 

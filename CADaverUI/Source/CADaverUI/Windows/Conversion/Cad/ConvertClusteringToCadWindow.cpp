@@ -98,9 +98,15 @@ void ConvertClusteringToCadWindow::createDefaultClustering()
       [db, selectedGuid]()
       {
           Polyglot::Node command = {
-              {      "type",       "ClusterByNormal" },
-              {   "version",                       1 },
-              { "assetGuid", selectedGuid.toString() }
+              {                    "type",       "ClusterByNormal" },
+              {                 "version",                       1 },
+              {               "assetGuid", selectedGuid.toString() },
+              { "neighborThresholdActive",                    true },
+              {       "neighborThreshold",                    30.0 },
+              {  "overallThresholdActive",                   false },
+              {        "overallThreshold",                    45.0 },
+              {            "withoutHoles",                   false },
+              {                    "name",       "Normal Clusters" }
           };
           db->executeAsync(command);
       });

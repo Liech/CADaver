@@ -3,7 +3,7 @@
 #include "CADacomb/Util/GUID.h"
 #include "Execution/Command.h"
 
-// Command to query detailed information about an asset by GUID or name.
+// Command to query detailed information about an asset by GUID.
 class GetAssetInfoCommand : public Command
 {
   public:
@@ -19,5 +19,4 @@ class GetAssetInfoCommand : public Command
 
   private:
     CADacomb::GUID assetGuid;
-    std::string    assetName;
 };

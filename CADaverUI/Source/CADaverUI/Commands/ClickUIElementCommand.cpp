@@ -42,17 +42,7 @@ std::string ClickUIElementCommand::getDescription() const
 
 void ClickUIElementCommand::setInput(const Polyglot::Node& node)
 {
-    if (node.isMap())
-    {
-        const auto& map = node.asMap();
-        auto        it  = map.find("target");
-        if (it != map.end() && it->second.isString())
-        {
-            target = it->second.asString();
-            return;
-        }
-    }
-    target.clear();
+    target = node["target"].asString();
 }
 
 const std::string& ClickUIElementCommand::getTarget() const
@@ -121,8 +111,10 @@ TEST_CASE("ClickUIElementCommand/Execute")
 
     ClickUIElementCommand cmd(factory);
 
-    // Test missing target
-    cmd.setInput(Polyglot::Node(std::map<std::string, Polyglot::Node>{}));
+    // Test empty target
+    cmd.setInput({
+      { "target", "" }
+    });
     Database db;
     auto     resMissing = cmd.execute(db);
     REQUIRE(resMissing["type"].asString() == "Error");

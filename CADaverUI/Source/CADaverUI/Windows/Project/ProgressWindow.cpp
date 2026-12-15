@@ -48,14 +48,37 @@ void ProgressWindow::render()
         }
         else
         {
-            Polyglot::Node response = gatedDatabase->execute({
-              {      "type",             "GetTaskState" },
-              {   "version",                          1 },
-              { "assetGuid", targetAssetGuid.toString() }
-            });
-            nlohmann::json json     = response.toJson();
+            std::string    resolvedTaskGuid;
+            nlohmann::json activeRes = gatedDatabase
+                                         ->execute({
+                                           {    "type", "GetActiveTasks" },
+                                           { "version",                1 }
+            })
+                                         .toJson();
+            if (activeRes.contains("tasks") && activeRes["tasks"].is_array())
+            {
+                for (const auto& task : activeRes["tasks"])
+                {
+                    if (task.value("assetGuid", "") == targetAssetGuid.toString())
+                    {
+                        resolvedTaskGuid = task.value("taskGuid", "");
+                        break;
+                    }
+                }
+            }
 
-            if (json.value("type", "") == "Error")
+            nlohmann::json json;
+            if (!resolvedTaskGuid.empty())
+            {
+                Polyglot::Node response = gatedDatabase->execute({
+                  {     "type",   "GetTaskState" },
+                  {  "version",                1 },
+                  { "taskGuid", resolvedTaskGuid }
+                });
+                json                    = response.toJson();
+            }
+
+            if (resolvedTaskGuid.empty() || json.value("type", "") == "Error")
             {
                 if (ImGui::Button("Close", ImVec2(120.0f, 0.0f)))
                 {
@@ -73,9 +96,9 @@ void ProgressWindow::render()
                 if (ImGui::Button("Cancel Task", ImVec2(120.0f, 0.0f)))
                 {
                     gatedDatabase->execute({
-                      {      "type",               "CancelTask" },
-                      {   "version",                          1 },
-                      { "assetGuid", targetAssetGuid.toString() }
+                      {     "type",     "CancelTask" },
+                      {  "version",                1 },
+                      { "taskGuid", resolvedTaskGuid }
                     });
                 }
                 ImGui::SameLine();

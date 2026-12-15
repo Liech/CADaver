@@ -48,10 +48,11 @@ void LoadAssetMenuEntry::click()
 
     std::string    assetName = std::filesystem::path(filePath).stem().string();
     Polyglot::Node command   = {
-        {    "type", "LoadAsset" },
-        { "version",           1 },
-        {    "name",   assetName },
-        {  "source",    filePath }
+        {      "type", "LoadAsset" },
+        {   "version",           1 },
+        {      "name",   assetName },
+        {    "source",    filePath },
+        { "assetType",          "" }
     };
     gatedDatabase.executeAsync(command);
 }

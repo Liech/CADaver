@@ -26,8 +26,6 @@ class UpdateGradientCommand : public Command
     virtual size_t getUndoSize() const override;
 
   private:
-    static CADacomb::Interpolation::InterpolationCurve parseInterpolation(const Polyglot::Node& node);
-
     CADacomb::GUID                    assetGuid;
     CADacomb::Interpolation::Gradient newGradient;
     CADacomb::Interpolation::Gradient previousGradient;

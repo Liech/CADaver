@@ -82,6 +82,7 @@ file_load_res = cadaver({
     "type": "LoadAsset",
     "version": 1,
     "name": "FileSvo",
+    "assetType": "",
     "source": temp_out_path
 })
 assert file_load_res.get("type") == "LoadAsset", f"LoadAsset with filepath failed: {file_load_res}"

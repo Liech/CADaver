@@ -28,10 +28,6 @@ class CreateColorGradientCommand : public Command
     virtual size_t getUndoSize() const override;
 
   private:
-    static CADacomb::Interpolation::InterpolationCurve parseInterpolation(const Polyglot::Node& node);
-    static CADacomb::Interpolation::ColorInterpolation parseColorSpace(const Polyglot::Node& node);
-    static CADacomb::Interpolation::Color              parseColor(const Polyglot::Node& node);
-
     std::string                            name;
     CADacomb::Interpolation::ColorGradient colorGradient;
     std::shared_ptr<ColorGradientAsset>    createdAsset;

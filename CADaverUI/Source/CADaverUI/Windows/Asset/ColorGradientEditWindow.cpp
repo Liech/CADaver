@@ -1,5 +1,7 @@
 ﻿#include "Windows/Asset/ColorGradientEditWindow.h"
 
+#include "Database/Asset/ColorGradientAsset.h"
+#include "Database/Asset/GradientAsset.h"
 #include "Execution/Defer.h"
 #include "Execution/GatedDatabase.h"
 
@@ -131,12 +133,12 @@ void ColorGradientEditWindow::commitColorGradient()
           }
 
           gatedDatabase->execute({
-            {          "type",                           "UpdateColorGradient" },
-            {       "version",                                               1 },
-            {     "assetGuid",                         guidToUpdate.toString() },
-            { "interpolation", static_cast<int>(gradToSave.getInterpolation()) },
-            {    "colorSpace",    static_cast<int>(gradToSave.getColorSpace()) },
-            {         "stops",                                       stopsNode }
+            {          "type",                                               "UpdateColorGradient" },
+            {       "version",                                                                   1 },
+            {     "assetGuid",                                             guidToUpdate.toString() },
+            { "interpolation", GradientAsset::interpolationToString(gradToSave.getInterpolation()) },
+            {    "colorSpace",  ColorGradientAsset::colorSpaceToString(gradToSave.getColorSpace()) },
+            {         "stops",                                                           stopsNode }
           });
       });
 }
@@ -151,19 +153,20 @@ void ColorGradientEditWindow::createDefaultColorGradient()
     defer->defer(
       [this]()
       {
-          nlohmann::json res = gatedDatabase
-                                 ->execute({
-                                   {          "type",    "CreateColorGradient"                                                     },
-                                   {       "version",                                                                             1 },
-                                   {          "name",                                                               "ColorGradient" },
-                                   { "interpolation",                                                                      "Linear" },
-                                   {    "colorSpace",                                                                       "Oklab" },
-                                   {         "stops",
-                                    std::vector<Polyglot::Node>{ Polyglot::Node({ { "position", 0.0 }, { "color", "#1E3A8A" } }),
-                                    Polyglot::Node({ { "position", 0.5 }, { "color", "#10B981" } }),
-                                    Polyglot::Node({ { "position", 1.0 }, { "color", "#F59E0B" } }) }                              }
+          nlohmann::json res =
+            gatedDatabase
+              ->execute({
+                {          "type",                                                                                         "CreateColorGradient"                                  },
+                {       "version",                                                                                                                                               1 },
+                {          "name",                                                                                                                                 "ColorGradient" },
+                { "interpolation",                                                                                                                                        "Linear" },
+                {    "colorSpace",                                                                                                                                         "Oklab" },
+                {         "stops",
+                 std::vector<Polyglot::Node>{ Polyglot::Node({ { "position", 0.0 }, { "color", Polyglot::Node(CADacomb::Interpolation::Color::fromHex("#1E3A8A").toJson()) } }),
+                 Polyglot::Node({ { "position", 0.5 }, { "color", Polyglot::Node(CADacomb::Interpolation::Color::fromHex("#10B981").toJson()) } }),
+                 Polyglot::Node({ { "position", 1.0 }, { "color", Polyglot::Node(CADacomb::Interpolation::Color::fromHex("#F59E0B").toJson()) } }) }                              }
           })
-                                 .toJson();
+              .toJson();
           if (res.value("type", std::string()) == "CreateColorGradient" && res.contains("asset"))
           {
               currentAssetGuid  = CADacomb::GUID(res.at("asset").get<std::string>());

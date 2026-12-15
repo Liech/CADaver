@@ -1,6 +1,7 @@
 ﻿#include "Commands/Gradient/CreateColorGradientCommand.h"
 
 #include "Database/Asset/ColorGradientAsset.h"
+#include "Database/Asset/GradientAsset.h"
 #include "Database/Database.h"
 
 CreateColorGradientCommand::CreateColorGradientCommand() {}
@@ -27,9 +28,9 @@ std::string CreateColorGradientCommand::getDescription() const
            "  \"type\": \"CreateColorGradient\",\n"
            "  \"version\": 1,\n"
            "  \"name\": <string>,\n"
-           "  \"interpolation\": \"Step\"|\"Linear\"|\"Smoothstep\"|\"Smootherstep\"|\"EaseIn\"|\"EaseOut\"|\"EaseInOut\"|\"MonotoneCubic\"|\"CatmullRom\"|<int>,\n"
-           "  \"colorSpace\": \"LinearRGB\"|\"SRGB\"|\"HSV\"|\"HSL\"|\"Oklab\"|\"Oklch\"|<int>,\n"
-           "  \"stops\": [ {\"position\": <double>, \"color\": \"#RRGGBB\" | {\"r\": <float>, \"g\": <float>, \"b\": <float>, \"a\": <float>}}, ... ]\n"
+           "  \"interpolation\": \"Step\"|\"Linear\"|\"Smoothstep\"|\"Smootherstep\"|\"EaseIn\"|\"EaseOut\"|\"EaseInOut\"|\"MonotoneCubic\"|\"CatmullRom\",\n"
+           "  \"colorSpace\": \"LinearRGB\"|\"SRGB\"|\"HSV\"|\"HSL\"|\"Oklab\"|\"Oklch\",\n"
+           "  \"stops\": [ {\"position\": <double>, \"color\": [<float>, <float>, <float>, <float>]}, ... ]\n"
            "}\n\n"
            "Output Syntax (JSON):\n"
            "{\n"
@@ -39,117 +40,16 @@ std::string CreateColorGradientCommand::getDescription() const
            "}";
 }
 
-CADacomb::Interpolation::InterpolationCurve CreateColorGradientCommand::parseInterpolation(const Polyglot::Node& node)
-{
-    if (node.isString())
-    {
-        std::string value = node.asString();
-        if (value == "Step")
-        {
-            return CADacomb::Interpolation::InterpolationCurve::Step;
-        }
-        if (value == "Linear")
-        {
-            return CADacomb::Interpolation::InterpolationCurve::Linear;
-        }
-        if (value == "Smoothstep")
-        {
-            return CADacomb::Interpolation::InterpolationCurve::Smoothstep;
-        }
-        if (value == "Smootherstep")
-        {
-            return CADacomb::Interpolation::InterpolationCurve::Smootherstep;
-        }
-        if (value == "EaseIn")
-        {
-            return CADacomb::Interpolation::InterpolationCurve::EaseIn;
-        }
-        if (value == "EaseOut")
-        {
-            return CADacomb::Interpolation::InterpolationCurve::EaseOut;
-        }
-        if (value == "EaseInOut")
-        {
-            return CADacomb::Interpolation::InterpolationCurve::EaseInOut;
-        }
-        if (value == "MonotoneCubic")
-        {
-            return CADacomb::Interpolation::InterpolationCurve::MonotoneCubic;
-        }
-        if (value == "CatmullRom")
-        {
-            return CADacomb::Interpolation::InterpolationCurve::CatmullRom;
-        }
-        return CADacomb::Interpolation::InterpolationCurve::Linear;
-    }
-
-    int idx = node.asInt();
-    if (idx < 0 || idx > static_cast<int>(CADacomb::Interpolation::InterpolationCurve::CatmullRom))
-    {
-        return CADacomb::Interpolation::InterpolationCurve::Linear;
-    }
-    return static_cast<CADacomb::Interpolation::InterpolationCurve>(idx);
-}
-
-CADacomb::Interpolation::ColorInterpolation CreateColorGradientCommand::parseColorSpace(const Polyglot::Node& node)
-{
-    if (node.isString())
-    {
-        std::string value = node.asString();
-        if (value == "LinearRGB")
-        {
-            return CADacomb::Interpolation::ColorInterpolation::LinearRGB;
-        }
-        if (value == "SRGB" || value == "sRGB")
-        {
-            return CADacomb::Interpolation::ColorInterpolation::SRGB;
-        }
-        if (value == "HSV")
-        {
-            return CADacomb::Interpolation::ColorInterpolation::HSV;
-        }
-        if (value == "HSL")
-        {
-            return CADacomb::Interpolation::ColorInterpolation::HSL;
-        }
-        if (value == "Oklab")
-        {
-            return CADacomb::Interpolation::ColorInterpolation::Oklab;
-        }
-        if (value == "Oklch")
-        {
-            return CADacomb::Interpolation::ColorInterpolation::Oklch;
-        }
-        return CADacomb::Interpolation::ColorInterpolation::Oklab;
-    }
-
-    int idx = node.asInt();
-    if (idx < 0 || idx > static_cast<int>(CADacomb::Interpolation::ColorInterpolation::Oklch))
-    {
-        return CADacomb::Interpolation::ColorInterpolation::Oklab;
-    }
-    return static_cast<CADacomb::Interpolation::ColorInterpolation>(idx);
-}
-
-CADacomb::Interpolation::Color CreateColorGradientCommand::parseColor(const Polyglot::Node& node)
-{
-    if (node.isString())
-    {
-        return CADacomb::Interpolation::Color::fromHex(node.asString());
-    }
-    return CADacomb::Interpolation::Color::fromJson(node.toJson());
-}
-
 void CreateColorGradientCommand::setInput(const Polyglot::Node& input)
 {
     name          = input["name"].asString();
     colorGradient = CADacomb::Interpolation::ColorGradient();
-    colorGradient.setInterpolation(parseInterpolation(input["interpolation"]));
-    colorGradient.setColorSpace(parseColorSpace(input["colorSpace"]));
+    colorGradient.setInterpolation(GradientAsset::interpolationFromString(input["interpolation"].asString()));
+    colorGradient.setColorSpace(ColorGradientAsset::colorSpaceFromString(input["colorSpace"].asString()));
 
     for (const Polyglot::Node& entry : input["stops"].asArray())
     {
-        colorGradient.addStop(entry["position"].asDouble(), parseColor(entry["color"]));
+        colorGradient.addStop(entry["position"].asDouble(), CADacomb::Interpolation::Color::fromJson(entry["color"].toJson()));
     }
 }
 
@@ -200,10 +100,12 @@ TEST_CASE("CreateColorGradientCommand/CreatesAndSupportsUndoRedo")
     Database                   database;
     CreateColorGradientCommand cmd;
     cmd.setInput(Polyglot::Node({
-      {          "name",                                                                                                                                                       "HeatMap" },
-      { "interpolation",                                                                                                                                                        "Linear" },
-      {    "colorSpace",                                                                                                                                                         "Oklch" },
-      {         "stops", std::vector<Polyglot::Node>{ Polyglot::Node({ { "position", 0.0 }, { "color", "#0000FF" } }), Polyglot::Node({ { "position", 1.0 }, { "color", "#FF0000" } }) } }
+      {          "name",                                                                                                                   "HeatMap"                        },
+      { "interpolation",                                                                                                                                            "Linear" },
+      {    "colorSpace",                                                                                                                                             "Oklch" },
+      {         "stops",
+       std::vector<Polyglot::Node>{ Polyglot::Node({ { "position", 0.0 }, { "color", Polyglot::Node(CADacomb::Interpolation::Color(0.0f, 0.0f, 1.0f, 1.0f).toJson()) } }),
+       Polyglot::Node({ { "position", 1.0 }, { "color", Polyglot::Node(CADacomb::Interpolation::Color(1.0f, 0.0f, 0.0f, 1.0f).toJson()) } }) }                              }
     }));
 
     nlohmann::json res = cmd.execute(database).toJson();

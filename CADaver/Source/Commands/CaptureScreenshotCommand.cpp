@@ -1,8 +1,8 @@
 ﻿#include "Commands/CaptureScreenshotCommand.h"
 
 #include "CADacombRender/Texture/TextureImageConverter.h"
-#include "Database/Asset/TextureAsset.h"
 #include "Database/Asset/Resource/TextureResource.h"
+#include "Database/Asset/TextureAsset.h"
 #include "Database/Database.h"
 #include "Database/Project.h"
 #include "Rendering/Renderer.h"
@@ -33,7 +33,7 @@ std::string CaptureScreenshotCommand::getDescription() const
            "{\n"
            "  \"type\": \"CaptureScreenshot\",\n"
            "  \"version\": 1,\n"
-           "  \"name\": <string> (optional, default: \"Screenshot\")\n"
+           "  \"name\": <string>\n"
            "}\n\n"
            "Output Syntax (JSON):\n"
            "{\n"
@@ -48,11 +48,7 @@ std::string CaptureScreenshotCommand::getDescription() const
 
 void CaptureScreenshotCommand::setInput(const Polyglot::Node& node)
 {
-    assetName = "Screenshot";
-    if (node.contains("name") && !node["name"].isNull())
-    {
-        assetName = node["name"].asString();
-    }
+    assetName = node["name"].asString();
 }
 
 Polyglot::Node CaptureScreenshotCommand::execute(Database& database)

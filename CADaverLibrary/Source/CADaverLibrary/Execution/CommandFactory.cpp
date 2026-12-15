@@ -18,11 +18,25 @@
 #include "Commands/Curve/CreateSplitCurveCommand.h"
 #include "Commands/Curve/GetSplitCurveCommand.h"
 #include "Commands/Curve/UpdateSplitCurveCommand.h"
-#include "Commands/Generator/GenerateBaseShapeCommand.h"
 #include "Commands/Generator/GenerateFunctionSdfCommand.h"
 #include "Commands/Generator/GenerateFunctionSvoCommand.h"
 #include "Commands/Generator/GenerateLandscapeCommand.h"
 #include "Commands/Generator/GetSdfDataCommand.h"
+#include "Commands/Generator/Shape/Basic/GenerateBoxCommand.h"
+#include "Commands/Generator/Shape/Basic/GenerateConeCommand.h"
+#include "Commands/Generator/Shape/Basic/GenerateCubeCommand.h"
+#include "Commands/Generator/Shape/Basic/GenerateCylinderCommand.h"
+#include "Commands/Generator/Shape/Basic/GenerateFrustumCommand.h"
+#include "Commands/Generator/Shape/Basic/GeneratePyramidCommand.h"
+#include "Commands/Generator/Shape/Basic/GenerateSphereCommand.h"
+#include "Commands/Generator/Shape/Basic/GenerateTorusCommand.h"
+#include "Commands/Generator/Shape/Complex/GenerateCapsuleCommand.h"
+#include "Commands/Generator/Shape/Complex/GenerateCubeWithHoleCommand.h"
+#include "Commands/Generator/Shape/Complex/GenerateLBracketCommand.h"
+#include "Commands/Generator/Shape/Complex/GenerateOctahedronCommand.h"
+#include "Commands/Generator/Shape/Complex/GeneratePlateWithHolesCommand.h"
+#include "Commands/Generator/Shape/Complex/GeneratePrismCommand.h"
+#include "Commands/Generator/Shape/Complex/GenerateSteppedBlockCommand.h"
 #include "Commands/Generator/UpdateSdfAssetCommand.h"
 #include "Commands/Geometry/CalculateConnectedComponentsCommand.h"
 #include "Commands/Geometry/ClusterByNormalCommand.h"
@@ -178,7 +192,21 @@ void CommandFactory::registerCommands()
     registerCommand("ConvertSvoToStlSurfaceNets", []() { return std::make_unique<ConvertSvoToStlSurfaceNetsCommand>(); });
     registerCommand("ConvertVoxel1BitTo8Bit", []() { return std::make_unique<ConvertVoxel1BitTo8BitCommand>(); });
     registerCommand("ConvertVoxel8BitTo1Bit", []() { return std::make_unique<ConvertVoxel8BitTo1BitCommand>(); });
-    registerCommand("GenerateBaseShape", []() { return std::make_unique<GenerateBaseShapeCommand>(); });
+    registerCommand("GenerateCube", []() { return std::make_unique<GenerateCubeCommand>(); });
+    registerCommand("GenerateBox", []() { return std::make_unique<GenerateBoxCommand>(); });
+    registerCommand("GeneratePyramid", []() { return std::make_unique<GeneratePyramidCommand>(); });
+    registerCommand("GenerateCylinder", []() { return std::make_unique<GenerateCylinderCommand>(); });
+    registerCommand("GenerateCone", []() { return std::make_unique<GenerateConeCommand>(); });
+    registerCommand("GenerateFrustum", []() { return std::make_unique<GenerateFrustumCommand>(); });
+    registerCommand("GenerateSphere", []() { return std::make_unique<GenerateSphereCommand>(); });
+    registerCommand("GenerateTorus", []() { return std::make_unique<GenerateTorusCommand>(); });
+    registerCommand("GenerateCapsule", []() { return std::make_unique<GenerateCapsuleCommand>(); });
+    registerCommand("GeneratePrism", []() { return std::make_unique<GeneratePrismCommand>(); });
+    registerCommand("GenerateOctahedron", []() { return std::make_unique<GenerateOctahedronCommand>(); });
+    registerCommand("GenerateCubeWithHole", []() { return std::make_unique<GenerateCubeWithHoleCommand>(); });
+    registerCommand("GenerateLBracket", []() { return std::make_unique<GenerateLBracketCommand>(); });
+    registerCommand("GenerateSteppedBlock", []() { return std::make_unique<GenerateSteppedBlockCommand>(); });
+    registerCommand("GeneratePlateWithHoles", []() { return std::make_unique<GeneratePlateWithHolesCommand>(); });
     registerCommand("GenerateFunctionSdf", []() { return std::make_unique<GenerateFunctionSdfCommand>(); });
     registerCommand("GenerateFunctionSvo", []() { return std::make_unique<GenerateFunctionSvoCommand>(); });
     registerCommand("GenerateLandscape", []() { return std::make_unique<GenerateLandscapeCommand>(); });
@@ -333,7 +361,9 @@ TEST_CASE("CommandFactory/DefaultRegisteredCommands")
     CHECK(factory.create("SimplifyMesh") != nullptr);
     CHECK(factory.create("SplitClustersToAssets") != nullptr);
     CHECK(factory.create("ConvertClusteringToCad") != nullptr);
-    CHECK(factory.create("GenerateBaseShape") != nullptr);
+    CHECK(factory.create("GenerateCube") != nullptr);
+    CHECK(factory.create("GenerateBox") != nullptr);
+    CHECK(factory.create("GenerateSphere") != nullptr);
     CHECK(factory.create("GenerateFunctionSdf") != nullptr);
     CHECK(factory.create("GenerateFunctionSvo") != nullptr);
     CHECK(factory.create("GetSdfData") != nullptr);
@@ -393,6 +423,6 @@ TEST_CASE("CommandFactory/DefaultRegisteredCommands")
     CHECK(factory.create("ConnectNodeToPort") != nullptr);
     CHECK(factory.create("GetPortConnectionCount") != nullptr);
     CHECK(factory.create("GetTexturePreview") != nullptr);
-    CHECK(factory.getAllCommands().size() == 112);
+    CHECK(factory.getAllCommands().size() == 126);
 }
 #endif

@@ -95,7 +95,8 @@ void JointEditWindow::render()
                                                {   "version",             1 },
                                                {      "name",       "Joint" },
                                                {    "preset",       "Hinge" },
-                                               { "swingType",     "Pyramid" }
+                                               { "swingType",     "Pyramid" },
+                                               {    "parent",            "" }
                       })
                                              .toJson();
                       if (res.at("type").get<std::string>() == "CreateJoint")

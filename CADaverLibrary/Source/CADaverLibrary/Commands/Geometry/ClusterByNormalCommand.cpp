@@ -60,37 +60,12 @@ std::vector<CADacomb::GUID> ClusterByNormalCommand::getRequiredAssets(const Data
 void ClusterByNormalCommand::setInput(const Polyglot::Node& node)
 {
     assetGuid               = CADacomb::GUID(node["assetGuid"].asString());
-    neighborThresholdActive = true;
-    neighborThreshold       = 35.0;
-    overallThresholdActive  = false;
-    overallThreshold        = 45.0;
-    withoutHoles            = false;
-    componentName           = "Normal Clusters";
-
-    if (node.contains("neighborThresholdActive") && !node["neighborThresholdActive"].isNull())
-    {
-        neighborThresholdActive = node["neighborThresholdActive"].asBool();
-    }
-    if (node.contains("neighborThreshold") && !node["neighborThreshold"].isNull())
-    {
-        neighborThreshold = node["neighborThreshold"].asDouble();
-    }
-    if (node.contains("overallThresholdActive") && !node["overallThresholdActive"].isNull())
-    {
-        overallThresholdActive = node["overallThresholdActive"].asBool();
-    }
-    if (node.contains("overallThreshold") && !node["overallThreshold"].isNull())
-    {
-        overallThreshold = node["overallThreshold"].asDouble();
-    }
-    if (node.contains("withoutHoles") && !node["withoutHoles"].isNull())
-    {
-        withoutHoles = node["withoutHoles"].asBool();
-    }
-    if (node.contains("name") && !node["name"].isNull())
-    {
-        componentName = node["name"].asString();
-    }
+    neighborThresholdActive = node["neighborThresholdActive"].asBool();
+    neighborThreshold       = node["neighborThreshold"].asDouble();
+    overallThresholdActive  = node["overallThresholdActive"].asBool();
+    overallThreshold        = node["overallThreshold"].asDouble();
+    withoutHoles            = node["withoutHoles"].asBool();
+    componentName           = node["name"].asString();
 }
 
 Polyglot::Node ClusterByNormalCommand::execute(Database& database)
@@ -291,7 +266,9 @@ TEST_CASE("ClusterByNormalCommand/SplitsPerpendicularFaces")
         { "neighborThresholdActive",                         true },
         {       "neighborThreshold",                         10.0 },
         {  "overallThresholdActive",                        false },
-        {            "withoutHoles",                        false }
+        {        "overallThreshold",                         45.0 },
+        {            "withoutHoles",                        false },
+        {                    "name",            "Normal Clusters" }
     };
     cmd.setInput(input);
 
@@ -348,7 +325,9 @@ TEST_CASE("ClusterByNormalCommand/WithoutHolesSplitsHoledMesh")
         { "neighborThresholdActive",                         true },
         {       "neighborThreshold",                         30.0 },
         {  "overallThresholdActive",                        false },
-        {            "withoutHoles",                         true }
+        {        "overallThreshold",                         45.0 },
+        {            "withoutHoles",                         true },
+        {                    "name",            "Normal Clusters" }
     };
     cmd.setInput(input);
 
@@ -392,7 +371,10 @@ TEST_CASE("ClusterByNormalCommand/OverallThresholdSplitsGentleCurve")
       {               "assetGuid", triAsset->getId().toString() },
       { "neighborThresholdActive",                         true },
       {       "neighborThreshold",                         25.0 },
-      {  "overallThresholdActive",                        false }
+      {  "overallThresholdActive",                        false },
+      {        "overallThreshold",                         45.0 },
+      {            "withoutHoles",                        false },
+      {                    "name",            "Normal Clusters" }
     });
     nlohmann::json neighborOnlyResult = neighborOnlyCmd.execute(db).toJson();
     CHECK(neighborOnlyResult["clusterCount"] == 1);
@@ -405,7 +387,9 @@ TEST_CASE("ClusterByNormalCommand/OverallThresholdSplitsGentleCurve")
       { "neighborThresholdActive",                         true },
       {       "neighborThreshold",                         25.0 },
       {  "overallThresholdActive",                         true },
-      {        "overallThreshold",                         30.0 }
+      {        "overallThreshold",                         30.0 },
+      {            "withoutHoles",                        false },
+      {                    "name",            "Normal Clusters" }
     });
     nlohmann::json twoStepResult = twoStepCmd.execute(db).toJson();
     CHECK(twoStepResult["clusterCount"] == 2);
@@ -418,7 +402,9 @@ TEST_CASE("ClusterByNormalCommand/OverallThresholdSplitsGentleCurve")
       { "neighborThresholdActive",                        false },
       {       "neighborThreshold",                          1.0 },
       {  "overallThresholdActive",                        false },
-      {        "overallThreshold",                          1.0 }
+      {        "overallThreshold",                          1.0 },
+      {            "withoutHoles",                        false },
+      {                    "name",            "Normal Clusters" }
     });
     nlohmann::json disabledResult = disabledCmd.execute(db).toJson();
     CHECK(disabledResult["clusterCount"] == 1);

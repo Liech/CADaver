@@ -23,7 +23,8 @@ void ScreenshotMenuEntry::click()
 {
     Polyglot::Node command = {
         {    "type", "CaptureScreenshot" },
-        { "version",                   1 }
+        { "version",                   1 },
+        {    "name",        "Screenshot" }
     };
     gatedDatabase.execute(command);
 }

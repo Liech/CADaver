@@ -46,15 +46,8 @@ std::string StepTimeCommand::getDescription() const
 
 void StepTimeCommand::setInput(const Polyglot::Node& node)
 {
-    deltaTime = 1.0 / 60.0;
-    if (node.contains("deltaTime") && !node["deltaTime"].isNull())
-    {
-        deltaTime = node["deltaTime"].asDouble();
-    }
-    if (node.contains("mergeGuid") && !node["mergeGuid"].isNull())
-    {
-        setMergeGuid(CADacomb::GUID(node["mergeGuid"].asString()));
-    }
+    deltaTime = node["deltaTime"].asDouble();
+    setMergeGuid(CADacomb::GUID(node["mergeGuid"].asString()));
 }
 
 Polyglot::Node StepTimeCommand::execute(Database& database)
@@ -257,12 +250,12 @@ TEST_CASE("StepTimeCommand/MergedInteractiveRunMatchesSingleHeadlessCommand")
     auto setupScene = [](GatedDatabase& db, std::string& floorGuidOut, std::string& cubeGuidOut)
     {
         Polyglot::Node floorRes = db.execute({
-          {    "type", "GenerateBaseShape" },
-          { "version",                   1 },
-          {   "shape",               "box" },
-          {   "width",                20.0 },
-          {   "depth",                20.0 },
-          {  "height",                 1.0 }
+          {      "type", "GenerateBox" },
+          {   "version",             1 },
+          { "assetName",       "floor" },
+          {     "width",          20.0 },
+          {     "depth",          20.0 },
+          {    "height",           1.0 }
         });
         floorGuidOut            = floorRes["assetGuid"].asString();
 
@@ -288,9 +281,9 @@ TEST_CASE("StepTimeCommand/MergedInteractiveRunMatchesSingleHeadlessCommand")
         });
 
         Polyglot::Node cubeRes = db.execute({
-          {    "type", "GenerateBaseShape" },
-          { "version",                   1 },
-          {   "shape",              "cube" }
+          {      "type", "GenerateCube" },
+          {   "version",              1 },
+          { "assetName",         "cube" }
         });
         cubeGuidOut            = cubeRes["assetGuid"].asString();
 
@@ -360,7 +353,8 @@ TEST_CASE("StepTimeCommand/MergedInteractiveRunMatchesSingleHeadlessCommand")
     headlessDb.execute({
       {      "type",                      "StepTime" },
       {   "version",                               1 },
-      { "deltaTime", static_cast<double>(steps) * dt }
+      { "deltaTime", static_cast<double>(steps) * dt },
+      { "mergeGuid",                              "" }
     });
 
     Polyglot::Node headlessTransformRes   = headlessDb.execute({
@@ -438,7 +432,8 @@ TEST_CASE("StepTimeCommand/CadAssetRigidBodySimulation")
     stepCmd.setInput({
       {      "type", "StepTime" },
       {   "version",          1 },
-      { "deltaTime",        0.5 }
+      { "deltaTime",        0.5 },
+      { "mergeGuid",         "" }
     });
     nlohmann::json res = stepCmd.execute(db).toJson();
     CHECK(res.at("type").get<std::string>() == "StepTime");
@@ -584,7 +579,8 @@ TEST_CASE("StepTimeCommand/SteppedMultiLeafSVOTerrainCollision")
     stepCmd.setInput({
       {      "type", "StepTime" },
       {   "version",          1 },
-      { "deltaTime",        1.0 }
+      { "deltaTime",        1.0 },
+      { "mergeGuid",         "" }
     });
     nlohmann::json res = stepCmd.execute(db).toJson();
     CHECK(res.at("type").get<std::string>() == "StepTime");

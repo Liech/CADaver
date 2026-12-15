@@ -79,6 +79,7 @@ local file_load_res = cadaver({
     type = "LoadAsset",
     version = 1,
     name = "LuaFileSvo",
+    assetType = "",
     source = temp_out_path
 })
 assert(file_load_res.type == "LoadAsset", "LoadAsset with filepath failed in Lua")

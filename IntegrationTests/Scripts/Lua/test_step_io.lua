@@ -14,6 +14,7 @@ local load_res = cadaver({
     type = "LoadAsset",
     version = 1,
     name = "LuaFileStep",
+    assetType = "",
     source = step_path
 })
 assert(load_res.type == "LoadAsset", "LoadAsset with filepath failed in Lua")
@@ -73,6 +74,7 @@ local file_load_res = cadaver({
     type = "LoadAsset",
     version = 1,
     name = "LuaSavedFileStep",
+    assetType = "",
     source = temp_out_path
 })
 assert(file_load_res.type == "LoadAsset", "LoadAsset with saved file failed in Lua")

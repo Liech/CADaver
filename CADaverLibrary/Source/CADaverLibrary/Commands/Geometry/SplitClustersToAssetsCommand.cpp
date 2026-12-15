@@ -63,12 +63,7 @@ std::vector<CADacomb::GUID> SplitClustersToAssetsCommand::getRequiredAssets(cons
 void SplitClustersToAssetsCommand::setInput(const Polyglot::Node& node)
 {
     assetGuid     = CADacomb::GUID(node["assetGuid"].asString());
-    componentGuid = CADacomb::GUID();
-
-    if (node.contains("componentGuid") && !node["componentGuid"].isNull() && !node["componentGuid"].asString().empty())
-    {
-        componentGuid = CADacomb::GUID(node["componentGuid"].asString());
-    }
+    componentGuid = CADacomb::GUID(node["componentGuid"].asString());
 }
 
 Polyglot::Node SplitClustersToAssetsCommand::execute(Database& database)
@@ -303,9 +298,10 @@ TEST_CASE("SplitClustersToAssetsCommand/UsesFirstFaceValuesComponentWhenOmitted"
 
     SplitClustersToAssetsCommand cmd;
     cmd.setInput({
-      {      "type",      "SplitClustersToAssets" },
-      {   "version",                            1 },
-      { "assetGuid", triAsset->getId().toString() }
+      {          "type",      "SplitClustersToAssets" },
+      {       "version",                            1 },
+      {     "assetGuid", triAsset->getId().toString() },
+      { "componentGuid",                           "" }
     });
 
     nlohmann::json result = cmd.execute(db).toJson();

@@ -69,32 +69,11 @@ std::vector<CADacomb::GUID> ConvertClusteringToCadCommand::getRequiredAssets(con
 void ConvertClusteringToCadCommand::setInput(const Polyglot::Node& node)
 {
     assetGuid                 = CADacomb::GUID(node["assetGuid"].asString());
-    componentGuid             = CADacomb::GUID();
-    planarityTolerance        = 1e-3;
-    boundarySimplifyTolerance = 1e-4;
-    stitchTolerance           = 1e-3;
-    tryMakeSolid              = true;
-
-    if (node.contains("componentGuid") && !node["componentGuid"].isNull() && !node["componentGuid"].asString().empty())
-    {
-        componentGuid = CADacomb::GUID(node["componentGuid"].asString());
-    }
-    if (node.contains("planarityTolerance") && !node["planarityTolerance"].isNull())
-    {
-        planarityTolerance = node["planarityTolerance"].asDouble();
-    }
-    if (node.contains("boundarySimplifyTolerance") && !node["boundarySimplifyTolerance"].isNull())
-    {
-        boundarySimplifyTolerance = node["boundarySimplifyTolerance"].asDouble();
-    }
-    if (node.contains("stitchTolerance") && !node["stitchTolerance"].isNull())
-    {
-        stitchTolerance = node["stitchTolerance"].asDouble();
-    }
-    if (node.contains("tryMakeSolid") && !node["tryMakeSolid"].isNull())
-    {
-        tryMakeSolid = node["tryMakeSolid"].asBool();
-    }
+    componentGuid             = CADacomb::GUID(node["componentGuid"].asString());
+    planarityTolerance        = node["planarityTolerance"].asDouble();
+    boundarySimplifyTolerance = node["boundarySimplifyTolerance"].asDouble();
+    stitchTolerance           = node["stitchTolerance"].asDouble();
+    tryMakeSolid              = node["tryMakeSolid"].asBool();
 }
 
 Polyglot::Node ConvertClusteringToCadCommand::execute(Database& database)
@@ -243,10 +222,14 @@ TEST_CASE("ConvertClusteringToCadCommand/BoxToCadAsset")
 
     ConvertClusteringToCadCommand cmd;
     cmd.setInput(Polyglot::Node(nlohmann::json{
-      {          "type",     "ConvertClusteringToCad" },
-      {       "version",                            1 },
-      {     "assetGuid", triAsset->getId().toString() },
-      { "componentGuid",     comp->getId().toString() }
+      {                      "type",     "ConvertClusteringToCad" },
+      {                   "version",                            1 },
+      {                 "assetGuid", triAsset->getId().toString() },
+      {             "componentGuid",     comp->getId().toString() },
+      {        "planarityTolerance",                         1e-3 },
+      { "boundarySimplifyTolerance",                         1e-4 },
+      {           "stitchTolerance",                         1e-3 },
+      {              "tryMakeSolid",                         true }
     }));
 
     nlohmann::json res = cmd.execute(db).toJson();
@@ -307,10 +290,14 @@ TEST_CASE("ConvertClusteringToCadCommand/CylinderToCadAsset")
 
     ConvertClusteringToCadCommand cmd;
     cmd.setInput(Polyglot::Node(nlohmann::json{
-      {          "type",     "ConvertClusteringToCad" },
-      {       "version",                            1 },
-      {     "assetGuid", triAsset->getId().toString() },
-      { "componentGuid",     comp->getId().toString() }
+      {                      "type",     "ConvertClusteringToCad" },
+      {                   "version",                            1 },
+      {                 "assetGuid", triAsset->getId().toString() },
+      {             "componentGuid",     comp->getId().toString() },
+      {        "planarityTolerance",                         1e-3 },
+      { "boundarySimplifyTolerance",                         1e-4 },
+      {           "stitchTolerance",                         1e-3 },
+      {              "tryMakeSolid",                         true }
     }));
 
     nlohmann::json res = cmd.execute(db).toJson();

@@ -19,5 +19,4 @@ class GetAssetAABBCommand : public Command
 
   private:
     CADacomb::GUID assetGuid;
-    std::string    assetName;
 };

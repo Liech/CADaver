@@ -104,7 +104,7 @@ void CurvePointGizmoController::refresh(GatedDatabase& gatedDatabase, UndoStack&
     recordUndoSizes(undoStack);
 }
 
-void CurvePointGizmoController::commitPoints(GatedDatabase& gatedDatabase, UndoStack& undoStack, bool includeFlags)
+void CurvePointGizmoController::commitPoints(GatedDatabase& gatedDatabase, UndoStack& undoStack, bool)
 {
     nlohmann::json ptsJson = nlohmann::json::array();
     for (const glm::dvec3& pt : controlPoints)
@@ -117,13 +117,10 @@ void CurvePointGizmoController::commitPoints(GatedDatabase& gatedDatabase, UndoS
         {       "version",                        1 },
         {     "assetGuid",     assetGuid.toString() },
         { "controlPoints",                  ptsJson },
-        {     "mergeGuid", dragMergeGuid.toString() }
+        {     "mergeGuid", dragMergeGuid.toString() },
+        {        "closed",                   closed },
+        {   "interpolate",              interpolate }
     };
-    if (includeFlags)
-    {
-        cmdJson["closed"]      = closed;
-        cmdJson["interpolate"] = interpolate;
-    }
 
     gatedDatabase.execute(Polyglot::Node(cmdJson));
     recordUndoSizes(undoStack);

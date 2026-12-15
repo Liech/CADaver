@@ -69,6 +69,73 @@ void GradientAsset::fromJson(const nlohmann::json& json, const CADacomb::Resourc
     markModified();
 }
 
+std::string GradientAsset::interpolationToString(CADacomb::Interpolation::InterpolationCurve curve)
+{
+    switch (curve)
+    {
+        case CADacomb::Interpolation::InterpolationCurve::Step:
+            return "Step";
+        case CADacomb::Interpolation::InterpolationCurve::Linear:
+            return "Linear";
+        case CADacomb::Interpolation::InterpolationCurve::Smoothstep:
+            return "Smoothstep";
+        case CADacomb::Interpolation::InterpolationCurve::Smootherstep:
+            return "Smootherstep";
+        case CADacomb::Interpolation::InterpolationCurve::EaseIn:
+            return "EaseIn";
+        case CADacomb::Interpolation::InterpolationCurve::EaseOut:
+            return "EaseOut";
+        case CADacomb::Interpolation::InterpolationCurve::EaseInOut:
+            return "EaseInOut";
+        case CADacomb::Interpolation::InterpolationCurve::MonotoneCubic:
+            return "MonotoneCubic";
+        case CADacomb::Interpolation::InterpolationCurve::CatmullRom:
+            return "CatmullRom";
+    }
+    return "Linear";
+}
+
+CADacomb::Interpolation::InterpolationCurve GradientAsset::interpolationFromString(const std::string& value)
+{
+    if (value == "Step")
+    {
+        return CADacomb::Interpolation::InterpolationCurve::Step;
+    }
+    if (value == "Linear")
+    {
+        return CADacomb::Interpolation::InterpolationCurve::Linear;
+    }
+    if (value == "Smoothstep")
+    {
+        return CADacomb::Interpolation::InterpolationCurve::Smoothstep;
+    }
+    if (value == "Smootherstep")
+    {
+        return CADacomb::Interpolation::InterpolationCurve::Smootherstep;
+    }
+    if (value == "EaseIn")
+    {
+        return CADacomb::Interpolation::InterpolationCurve::EaseIn;
+    }
+    if (value == "EaseOut")
+    {
+        return CADacomb::Interpolation::InterpolationCurve::EaseOut;
+    }
+    if (value == "EaseInOut")
+    {
+        return CADacomb::Interpolation::InterpolationCurve::EaseInOut;
+    }
+    if (value == "MonotoneCubic")
+    {
+        return CADacomb::Interpolation::InterpolationCurve::MonotoneCubic;
+    }
+    if (value == "CatmullRom")
+    {
+        return CADacomb::Interpolation::InterpolationCurve::CatmullRom;
+    }
+    throw std::invalid_argument("Unknown interpolation curve: " + value);
+}
+
 #ifdef ISTESTPROJECT
 #include "CADacomb/Binary/Storage/MemoryResourceStore.h"
 

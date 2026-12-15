@@ -27,7 +27,7 @@ std::string CreateColorTableCommand::getDescription() const
            "  \"type\": \"CreateColorTable\",\n"
            "  \"version\": 1,\n"
            "  \"name\": <string>,\n"
-           "  \"colors\": [ {\"r\": <float>, \"g\": <float>, \"b\": <float>, \"a\": <float>}, ... ] (optional)\n"
+           "  \"colors\": [ [<float>, <float>, <float>, <float>], ... ]\n"
            "}\n\n"
            "Output Syntax (JSON):\n"
            "{\n"
@@ -39,21 +39,11 @@ std::string CreateColorTableCommand::getDescription() const
 
 void CreateColorTableCommand::setInput(const Polyglot::Node& input)
 {
-    name = input.contains("name") ? input["name"].asString() : "ColorTable";
+    name = input["name"].asString();
     colors.clear();
-    if (input.contains("colors") && input["colors"].isArray())
+    for (const Polyglot::Node& entry : input["colors"].asArray())
     {
-        for (const Polyglot::Node& entry : input["colors"].asArray())
-        {
-            if (entry.isString())
-            {
-                colors.push_back(CADacomb::Interpolation::Color::fromHex(entry.asString()));
-            }
-            else
-            {
-                colors.push_back(CADacomb::Interpolation::Color::fromJson(entry.toJson()));
-            }
-        }
+        colors.push_back(CADacomb::Interpolation::Color::fromJson(entry.toJson()));
     }
 }
 
@@ -104,8 +94,10 @@ TEST_CASE("CreateColorTableCommand/CreatesAndSupportsUndoRedo")
     Database                database;
     CreateColorTableCommand cmd;
     cmd.setInput(Polyglot::Node({
-      {   "name",                                              "Palette1" },
-      { "colors", std::vector<Polyglot::Node>{ "#00000000", "#FF0000FF" } }
+      {   "name",                                                                          "Palette1" },
+      { "colors",
+       std::vector<Polyglot::Node>{ Polyglot::Node(CADacomb::Interpolation::Color(0.0f, 0.0f, 0.0f, 0.0f).toJson()),
+       Polyglot::Node(CADacomb::Interpolation::Color(1.0f, 0.0f, 0.0f, 1.0f).toJson()) }             }
     }));
 
     nlohmann::json res = cmd.execute(database).toJson();

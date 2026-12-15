@@ -58,7 +58,8 @@ void FaceValuesAssetCard::renderContextMenuItems(GatedDatabase& gatedDatabase, W
           {          "type",        "SplitClustersToAssets" },
           {       "version",                              1 },
           {     "assetGuid", parentTriangulation.toString() },
-          { "componentGuid",             getId().toString() }
+          { "componentGuid",             getId().toString() },
+          {  "deleteOrigin",                          false }
         });
     }
 

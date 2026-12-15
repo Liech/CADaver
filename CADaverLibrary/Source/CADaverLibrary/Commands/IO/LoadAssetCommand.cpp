@@ -50,16 +50,9 @@ std::string LoadAssetCommand::getDescription() const
 
 void LoadAssetCommand::setInput(const Polyglot::Node& node)
 {
-    name   = node["name"].asString();
-    source = node["source"];
-    if (node.contains("assetType") && node["assetType"].isString())
-    {
-        assetType = node["assetType"].asString();
-    }
-    else
-    {
-        assetType.clear();
-    }
+    name      = node["name"].asString();
+    source    = node["source"];
+    assetType = node["assetType"].asString();
 }
 
 Polyglot::Node LoadAssetCommand::execute(Database& database)
