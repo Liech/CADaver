@@ -1,5 +1,6 @@
 ﻿#include "AssetRenderFactory.h"
 
+#include "Asset/Curve/SplitCurveAssetRenderer.h"
 #include "Asset/CurveAssetRenderer.h"
 #include "Asset/JointAssetRenderer.h"
 #include "Asset/NodeAssetRenderer.h"
@@ -45,6 +46,7 @@ void AssetRenderFactory::registerRenderers()
     registerRenderer("Triangulation", []() { return std::make_shared<TriangulationAssetRenderer>(); });
     registerRenderer("Cad", []() { return std::make_shared<StepAssetRenderer>(); });
     registerRenderer("Curve", []() { return std::make_shared<CurveAssetRenderer>(); });
+    registerRenderer("SplitCurve", []() { return std::make_shared<SplitCurveAssetRenderer>(); });
     registerRenderer("Joint", []() { return std::make_shared<JointAssetRenderer>(); });
     registerRenderer("Node", []() { return std::make_shared<NodeAssetRenderer>(); });
     registerRenderer("Sdf", []() { return std::make_shared<SdfAssetRenderer>(); });

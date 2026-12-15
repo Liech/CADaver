@@ -1,5 +1,7 @@
 ﻿#include "Database/Port/CadaverPorts.h"
 
+#include "Database/Port/Curve/CurveSourcePort.h"
+#include "Database/Port/Curve/CurveTargetPort.h"
 #include "Database/Port/CurvePort.h"
 #include "Database/Port/Gradient/ColorGradientSourcePort.h"
 #include "Database/Port/Gradient/GradientSourcePort.h"
@@ -63,6 +65,8 @@ CADacomb::SceneGraph::PortFactory CadaverPorts::createPortFactory()
     factory.registerPort("JointBreakTargetPort", []() { return std::make_unique<JointBreakTargetPort>(); });
     factory.registerPort("GradientSourcePort", []() { return std::make_unique<GradientSourcePort>(); });
     factory.registerPort("ColorGradientSourcePort", []() { return std::make_unique<ColorGradientSourcePort>(); });
+    factory.registerPort("CurveSourcePort", []() { return std::make_unique<CurveSourcePort>(); });
+    factory.registerPort("CurveTargetPort", []() { return std::make_unique<CurveTargetPort>(); });
     return factory;
 }
 
@@ -81,8 +85,9 @@ CADacomb::SceneGraph::PortColorRegistry CadaverPorts::createPortColorRegistry()
     registry.registerColor("JointLimit", glm::u8vec4(235, 165, 52, 255));
     registry.registerColor("JointMotor", glm::u8vec4(85, 205, 155, 255));
     registry.registerColor("JointBreak", glm::u8vec4(220, 75, 75, 255));
-    registry.registerColor("Gradient", glm::u8vec4(82, 200, 255, 255));
+    registry.registerColor("Gradient", glm::u8vec4(150, 120, 255, 255));
     registry.registerColor("ColorGradient", glm::u8vec4(235, 115, 175, 255));
+    registry.registerColor("Curve", glm::u8vec4(45, 200, 245, 255));
     return registry;
 }
 

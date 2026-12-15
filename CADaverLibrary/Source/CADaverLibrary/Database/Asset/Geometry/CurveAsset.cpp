@@ -3,6 +3,7 @@
 #include "CADacomb/CAD/Interface/Topology/Edge.h"
 #include "CADacomb/CAD/Interface/Topology/Wire.h"
 #include "CADacomb/CAD/Sm/Kernel/KernelSm.h"
+#include "Database/Port/Curve/CurveSourcePort.h"
 #include "Database/Port/CurvePort.h"
 
 #include <algorithm>
@@ -25,6 +26,7 @@ std::vector<std::unique_ptr<CADacomb::SceneGraph::Port>> CurveAsset::createPorts
     curvePort->setName("Curve");
     curvePort->setSampler(sampler);
     ports.push_back(std::move(curvePort));
+    ports.push_back(std::make_unique<CurveSourcePort>());
     return ports;
 }
 

@@ -199,6 +199,16 @@ set(Command_Gradient_Files
 )
 source_group("Source/Commands/Gradient" FILES ${Command_Gradient_Files})
 
+set(Command_Curve_Files
+    "Source/CADaverLibrary/Commands/Curve/CreateSplitCurveCommand.h"
+    "Source/CADaverLibrary/Commands/Curve/CreateSplitCurveCommand.cpp"
+    "Source/CADaverLibrary/Commands/Curve/GetSplitCurveCommand.h"
+    "Source/CADaverLibrary/Commands/Curve/GetSplitCurveCommand.cpp"
+    "Source/CADaverLibrary/Commands/Curve/UpdateSplitCurveCommand.h"
+    "Source/CADaverLibrary/Commands/Curve/UpdateSplitCurveCommand.cpp"
+)
+source_group("Source/Commands/Curve" FILES ${Command_Curve_Files})
+
 set(Command_Texture_Files
     "Source/CADaverLibrary/Commands/Texture/GetTexturePreviewCommand.h"
     "Source/CADaverLibrary/Commands/Texture/GetTexturePreviewCommand.cpp"
@@ -524,6 +534,14 @@ set(Database_Port_Gradient_Files
 )
 source_group("Source/Database/Port/Gradient" FILES ${Database_Port_Gradient_Files})
 
+set(Database_Port_Curve_Files
+    "Source/CADaverLibrary/Database/Port/Curve/CurveSourcePort.h"
+    "Source/CADaverLibrary/Database/Port/Curve/CurveSourcePort.cpp"
+    "Source/CADaverLibrary/Database/Port/Curve/CurveTargetPort.h"
+    "Source/CADaverLibrary/Database/Port/Curve/CurveTargetPort.cpp"
+)
+source_group("Source/Database/Port/Curve" FILES ${Database_Port_Curve_Files})
+
 set(Database_Selection_Files
     "Source/CADaverLibrary/Database/Selection/AnyTrueMergeStrategy.h"
     "Source/CADaverLibrary/Database/Selection/AnyTrueMergeStrategy.cpp"
@@ -664,6 +682,8 @@ set(Database_Asset_Geometry_Files
     "Source/CADaverLibrary/Database/Asset/Geometry/CurveKind.h"
     "Source/CADaverLibrary/Database/Asset/Geometry/SdfAsset.h"
     "Source/CADaverLibrary/Database/Asset/Geometry/SdfAsset.cpp"
+    "Source/CADaverLibrary/Database/Asset/Geometry/SplitCurveAsset.h"
+    "Source/CADaverLibrary/Database/Asset/Geometry/SplitCurveAsset.cpp"
     "Source/CADaverLibrary/Database/Asset/Geometry/TriangulationAsset.h"
     "Source/CADaverLibrary/Database/Asset/Geometry/TriangulationAsset.cpp"
     "Source/CADaverLibrary/Database/Asset/Geometry/VoxelAsset1Bit.h"
@@ -719,6 +739,7 @@ set(ALL_FILES
     ${Command_TextNote_Files}
     ${Command_ColorTable_Files}
     ${Command_Gradient_Files}
+    ${Command_Curve_Files}
     ${Command_Texture_Files}
     ${Command_Physics_Files}
     ${Command_Physics_Joint_Files}
@@ -744,6 +765,7 @@ set(ALL_FILES
     ${Database_Port_Source_Files}
     ${Database_Port_Target_Files}
     ${Database_Port_Gradient_Files}
+    ${Database_Port_Curve_Files}
     ${Database_Selection_Files}
     ${Database_Asset_Files}
     ${Database_Asset_Geometry_Files}

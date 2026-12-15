@@ -143,23 +143,12 @@ void UpdateColorGradientCommand::setInput(const Polyglot::Node& input)
 {
     assetGuid        = CADacomb::GUID(input["assetGuid"].asString());
     newColorGradient = CADacomb::Interpolation::ColorGradient();
+    newColorGradient.setInterpolation(parseInterpolation(input["interpolation"]));
+    newColorGradient.setColorSpace(parseColorSpace(input["colorSpace"]));
 
-    if (input.contains("interpolation"))
+    for (const Polyglot::Node& entry : input["stops"].asArray())
     {
-        newColorGradient.setInterpolation(parseInterpolation(input["interpolation"]));
-    }
-
-    if (input.contains("colorSpace"))
-    {
-        newColorGradient.setColorSpace(parseColorSpace(input["colorSpace"]));
-    }
-
-    if (input.contains("stops") && input["stops"].isArray())
-    {
-        for (const Polyglot::Node& entry : input["stops"].asArray())
-        {
-            newColorGradient.addStop(entry["position"].asDouble(), parseColor(entry["color"]));
-        }
+        newColorGradient.addStop(entry["position"].asDouble(), parseColor(entry["color"]));
     }
 }
 

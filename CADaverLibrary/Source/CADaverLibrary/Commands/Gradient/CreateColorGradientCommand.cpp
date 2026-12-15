@@ -26,10 +26,10 @@ std::string CreateColorGradientCommand::getDescription() const
            "{\n"
            "  \"type\": \"CreateColorGradient\",\n"
            "  \"version\": 1,\n"
-           "  \"name\": <string> (optional),\n"
-           "  \"interpolation\": \"Step\"|\"Linear\"|\"Smoothstep\"|\"Smootherstep\"|\"EaseIn\"|\"EaseOut\"|\"EaseInOut\"|\"MonotoneCubic\"|\"CatmullRom\"|<int> (optional),\n"
-           "  \"colorSpace\": \"LinearRGB\"|\"SRGB\"|\"HSV\"|\"HSL\"|\"Oklab\"|\"Oklch\"|<int> (optional),\n"
-           "  \"stops\": [ {\"position\": <double>, \"color\": \"#RRGGBB\" | {\"r\": <float>, \"g\": <float>, \"b\": <float>, \"a\": <float>}}, ... ] (optional)\n"
+           "  \"name\": <string>,\n"
+           "  \"interpolation\": \"Step\"|\"Linear\"|\"Smoothstep\"|\"Smootherstep\"|\"EaseIn\"|\"EaseOut\"|\"EaseInOut\"|\"MonotoneCubic\"|\"CatmullRom\"|<int>,\n"
+           "  \"colorSpace\": \"LinearRGB\"|\"SRGB\"|\"HSV\"|\"HSL\"|\"Oklab\"|\"Oklch\"|<int>,\n"
+           "  \"stops\": [ {\"position\": <double>, \"color\": \"#RRGGBB\" | {\"r\": <float>, \"g\": <float>, \"b\": <float>, \"a\": <float>}}, ... ]\n"
            "}\n\n"
            "Output Syntax (JSON):\n"
            "{\n"
@@ -142,31 +142,14 @@ CADacomb::Interpolation::Color CreateColorGradientCommand::parseColor(const Poly
 
 void CreateColorGradientCommand::setInput(const Polyglot::Node& input)
 {
-    name          = input.contains("name") ? input["name"].asString() : "ColorGradient";
+    name          = input["name"].asString();
     colorGradient = CADacomb::Interpolation::ColorGradient();
+    colorGradient.setInterpolation(parseInterpolation(input["interpolation"]));
+    colorGradient.setColorSpace(parseColorSpace(input["colorSpace"]));
 
-    if (input.contains("interpolation"))
+    for (const Polyglot::Node& entry : input["stops"].asArray())
     {
-        colorGradient.setInterpolation(parseInterpolation(input["interpolation"]));
-    }
-
-    if (input.contains("colorSpace"))
-    {
-        colorGradient.setColorSpace(parseColorSpace(input["colorSpace"]));
-    }
-
-    if (input.contains("stops") && input["stops"].isArray())
-    {
-        for (const Polyglot::Node& entry : input["stops"].asArray())
-        {
-            colorGradient.addStop(entry["position"].asDouble(), parseColor(entry["color"]));
-        }
-    }
-    else
-    {
-        colorGradient.addStop(0.0, CADacomb::Interpolation::Color::fromHex("#1E3A8A"));
-        colorGradient.addStop(0.5, CADacomb::Interpolation::Color::fromHex("#10B981"));
-        colorGradient.addStop(1.0, CADacomb::Interpolation::Color::fromHex("#F59E0B"));
+        colorGradient.addStop(entry["position"].asDouble(), parseColor(entry["color"]));
     }
 }
 

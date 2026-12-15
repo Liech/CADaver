@@ -15,6 +15,9 @@
 #include "Commands/Conversion/ConvertSvoToStlSurfaceNetsCommand.h"
 #include "Commands/Conversion/Voxel/ConvertVoxel1BitTo8BitCommand.h"
 #include "Commands/Conversion/Voxel/ConvertVoxel8BitTo1BitCommand.h"
+#include "Commands/Curve/CreateSplitCurveCommand.h"
+#include "Commands/Curve/GetSplitCurveCommand.h"
+#include "Commands/Curve/UpdateSplitCurveCommand.h"
 #include "Commands/Generator/GenerateBaseShapeCommand.h"
 #include "Commands/Generator/GenerateFunctionSdfCommand.h"
 #include "Commands/Generator/GenerateFunctionSvoCommand.h"
@@ -209,6 +212,9 @@ void CommandFactory::registerCommands()
     registerCommand("CreateColorGradient", []() { return std::make_unique<CreateColorGradientCommand>(); });
     registerCommand("GetColorGradient", []() { return std::make_unique<GetColorGradientCommand>(); });
     registerCommand("UpdateColorGradient", []() { return std::make_unique<UpdateColorGradientCommand>(); });
+    registerCommand("CreateSplitCurve", []() { return std::make_unique<CreateSplitCurveCommand>(); });
+    registerCommand("GetSplitCurve", []() { return std::make_unique<GetSplitCurveCommand>(); });
+    registerCommand("UpdateSplitCurve", []() { return std::make_unique<UpdateSplitCurveCommand>(); });
     registerCommand("CreateRigidBody", []() { return std::make_unique<CreateRigidBodyCommand>(); });
     registerCommand("GetRigidBody", []() { return std::make_unique<GetRigidBodyCommand>(); });
     registerCommand("UpdateRigidBody", []() { return std::make_unique<UpdateRigidBodyCommand>(); });
@@ -356,6 +362,9 @@ TEST_CASE("CommandFactory/DefaultRegisteredCommands")
     CHECK(factory.create("CreateColorGradient") != nullptr);
     CHECK(factory.create("GetColorGradient") != nullptr);
     CHECK(factory.create("UpdateColorGradient") != nullptr);
+    CHECK(factory.create("CreateSplitCurve") != nullptr);
+    CHECK(factory.create("GetSplitCurve") != nullptr);
+    CHECK(factory.create("UpdateSplitCurve") != nullptr);
     CHECK(factory.create("CreateRigidBody") != nullptr);
     CHECK(factory.create("GetRigidBody") != nullptr);
     CHECK(factory.create("UpdateRigidBody") != nullptr);
@@ -384,6 +393,6 @@ TEST_CASE("CommandFactory/DefaultRegisteredCommands")
     CHECK(factory.create("ConnectNodeToPort") != nullptr);
     CHECK(factory.create("GetPortConnectionCount") != nullptr);
     CHECK(factory.create("GetTexturePreview") != nullptr);
-    CHECK(factory.getAllCommands().size() == 109);
+    CHECK(factory.getAllCommands().size() == 112);
 }
 #endif

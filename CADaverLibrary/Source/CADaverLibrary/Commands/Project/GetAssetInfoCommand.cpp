@@ -3,6 +3,7 @@
 #include "Database/Asset.h"
 #include "Database/Asset/ColorGradientAsset.h"
 #include "Database/Asset/Geometry/CadAsset.h"
+#include "Database/Asset/Geometry/SplitCurveAsset.h"
 #include "Database/Asset/Geometry/TriangulationAsset.h"
 #include "Database/Asset/Geometry/VoxelAsset1Bit.h"
 #include "Database/Asset/Geometry/VoxelAsset8Bit.h"
@@ -213,6 +214,14 @@ Polyglot::Node GetAssetInfoCommand::execute(Database& database)
         response["stopCount"]     = colorGradientAsset->getColorGradient().getStops().size();
         response["interpolation"] = static_cast<int>(colorGradientAsset->getColorGradient().getInterpolation());
         response["colorSpace"]    = static_cast<int>(colorGradientAsset->getColorGradient().getColorSpace());
+    }
+    else if (auto splitCurveAsset = std::dynamic_pointer_cast<const SplitCurveAsset>(foundAsset))
+    {
+        response["mode"]           = static_cast<int>(splitCurveAsset->getSplitMode());
+        response["modeName"]       = SplitCurveAsset::modeToString(splitCurveAsset->getSplitMode());
+        response["count"]          = splitCurveAsset->getCount();
+        response["distance"]       = splitCurveAsset->getDistance();
+        response["inputSignature"] = splitCurveAsset->computeInputSignature(database.getProject());
     }
     else if (auto vecAsset = std::dynamic_pointer_cast<const VectorGraphicsAsset>(foundAsset))
     {

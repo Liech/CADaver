@@ -153,6 +153,12 @@ set(Rendering_Asset_Files
 )
 source_group("Source/Rendering/Asset" FILES ${Rendering_Asset_Files})
 
+set(Rendering_Asset_Curve_Files
+    "Source/Rendering/Asset/Curve/SplitCurveAssetRenderer.h"
+    "Source/Rendering/Asset/Curve/SplitCurveAssetRenderer.cpp"
+)
+source_group("Source/Rendering/Asset/Curve" FILES ${Rendering_Asset_Curve_Files})
+
 set(Rendering_Overlay_Files
     "Source/Rendering/Overlay/CadExtrudePreviewFaceCache.h"
     "Source/Rendering/Overlay/CadExtrudePreviewFaceCache.cpp"
@@ -311,6 +317,7 @@ set(ALL_FILES
     ${Picking_Files}
     ${Rendering_Files}
     ${Rendering_Asset_Files}
+    ${Rendering_Asset_Curve_Files}
     ${Rendering_Overlay_Files}
     ${Rendering_Triangulation_Files}
     ${UI_Menu_Files}

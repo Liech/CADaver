@@ -69,6 +69,9 @@ PortTagFactory::PortTagFactory()
     registerTagByType("ColorGradient",
                       [](const std::shared_ptr<CADacomb::SceneGraph::Port>& port, GatedDatabase& gatedDatabase)
                       { return std::make_unique<LinkPortTag>(port, "ColorGradient", "Links a ColorGradient color ramp resource.", gatedDatabase); });
+    registerTagByType("Curve",
+                      [](const std::shared_ptr<CADacomb::SceneGraph::Port>& port, GatedDatabase& gatedDatabase)
+                      { return std::make_unique<LinkPortTag>(port, "Curve", "Links one or more curves between curve assets and generators.", gatedDatabase); });
 }
 
 PortTagFactory::~PortTagFactory() {}

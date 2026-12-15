@@ -4,6 +4,7 @@
 #include "Database/Asset/Geometry/CadAsset.h"
 #include "Database/Asset/Geometry/CurveAsset.h"
 #include "Database/Asset/Geometry/SdfAsset.h"
+#include "Database/Asset/Geometry/SplitCurveAsset.h"
 #include "Database/Asset/Geometry/TriangulationAsset.h"
 #include "Database/Asset/Geometry/VoxelAsset1Bit.h"
 #include "Database/Asset/Geometry/VoxelAsset8Bit.h"
@@ -44,6 +45,7 @@ CadaverAssetFactory::CadaverAssetFactory()
     registerAsset("Sdf", []() { return std::make_unique<SdfAsset>(); });
     registerAsset("Skeleton", []() { return std::make_unique<SkeletonAsset>(); });
     registerAsset("SoftBodyResource", []() { return std::make_unique<SoftBodyResource>(); });
+    registerAsset("SplitCurve", []() { return std::make_unique<SplitCurveAsset>(); });
     registerAsset("TextNote", []() { return std::make_unique<TextNoteAsset>(); });
     registerAsset("Texture", []() { return std::make_unique<TextureAsset>(); });
     registerAsset("TextureResource", []() { return std::make_unique<TextureResource>(); });

@@ -26,9 +26,9 @@ std::string CreateGradientCommand::getDescription() const
            "{\n"
            "  \"type\": \"CreateGradient\",\n"
            "  \"version\": 1,\n"
-           "  \"name\": <string> (optional),\n"
-           "  \"interpolation\": \"Step\"|\"Linear\"|\"Smoothstep\"|\"Smootherstep\"|\"EaseIn\"|\"EaseOut\"|\"EaseInOut\"|\"MonotoneCubic\"|\"CatmullRom\"|<int> (optional),\n"
-           "  \"stops\": [ {\"position\": <double>, \"value\": <double>}, ... ] (optional)\n"
+           "  \"name\": <string>,\n"
+           "  \"interpolation\": \"Step\"|\"Linear\"|\"Smoothstep\"|\"Smootherstep\"|\"EaseIn\"|\"EaseOut\"|\"EaseInOut\"|\"MonotoneCubic\"|\"CatmullRom\"|<int>,\n"
+           "  \"stops\": [ {\"position\": <double>, \"value\": <double>}, ... ]\n"
            "}\n\n"
            "Output Syntax (JSON):\n"
            "{\n"
@@ -92,25 +92,13 @@ CADacomb::Interpolation::InterpolationCurve CreateGradientCommand::parseInterpol
 
 void CreateGradientCommand::setInput(const Polyglot::Node& input)
 {
-    name     = input.contains("name") ? input["name"].asString() : "Gradient";
+    name     = input["name"].asString();
     gradient = CADacomb::Interpolation::Gradient();
+    gradient.setInterpolation(parseInterpolation(input["interpolation"]));
 
-    if (input.contains("interpolation"))
+    for (const Polyglot::Node& entry : input["stops"].asArray())
     {
-        gradient.setInterpolation(parseInterpolation(input["interpolation"]));
-    }
-
-    if (input.contains("stops") && input["stops"].isArray())
-    {
-        for (const Polyglot::Node& entry : input["stops"].asArray())
-        {
-            gradient.addStop(entry["position"].asDouble(), entry["value"].asDouble());
-        }
-    }
-    else
-    {
-        gradient.addStop(0.0, 0.0);
-        gradient.addStop(1.0, 1.0);
+        gradient.addStop(entry["position"].asDouble(), entry["value"].asDouble());
     }
 }
 

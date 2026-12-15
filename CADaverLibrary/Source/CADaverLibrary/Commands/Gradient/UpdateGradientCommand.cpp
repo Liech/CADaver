@@ -93,18 +93,11 @@ void UpdateGradientCommand::setInput(const Polyglot::Node& input)
 {
     assetGuid   = CADacomb::GUID(input["assetGuid"].asString());
     newGradient = CADacomb::Interpolation::Gradient();
+    newGradient.setInterpolation(parseInterpolation(input["interpolation"]));
 
-    if (input.contains("interpolation"))
+    for (const Polyglot::Node& entry : input["stops"].asArray())
     {
-        newGradient.setInterpolation(parseInterpolation(input["interpolation"]));
-    }
-
-    if (input.contains("stops") && input["stops"].isArray())
-    {
-        for (const Polyglot::Node& entry : input["stops"].asArray())
-        {
-            newGradient.addStop(entry["position"].asDouble(), entry["value"].asDouble());
-        }
+        newGradient.addStop(entry["position"].asDouble(), entry["value"].asDouble());
     }
 }
 

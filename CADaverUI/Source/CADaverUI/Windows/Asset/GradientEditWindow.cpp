@@ -98,7 +98,10 @@ void GradientEditWindow::syncFromDatabase()
         selectedStopIndex = std::clamp(selectedStopIndex, 0, static_cast<int>(stops.size()) - 1);
     }
 
-    fitViewRange();
+    if (needsSync)
+    {
+        fitViewRange();
+    }
     hasUnsavedChanges = false;
     needsSync         = false;
 }

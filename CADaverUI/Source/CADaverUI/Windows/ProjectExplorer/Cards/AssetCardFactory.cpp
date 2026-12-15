@@ -4,6 +4,7 @@
 #include "Windows/ProjectExplorer/Cards/Geometry/CadAssetCard.h"
 #include "Windows/ProjectExplorer/Cards/Geometry/CurveAssetCard.h"
 #include "Windows/ProjectExplorer/Cards/Geometry/SdfAssetCard.h"
+#include "Windows/ProjectExplorer/Cards/Geometry/SplitCurveAssetCard.h"
 #include "Windows/ProjectExplorer/Cards/Geometry/TriangulationAssetCard.h"
 #include "Windows/ProjectExplorer/Cards/Geometry/VoxelAsset1BitCard.h"
 #include "Windows/ProjectExplorer/Cards/Geometry/VoxelAsset8BitCard.h"
@@ -48,6 +49,7 @@ AssetCardFactory::AssetCardFactory()
     registerCard("Sdf", [](const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase) { return std::make_unique<SdfAssetCard>(assetGuid, gatedDatabase); });
     registerCard("Skeleton", [](const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase) { return std::make_unique<SkeletonAssetCard>(assetGuid, gatedDatabase); });
     registerCard("SoftBodyResource", [](const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase) { return std::make_unique<SoftBodyAssetCard>(assetGuid, gatedDatabase); });
+    registerCard("SplitCurve", [](const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase) { return std::make_unique<SplitCurveAssetCard>(assetGuid, gatedDatabase); });
     registerCard("TextNote", [](const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase) { return std::make_unique<TextNoteAssetCard>(assetGuid, gatedDatabase); });
     registerCard("Texture", [](const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase) { return std::make_unique<TextureAssetCard>(assetGuid, gatedDatabase); });
     registerCard("TextureResource", [](const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase) { return std::make_unique<TextureResourceAssetCard>(assetGuid, gatedDatabase); });
