@@ -26,6 +26,7 @@ std::vector<SourceViolation> CommandSetInputStaticTest::checkContent(const std::
     std::vector<SourceViolation> violations;
     static const std::regex      setInputSignaturePattern(R"(\b[A-Za-z0-9_]*Command::setInput\s*\()");
     static const std::regex      ifPattern(R"(\bif\b)");
+    static const std::regex      switchPattern(R"(\bswitch\b)");
     static const std::regex      ternaryPattern(R"(\?)");
     static const std::regex      containsPattern(R"(\.contains\s*\()");
     static const std::regex      valuePattern(R"(\.value\s*\()");
@@ -73,6 +74,10 @@ std::vector<SourceViolation> CommandSetInputStaticTest::checkContent(const std::
                 if (std::regex_search(code, ifPattern))
                 {
                     violations.push_back(SourceViolation(filePath, i + 1, lines[i], "Conditional 'if' is forbidden in Command::setInput (all parameters are mandatory)"));
+                }
+                if (std::regex_search(code, switchPattern))
+                {
+                    violations.push_back(SourceViolation(filePath, i + 1, lines[i], "Conditional 'switch' is forbidden in Command::setInput (all parameters are mandatory)"));
                 }
                 if (std::regex_search(code, ternaryPattern))
                 {
@@ -141,6 +146,12 @@ TEST_CASE("CommandSetInputStaticTest/UnitCheck")
                                   "}\n";
     auto        valueViolations = checker.checkContent("BazCommand.cpp", badValue);
     REQUIRE(valueViolations.size() == 1);
+
+    std::string badSwitch = "void QuxCommand::setInput(const Polyglot::Node& input)\n"
+                            "{\n"
+                            "    switch (input[\"mode\"].asInt()) { default: break; }\n"
+                            "}\n";
+    CHECK(checker.checkContent("QuxCommand.cpp", badSwitch).size() == 1);
 
     std::string clean = "void GoodCommand::setInput(const Polyglot::Node& input)\n"
                         "{\n"

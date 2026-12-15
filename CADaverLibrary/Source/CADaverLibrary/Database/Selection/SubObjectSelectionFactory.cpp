@@ -21,14 +21,8 @@ std::shared_ptr<SubObjectSelection> SubObjectSelectionFactory::fromJson(const nl
         {  "CadFace",  []() { return std::make_shared<CadFaceSubObjectSelection>(); } }
     };
 
-    std::string type = jsonObject.at("type").get<std::string>();
-    auto        it   = creators.find(type);
-    if (it == creators.end())
-    {
-        return nullptr;
-    }
-
-    std::shared_ptr<SubObjectSelection> instance = it->second();
+    std::string                         type     = jsonObject.at("type").get<std::string>();
+    std::shared_ptr<SubObjectSelection> instance = creators.at(type)();
     instance->fromJson(jsonObject);
     return instance;
 }
@@ -51,6 +45,6 @@ TEST_CASE("SubObjectSelectionFactory/Deserialize")
         { "Version",         1 },
         {    "type", "Unknown" }
     };
-    CHECK(SubObjectSelectionFactory::fromJson(unknownJson) == nullptr);
+    CHECK_THROWS(SubObjectSelectionFactory::fromJson(unknownJson));
 }
 #endif

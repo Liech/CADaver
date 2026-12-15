@@ -1,7 +1,10 @@
 ﻿#include "Database/Asset/Resource/RigidBodyResource.h"
+#include <cassert>
 
 #include "Database/Port/Source/PhysicsSourcePort.h"
+#include <cassert>
 
+#include <cassert>
 #include <stdexcept>
 
 RigidBodyResource::RigidBodyResource() {}
@@ -61,11 +64,7 @@ void RigidBodyResource::fromJson(const nlohmann::json& json, const CADacomb::Res
     Asset::fromJson(json, resourceStore);
 
     const nlohmann::json& assetData = json.at("AssetData");
-    int                   version   = assetData.at("Version").get<int>();
-    if (version != 1)
-    {
-        throw std::runtime_error("Unsupported RigidBodyResource version");
-    }
+    assert(assetData.at("Version").get<int>() == 1);
 
     staticBody = assetData.at("isStatic").get<bool>();
     markModified();
@@ -73,7 +72,9 @@ void RigidBodyResource::fromJson(const nlohmann::json& json, const CADacomb::Res
 
 #ifdef ISTESTPROJECT
 #include "CADacomb/Binary/Storage/MemoryResourceStore.h"
+#include <cassert>
 
+#include <cassert>
 #include <catch2/catch_test_macros.hpp>
 
 TEST_CASE("RigidBodyResource/PortsAndJsonRoundTrip")

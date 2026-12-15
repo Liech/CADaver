@@ -1,7 +1,10 @@
 ﻿#include "Database/Asset/Resource/SoftBodyResource.h"
+#include <cassert>
 
 #include "Database/Port/Source/PhysicsSourcePort.h"
+#include <cassert>
 
+#include <cassert>
 #include <stdexcept>
 
 SoftBodyResource::SoftBodyResource() {}
@@ -232,11 +235,7 @@ void SoftBodyResource::fromJson(const nlohmann::json& json, const CADacomb::Reso
     Asset::fromJson(json, resourceStore);
 
     const nlohmann::json& assetData = json.at("AssetData");
-    int                   version   = assetData.at("Version").get<int>();
-    if (version != 1)
-    {
-        throw std::runtime_error("Unsupported SoftBodyResource version");
-    }
+    assert(assetData.at("Version").get<int>() == 1);
 
     modeValue               = modeFromString(assetData.at("mode").get<std::string>());
     massValue               = assetData.at("mass").get<double>();
@@ -254,7 +253,9 @@ void SoftBodyResource::fromJson(const nlohmann::json& json, const CADacomb::Reso
 
 #ifdef ISTESTPROJECT
 #include "CADacomb/Binary/Storage/MemoryResourceStore.h"
+#include <cassert>
 
+#include <cassert>
 #include <catch2/catch_approx.hpp>
 #include <catch2/catch_test_macros.hpp>
 

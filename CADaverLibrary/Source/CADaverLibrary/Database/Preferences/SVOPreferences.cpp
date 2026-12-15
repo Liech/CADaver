@@ -39,11 +39,11 @@ nlohmann::json SVOPreferences::toJson() const
 
 void SVOPreferences::fromJson(const nlohmann::json& jsonObject)
 {
-    renderMode       = jsonObject.value("renderMode", 0);
-    minPixelSize     = jsonObject.value("minPixelSize", 1.0);
-    maxDepth         = jsonObject.value("maxDepth", -1);
-    rebuildRequested = jsonObject.value("rebuildRequested", false);
-    rebuildCounter   = jsonObject.value("rebuildCounter", static_cast<size_t>(0));
+    renderMode       = jsonObject.at("renderMode").get<int>();
+    minPixelSize     = jsonObject.at("minPixelSize").get<double>();
+    maxDepth         = jsonObject.at("maxDepth").get<int>();
+    rebuildRequested = jsonObject.at("rebuildRequested").get<bool>();
+    rebuildCounter   = jsonObject.at("rebuildCounter").get<size_t>();
     dirty            = true;
 }
 

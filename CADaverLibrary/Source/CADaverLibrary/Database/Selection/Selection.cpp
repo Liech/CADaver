@@ -1,4 +1,5 @@
 ﻿#include "Database/Selection/Selection.h"
+#include <cassert>
 
 Selection::Selection() {}
 
@@ -113,15 +114,12 @@ nlohmann::json Selection::toJson() const
 void Selection::fromJson(const nlohmann::json& jsonObject)
 {
     entries.clear();
-    int version = jsonObject.at("Version").get<int>();
-    if (version == 1)
+    assert(jsonObject.at("Version").get<int>() == 1);
+    for (const auto& item : jsonObject.at("entries"))
     {
-        for (const auto& item : jsonObject.at("entries"))
-        {
-            SelectionEntry entry;
-            entry.fromJson(item);
-            entries.emplace(entry.getTargetGuid(), std::move(entry));
-        }
+        SelectionEntry entry;
+        entry.fromJson(item);
+        entries.emplace(entry.getTargetGuid(), std::move(entry));
     }
     revision++;
 }

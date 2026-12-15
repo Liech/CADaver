@@ -1,8 +1,11 @@
 ﻿#include "Database/Asset/SkeletonAsset.h"
+#include <cassert>
 
 #include "Database/Port/Source/SkeletonSourcePort.h"
 #include "Database/Port/Target/AnimationTargetPort.h"
+#include <cassert>
 
+#include <cassert>
 #include <glm/glm.hpp>
 #include <glm/gtc/quaternion.hpp>
 #include <stdexcept>
@@ -87,11 +90,7 @@ void SkeletonAsset::fromJson(const nlohmann::json& json, const CADacomb::Resourc
     Asset::fromJson(json, resourceStore);
 
     const nlohmann::json& assetData = json.at("AssetData");
-    int                   version   = assetData.at("Version").get<int>();
-    if (version != 1)
-    {
-        throw std::runtime_error("Unsupported SkeletonAsset version");
-    }
+    assert(assetData.at("Version").get<int>() == 1);
 
     CADacomb::Animation::Skeleton loadedSkeleton;
     for (const nlohmann::json& jointJson : assetData.at("joints"))

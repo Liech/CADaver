@@ -1,7 +1,10 @@
 ﻿#include "Database/Asset/Resource/ColorTableResource.h"
+#include <cassert>
 
 #include "Database/Port/Source/ColorTableSourcePort.h"
+#include <cassert>
 
+#include <cassert>
 #include <stdexcept>
 
 ColorTableResource::ColorTableResource() {}
@@ -54,11 +57,7 @@ void ColorTableResource::fromJson(const nlohmann::json& json, const CADacomb::Re
     Asset::fromJson(json, resourceStore);
 
     const nlohmann::json& assetData = json.at("AssetData");
-    int                   version   = assetData.at("Version").get<int>();
-    if (version != 1)
-    {
-        throw std::runtime_error("Unsupported ColorTableResource version");
-    }
+    assert(assetData.at("Version").get<int>() == 1);
 
     colorTable = CADacomb::Interpolation::ColorTable::fromJson(assetData.at("ColorTable"));
     markModified();
@@ -66,7 +65,9 @@ void ColorTableResource::fromJson(const nlohmann::json& json, const CADacomb::Re
 
 #ifdef ISTESTPROJECT
 #include "CADacomb/Binary/Storage/MemoryResourceStore.h"
+#include <cassert>
 
+#include <cassert>
 #include <catch2/catch_approx.hpp>
 #include <catch2/catch_test_macros.hpp>
 

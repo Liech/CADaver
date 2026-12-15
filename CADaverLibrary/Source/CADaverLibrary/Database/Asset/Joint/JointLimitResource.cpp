@@ -1,8 +1,11 @@
 ﻿#include "Database/Asset/Joint/JointLimitResource.h"
+#include <cassert>
 
 #include "Database/Port/Joint/JointLimitSourcePort.h"
+#include <cassert>
 
 #include <algorithm>
+#include <cassert>
 #include <stdexcept>
 
 JointLimitResource::JointLimitResource() {}
@@ -104,11 +107,7 @@ void JointLimitResource::fromJson(const nlohmann::json& json, const CADacomb::Re
     Asset::fromJson(json, resourceStore);
 
     const nlohmann::json& assetData = json.at("AssetData");
-    int                   version   = assetData.at("Version").get<int>();
-    if (version != 1)
-    {
-        throw std::runtime_error("Unsupported JointLimitResource version");
-    }
+    assert(assetData.at("Version").get<int>() == 1);
 
     axis      = CADacomb::Physics::jointAxisFromString(assetData.at("Axis").get<std::string>());
     hardLimit = CADacomb::Physics::HardLimit(
@@ -125,7 +124,9 @@ void JointLimitResource::fromJson(const nlohmann::json& json, const CADacomb::Re
 
 #ifdef ISTESTPROJECT
 #include "CADacomb/Binary/Storage/MemoryResourceStore.h"
+#include <cassert>
 
+#include <cassert>
 #include <catch2/catch_approx.hpp>
 #include <catch2/catch_test_macros.hpp>
 

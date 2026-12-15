@@ -1,7 +1,10 @@
 ﻿#include "Database/Asset/Number/ConstantNumberAsset.h"
+#include <cassert>
 
 #include "Database/Port/Number/NumberSourcePort.h"
+#include <cassert>
 
+#include <cassert>
 #include <stdexcept>
 
 ConstantNumberAsset::ConstantNumberAsset() {}
@@ -56,11 +59,7 @@ void ConstantNumberAsset::fromJson(const nlohmann::json& json, const CADacomb::R
     Asset::fromJson(json, resourceStore);
 
     const nlohmann::json& assetData = json.at("AssetData");
-    int                   version   = assetData.at("Version").get<int>();
-    if (version != 1)
-    {
-        throw std::runtime_error("Unsupported ConstantNumberAsset version");
-    }
+    assert(assetData.at("Version").get<int>() == 1);
 
     value = assetData.at("Value").get<double>();
     markModified();
@@ -68,7 +67,9 @@ void ConstantNumberAsset::fromJson(const nlohmann::json& json, const CADacomb::R
 
 #ifdef ISTESTPROJECT
 #include "CADacomb/Binary/Storage/MemoryResourceStore.h"
+#include <cassert>
 
+#include <cassert>
 #include <catch2/catch_approx.hpp>
 #include <catch2/catch_test_macros.hpp>
 

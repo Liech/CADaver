@@ -1,8 +1,11 @@
 ﻿#include "Database/Asset/Geometry/VoxelAsset8Bit.h"
+#include <cassert>
 
 #include "CADacomb/Volume/SVO/SVOFile.h"
 #include "Database/Port/Target/ColorTableTargetPort.h"
+#include <cassert>
 
+#include <cassert>
 #include <sstream>
 #include <stdexcept>
 
@@ -102,48 +105,30 @@ void VoxelAsset8Bit::fromJson(const nlohmann::json& json, const CADacomb::Resour
     Asset::fromJson(json, resourceStore);
 
     const nlohmann::json& assetData = json.at("AssetData");
-    int                   version   = assetData.at("Version").get<int>();
-    if (version != 1)
-    {
-        throw std::runtime_error("Unsupported VoxelAsset8Bit version");
-    }
+    assert(assetData.at("Version").get<int>() == 1);
 
     const nlohmann::json& minJson = assetData.at("BoundsMin");
     const nlohmann::json& maxJson = assetData.at("BoundsMax");
     aabb                          = CADacomb::AABB3(glm::dvec3(minJson.at(0).get<double>(), minJson.at(1).get<double>(), minJson.at(2).get<double>()),
                                                     glm::dvec3(maxJson.at(0).get<double>(), maxJson.at(1).get<double>(), maxJson.at(2).get<double>()));
 
-    std::string resourceKey = assetData.at("ResourceKey").get<std::string>();
-    if (!resourceKey.empty())
-    {
-        std::vector<uint8_t>              bytes = resourceStore.read(resourceKey);
-        std::istringstream                stream(std::string(bytes.begin(), bytes.end()), std::ios::binary);
-        CADacomb::AABB3                   svoBounds;
-        std::unique_ptr<CADacomb::AnySVO> loaded = CADacomb::SVOFile::load(stream, svoBounds);
-        if (!loaded)
-        {
-            throw std::runtime_error("Failed to decode SVO resource: " + resourceKey);
-        }
-        auto* rawU8 = dynamic_cast<CADacomb::SVO<uint8_t>*>(loaded.get());
-        if (!rawU8)
-        {
-            throw std::runtime_error("Expected UInt8 SVO for VoxelAsset8Bit: " + resourceKey);
-        }
-        loaded.release();
-        svo = std::unique_ptr<CADacomb::SVO<uint8_t>>(rawU8);
-        markModified();
-    }
-    else
-    {
-        svo.reset();
-        markModified();
-    }
+    std::string                       resourceKey = assetData.at("ResourceKey").get<std::string>();
+    std::vector<uint8_t>              bytes       = resourceStore.read(resourceKey);
+    std::istringstream                stream(std::string(bytes.begin(), bytes.end()), std::ios::binary);
+    CADacomb::AABB3                   svoBounds;
+    std::unique_ptr<CADacomb::AnySVO> loaded = CADacomb::SVOFile::load(stream, svoBounds);
+    CADacomb::SVO<uint8_t>&           u8Ref  = dynamic_cast<CADacomb::SVO<uint8_t>&>(*loaded);
+    loaded.release();
+    svo = std::unique_ptr<CADacomb::SVO<uint8_t>>(&u8Ref);
+    markModified();
 }
 
 #ifdef ISTESTPROJECT
 #include "CADacomb/Binary/Storage/MemoryResourceStore.h"
 #include "CADacomb/Volume/MergeStrategy/MostPrevalentExceptMergeStrategy.h"
+#include <cassert>
 
+#include <cassert>
 #include <catch2/catch_test_macros.hpp>
 
 TEST_CASE("VoxelAsset8Bit/getSizeInBytes")

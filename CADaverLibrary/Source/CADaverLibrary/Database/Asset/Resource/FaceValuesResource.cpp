@@ -1,8 +1,11 @@
 ﻿#include "Database/Asset/Resource/FaceValuesResource.h"
+#include <cassert>
 
 #include "Database/Asset/Geometry/TriangulationAsset.h"
 #include "Database/Port/Source/FaceValuesSourcePort.h"
+#include <cassert>
 
+#include <cassert>
 #include <stdexcept>
 
 FaceValuesResource::FaceValuesResource()
@@ -145,11 +148,7 @@ void FaceValuesResource::fromJson(const nlohmann::json& json, const CADacomb::Re
     Asset::fromJson(json, resourceStore);
 
     const nlohmann::json& assetData = json.at("AssetData");
-    int                   version   = assetData.at("Version").get<int>();
-    if (version != 1)
-    {
-        throw std::runtime_error("Unsupported FaceValuesResource version");
-    }
+    assert(assetData.at("Version").get<int>() == 1);
 
     values           = assetData.at("values").get<std::vector<nlohmann::json>>();
     faceValueIndices = assetData.at("faceValueIndices").get<std::vector<uint32_t>>();
@@ -160,7 +159,9 @@ void FaceValuesResource::fromJson(const nlohmann::json& json, const CADacomb::Re
 
 #ifdef ISTESTPROJECT
 #include "CADacomb/Binary/Storage/MemoryResourceStore.h"
+#include <cassert>
 
+#include <cassert>
 #include <catch2/catch_test_macros.hpp>
 
 TEST_CASE("FaceValuesResource/TopologyCanConnectAndJsonRoundTrip")

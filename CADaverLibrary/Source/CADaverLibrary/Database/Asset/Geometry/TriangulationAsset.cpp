@@ -1,11 +1,14 @@
 ﻿#include "Database/Asset/Geometry/TriangulationAsset.h"
+#include <cassert>
 
 #include "Database/Port/Target/FaceValuesTargetPort.h"
 #include "Database/Port/Target/PhysicsTargetPort.h"
 #include "Database/Port/Target/SkinningTargetPort.h"
 #include "Database/Port/Target/TextureTargetPort.h"
 #include "Database/Port/Target/UVTargetPort.h"
+#include <cassert>
 
+#include <cassert>
 #include <sstream>
 #include <stdexcept>
 
@@ -101,38 +104,23 @@ void TriangulationAsset::fromJson(const nlohmann::json& json, const CADacomb::Re
     Asset::fromJson(json, resourceStore);
 
     const nlohmann::json& assetData = json.at("AssetData");
-    int                   version   = assetData.at("Version").get<int>();
-    if (version != 1)
-    {
-        throw std::runtime_error("Unsupported TriangulationAsset version");
-    }
+    assert(assetData.at("Version").get<int>() == 1);
 
     const nlohmann::json& colorJson = assetData.at("MeshColor");
     meshColor                       = glm::vec3(colorJson.at(0).get<float>(), colorJson.at(1).get<float>(), colorJson.at(2).get<float>());
 
-    std::string resourceKey = assetData.at("ResourceKey").get<std::string>();
-    if (!resourceKey.empty())
-    {
-        std::vector<uint8_t>                     bytes = resourceStore.read(resourceKey);
-        std::istringstream                       stream(std::string(bytes.begin(), bytes.end()), std::ios::binary);
-        std::unique_ptr<CADacomb::Triangulation> loaded = CADacomb::Triangulation::fromSTLStream(stream);
-        if (!loaded)
-        {
-            throw std::runtime_error("Failed to decode STL resource: " + resourceKey);
-        }
-        triangulation = std::move(loaded);
-    }
-    else
-    {
-        triangulation = std::make_unique<CADacomb::Triangulation>();
-    }
-
+    std::string          resourceKey = assetData.at("ResourceKey").get<std::string>();
+    std::vector<uint8_t> bytes       = resourceStore.read(resourceKey);
+    std::istringstream   stream(std::string(bytes.begin(), bytes.end()), std::ios::binary);
+    triangulation = CADacomb::Triangulation::fromSTLStream(stream);
     markModified();
 }
 
 #ifdef ISTESTPROJECT
 #include "CADacomb/Binary/Storage/MemoryResourceStore.h"
+#include <cassert>
 
+#include <cassert>
 #include <catch2/catch_approx.hpp>
 #include <catch2/catch_test_macros.hpp>
 

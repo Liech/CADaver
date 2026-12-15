@@ -1,7 +1,10 @@
 ﻿#include "Database/Asset/GradientAsset.h"
+#include <cassert>
 
 #include "Database/Port/Gradient/GradientSourcePort.h"
+#include <cassert>
 
+#include <cassert>
 #include <stdexcept>
 
 GradientAsset::GradientAsset() {}
@@ -59,11 +62,7 @@ void GradientAsset::fromJson(const nlohmann::json& json, const CADacomb::Resourc
     Asset::fromJson(json, resourceStore);
 
     const nlohmann::json& assetData = json.at("AssetData");
-    int                   version   = assetData.at("Version").get<int>();
-    if (version != 1)
-    {
-        throw std::runtime_error("Unsupported GradientAsset version");
-    }
+    assert(assetData.at("Version").get<int>() == 1);
 
     gradient = CADacomb::Interpolation::Gradient::fromJson(assetData.at("Gradient"));
     markModified();
@@ -138,7 +137,9 @@ CADacomb::Interpolation::InterpolationCurve GradientAsset::interpolationFromStri
 
 #ifdef ISTESTPROJECT
 #include "CADacomb/Binary/Storage/MemoryResourceStore.h"
+#include <cassert>
 
+#include <cassert>
 #include <catch2/catch_approx.hpp>
 #include <catch2/catch_test_macros.hpp>
 

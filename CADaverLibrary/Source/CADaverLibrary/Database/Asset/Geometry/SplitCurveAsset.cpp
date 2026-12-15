@@ -1,12 +1,15 @@
 ﻿#include "Database/Asset/Geometry/SplitCurveAsset.h"
+#include <cassert>
 
 #include "CADacomb/CAD/Curve/CurveSplitter.h"
 #include "Database/Asset/Geometry/CurveAsset.h"
 #include "Database/Port/Curve/CurveSourcePort.h"
 #include "Database/Port/Curve/CurveTargetPort.h"
 #include "Database/Project.h"
+#include <cassert>
 
 #include <algorithm>
+#include <cassert>
 #include <stdexcept>
 
 SplitCurveAsset::SplitCurveAsset() {}
@@ -235,11 +238,7 @@ void SplitCurveAsset::fromJson(const nlohmann::json& json, const CADacomb::Resou
     Asset::fromJson(json, resourceStore);
 
     const nlohmann::json& assetData = json.at("AssetData");
-    int                   version   = assetData.at("Version").get<int>();
-    if (version != 1)
-    {
-        throw std::runtime_error("Unsupported SplitCurveAsset version");
-    }
+    assert(assetData.at("Version").get<int>() == 1);
 
     splitMode = static_cast<CADacomb::CAD::CurveSplitMode>(assetData.at("SplitMode").get<int>());
     count     = std::max<size_t>(assetData.at("Count").get<size_t>(), 1);
@@ -267,7 +266,9 @@ CADacomb::CAD::CurveSplitMode SplitCurveAsset::modeFromString(const std::string&
 
 #ifdef ISTESTPROJECT
 #include "CADacomb/Binary/Storage/MemoryResourceStore.h"
+#include <cassert>
 
+#include <cassert>
 #include <catch2/catch_approx.hpp>
 #include <catch2/catch_test_macros.hpp>
 

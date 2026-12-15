@@ -1,4 +1,5 @@
 ﻿#include "Database/Asset/Joint/JointAsset.h"
+#include <cassert>
 
 #include "CADacomb/Scene/SceneGraph/Port/OriginPort.h"
 #include "CADacomb/Scene/SceneGraph/SceneGraph.h"
@@ -6,7 +7,9 @@
 #include "Database/Port/Joint/JointLimitTargetPort.h"
 #include "Database/Port/Joint/JointMotorTargetPort.h"
 #include "Database/Port/Joint/SingleBasePort.h"
+#include <cassert>
 
+#include <cassert>
 #include <stdexcept>
 
 JointAsset::JointAsset() {}
@@ -132,11 +135,7 @@ void JointAsset::fromJson(const nlohmann::json& json, const CADacomb::ResourceSt
     Asset::fromJson(json, resourceStore);
 
     const nlohmann::json& assetData = json.at("AssetData");
-    int                   version   = assetData.at("Version").get<int>();
-    if (version != 1)
-    {
-        throw std::runtime_error("Unsupported JointAsset version");
-    }
+    assert(assetData.at("Version").get<int>() == 1);
 
     preset    = CADacomb::Physics::jointPresetFromString(assetData.at("Preset").get<std::string>());
     swingType = CADacomb::Physics::jointSwingTypeFromString(assetData.at("SwingType").get<std::string>());
@@ -146,7 +145,9 @@ void JointAsset::fromJson(const nlohmann::json& json, const CADacomb::ResourceSt
 
 #ifdef ISTESTPROJECT
 #include "CADacomb/Binary/Storage/MemoryResourceStore.h"
+#include <cassert>
 
+#include <cassert>
 #include <catch2/catch_test_macros.hpp>
 
 TEST_CASE("JointAsset/PortsAndJsonRoundTrip")

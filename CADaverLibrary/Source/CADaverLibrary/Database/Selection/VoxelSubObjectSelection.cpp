@@ -1,4 +1,5 @@
 ﻿#include "Database/Selection/VoxelSubObjectSelection.h"
+#include <cassert>
 
 #include "Database/Selection/AnyTrueMergeStrategy.h"
 
@@ -291,18 +292,15 @@ nlohmann::json VoxelSubObjectSelection::toJson() const
 
 void VoxelSubObjectSelection::fromJson(const nlohmann::json& jsonObject)
 {
-    int      version   = jsonObject.at("Version").get<int>();
+    assert(jsonObject.at("Version").get<int>() == 1);
     uint32_t dimension = jsonObject.at("dimension").get<uint32_t>();
-    selectionSvo       = std::make_unique<CADacomb::SVO<bool>>(dimension > 0 ? dimension : 1, false, AnyTrueMergeStrategy::instance());
+    selectionSvo       = std::make_unique<CADacomb::SVO<bool>>(std::max<uint32_t>(dimension, 1), false, AnyTrueMergeStrategy::instance());
 
-    if (version == 1)
+    for (const auto& item : jsonObject.at("regions"))
     {
-        for (const auto& item : jsonObject.at("regions"))
-        {
-            glm::ivec3 offset(item.at(0).get<int>(), item.at(1).get<int>(), item.at(2).get<int>());
-            uint32_t   size = item.at(3).get<uint32_t>();
-            setRegion(offset, size, true);
-        }
+        glm::ivec3 offset(item.at(0).get<int>(), item.at(1).get<int>(), item.at(2).get<int>());
+        uint32_t   size = item.at(3).get<uint32_t>();
+        setRegion(offset, size, true);
     }
 }
 

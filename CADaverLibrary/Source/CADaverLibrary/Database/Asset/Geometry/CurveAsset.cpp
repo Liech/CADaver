@@ -1,12 +1,15 @@
 ﻿#include "Database/Asset/Geometry/CurveAsset.h"
+#include <cassert>
 
 #include "CADacomb/CAD/Interface/Topology/Edge.h"
 #include "CADacomb/CAD/Interface/Topology/Wire.h"
 #include "CADacomb/CAD/Sm/Kernel/KernelSm.h"
 #include "Database/Port/Curve/CurveSourcePort.h"
 #include "Database/Port/CurvePort.h"
+#include <cassert>
 
 #include <algorithm>
+#include <cassert>
 #include <cmath>
 #include <stdexcept>
 
@@ -318,11 +321,7 @@ void CurveAsset::fromJson(const nlohmann::json& json, const CADacomb::ResourceSt
     Asset::fromJson(json, resourceStore);
 
     const nlohmann::json& assetData = json.at("AssetData");
-    int                   version   = assetData.at("Version").get<int>();
-    if (version != 1)
-    {
-        throw std::runtime_error("Unsupported CurveAsset version");
-    }
+    assert(assetData.at("Version").get<int>() == 1);
 
     CurveKind               kind = KindFromString(assetData.at("CurveKind").get<std::string>());
     std::vector<glm::dvec3> pts;
@@ -341,7 +340,9 @@ void CurveAsset::fromJson(const nlohmann::json& json, const CADacomb::ResourceSt
 
 #ifdef ISTESTPROJECT
 #include "CADacomb/Binary/Storage/MemoryResourceStore.h"
+#include <cassert>
 
+#include <cassert>
 #include <catch2/catch_approx.hpp>
 #include <catch2/catch_test_macros.hpp>
 

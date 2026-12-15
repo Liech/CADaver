@@ -1,5 +1,7 @@
 ﻿#include "Database/Asset/NodeAsset.h"
+#include <cassert>
 
+#include <cassert>
 #include <stdexcept>
 
 NodeAsset::NodeAsset()
@@ -33,16 +35,14 @@ void NodeAsset::fromJson(const nlohmann::json& json, const CADacomb::ResourceSto
     Asset::fromJson(json, resourceStore);
 
     const nlohmann::json& assetData = json.at("AssetData");
-    int                   version   = assetData.at("Version").get<int>();
-    if (version != 1)
-    {
-        throw std::runtime_error("Unsupported NodeAsset version");
-    }
+    assert(assetData.at("Version").get<int>() == 1);
 }
 
 #ifdef ISTESTPROJECT
 #include "CADacomb/Binary/Storage/MemoryResourceStore.h"
+#include <cassert>
 
+#include <cassert>
 #include <catch2/catch_test_macros.hpp>
 
 TEST_CASE("NodeAsset/TypePortsAndJsonRoundTrip")

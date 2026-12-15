@@ -1,8 +1,11 @@
 ﻿#include "Database/Asset/VectorGraphicsAsset.h"
+#include <cassert>
 
 #include "CADacomb/VectorGraphics/Svg/SvgReader.h"
 #include "CADacomb/VectorGraphics/Svg/SvgWriter.h"
+#include <cassert>
 
+#include <cassert>
 #include <stdexcept>
 
 VectorGraphicsAsset::VectorGraphicsAsset()
@@ -101,23 +104,12 @@ void VectorGraphicsAsset::fromJson(const nlohmann::json& json, const CADacomb::R
     Asset::fromJson(json, resourceStore);
 
     const nlohmann::json& assetData = json.at("AssetData");
-    int                   version   = assetData.at("Version").get<int>();
-    if (version != 1)
-    {
-        throw std::runtime_error("Unsupported VectorGraphicsAsset version");
-    }
+    assert(assetData.at("Version").get<int>() == 1);
 
-    std::string resourceKey = assetData.at("ResourceKey").get<std::string>();
-    if (!resourceKey.empty())
-    {
-        std::vector<uint8_t> bytes = resourceStore.read(resourceKey);
-        std::string          svgContent(bytes.begin(), bytes.end());
-        vectorGraphics = std::make_shared<CADacomb::VectorGraphics::VectorGraphics>(CADacomb::VectorGraphics::SvgReader::loadFromString(svgContent));
-    }
-    else
-    {
-        vectorGraphics = std::make_shared<CADacomb::VectorGraphics::VectorGraphics>();
-    }
+    std::string          resourceKey = assetData.at("ResourceKey").get<std::string>();
+    std::vector<uint8_t> bytes       = resourceStore.read(resourceKey);
+    std::string          svgContent(bytes.begin(), bytes.end());
+    vectorGraphics = std::make_shared<CADacomb::VectorGraphics::VectorGraphics>(CADacomb::VectorGraphics::SvgReader::loadFromString(svgContent));
 
     const nlohmann::json& sizeJson = assetData.at("WorldSize");
     worldSize                      = glm::dvec2(sizeJson.at(0).get<double>(), sizeJson.at(1).get<double>());
@@ -127,7 +119,9 @@ void VectorGraphicsAsset::fromJson(const nlohmann::json& json, const CADacomb::R
 
 #ifdef ISTESTPROJECT
 #include "CADacomb/Binary/Storage/MemoryResourceStore.h"
+#include <cassert>
 
+#include <cassert>
 #include <catch2/catch_approx.hpp>
 #include <catch2/catch_test_macros.hpp>
 

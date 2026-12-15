@@ -1,8 +1,11 @@
 ﻿#include "Database/Asset/Resource/AnimationResource.h"
+#include <cassert>
 
 #include "CADacomb/Animation/KeyframeAnimation/InterpolationMode.h"
 #include "Database/Port/Source/AnimationSourcePort.h"
+#include <cassert>
 
+#include <cassert>
 #include <stdexcept>
 
 AnimationResource::AnimationResource() {}
@@ -114,11 +117,7 @@ void AnimationResource::fromJson(const nlohmann::json& json, const CADacomb::Res
     Asset::fromJson(json, resourceStore);
 
     const nlohmann::json& assetData = json.at("AssetData");
-    int                   version   = assetData.at("Version").get<int>();
-    if (version != 1)
-    {
-        throw std::runtime_error("Unsupported AnimationResource version");
-    }
+    assert(assetData.at("Version").get<int>() == 1);
 
     looping = assetData.at("looping").get<bool>();
 

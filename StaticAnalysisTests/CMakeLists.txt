@@ -40,6 +40,8 @@ set(Source_Files
     "Source/FolderMaxFilesStaticTest.cpp"
     "Source/CommandSetInputStaticTest.h"
     "Source/CommandSetInputStaticTest.cpp"
+    "Source/FromJsonStaticTest.h"
+    "Source/FromJsonStaticTest.cpp"
 )
 source_group("Source" FILES ${Source_Files})
 

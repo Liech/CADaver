@@ -1,4 +1,5 @@
 ﻿#include "Database/Selection/CadFaceSubObjectSelection.h"
+#include <cassert>
 
 CadFaceSubObjectSelection::CadFaceSubObjectSelection() {}
 
@@ -67,13 +68,10 @@ nlohmann::json CadFaceSubObjectSelection::toJson() const
 void CadFaceSubObjectSelection::fromJson(const nlohmann::json& jsonObject)
 {
     faceIndices.clear();
-    int version = jsonObject.at("Version").get<int>();
-    if (version == 1)
+    assert(jsonObject.at("Version").get<int>() == 1);
+    for (const auto& item : jsonObject.at("indices"))
     {
-        for (const auto& item : jsonObject.at("indices"))
-        {
-            faceIndices.insert(item.get<size_t>());
-        }
+        faceIndices.insert(item.get<size_t>());
     }
 }
 

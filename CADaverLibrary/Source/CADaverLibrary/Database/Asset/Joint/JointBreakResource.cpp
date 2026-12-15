@@ -1,7 +1,10 @@
 ﻿#include "Database/Asset/Joint/JointBreakResource.h"
+#include <cassert>
 
 #include "Database/Port/Joint/JointBreakSourcePort.h"
+#include <cassert>
 
+#include <cassert>
 #include <stdexcept>
 
 JointBreakResource::JointBreakResource() {}
@@ -63,11 +66,7 @@ void JointBreakResource::fromJson(const nlohmann::json& json, const CADacomb::Re
     Asset::fromJson(json, resourceStore);
 
     const nlohmann::json& assetData = json.at("AssetData");
-    int                   version   = assetData.at("Version").get<int>();
-    if (version != 1)
-    {
-        throw std::runtime_error("Unsupported JointBreakResource version");
-    }
+    assert(assetData.at("Version").get<int>() == 1);
 
     breakConfig.setEnabled(assetData.at("Enabled").get<bool>());
     breakConfig.setMaxForce(assetData.at("MaxForce").get<double>());
@@ -77,7 +76,9 @@ void JointBreakResource::fromJson(const nlohmann::json& json, const CADacomb::Re
 
 #ifdef ISTESTPROJECT
 #include "CADacomb/Binary/Storage/MemoryResourceStore.h"
+#include <cassert>
 
+#include <cassert>
 #include <catch2/catch_approx.hpp>
 #include <catch2/catch_test_macros.hpp>
 

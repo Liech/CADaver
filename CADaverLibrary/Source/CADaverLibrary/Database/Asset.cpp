@@ -1,5 +1,7 @@
 ﻿#include "Database/Asset.h"
+#include <cassert>
 
+#include <cassert>
 #include <stdexcept>
 
 Asset::Asset()
@@ -57,11 +59,7 @@ void Asset::fromJson(const nlohmann::json& json, const CADacomb::ResourceStore& 
     CADacomb::Scene::Asset::fromJson(json, resourceStore);
 
     const nlohmann::json& cadaverJson = json.at("CadaverAsset");
-    int                   version     = cadaverJson.at("Version").get<int>();
-    if (version != 1)
-    {
-        throw std::runtime_error("Unsupported CadaverAsset version");
-    }
+    assert(cadaverJson.at("Version").get<int>() == 1);
 
     visible = cadaverJson.at("Visible").get<bool>();
     markModified();
@@ -69,7 +67,9 @@ void Asset::fromJson(const nlohmann::json& json, const CADacomb::ResourceStore& 
 
 #ifdef ISTESTPROJECT
 #include "CADacomb/Binary/Storage/MemoryResourceStore.h"
+#include <cassert>
 
+#include <cassert>
 #include <catch2/catch_test_macros.hpp>
 
 class MockAsset : public Asset

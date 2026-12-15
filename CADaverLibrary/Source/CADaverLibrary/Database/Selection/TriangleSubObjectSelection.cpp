@@ -1,4 +1,5 @@
 ﻿#include "Database/Selection/TriangleSubObjectSelection.h"
+#include <cassert>
 
 TriangleSubObjectSelection::TriangleSubObjectSelection() {}
 
@@ -67,13 +68,10 @@ nlohmann::json TriangleSubObjectSelection::toJson() const
 void TriangleSubObjectSelection::fromJson(const nlohmann::json& jsonObject)
 {
     triangleIndices.clear();
-    int version = jsonObject.at("Version").get<int>();
-    if (version == 1)
+    assert(jsonObject.at("Version").get<int>() == 1);
+    for (const auto& item : jsonObject.at("indices"))
     {
-        for (const auto& item : jsonObject.at("indices"))
-        {
-            triangleIndices.insert(item.get<size_t>());
-        }
+        triangleIndices.insert(item.get<size_t>());
     }
 }
 

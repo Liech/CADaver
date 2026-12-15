@@ -1,4 +1,5 @@
 ﻿#include "Database/Selection/SelectionEntry.h"
+#include <cassert>
 
 #include "Database/Selection/SubObjectSelection.h"
 #include "Database/Selection/SubObjectSelectionFactory.h"
@@ -147,20 +148,12 @@ nlohmann::json SelectionEntry::toJson() const
 
 void SelectionEntry::fromJson(const nlohmann::json& jsonObject)
 {
-    int version = jsonObject.at("Version").get<int>();
+    assert(jsonObject.at("Version").get<int>() == 1);
     subObjects.clear();
-
-    if (version == 1)
+    targetGuid = CADacomb::GUID(jsonObject.at("targetGuid").get<std::string>());
+    for (const auto& item : jsonObject.at("subObjects"))
     {
-        targetGuid = CADacomb::GUID(jsonObject.at("targetGuid").get<std::string>());
-        for (const auto& item : jsonObject.at("subObjects"))
-        {
-            auto subObject = SubObjectSelectionFactory::fromJson(item);
-            if (subObject)
-            {
-                subObjects.push_back(std::move(subObject));
-            }
-        }
+        subObjects.push_back(SubObjectSelectionFactory::fromJson(item));
     }
 }
 

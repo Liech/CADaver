@@ -1,7 +1,10 @@
 ﻿#include "Database/Asset/Resource/TextureResource.h"
+#include <cassert>
 
 #include "Database/Port/Source/TextureSourcePort.h"
+#include <cassert>
 
+#include <cassert>
 #include <stdexcept>
 
 TextureResource::TextureResource()
@@ -72,34 +75,19 @@ void TextureResource::fromJson(const nlohmann::json& json, const CADacomb::Resou
     Asset::fromJson(json, resourceStore);
 
     const nlohmann::json& assetData = json.at("AssetData");
-    int                   version   = assetData.at("Version").get<int>();
-    if (version != 1)
-    {
-        throw std::runtime_error("Unsupported TextureResource version");
-    }
+    assert(assetData.at("Version").get<int>() == 1);
 
-    std::string resourceKey = assetData.at("ResourceKey").get<std::string>();
-    if (!resourceKey.empty())
-    {
-        std::vector<uint8_t>                        bytes  = resourceStore.read(resourceKey);
-        std::shared_ptr<CADacomb::Texture::Texture> loaded = std::make_shared<CADacomb::Texture::Texture>(CADacomb::Texture::Texture::loadFromMemory(bytes));
-        if (loaded->isEmpty())
-        {
-            throw std::runtime_error("Failed to decode PNG resource: " + resourceKey);
-        }
-        texture = std::move(loaded);
-    }
-    else
-    {
-        texture = std::make_shared<CADacomb::Texture::Texture>();
-    }
-
+    std::string          resourceKey = assetData.at("ResourceKey").get<std::string>();
+    std::vector<uint8_t> bytes       = resourceStore.read(resourceKey);
+    texture                          = std::make_shared<CADacomb::Texture::Texture>(CADacomb::Texture::Texture::loadFromMemory(bytes));
     markModified();
 }
 
 #ifdef ISTESTPROJECT
 #include "CADacomb/Binary/Storage/MemoryResourceStore.h"
+#include <cassert>
 
+#include <cassert>
 #include <catch2/catch_test_macros.hpp>
 
 TEST_CASE("TextureResource/PortsAndJsonRoundTrip")

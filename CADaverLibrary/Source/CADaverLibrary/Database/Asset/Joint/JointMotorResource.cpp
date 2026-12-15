@@ -1,7 +1,10 @@
 ﻿#include "Database/Asset/Joint/JointMotorResource.h"
+#include <cassert>
 
 #include "Database/Port/Joint/JointMotorSourcePort.h"
+#include <cassert>
 
+#include <cassert>
 #include <stdexcept>
 
 JointMotorResource::JointMotorResource() {}
@@ -78,11 +81,7 @@ void JointMotorResource::fromJson(const nlohmann::json& json, const CADacomb::Re
     Asset::fromJson(json, resourceStore);
 
     const nlohmann::json& assetData = json.at("AssetData");
-    int                   version   = assetData.at("Version").get<int>();
-    if (version != 1)
-    {
-        throw std::runtime_error("Unsupported JointMotorResource version");
-    }
+    assert(assetData.at("Version").get<int>() == 1);
 
     axis = CADacomb::Physics::jointAxisFromString(assetData.at("Axis").get<std::string>());
     motor.setMode(CADacomb::Physics::jointMotorModeFromString(assetData.at("Mode").get<std::string>()));
@@ -96,7 +95,9 @@ void JointMotorResource::fromJson(const nlohmann::json& json, const CADacomb::Re
 
 #ifdef ISTESTPROJECT
 #include "CADacomb/Binary/Storage/MemoryResourceStore.h"
+#include <cassert>
 
+#include <cassert>
 #include <catch2/catch_approx.hpp>
 #include <catch2/catch_test_macros.hpp>
 

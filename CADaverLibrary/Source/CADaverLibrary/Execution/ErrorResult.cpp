@@ -1,10 +1,16 @@
 ﻿#include "Execution/ErrorResult.h"
+#include <cassert>
 
 #include <stdexcept>
 
 ErrorResult::ErrorResult() {}
 
-ErrorResult::ErrorResult(const std::string& command, const std::string& errorType, const std::string& message) : command(command), errorType(errorType), message(message) {}
+ErrorResult::ErrorResult(const std::string& command, const std::string& errorType, const std::string& message)
+  : command(command)
+  , errorType(errorType)
+  , message(message)
+{
+}
 
 ErrorResult::~ErrorResult() {}
 
@@ -51,11 +57,7 @@ nlohmann::json ErrorResult::toJson() const
 
 void ErrorResult::fromJson(const nlohmann::json& j)
 {
-    int version = j.at("version").get<int>();
-    if (version != 1)
-    {
-        throw std::runtime_error("Unsupported ErrorResult version");
-    }
+    assert(j.at("version").get<int>() == 1);
 
     command   = j.at("command").get<std::string>();
     errorType = j.at("errorType").get<std::string>();

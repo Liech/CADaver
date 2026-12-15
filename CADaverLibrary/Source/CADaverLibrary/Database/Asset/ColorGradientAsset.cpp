@@ -1,7 +1,10 @@
 ﻿#include "Database/Asset/ColorGradientAsset.h"
+#include <cassert>
 
 #include "Database/Port/Gradient/ColorGradientSourcePort.h"
+#include <cassert>
 
+#include <cassert>
 #include <stdexcept>
 
 ColorGradientAsset::ColorGradientAsset() {}
@@ -59,11 +62,7 @@ void ColorGradientAsset::fromJson(const nlohmann::json& json, const CADacomb::Re
     Asset::fromJson(json, resourceStore);
 
     const nlohmann::json& assetData = json.at("AssetData");
-    int                   version   = assetData.at("Version").get<int>();
-    if (version != 1)
-    {
-        throw std::runtime_error("Unsupported ColorGradientAsset version");
-    }
+    assert(assetData.at("Version").get<int>() == 1);
 
     colorGradient = CADacomb::Interpolation::ColorGradient::fromJson(assetData.at("ColorGradient"));
     markModified();
@@ -120,7 +119,9 @@ CADacomb::Interpolation::ColorInterpolation ColorGradientAsset::colorSpaceFromSt
 
 #ifdef ISTESTPROJECT
 #include "CADacomb/Binary/Storage/MemoryResourceStore.h"
+#include <cassert>
 
+#include <cassert>
 #include <catch2/catch_approx.hpp>
 #include <catch2/catch_test_macros.hpp>
 

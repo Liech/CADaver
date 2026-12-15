@@ -1,5 +1,7 @@
 ﻿#include "Database/Preferences/SdfPreferences.h"
+#include <cassert>
 
+#include <cassert>
 #include <stdexcept>
 
 SdfPreferences::SdfPreferences() {}
@@ -30,11 +32,7 @@ nlohmann::json SdfPreferences::toJson() const
 
 void SdfPreferences::fromJson(const nlohmann::json& jsonObject)
 {
-    int version = jsonObject.at("Version").get<int>();
-    if (version != 1)
-    {
-        throw std::runtime_error("Unsupported SdfPreferences version");
-    }
+    assert(jsonObject.at("Version").get<int>() == 1);
 
     maxSteps        = jsonObject.at("maxSteps").get<int>();
     hitEpsilon      = jsonObject.at("hitEpsilon").get<double>();
@@ -94,6 +92,7 @@ void SdfPreferences::setAmbientStrength(double strength)
 }
 
 #ifdef ISTESTPROJECT
+#include <cassert>
 #include <catch2/catch_approx.hpp>
 #include <catch2/catch_test_macros.hpp>
 

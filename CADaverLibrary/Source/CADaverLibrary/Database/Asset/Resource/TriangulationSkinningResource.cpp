@@ -1,10 +1,13 @@
 ﻿#include "Database/Asset/Resource/TriangulationSkinningResource.h"
+#include <cassert>
 
 #include "Database/Asset/Geometry/TriangulationAsset.h"
 #include "Database/Asset/SkeletonAsset.h"
 #include "Database/Port/Source/SkinningSourcePort.h"
 #include "Database/Port/Target/SkeletonTargetPort.h"
+#include <cassert>
 
+#include <cassert>
 #include <stdexcept>
 
 TriangulationSkinningResource::TriangulationSkinningResource() {}
@@ -108,11 +111,7 @@ void TriangulationSkinningResource::fromJson(const nlohmann::json& json, const C
     Asset::fromJson(json, resourceStore);
 
     const nlohmann::json& assetData = json.at("AssetData");
-    int                   version   = assetData.at("Version").get<int>();
-    if (version != 1)
-    {
-        throw std::runtime_error("Unsupported TriangulationSkinningResource version");
-    }
+    assert(assetData.at("Version").get<int>() == 1);
 
     const nlohmann::json& indicesArray = assetData.at("jointIndices");
     const nlohmann::json& weightsArray = assetData.at("weights");

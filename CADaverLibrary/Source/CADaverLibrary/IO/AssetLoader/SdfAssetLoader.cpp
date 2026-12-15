@@ -1,9 +1,12 @@
 ﻿#include "IO/AssetLoader/SdfAssetLoader.h"
+#include <cassert>
 
 #include "CADacomb/Formula/Formula.h"
 #include "Database/Asset/Geometry/SdfAsset.h"
 #include "Utility/IOValueGrabber.h"
+#include <cassert>
 
+#include <cassert>
 #include <nlohmann/json.hpp>
 #include <stdexcept>
 #include <vector>
@@ -20,12 +23,8 @@ std::shared_ptr<Asset> SdfAssetLoader::load(const std::string& name, const Polyg
         return nullptr;
     }
 
-    nlohmann::json json    = nlohmann::json::parse(bytes.begin(), bytes.end());
-    int            version = json.at("Version").get<int>();
-    if (version != 1)
-    {
-        throw std::runtime_error("Unsupported SdfAsset file version");
-    }
+    nlohmann::json json = nlohmann::json::parse(bytes.begin(), bytes.end());
+    assert(json.at("Version").get<int>() == 1);
 
     CADacomb::Formula formula = CADacomb::Formula::fromJson(json.at("Formula"));
 

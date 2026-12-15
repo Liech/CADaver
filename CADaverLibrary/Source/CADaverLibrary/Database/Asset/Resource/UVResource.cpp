@@ -1,8 +1,11 @@
 ﻿#include "Database/Asset/Resource/UVResource.h"
+#include <cassert>
 
 #include "Database/Asset/Geometry/TriangulationAsset.h"
 #include "Database/Port/Source/UVSourcePort.h"
+#include <cassert>
 
+#include <cassert>
 #include <stdexcept>
 
 UVResource::UVResource() {}
@@ -77,11 +80,7 @@ void UVResource::fromJson(const nlohmann::json& json, const CADacomb::ResourceSt
     Asset::fromJson(json, resourceStore);
 
     const nlohmann::json& assetData = json.at("AssetData");
-    int                   version   = assetData.at("Version").get<int>();
-    if (version != 1)
-    {
-        throw std::runtime_error("Unsupported UVResource version");
-    }
+    assert(assetData.at("Version").get<int>() == 1);
 
     const nlohmann::json& uvArray     = assetData.at("uvs");
     size_t                cornerCount = uvArray.size() / 2;
@@ -96,7 +95,9 @@ void UVResource::fromJson(const nlohmann::json& json, const CADacomb::ResourceSt
 
 #ifdef ISTESTPROJECT
 #include "CADacomb/Binary/Storage/MemoryResourceStore.h"
+#include <cassert>
 
+#include <cassert>
 #include <catch2/catch_approx.hpp>
 #include <catch2/catch_test_macros.hpp>
 

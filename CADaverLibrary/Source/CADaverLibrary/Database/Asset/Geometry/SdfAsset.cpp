@@ -1,4 +1,5 @@
 ﻿#include "Database/Asset/Geometry/SdfAsset.h"
+#include <cassert>
 
 #include "CADacomb/Scene/SceneGraph/ConnectionMode.h"
 #include "CADacomb/Scene/SceneGraph/Port/Port.h"
@@ -11,8 +12,10 @@
 #include "Database/Port/Gradient/GradientTargetPort.h"
 #include "Database/Port/Number/NumberTargetPort.h"
 #include "Database/Project.h"
+#include <cassert>
 
 #include <algorithm>
+#include <cassert>
 #include <stdexcept>
 #include <utility>
 
@@ -234,11 +237,7 @@ void SdfAsset::fromJson(const nlohmann::json& json, const CADacomb::ResourceStor
     Asset::fromJson(json, resourceStore);
 
     const nlohmann::json& assetData = json.at("AssetData");
-    int                   version   = assetData.at("Version").get<int>();
-    if (version != 1)
-    {
-        throw std::runtime_error("Unsupported SdfAsset version");
-    }
+    assert(assetData.at("Version").get<int>() == 1);
 
     sdf.setFormula(CADacomb::Formula::fromJson(assetData.at("Formula")));
 
@@ -252,7 +251,9 @@ void SdfAsset::fromJson(const nlohmann::json& json, const CADacomb::ResourceStor
 
 #ifdef ISTESTPROJECT
 #include "CADacomb/Binary/Storage/MemoryResourceStore.h"
+#include <cassert>
 
+#include <cassert>
 #include <catch2/catch_approx.hpp>
 #include <catch2/catch_test_macros.hpp>
 

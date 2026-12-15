@@ -1,8 +1,11 @@
 ﻿#include "Database/Asset/TextNoteAsset.h"
+#include <cassert>
 
 #include "CADacomb/Scene/SceneGraph/Port/OriginPort.h"
 #include "Database/Port/Source/TextSourcePort.h"
+#include <cassert>
 
+#include <cassert>
 #include <stdexcept>
 
 TextNoteAsset::TextNoteAsset() {}
@@ -60,11 +63,7 @@ void TextNoteAsset::fromJson(const nlohmann::json& json, const CADacomb::Resourc
     Asset::fromJson(json, resourceStore);
 
     const nlohmann::json& assetData = json.at("AssetData");
-    int                   version   = assetData.at("Version").get<int>();
-    if (version != 1)
-    {
-        throw std::runtime_error("Unsupported TextNoteAsset version");
-    }
+    assert(assetData.at("Version").get<int>() == 1);
 
     text = assetData.at("Text").get<std::string>();
     markModified();
@@ -72,7 +71,9 @@ void TextNoteAsset::fromJson(const nlohmann::json& json, const CADacomb::Resourc
 
 #ifdef ISTESTPROJECT
 #include "CADacomb/Binary/Storage/MemoryResourceStore.h"
+#include <cassert>
 
+#include <cassert>
 #include <catch2/catch_test_macros.hpp>
 
 TEST_CASE("TextNoteAsset/PortsAndJsonRoundTrip")

@@ -1,4 +1,5 @@
 ﻿#include "IO/ProjectArchive.h"
+#include <cassert>
 
 #include "CADacomb/Binary/Storage/ZipResourceStore.h"
 #include "Database/Asset.h"
@@ -6,7 +7,9 @@
 #include "Database/Database.h"
 #include "Database/Port/CadaverPorts.h"
 #include "Utility/IOValueGrabber.h"
+#include <cassert>
 
+#include <cassert>
 #include <nlohmann/json.hpp>
 #include <stdexcept>
 #include <string>
@@ -56,11 +59,7 @@ void ProjectArchive::loadFromBytes(const std::vector<uint8_t>& bytes, Database& 
         throw std::runtime_error("Invalid project archive format");
     }
 
-    int version = projectJson.at("Version").get<int>();
-    if (version != 1)
-    {
-        throw std::runtime_error("Unsupported project archive version");
-    }
+    assert(projectJson.at("Version").get<int>() == 1);
 
     CadaverAssetFactory               assetFactory;
     CADacomb::SceneGraph::PortFactory portFactory = CadaverPorts::createPortFactory();
@@ -96,7 +95,9 @@ bool ProjectArchive::load(const Polyglot::Node& source, Database& database) cons
 #include "Database/Asset/Geometry/TriangulationAsset.h"
 #include "Database/Asset/TextNoteAsset.h"
 #include "Database/Selection/SelectionEntry.h"
+#include <cassert>
 
+#include <cassert>
 #include <catch2/catch_approx.hpp>
 #include <catch2/catch_test_macros.hpp>
 #include <glm/gtc/matrix_transform.hpp>

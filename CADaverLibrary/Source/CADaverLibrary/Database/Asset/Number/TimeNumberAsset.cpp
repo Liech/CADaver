@@ -1,7 +1,10 @@
 ﻿#include "Database/Asset/Number/TimeNumberAsset.h"
+#include <cassert>
 
 #include "Database/Port/Number/NumberSourcePort.h"
+#include <cassert>
 
+#include <cassert>
 #include <stdexcept>
 
 TimeNumberAsset::TimeNumberAsset() {}
@@ -44,18 +47,16 @@ void TimeNumberAsset::fromJson(const nlohmann::json& json, const CADacomb::Resou
     Asset::fromJson(json, resourceStore);
 
     const nlohmann::json& assetData = json.at("AssetData");
-    int                   version   = assetData.at("Version").get<int>();
-    if (version != 1)
-    {
-        throw std::runtime_error("Unsupported TimeNumberAsset version");
-    }
+    assert(assetData.at("Version").get<int>() == 1);
 
     markModified();
 }
 
 #ifdef ISTESTPROJECT
 #include "CADacomb/Binary/Storage/MemoryResourceStore.h"
+#include <cassert>
 
+#include <cassert>
 #include <catch2/catch_test_macros.hpp>
 
 TEST_CASE("TimeNumberAsset/JsonRoundTrip")

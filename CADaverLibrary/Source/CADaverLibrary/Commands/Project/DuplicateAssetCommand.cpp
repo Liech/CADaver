@@ -232,10 +232,19 @@ std::vector<CADacomb::GUID> DuplicateAssetCommand::collectSubtree(const CADacomb
 TEST_CASE("DuplicateAssetCommand/DuplicatesSubtreeAsFreeNodeWithUndoRedo")
 {
     Database database;
-    auto     parentAsset = std::make_shared<TriangulationAsset>();
+    auto     makeTriangleMesh = []()
+    {
+        auto tri      = std::make_unique<CADacomb::Triangulation>();
+        tri->vertices = { glm::dvec3(0.0, 0.0, 0.0), glm::dvec3(1.0, 0.0, 0.0), glm::dvec3(0.0, 1.0, 0.0) };
+        tri->indices  = { 0, 1, 2 };
+        return tri;
+    };
+    auto parentAsset = std::make_shared<TriangulationAsset>();
     parentAsset->setName("Parent");
+    parentAsset->setTriangulation(makeTriangleMesh());
     auto childAsset = std::make_shared<TriangulationAsset>();
     childAsset->setName("Child");
+    childAsset->setTriangulation(makeTriangleMesh());
 
     database.getProject().addAsset(parentAsset);
     database.getProject().addAsset(childAsset);

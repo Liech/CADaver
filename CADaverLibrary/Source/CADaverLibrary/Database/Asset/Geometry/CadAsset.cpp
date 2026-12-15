@@ -1,10 +1,13 @@
 ﻿#include "Database/Asset/Geometry/CadAsset.h"
+#include <cassert>
 
 #include "CADacomb/CAD/Interface/Kernel/TessellationOptions.h"
 #include "CADacomb/CAD/Interface/Topology/Shape.h"
 #include "CADacomb/CAD/Sm/Kernel/KernelSm.h"
 #include "Database/Port/Target/PhysicsTargetPort.h"
+#include <cassert>
 
+#include <cassert>
 #include <sstream>
 #include <stdexcept>
 
@@ -141,41 +144,25 @@ void CadAsset::fromJson(const nlohmann::json& json, const CADacomb::ResourceStor
     Asset::fromJson(json, resourceStore);
 
     const nlohmann::json& assetData = json.at("AssetData");
-    int                   version   = assetData.at("Version").get<int>();
-    if (version != 1)
-    {
-        throw std::runtime_error("Unsupported CadAsset version");
-    }
+    assert(assetData.at("Version").get<int>() == 1);
 
     const nlohmann::json& colorJson = assetData.at("MeshColor");
     meshColor                       = glm::vec3(colorJson.at(0).get<float>(), colorJson.at(1).get<float>(), colorJson.at(2).get<float>());
 
-    std::string resourceKey = assetData.at("ResourceKey").get<std::string>();
-    if (!resourceKey.empty())
-    {
-        std::vector<uint8_t>                               bytes = resourceStore.read(resourceKey);
-        std::istringstream                                 stream(std::string(bytes.begin(), bytes.end()), std::ios::binary);
-        CADacomb::CAD::KernelSm                            kernel;
-        std::vector<std::unique_ptr<CADacomb::CAD::Shape>> shapes = kernel.getStepIO().loadStepStream(stream);
-
-        if (shapes.empty() || !shapes[0])
-        {
-            throw std::runtime_error("Failed to decode STEP resource: " + resourceKey);
-        }
-        setCadShape(std::shared_ptr<CADacomb::CAD::Shape>(std::move(shapes[0])));
-    }
-    else
-    {
-        cadShape.reset();
-        triangulation = std::make_unique<CADacomb::Triangulation>();
-        markModified();
-    }
+    std::string                                        resourceKey = assetData.at("ResourceKey").get<std::string>();
+    std::vector<uint8_t>                               bytes       = resourceStore.read(resourceKey);
+    std::istringstream                                 stream(std::string(bytes.begin(), bytes.end()), std::ios::binary);
+    CADacomb::CAD::KernelSm                            kernel;
+    std::vector<std::unique_ptr<CADacomb::CAD::Shape>> shapes = kernel.getStepIO().loadStepStream(stream);
+    setCadShape(std::shared_ptr<CADacomb::CAD::Shape>(std::move(shapes.at(0))));
 }
 
 #ifdef ISTESTPROJECT
 #include "CADacomb/Binary/Storage/MemoryResourceStore.h"
 #include "CADacomb/CAD/Interface/Topology/Solid.h"
+#include <cassert>
 
+#include <cassert>
 #include <catch2/catch_approx.hpp>
 #include <catch2/catch_test_macros.hpp>
 
