@@ -63,9 +63,10 @@ Polyglot::Node UpdateSdfAssetCommand::execute(Database& database)
         return createErrorResponse("NotSdfAsset", "Asset is not an SdfAsset");
     }
 
+    CADacomb::FormulaBindings     bindings = sdfAsset->resolveBindings(database.getProject(), database.getCurrentTime());
     CADacomb::FormulaLuaEvaluator evaluator;
     std::string                   error;
-    if (!evaluator.compile(newSdf.getFormula(), error))
+    if (!evaluator.compile(newSdf.getFormula(), bindings, error))
     {
         return createErrorResponse("InvalidFormula", error.empty() ? "Failed to compile SDF formula" : error);
     }

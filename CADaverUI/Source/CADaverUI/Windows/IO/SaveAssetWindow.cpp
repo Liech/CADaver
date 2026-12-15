@@ -146,9 +146,14 @@ void SaveAssetWindow::browseFile()
         dialog.addFilter("SVG Vector Graphics", { "svg" });
         dialog.setSaveFileName(defaultName + ".svg");
     }
+    else if (assetType == "Sdf")
+    {
+        dialog.addFilter("SDF File", { "sdf" });
+        dialog.setSaveFileName(defaultName + ".sdf");
+    }
     else
     {
-        dialog.addFilter("All Supported Assets", { "step", "stp", "stl", "cadacombsvo", "svo", "vox", "png", "svg" });
+        dialog.addFilter("All Supported Assets", { "step", "stp", "stl", "cadacombsvo", "svo", "vox", "png", "svg", "sdf" });
         dialog.setSaveFileName(defaultName);
     }
 
@@ -217,6 +222,10 @@ std::string SaveAssetWindow::getDefaultExtension(const std::string& assetType) c
     if (assetType == "Texture")
     {
         return ".png";
+    }
+    if (assetType == "Sdf")
+    {
+        return ".sdf";
     }
     return "";
 }

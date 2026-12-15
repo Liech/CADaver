@@ -41,9 +41,16 @@ std::string ConvertSdfToSvoCommand::getDescription() const
            "}";
 }
 
-std::vector<CADacomb::GUID> ConvertSdfToSvoCommand::getRequiredAssets(const Database&) const
+std::vector<CADacomb::GUID> ConvertSdfToSvoCommand::getRequiredAssets(const Database& database) const
 {
-    return { assetGuid };
+    std::vector<CADacomb::GUID> required = { assetGuid };
+    auto                        sdfAsset = std::dynamic_pointer_cast<const SdfAsset>(database.getProject().getAsset(assetGuid));
+    if (sdfAsset)
+    {
+        std::vector<CADacomb::GUID> linked = sdfAsset->getLinkedInputAssetIds(database.getProject());
+        required.insert(required.end(), linked.begin(), linked.end());
+    }
+    return required;
 }
 
 void ConvertSdfToSvoCommand::setInput(const Polyglot::Node& node)
@@ -71,7 +78,8 @@ Polyglot::Node ConvertSdfToSvoCommand::execute(Database& database)
 
     assetTransformation = baseAsset->getWorldTransform();
 
-    auto svoAsset = AssetConverter::sdfToSvo(*sdfAsset, dimension);
+    CADacomb::FormulaBindings bindings = sdfAsset->resolveBindings(database.getProject(), database.getCurrentTime());
+    auto                      svoAsset = AssetConverter::sdfToSvo(*sdfAsset, dimension, bindings);
     if (!svoAsset || bar.isCanceled())
     {
         return createErrorResponse("ConversionFailed", "Failed to convert SDF asset to SVO");

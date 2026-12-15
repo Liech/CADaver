@@ -1,21 +1,25 @@
 ﻿#pragma once
 
 #include "CADacomb/Formula/Formula.h"
+#include "CADacomb/Formula/FormulaBindings.h"
 #include "CADacomb/SDF/Sdf.h"
 #include "CADacomb/Util/AABB3.h"
 #include "Database/Asset.h"
 
 #include <string>
 
-// Headless data asset wrapping CADacomb::Sdf.
+class Project;
+
+// Headless data asset wrapping CADacomb::Sdf with optional linked Number and Gradient uniform ports.
 class SdfAsset : public Asset
 {
   public:
     SdfAsset();
     virtual ~SdfAsset();
 
-    virtual std::string getType() const override;
-    virtual size_t      getSizeInBytes() const override;
+    virtual std::string                                              getType() const override;
+    virtual std::vector<std::unique_ptr<CADacomb::SceneGraph::Port>> createPorts() const override;
+    virtual size_t                                                   getSizeInBytes() const override;
 
     nlohmann::json toJson(CADacomb::ResourceStore& resourceStore) const override;
     void           fromJson(const nlohmann::json& json, const CADacomb::ResourceStore& resourceStore) override;
@@ -28,6 +32,9 @@ class SdfAsset : public Asset
 
     const CADacomb::AABB3& getAABB() const;
     void                   setAABB(const CADacomb::AABB3& aabb);
+
+    CADacomb::FormulaBindings   resolveBindings(const Project& project, double currentTime) const;
+    std::vector<CADacomb::GUID> getLinkedInputAssetIds(const Project& project) const;
 
   private:
     CADacomb::Sdf sdf;

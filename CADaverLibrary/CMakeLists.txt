@@ -66,6 +66,8 @@ set(Command_Generator_Files
     "Source/CADaverLibrary/Commands/Generator/GenerateFunctionSvoCommand.cpp"
     "Source/CADaverLibrary/Commands/Generator/GenerateLandscapeCommand.h"
     "Source/CADaverLibrary/Commands/Generator/GenerateLandscapeCommand.cpp"
+    "Source/CADaverLibrary/Commands/Generator/GetSdfBindingsCommand.h"
+    "Source/CADaverLibrary/Commands/Generator/GetSdfBindingsCommand.cpp"
     "Source/CADaverLibrary/Commands/Generator/GetSdfDataCommand.h"
     "Source/CADaverLibrary/Commands/Generator/GetSdfDataCommand.cpp"
     "Source/CADaverLibrary/Commands/Generator/UpdateSdfAssetCommand.h"
@@ -234,6 +236,18 @@ set(Command_Gradient_Files
     "Source/CADaverLibrary/Commands/Gradient/UpdateColorGradientCommand.cpp"
 )
 source_group("Source/Commands/Gradient" FILES ${Command_Gradient_Files})
+
+set(Command_Number_Files
+    "Source/CADaverLibrary/Commands/Number/CreateConstantNumberCommand.h"
+    "Source/CADaverLibrary/Commands/Number/CreateConstantNumberCommand.cpp"
+    "Source/CADaverLibrary/Commands/Number/GetConstantNumberCommand.h"
+    "Source/CADaverLibrary/Commands/Number/GetConstantNumberCommand.cpp"
+    "Source/CADaverLibrary/Commands/Number/UpdateConstantNumberCommand.h"
+    "Source/CADaverLibrary/Commands/Number/UpdateConstantNumberCommand.cpp"
+    "Source/CADaverLibrary/Commands/Number/CreateTimeNumberCommand.h"
+    "Source/CADaverLibrary/Commands/Number/CreateTimeNumberCommand.cpp"
+)
+source_group("Source/Commands/Number" FILES ${Command_Number_Files})
 
 set(Command_Curve_Files
     "Source/CADaverLibrary/Commands/Curve/CreateSplitCurveCommand.h"
@@ -567,8 +581,18 @@ set(Database_Port_Gradient_Files
     "Source/CADaverLibrary/Database/Port/Gradient/ColorGradientSourcePort.cpp"
     "Source/CADaverLibrary/Database/Port/Gradient/GradientSourcePort.h"
     "Source/CADaverLibrary/Database/Port/Gradient/GradientSourcePort.cpp"
+    "Source/CADaverLibrary/Database/Port/Gradient/GradientTargetPort.h"
+    "Source/CADaverLibrary/Database/Port/Gradient/GradientTargetPort.cpp"
 )
 source_group("Source/Database/Port/Gradient" FILES ${Database_Port_Gradient_Files})
+
+set(Database_Port_Number_Files
+    "Source/CADaverLibrary/Database/Port/Number/NumberSourcePort.h"
+    "Source/CADaverLibrary/Database/Port/Number/NumberSourcePort.cpp"
+    "Source/CADaverLibrary/Database/Port/Number/NumberTargetPort.h"
+    "Source/CADaverLibrary/Database/Port/Number/NumberTargetPort.cpp"
+)
+source_group("Source/Database/Port/Number" FILES ${Database_Port_Number_Files})
 
 set(Database_Port_Curve_Files
     "Source/CADaverLibrary/Database/Port/Curve/CurveSourcePort.h"
@@ -710,6 +734,14 @@ set(Database_Asset_Files
 )
 source_group("Source/Database/Asset" FILES ${Database_Asset_Files})
 
+set(Database_Asset_Number_Files
+    "Source/CADaverLibrary/Database/Asset/Number/ConstantNumberAsset.h"
+    "Source/CADaverLibrary/Database/Asset/Number/ConstantNumberAsset.cpp"
+    "Source/CADaverLibrary/Database/Asset/Number/TimeNumberAsset.h"
+    "Source/CADaverLibrary/Database/Asset/Number/TimeNumberAsset.cpp"
+)
+source_group("Source/Database/Asset/Number" FILES ${Database_Asset_Number_Files})
+
 set(Database_Asset_Geometry_Files
     "Source/CADaverLibrary/Database/Asset/Geometry/CadAsset.h"
     "Source/CADaverLibrary/Database/Asset/Geometry/CadAsset.cpp"
@@ -777,6 +809,7 @@ set(ALL_FILES
     ${Command_TextNote_Files}
     ${Command_ColorTable_Files}
     ${Command_Gradient_Files}
+    ${Command_Number_Files}
     ${Command_Curve_Files}
     ${Command_Texture_Files}
     ${Command_Physics_Files}
@@ -803,9 +836,11 @@ set(ALL_FILES
     ${Database_Port_Source_Files}
     ${Database_Port_Target_Files}
     ${Database_Port_Gradient_Files}
+    ${Database_Port_Number_Files}
     ${Database_Port_Curve_Files}
     ${Database_Selection_Files}
     ${Database_Asset_Files}
+    ${Database_Asset_Number_Files}
     ${Database_Asset_Geometry_Files}
     ${Database_Asset_Joint_Files}
     ${Database_Asset_Resource_Files}

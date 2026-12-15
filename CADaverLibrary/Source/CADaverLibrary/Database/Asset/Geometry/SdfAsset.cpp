@@ -1,6 +1,20 @@
 ﻿#include "Database/Asset/Geometry/SdfAsset.h"
 
+#include "CADacomb/Scene/SceneGraph/ConnectionMode.h"
+#include "CADacomb/Scene/SceneGraph/Port/Port.h"
+#include "CADacomb/Scene/SceneGraph/PortConnection.h"
+#include "CADacomb/Scene/SceneGraph/SceneGraph.h"
+#include "CADacomb/Scene/SceneGraph/SceneNode.h"
+#include "Database/Asset/GradientAsset.h"
+#include "Database/Asset/Number/ConstantNumberAsset.h"
+#include "Database/Asset/Number/TimeNumberAsset.h"
+#include "Database/Port/Gradient/GradientTargetPort.h"
+#include "Database/Port/Number/NumberTargetPort.h"
+#include "Database/Project.h"
+
+#include <algorithm>
 #include <stdexcept>
+#include <utility>
 
 SdfAsset::SdfAsset() {}
 
@@ -9,6 +23,14 @@ SdfAsset::~SdfAsset() {}
 std::string SdfAsset::getType() const
 {
     return "Sdf";
+}
+
+std::vector<std::unique_ptr<CADacomb::SceneGraph::Port>> SdfAsset::createPorts() const
+{
+    std::vector<std::unique_ptr<CADacomb::SceneGraph::Port>> ports = Asset::createPorts();
+    ports.push_back(std::make_unique<NumberTargetPort>());
+    ports.push_back(std::make_unique<GradientTargetPort>());
+    return ports;
 }
 
 size_t SdfAsset::getSizeInBytes() const
@@ -48,6 +70,149 @@ void SdfAsset::setAABB(const CADacomb::AABB3& newAabb)
 {
     sdf.setAABB(newAabb);
     markModified();
+}
+
+CADacomb::FormulaBindings SdfAsset::resolveBindings(const Project& project, double currentTime) const
+{
+    CADacomb::FormulaBindings bindings;
+
+    std::shared_ptr<const CADacomb::SceneGraph::SceneGraph> graph = project.getSceneGraph().lock();
+    if (!graph)
+    {
+        return bindings;
+    }
+
+    std::shared_ptr<const CADacomb::SceneGraph::SceneNode> myNode = graph->getNode(getId()).lock();
+    if (!myNode)
+    {
+        return bindings;
+    }
+
+    std::vector<std::pair<std::string, std::shared_ptr<const Asset>>> numberSources;
+    std::vector<std::pair<std::string, std::shared_ptr<const Asset>>> gradientSources;
+
+    for (const std::weak_ptr<const CADacomb::SceneGraph::PortConnection>& weakConn : graph->getConnections(getId()))
+    {
+        std::shared_ptr<const CADacomb::SceneGraph::PortConnection> conn = weakConn.lock();
+        if (!conn || conn->getMode() != CADacomb::SceneGraph::ConnectionMode::Link)
+        {
+            continue;
+        }
+
+        CADacomb::GUID myPortId;
+        CADacomb::GUID otherNodeId;
+        if (conn->getChildNodeId() == getId())
+        {
+            myPortId    = conn->getChildPortId();
+            otherNodeId = conn->getParentNodeId();
+        }
+        else if (conn->getParentNodeId() == getId())
+        {
+            myPortId    = conn->getParentPortId();
+            otherNodeId = conn->getChildNodeId();
+        }
+        else
+        {
+            continue;
+        }
+
+        std::shared_ptr<const CADacomb::SceneGraph::Port> myPort = myNode->getPort(myPortId).lock();
+        if (!myPort)
+        {
+            continue;
+        }
+
+        std::shared_ptr<const Asset> otherAsset = project.getAsset(otherNodeId);
+        if (!otherAsset)
+        {
+            continue;
+        }
+
+        if (myPort->getType() == "Number")
+        {
+            numberSources.emplace_back(otherAsset->getId().toString(), otherAsset);
+        }
+        else if (myPort->getType() == "Gradient")
+        {
+            gradientSources.emplace_back(otherAsset->getId().toString(), otherAsset);
+        }
+    }
+
+    auto sortByGuid = [](const auto& a, const auto& b) { return a.first < b.first; };
+    std::sort(numberSources.begin(), numberSources.end(), sortByGuid);
+    std::sort(gradientSources.begin(), gradientSources.end(), sortByGuid);
+
+    for (const auto& entry : numberSources)
+    {
+        if (auto constNum = std::dynamic_pointer_cast<const ConstantNumberAsset>(entry.second))
+        {
+            bindings.addNumber(constNum->getName(), constNum->getValue());
+        }
+        else if (auto timeNum = std::dynamic_pointer_cast<const TimeNumberAsset>(entry.second))
+        {
+            bindings.addNumber(timeNum->getName(), currentTime);
+        }
+    }
+
+    for (const auto& entry : gradientSources)
+    {
+        if (auto grad = std::dynamic_pointer_cast<const GradientAsset>(entry.second))
+        {
+            bindings.addGradient(grad->getName(), grad->getGradient());
+        }
+    }
+
+    return bindings;
+}
+
+std::vector<CADacomb::GUID> SdfAsset::getLinkedInputAssetIds(const Project& project) const
+{
+    std::vector<CADacomb::GUID>                             linkedIds;
+    std::shared_ptr<const CADacomb::SceneGraph::SceneGraph> graph = project.getSceneGraph().lock();
+    if (!graph)
+    {
+        return linkedIds;
+    }
+
+    std::shared_ptr<const CADacomb::SceneGraph::SceneNode> myNode = graph->getNode(getId()).lock();
+    if (!myNode)
+    {
+        return linkedIds;
+    }
+
+    for (const std::weak_ptr<const CADacomb::SceneGraph::PortConnection>& weakConn : graph->getConnections(getId()))
+    {
+        std::shared_ptr<const CADacomb::SceneGraph::PortConnection> conn = weakConn.lock();
+        if (!conn || conn->getMode() != CADacomb::SceneGraph::ConnectionMode::Link)
+        {
+            continue;
+        }
+
+        CADacomb::GUID myPortId;
+        CADacomb::GUID otherNodeId;
+        if (conn->getChildNodeId() == getId())
+        {
+            myPortId    = conn->getChildPortId();
+            otherNodeId = conn->getParentNodeId();
+        }
+        else if (conn->getParentNodeId() == getId())
+        {
+            myPortId    = conn->getParentPortId();
+            otherNodeId = conn->getChildNodeId();
+        }
+        else
+        {
+            continue;
+        }
+
+        std::shared_ptr<const CADacomb::SceneGraph::Port> myPort = myNode->getPort(myPortId).lock();
+        if (myPort && (myPort->getType() == "Number" || myPort->getType() == "Gradient"))
+        {
+            linkedIds.push_back(otherNodeId);
+        }
+    }
+
+    return linkedIds;
 }
 
 nlohmann::json SdfAsset::toJson(CADacomb::ResourceStore& resourceStore) const

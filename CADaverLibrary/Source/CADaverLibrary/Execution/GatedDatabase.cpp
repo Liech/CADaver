@@ -364,14 +364,16 @@ std::future<Polyglot::Node> GatedDatabase::executeAsync(const Polyglot::Node& co
     auto cmdHolder = std::make_shared<std::unique_ptr<Command>>(std::move(cmd));
 
     Selection initialSelection = database.getSelection();
+    double    initialTime      = database.getCurrentTime();
 
     std::thread worker(
-      [this, taskGuid, progressAsset, abductedAssets, abductedTransformations, abductedLinks, preservedExternalConnections, cmdHolder, callerPromise, progressPromise, initialSelection]()
+      [this, taskGuid, progressAsset, abductedAssets, abductedTransformations, abductedLinks, preservedExternalConnections, cmdHolder, callerPromise, progressPromise, initialSelection, initialTime]()
       {
           CADacomb::ProgressBar::setThreadGuid(taskGuid);
 
           Database isolatedDb;
           isolatedDb.getSelection() = initialSelection;
+          isolatedDb.setCurrentTime(initialTime);
           for (size_t i = 0; i < abductedAssets.size(); i++)
           {
               isolatedDb.getProject().addAsset(abductedAssets[i]);

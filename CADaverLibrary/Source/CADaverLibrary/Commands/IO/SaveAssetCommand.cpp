@@ -1,11 +1,13 @@
 ﻿#include "Commands/IO/SaveAssetCommand.h"
 
 #include "Database/Asset.h"
+#include "Database/Asset/Geometry/SdfAsset.h"
 #include "Database/Asset/Resource/ColorTableResource.h"
 #include "Database/Asset/Resource/TextureResource.h"
 #include "Database/Database.h"
 #include "IO/AssetSaver/AssetSaver.h"
 #include "IO/AssetSaver/AssetSaverFactory.h"
+#include "IO/AssetSaver/SdfAssetSaver.h"
 #include "IO/AssetSaver/VoxAssetSaver.h"
 #include "Utility/IOValueGrabber.h"
 
@@ -71,6 +73,15 @@ std::vector<CADacomb::GUID> SaveAssetCommand::getRequiredAssets(const Database& 
             required.push_back(linkedTable->getId());
         }
     }
+    else if (asset->getType() == "Sdf")
+    {
+        auto sdfAsset = std::dynamic_pointer_cast<const SdfAsset>(asset);
+        if (sdfAsset)
+        {
+            std::vector<CADacomb::GUID> linked = sdfAsset->getLinkedInputAssetIds(database.getProject());
+            required.insert(required.end(), linked.begin(), linked.end());
+        }
+    }
 
     return required;
 }
@@ -97,6 +108,18 @@ Polyglot::Node SaveAssetCommand::execute(Database& database)
         {
             return createErrorResponse("TextureNotLinked", "TextureAsset has no linked TextureResource: " + assetGuid.toString());
         }
+    }
+
+    if (assetToSave->getType() == "Sdf")
+    {
+        auto                      sdfAsset = std::dynamic_pointer_cast<const SdfAsset>(assetToSave);
+        CADacomb::FormulaBindings bindings = sdfAsset->resolveBindings(database.getProject(), database.getCurrentTime());
+        SdfAssetSaver             sdfSaver(bindings);
+        if (!sdfSaver.save(*assetToSave, destination))
+        {
+            return createErrorResponse("WriteFailed", "Failed to save SDF asset: " + baseAsset->getName());
+        }
+        return createResponse();
     }
 
     if (assetToSave->getType() == "Voxel8Bit" && IOValueGrabber::isFilePath(destination))

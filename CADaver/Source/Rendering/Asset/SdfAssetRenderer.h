@@ -27,5 +27,6 @@ class SdfAssetRenderer : public AssetRenderer
     std::string                                           lastFormulaName;
     std::string                                           lastFormulaHelper;
     std::string                                           lastFormulaExpression;
+    std::string                                           lastBindingSignature;
     bool                                                  dirty = true;
 };

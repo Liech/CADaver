@@ -21,6 +21,7 @@
 #include "Commands/Generator/GenerateFunctionSdfCommand.h"
 #include "Commands/Generator/GenerateFunctionSvoCommand.h"
 #include "Commands/Generator/GenerateLandscapeCommand.h"
+#include "Commands/Generator/GetSdfBindingsCommand.h"
 #include "Commands/Generator/GetSdfDataCommand.h"
 #include "Commands/Generator/Shape/Basic/GenerateBoxCommand.h"
 #include "Commands/Generator/Shape/Basic/GenerateConeCommand.h"
@@ -58,6 +59,10 @@
 #include "Commands/IO/LoadProjectCommand.h"
 #include "Commands/IO/SaveAssetCommand.h"
 #include "Commands/IO/SaveProjectCommand.h"
+#include "Commands/Number/CreateConstantNumberCommand.h"
+#include "Commands/Number/CreateTimeNumberCommand.h"
+#include "Commands/Number/GetConstantNumberCommand.h"
+#include "Commands/Number/UpdateConstantNumberCommand.h"
 #include "Commands/Physics/CreateRigidBodyCommand.h"
 #include "Commands/Physics/CreateSoftBodyCommand.h"
 #include "Commands/Physics/GetRigidBodyCommand.h"
@@ -243,6 +248,11 @@ void CommandFactory::registerCommands()
     registerCommand("CreateSplitCurve", []() { return std::make_unique<CreateSplitCurveCommand>(); });
     registerCommand("GetSplitCurve", []() { return std::make_unique<GetSplitCurveCommand>(); });
     registerCommand("UpdateSplitCurve", []() { return std::make_unique<UpdateSplitCurveCommand>(); });
+    registerCommand("CreateConstantNumber", []() { return std::make_unique<CreateConstantNumberCommand>(); });
+    registerCommand("GetConstantNumber", []() { return std::make_unique<GetConstantNumberCommand>(); });
+    registerCommand("UpdateConstantNumber", []() { return std::make_unique<UpdateConstantNumberCommand>(); });
+    registerCommand("CreateTimeNumber", []() { return std::make_unique<CreateTimeNumberCommand>(); });
+    registerCommand("GetSdfBindings", []() { return std::make_unique<GetSdfBindingsCommand>(); });
     registerCommand("CreateRigidBody", []() { return std::make_unique<CreateRigidBodyCommand>(); });
     registerCommand("GetRigidBody", []() { return std::make_unique<GetRigidBodyCommand>(); });
     registerCommand("UpdateRigidBody", []() { return std::make_unique<UpdateRigidBodyCommand>(); });
@@ -423,6 +433,11 @@ TEST_CASE("CommandFactory/DefaultRegisteredCommands")
     CHECK(factory.create("ConnectNodeToPort") != nullptr);
     CHECK(factory.create("GetPortConnectionCount") != nullptr);
     CHECK(factory.create("GetTexturePreview") != nullptr);
-    CHECK(factory.getAllCommands().size() == 126);
+    CHECK(factory.create("CreateConstantNumber") != nullptr);
+    CHECK(factory.create("GetConstantNumber") != nullptr);
+    CHECK(factory.create("UpdateConstantNumber") != nullptr);
+    CHECK(factory.create("CreateTimeNumber") != nullptr);
+    CHECK(factory.create("GetSdfBindings") != nullptr);
+    CHECK(factory.getAllCommands().size() == 131);
 }
 #endif

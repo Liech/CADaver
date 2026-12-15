@@ -14,6 +14,8 @@
 #include "Database/Asset/Joint/JointLimitResource.h"
 #include "Database/Asset/Joint/JointMotorResource.h"
 #include "Database/Asset/NodeAsset.h"
+#include "Database/Asset/Number/ConstantNumberAsset.h"
+#include "Database/Asset/Number/TimeNumberAsset.h"
 #include "Database/Asset/Resource/AnimationResource.h"
 #include "Database/Asset/Resource/ColorTableResource.h"
 #include "Database/Asset/Resource/FaceValuesResource.h"
@@ -33,6 +35,7 @@ CadaverAssetFactory::CadaverAssetFactory()
     registerAsset("Cad", []() { return std::make_unique<CadAsset>(); });
     registerAsset("ColorGradient", []() { return std::make_unique<ColorGradientAsset>(); });
     registerAsset("ColorTableResource", []() { return std::make_unique<ColorTableResource>(); });
+    registerAsset("ConstantNumber", []() { return std::make_unique<ConstantNumberAsset>(); });
     registerAsset("Curve", []() { return std::make_unique<CurveAsset>(); });
     registerAsset("FaceValuesResource", []() { return std::make_unique<FaceValuesResource>(); });
     registerAsset("Gradient", []() { return std::make_unique<GradientAsset>(); });
@@ -49,6 +52,7 @@ CadaverAssetFactory::CadaverAssetFactory()
     registerAsset("TextNote", []() { return std::make_unique<TextNoteAsset>(); });
     registerAsset("Texture", []() { return std::make_unique<TextureAsset>(); });
     registerAsset("TextureResource", []() { return std::make_unique<TextureResource>(); });
+    registerAsset("TimeNumber", []() { return std::make_unique<TimeNumberAsset>(); });
     registerAsset("Triangulation", []() { return std::make_unique<TriangulationAsset>(); });
     registerAsset("TriangulationSkinningResource", []() { return std::make_unique<TriangulationSkinningResource>(); });
     registerAsset("UVResource", []() { return std::make_unique<UVResource>(); });

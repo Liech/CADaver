@@ -14,6 +14,8 @@
 #include "Windows/ProjectExplorer/Cards/Joint/JointLimitAssetCard.h"
 #include "Windows/ProjectExplorer/Cards/Joint/JointMotorAssetCard.h"
 #include "Windows/ProjectExplorer/Cards/NodeAssetCard.h"
+#include "Windows/ProjectExplorer/Cards/Number/ConstantNumberAssetCard.h"
+#include "Windows/ProjectExplorer/Cards/Number/TimeNumberAssetCard.h"
 #include "Windows/ProjectExplorer/Cards/ProgressAssetCard.h"
 #include "Windows/ProjectExplorer/Cards/Resource/AnimationAssetCard.h"
 #include "Windows/ProjectExplorer/Cards/Resource/ColorTableAssetCard.h"
@@ -36,6 +38,7 @@ AssetCardFactory::AssetCardFactory()
     registerCard("Cad", [](const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase) { return std::make_unique<CadAssetCard>(assetGuid, gatedDatabase); });
     registerCard("ColorGradient", [](const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase) { return std::make_unique<ColorGradientAssetCard>(assetGuid, gatedDatabase); });
     registerCard("ColorTableResource", [](const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase) { return std::make_unique<ColorTableAssetCard>(assetGuid, gatedDatabase); });
+    registerCard("ConstantNumber", [](const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase) { return std::make_unique<ConstantNumberAssetCard>(assetGuid, gatedDatabase); });
     registerCard("Curve", [](const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase) { return std::make_unique<CurveAssetCard>(assetGuid, gatedDatabase); });
     registerCard("FaceValuesResource", [](const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase) { return std::make_unique<FaceValuesAssetCard>(assetGuid, gatedDatabase); });
     registerCard("Gradient", [](const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase) { return std::make_unique<GradientAssetCard>(assetGuid, gatedDatabase); });
@@ -53,6 +56,7 @@ AssetCardFactory::AssetCardFactory()
     registerCard("TextNote", [](const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase) { return std::make_unique<TextNoteAssetCard>(assetGuid, gatedDatabase); });
     registerCard("Texture", [](const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase) { return std::make_unique<TextureAssetCard>(assetGuid, gatedDatabase); });
     registerCard("TextureResource", [](const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase) { return std::make_unique<TextureResourceAssetCard>(assetGuid, gatedDatabase); });
+    registerCard("TimeNumber", [](const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase) { return std::make_unique<TimeNumberAssetCard>(assetGuid, gatedDatabase); });
     registerCard("Triangulation", [](const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase) { return std::make_unique<TriangulationAssetCard>(assetGuid, gatedDatabase); });
     registerCard("TriangulationSkinningResource",
                  [](const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase) { return std::make_unique<TriangulationSkinningAssetCard>(assetGuid, gatedDatabase); });

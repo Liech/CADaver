@@ -143,6 +143,8 @@ set(Windows_Asset_Files
     "Source/CADaverUI/Windows/Asset/SoftBodyEditWindow.cpp"
     "Source/CADaverUI/Windows/Asset/SplitCurveEditWindow.h"
     "Source/CADaverUI/Windows/Asset/SplitCurveEditWindow.cpp"
+    "Source/CADaverUI/Windows/Asset/ConstantNumberEditWindow.h"
+    "Source/CADaverUI/Windows/Asset/ConstantNumberEditWindow.cpp"
     "Source/CADaverUI/Windows/Asset/ColorGradientEditWindow.h"
     "Source/CADaverUI/Windows/Asset/ColorGradientEditWindow.cpp"
     "Source/CADaverUI/Windows/Asset/ColorTableEditWindow.h"
@@ -384,6 +386,14 @@ set(Windows_ProjectExplorer_Cards_Resource_Files
 )
 source_group("Source/Windows/ProjectExplorer/Cards/Resource" FILES ${Windows_ProjectExplorer_Cards_Resource_Files})
 
+set(Windows_ProjectExplorer_Cards_Number_Files
+    "Source/CADaverUI/Windows/ProjectExplorer/Cards/Number/ConstantNumberAssetCard.h"
+    "Source/CADaverUI/Windows/ProjectExplorer/Cards/Number/ConstantNumberAssetCard.cpp"
+    "Source/CADaverUI/Windows/ProjectExplorer/Cards/Number/TimeNumberAssetCard.h"
+    "Source/CADaverUI/Windows/ProjectExplorer/Cards/Number/TimeNumberAssetCard.cpp"
+)
+source_group("Source/Windows/ProjectExplorer/Cards/Number" FILES ${Windows_ProjectExplorer_Cards_Number_Files})
+
 set(Windows_ProjectExplorer_PortTag_Files
     "Source/CADaverUI/Windows/ProjectExplorer/PortTag/BasePortTag.h"
     "Source/CADaverUI/Windows/ProjectExplorer/PortTag/BasePortTag.cpp"
@@ -451,6 +461,7 @@ set(ALL_FILES
     ${Windows_ProjectExplorer_Cards_Files}
     ${Windows_ProjectExplorer_Cards_Geometry_Files}
     ${Windows_ProjectExplorer_Cards_Joint_Files}
+    ${Windows_ProjectExplorer_Cards_Number_Files}
     ${Windows_ProjectExplorer_Cards_Resource_Files}
     ${Windows_ProjectExplorer_PortTag_Files}
     ${Windows_ProjectExplorer_PortTag_Joint_Files}
