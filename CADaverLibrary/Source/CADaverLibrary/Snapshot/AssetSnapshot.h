@@ -2,9 +2,11 @@
 
 #include "CADacomb/Util/GUID.h"
 #include "Polyglot/Node.h"
+#include "Snapshot/AssetDetailQuery.h"
 #include "Snapshot/PortSnapshot.h"
 
 #include <cstddef>
+#include <functional>
 #include <optional>
 #include <string>
 #include <vector>
@@ -38,14 +40,17 @@ class AssetSnapshot
     void                             addPort(const PortSnapshot& port);
 
     std::optional<PortSnapshot> findPort(const CADacomb::GUID& portId) const;
+    AssetDetailQuery            getDetails() const;
+    void                        setDetailProvider(std::function<AssetDetailQuery()> provider);
 
   private:
-    CADacomb::GUID            id;
-    std::string               name;
-    std::string               type;
-    size_t                    revision    = 0;
-    size_t                    sizeInBytes = 0;
-    bool                      visible     = true;
-    bool                      selected    = false;
-    std::vector<PortSnapshot> ports;
+    CADacomb::GUID                    id;
+    std::string                       name;
+    std::string                       type;
+    size_t                            revision    = 0;
+    size_t                            sizeInBytes = 0;
+    bool                              visible     = true;
+    bool                              selected    = false;
+    std::vector<PortSnapshot>         ports;
+    std::function<AssetDetailQuery()> detailProvider;
 };

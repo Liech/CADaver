@@ -3,6 +3,7 @@
 #include "../AssetRenderer.h"
 #include "CADacombRender/SVORaycast/Renderer/SVORaycastRenderer.h"
 #include "CADacombRender/SVORaycast/TetraProxy/SVOTetraRaycastRenderer.h"
+#include "Database/Preferences/SVOPreferences.h"
 #include "Vulcant/Toolkit/SceneData.h"
 
 #include <chrono>
@@ -33,10 +34,12 @@ class VoxelAsset1BitRenderer : public AssetRenderer
     std::unique_ptr<CADacomb::Render::SVOTetraRaycastRenderer> tetraRaycastRenderer;
     std::chrono::steady_clock::time_point                      wobbleStartTime = std::chrono::steady_clock::now();
 
-    int    lastRenderMode          = -1;
-    size_t lastRevision            = 0;
-    size_t lastRebuildCounter      = 0;
-    size_t lastSelectionRevision   = std::numeric_limits<size_t>::max();
-    bool   hasSelectionRaycastData = false;
-    bool   dirty                   = true;
+    int            lastRenderMode         = -1;
+    size_t         lastRevision           = 0;
+    size_t         lastRebuildCounter     = 0;
+    size_t         lastSelectionRevision  = std::numeric_limits<size_t>::max();
+    size_t         lastPrefsStateRevision = std::numeric_limits<size_t>::max();
+    SVOPreferences cachedSvoPrefs;
+    bool           hasSelectionRaycastData = false;
+    bool           dirty                   = true;
 };

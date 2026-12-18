@@ -1,6 +1,7 @@
 ﻿#include "Windows/ProjectExplorer/Cards/Geometry/SdfAssetCard.h"
 
 #include "Execution/GatedDatabase.h"
+#include "Snapshot/ProjectSnapshot.h"
 #include "Windows/Asset/SdfEditWindow.h"
 #include "Windows/Conversion/Sdf/SdfToStlConversionModal.h"
 #include "Windows/Conversion/Sdf/SdfToSvoConversionModal.h"
@@ -86,25 +87,25 @@ std::string SdfAssetCard::getIcon() const
 
 void SdfAssetCard::renderCustomBody()
 {
-    size_t rev = getGatedDatabase().getStateRevision();
-    if (rev != lastPreviewRevision)
+    std::optional<AssetSnapshot> assetSnap = getSnapshot().findAsset(getId());
+    if (!assetSnap.has_value())
     {
-        cachedPreview.clear();
-        Polyglot::Node res = getGatedDatabase().execute({
-          {      "type",       "GetSdfData" },
-          {   "version",                  1 },
-          { "assetGuid", getId().toString() }
-        });
-        if (res.contains("type") && res["type"].asString() == "GetSdfData" && res.contains("sdf") && res["sdf"].contains("Formula") && res["sdf"]["Formula"].contains("Expression"))
-        {
-            std::string expr = res["sdf"]["Formula"]["Expression"].asString();
-            cachedPreview    = CardTextFormatter::formatSingleLinePreview(expr, 48);
-        }
-        lastPreviewRevision = rev;
+        return;
     }
 
-    if (!cachedPreview.empty())
+    AssetDetailQuery details = assetSnap->getDetails();
+    if (!details.isSuccess())
     {
-        ImGui::TextDisabled("%s", cachedPreview.c_str());
+        return;
+    }
+
+    const Polyglot::Node& data = details.getData();
+    if (data.contains("expression"))
+    {
+        std::string preview = CardTextFormatter::formatSingleLinePreview(data["expression"].asString(), 48);
+        if (!preview.empty())
+        {
+            ImGui::TextDisabled("%s", preview.c_str());
+        }
     }
 }

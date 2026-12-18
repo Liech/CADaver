@@ -1,12 +1,12 @@
 ﻿#include "Windows/ProjectExplorer/Cards/Resource/SoftBodyAssetCard.h"
 
 #include "Execution/GatedDatabase.h"
+#include "Snapshot/ProjectSnapshot.h"
 #include "Windows/Asset/SoftBodyEditWindow.h"
 #include "Windows/Windows.h"
 
 #include <imgui.h>
 #include <memory>
-#include <nlohmann/json.hpp>
 
 SoftBodyAssetCard::SoftBodyAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase, const ProjectSnapshot& snapshot)
   : AssetCard(assetGuid, gatedDatabase, snapshot)
@@ -52,19 +52,20 @@ bool SoftBodyAssetCard::canHide() const
 
 void SoftBodyAssetCard::renderCustomBody()
 {
-    nlohmann::json res = getGatedDatabase()
-                           .execute({
-                             {    "type",      "GetSoftBody" },
-                             { "version",                  1 },
-                             {   "asset", getId().toString() }
-    })
-                           .toJson();
-    if (res.value("type", std::string()) != "GetSoftBody")
+    std::optional<AssetSnapshot> assetSnapshot = getSnapshot().findAsset(getId());
+    if (!assetSnapshot.has_value())
     {
         return;
     }
 
-    std::string mode = res.value("mode", std::string());
-    double      mass = res.value("mass", 0.0);
+    AssetDetailQuery details = assetSnapshot->getDetails();
+    if (!details.isSuccess())
+    {
+        return;
+    }
+
+    const Polyglot::Node& data = details.getData();
+    std::string           mode = data.contains("mode") ? data["mode"].asString() : std::string();
+    double                mass = data.contains("mass") ? data["mass"].asDouble() : 0.0;
     ImGui::TextDisabled("%s | %.3g kg", mode.c_str(), mass);
 }

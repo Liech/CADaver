@@ -1,25 +1,11 @@
 ﻿#include "Commands/Project/GetAssetInfoCommand.h"
 
 #include "Database/Asset.h"
-#include "Database/Asset/ColorGradientAsset.h"
-#include "Database/Asset/Geometry/CadAsset.h"
-#include "Database/Asset/Geometry/SplitCurveAsset.h"
-#include "Database/Asset/Geometry/TriangulationAsset.h"
-#include "Database/Asset/Geometry/VoxelAsset1Bit.h"
-#include "Database/Asset/Geometry/VoxelAsset8Bit.h"
-#include "Database/Asset/GradientAsset.h"
-#include "Database/Asset/Resource/AnimationResource.h"
-#include "Database/Asset/Resource/ColorTableResource.h"
-#include "Database/Asset/Resource/FaceValuesResource.h"
-#include "Database/Asset/Resource/TextureResource.h"
-#include "Database/Asset/Resource/TriangulationSkinningResource.h"
-#include "Database/Asset/Resource/UVResource.h"
-#include "Database/Asset/SkeletonAsset.h"
-#include "Database/Asset/TextureAsset.h"
-#include "Database/Asset/VectorGraphicsAsset.h"
 #include "Database/Database.h"
+#include "Snapshot/Details/AssetDetailsCollector.h"
+#include "Snapshot/Details/AssetDetailsFactory.h"
 
-#include <unordered_set>
+#include <memory>
 
 GetAssetInfoCommand::GetAssetInfoCommand() {}
 
@@ -71,140 +57,19 @@ Polyglot::Node GetAssetInfoCommand::execute(Database& database)
         return createErrorResponse("AssetNotFound", "Asset not found");
     }
 
-    uint32_t dimension = 0;
-    if (auto voxel1 = std::dynamic_pointer_cast<const VoxelAsset1Bit>(foundAsset))
-    {
-        dimension = voxel1->getDimension();
-    }
-    else if (auto voxel8 = std::dynamic_pointer_cast<const VoxelAsset8Bit>(foundAsset))
-    {
-        dimension = voxel8->getDimension();
-    }
-
     Polyglot::Node response = createResponse({
       {   "assetGuid", foundAsset->getId().toString() },
       {   "assetName",          foundAsset->getName() },
       {   "assetType",          foundAsset->getType() },
       { "sizeInBytes",   foundAsset->getSizeInBytes() },
       {    "revision",      foundAsset->getRevision() },
-      {   "dimension",                      dimension }
+      {   "dimension",       static_cast<uint32_t>(0) }
     });
 
-    if (auto triAsset = std::dynamic_pointer_cast<const TriangulationAsset>(foundAsset))
+    std::unique_ptr<AssetDetailsCollector> collector = AssetDetailsFactory::getInstance().create(foundAsset->getType());
+    if (collector)
     {
-        const CADacomb::Triangulation& tri   = triAsset->getTriangulation();
-        const glm::vec3&               color = triAsset->getMeshColor();
-        response["triangleCount"]            = tri.indices.size() / 3;
-        response["vertexCount"]              = tri.vertices.size();
-        response["meshColor"]                = std::vector<Polyglot::Node>{ color.r, color.g, color.b };
-    }
-    else if (auto cadAsset = std::dynamic_pointer_cast<const CadAsset>(foundAsset))
-    {
-        const std::vector<size_t>& faceIndices = cadAsset->getTriangleFaceIndices();
-        std::unordered_set<size_t> uniqueFaces(faceIndices.begin(), faceIndices.end());
-        const glm::vec3&           color = cadAsset->getMeshColor();
-        response["faceCount"]            = uniqueFaces.size();
-        response["triangleCount"]        = faceIndices.empty() ? (cadAsset->getTriangulation().indices.size() / 3) : faceIndices.size();
-        response["meshColor"]            = std::vector<Polyglot::Node>{ color.r, color.g, color.b };
-    }
-    else if (auto faceValues = std::dynamic_pointer_cast<const FaceValuesResource>(foundAsset))
-    {
-        response["faceCount"]  = faceValues->getFaceValueIndices().size();
-        response["valueCount"] = faceValues->getValues().size();
-    }
-    else if (auto uvResource = std::dynamic_pointer_cast<const UVResource>(foundAsset))
-    {
-        size_t cornerCount        = uvResource->getUVs().getCornerCount();
-        response["cornerCount"]   = cornerCount;
-        response["triangleCount"] = cornerCount / 3;
-    }
-    else if (auto skeletonAsset = std::dynamic_pointer_cast<const SkeletonAsset>(foundAsset))
-    {
-        response["boneCount"] = skeletonAsset->getSkeleton().getJointCount();
-    }
-    else if (auto animResource = std::dynamic_pointer_cast<const AnimationResource>(foundAsset))
-    {
-        response["trackCount"] = animResource->getClip().getTracks().size();
-        response["duration"]   = animResource->getClip().getDuration();
-        response["looping"]    = animResource->isLooping();
-    }
-    else if (auto skinResource = std::dynamic_pointer_cast<const TriangulationSkinningResource>(foundAsset))
-    {
-        const CADacomb::Animation::TriangulationSkinning& skinning = skinResource->getSkinning();
-        size_t                                            maxBone  = 0;
-        bool                                              hasBone  = false;
-        for (const CADacomb::Animation::VertexSkinWeights& vw : skinning.getAllVertexWeights())
-        {
-            const glm::uvec4& indices = vw.getJointIndices();
-            const glm::dvec4& weights = vw.getWeights();
-            for (int k = 0; k < 4; ++k)
-            {
-                if (weights[k] > 0.0)
-                {
-                    if (!hasBone || indices[k] > maxBone)
-                    {
-                        maxBone = indices[k];
-                        hasBone = true;
-                    }
-                }
-            }
-        }
-        response["vertexCount"] = skinning.getVertexCount();
-        response["boneCount"]   = hasBone ? (maxBone + 1) : 0;
-    }
-    else if (auto texResource = std::dynamic_pointer_cast<const TextureResource>(foundAsset))
-    {
-        response["width"]  = texResource->getTexture().getWidth();
-        response["height"] = texResource->getTexture().getHeight();
-    }
-    else if (auto texAsset = std::dynamic_pointer_cast<const TextureAsset>(foundAsset))
-    {
-        response["worldWidth"]  = texAsset->getWorldSize().x;
-        response["worldHeight"] = texAsset->getWorldSize().y;
-        auto linkedTexture      = database.getProject().getLinkedTexture(foundAsset->getId());
-        if (linkedTexture)
-        {
-            response["linkedTextureGuid"]     = linkedTexture->getId().toString();
-            response["linkedTextureRevision"] = linkedTexture->getRevision();
-        }
-        else
-        {
-            response["linkedTextureGuid"]     = "";
-            response["linkedTextureRevision"] = static_cast<size_t>(0);
-        }
-    }
-    else if (auto colorTableResource = std::dynamic_pointer_cast<const ColorTableResource>(foundAsset))
-    {
-        response["colorCount"] = colorTableResource->getColorTable().getSize();
-    }
-    else if (auto gradientAsset = std::dynamic_pointer_cast<const GradientAsset>(foundAsset))
-    {
-        response["stopCount"]     = gradientAsset->getGradient().getStops().size();
-        response["interpolation"] = static_cast<int>(gradientAsset->getGradient().getInterpolation());
-    }
-    else if (auto colorGradientAsset = std::dynamic_pointer_cast<const ColorGradientAsset>(foundAsset))
-    {
-        response["stopCount"]     = colorGradientAsset->getColorGradient().getStops().size();
-        response["interpolation"] = static_cast<int>(colorGradientAsset->getColorGradient().getInterpolation());
-        response["colorSpace"]    = static_cast<int>(colorGradientAsset->getColorGradient().getColorSpace());
-    }
-    else if (auto splitCurveAsset = std::dynamic_pointer_cast<const SplitCurveAsset>(foundAsset))
-    {
-        response["mode"]           = static_cast<int>(splitCurveAsset->getSplitMode());
-        response["modeName"]       = SplitCurveAsset::modeToString(splitCurveAsset->getSplitMode());
-        response["count"]          = splitCurveAsset->getCount();
-        response["distance"]       = splitCurveAsset->getDistance();
-        response["inputSignature"] = static_cast<size_t>(splitCurveAsset->computeInputSignature(database.getProject()) & 0x7FFFFFFFFFFFFFFFULL);
-    }
-    else if (auto vecAsset = std::dynamic_pointer_cast<const VectorGraphicsAsset>(foundAsset))
-    {
-        const CADacomb::VectorGraphics::VectorGraphics& vg = vecAsset->getVectorGraphics();
-        response["elementCount"]                           = vg.getElements().size();
-        response["hasViewBox"]                             = vg.hasViewBox();
-        response["viewBoxWidth"]                           = vg.getViewBoxSize().x;
-        response["viewBoxHeight"]                          = vg.getViewBoxSize().y;
-        response["worldWidth"]                             = vecAsset->getWorldSize().x;
-        response["worldHeight"]                            = vecAsset->getWorldSize().y;
+        collector->populate(*foundAsset, database.getProject(), response);
     }
 
     return response;

@@ -1,6 +1,9 @@
 ﻿#include "Windows/ProjectExplorer/Cards/Resource/AnimationAssetCard.h"
 
 #include "Execution/GatedDatabase.h"
+#include "Snapshot/ProjectSnapshot.h"
+
+#include <cstdio>
 
 #include <imgui.h>
 #include <nlohmann/json.hpp>
@@ -21,19 +24,20 @@ std::string AnimationAssetCard::getIcon() const
 
 void AnimationAssetCard::renderCustomBody()
 {
-    nlohmann::json res = getGatedDatabase()
-                           .execute({
-                             {      "type",     "GetAssetInfo" },
-                             {   "version",                  1 },
-                             { "assetGuid", getId().toString() }
-    })
-                           .toJson();
-    if (res.value("type", std::string()) != "GetAssetInfo")
+    std::optional<AssetSnapshot> assetSnap = getSnapshot().findAsset(getId());
+    if (!assetSnap.has_value())
     {
         return;
     }
 
-    size_t trackCount = res.value("trackCount", static_cast<size_t>(0));
-    double duration   = res.value("duration", 0.0);
+    AssetDetailQuery details = assetSnap->getDetails();
+    if (!details.isSuccess())
+    {
+        return;
+    }
+
+    const Polyglot::Node& data       = details.getData();
+    size_t                trackCount = data.contains("trackCount") ? data["trackCount"].asSize() : 0;
+    double                duration   = data.contains("duration") ? data["duration"].asDouble() : 0.0;
     ImGui::TextDisabled("for %zu %s | %.2g s", trackCount, trackCount == 1 ? "bone" : "bones", duration);
 }

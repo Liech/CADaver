@@ -212,28 +212,33 @@ void Cadaver::renderImGui()
 
         if (viewController)
         {
-            Polyglot::Node    camPrefRes = gatedDatabase.execute({
-              {    "type", "GetCameraPreferences" },
-              { "version",                      1 }
-            });
-            CameraPreferences cameraPreferences;
-            if (camPrefRes.contains("preferences"))
+            size_t currentStateRevision = gatedDatabase.getStateRevision();
+            if (currentStateRevision != lastCameraPrefsRevision)
             {
-                cameraPreferences.fromNode(camPrefRes["preferences"]);
-            }
+                lastCameraPrefsRevision      = currentStateRevision;
+                Polyglot::Node    camPrefRes = gatedDatabase.execute({
+                  {    "type", "GetCameraPreferences" },
+                  { "version",                      1 }
+                });
+                CameraPreferences cameraPreferences;
+                if (camPrefRes.contains("preferences"))
+                {
+                    cameraPreferences.fromNode(camPrefRes["preferences"]);
+                }
 
-            if (cameraPreferences.getCameraMode() != viewController->getMode())
-            {
-                viewController->setMode(cameraPreferences.getCameraMode(), *window, cameraPreferences, resolution);
-            }
-            else if (Vulcant::Toolkit::Camera* cam = viewController->getCamera())
-            {
-                cam->setZNear(cameraPreferences.getNearPlane());
-                cam->setZFar(cameraPreferences.getFarPlane());
-                cam->setFov(cameraPreferences.getFov());
-                cam->setTranslationSensitivity(static_cast<double>(cameraPreferences.getCameraSpeed()));
-                cam->setRotationSensitivity(cameraPreferences.getRotationSensitivity());
-                cam->setOrthographic(cameraPreferences.isOrthographic());
+                if (cameraPreferences.getCameraMode() != viewController->getMode())
+                {
+                    viewController->setMode(cameraPreferences.getCameraMode(), *window, cameraPreferences, resolution);
+                }
+                else if (Vulcant::Toolkit::Camera* cam = viewController->getCamera())
+                {
+                    cam->setZNear(cameraPreferences.getNearPlane());
+                    cam->setZFar(cameraPreferences.getFarPlane());
+                    cam->setFov(cameraPreferences.getFov());
+                    cam->setTranslationSensitivity(static_cast<double>(cameraPreferences.getCameraSpeed()));
+                    cam->setRotationSensitivity(cameraPreferences.getRotationSensitivity());
+                    cam->setOrthographic(cameraPreferences.isOrthographic());
+                }
             }
         }
     }

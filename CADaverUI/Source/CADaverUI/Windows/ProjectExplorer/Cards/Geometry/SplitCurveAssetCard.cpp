@@ -1,6 +1,7 @@
 ﻿#include "Windows/ProjectExplorer/Cards/Geometry/SplitCurveAssetCard.h"
 
 #include "Execution/GatedDatabase.h"
+#include "Snapshot/ProjectSnapshot.h"
 #include "Windows/Asset/SplitCurveEditWindow.h"
 #include "Windows/Windows.h"
 
@@ -45,48 +46,30 @@ std::string SplitCurveAssetCard::getIcon() const
 
 void SplitCurveAssetCard::renderCustomBody()
 {
-    size_t currentSignature = getGatedDatabase().getStateRevision();
-    if (!hasCache || currentSignature != cachedSignature)
+    std::optional<AssetSnapshot> assetSnap = getSnapshot().findAsset(getId());
+    if (!assetSnap.has_value())
     {
-        cachedSignature = currentSignature;
-
-        Polyglot::Node infoRes = getGatedDatabase().execute({
-          {      "type",     "GetAssetInfo" },
-          {   "version",                  1 },
-          { "assetGuid", getId().toString() }
-        });
-        if (!infoRes.contains("type") || infoRes["type"].asString() != "GetAssetInfo")
-        {
-            return;
-        }
-
-        std::string modeName    = infoRes.contains("modeName") ? infoRes["modeName"].asString() : "FixedCount";
-        size_t      outputCount = 0;
-
-        Polyglot::Node splitRes = getGatedDatabase().execute({
-          {      "type",    "GetSplitCurve" },
-          {   "version",                  1 },
-          { "assetGuid", getId().toString() }
-        });
-        if (splitRes.contains("type") && splitRes["type"].asString() == "GetSplitCurve")
-        {
-            outputCount = splitRes["outputCurveCount"].asSize();
-        }
-
-        char buf[96];
-        if (modeName == "Distance")
-        {
-            double dist = infoRes.contains("distance") ? infoRes["distance"].asDouble() : 1.0;
-            std::snprintf(buf, sizeof(buf), "Distance (%.2f)  |  %zu curves", dist, outputCount);
-        }
-        else
-        {
-            size_t cnt = infoRes.contains("count") ? infoRes["count"].asSize() : 0;
-            std::snprintf(buf, sizeof(buf), "Count (%zu)  |  %zu curves", cnt, outputCount);
-        }
-        cachedSummary = buf;
-        hasCache      = true;
+        return;
     }
 
-    ImGui::TextDisabled("%s", cachedSummary.c_str());
+    AssetDetailQuery details = assetSnap->getDetails();
+    if (!details.isSuccess())
+    {
+        return;
+    }
+
+    const Polyglot::Node& data        = details.getData();
+    std::string           modeName    = data.contains("modeName") ? data["modeName"].asString() : "FixedCount";
+    size_t                outputCount = data.contains("outputCurveCount") ? data["outputCurveCount"].asSize() : 0;
+
+    if (modeName == "Distance")
+    {
+        double dist = data.contains("distance") ? data["distance"].asDouble() : 1.0;
+        ImGui::TextDisabled("Distance (%.2f)  |  %zu curves", dist, outputCount);
+    }
+    else
+    {
+        size_t cnt = data.contains("count") ? data["count"].asSize() : 0;
+        ImGui::TextDisabled("Count (%zu)  |  %zu curves", cnt, outputCount);
+    }
 }

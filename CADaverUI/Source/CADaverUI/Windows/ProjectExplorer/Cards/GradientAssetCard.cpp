@@ -53,71 +53,23 @@ void GradientAssetCard::renderCustomBody()
         return;
     }
 
-    size_t currentRevision = assetSnap->getRevision();
-    if (!hasCache || currentRevision != cachedRevision)
+    AssetDetailQuery details = assetSnap->getDetails();
+    if (!details.isSuccess())
     {
-        cachedRevision  = currentRevision;
-        cachedStopCount = 0;
-        cachedSamples.clear();
-
-        Polyglot::Node res = getGatedDatabase().execute({
-          {      "type",      "GetGradient" },
-          {   "version",                  1 },
-          { "assetGuid", getId().toString() }
-        });
-        if (res.contains("type") && res["type"].asString() == "GetGradient")
-        {
-            CADacomb::Interpolation::Gradient grad;
-            if (res.contains("interpolation"))
-            {
-                grad.setInterpolation(static_cast<CADacomb::Interpolation::InterpolationCurve>(res["interpolation"].asInt()));
-            }
-            if (res.contains("stops") && res["stops"].isArray())
-            {
-                for (const Polyglot::Node& entry : res["stops"].asArray())
-                {
-                    grad.addStop(entry["position"].asDouble(), entry["value"].asDouble());
-                }
-            }
-
-            cachedStopCount = grad.getStops().size();
-            const int count = 48;
-            cachedSamples.reserve(static_cast<size_t>(count));
-
-            double              minVal = 0.0;
-            double              maxVal = 0.0;
-            std::vector<double> raw;
-            raw.reserve(static_cast<size_t>(count));
-            for (int i = 0; i < count; i++)
-            {
-                double t   = static_cast<double>(i) / static_cast<double>(count - 1);
-                double val = grad.evaluate(t);
-                raw.push_back(val);
-                if (i == 0)
-                {
-                    minVal = val;
-                    maxVal = val;
-                }
-                else
-                {
-                    minVal = std::min(minVal, val);
-                    maxVal = std::max(maxVal, val);
-                }
-            }
-
-            double span = maxVal - minVal;
-            for (double val : raw)
-            {
-                float norm = (span > 1e-6) ? static_cast<float>((val - minVal) / span) : 0.5f;
-                cachedSamples.push_back(std::clamp(norm, 0.0f, 1.0f));
-            }
-        }
-        hasCache = true;
+        return;
     }
 
-    ImGui::TextDisabled("%zu stops", cachedStopCount);
+    const Polyglot::Node& data      = details.getData();
+    size_t                stopCount = data.contains("stopCount") ? data["stopCount"].asSize() : 0;
+    ImGui::TextDisabled("%zu stops", stopCount);
 
-    if (cachedSamples.size() < 2)
+    if (!data.contains("previewSamples") || !data["previewSamples"].isArray())
+    {
+        return;
+    }
+
+    const std::vector<Polyglot::Node>& samples = data["previewSamples"].asArray();
+    if (samples.size() < 2)
     {
         return;
     }
@@ -132,12 +84,12 @@ void GradientAssetCard::renderCustomBody()
     drawList->AddRectFilled(pMin, pMax, IM_COL32(20, 22, 28, 255), 3.0f);
 
     std::vector<ImVec2> points;
-    points.reserve(cachedSamples.size());
-    for (size_t i = 0; i < cachedSamples.size(); i++)
+    points.reserve(samples.size());
+    for (size_t i = 0; i < samples.size(); i++)
     {
-        float f  = static_cast<float>(i) / static_cast<float>(cachedSamples.size() - 1);
+        float f  = static_cast<float>(i) / static_cast<float>(samples.size() - 1);
         float px = pMin.x + 2.0f + f * (width - 4.0f);
-        float py = pMax.y - 2.0f - cachedSamples[i] * (height - 4.0f);
+        float py = pMax.y - 2.0f - samples[i].asFloat() * (height - 4.0f);
         points.push_back(ImVec2(px, py));
     }
 

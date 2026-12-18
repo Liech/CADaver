@@ -7,7 +7,6 @@
 
 #include <imgui.h>
 #include <memory>
-#include <nlohmann/json.hpp>
 
 ProgressAssetCard::ProgressAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase, const ProjectSnapshot& snapshot)
   : AssetCard(assetGuid, gatedDatabase, snapshot)
@@ -99,26 +98,32 @@ bool ProgressAssetCard::canHide() const
 
 void ProgressAssetCard::renderCustomBody()
 {
-    float          progress  = 0.0f;
-    Polyglot::Node activeRes = getGatedDatabase().execute({
-      {    "type", "GetActiveTasks" },
-      { "version",                1 }
-    });
-    if (activeRes.contains("tasks") && activeRes["tasks"].isArray())
+    auto now = std::chrono::steady_clock::now();
+    if (!hasPolled || std::chrono::duration_cast<std::chrono::milliseconds>(now - lastPollTime).count() >= 100)
     {
-        for (const Polyglot::Node& task : activeRes["tasks"].asArray())
+        hasPolled          = true;
+        lastPollTime       = now;
+        cachedProgress     = 0.0f;
+        Polyglot::Node res = getGatedDatabase().execute({
+          {    "type", "GetActiveTasks" },
+          { "version",                1 }
+        });
+        if (res.contains("tasks") && res["tasks"].isArray())
         {
-            if (task.contains("assetGuid") && task["assetGuid"].asString() == getId().toString())
+            for (const Polyglot::Node& task : res["tasks"].asArray())
             {
-                if (task.contains("progress"))
+                if (task.contains("assetGuid") && task["assetGuid"].asString() == getId().toString())
                 {
-                    progress = task["progress"].asFloat();
+                    if (task.contains("progress"))
+                    {
+                        cachedProgress = task["progress"].asFloat();
+                    }
+                    break;
                 }
-                break;
             }
         }
     }
 
     ImGui::Spacing();
-    ImGui::ProgressBar(progress, ImVec2(-1.0f, 14.0f));
+    ImGui::ProgressBar(cachedProgress, ImVec2(-1.0f, 14.0f));
 }

@@ -1,7 +1,10 @@
 ﻿#include "Windows/ProjectExplorer/Cards/Resource/TriangulationSkinningAssetCard.h"
 
 #include "Execution/GatedDatabase.h"
+#include "Snapshot/ProjectSnapshot.h"
+
 #include "Windows/ProjectExplorer/CardTextFormatter.h"
+#include <cstdio>
 
 #include <imgui.h>
 #include <nlohmann/json.hpp>
@@ -27,19 +30,20 @@ bool TriangulationSkinningAssetCard::canHide() const
 
 void TriangulationSkinningAssetCard::renderCustomBody()
 {
-    nlohmann::json res = getGatedDatabase()
-                           .execute({
-                             {      "type",     "GetAssetInfo" },
-                             {   "version",                  1 },
-                             { "assetGuid", getId().toString() }
-    })
-                           .toJson();
-    if (res.value("type", std::string()) != "GetAssetInfo")
+    std::optional<AssetSnapshot> assetSnap = getSnapshot().findAsset(getId());
+    if (!assetSnap.has_value())
     {
         return;
     }
 
-    size_t vertCount = res.value("vertexCount", static_cast<size_t>(0));
-    size_t boneCount = res.value("boneCount", static_cast<size_t>(0));
+    AssetDetailQuery details = assetSnap->getDetails();
+    if (!details.isSuccess())
+    {
+        return;
+    }
+
+    const Polyglot::Node& data      = details.getData();
+    size_t                vertCount = data.contains("vertexCount") ? data["vertexCount"].asSize() : 0;
+    size_t                boneCount = data.contains("boneCount") ? data["boneCount"].asSize() : 0;
     ImGui::TextDisabled("for %s verts | %zu %s", CardTextFormatter::formatCount(vertCount).c_str(), boneCount, boneCount == 1 ? "bone" : "bones");
 }

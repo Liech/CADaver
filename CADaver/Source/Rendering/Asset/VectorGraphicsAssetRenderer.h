@@ -6,6 +6,7 @@
 #include "Vulcant/Toolkit/SceneData.h"
 
 #include <glm/glm.hpp>
+#include <limits>
 #include <memory>
 #include <vector>
 
@@ -51,7 +52,9 @@ class VectorGraphicsAssetRenderer : public AssetRenderer
     std::unique_ptr<Vulcant::VulcantImage>           textureImage;
     std::unique_ptr<Vulcant::VulcantGraphicCommand>  drawCmd;
     AssetMeshParams                                  quadParams{};
-    glm::ivec2                                       lastResolution = glm::ivec2(0, 0);
-    size_t                                           lastRevision   = 0;
-    bool                                             dirty          = true;
+    glm::ivec2                                       lastResolution             = glm::ivec2(0, 0);
+    size_t                                           lastRevision               = 0;
+    size_t                                           lastSelectionStateRevision = std::numeric_limits<size_t>::max();
+    bool                                             cachedIsSelected           = false;
+    bool                                             dirty                      = true;
 };

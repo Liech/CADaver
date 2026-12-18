@@ -1,6 +1,7 @@
 ﻿#include "Windows/ProjectExplorer/Cards/Resource/TextureResourceAssetCard.h"
 
 #include "Execution/GatedDatabase.h"
+#include "Snapshot/ProjectSnapshot.h"
 #include "Windows/IO/SaveAssetWindow.h"
 #include "Windows/Windows.h"
 
@@ -38,73 +39,56 @@ std::string TextureResourceAssetCard::getIcon() const
 
 void TextureResourceAssetCard::renderCustomBody()
 {
-    Polyglot::Node infoRes = getGatedDatabase().execute({
-      {      "type",     "GetAssetInfo" },
-      {   "version",                  1 },
-      { "assetGuid", getId().toString() }
-    });
-    if (!infoRes.contains("type") || infoRes["type"].asString() != "GetAssetInfo")
+    std::optional<AssetSnapshot> assetSnap = getSnapshot().findAsset(getId());
+    if (!assetSnap.has_value())
     {
         return;
     }
 
-    size_t currentRevision = infoRes["revision"].asSize();
-    if (!hasCache || currentRevision != cachedRevision)
+    AssetDetailQuery details = assetSnap->getDetails();
+    if (!details.isSuccess())
     {
-        cachedRevision = currentRevision;
-        hasTexture     = false;
-        textureWidth   = 0;
-        textureHeight  = 0;
-        previewWidth   = 0;
-        previewHeight  = 0;
-        previewPixels.clear();
-
-        Polyglot::Node previewRes = getGatedDatabase().execute({
-          {      "type", "GetTexturePreview" },
-          {   "version",                   1 },
-          { "assetGuid",  getId().toString() },
-          {   "maxSize",                  16 }
-        });
-        if (previewRes.contains("type") && previewRes["type"].asString() == "GetTexturePreview" && previewRes["hasTexture"].asBool())
-        {
-            hasTexture    = true;
-            textureWidth  = static_cast<uint32_t>(previewRes["width"].asInt());
-            textureHeight = static_cast<uint32_t>(previewRes["height"].asInt());
-            previewWidth  = static_cast<uint32_t>(previewRes["previewWidth"].asInt());
-            previewHeight = static_cast<uint32_t>(previewRes["previewHeight"].asInt());
-            previewPixels = previewRes["pixels"].isBinary() ? previewRes["pixels"].asBinary() : std::vector<uint8_t>{};
-        }
-        hasCache = true;
+        return;
     }
 
-    if (hasTexture && previewWidth > 0 && previewHeight > 0 && previewPixels.size() >= static_cast<size_t>(previewWidth) * previewHeight * 4)
-    {
-        float       thumbSize = 24.0f;
-        ImVec2      origin    = ImGui::GetCursorScreenPos();
-        ImDrawList* drawList  = ImGui::GetWindowDrawList();
-        drawList->AddRectFilled(origin, ImVec2(origin.x + thumbSize, origin.y + thumbSize), IM_COL32(45, 45, 50, 255));
+    const Polyglot::Node& data          = details.getData();
+    bool                  hasTexture    = data.contains("hasTexture") && data["hasTexture"].asBool();
+    uint32_t              textureWidth  = data.contains("width") ? static_cast<uint32_t>(data["width"].asInt()) : 0u;
+    uint32_t              textureHeight = data.contains("height") ? static_cast<uint32_t>(data["height"].asInt()) : 0u;
+    uint32_t              previewWidth  = data.contains("previewWidth") ? static_cast<uint32_t>(data["previewWidth"].asInt()) : 0u;
+    uint32_t              previewHeight = data.contains("previewHeight") ? static_cast<uint32_t>(data["previewHeight"].asInt()) : 0u;
 
-        float cellW = thumbSize / static_cast<float>(previewWidth);
-        float cellH = thumbSize / static_cast<float>(previewHeight);
-        for (uint32_t py = 0; py < previewHeight; ++py)
+    if (hasTexture && previewWidth > 0 && previewHeight > 0 && data.contains("pixels") && data["pixels"].isBinary())
+    {
+        const std::vector<uint8_t>& previewPixels = data["pixels"].asBinary();
+        if (previewPixels.size() >= static_cast<size_t>(previewWidth) * previewHeight * 4)
         {
-            for (uint32_t px = 0; px < previewWidth; ++px)
+            float       thumbSize = 24.0f;
+            ImVec2      origin    = ImGui::GetCursorScreenPos();
+            ImDrawList* drawList  = ImGui::GetWindowDrawList();
+            drawList->AddRectFilled(origin, ImVec2(origin.x + thumbSize, origin.y + thumbSize), IM_COL32(45, 45, 50, 255));
+
+            float cellW = thumbSize / static_cast<float>(previewWidth);
+            float cellH = thumbSize / static_cast<float>(previewHeight);
+            for (uint32_t py = 0; py < previewHeight; ++py)
             {
-                size_t idx = (static_cast<size_t>(py) * previewWidth + px) * 4;
-                ImU32  col = IM_COL32(previewPixels[idx], previewPixels[idx + 1], previewPixels[idx + 2], previewPixels[idx + 3]);
-                ImVec2 p0(origin.x + static_cast<float>(px) * cellW, origin.y + static_cast<float>(py) * cellH);
-                ImVec2 p1(origin.x + static_cast<float>(px + 1) * cellW, origin.y + static_cast<float>(py + 1) * cellH);
-                drawList->AddRectFilled(p0, p1, col);
+                for (uint32_t px = 0; px < previewWidth; ++px)
+                {
+                    size_t idx = (static_cast<size_t>(py) * previewWidth + px) * 4;
+                    ImU32  col = IM_COL32(previewPixels[idx], previewPixels[idx + 1], previewPixels[idx + 2], previewPixels[idx + 3]);
+                    ImVec2 p0(origin.x + static_cast<float>(px) * cellW, origin.y + static_cast<float>(py) * cellH);
+                    ImVec2 p1(origin.x + static_cast<float>(px + 1) * cellW, origin.y + static_cast<float>(py + 1) * cellH);
+                    drawList->AddRectFilled(p0, p1, col);
+                }
             }
+            drawList->AddRect(origin, ImVec2(origin.x + thumbSize, origin.y + thumbSize), IM_COL32(110, 115, 125, 220));
+            ImGui::Dummy(ImVec2(thumbSize, thumbSize));
+            ImGui::SameLine(0.0f, 6.0f);
+            ImGui::AlignTextToFramePadding();
+            ImGui::TextDisabled("%u x %u", textureWidth, textureHeight);
+            return;
         }
-        drawList->AddRect(origin, ImVec2(origin.x + thumbSize, origin.y + thumbSize), IM_COL32(110, 115, 125, 220));
-        ImGui::Dummy(ImVec2(thumbSize, thumbSize));
-        ImGui::SameLine(0.0f, 6.0f);
-        ImGui::AlignTextToFramePadding();
-        ImGui::TextDisabled("%u x %u", textureWidth, textureHeight);
     }
-    else
-    {
-        ImGui::TextDisabled("empty");
-    }
+
+    ImGui::TextDisabled("empty");
 }

@@ -72,15 +72,21 @@ void VoxelAsset1BitRenderer::render(Renderer& renderer, GatedDatabase& gatedData
         return;
     }
 
-    Polyglot::Node svoPrefRes = gatedDatabase.execute({
-      {    "type", "GetSVOPreferences" },
-      { "version",                   1 }
-    });
-    SVOPreferences svoPrefs;
-    if (svoPrefRes.contains("preferences"))
+    size_t currentStateRevision = gatedDatabase.getStateRevision();
+    if (currentStateRevision != lastPrefsStateRevision)
     {
-        svoPrefs.fromNode(svoPrefRes["preferences"]);
+        lastPrefsStateRevision    = currentStateRevision;
+        Polyglot::Node svoPrefRes = gatedDatabase.execute({
+          {    "type", "GetSVOPreferences" },
+          { "version",                   1 }
+        });
+        cachedSvoPrefs            = SVOPreferences();
+        if (svoPrefRes.contains("preferences"))
+        {
+            cachedSvoPrefs.fromNode(svoPrefRes["preferences"]);
+        }
     }
+    const SVOPreferences& svoPrefs = cachedSvoPrefs;
 
     int renderMode = svoPrefs.getRenderMode();
     if (renderMode != lastRenderMode)

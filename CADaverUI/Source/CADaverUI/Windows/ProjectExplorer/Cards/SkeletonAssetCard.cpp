@@ -1,6 +1,9 @@
 ﻿#include "Windows/ProjectExplorer/Cards/SkeletonAssetCard.h"
 
 #include "Execution/GatedDatabase.h"
+#include "Snapshot/ProjectSnapshot.h"
+
+#include <cstdio>
 
 #include <imgui.h>
 #include <nlohmann/json.hpp>
@@ -21,16 +24,19 @@ std::string SkeletonAssetCard::getIcon() const
 
 void SkeletonAssetCard::renderCustomBody()
 {
-    Polyglot::Node res = getGatedDatabase().execute({
-      {      "type",     "GetAssetInfo" },
-      {   "version",                  1 },
-      { "assetGuid", getId().toString() }
-    });
-    if (!res.contains("type") || res["type"].asString() != "GetAssetInfo")
+    std::optional<AssetSnapshot> assetSnap = getSnapshot().findAsset(getId());
+    if (!assetSnap.has_value())
     {
         return;
     }
 
-    size_t boneCount = res.contains("boneCount") ? res["boneCount"].asSize() : 0;
+    AssetDetailQuery details = assetSnap->getDetails();
+    if (!details.isSuccess())
+    {
+        return;
+    }
+
+    const Polyglot::Node& data      = details.getData();
+    size_t                boneCount = data.contains("boneCount") ? data["boneCount"].asSize() : 0;
     ImGui::TextDisabled("%zu %s", boneCount, boneCount == 1 ? "bone" : "bones");
 }

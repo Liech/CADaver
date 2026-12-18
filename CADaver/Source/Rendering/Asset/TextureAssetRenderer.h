@@ -7,6 +7,7 @@
 #include "Vulcant/Toolkit/SceneData.h"
 
 #include <glm/glm.hpp>
+#include <limits>
 #include <memory>
 #include <vector>
 
@@ -56,6 +57,8 @@ class TextureAssetRenderer : public AssetRenderer
     glm::ivec2                                       lastResolution = glm::ivec2(0, 0);
     size_t                                           lastRevision   = 0;
     CADacomb::GUID                                   lastTextureGuid;
-    size_t                                           lastTextureRevision = 0;
-    bool                                             dirty               = true;
+    size_t                                           lastTextureRevision        = 0;
+    size_t                                           lastSelectionStateRevision = std::numeric_limits<size_t>::max();
+    bool                                             cachedIsSelected           = false;
+    bool                                             dirty                      = true;
 };

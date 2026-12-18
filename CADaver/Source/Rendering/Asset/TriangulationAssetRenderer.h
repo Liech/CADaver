@@ -5,8 +5,8 @@
 #include "CADacomb/Util/GUID.h"
 #include "Vulcant/Interface/Graphic/VulcantCullMode.h"
 #include "Vulcant/Toolkit/Renderer/MeshRenderer.h"
-#include "Vulcant/Toolkit/Shader/MeshShaderParams.h"
 #include "Vulcant/Toolkit/SceneData.h"
+#include "Vulcant/Toolkit/Shader/MeshShaderParams.h"
 
 #include <glm/glm.hpp>
 #include <limits>
@@ -90,6 +90,8 @@ class TriangulationAssetRenderer : public AssetRenderer
     glm::vec3                                                               lastColor             = glm::vec3(0.0f);
     size_t                                                                  lastSelectionRevision = std::numeric_limits<size_t>::max();
     size_t                                                                  lastRevision          = 0;
+    size_t                                                                  lastTimeStateRevision = std::numeric_limits<size_t>::max();
+    double                                                                  cachedCurrentTime     = 0.0;
     CADacomb::GUID                                                          lastAnimationGuid;
     double                                                                  lastAnimationTime    = -1.0;
     uint32_t                                                                vertexCount          = 0;

@@ -1,12 +1,12 @@
 ﻿#include "Windows/ProjectExplorer/Cards/Joint/JointMotorAssetCard.h"
 
 #include "Execution/GatedDatabase.h"
+#include "Snapshot/ProjectSnapshot.h"
 #include "Windows/Asset/Joint/JointMotorEditWindow.h"
 #include "Windows/Windows.h"
 
 #include <imgui.h>
 #include <memory>
-#include <nlohmann/json.hpp>
 
 JointMotorAssetCard::JointMotorAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase, const ProjectSnapshot& snapshot)
   : AssetCard(assetGuid, gatedDatabase, snapshot)
@@ -49,28 +49,29 @@ bool JointMotorAssetCard::canHide() const
 
 void JointMotorAssetCard::renderCustomBody()
 {
-    nlohmann::json res = getGatedDatabase()
-                           .execute({
-                             {    "type",    "GetJointMotor" },
-                             { "version",                  1 },
-                             {   "asset", getId().toString() }
-    })
-                           .toJson();
-    if (res.value("type", std::string()) != "GetJointMotor")
+    std::optional<AssetSnapshot> assetSnapshot = getSnapshot().findAsset(getId());
+    if (!assetSnapshot.has_value())
     {
         return;
     }
 
-    std::string axis = res.value("axis", std::string());
-    std::string mode = res.value("mode", std::string());
+    AssetDetailQuery details = assetSnapshot->getDetails();
+    if (!details.isSuccess())
+    {
+        return;
+    }
+
+    const Polyglot::Node& data = details.getData();
+    std::string           axis = data.contains("axis") ? data["axis"].asString() : std::string();
+    std::string           mode = data.contains("mode") ? data["mode"].asString() : std::string();
     if (mode == "Position")
     {
-        double target = res.value("targetPosition", 0.0);
+        double target = data.contains("targetPosition") ? data["targetPosition"].asDouble() : 0.0;
         ImGui::TextDisabled("%s | %s | %.3g", axis.c_str(), mode.c_str(), target);
     }
     else if (mode == "Velocity")
     {
-        double target = res.value("targetVelocity", 0.0);
+        double target = data.contains("targetVelocity") ? data["targetVelocity"].asDouble() : 0.0;
         ImGui::TextDisabled("%s | %s | %.3g", axis.c_str(), mode.c_str(), target);
     }
     else

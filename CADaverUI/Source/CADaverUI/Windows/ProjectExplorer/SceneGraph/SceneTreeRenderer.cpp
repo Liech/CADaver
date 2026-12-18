@@ -89,7 +89,7 @@ void SceneTreeRenderer::render(GatedDatabase& gatedDatabase, Windows& windows, c
         float  dropW = avail.x > 40.0f ? avail.x : 40.0f;
         float  dropH = avail.y > 32.0f ? avail.y : 32.0f;
         ImGui::InvisibleButton("##SceneDropZoneTail", ImVec2(dropW, dropH));
-        handleDetachDropTarget(gatedDatabase, model);
+        handleDetachDropTarget(gatedDatabase, windows.getProjectSnapshot(), model);
     }
 }
 
@@ -399,33 +399,24 @@ void SceneTreeRenderer::handleSceneHeaderDropTarget(GatedDatabase& gatedDatabase
     if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload("SCENEGRAPH_NODE"))
     {
         CADacomb::GUID draggedId(std::string(static_cast<const char*>(payload->Data)));
-        if (model.hasNode(model.getRootNode()) && model.hasNode(draggedId))
+        if (model.hasNode(model.getRootNode()) && model.hasNode(draggedId) && !snapshot.getRootPorts().empty())
         {
-            Polyglot::Node portsRes = gatedDatabase.execute({
-              {    "type",                 "GetNodePorts" },
-              { "version",                              1 },
-              {    "node", model.getRootNode().toString() }
+            const PortSnapshot& rootPort = snapshot.getRootPorts()[0];
+            std::string         mode     = rootPort.getMaxAttachments() > 0 ? "Attach" : "Link";
+            gatedDatabase.execute({
+              {    "type",         "ConnectNodeToPort" },
+              { "version",                           1 },
+              {    "port", rootPort.getId().toString() },
+              {    "node",        draggedId.toString() },
+              {    "mode",                        mode }
             });
-            if (portsRes["type"].asString() == "GetNodePorts" && !portsRes["ports"].asArray().empty())
-            {
-                CADacomb::SceneGraph::PortFactory           portFactory = CadaverPorts::createPortFactory();
-                std::shared_ptr<CADacomb::SceneGraph::Port> rootPort    = portFactory.fromJson(portsRes["ports"].asArray()[0].toJson());
-                std::unique_ptr<PortTag>                    tag         = PortTagFactory::getInstance().getTag(rootPort, gatedDatabase, snapshot);
-                gatedDatabase.execute({
-                  {    "type",          "ConnectNodeToPort" },
-                  { "version",                            1 },
-                  {    "port", rootPort->getId().toString() },
-                  {    "node",         draggedId.toString() },
-                  {    "mode",          tag->getModeLabel() }
-                });
-            }
         }
     }
 
     ImGui::EndDragDropTarget();
 }
 
-void SceneTreeRenderer::detachNode(GatedDatabase& gatedDatabase, const SceneGraphViewModel& model, const CADacomb::GUID& nodeId) const
+void SceneTreeRenderer::detachNode(GatedDatabase& gatedDatabase, const ProjectSnapshot& snapshot, const SceneGraphViewModel& model, const CADacomb::GUID& nodeId) const
 {
     CADacomb::GUID existingAttach = model.findParentAttachment(nodeId);
     if (!existingAttach.isEmpty())
@@ -434,31 +425,23 @@ void SceneTreeRenderer::detachNode(GatedDatabase& gatedDatabase, const SceneGrap
         {
             if (conn.getConnection() == existingAttach)
             {
-                if (conn.getParent() != model.getRootNode() && model.hasNode(model.getRootNode()))
+                if (conn.getParent() != model.getRootNode() && model.hasNode(model.getRootNode()) && !snapshot.getRootPorts().empty())
                 {
-                    Polyglot::Node portsRes = gatedDatabase.execute({
-                      {    "type",                 "GetNodePorts" },
-                      { "version",                              1 },
-                      {    "node", model.getRootNode().toString() }
+                    std::string    rootPortId = snapshot.getRootPorts()[0].getId().toString();
+                    Polyglot::Node attachRes  = gatedDatabase.execute({
+                      {    "type", "ConnectNodeToPort" },
+                      { "version",                   1 },
+                      {    "port",          rootPortId },
+                      {    "node",   nodeId.toString() },
+                      {    "mode",            "Attach" }
                     });
-                    if (portsRes["type"].asString() == "GetNodePorts" && !portsRes["ports"].asArray().empty())
+                    if (!attachRes.contains("type") || attachRes["type"].asString() != "ConnectNodeToPort")
                     {
-                        std::string    rootPortId = portsRes["ports"].asArray()[0]["Id"].asString();
-                        Polyglot::Node attachRes  = gatedDatabase.execute({
-                          {    "type", "ConnectNodeToPort" },
-                          { "version",                   1 },
-                          {    "port",          rootPortId },
-                          {    "node",   nodeId.toString() },
-                          {    "mode",            "Attach" }
+                        gatedDatabase.execute({
+                          {       "type",               "DisconnectPorts" },
+                          {    "version",                               1 },
+                          { "connection", conn.getConnection().toString() }
                         });
-                        if (!attachRes.contains("type") || attachRes["type"].asString() != "ConnectNodeToPort")
-                        {
-                            gatedDatabase.execute({
-                              {       "type",               "DisconnectPorts" },
-                              {    "version",                               1 },
-                              { "connection", conn.getConnection().toString() }
-                            });
-                        }
                     }
                 }
                 return;
@@ -480,7 +463,7 @@ void SceneTreeRenderer::detachNode(GatedDatabase& gatedDatabase, const SceneGrap
     }
 }
 
-void SceneTreeRenderer::handleDetachDropTarget(GatedDatabase& gatedDatabase, const SceneGraphViewModel& model)
+void SceneTreeRenderer::handleDetachDropTarget(GatedDatabase& gatedDatabase, const ProjectSnapshot& snapshot, const SceneGraphViewModel& model)
 {
     if (!ImGui::BeginDragDropTarget())
     {
@@ -490,7 +473,7 @@ void SceneTreeRenderer::handleDetachDropTarget(GatedDatabase& gatedDatabase, con
     if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload("SCENEGRAPH_NODE"))
     {
         CADacomb::GUID draggedId(std::string(static_cast<const char*>(payload->Data)));
-        detachNode(gatedDatabase, model, draggedId);
+        detachNode(gatedDatabase, snapshot, model, draggedId);
     }
 
     if (const ImGuiPayload* portPayload = ImGui::AcceptDragDropPayload("SCENEGRAPH_PORT"))
@@ -500,7 +483,7 @@ void SceneTreeRenderer::handleDetachDropTarget(GatedDatabase& gatedDatabase, con
         if (sep != std::string::npos)
         {
             CADacomb::GUID draggedNodeId(raw.substr(0, sep));
-            detachNode(gatedDatabase, model, draggedNodeId);
+            detachNode(gatedDatabase, snapshot, model, draggedNodeId);
         }
     }
 

@@ -4,6 +4,7 @@
 #include "CADacomb/Util/GUID.h"
 #include "CADacombRender/SVORaycast/Renderer/SVORaycastRenderer.h"
 #include "CADacombRender/SVORaycast/TetraProxy/SVOTetraRaycastRenderer.h"
+#include "Database/Preferences/SVOPreferences.h"
 #include "Vulcant/Toolkit/SceneData.h"
 
 #include <chrono>
@@ -36,11 +37,13 @@ class VoxelAsset8BitRenderer : public AssetRenderer
     std::chrono::steady_clock::time_point                      wobbleStartTime = std::chrono::steady_clock::now();
 
     CADacomb::GUID lastColorTableGuid;
-    int            lastRenderMode          = -1;
-    size_t         lastRevision            = 0;
-    size_t         lastRebuildCounter      = 0;
-    size_t         lastSelectionRevision   = std::numeric_limits<size_t>::max();
-    size_t         lastColorTableRevision  = std::numeric_limits<size_t>::max();
+    int            lastRenderMode         = -1;
+    size_t         lastRevision           = 0;
+    size_t         lastRebuildCounter     = 0;
+    size_t         lastSelectionRevision  = std::numeric_limits<size_t>::max();
+    size_t         lastColorTableRevision = std::numeric_limits<size_t>::max();
+    size_t         lastPrefsStateRevision = std::numeric_limits<size_t>::max();
+    SVOPreferences cachedSvoPrefs;
     bool           lastColorTableActive    = false;
     bool           hasSelectionRaycastData = false;
     bool           dirty                   = true;

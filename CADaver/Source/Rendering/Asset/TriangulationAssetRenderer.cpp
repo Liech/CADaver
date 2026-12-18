@@ -369,14 +369,20 @@ void TriangulationAssetRenderer::render(Renderer& renderer, GatedDatabase& gated
     double         currentTime     = 0.0;
     if (activeAnimation)
     {
-        Polyglot::Node timeRes = gatedDatabase.execute({
-          {    "type", "GetCurrentTime" },
-          { "version",                1 }
-        });
-        if (timeRes.contains("currentTime"))
+        size_t currentStateRevision = gatedDatabase.getStateRevision();
+        if (currentStateRevision != lastTimeStateRevision)
         {
-            currentTime = timeRes["currentTime"].asDouble();
+            lastTimeStateRevision  = currentStateRevision;
+            Polyglot::Node timeRes = gatedDatabase.execute({
+              {    "type", "GetCurrentTime" },
+              { "version",                1 }
+            });
+            if (timeRes.contains("currentTime"))
+            {
+                cachedCurrentTime = timeRes["currentTime"].asDouble();
+            }
         }
+        currentTime = cachedCurrentTime;
     }
 
     bool animationChanged = (activeAnimGuid != lastAnimationGuid) || (activeAnimation && currentTime != lastAnimationTime);

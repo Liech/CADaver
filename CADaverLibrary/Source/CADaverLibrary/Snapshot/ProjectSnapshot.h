@@ -8,6 +8,7 @@
 #include "Snapshot/PortSnapshot.h"
 
 #include <cstddef>
+#include <functional>
 #include <optional>
 #include <string>
 #include <unordered_map>
@@ -43,6 +44,7 @@ class ProjectSnapshot
     std::vector<ConnectionSnapshot>   getOutgoingConnections(const CADacomb::GUID& parentId, CADacomb::SceneGraph::ConnectionMode mode) const;
     std::vector<ConnectionSnapshot>   getIncomingConnections(const CADacomb::GUID& childId) const;
     std::optional<ConnectionSnapshot> findParentAttachment(const CADacomb::GUID& childId) const;
+    void                              setAssetDetailProvider(const CADacomb::GUID& id, std::function<AssetDetailQuery()> provider);
     size_t                            countPortConnections(const CADacomb::GUID& portId) const;
 
   private:

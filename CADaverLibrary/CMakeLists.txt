@@ -810,6 +810,8 @@ set(Database_Asset_Joint_Files
 source_group("Source/Database/Asset/Joint" FILES ${Database_Asset_Joint_Files})
 
 set(Snapshot_Files
+    "Source/CADaverLibrary/Snapshot/AssetDetailQuery.h"
+    "Source/CADaverLibrary/Snapshot/AssetDetailQuery.cpp"
     "Source/CADaverLibrary/Snapshot/AssetSnapshot.h"
     "Source/CADaverLibrary/Snapshot/AssetSnapshot.cpp"
     "Source/CADaverLibrary/Snapshot/ConnectionSnapshot.h"
@@ -821,6 +823,86 @@ set(Snapshot_Files
 )
 source_group("Source/Snapshot" FILES ${Snapshot_Files})
 
+set(Snapshot_Details_Files
+    "Source/CADaverLibrary/Snapshot/Details/AssetDetailsCollector.h"
+    "Source/CADaverLibrary/Snapshot/Details/AssetDetailsCollector.cpp"
+    "Source/CADaverLibrary/Snapshot/Details/AssetDetailsFactory.h"
+    "Source/CADaverLibrary/Snapshot/Details/AssetDetailsFactory.cpp"
+    "Source/CADaverLibrary/Snapshot/Details/TexturePreviewHelper.h"
+    "Source/CADaverLibrary/Snapshot/Details/TexturePreviewHelper.cpp"
+)
+source_group("Source/Snapshot/Details" FILES ${Snapshot_Details_Files})
+
+set(Snapshot_Details_General_Files
+    "Source/CADaverLibrary/Snapshot/Details/General/ColorGradientDetailsCollector.h"
+    "Source/CADaverLibrary/Snapshot/Details/General/ColorGradientDetailsCollector.cpp"
+    "Source/CADaverLibrary/Snapshot/Details/General/ConstantNumberDetailsCollector.h"
+    "Source/CADaverLibrary/Snapshot/Details/General/ConstantNumberDetailsCollector.cpp"
+    "Source/CADaverLibrary/Snapshot/Details/General/GradientDetailsCollector.h"
+    "Source/CADaverLibrary/Snapshot/Details/General/GradientDetailsCollector.cpp"
+    "Source/CADaverLibrary/Snapshot/Details/General/SkeletonDetailsCollector.h"
+    "Source/CADaverLibrary/Snapshot/Details/General/SkeletonDetailsCollector.cpp"
+    "Source/CADaverLibrary/Snapshot/Details/General/TextNoteDetailsCollector.h"
+    "Source/CADaverLibrary/Snapshot/Details/General/TextNoteDetailsCollector.cpp"
+    "Source/CADaverLibrary/Snapshot/Details/General/TextureDetailsCollector.h"
+    "Source/CADaverLibrary/Snapshot/Details/General/TextureDetailsCollector.cpp"
+    "Source/CADaverLibrary/Snapshot/Details/General/VectorGraphicsDetailsCollector.h"
+    "Source/CADaverLibrary/Snapshot/Details/General/VectorGraphicsDetailsCollector.cpp"
+)
+source_group("Source/Snapshot/Details/General" FILES ${Snapshot_Details_General_Files})
+
+set(Snapshot_Details_Geometry_Files
+    "Source/CADaverLibrary/Snapshot/Details/Geometry/CadDetailsCollector.h"
+    "Source/CADaverLibrary/Snapshot/Details/Geometry/CadDetailsCollector.cpp"
+    "Source/CADaverLibrary/Snapshot/Details/Geometry/CurveDetailsCollector.h"
+    "Source/CADaverLibrary/Snapshot/Details/Geometry/CurveDetailsCollector.cpp"
+    "Source/CADaverLibrary/Snapshot/Details/Geometry/CurveSdfDetailsCollector.h"
+    "Source/CADaverLibrary/Snapshot/Details/Geometry/CurveSdfDetailsCollector.cpp"
+    "Source/CADaverLibrary/Snapshot/Details/Geometry/SdfDetailsCollector.h"
+    "Source/CADaverLibrary/Snapshot/Details/Geometry/SdfDetailsCollector.cpp"
+    "Source/CADaverLibrary/Snapshot/Details/Geometry/SplitCurveDetailsCollector.h"
+    "Source/CADaverLibrary/Snapshot/Details/Geometry/SplitCurveDetailsCollector.cpp"
+    "Source/CADaverLibrary/Snapshot/Details/Geometry/TriangulationDetailsCollector.h"
+    "Source/CADaverLibrary/Snapshot/Details/Geometry/TriangulationDetailsCollector.cpp"
+    "Source/CADaverLibrary/Snapshot/Details/Geometry/Voxel1BitDetailsCollector.h"
+    "Source/CADaverLibrary/Snapshot/Details/Geometry/Voxel1BitDetailsCollector.cpp"
+    "Source/CADaverLibrary/Snapshot/Details/Geometry/Voxel8BitDetailsCollector.h"
+    "Source/CADaverLibrary/Snapshot/Details/Geometry/Voxel8BitDetailsCollector.cpp"
+)
+source_group("Source/Snapshot/Details/Geometry" FILES ${Snapshot_Details_Geometry_Files})
+
+set(Snapshot_Details_Joint_Files
+    "Source/CADaverLibrary/Snapshot/Details/Joint/JointBreakDetailsCollector.h"
+    "Source/CADaverLibrary/Snapshot/Details/Joint/JointBreakDetailsCollector.cpp"
+    "Source/CADaverLibrary/Snapshot/Details/Joint/JointDetailsCollector.h"
+    "Source/CADaverLibrary/Snapshot/Details/Joint/JointDetailsCollector.cpp"
+    "Source/CADaverLibrary/Snapshot/Details/Joint/JointLimitDetailsCollector.h"
+    "Source/CADaverLibrary/Snapshot/Details/Joint/JointLimitDetailsCollector.cpp"
+    "Source/CADaverLibrary/Snapshot/Details/Joint/JointMotorDetailsCollector.h"
+    "Source/CADaverLibrary/Snapshot/Details/Joint/JointMotorDetailsCollector.cpp"
+)
+source_group("Source/Snapshot/Details/Joint" FILES ${Snapshot_Details_Joint_Files})
+
+set(Snapshot_Details_Resource_Files
+    "Source/CADaverLibrary/Snapshot/Details/Resource/AnimationDetailsCollector.h"
+    "Source/CADaverLibrary/Snapshot/Details/Resource/AnimationDetailsCollector.cpp"
+    "Source/CADaverLibrary/Snapshot/Details/Resource/ColorTableDetailsCollector.h"
+    "Source/CADaverLibrary/Snapshot/Details/Resource/ColorTableDetailsCollector.cpp"
+    "Source/CADaverLibrary/Snapshot/Details/Resource/FaceValuesDetailsCollector.h"
+    "Source/CADaverLibrary/Snapshot/Details/Resource/FaceValuesDetailsCollector.cpp"
+    "Source/CADaverLibrary/Snapshot/Details/Resource/RigidBodyDetailsCollector.h"
+    "Source/CADaverLibrary/Snapshot/Details/Resource/RigidBodyDetailsCollector.cpp"
+    "Source/CADaverLibrary/Snapshot/Details/Resource/SoftBodyDetailsCollector.h"
+    "Source/CADaverLibrary/Snapshot/Details/Resource/SoftBodyDetailsCollector.cpp"
+    "Source/CADaverLibrary/Snapshot/Details/Resource/TextureResourceDetailsCollector.h"
+    "Source/CADaverLibrary/Snapshot/Details/Resource/TextureResourceDetailsCollector.cpp"
+    "Source/CADaverLibrary/Snapshot/Details/Resource/TriangulationSkinningDetailsCollector.h"
+    "Source/CADaverLibrary/Snapshot/Details/Resource/TriangulationSkinningDetailsCollector.cpp"
+    "Source/CADaverLibrary/Snapshot/Details/Resource/UVDetailsCollector.h"
+    "Source/CADaverLibrary/Snapshot/Details/Resource/UVDetailsCollector.cpp"
+)
+source_group("Source/Snapshot/Details/Resource" FILES ${Snapshot_Details_Resource_Files})
+
 set(Command_Project_Snapshot_Files
     "Source/CADaverLibrary/Commands/Project/Snapshot/GetProjectSnapshotCommand.h"
     "Source/CADaverLibrary/Commands/Project/Snapshot/GetProjectSnapshotCommand.cpp"
@@ -830,6 +912,11 @@ source_group("Source/Commands/Project/Snapshot" FILES ${Command_Project_Snapshot
 set(ALL_FILES
     ${Source_Files}
     ${Snapshot_Files}
+    ${Snapshot_Details_Files}
+    ${Snapshot_Details_General_Files}
+    ${Snapshot_Details_Geometry_Files}
+    ${Snapshot_Details_Joint_Files}
+    ${Snapshot_Details_Resource_Files}
     ${Command_Project_Snapshot_Files}
     ${Conversion_Files}
     ${Command_Files}

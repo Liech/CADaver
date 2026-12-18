@@ -1,6 +1,7 @@
 ﻿#include "Windows/ProjectExplorer/Cards/TextNoteAssetCard.h"
 
 #include "Execution/GatedDatabase.h"
+#include "Snapshot/ProjectSnapshot.h"
 #include "Windows/Asset/TextNoteEditWindow.h"
 #include "Windows/ProjectExplorer/CardTextFormatter.h"
 #include "Windows/Windows.h"
@@ -48,20 +49,25 @@ std::string TextNoteAssetCard::getIcon() const
 
 void TextNoteAssetCard::renderCustomBody()
 {
-    Polyglot::Node res = getGatedDatabase().execute({
-      {    "type",      "GetTextNote" },
-      { "version",                  1 },
-      {   "asset", getId().toString() }
-    });
-    if (!res.contains("type") || res["type"].asString() != "GetTextNote")
+    std::optional<AssetSnapshot> assetSnap = getSnapshot().findAsset(getId());
+    if (!assetSnap.has_value())
     {
         return;
     }
 
-    std::string text    = res.contains("text") ? res["text"].asString() : std::string();
-    std::string preview = CardTextFormatter::formatSingleLinePreview(text, 48);
-    if (!preview.empty())
+    AssetDetailQuery details = assetSnap->getDetails();
+    if (!details.isSuccess())
     {
-        ImGui::TextDisabled("%s", preview.c_str());
+        return;
+    }
+
+    const Polyglot::Node& data = details.getData();
+    if (data.contains("text"))
+    {
+        std::string preview = CardTextFormatter::formatSingleLinePreview(data["text"].asString(), 48);
+        if (!preview.empty())
+        {
+            ImGui::TextDisabled("%s", preview.c_str());
+        }
     }
 }

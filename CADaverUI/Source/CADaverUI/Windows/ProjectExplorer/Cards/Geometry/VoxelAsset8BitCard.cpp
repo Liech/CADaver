@@ -1,6 +1,7 @@
 ﻿#include "Windows/ProjectExplorer/Cards/Geometry/VoxelAsset8BitCard.h"
 
 #include "Execution/GatedDatabase.h"
+#include "Snapshot/ProjectSnapshot.h"
 #include "Windows/IO/SaveAssetWindow.h"
 #include "Windows/Windows.h"
 
@@ -55,17 +56,20 @@ std::string VoxelAsset8BitCard::getIcon() const
 
 void VoxelAsset8BitCard::renderCustomBody()
 {
-    Polyglot::Node res = getGatedDatabase().execute({
-      {      "type",     "GetAssetInfo" },
-      {   "version",                  1 },
-      { "assetGuid", getId().toString() }
-    });
-    if (!res.contains("type") || res["type"].asString() != "GetAssetInfo")
+    std::optional<AssetSnapshot> assetSnap = getSnapshot().findAsset(getId());
+    if (!assetSnap.has_value())
     {
         return;
     }
 
-    uint32_t dim = res.contains("dimension") ? static_cast<uint32_t>(res["dimension"].asSize()) : 0u;
+    AssetDetailQuery details = assetSnap->getDetails();
+    if (!details.isSuccess())
+    {
+        return;
+    }
+
+    const Polyglot::Node& data = details.getData();
+    uint32_t              dim  = data.contains("dimension") ? static_cast<uint32_t>(data["dimension"].asSize()) : 0u;
     if (dim > 0)
     {
         ImGui::TextDisabled("%u^3 (8-Bit)", dim);

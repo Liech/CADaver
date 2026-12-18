@@ -53,53 +53,23 @@ void ColorGradientAssetCard::renderCustomBody()
         return;
     }
 
-    size_t currentRevision = assetSnap->getRevision();
-    if (!hasCache || currentRevision != cachedRevision)
+    AssetDetailQuery details = assetSnap->getDetails();
+    if (!details.isSuccess())
     {
-        cachedRevision  = currentRevision;
-        cachedStopCount = 0;
-        cachedColors.clear();
-
-        Polyglot::Node res = getGatedDatabase().execute({
-          {      "type", "GetColorGradient" },
-          {   "version",                  1 },
-          { "assetGuid", getId().toString() }
-        });
-        if (res.contains("type") && res["type"].asString() == "GetColorGradient")
-        {
-            CADacomb::Interpolation::ColorGradient grad;
-            if (res.contains("interpolation"))
-            {
-                grad.setInterpolation(static_cast<CADacomb::Interpolation::InterpolationCurve>(res["interpolation"].asInt()));
-            }
-            if (res.contains("colorSpace"))
-            {
-                grad.setColorSpace(static_cast<CADacomb::Interpolation::ColorInterpolation>(res["colorSpace"].asInt()));
-            }
-            if (res.contains("stops") && res["stops"].isArray())
-            {
-                for (const Polyglot::Node& entry : res["stops"].asArray())
-                {
-                    grad.addStop(entry["position"].asDouble(), CADacomb::Interpolation::Color::fromJson(entry["color"].toJson()));
-                }
-            }
-
-            cachedStopCount = grad.getStops().size();
-            const int count = 48;
-            cachedColors.reserve(static_cast<size_t>(count) + 1);
-            for (int i = 0; i <= count; i++)
-            {
-                double    t    = static_cast<double>(i) / static_cast<double>(count);
-                glm::vec4 srgb = grad.evaluate(t).toSRGB();
-                cachedColors.push_back(ImGui::ColorConvertFloat4ToU32(ImVec4(srgb.r, srgb.g, srgb.b, 1.0f)));
-            }
-        }
-        hasCache = true;
+        return;
     }
 
-    ImGui::TextDisabled("%zu stops", cachedStopCount);
+    const Polyglot::Node& data      = details.getData();
+    size_t                stopCount = data.contains("stopCount") ? data["stopCount"].asSize() : 0;
+    ImGui::TextDisabled("%zu stops", stopCount);
 
-    if (cachedColors.size() < 2)
+    if (!data.contains("previewColors") || !data["previewColors"].isArray())
+    {
+        return;
+    }
+
+    const std::vector<Polyglot::Node>& colors = data["previewColors"].asArray();
+    if (colors.size() < 2)
     {
         return;
     }
@@ -108,13 +78,17 @@ void ColorGradientAssetCard::renderCustomBody()
     ImVec2      origin   = ImGui::GetCursorScreenPos();
     float       width    = std::max(ImGui::GetContentRegionAvail().x - 8.0f, 80.0f);
     float       height   = 14.0f;
-    size_t      slices   = cachedColors.size() - 1;
+    size_t      slices   = colors.size() - 1;
 
     for (size_t i = 0; i < slices; i++)
     {
-        float x0 = origin.x + (static_cast<float>(i) / static_cast<float>(slices)) * width;
-        float x1 = origin.x + (static_cast<float>(i + 1) / static_cast<float>(slices)) * width;
-        drawList->AddRectFilledMultiColor(ImVec2(x0, origin.y), ImVec2(x1, origin.y + height), cachedColors[i], cachedColors[i + 1], cachedColors[i + 1], cachedColors[i]);
+        const auto& c0 = colors[i].asArray();
+        const auto& c1 = colors[i + 1].asArray();
+        ImU32       u0 = ImGui::ColorConvertFloat4ToU32(ImVec4(c0[0].asFloat(), c0[1].asFloat(), c0[2].asFloat(), 1.0f));
+        ImU32       u1 = ImGui::ColorConvertFloat4ToU32(ImVec4(c1[0].asFloat(), c1[1].asFloat(), c1[2].asFloat(), 1.0f));
+        float       x0 = origin.x + (static_cast<float>(i) / static_cast<float>(slices)) * width;
+        float       x1 = origin.x + (static_cast<float>(i + 1) / static_cast<float>(slices)) * width;
+        drawList->AddRectFilledMultiColor(ImVec2(x0, origin.y), ImVec2(x1, origin.y + height), u0, u1, u1, u0);
     }
     drawList->AddRect(origin, ImVec2(origin.x + width, origin.y + height), IM_COL32(75, 80, 95, 220), 2.0f);
 

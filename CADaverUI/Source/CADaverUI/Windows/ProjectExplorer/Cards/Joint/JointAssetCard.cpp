@@ -1,6 +1,7 @@
 ﻿#include "Windows/ProjectExplorer/Cards/Joint/JointAssetCard.h"
 
 #include "Execution/GatedDatabase.h"
+#include "Snapshot/ProjectSnapshot.h"
 #include "Windows/Asset/Joint/JointBreakEditWindow.h"
 #include "Windows/Asset/Joint/JointEditWindow.h"
 #include "Windows/Asset/Joint/JointLimitEditWindow.h"
@@ -129,21 +130,22 @@ std::string JointAssetCard::getIcon() const
 
 void JointAssetCard::renderCustomBody()
 {
-    nlohmann::json res = getGatedDatabase()
-                           .execute({
-                             {    "type",         "GetJoint" },
-                             { "version",                  1 },
-                             {   "asset", getId().toString() }
-    })
-                           .toJson();
-    if (res.value("type", std::string()) != "GetJoint")
+    std::optional<AssetSnapshot> assetSnapshot = getSnapshot().findAsset(getId());
+    if (!assetSnapshot.has_value())
     {
         return;
     }
 
-    bool        enabled   = res.value("enabled", true);
-    std::string preset    = res.value("preset", std::string());
-    std::string swingType = res.value("swingType", std::string());
+    AssetDetailQuery details = assetSnapshot->getDetails();
+    if (!details.isSuccess())
+    {
+        return;
+    }
+
+    const Polyglot::Node& data      = details.getData();
+    bool                  enabled   = data.contains("enabled") ? data["enabled"].asBool() : true;
+    std::string           preset    = data.contains("preset") ? data["preset"].asString() : std::string();
+    std::string           swingType = data.contains("swingType") ? data["swingType"].asString() : std::string();
 
     ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(2.0f, 1.0f));
     std::string checkboxLabel = "Enabled##JointEnabled_" + getId().toString();

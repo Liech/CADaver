@@ -143,3 +143,17 @@ std::optional<PortSnapshot> AssetSnapshot::findPort(const CADacomb::GUID& portId
     }
     return std::nullopt;
 }
+
+AssetDetailQuery AssetSnapshot::getDetails() const
+{
+    if (!detailProvider)
+    {
+        return AssetDetailQuery::failed();
+    }
+    return detailProvider();
+}
+
+void AssetSnapshot::setDetailProvider(std::function<AssetDetailQuery()> provider)
+{
+    detailProvider = std::move(provider);
+}

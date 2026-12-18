@@ -1,8 +1,11 @@
 ﻿#include "Windows/ProjectExplorer/Cards/VectorGraphicsAssetCard.h"
 
 #include "Execution/GatedDatabase.h"
+#include "Snapshot/ProjectSnapshot.h"
+
 #include "Windows/IO/SaveAssetWindow.h"
 #include "Windows/Windows.h"
+#include <cstdio>
 
 #include <imgui.h>
 #include <memory>
@@ -39,22 +42,25 @@ std::string VectorGraphicsAssetCard::getIcon() const
 
 void VectorGraphicsAssetCard::renderCustomBody()
 {
-    Polyglot::Node res = getGatedDatabase().execute({
-      {      "type",     "GetAssetInfo" },
-      {   "version",                  1 },
-      { "assetGuid", getId().toString() }
-    });
-    if (!res.contains("type") || res["type"].asString() != "GetAssetInfo")
+    std::optional<AssetSnapshot> assetSnap = getSnapshot().findAsset(getId());
+    if (!assetSnap.has_value())
     {
         return;
     }
 
-    size_t elementCount = res.contains("elementCount") ? res["elementCount"].asSize() : 0;
-    bool   hasViewBox   = res.contains("hasViewBox") ? res["hasViewBox"].asBool() : false;
+    AssetDetailQuery details = assetSnap->getDetails();
+    if (!details.isSuccess())
+    {
+        return;
+    }
+
+    const Polyglot::Node& data         = details.getData();
+    size_t                elementCount = data.contains("elementCount") ? data["elementCount"].asSize() : 0;
+    bool                  hasViewBox   = data.contains("hasViewBox") ? data["hasViewBox"].asBool() : false;
     if (hasViewBox)
     {
-        double vw = res.contains("viewBoxWidth") ? res["viewBoxWidth"].asDouble() : 0.0;
-        double vh = res.contains("viewBoxHeight") ? res["viewBoxHeight"].asDouble() : 0.0;
+        double vw = data.contains("viewBoxWidth") ? data["viewBoxWidth"].asDouble() : 0.0;
+        double vh = data.contains("viewBoxHeight") ? data["viewBoxHeight"].asDouble() : 0.0;
         ImGui::TextDisabled("%.4g x %.4g | %zu %s", vw, vh, elementCount, elementCount == 1 ? "element" : "elements");
     }
     else

@@ -210,6 +210,15 @@ std::optional<ConnectionSnapshot> ProjectSnapshot::findParentAttachment(const CA
     return std::nullopt;
 }
 
+void ProjectSnapshot::setAssetDetailProvider(const CADacomb::GUID& id, std::function<AssetDetailQuery()> provider)
+{
+    std::unordered_map<std::string, size_t>::const_iterator it = assetIndexByGuid.find(id.toString());
+    if (it != assetIndexByGuid.end() && it->second < assets.size())
+    {
+        assets[it->second].setDetailProvider(std::move(provider));
+    }
+}
+
 size_t ProjectSnapshot::countPortConnections(const CADacomb::GUID& portId) const
 {
     size_t count = 0;

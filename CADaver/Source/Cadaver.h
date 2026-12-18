@@ -7,6 +7,7 @@
 
 #include <cstdint>
 #include <glm/glm.hpp>
+#include <limits>
 #include <memory>
 
 namespace Vulcant
@@ -59,5 +60,6 @@ class Cadaver
     std::unique_ptr<TopMenu>                   topMenu;
     std::unique_ptr<ViewportPickingController> pickingController;
     glm::ivec2                                 resolution;
-    bool                                       quitRequested = false;
+    size_t                                     lastCameraPrefsRevision = std::numeric_limits<size_t>::max();
+    bool                                       quitRequested           = false;
 };

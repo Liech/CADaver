@@ -8,16 +8,16 @@
 #include "Rendering/Renderer.h"
 #include "Texture/TextureQuad_frag.h"
 #include "Texture/TextureQuad_vert.h"
-#include "Vulcant/Interface/Resource/VulcantBuffer.h"
 #include "Vulcant/Interface/Graphic/VulcantCullMode.h"
-#include "Vulcant/Interface/VulcantDevice.h"
 #include "Vulcant/Interface/Graphic/VulcantGraphicCommand.h"
 #include "Vulcant/Interface/Graphic/VulcantGraphicPipeline.h"
+#include "Vulcant/Interface/Graphic/VulcantRasterizationConfig.h"
+#include "Vulcant/Interface/Resource/VulcantBuffer.h"
 #include "Vulcant/Interface/Resource/VulcantImage.h"
 #include "Vulcant/Interface/Resource/VulcantImageUsage.h"
-#include "Vulcant/Interface/Graphic/VulcantRasterizationConfig.h"
 #include "Vulcant/Interface/Resource/VulcantResource.h"
 #include "Vulcant/Interface/Resource/VulcantSet.h"
+#include "Vulcant/Interface/VulcantDevice.h"
 #include "Vulcant/Interface/VulcantShader.h"
 
 #include <algorithm>
@@ -46,8 +46,9 @@ VectorGraphicsAssetRenderer::~VectorGraphicsAssetRenderer()
 
 void VectorGraphicsAssetRenderer::setAsset(const std::shared_ptr<const Asset>& newAsset)
 {
-    asset = std::dynamic_pointer_cast<const VectorGraphicsAsset>(newAsset);
-    dirty = true;
+    asset                      = std::dynamic_pointer_cast<const VectorGraphicsAsset>(newAsset);
+    lastSelectionStateRevision = std::numeric_limits<size_t>::max();
+    dirty                      = true;
 }
 
 void VectorGraphicsAssetRenderer::render(Renderer& renderer, GatedDatabase& gatedDatabase, const Vulcant::Toolkit::SceneData& sceneData)
@@ -84,15 +85,20 @@ void VectorGraphicsAssetRenderer::render(Renderer& renderer, GatedDatabase& gate
 
     sceneDataUbo->uploadToGPU(&sceneData, 1);
 
-    Polyglot::Node selRes     = gatedDatabase.execute({
-      {      "type",       "GetAssetSelection" },
-      {   "version",                         1 },
-      { "assetGuid", asset->getId().toString() }
-    });
-    bool           isSelected = (selRes.toJson().value("type", "") == "GetAssetSelection");
+    size_t currentStateRevision = gatedDatabase.getStateRevision();
+    if (currentStateRevision != lastSelectionStateRevision)
+    {
+        lastSelectionStateRevision = currentStateRevision;
+        Polyglot::Node selRes      = gatedDatabase.execute({
+          {      "type",       "GetAssetSelection" },
+          {   "version",                         1 },
+          { "assetGuid", asset->getId().toString() }
+        });
+        cachedIsSelected           = selRes.contains("type") && selRes["type"].asString() == "GetAssetSelection";
+    }
 
     quadParams.params.wireframeColor = glm::vec4(1.0f, 0.65f, 0.1f, 1.0f);
-    quadParams.params.wireframeMode  = isSelected ? 1 : 0;
+    quadParams.params.wireframeMode  = cachedIsSelected ? 1 : 0;
     quadParams.setTransformation(asset->getWorldTransform());
     quadParamsUbo->uploadToGPU(&quadParams, 1);
 

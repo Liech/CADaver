@@ -1,9 +1,12 @@
 ﻿#include "Windows/ProjectExplorer/Cards/Resource/FaceValuesAssetCard.h"
 
 #include "Execution/GatedDatabase.h"
+#include "Snapshot/ProjectSnapshot.h"
+
 #include "Windows/Conversion/Cad/ConvertClusteringToCadWindow.h"
 #include "Windows/ProjectExplorer/CardTextFormatter.h"
 #include "Windows/Windows.h"
+#include <cstdio>
 
 #include <imgui.h>
 #include <memory>
@@ -75,19 +78,20 @@ std::string FaceValuesAssetCard::getIcon() const
 
 void FaceValuesAssetCard::renderCustomBody()
 {
-    nlohmann::json res = getGatedDatabase()
-                           .execute({
-                             {      "type",     "GetAssetInfo" },
-                             {   "version",                  1 },
-                             { "assetGuid", getId().toString() }
-    })
-                           .toJson();
-    if (res.value("type", std::string()) != "GetAssetInfo")
+    std::optional<AssetSnapshot> assetSnap = getSnapshot().findAsset(getId());
+    if (!assetSnap.has_value())
     {
         return;
     }
 
-    size_t faceCount  = res.value("faceCount", static_cast<size_t>(0));
-    size_t valueCount = res.value("valueCount", static_cast<size_t>(0));
+    AssetDetailQuery details = assetSnap->getDetails();
+    if (!details.isSuccess())
+    {
+        return;
+    }
+
+    const Polyglot::Node& data       = details.getData();
+    size_t                faceCount  = data.contains("faceCount") ? data["faceCount"].asSize() : 0;
+    size_t                valueCount = data.contains("valueCount") ? data["valueCount"].asSize() : 0;
     ImGui::TextDisabled("for %s faces | %s values", CardTextFormatter::formatCount(faceCount).c_str(), CardTextFormatter::formatCount(valueCount).c_str());
 }

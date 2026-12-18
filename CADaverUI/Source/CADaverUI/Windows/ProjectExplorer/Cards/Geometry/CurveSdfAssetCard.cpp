@@ -1,6 +1,7 @@
 ﻿#include "Windows/ProjectExplorer/Cards/Geometry/CurveSdfAssetCard.h"
 
 #include "Execution/GatedDatabase.h"
+#include "Snapshot/ProjectSnapshot.h"
 #include "Windows/Asset/CurveSdfEditWindow.h"
 #include "Windows/Conversion/Sdf/SdfToStlConversionModal.h"
 #include "Windows/Conversion/Sdf/SdfToSvoConversionModal.h"
@@ -85,26 +86,20 @@ std::string CurveSdfAssetCard::getIcon() const
 
 void CurveSdfAssetCard::renderCustomBody()
 {
-    size_t rev = getGatedDatabase().getStateRevision();
-    if (rev != lastPreviewRevision)
+    std::optional<AssetSnapshot> assetSnap = getSnapshot().findAsset(getId());
+    if (!assetSnap.has_value())
     {
-        cachedPreview.clear();
-        Polyglot::Node res = getGatedDatabase().execute({
-          {      "type",      "GetCurveSdf" },
-          {   "version",                  1 },
-          { "assetGuid", getId().toString() }
-        });
-        if (res.contains("type") && res["type"].asString() == "GetCurveSdf")
-        {
-            char buf[96];
-            std::snprintf(buf, sizeof(buf), "%zu curves | %zu samples", res["linkedCurveCount"].asSize(), res["samplesPerCurve"].asSize());
-            cachedPreview = buf;
-        }
-        lastPreviewRevision = rev;
+        return;
     }
 
-    if (!cachedPreview.empty())
+    AssetDetailQuery details = assetSnap->getDetails();
+    if (!details.isSuccess())
     {
-        ImGui::TextDisabled("%s", cachedPreview.c_str());
+        return;
     }
+
+    const Polyglot::Node& data             = details.getData();
+    size_t                linkedCurveCount = data.contains("linkedCurveCount") ? data["linkedCurveCount"].asSize() : 0;
+    size_t                samplesPerCurve  = data.contains("samplesPerCurve") ? data["samplesPerCurve"].asSize() : 0;
+    ImGui::TextDisabled("%zu curves | %zu samples", linkedCurveCount, samplesPerCurve);
 }

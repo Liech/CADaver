@@ -2,9 +2,6 @@
 
 #include "Windows/ProjectExplorer/Cards/AssetCard.h"
 
-#include <cstddef>
-#include <string>
-
 class CurveSdfAssetCard : public AssetCard
 {
   public:
@@ -17,8 +14,4 @@ class CurveSdfAssetCard : public AssetCard
 
   protected:
     void renderCustomBody() override;
-
-  private:
-    size_t      lastPreviewRevision = static_cast<size_t>(-1);
-    std::string cachedPreview;
 };

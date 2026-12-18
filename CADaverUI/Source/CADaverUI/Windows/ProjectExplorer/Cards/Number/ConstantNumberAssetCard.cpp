@@ -1,6 +1,7 @@
 ﻿#include "Windows/ProjectExplorer/Cards/Number/ConstantNumberAssetCard.h"
 
 #include "Execution/GatedDatabase.h"
+#include "Snapshot/ProjectSnapshot.h"
 #include "Windows/Asset/ConstantNumberEditWindow.h"
 #include "Windows/Windows.h"
 
@@ -45,35 +46,19 @@ std::string ConstantNumberAssetCard::getIcon() const
 
 void ConstantNumberAssetCard::renderCustomBody()
 {
-    Polyglot::Node infoRes = getGatedDatabase().execute({
-      {      "type",     "GetAssetInfo" },
-      {   "version",                  1 },
-      { "assetGuid", getId().toString() }
-    });
-    if (!infoRes.contains("type") || infoRes["type"].asString() != "GetAssetInfo")
+    std::optional<AssetSnapshot> assetSnap = getSnapshot().findAsset(getId());
+    if (!assetSnap.has_value())
     {
         return;
     }
 
-    size_t rev = infoRes["revision"].asSize();
-    if (!hasCache || rev != cachedRevision)
+    AssetDetailQuery details = assetSnap->getDetails();
+    if (!details.isSuccess())
     {
-        cachedRevision        = rev;
-        double         val    = 0.0;
-        Polyglot::Node numRes = getGatedDatabase().execute({
-          {      "type", "GetConstantNumber" },
-          {   "version",                   1 },
-          { "assetGuid",  getId().toString() }
-        });
-        if (numRes.contains("type") && numRes["type"].asString() == "GetConstantNumber")
-        {
-            val = numRes["value"].asDouble();
-        }
-        char buf[64];
-        std::snprintf(buf, sizeof(buf), "Value: %.4f", val);
-        cachedSummary = buf;
-        hasCache      = true;
+        return;
     }
 
-    ImGui::TextDisabled("%s", cachedSummary.c_str());
+    const Polyglot::Node& data = details.getData();
+    double                val  = data.contains("value") ? data["value"].asDouble() : 0.0;
+    ImGui::TextDisabled("Value: %.4f", val);
 }

@@ -1,12 +1,12 @@
 ﻿#include "Windows/ProjectExplorer/Cards/Joint/JointBreakAssetCard.h"
 
 #include "Execution/GatedDatabase.h"
+#include "Snapshot/ProjectSnapshot.h"
 #include "Windows/Asset/Joint/JointBreakEditWindow.h"
 #include "Windows/Windows.h"
 
 #include <imgui.h>
 #include <memory>
-#include <nlohmann/json.hpp>
 
 JointBreakAssetCard::JointBreakAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase, const ProjectSnapshot& snapshot)
   : AssetCard(assetGuid, gatedDatabase, snapshot)
@@ -49,21 +49,22 @@ bool JointBreakAssetCard::canHide() const
 
 void JointBreakAssetCard::renderCustomBody()
 {
-    nlohmann::json res = getGatedDatabase()
-                           .execute({
-                             {    "type",    "GetJointBreak" },
-                             { "version",                  1 },
-                             {   "asset", getId().toString() }
-    })
-                           .toJson();
-    if (res.value("type", std::string()) != "GetJointBreak")
+    std::optional<AssetSnapshot> assetSnapshot = getSnapshot().findAsset(getId());
+    if (!assetSnapshot.has_value())
     {
         return;
     }
 
-    bool   enabled   = res.value("enabled", true);
-    double maxForce  = res.value("maxForce", 0.0);
-    double maxTorque = res.value("maxTorque", 0.0);
+    AssetDetailQuery details = assetSnapshot->getDetails();
+    if (!details.isSuccess())
+    {
+        return;
+    }
+
+    const Polyglot::Node& data      = details.getData();
+    bool                  enabled   = data.contains("enabled") ? data["enabled"].asBool() : true;
+    double                maxForce  = data.contains("maxForce") ? data["maxForce"].asDouble() : 0.0;
+    double                maxTorque = data.contains("maxTorque") ? data["maxTorque"].asDouble() : 0.0;
 
     ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(2.0f, 1.0f));
     std::string checkboxLabel = "Enabled##JointBreakEnabled_" + getId().toString();

@@ -2,12 +2,7 @@
 
 #include "Windows/ProjectExplorer/Cards/AssetCard.h"
 
-#include <cstddef>
-#include <cstdint>
-#include <string>
-#include <vector>
-
-// AssetCard displaying a cached color ramp bar preview for a ColorGradientAsset.
+// AssetCard displaying a color ramp bar preview for a ColorGradientAsset.
 class ColorGradientAssetCard : public AssetCard
 {
   public:
@@ -20,10 +15,4 @@ class ColorGradientAssetCard : public AssetCard
     void        onDoubleClick(GatedDatabase& gatedDatabase, Windows& windows) const override;
     std::string getIcon() const override;
     void        renderCustomBody() override;
-
-  private:
-    std::vector<uint32_t> cachedColors;
-    size_t                cachedStopCount = 0;
-    size_t                cachedRevision  = 0;
-    bool                  hasCache        = false;
 };

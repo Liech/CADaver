@@ -1,7 +1,10 @@
 ﻿#include "Windows/ProjectExplorer/Cards/Resource/UVAssetCard.h"
 
 #include "Execution/GatedDatabase.h"
+#include "Snapshot/ProjectSnapshot.h"
+
 #include "Windows/ProjectExplorer/CardTextFormatter.h"
+#include <cstdio>
 
 #include <imgui.h>
 #include <nlohmann/json.hpp>
@@ -22,18 +25,19 @@ std::string UVAssetCard::getIcon() const
 
 void UVAssetCard::renderCustomBody()
 {
-    nlohmann::json res = getGatedDatabase()
-                           .execute({
-                             {      "type",     "GetAssetInfo" },
-                             {   "version",                  1 },
-                             { "assetGuid", getId().toString() }
-    })
-                           .toJson();
-    if (res.value("type", std::string()) != "GetAssetInfo")
+    std::optional<AssetSnapshot> assetSnap = getSnapshot().findAsset(getId());
+    if (!assetSnap.has_value())
     {
         return;
     }
 
-    size_t triCount = res.value("triangleCount", static_cast<size_t>(0));
+    AssetDetailQuery details = assetSnap->getDetails();
+    if (!details.isSuccess())
+    {
+        return;
+    }
+
+    const Polyglot::Node& data     = details.getData();
+    size_t                triCount = data.contains("triangleCount") ? data["triangleCount"].asSize() : 0;
     ImGui::TextDisabled("for %s tris", CardTextFormatter::formatCount(triCount).c_str());
 }

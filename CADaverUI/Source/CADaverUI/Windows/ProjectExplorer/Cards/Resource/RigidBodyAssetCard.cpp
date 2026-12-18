@@ -1,12 +1,12 @@
 ﻿#include "Windows/ProjectExplorer/Cards/Resource/RigidBodyAssetCard.h"
 
 #include "Execution/GatedDatabase.h"
+#include "Snapshot/ProjectSnapshot.h"
 #include "Windows/Asset/RigidBodyEditWindow.h"
 #include "Windows/Windows.h"
 
 #include <imgui.h>
 #include <memory>
-#include <nlohmann/json.hpp>
 
 RigidBodyAssetCard::RigidBodyAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase, const ProjectSnapshot& snapshot)
   : AssetCard(assetGuid, gatedDatabase, snapshot)
@@ -52,19 +52,20 @@ bool RigidBodyAssetCard::canHide() const
 
 void RigidBodyAssetCard::renderCustomBody()
 {
-    nlohmann::json res = getGatedDatabase()
-                           .execute({
-                             {    "type",     "GetRigidBody" },
-                             { "version",                  1 },
-                             {   "asset", getId().toString() }
-    })
-                           .toJson();
-    if (res.value("type", std::string()) != "GetRigidBody")
+    std::optional<AssetSnapshot> assetSnapshot = getSnapshot().findAsset(getId());
+    if (!assetSnapshot.has_value())
     {
         return;
     }
 
-    bool isStatic = res.value("isStatic", false);
+    AssetDetailQuery details = assetSnapshot->getDetails();
+    if (!details.isSuccess())
+    {
+        return;
+    }
+
+    const Polyglot::Node& data     = details.getData();
+    bool                  isStatic = data.contains("isStatic") ? data["isStatic"].asBool() : false;
     ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(2.0f, 1.0f));
     std::string checkboxLabel = "Static##RigidBodyStatic_" + getId().toString();
     if (ImGui::Checkbox(checkboxLabel.c_str(), &isStatic))
