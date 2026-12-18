@@ -34,20 +34,24 @@ bool ProgressAssetCard::renderContextMenu(GatedDatabase& gatedDatabase, Windows&
     {
         std::string    resolvedTaskGuid;
         std::string    operationName = getName();
-        nlohmann::json activeRes     = gatedDatabase
-                                         .execute({
-                                           {    "type", "GetActiveTasks" },
-                                           { "version",                1 }
-        })
-                                         .toJson();
-        if (activeRes.contains("tasks") && activeRes["tasks"].is_array())
+        Polyglot::Node activeRes     = gatedDatabase.execute({
+          {    "type", "GetActiveTasks" },
+          { "version",                1 }
+        });
+        if (activeRes.contains("tasks") && activeRes["tasks"].isArray())
         {
-            for (const auto& task : activeRes["tasks"])
+            for (const Polyglot::Node& task : activeRes["tasks"].asArray())
             {
-                if (task.value("assetGuid", "") == assetGuid.toString())
+                if (task.contains("assetGuid") && task["assetGuid"].asString() == assetGuid.toString())
                 {
-                    resolvedTaskGuid = task.value("taskGuid", "");
-                    operationName    = task.value("operationName", operationName);
+                    if (task.contains("taskGuid"))
+                    {
+                        resolvedTaskGuid = task["taskGuid"].asString();
+                    }
+                    if (task.contains("operationName"))
+                    {
+                        operationName = task["operationName"].asString();
+                    }
                     break;
                 }
             }
@@ -96,19 +100,20 @@ bool ProgressAssetCard::canHide() const
 void ProgressAssetCard::renderCustomBody()
 {
     float          progress  = 0.0f;
-    nlohmann::json activeRes = getGatedDatabase()
-                                 .execute({
-                                   {    "type", "GetActiveTasks" },
-                                   { "version",                1 }
-    })
-                                 .toJson();
-    if (activeRes.contains("tasks") && activeRes["tasks"].is_array())
+    Polyglot::Node activeRes = getGatedDatabase().execute({
+      {    "type", "GetActiveTasks" },
+      { "version",                1 }
+    });
+    if (activeRes.contains("tasks") && activeRes["tasks"].isArray())
     {
-        for (const auto& task : activeRes["tasks"])
+        for (const Polyglot::Node& task : activeRes["tasks"].asArray())
         {
-            if (task.value("assetGuid", "") == getId().toString())
+            if (task.contains("assetGuid") && task["assetGuid"].asString() == getId().toString())
             {
-                progress = task.value("progress", 0.0f);
+                if (task.contains("progress"))
+                {
+                    progress = task["progress"].asFloat();
+                }
                 break;
             }
         }

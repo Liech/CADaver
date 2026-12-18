@@ -90,16 +90,14 @@ void SdfAssetCard::renderCustomBody()
     if (rev != lastPreviewRevision)
     {
         cachedPreview.clear();
-        nlohmann::json res = getGatedDatabase()
-                               .execute({
-                                 {      "type",       "GetSdfData" },
-                                 {   "version",                  1 },
-                                 { "assetGuid", getId().toString() }
-        })
-                               .toJson();
-        if (res.value("type", std::string()) == "GetSdfData" && res.contains("sdf") && res["sdf"].contains("Formula") && res["sdf"]["Formula"].contains("Expression"))
+        Polyglot::Node res = getGatedDatabase().execute({
+          {      "type",       "GetSdfData" },
+          {   "version",                  1 },
+          { "assetGuid", getId().toString() }
+        });
+        if (res.contains("type") && res["type"].asString() == "GetSdfData" && res.contains("sdf") && res["sdf"].contains("Formula") && res["sdf"]["Formula"].contains("Expression"))
         {
-            std::string expr = res["sdf"]["Formula"]["Expression"].get<std::string>();
+            std::string expr = res["sdf"]["Formula"]["Expression"].asString();
             cachedPreview    = CardTextFormatter::formatSingleLinePreview(expr, 48);
         }
         lastPreviewRevision = rev;

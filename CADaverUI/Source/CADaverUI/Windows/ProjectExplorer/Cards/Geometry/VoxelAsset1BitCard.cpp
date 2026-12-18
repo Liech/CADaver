@@ -86,19 +86,17 @@ std::string VoxelAsset1BitCard::getIcon() const
 
 void VoxelAsset1BitCard::renderCustomBody()
 {
-    nlohmann::json res = getGatedDatabase()
-                           .execute({
-                             {      "type",     "GetAssetInfo" },
-                             {   "version",                  1 },
-                             { "assetGuid", getId().toString() }
-    })
-                           .toJson();
-    if (res.value("type", std::string()) != "GetAssetInfo")
+    Polyglot::Node res = getGatedDatabase().execute({
+      {      "type",     "GetAssetInfo" },
+      {   "version",                  1 },
+      { "assetGuid", getId().toString() }
+    });
+    if (!res.contains("type") || res["type"].asString() != "GetAssetInfo")
     {
         return;
     }
 
-    uint32_t dim = res.value("dimension", static_cast<uint32_t>(0));
+    uint32_t dim = res.contains("dimension") ? static_cast<uint32_t>(res["dimension"].asSize()) : 0u;
     if (dim > 0)
     {
         ImGui::TextDisabled("%u^3 (1-Bit)", dim);

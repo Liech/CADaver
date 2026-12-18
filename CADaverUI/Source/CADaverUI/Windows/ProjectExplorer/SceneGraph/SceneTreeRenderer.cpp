@@ -120,14 +120,12 @@ void SceneTreeRenderer::pruneStaleCards(const SceneGraphViewModel& model)
 AssetCard& SceneTreeRenderer::getOrCreateCard(GatedDatabase& gatedDatabase, const CADacomb::GUID& nodeId)
 {
     std::string    nodeIdStr = nodeId.toString();
-    nlohmann::json infoRes   = gatedDatabase
-                                 .execute({
-                                   {      "type", "GetAssetInfo" },
-                                   {   "version",              1 },
-                                   { "assetGuid",      nodeIdStr }
-    })
-                                 .toJson();
-    std::string    assetType = infoRes.at("type").get<std::string>() == "GetAssetInfo" ? infoRes.at("assetType").get<std::string>() : "Node";
+    Polyglot::Node infoRes   = gatedDatabase.execute({
+      {      "type", "GetAssetInfo" },
+      {   "version",              1 },
+      { "assetGuid",      nodeIdStr }
+    });
+    std::string    assetType = infoRes["type"].asString() == "GetAssetInfo" ? infoRes["assetType"].asString() : "Node";
 
     std::unordered_map<std::string, std::unique_ptr<AssetCard>>::iterator it = cards.find(nodeIdStr);
     if (it == cards.end() || cardAssetTypes[nodeIdStr] != assetType)
@@ -404,17 +402,15 @@ void SceneTreeRenderer::handleSceneHeaderDropTarget(GatedDatabase& gatedDatabase
         CADacomb::GUID draggedId(std::string(static_cast<const char*>(payload->Data)));
         if (model.hasNode(model.getRootNode()) && model.hasNode(draggedId))
         {
-            nlohmann::json portsRes = gatedDatabase
-                                        .execute({
-                                          {    "type",                 "GetNodePorts" },
-                                          { "version",                              1 },
-                                          {    "node", model.getRootNode().toString() }
-            })
-                                        .toJson();
-            if (portsRes.at("type").get<std::string>() == "GetNodePorts" && !portsRes.at("ports").empty())
+            Polyglot::Node portsRes = gatedDatabase.execute({
+              {    "type",                 "GetNodePorts" },
+              { "version",                              1 },
+              {    "node", model.getRootNode().toString() }
+            });
+            if (portsRes["type"].asString() == "GetNodePorts" && !portsRes["ports"].asArray().empty())
             {
                 CADacomb::SceneGraph::PortFactory           portFactory = CadaverPorts::createPortFactory();
-                std::shared_ptr<CADacomb::SceneGraph::Port> rootPort    = portFactory.fromJson(portsRes.at("ports")[0]);
+                std::shared_ptr<CADacomb::SceneGraph::Port> rootPort    = portFactory.fromJson(portsRes["ports"].asArray()[0].toJson());
                 std::unique_ptr<PortTag>                    tag         = PortTagFactory::getInstance().getTag(rootPort, gatedDatabase);
                 gatedDatabase.execute({
                   {    "type",          "ConnectNodeToPort" },
@@ -441,26 +437,22 @@ void SceneTreeRenderer::detachNode(GatedDatabase& gatedDatabase, const SceneGrap
             {
                 if (conn.getParent() != model.getRootNode() && model.hasNode(model.getRootNode()))
                 {
-                    nlohmann::json portsRes = gatedDatabase
-                                                .execute({
-                                                  {    "type",                 "GetNodePorts" },
-                                                  { "version",                              1 },
-                                                  {    "node", model.getRootNode().toString() }
-                    })
-                                                .toJson();
-                    if (portsRes.at("type").get<std::string>() == "GetNodePorts" && !portsRes.at("ports").empty())
+                    Polyglot::Node portsRes = gatedDatabase.execute({
+                      {    "type",                 "GetNodePorts" },
+                      { "version",                              1 },
+                      {    "node", model.getRootNode().toString() }
+                    });
+                    if (portsRes["type"].asString() == "GetNodePorts" && !portsRes["ports"].asArray().empty())
                     {
-                        std::string    rootPortId = portsRes.at("ports")[0].at("Id").get<std::string>();
-                        nlohmann::json attachRes  = gatedDatabase
-                                                      .execute({
-                                                        {    "type", "ConnectNodeToPort" },
-                                                        { "version",                   1 },
-                                                        {    "port",          rootPortId },
-                                                        {    "node",   nodeId.toString() },
-                                                        {    "mode",            "Attach" }
-                        })
-                                                      .toJson();
-                        if (attachRes.value("type", std::string()) != "ConnectNodeToPort")
+                        std::string    rootPortId = portsRes["ports"].asArray()[0]["Id"].asString();
+                        Polyglot::Node attachRes  = gatedDatabase.execute({
+                          {    "type", "ConnectNodeToPort" },
+                          { "version",                   1 },
+                          {    "port",          rootPortId },
+                          {    "node",   nodeId.toString() },
+                          {    "mode",            "Attach" }
+                        });
+                        if (!attachRes.contains("type") || attachRes["type"].asString() != "ConnectNodeToPort")
                         {
                             gatedDatabase.execute({
                               {       "type",               "DisconnectPorts" },
@@ -547,15 +539,14 @@ bool SceneTreeRenderer::matchesFilter(GatedDatabase& gatedDatabase, const CADaco
         return true;
     }
 
-    nlohmann::json infoRes   = gatedDatabase
-                                 .execute({
-                                   {      "type",    "GetAssetInfo" },
-                                   {   "version",                 1 },
-                                   { "assetGuid", nodeId.toString() }
-    })
-                                 .toJson();
-    std::string    lowerName = infoRes.at("type").get<std::string>() == "GetAssetInfo" ? infoRes.at("assetName").get<std::string>() : nodeId.toString();
-    std::string    lowerType = infoRes.at("type").get<std::string>() == "GetAssetInfo" ? infoRes.at("assetType").get<std::string>() : "Node";
+    Polyglot::Node infoRes   = gatedDatabase.execute({
+      {      "type",    "GetAssetInfo" },
+      {   "version",                 1 },
+      { "assetGuid", nodeId.toString() }
+    });
+    bool           hasInfo   = infoRes["type"].asString() == "GetAssetInfo";
+    std::string    lowerName = hasInfo ? infoRes["assetName"].asString() : nodeId.toString();
+    std::string    lowerType = hasInfo ? infoRes["assetType"].asString() : "Node";
 
     std::string lowerFilter = filter;
     std::transform(lowerFilter.begin(), lowerFilter.end(), lowerFilter.begin(), [](unsigned char c) { return static_cast<char>(std::tolower(c)); });

@@ -35,7 +35,7 @@ int HeadlessMcpRunner::run(const CommandLineArgs& args)
     }
     else
     {
-        gatedDatabase.setLogCallback([](const std::string&) {});
+        gatedDatabase.setLogCallback(nullptr);
     }
 
     McpServer server(gatedDatabase);

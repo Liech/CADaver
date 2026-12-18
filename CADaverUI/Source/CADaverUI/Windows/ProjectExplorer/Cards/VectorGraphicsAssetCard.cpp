@@ -39,24 +39,22 @@ std::string VectorGraphicsAssetCard::getIcon() const
 
 void VectorGraphicsAssetCard::renderCustomBody()
 {
-    nlohmann::json res = getGatedDatabase()
-                           .execute({
-                             {      "type",     "GetAssetInfo" },
-                             {   "version",                  1 },
-                             { "assetGuid", getId().toString() }
-    })
-                           .toJson();
-    if (res.value("type", std::string()) != "GetAssetInfo")
+    Polyglot::Node res = getGatedDatabase().execute({
+      {      "type",     "GetAssetInfo" },
+      {   "version",                  1 },
+      { "assetGuid", getId().toString() }
+    });
+    if (!res.contains("type") || res["type"].asString() != "GetAssetInfo")
     {
         return;
     }
 
-    size_t elementCount = res.value("elementCount", static_cast<size_t>(0));
-    bool   hasViewBox   = res.value("hasViewBox", false);
+    size_t elementCount = res.contains("elementCount") ? res["elementCount"].asSize() : 0;
+    bool   hasViewBox   = res.contains("hasViewBox") ? res["hasViewBox"].asBool() : false;
     if (hasViewBox)
     {
-        double vw = res.value("viewBoxWidth", 0.0);
-        double vh = res.value("viewBoxHeight", 0.0);
+        double vw = res.contains("viewBoxWidth") ? res["viewBoxWidth"].asDouble() : 0.0;
+        double vh = res.contains("viewBoxHeight") ? res["viewBoxHeight"].asDouble() : 0.0;
         ImGui::TextDisabled("%.4g x %.4g | %zu %s", vw, vh, elementCount, elementCount == 1 ? "element" : "elements");
     }
     else

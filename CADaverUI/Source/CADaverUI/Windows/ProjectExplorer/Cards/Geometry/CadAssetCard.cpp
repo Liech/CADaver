@@ -67,23 +67,22 @@ std::string CadAssetCard::getIcon() const
 
 void CadAssetCard::renderCustomBody()
 {
-    nlohmann::json res = getGatedDatabase()
-                           .execute({
-                             {      "type",     "GetAssetInfo" },
-                             {   "version",                  1 },
-                             { "assetGuid", getId().toString() }
-    })
-                           .toJson();
-    if (res.value("type", std::string()) != "GetAssetInfo")
+    Polyglot::Node res = getGatedDatabase().execute({
+      {      "type",     "GetAssetInfo" },
+      {   "version",                  1 },
+      { "assetGuid", getId().toString() }
+    });
+    if (!res.contains("type") || res["type"].asString() != "GetAssetInfo")
     {
         return;
     }
 
-    if (res.contains("meshColor") && res["meshColor"].is_array() && res["meshColor"].size() >= 3)
+    if (res.contains("meshColor") && res["meshColor"].isArray() && res["meshColor"].asArray().size() >= 3)
     {
-        float       r      = res["meshColor"][0].get<float>();
-        float       g      = res["meshColor"][1].get<float>();
-        float       b      = res["meshColor"][2].get<float>();
+        const auto& col    = res["meshColor"].asArray();
+        float       r      = col[0].asFloat();
+        float       g      = col[1].asFloat();
+        float       b      = col[2].asFloat();
         float       swatch = 10.0f;
         float       lineH  = ImGui::GetTextLineHeight();
         ImVec2      pos    = ImGui::GetCursorScreenPos();
@@ -96,8 +95,8 @@ void CadAssetCard::renderCustomBody()
         ImGui::SameLine(0.0f, 5.0f);
     }
 
-    size_t faceCount     = res.value("faceCount", static_cast<size_t>(0));
-    size_t triangleCount = res.value("triangleCount", static_cast<size_t>(0));
+    size_t faceCount     = res.contains("faceCount") ? res["faceCount"].asSize() : 0;
+    size_t triangleCount = res.contains("triangleCount") ? res["triangleCount"].asSize() : 0;
     if (faceCount > 0)
     {
         ImGui::TextDisabled("%s faces | %s tris", CardTextFormatter::formatCount(faceCount).c_str(), CardTextFormatter::formatCount(triangleCount).c_str());

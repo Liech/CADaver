@@ -22,33 +22,31 @@ void SceneGraphViewModel::refresh(GatedDatabase& gatedDatabase)
     connections.clear();
     nodeIndexByGuid.clear();
 
-    nlohmann::json graphRes = gatedDatabase
-                                .execute({
-                                  {    "type", "GetSceneGraph" },
-                                  { "version",               1 }
-    })
-                                .toJson();
-    if (graphRes.at("type").get<std::string>() != "GetSceneGraph")
+    Polyglot::Node graphRes = gatedDatabase.execute({
+      {    "type", "GetSceneGraph" },
+      { "version",               1 }
+    });
+    if (graphRes["type"].asString() != "GetSceneGraph")
     {
         return;
     }
 
-    const nlohmann::json& sceneGraphJson = graphRes.at("sceneGraph");
-    rootNode                             = CADacomb::GUID(sceneGraphJson.at("RootNodeId").get<std::string>());
+    const Polyglot::Node& sceneGraphNode = graphRes["sceneGraph"];
+    rootNode                             = CADacomb::GUID(sceneGraphNode["RootNodeId"].asString());
 
-    for (const nlohmann::json& nodeJson : sceneGraphJson.at("Nodes"))
+    for (const Polyglot::Node& nodeItem : sceneGraphNode["Nodes"].asArray())
     {
-        std::string nodeIdStr      = nodeJson.at("Id").get<std::string>();
+        std::string nodeIdStr      = nodeItem["Id"].asString();
         nodeIndexByGuid[nodeIdStr] = nodes.size();
         nodes.emplace_back(nodeIdStr);
     }
 
-    for (const nlohmann::json& connJson : sceneGraphJson.at("Connections"))
+    for (const Polyglot::Node& connNode : sceneGraphNode["Connections"].asArray())
     {
-        std::string parentStr     = connJson.at("ParentNodeId").get<std::string>();
-        std::string parentPortStr = connJson.at("ParentPortId").get<std::string>();
-        std::string childStr      = connJson.at("ChildNodeId").get<std::string>();
-        std::string childPortStr  = connJson.at("ChildPortId").get<std::string>();
+        std::string parentStr     = connNode["ParentNodeId"].asString();
+        std::string parentPortStr = connNode["ParentPortId"].asString();
+        std::string childStr      = connNode["ChildNodeId"].asString();
+        std::string childPortStr  = connNode["ChildPortId"].asString();
 
         std::unordered_map<std::string, size_t>::const_iterator parentIt = nodeIndexByGuid.find(parentStr);
         std::unordered_map<std::string, size_t>::const_iterator childIt  = nodeIndexByGuid.find(childStr);
@@ -58,8 +56,8 @@ void SceneGraphViewModel::refresh(GatedDatabase& gatedDatabase)
         }
 
         SceneGraphConnectionItem connItem;
-        connItem.setConnection(CADacomb::GUID(connJson.at("Id").get<std::string>()));
-        connItem.setMode(CADacomb::SceneGraph::connectionModeFromString(connJson.at("Mode").get<std::string>()));
+        connItem.setConnection(CADacomb::GUID(connNode["Id"].asString()));
+        connItem.setMode(CADacomb::SceneGraph::connectionModeFromString(connNode["Mode"].asString()));
         connItem.setParent(CADacomb::GUID(parentStr));
         connItem.setParentPort(CADacomb::GUID(parentPortStr));
         connItem.setChild(CADacomb::GUID(childStr));

@@ -45,6 +45,7 @@ class GatedDatabase
     void setLogCallback(std::function<void(const std::string&)> callback);
     void setErrorCallback(std::function<void(const std::string&, const std::string&)> callback);
     void setSuccessCallback(std::function<void(const std::string&)> callback);
+    void setOnExecuteCommandCallback(std::function<bool(const Polyglot::Node&)> callback);
 
   private:
     static bool isReadOnlyCommand(const std::string& commandType);
@@ -57,6 +58,7 @@ class GatedDatabase
     std::function<void(const std::string&)>                     logCallback;
     std::function<void(const std::string&, const std::string&)> errorCallback;
     std::function<void(const std::string&)>                     successCallback;
+    std::function<bool(const Polyglot::Node&)>                  onExecuteCommandCallback;
     mutable std::mutex                                          tasksMutex;
     std::condition_variable                                     workerCv;
     std::vector<CADacomb::GUID>                                 activeTaskGuids;

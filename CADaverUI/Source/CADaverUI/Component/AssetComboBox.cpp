@@ -35,19 +35,23 @@ AssetComboBox::~AssetComboBox() {}
 
 bool AssetComboBox::render(GatedDatabase& gatedDatabase)
 {
-    Polyglot::Node response   = gatedDatabase.execute({
+    Polyglot::Node response = gatedDatabase.execute({
       {    "type", "GetAssets" },
       { "version",           1 }
     });
-    nlohmann::json assetsJson = response.toJson().value("assets", nlohmann::json::array());
 
     std::vector<std::pair<CADacomb::GUID, std::string>> matchingAssets;
-    for (const auto& item : assetsJson)
+    if (response.contains("assets") && response["assets"].isArray())
     {
-        std::string itemType = item.value("type", "");
-        if (matchesFilter(itemType))
+        for (const Polyglot::Node& item : response["assets"].asArray())
         {
-            matchingAssets.emplace_back(CADacomb::GUID(item.value("assetGuid", "")), item.value("name", ""));
+            std::string itemType = item.contains("type") ? item["type"].asString() : "";
+            if (matchesFilter(itemType))
+            {
+                std::string guidStr = item.contains("assetGuid") ? item["assetGuid"].asString() : "";
+                std::string nameStr = item.contains("name") ? item["name"].asString() : "";
+                matchingAssets.emplace_back(CADacomb::GUID(guidStr), nameStr);
+            }
         }
     }
 

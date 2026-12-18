@@ -2,6 +2,7 @@
 
 #include "Search/SearchBar.h"
 #include "Time/TimeControls.h"
+#include "UI/Menu/CommandRateCounter.h"
 #include "UIElement/Menu/DynamicMenuRenderer.h"
 #include "UIElement/UIElementFactory.h"
 
@@ -30,5 +31,6 @@ class TopMenu
     DynamicMenuRenderer dynamicMenuRenderer;
     TimeControls        timeControls;
     SearchBar           searchBar;
+    CommandRateCounter  commandRateCounter;
     bool                factoryInitialized;
 };

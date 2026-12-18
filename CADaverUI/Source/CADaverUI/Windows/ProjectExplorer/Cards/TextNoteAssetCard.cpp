@@ -48,19 +48,18 @@ std::string TextNoteAssetCard::getIcon() const
 
 void TextNoteAssetCard::renderCustomBody()
 {
-    nlohmann::json res = getGatedDatabase()
-                           .execute({
-                             {    "type",      "GetTextNote" },
-                             { "version",                  1 },
-                             {   "asset", getId().toString() }
-    })
-                           .toJson();
-    if (res.value("type", std::string()) != "GetTextNote")
+    Polyglot::Node res = getGatedDatabase().execute({
+      {    "type",      "GetTextNote" },
+      { "version",                  1 },
+      {   "asset", getId().toString() }
+    });
+    if (!res.contains("type") || res["type"].asString() != "GetTextNote")
     {
         return;
     }
 
-    std::string preview = CardTextFormatter::formatSingleLinePreview(res.value("text", std::string()), 48);
+    std::string text    = res.contains("text") ? res["text"].asString() : std::string();
+    std::string preview = CardTextFormatter::formatSingleLinePreview(text, 48);
     if (!preview.empty())
     {
         ImGui::TextDisabled("%s", preview.c_str());

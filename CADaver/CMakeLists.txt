@@ -282,6 +282,8 @@ set(UI_Curve_Files
 source_group("Source/UI/Curve" FILES ${UI_Curve_Files})
 
 set(UI_Menu_Files
+    "Source/UI/Menu/CommandRateCounter.h"
+    "Source/UI/Menu/CommandRateCounter.cpp"
     "Source/UI/Menu/TopMenu.h"
     "Source/UI/Menu/TopMenu.cpp"
 )

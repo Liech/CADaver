@@ -46,7 +46,7 @@ int InteractiveMcpRunner::run(const CommandLineArgs& args)
     }
     else
     {
-        startupDatabase.setLogCallback([](const std::string&) {});
+        startupDatabase.setLogCallback(nullptr);
     }
 
     McpServer mcpServer(startupDatabase);
@@ -99,7 +99,7 @@ int InteractiveMcpRunner::run(const CommandLineArgs& args)
             }
             else
             {
-                app.getGatedDatabase().setLogCallback([](const std::string&) {});
+                app.getGatedDatabase().setLogCallback(nullptr);
             }
 
             activeApp.store(&app);

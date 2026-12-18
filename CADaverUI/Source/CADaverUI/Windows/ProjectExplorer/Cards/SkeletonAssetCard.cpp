@@ -21,18 +21,16 @@ std::string SkeletonAssetCard::getIcon() const
 
 void SkeletonAssetCard::renderCustomBody()
 {
-    nlohmann::json res = getGatedDatabase()
-                           .execute({
-                             {      "type",     "GetAssetInfo" },
-                             {   "version",                  1 },
-                             { "assetGuid", getId().toString() }
-    })
-                           .toJson();
-    if (res.value("type", std::string()) != "GetAssetInfo")
+    Polyglot::Node res = getGatedDatabase().execute({
+      {      "type",     "GetAssetInfo" },
+      {   "version",                  1 },
+      { "assetGuid", getId().toString() }
+    });
+    if (!res.contains("type") || res["type"].asString() != "GetAssetInfo")
     {
         return;
     }
 
-    size_t boneCount = res.value("boneCount", static_cast<size_t>(0));
+    size_t boneCount = res.contains("boneCount") ? res["boneCount"].asSize() : 0;
     ImGui::TextDisabled("%zu %s", boneCount, boneCount == 1 ? "bone" : "bones");
 }

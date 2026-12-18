@@ -35,14 +35,12 @@ const CADacomb::GUID& AssetCard::getId() const
 
 std::string AssetCard::getName() const
 {
-    nlohmann::json res = gatedDatabase
-                           .execute({
-                             {      "type",       "GetAssetInfo" },
-                             {   "version",                    1 },
-                             { "assetGuid", assetGuid.toString() }
-    })
-                           .toJson();
-    return res.at("assetName").get<std::string>();
+    Polyglot::Node res = gatedDatabase.execute({
+      {      "type",       "GetAssetInfo" },
+      {   "version",                    1 },
+      { "assetGuid", assetGuid.toString() }
+    });
+    return res["assetName"].asString();
 }
 
 std::vector<std::unique_ptr<PortTag>> AssetCard::getPortTags() const
@@ -99,14 +97,12 @@ void AssetCard::refreshCachedPorts()
 void AssetCard::render(Windows& windows)
 {
     std::string    nodeIdStr  = assetGuid.toString();
-    nlohmann::json selRes     = gatedDatabase
-                                  .execute({
-                                    {      "type", "GetAssetSelection" },
-                                    {   "version",                   1 },
-                                    { "assetGuid",           nodeIdStr }
-    })
-                                  .toJson();
-    bool           isSelected = selRes.at("type").get<std::string>() == "GetAssetSelection";
+    Polyglot::Node selRes     = gatedDatabase.execute({
+      {      "type", "GetAssetSelection" },
+      {   "version",                   1 },
+      { "assetGuid",           nodeIdStr }
+    });
+    bool           isSelected = selRes["type"].asString() == "GetAssetSelection";
 
     ImU32 cardBg     = isSelected ? IM_COL32(36, 52, 74, 240) : IM_COL32(18, 20, 24, 235);
     ImU32 cardBorder = isSelected ? IM_COL32(110, 175, 255, 255) : IM_COL32(60, 65, 75, 220);
@@ -184,14 +180,12 @@ float AssetCard::renderTitle()
     bool visible = true;
     if (canHide())
     {
-        nlohmann::json visRes = gatedDatabase
-                                  .execute({
-                                    {      "type", "GetAssetVisibility" },
-                                    {   "version",                    1 },
-                                    { "assetGuid",            nodeIdStr }
-        })
-                                  .toJson();
-        visible               = visRes.at("visible").get<bool>();
+        Polyglot::Node visRes = gatedDatabase.execute({
+          {      "type", "GetAssetVisibility" },
+          {   "version",                    1 },
+          { "assetGuid",            nodeIdStr }
+        });
+        visible               = visRes["visible"].asBool();
 
         if (SvgIconRenderer::getInstance().renderVisibilityButton("##Vis_" + nodeIdStr, visible))
         {
@@ -585,16 +579,14 @@ void AssetCard::renderCardContextMenu(Windows& windows)
 
     if (canHide())
     {
-        nlohmann::json visRes = gatedDatabase
-                                  .execute({
-                                    {      "type", "GetAssetVisibility" },
-                                    {   "version",                    1 },
-                                    { "assetGuid",            nodeIdStr }
-        })
-                                  .toJson();
+        Polyglot::Node visRes = gatedDatabase.execute({
+          {      "type", "GetAssetVisibility" },
+          {   "version",                    1 },
+          { "assetGuid",            nodeIdStr }
+        });
         if (visRes.contains("visible"))
         {
-            bool visible = visRes.at("visible").get<bool>();
+            bool visible = visRes["visible"].asBool();
             if (ImGui::MenuItem(visible ? "Hide Subtree" : "Show Subtree"))
             {
                 gatedDatabase.execute({
@@ -608,30 +600,26 @@ void AssetCard::renderCardContextMenu(Windows& windows)
         }
     }
 
-    nlohmann::json graphRes   = gatedDatabase
-                                  .execute({
-                                    {    "type", "GetSceneGraph" },
-                                    { "version",               1 }
-    })
-                                  .toJson();
-    std::string    rootNodeId = graphRes.at("sceneGraph").at("RootNodeId").get<std::string>();
+    Polyglot::Node graphRes   = gatedDatabase.execute({
+      {    "type", "GetSceneGraph" },
+      { "version",               1 }
+    });
+    std::string    rootNodeId = graphRes["sceneGraph"]["RootNodeId"].asString();
 
-    nlohmann::json connsRes = gatedDatabase
-                                .execute({
-                                  {    "type", "GetNodeConnections" },
-                                  { "version",                    1 },
-                                  {    "node",            nodeIdStr }
-    })
-                                .toJson();
+    Polyglot::Node connsRes = gatedDatabase.execute({
+      {    "type", "GetNodeConnections" },
+      { "version",                    1 },
+      {    "node",            nodeIdStr }
+    });
 
     std::string childAttachPortId;
     if (connsRes.contains("connections"))
     {
-        for (const nlohmann::json& conn : connsRes.at("connections"))
+        for (const Polyglot::Node& conn : connsRes["connections"].asArray())
         {
-            if (conn.at("Mode").get<std::string>() == "Attach" && conn.at("ChildNodeId").get<std::string>() == nodeIdStr && conn.at("ParentNodeId").get<std::string>() != rootNodeId)
+            if (conn["Mode"].asString() == "Attach" && conn["ChildNodeId"].asString() == nodeIdStr && conn["ParentNodeId"].asString() != rootNodeId)
             {
-                childAttachPortId = conn.at("ChildPortId").get<std::string>();
+                childAttachPortId = conn["ChildPortId"].asString();
                 break;
             }
         }
@@ -639,27 +627,25 @@ void AssetCard::renderCardContextMenu(Windows& windows)
 
     if (!childAttachPortId.empty() && ImGui::MenuItem("Detach"))
     {
-        nlohmann::json rootPortsRes = gatedDatabase
-                                        .execute({
-                                          {    "type", "GetNodePorts" },
-                                          { "version",              1 },
-                                          {    "node",     rootNodeId }
-        })
-                                        .toJson();
-        if (rootPortsRes.at("type").get<std::string>() == "GetNodePorts" && !rootPortsRes.at("ports").empty())
+        Polyglot::Node rootPortsRes = gatedDatabase.execute({
+          {    "type", "GetNodePorts" },
+          { "version",              1 },
+          {    "node",     rootNodeId }
+        });
+        if (rootPortsRes["type"].asString() == "GetNodePorts" && !rootPortsRes["ports"].asArray().empty())
         {
             gatedDatabase.execute({
-              {                   "type",                                          "ConnectPorts" },
-              {                "version",                                                       1 },
-              {                   "mode",                                                "Attach" },
-              {                 "parent",                                              rootNodeId },
-              {             "parentPort", rootPortsRes.at("ports")[0].at("Id").get<std::string>() },
-              {       "parentParameters",                                 nlohmann::json::array() },
-              {                  "child",                                               nodeIdStr },
-              {              "childPort",                                       childAttachPortId },
-              {        "childParameters",                                 nlohmann::json::array() },
-              {            "localOffset",                     MatrixJson::toJson(glm::dmat4(1.0)) },
-              { "preserveWorldTransform",                                                    true }
+              {                   "type",                                      "ConnectPorts" },
+              {                "version",                                                   1 },
+              {                   "mode",                                            "Attach" },
+              {                 "parent",                                          rootNodeId },
+              {             "parentPort", rootPortsRes["ports"].asArray()[0]["Id"].asString() },
+              {       "parentParameters",                             nlohmann::json::array() },
+              {                  "child",                                           nodeIdStr },
+              {              "childPort",                                   childAttachPortId },
+              {        "childParameters",                             nlohmann::json::array() },
+              {            "localOffset",                 MatrixJson::toJson(glm::dmat4(1.0)) },
+              { "preserveWorldTransform",                                                true }
             });
         }
     }

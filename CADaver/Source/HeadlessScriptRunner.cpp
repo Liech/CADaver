@@ -35,7 +35,7 @@ int HeadlessScriptRunner::run(const CommandLineArgs& args)
     }
     else
     {
-        gatedDatabase.setLogCallback([](const std::string&) {});
+        gatedDatabase.setLogCallback(nullptr);
     }
 
     std::string lang = determineLanguage(args);

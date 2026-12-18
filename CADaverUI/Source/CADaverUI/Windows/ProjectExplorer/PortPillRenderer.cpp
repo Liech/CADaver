@@ -78,16 +78,14 @@ void PortPillRenderer::handleDragDrop(const std::shared_ptr<CADacomb::SceneGraph
             {
                 std::string    draggedNodeId = raw.substr(0, sep);
                 std::string    draggedPortId = raw.substr(sep + 1);
-                nlohmann::json ownerRes      = gatedDatabase
-                                                 .execute({
-                                                   {    "type",           "GetPortOwner" },
-                                                   { "version",                        1 },
-                                                   {    "port", port->getId().toString() }
-                })
-                                                 .toJson();
-                if (ownerRes.value("type", std::string()) == "GetPortOwner")
+                Polyglot::Node ownerRes      = gatedDatabase.execute({
+                  {    "type",           "GetPortOwner" },
+                  { "version",                        1 },
+                  {    "port", port->getId().toString() }
+                });
+                if (ownerRes.contains("type") && ownerRes["type"].asString() == "GetPortOwner")
                 {
-                    std::string parentNodeId = ownerRes.at("node").get<std::string>();
+                    std::string parentNodeId = ownerRes["node"].asString();
                     if (parentNodeId != draggedNodeId)
                     {
                         gatedDatabase.execute({

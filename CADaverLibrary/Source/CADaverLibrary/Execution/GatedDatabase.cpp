@@ -67,12 +67,28 @@ void GatedDatabase::setSuccessCallback(std::function<void(const std::string&)> c
     successCallback = std::move(callback);
 }
 
+void GatedDatabase::setOnExecuteCommandCallback(std::function<bool(const Polyglot::Node&)> callback)
+{
+    onExecuteCommandCallback = std::move(callback);
+}
+
 Polyglot::Node GatedDatabase::execute(const Polyglot::Node& command)
 {
     Polyglot::Node commandNode = command;
     if (recursionLock)
     {
         Polyglot::Node result = ErrorResult("", "Locked", "Only one command can be executed at a time").toNode();
+        if (logCallback)
+        {
+            log("OUT: " + result.toJson().dump(4));
+        }
+        return result;
+    }
+
+    if (onExecuteCommandCallback && !onExecuteCommandCallback(commandNode))
+    {
+        std::string    rejectedType = commandNode.contains("type") ? commandNode["type"].asString() : "";
+        Polyglot::Node result       = ErrorResult(rejectedType, "Rejected", "Command execution rejected").toNode();
         if (logCallback)
         {
             log("OUT: " + result.toJson().dump(4));
@@ -748,5 +764,34 @@ TEST_CASE("GatedDatabase/ExecuteAsyncSaveVoxPreservesLinkedColorTable")
     CHECK(loaded.colorTable.getColor(1).r == Catch::Approx(1.0f).margin(0.02f));
     CHECK(loaded.colorTable.getColor(1).g == Catch::Approx(0.0f).margin(0.02f));
     CHECK(loaded.colorTable.getColor(2).g == Catch::Approx(1.0f).margin(0.02f));
+}
+
+TEST_CASE("GatedDatabase/OnExecuteCommandCallbackCanObserveAndReject")
+{
+    GatedDatabase gatedDatabase;
+    size_t        observedCount = 0;
+    gatedDatabase.setOnExecuteCommandCallback(
+      [&observedCount](const Polyglot::Node& cmd) -> bool
+      {
+          observedCount++;
+          return !(cmd.contains("type") && cmd["type"].asString() == "GenerateCube");
+      });
+
+    Polyglot::Node okRes = gatedDatabase.execute({
+      {    "type", "GetAssets" },
+      { "version",           1 }
+    });
+    CHECK(okRes["type"].asString() == "GetAssets");
+    CHECK(observedCount == 1u);
+
+    Polyglot::Node rejectedRes = gatedDatabase.execute({
+      {      "type", "GenerateCube" },
+      {   "version",              1 },
+      { "assetName",      "Blocked" }
+    });
+    CHECK(rejectedRes["type"].asString() == "Error");
+    CHECK(rejectedRes["errorType"].asString() == "Rejected");
+    CHECK(observedCount == 2u);
+    CHECK(gatedDatabase.get().getProject().getAssetCount() == 0u);
 }
 #endif
