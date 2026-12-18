@@ -50,6 +50,7 @@ class Cadaver
     void onKey(const Vulcant::VulcantInputValue& key);
 
     Vulcant::VulcantDevice&                    device;
+    std::unique_ptr<Vulcant::VulcantDevice>    computeDevice;
     Defer                                      defer;
     GatedDatabase                              gatedDatabase;
     UndoStack                                  undoStack;

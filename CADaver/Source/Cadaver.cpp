@@ -1,8 +1,11 @@
 ﻿#include "Cadaver.h"
 
+#include "CADacomb/Geometry/SDF/SdfToSVOConverter.h"
+#include "CADacomb/Geometry/SDF/SdfToTriangulationConverter.h"
+#include "CADacombRender/SDFCompute/GpuSdfToSVOConverter.h"
+#include "CADacombRender/SDFCompute/GpuSdfToTriangulationConverter.h"
 #include "Camera/ViewController.h"
 #include "Commands/CaptureScreenshotCommand.h"
-#include "Workspace/Preferences/CameraPreferences.h"
 #include "Picking/ViewportPickingController.h"
 #include "Rendering/Renderer.h"
 #include "UI/Menu/TopMenu.h"
@@ -16,6 +19,7 @@
 #include "Vulcant/Wrapper/Window.h"
 #include "Windows/App/Preferences/PreferencesWindow.h"
 #include "Windows/App/Project/TaskNotificationModal.h"
+#include "Workspace/Preferences/CameraPreferences.h"
 
 #include <imgui.h>
 
@@ -36,9 +40,14 @@ void Cadaver::run()
 
 Cadaver::Cadaver(Vulcant::VulcantDevice& deviceInput, const glm::ivec2& res)
   : device(deviceInput)
+  , computeDevice(std::make_unique<Vulcant::VulcantV::VulcantVDevice>(std::vector<std::string>{}, false))
   , undoStack(gatedDatabase)
   , resolution(res)
 {
+    CADacomb::SdfToSVOConverter::setInstantiator([this]() -> std::unique_ptr<CADacomb::SdfToSVOConverter> { return std::make_unique<CADacomb::Render::GpuSdfToSVOConverter>(*computeDevice); });
+    CADacomb::SdfToTriangulationConverter::setInstantiator([this]() -> std::unique_ptr<CADacomb::SdfToTriangulationConverter>
+                                                           { return std::make_unique<CADacomb::Render::GpuSdfToTriangulationConverter>(*computeDevice); });
+
     window = device.createWindow(resolution, "CADaver");
 
     prepare();
@@ -47,7 +56,11 @@ Cadaver::Cadaver(Vulcant::VulcantDevice& deviceInput, const glm::ivec2& res)
     window->getInput().setCallback([this](const Vulcant::VulcantInputValue& key) { onKey(key); });
 }
 
-Cadaver::~Cadaver() {}
+Cadaver::~Cadaver()
+{
+    CADacomb::SdfToSVOConverter::resetInstantiator();
+    CADacomb::SdfToTriangulationConverter::resetInstantiator();
+}
 
 void Cadaver::changeResolution(const glm::ivec2& newResolution)
 {
