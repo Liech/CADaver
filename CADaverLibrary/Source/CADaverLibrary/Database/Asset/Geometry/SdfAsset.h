@@ -33,13 +33,15 @@ class SdfAsset : public Asset
     const CADacomb::AABB3& getAABB() const;
     void                   setAABB(const CADacomb::AABB3& aabb);
 
-    CADacomb::Sdf               resolveSdf(const Project& project, double currentTime) const;
-    CADacomb::AABB3             resolveCombinedAABB(const Project& project) const;
-    bool                        isAttachedSdfChild(const Project& project) const;
-    std::vector<CADacomb::GUID> getLinkedInputAssetIds(const Project& project) const;
+    virtual CADacomb::Sdf               resolveSdf(const Project& project, double currentTime) const;
+    virtual CADacomb::AABB3             resolveCombinedAABB(const Project& project) const;
+    bool                                isAttachedSdfChild(const Project& project) const;
+    virtual std::vector<CADacomb::GUID> getLinkedInputAssetIds(const Project& project) const;
+
+  protected:
+    virtual CADacomb::Sdf resolveSdfInternal(const Project& project, double currentTime, std::unordered_set<std::string>& visited) const;
 
   private:
-    CADacomb::Sdf   resolveSdfInternal(const Project& project, double currentTime, std::unordered_set<std::string>& visited) const;
     CADacomb::AABB3 resolveCombinedAABBInternal(const Project& project, std::unordered_set<std::string>& visited) const;
     void            collectLinkedInputAssetIds(const Project& project, std::unordered_set<std::string>& visited, std::vector<CADacomb::GUID>& outIds) const;
 

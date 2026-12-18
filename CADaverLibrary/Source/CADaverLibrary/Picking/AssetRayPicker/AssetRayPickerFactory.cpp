@@ -41,6 +41,7 @@ void AssetRayPickerFactory::registerPickers()
     registerPicker("Joint", []() { return std::make_unique<JointAssetRayPicker>(); });
     registerPicker("Node", []() { return std::make_unique<NodeAssetRayPicker>(); });
     registerPicker("Sdf", []() { return std::make_unique<SdfAssetRayPicker>(); });
+    registerPicker("CurveSdf", []() { return std::make_unique<SdfAssetRayPicker>(); });
     registerPicker("Texture", []() { return std::make_unique<TextureAssetRayPicker>(); });
     registerPicker("VectorGraphics", []() { return std::make_unique<VectorGraphicsAssetRayPicker>(); });
     registerPicker("Voxel1Bit", []() { return std::make_unique<VoxelAssetRayPicker>(); });

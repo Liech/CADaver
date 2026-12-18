@@ -6,7 +6,7 @@
 #include <imgui.h>
 
 SdfToSvoConversionModal::SdfToSvoConversionModal()
-  : assetComboBox("Sdf")
+  : assetComboBox(std::vector<std::string>{ "Sdf", "CurveSdf" })
 {
 }
 

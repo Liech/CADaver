@@ -18,9 +18,11 @@
 #include "Commands/Curve/CreateSplitCurveCommand.h"
 #include "Commands/Curve/GetSplitCurveCommand.h"
 #include "Commands/Curve/UpdateSplitCurveCommand.h"
+#include "Commands/Generator/CreateCurveSdfCommand.h"
 #include "Commands/Generator/GenerateFunctionSdfCommand.h"
 #include "Commands/Generator/GenerateFunctionSvoCommand.h"
 #include "Commands/Generator/GenerateLandscapeCommand.h"
+#include "Commands/Generator/GetCurveSdfCommand.h"
 #include "Commands/Generator/GetSdfBindingsCommand.h"
 #include "Commands/Generator/GetSdfDataCommand.h"
 #include "Commands/Generator/Shape/Basic/GenerateBoxCommand.h"
@@ -38,6 +40,7 @@
 #include "Commands/Generator/Shape/Complex/GeneratePlateWithHolesCommand.h"
 #include "Commands/Generator/Shape/Complex/GeneratePrismCommand.h"
 #include "Commands/Generator/Shape/Complex/GenerateSteppedBlockCommand.h"
+#include "Commands/Generator/UpdateCurveSdfCommand.h"
 #include "Commands/Generator/UpdateSdfAssetCommand.h"
 #include "Commands/Geometry/CalculateConnectedComponentsCommand.h"
 #include "Commands/Geometry/ClusterByNormalCommand.h"
@@ -253,6 +256,9 @@ void CommandFactory::registerCommands()
     registerCommand("UpdateConstantNumber", []() { return std::make_unique<UpdateConstantNumberCommand>(); });
     registerCommand("CreateTimeNumber", []() { return std::make_unique<CreateTimeNumberCommand>(); });
     registerCommand("GetSdfBindings", []() { return std::make_unique<GetSdfBindingsCommand>(); });
+    registerCommand("CreateCurveSdf", []() { return std::make_unique<CreateCurveSdfCommand>(); });
+    registerCommand("GetCurveSdf", []() { return std::make_unique<GetCurveSdfCommand>(); });
+    registerCommand("UpdateCurveSdf", []() { return std::make_unique<UpdateCurveSdfCommand>(); });
     registerCommand("CreateRigidBody", []() { return std::make_unique<CreateRigidBodyCommand>(); });
     registerCommand("GetRigidBody", []() { return std::make_unique<GetRigidBodyCommand>(); });
     registerCommand("UpdateRigidBody", []() { return std::make_unique<UpdateRigidBodyCommand>(); });
@@ -438,6 +444,9 @@ TEST_CASE("CommandFactory/DefaultRegisteredCommands")
     CHECK(factory.create("UpdateConstantNumber") != nullptr);
     CHECK(factory.create("CreateTimeNumber") != nullptr);
     CHECK(factory.create("GetSdfBindings") != nullptr);
-    CHECK(factory.getAllCommands().size() == 131);
+    CHECK(factory.create("CreateCurveSdf") != nullptr);
+    CHECK(factory.create("GetCurveSdf") != nullptr);
+    CHECK(factory.create("UpdateCurveSdf") != nullptr);
+    CHECK(factory.getAllCommands().size() == 134);
 }
 #endif

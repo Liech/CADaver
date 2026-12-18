@@ -3,6 +3,7 @@
 #include "Database/Asset/ColorGradientAsset.h"
 #include "Database/Asset/Geometry/CadAsset.h"
 #include "Database/Asset/Geometry/CurveAsset.h"
+#include "Database/Asset/Geometry/CurveSdfAsset.h"
 #include "Database/Asset/Geometry/SdfAsset.h"
 #include "Database/Asset/Geometry/SplitCurveAsset.h"
 #include "Database/Asset/Geometry/TriangulationAsset.h"
@@ -46,6 +47,7 @@ CadaverAssetFactory::CadaverAssetFactory()
     registerAsset("Node", []() { return std::make_unique<NodeAsset>(); });
     registerAsset("RigidBodyResource", []() { return std::make_unique<RigidBodyResource>(); });
     registerAsset("Sdf", []() { return std::make_unique<SdfAsset>(); });
+    registerAsset("CurveSdf", []() { return std::make_unique<CurveSdfAsset>(); });
     registerAsset("Skeleton", []() { return std::make_unique<SkeletonAsset>(); });
     registerAsset("SoftBodyResource", []() { return std::make_unique<SoftBodyResource>(); });
     registerAsset("SplitCurve", []() { return std::make_unique<SplitCurveAsset>(); });

@@ -128,9 +128,19 @@ Polyglot::Node GetSdfBindingsCommand::execute(Database& database)
     std::vector<Polyglot::Node> boundsMin = { Polyglot::Node(combinedBounds.getMin().x), Polyglot::Node(combinedBounds.getMin().y), Polyglot::Node(combinedBounds.getMin().z) };
     std::vector<Polyglot::Node> boundsMax = { Polyglot::Node(combinedBounds.getMax().x), Polyglot::Node(combinedBounds.getMax().y), Polyglot::Node(combinedBounds.getMax().z) };
 
+    const CADacomb::Formula& resolvedFormula = resolvedSdf.getFormula();
+    Polyglot::Node           formulaNode({
+      {        "name",                          resolvedFormula.getName() },
+      {      "helper",                        resolvedFormula.getHelper() },
+      {  "expression",                    resolvedFormula.getExpression() },
+      {  "inputCount",  static_cast<int>(resolvedFormula.getInputCount()) },
+      { "outputCount", static_cast<int>(resolvedFormula.getOutputCount()) }
+    });
+
     return createResponse({
       {          "assetGuid",      assetGuid.toString() },
       { "isAttachedSdfChild",           isAttachedChild },
+      {            "formula",               formulaNode },
       {  "combinedBoundsMin",                 boundsMin },
       {  "combinedBoundsMax",                 boundsMax },
       {            "numbers",     serialized["numbers"] },

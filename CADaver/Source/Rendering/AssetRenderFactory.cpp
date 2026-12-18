@@ -50,6 +50,7 @@ void AssetRenderFactory::registerRenderers()
     registerRenderer("Joint", []() { return std::make_shared<JointAssetRenderer>(); });
     registerRenderer("Node", []() { return std::make_shared<NodeAssetRenderer>(); });
     registerRenderer("Sdf", []() { return std::make_shared<SdfAssetRenderer>(); });
+    registerRenderer("CurveSdf", []() { return std::make_shared<SdfAssetRenderer>(); });
     registerRenderer("Texture", []() { return std::make_shared<TextureAssetRenderer>(); });
     registerRenderer("VectorGraphics", []() { return std::make_shared<VectorGraphicsAssetRenderer>(); });
     registerRenderer("Voxel1Bit", []() { return std::make_shared<VoxelAsset1BitRenderer>(); });

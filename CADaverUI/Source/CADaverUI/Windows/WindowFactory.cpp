@@ -7,6 +7,7 @@
 #include "Windows/Asset/ColorGradientEditWindow.h"
 #include "Windows/Asset/ColorTableEditWindow.h"
 #include "Windows/Asset/ConstantNumberEditWindow.h"
+#include "Windows/Asset/CurveSdfEditWindow.h"
 #include "Windows/Asset/GradientEditWindow.h"
 #include "Windows/Asset/Joint/JointBreakEditWindow.h"
 #include "Windows/Asset/Joint/JointEditWindow.h"
@@ -131,6 +132,7 @@ void WindowFactory::registerWindows()
     registerWindow("JointMotorEdit", []() { return std::make_shared<JointMotorEditWindow>(); });
     registerWindow("JointBreakEdit", []() { return std::make_shared<JointBreakEditWindow>(); });
     registerWindow("SdfEdit", []() { return std::make_shared<SdfEditWindow>(); });
+    registerWindow("CurveSdfEdit", []() { return std::make_shared<CurveSdfEditWindow>(); });
     registerWindow("SoftBodyEdit", []() { return std::make_shared<SoftBodyEditWindow>(); });
     registerWindow("Script", []() { return std::make_shared<ScriptWindow>(); });
     registerWindow("Console", []() { return std::make_shared<ConsoleWindow>(); });
@@ -179,12 +181,13 @@ TEST_CASE("WindowFactory/DefaultRegisteredWindows")
     CHECK(factory.create("JointMotorEdit") != nullptr);
     CHECK(factory.create("JointBreakEdit") != nullptr);
     CHECK(factory.create("SdfEdit") != nullptr);
+    CHECK(factory.create("CurveSdfEdit") != nullptr);
     CHECK(factory.create("SoftBodyEdit") != nullptr);
     CHECK(factory.create("Script") != nullptr);
     CHECK(factory.create("BaseShapeGenerator") != nullptr);
     CHECK(factory.create("FunctionAssetGenerator") != nullptr);
     CHECK(factory.create("Console") != nullptr);
     CHECK(factory.create("Project") != nullptr);
-    CHECK(factory.getAllWindows().size() == 42);
+    CHECK(factory.getAllWindows().size() == 43);
 }
 #endif

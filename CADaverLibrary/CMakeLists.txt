@@ -60,16 +60,22 @@ set(Command_Conversion_Files
 source_group("Source/Commands/Conversion" FILES ${Command_Conversion_Files})
 
 set(Command_Generator_Files
+    "Source/CADaverLibrary/Commands/Generator/CreateCurveSdfCommand.h"
+    "Source/CADaverLibrary/Commands/Generator/CreateCurveSdfCommand.cpp"
     "Source/CADaverLibrary/Commands/Generator/GenerateFunctionSdfCommand.h"
     "Source/CADaverLibrary/Commands/Generator/GenerateFunctionSdfCommand.cpp"
     "Source/CADaverLibrary/Commands/Generator/GenerateFunctionSvoCommand.h"
     "Source/CADaverLibrary/Commands/Generator/GenerateFunctionSvoCommand.cpp"
     "Source/CADaverLibrary/Commands/Generator/GenerateLandscapeCommand.h"
     "Source/CADaverLibrary/Commands/Generator/GenerateLandscapeCommand.cpp"
+    "Source/CADaverLibrary/Commands/Generator/GetCurveSdfCommand.h"
+    "Source/CADaverLibrary/Commands/Generator/GetCurveSdfCommand.cpp"
     "Source/CADaverLibrary/Commands/Generator/GetSdfBindingsCommand.h"
     "Source/CADaverLibrary/Commands/Generator/GetSdfBindingsCommand.cpp"
     "Source/CADaverLibrary/Commands/Generator/GetSdfDataCommand.h"
     "Source/CADaverLibrary/Commands/Generator/GetSdfDataCommand.cpp"
+    "Source/CADaverLibrary/Commands/Generator/UpdateCurveSdfCommand.h"
+    "Source/CADaverLibrary/Commands/Generator/UpdateCurveSdfCommand.cpp"
     "Source/CADaverLibrary/Commands/Generator/UpdateSdfAssetCommand.h"
     "Source/CADaverLibrary/Commands/Generator/UpdateSdfAssetCommand.cpp"
 )
@@ -755,6 +761,8 @@ set(Database_Asset_Geometry_Files
     "Source/CADaverLibrary/Database/Asset/Geometry/CadAsset.cpp"
     "Source/CADaverLibrary/Database/Asset/Geometry/CurveAsset.h"
     "Source/CADaverLibrary/Database/Asset/Geometry/CurveAsset.cpp"
+    "Source/CADaverLibrary/Database/Asset/Geometry/CurveSdfAsset.h"
+    "Source/CADaverLibrary/Database/Asset/Geometry/CurveSdfAsset.cpp"
     "Source/CADaverLibrary/Database/Asset/Geometry/CurveKind.h"
     "Source/CADaverLibrary/Database/Asset/Geometry/SdfAsset.h"
     "Source/CADaverLibrary/Database/Asset/Geometry/SdfAsset.cpp"

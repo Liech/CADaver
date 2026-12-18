@@ -1,0 +1,41 @@
+﻿#pragma once
+
+#include "CADacomb/Util/GUID.h"
+#include "Execution/Command.h"
+
+#include <cstddef>
+#include <string>
+
+class UpdateCurveSdfCommand : public Command
+{
+  public:
+    UpdateCurveSdfCommand();
+    virtual ~UpdateCurveSdfCommand();
+
+    std::string getType() const override;
+    int         getVersion() const override;
+    std::string getDescription() const override;
+
+    void           setInput(const Polyglot::Node& input) override;
+    Polyglot::Node execute(Database& database) override;
+
+    bool   isUndoable() const override;
+    void   undo(Database& database) override;
+    void   redo(Database& database) override;
+    size_t getUndoSize() const override;
+
+  private:
+    CADacomb::GUID assetGuid;
+    std::string    expression;
+    std::string    helper;
+    size_t         samplesPerCurve = 8;
+    double         smoothBlend     = 0.0;
+    double         padding         = 0.5;
+
+    std::string prevExpression;
+    std::string prevHelper;
+    size_t      prevSamplesPerCurve = 8;
+    double      prevSmoothBlend     = 0.0;
+    double      prevPadding         = 0.5;
+    bool        executed            = false;
+};

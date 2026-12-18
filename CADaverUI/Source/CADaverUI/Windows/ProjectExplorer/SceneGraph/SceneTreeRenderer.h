@@ -30,6 +30,13 @@ class SceneTreeRenderer
     void               setFilter(const std::string& filter);
 
   private:
+    struct CardInstanceRect
+    {
+        ImVec2 min;
+        ImVec2 max;
+        bool   hovered = false;
+    };
+
     void       pruneStaleCards(const SceneGraphViewModel& model);
     AssetCard& getOrCreateCard(GatedDatabase& gatedDatabase, const CADacomb::GUID& nodeId);
     void       renderNodeCard(GatedDatabase&              gatedDatabase,
@@ -37,15 +44,18 @@ class SceneTreeRenderer
                               const SceneGraphViewModel&  model,
                               size_t                      nodeIndex,
                               const CADacomb::GUID&       disconnectLinkId,
-                              std::unordered_set<size_t>& activePath);
+                              std::unordered_set<size_t>& activePath,
+                              std::unordered_set<size_t>& renderedNodes);
+    void       renderDuplicateIndicators() const;
     void       handleSceneHeaderDropTarget(GatedDatabase& gatedDatabase, const SceneGraphViewModel& model);
     void       handleDetachDropTarget(GatedDatabase& gatedDatabase, const SceneGraphViewModel& model);
     bool       matchesFilterRecursive(GatedDatabase& gatedDatabase, const SceneGraphViewModel& model, size_t nodeIndex, std::unordered_set<size_t>& visited) const;
     bool       matchesFilter(GatedDatabase& gatedDatabase, const CADacomb::GUID& nodeId) const;
 
-    AssetCardFactory                                            cardFactory;
-    std::unordered_map<std::string, std::unique_ptr<AssetCard>> cards;
-    std::unordered_map<std::string, std::string>                cardAssetTypes;
-    std::unordered_set<std::string>                             collapsedNodes;
-    std::string                                                 filter;
+    AssetCardFactory                                               cardFactory;
+    std::unordered_map<std::string, std::unique_ptr<AssetCard>>    cards;
+    std::unordered_map<std::string, std::string>                   cardAssetTypes;
+    std::unordered_set<std::string>                                collapsedNodes;
+    std::unordered_map<std::string, std::vector<CardInstanceRect>> renderedCardRects;
+    std::string                                                    filter;
 };

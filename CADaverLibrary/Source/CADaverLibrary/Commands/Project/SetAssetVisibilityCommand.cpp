@@ -4,6 +4,8 @@
 #include "Database/Asset.h"
 #include "Database/Database.h"
 
+#include <unordered_set>
+
 SetAssetVisibilityCommand::SetAssetVisibilityCommand() {}
 
 SetAssetVisibilityCommand::~SetAssetVisibilityCommand() {}
@@ -132,17 +134,23 @@ size_t SetAssetVisibilityCommand::getUndoSize() const
 
 std::vector<CADacomb::GUID> SetAssetVisibilityCommand::collectSubtree(const CADacomb::SceneGraph::SceneGraph& graph, const CADacomb::GUID& rootId)
 {
-    std::vector<CADacomb::GUID> result;
+    std::vector<CADacomb::GUID>     result;
+    std::unordered_set<std::string> visited;
     result.push_back(rootId);
+    visited.insert(rootId.toString());
 
     for (size_t i = 0; i < result.size(); i++)
     {
-        for (const std::weak_ptr<const CADacomb::SceneGraph::PortConnection>& weakChild : graph.getChildAttachments(result[i]))
+        for (const std::weak_ptr<const CADacomb::SceneGraph::PortConnection>& weakConn : graph.getConnections(result[i]))
         {
-            std::shared_ptr<const CADacomb::SceneGraph::PortConnection> childConn = weakChild.lock();
-            if (childConn)
+            std::shared_ptr<const CADacomb::SceneGraph::PortConnection> conn = weakConn.lock();
+            if (conn && conn->getParentNodeId() == result[i])
             {
-                result.push_back(childConn->getChildNodeId());
+                const CADacomb::GUID& childId = conn->getChildNodeId();
+                if (visited.insert(childId.toString()).second)
+                {
+                    result.push_back(childId);
+                }
             }
         }
     }

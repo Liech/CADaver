@@ -15,6 +15,20 @@ AssetComboBox::AssetComboBox(const std::string& filterTypeInput)
   : selectedGuid("")
   , filterType(filterTypeInput)
 {
+    if (!filterTypeInput.empty())
+    {
+        filterTypes.push_back(filterTypeInput);
+    }
+}
+
+AssetComboBox::AssetComboBox(std::vector<std::string> filterTypesInput)
+  : selectedGuid("")
+  , filterTypes(std::move(filterTypesInput))
+{
+    if (!filterTypes.empty())
+    {
+        filterType = filterTypes.front();
+    }
 }
 
 AssetComboBox::~AssetComboBox() {}
@@ -31,7 +45,7 @@ bool AssetComboBox::render(GatedDatabase& gatedDatabase)
     for (const auto& item : assetsJson)
     {
         std::string itemType = item.value("type", "");
-        if (filterType.empty() || itemType == filterType)
+        if (matchesFilter(itemType))
         {
             matchingAssets.emplace_back(CADacomb::GUID(item.value("assetGuid", "")), item.value("name", ""));
         }
@@ -110,6 +124,27 @@ const std::string& AssetComboBox::getFilterType() const
 void AssetComboBox::setFilterType(const std::string& filterTypeInput)
 {
     filterType = filterTypeInput;
+    filterTypes.clear();
+    if (!filterTypeInput.empty())
+    {
+        filterTypes.push_back(filterTypeInput);
+    }
+}
+
+bool AssetComboBox::matchesFilter(const std::string& itemType) const
+{
+    if (filterTypes.empty())
+    {
+        return true;
+    }
+    for (const std::string& allowed : filterTypes)
+    {
+        if (itemType == allowed)
+        {
+            return true;
+        }
+    }
+    return false;
 }
 
 #ifdef ISTESTPROJECT

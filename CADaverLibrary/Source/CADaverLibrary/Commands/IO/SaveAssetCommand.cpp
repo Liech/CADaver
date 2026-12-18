@@ -73,7 +73,7 @@ std::vector<CADacomb::GUID> SaveAssetCommand::getRequiredAssets(const Database& 
             required.push_back(linkedTable->getId());
         }
     }
-    else if (asset->getType() == "Sdf")
+    else if (asset->getType() == "Sdf" || asset->getType() == "CurveSdf")
     {
         auto sdfAsset = std::dynamic_pointer_cast<const SdfAsset>(asset);
         if (sdfAsset)
@@ -110,7 +110,7 @@ Polyglot::Node SaveAssetCommand::execute(Database& database)
         }
     }
 
-    if (assetToSave->getType() == "Sdf")
+    if (assetToSave->getType() == "Sdf" || assetToSave->getType() == "CurveSdf")
     {
         auto     sdfAsset = std::dynamic_pointer_cast<const SdfAsset>(assetToSave);
         SdfAsset resolvedAsset;

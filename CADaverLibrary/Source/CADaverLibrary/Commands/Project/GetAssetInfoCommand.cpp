@@ -194,7 +194,7 @@ Polyglot::Node GetAssetInfoCommand::execute(Database& database)
         response["modeName"]       = SplitCurveAsset::modeToString(splitCurveAsset->getSplitMode());
         response["count"]          = splitCurveAsset->getCount();
         response["distance"]       = splitCurveAsset->getDistance();
-        response["inputSignature"] = splitCurveAsset->computeInputSignature(database.getProject());
+        response["inputSignature"] = static_cast<size_t>(splitCurveAsset->computeInputSignature(database.getProject()) & 0x7FFFFFFFFFFFFFFFULL);
     }
     else if (auto vecAsset = std::dynamic_pointer_cast<const VectorGraphicsAsset>(foundAsset))
     {

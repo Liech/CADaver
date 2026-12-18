@@ -2,6 +2,7 @@
 
 #include "CADacomb/Scene/SceneGraph/Port/PortGender.h"
 #include "Execution/GatedDatabase.h"
+#include "Windows/Asset/CurveSdfEditWindow.h"
 #include "Windows/Asset/SdfEditWindow.h"
 #include "Windows/ProjectExplorer/PortPillRenderer.h"
 #include "Windows/Windows.h"
@@ -120,6 +121,39 @@ void SdfPortTag::renderContextMenu(Windows& windows) const
             });
             windows.open("SdfEdit");
             auto editWindow = std::dynamic_pointer_cast<SdfEditWindow>(windows.get("SdfEdit"));
+            if (editWindow)
+            {
+                editWindow->setTargetAsset(CADacomb::GUID(newAssetId));
+            }
+        }
+    }
+
+    if (ImGui::MenuItem("Add Child Curve SDF..."))
+    {
+        nlohmann::json result = getGatedDatabase()
+                                  .execute({
+                                    {            "type",                    "CreateCurveSdf" },
+                                    {         "version",                                   1 },
+                                    {            "name",                          "CurveSdf" },
+                                    {      "expression", "output[0] = curveDistance - 0.15;" },
+                                    {          "helper",                                  "" },
+                                    { "samplesPerCurve",                                   8 },
+                                    {     "smoothBlend",                                 0.0 },
+                                    {         "padding",                                 0.5 }
+        })
+                                  .toJson();
+        if (result.value("type", std::string()) == "CreateCurveSdf")
+        {
+            std::string newAssetId = result.at("asset").get<std::string>();
+            getGatedDatabase().execute({
+              {    "type",      "ConnectNodeToPort" },
+              { "version",                        1 },
+              {    "port", port->getId().toString() },
+              {    "node",               newAssetId },
+              {    "mode",                 "Attach" }
+            });
+            windows.open("CurveSdfEdit");
+            auto editWindow = std::dynamic_pointer_cast<CurveSdfEditWindow>(windows.get("CurveSdfEdit"));
             if (editWindow)
             {
                 editWindow->setTargetAsset(CADacomb::GUID(newAssetId));

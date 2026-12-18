@@ -101,6 +101,17 @@ void SdfAssetRenderer::render(Renderer& renderer, GatedDatabase& gatedDatabase, 
             cachedIsAttachedChild = bindingsRes.contains("isAttachedSdfChild") && bindingsRes["isAttachedSdfChild"].asBool();
             if (!cachedIsAttachedChild)
             {
+                if (bindingsRes.contains("formula"))
+                {
+                    const Polyglot::Node& fNode = bindingsRes["formula"];
+                    CADacomb::Formula     resolvedFormula;
+                    resolvedFormula.setName(fNode["name"].asString());
+                    resolvedFormula.setHelper(fNode["helper"].asString());
+                    resolvedFormula.setExpression(fNode["expression"].asString());
+                    resolvedFormula.setInputCount(static_cast<size_t>(fNode["inputCount"].asInt()));
+                    resolvedFormula.setOutputCount(static_cast<size_t>(fNode["outputCount"].asInt()));
+                    resolvedSdf.setFormula(resolvedFormula);
+                }
                 applyInputsFromNode(resolvedSdf, bindingsRes);
                 if (bindingsRes.contains("combinedBoundsMin") && bindingsRes.contains("combinedBoundsMax"))
                 {
