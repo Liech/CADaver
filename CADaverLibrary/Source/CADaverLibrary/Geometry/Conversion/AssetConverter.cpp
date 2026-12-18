@@ -1,13 +1,13 @@
 ﻿#include "Geometry/Conversion/AssetConverter.h"
 
+#include "CADacomb/Core/Util/AABB3.h"
+#include "CADacomb/Core/Util/ProgressBar.h"
 #include "CADacomb/Geometry/CAD/Interface/Kernel/TessellationOptions.h"
 #include "CADacomb/Geometry/CAD/Sm/Kernel/KernelSm.h"
 #include "CADacomb/Geometry/SDF/SdfToSVOConverter.h"
 #include "CADacomb/Geometry/SDF/SdfToTriangulationConverter.h"
 #include "CADacomb/Geometry/Triangle/MeshSimplifier.h"
 #include "CADacomb/Geometry/Triangle/Triangulation.h"
-#include "CADacomb/Core/Util/AABB3.h"
-#include "CADacomb/Core/Util/ProgressBar.h"
 #include "CADacomb/Geometry/Volume/Flat/MarchingCubes.h"
 #include "CADacomb/Geometry/Volume/Flat/SurfaceNets.h"
 #include "CADacomb/Geometry/Volume/MergeStrategy/MostPrevalentExceptMergeStrategy.h"
@@ -37,7 +37,8 @@ AssetConverter::~AssetConverter() {}
 std::shared_ptr<VoxelAsset1Bit> AssetConverter::sdfToSvo(const SdfAsset& asset, uint32_t dimension)
 {
     std::string error;
-    auto        svo = CADacomb::SdfToSVOConverter::convert(asset.getSdf(), dimension, error);
+    auto        converter = CADacomb::SdfToSVOConverter::create();
+    auto        svo       = converter->convert(asset.getSdf(), dimension, error);
     if (!svo)
     {
         return nullptr;
@@ -60,7 +61,8 @@ std::shared_ptr<VoxelAsset1Bit> AssetConverter::sdfToSvo(const SdfAsset& asset, 
 std::shared_ptr<TriangulationAsset> AssetConverter::sdfToStl(const SdfAsset& asset, uint32_t resolution)
 {
     std::string error;
-    auto        triangulation = CADacomb::SdfToTriangulationConverter::convert(asset.getSdf(), resolution, error);
+    auto        converter     = CADacomb::SdfToTriangulationConverter::create();
+    auto        triangulation = converter->convert(asset.getSdf(), resolution, error);
     if (!triangulation || triangulation->vertices.empty())
     {
         return nullptr;
