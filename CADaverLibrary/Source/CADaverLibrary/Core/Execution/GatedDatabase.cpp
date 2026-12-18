@@ -1,6 +1,4 @@
-﻿#define CADAVER_ALLOW_GATED_GET
-
-#include "Core/Execution/GatedDatabase.h"
+﻿#include "Core/Execution/GatedDatabase.h"
 
 #include "CADacomb/Core/Util/ProgressBar.h"
 #include "Core/BulkView/LocalBulkViewRAII.h"
@@ -26,13 +24,6 @@ GatedDatabase::~GatedDatabase()
     std::unique_lock<std::mutex> lock(tasksMutex);
     workerCv.wait(lock, [this]() { return activeWorkerCount == 0; });
 }
-
-#ifdef CADAVER_ALLOW_GATED_GET
-const Database& GatedDatabase::get() const
-{
-    return database;
-}
-#endif
 
 std::unique_ptr<BulkViewRAII> GatedDatabase::getBulkView(const CADacomb::GUID& assetGuid) const
 {
@@ -814,6 +805,10 @@ TEST_CASE("GatedDatabase/OnExecuteCommandCallbackCanObserveAndReject")
     CHECK(rejectedRes["type"].asString() == "Error");
     CHECK(rejectedRes["errorType"].asString() == "Rejected");
     CHECK(observedCount == 2u);
-    CHECK(gatedDatabase.get().getProject().getAssetCount() == 0u);
+    Polyglot::Node assetsRes = gatedDatabase.execute({
+      {    "type", "GetAssets" },
+      { "version",           1 }
+    });
+    CHECK(assetsRes["assets"].asArray().empty());
 }
 #endif

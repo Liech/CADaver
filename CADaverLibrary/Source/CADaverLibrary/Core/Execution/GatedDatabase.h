@@ -25,9 +25,6 @@ class GatedDatabase
     GatedDatabase();
     virtual ~GatedDatabase();
 
-#ifdef CADAVER_ALLOW_GATED_GET
-    const Database& get() const;
-#endif
     CommandFactory&       getCommandFactory();
     const CommandFactory& getCommandFactory() const;
 
