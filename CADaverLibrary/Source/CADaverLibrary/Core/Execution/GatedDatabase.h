@@ -1,6 +1,8 @@
 ﻿#pragma once
 
 #include "CADacomb/Core/Util/GUID.h"
+#include "Core/BulkView/BulkViewRAII.h"
+#include "Core/BulkView/SelectionViewRAII.h"
 #include "Core/Database/Database.h"
 #include "Core/Execution/CommandFactory.h"
 #include "Polyglot/Node.h"
@@ -28,6 +30,9 @@ class GatedDatabase
 #endif
     CommandFactory&       getCommandFactory();
     const CommandFactory& getCommandFactory() const;
+
+    virtual std::unique_ptr<BulkViewRAII>      getBulkView(const CADacomb::GUID& assetGuid) const;
+    virtual std::unique_ptr<SelectionViewRAII> getSelectionView(const CADacomb::GUID& assetGuid) const;
 
     Polyglot::Node              execute(const Polyglot::Node& command);
     std::future<Polyglot::Node> executeAsync(const Polyglot::Node& command);
