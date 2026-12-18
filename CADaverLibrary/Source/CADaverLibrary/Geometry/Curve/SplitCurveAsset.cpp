@@ -2,10 +2,12 @@
 #include <cassert>
 
 #include "CADacomb/Geometry/CAD/Curve/CurveSplitter.h"
+#include "Core/Database/Project.h"
 #include "Geometry/Curve/CurveAsset.h"
 #include "Geometry/Curve/CurveSourcePort.h"
 #include "Geometry/Curve/CurveTargetPort.h"
-#include "Core/Database/Project.h"
+#include "Resources/Gradient/GradientAsset.h"
+#include "Resources/Gradient/GradientTargetPort.h"
 #include <cassert>
 
 #include <algorithm>
@@ -26,6 +28,7 @@ std::vector<std::unique_ptr<CADacomb::SceneGraph::Port>> SplitCurveAsset::create
     std::vector<std::unique_ptr<CADacomb::SceneGraph::Port>> ports;
     ports.push_back(std::make_unique<CurveTargetPort>());
     ports.push_back(std::make_unique<CurveSourcePort>());
+    ports.push_back(std::make_unique<GradientTargetPort>());
     return ports;
 }
 
@@ -103,6 +106,59 @@ std::shared_ptr<const Asset> SplitCurveAsset::findLinkedCurveSource(const Projec
     return nullptr;
 }
 
+std::shared_ptr<const GradientAsset> SplitCurveAsset::findLinkedGradient(const Project& project) const
+{
+    std::shared_ptr<const CADacomb::SceneGraph::SceneGraph> graph = project.getSceneGraph().lock();
+    if (!graph)
+    {
+        return nullptr;
+    }
+
+    std::shared_ptr<const CADacomb::SceneGraph::SceneNode> myNode = graph->getNode(getId()).lock();
+    if (!myNode)
+    {
+        return nullptr;
+    }
+
+    for (const std::weak_ptr<const CADacomb::SceneGraph::PortConnection>& weakConn : graph->getConnections(getId()))
+    {
+        std::shared_ptr<const CADacomb::SceneGraph::PortConnection> conn = weakConn.lock();
+        if (!conn || conn->getMode() != CADacomb::SceneGraph::ConnectionMode::Link)
+        {
+            continue;
+        }
+
+        CADacomb::GUID myPortId;
+        CADacomb::GUID otherNodeId;
+        if (conn->getParentNodeId() == getId())
+        {
+            myPortId    = conn->getParentPortId();
+            otherNodeId = conn->getChildNodeId();
+        }
+        else if (conn->getChildNodeId() == getId())
+        {
+            myPortId    = conn->getChildPortId();
+            otherNodeId = conn->getParentNodeId();
+        }
+        else
+        {
+            continue;
+        }
+
+        std::shared_ptr<const CADacomb::SceneGraph::Port> myPort = myNode->getPort(myPortId).lock();
+        if (myPort && myPort->getType() == "Gradient")
+        {
+            auto gradAsset = std::dynamic_pointer_cast<const GradientAsset>(project.getAsset(otherNodeId));
+            if (gradAsset)
+            {
+                return gradAsset;
+            }
+        }
+    }
+
+    return nullptr;
+}
+
 glm::dmat4 SplitCurveAsset::resolveSourceWorldTransform(const Project& project) const
 {
     std::unordered_set<std::string> visited;
@@ -147,17 +203,32 @@ std::vector<CADacomb::CAD::SplineSampler> SplitCurveAsset::evaluateCurvesInterna
         return {};
     }
 
+    std::shared_ptr<const GradientAsset>      linkedGradient = findLinkedGradient(project);
     std::vector<CADacomb::CAD::SplineSampler> outputCurves;
     for (const CADacomb::CAD::SplineSampler& sampler : inputCurves)
     {
         std::vector<CADacomb::CAD::SplineSampler> split;
         if (splitMode == CADacomb::CAD::CurveSplitMode::FixedCount)
         {
-            split = CADacomb::CAD::CurveSplitter::splitByCount(sampler, count);
+            if (linkedGradient)
+            {
+                split = CADacomb::CAD::CurveSplitter::splitByCount(sampler, count, linkedGradient->getGradient());
+            }
+            else
+            {
+                split = CADacomb::CAD::CurveSplitter::splitByCount(sampler, count);
+            }
         }
         else
         {
-            split = CADacomb::CAD::CurveSplitter::splitByDistance(sampler, distance);
+            if (linkedGradient)
+            {
+                split = CADacomb::CAD::CurveSplitter::splitByDistance(sampler, distance, linkedGradient->getGradient());
+            }
+            else
+            {
+                split = CADacomb::CAD::CurveSplitter::splitByDistance(sampler, distance);
+            }
         }
 
         for (CADacomb::CAD::SplineSampler& sub : split)
@@ -216,6 +287,13 @@ size_t SplitCurveAsset::computeInputSignatureInternal(const Project& project, st
         {
             sig ^= linkedCurve->getRevision() + 0x9e3779b9u + (sig << 6) + (sig >> 2);
         }
+    }
+
+    std::shared_ptr<const GradientAsset> linkedGradient = findLinkedGradient(project);
+    if (linkedGradient)
+    {
+        sig ^= std::hash<std::string>{}(linkedGradient->getId().toString()) + 0x9e3779b9u + (sig << 6) + (sig >> 2);
+        sig ^= linkedGradient->getRevision() + 0x9e3779b9u + (sig << 6) + (sig >> 2);
     }
 
     return sig;
@@ -287,18 +365,33 @@ TEST_CASE("SplitCurveAsset/PortsEvaluationAndJsonRoundTrip")
     split->setCount(4);
     project.addAsset(split);
 
-    REQUIRE(split->createPorts().size() == 2);
+    REQUIRE(split->createPorts().size() == 3);
     REQUIRE(project.linkResource(curve->getId(), split->getId(), "Curve"));
 
     std::vector<CADacomb::CAD::SplineSampler> curves = split->evaluateCurves(project);
     REQUIRE(curves.size() == 4);
     CHECK(curves[0].getLength() == Catch::Approx(2.5).margin(1e-4));
 
+    auto gradient = std::make_shared<GradientAsset>();
+    gradient->setName("SplitSpacing");
+    CADacomb::Interpolation::Gradient gradData;
+    gradData.setInterpolation(CADacomb::Interpolation::InterpolationCurve::Linear);
+    gradData.addStop(0.0, 3.0);
+    gradData.addStop(1.0, 1.0);
+    gradient->setGradient(gradData);
+    project.addAsset(gradient);
+    REQUIRE(project.linkResource(split->getId(), gradient->getId(), "Gradient"));
+
+    std::vector<CADacomb::CAD::SplineSampler> weightedCurves = split->evaluateCurves(project);
+    REQUIRE(weightedCurves.size() == 4);
+    CHECK(weightedCurves[0].getLength() > weightedCurves[3].getLength());
+
     split->setSplitMode(CADacomb::CAD::CurveSplitMode::Distance);
     split->setDistance(3.0);
     std::vector<CADacomb::CAD::SplineSampler> distCurves = split->evaluateCurves(project);
-    REQUIRE(distCurves.size() == 4);
-    CHECK(distCurves.back().getLength() == Catch::Approx(1.0).margin(1e-4));
+    REQUIRE(distCurves.size() >= 2);
+    CHECK(distCurves[0].getLength() == Catch::Approx(9.0).margin(1e-4));
+    CHECK(distCurves.back().getTransform(1.0)[3].z == Catch::Approx(10.0).margin(1e-4));
 
     CADacomb::MemoryResourceStore store;
     nlohmann::json                json = split->toJson(store);

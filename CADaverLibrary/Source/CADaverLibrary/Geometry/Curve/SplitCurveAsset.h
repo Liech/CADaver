@@ -10,9 +10,10 @@
 #include <unordered_set>
 #include <vector>
 
+class GradientAsset;
 class Project;
 
-// Link-only asset that consumes one or more curves and outputs split sub-curves.
+// Link-only asset that consumes one or more curves (and an optional spacing Gradient) and outputs split sub-curves.
 class SplitCurveAsset : public Asset
 {
   public:
@@ -34,6 +35,7 @@ class SplitCurveAsset : public Asset
 
     std::vector<CADacomb::CAD::SplineSampler> evaluateCurves(const Project& project) const;
     std::shared_ptr<const Asset>              findLinkedCurveSource(const Project& project) const;
+    std::shared_ptr<const GradientAsset>      findLinkedGradient(const Project& project) const;
     glm::dmat4                                resolveSourceWorldTransform(const Project& project) const;
     size_t                                    computeInputSignature(const Project& project) const;
 
