@@ -10,7 +10,7 @@
 class LinkPortTag : public PortTag
 {
   public:
-    LinkPortTag(const std::shared_ptr<CADacomb::SceneGraph::Port>& port, const std::string& iconName, const std::string& description, GatedDatabase& gatedDatabase);
+    LinkPortTag(const std::shared_ptr<CADacomb::SceneGraph::Port>& port, const std::string& iconName, const std::string& description, GatedDatabase& gatedDatabase, const ProjectSnapshot& snapshot);
     virtual ~LinkPortTag();
 
     bool                                 isAttachPort() const override;

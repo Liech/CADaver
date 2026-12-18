@@ -7,8 +7,12 @@
 #include <imgui.h>
 #include <limits>
 
-LinkPortTag::LinkPortTag(const std::shared_ptr<CADacomb::SceneGraph::Port>& port, const std::string& iconName, const std::string& description, GatedDatabase& gatedDatabase)
-  : PortTag(port, gatedDatabase)
+LinkPortTag::LinkPortTag(const std::shared_ptr<CADacomb::SceneGraph::Port>& port,
+                         const std::string&                                 iconName,
+                         const std::string&                                 description,
+                         GatedDatabase&                                     gatedDatabase,
+                         const ProjectSnapshot&                             snapshot)
+  : PortTag(port, gatedDatabase, snapshot)
   , port(port)
   , iconName(iconName)
   , description(description)

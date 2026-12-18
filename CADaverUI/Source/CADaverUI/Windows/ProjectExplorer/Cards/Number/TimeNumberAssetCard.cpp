@@ -5,8 +5,8 @@
 #include <cstdio>
 #include <imgui.h>
 
-TimeNumberAssetCard::TimeNumberAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase)
-  : AssetCard(assetGuid, gatedDatabase)
+TimeNumberAssetCard::TimeNumberAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase, const ProjectSnapshot& snapshot)
+  : AssetCard(assetGuid, gatedDatabase, snapshot)
 {
 }
 

@@ -13,6 +13,7 @@
 #include <vector>
 
 class GatedDatabase;
+class ProjectSnapshot;
 class SceneGraphViewModel;
 class Windows;
 
@@ -38,7 +39,7 @@ class SceneTreeRenderer
     };
 
     void       pruneStaleCards(const SceneGraphViewModel& model);
-    AssetCard& getOrCreateCard(GatedDatabase& gatedDatabase, const CADacomb::GUID& nodeId);
+    AssetCard& getOrCreateCard(GatedDatabase& gatedDatabase, const ProjectSnapshot& snapshot, const CADacomb::GUID& nodeId);
     void       renderNodeCard(GatedDatabase&              gatedDatabase,
                               Windows&                    windows,
                               const SceneGraphViewModel&  model,
@@ -47,10 +48,10 @@ class SceneTreeRenderer
                               std::unordered_set<size_t>& activePath,
                               std::unordered_set<size_t>& renderedNodes);
     void       renderDuplicateIndicators() const;
-    void       handleSceneHeaderDropTarget(GatedDatabase& gatedDatabase, const SceneGraphViewModel& model);
+    void       handleSceneHeaderDropTarget(GatedDatabase& gatedDatabase, const ProjectSnapshot& snapshot, const SceneGraphViewModel& model);
     void       handleDetachDropTarget(GatedDatabase& gatedDatabase, const SceneGraphViewModel& model);
-    bool       matchesFilterRecursive(GatedDatabase& gatedDatabase, const SceneGraphViewModel& model, size_t nodeIndex, std::unordered_set<size_t>& visited) const;
-    bool       matchesFilter(GatedDatabase& gatedDatabase, const CADacomb::GUID& nodeId) const;
+    bool       matchesFilterRecursive(const ProjectSnapshot& snapshot, const SceneGraphViewModel& model, size_t nodeIndex, std::unordered_set<size_t>& visited) const;
+    bool       matchesFilter(const ProjectSnapshot& snapshot, const CADacomb::GUID& nodeId) const;
 
     AssetCardFactory                                               cardFactory;
     std::unordered_map<std::string, std::unique_ptr<AssetCard>>    cards;

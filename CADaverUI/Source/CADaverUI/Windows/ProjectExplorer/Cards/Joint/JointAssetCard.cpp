@@ -11,8 +11,8 @@
 #include <memory>
 #include <nlohmann/json.hpp>
 
-JointAssetCard::JointAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase)
-  : AssetCard(assetGuid, gatedDatabase)
+JointAssetCard::JointAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase, const ProjectSnapshot& snapshot)
+  : AssetCard(assetGuid, gatedDatabase, snapshot)
 {
 }
 

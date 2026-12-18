@@ -6,7 +6,7 @@
 class AnimationAssetCard : public AssetCard
 {
   public:
-    AnimationAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase);
+    AnimationAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase, const ProjectSnapshot& snapshot);
     virtual ~AnimationAssetCard();
 
   protected:

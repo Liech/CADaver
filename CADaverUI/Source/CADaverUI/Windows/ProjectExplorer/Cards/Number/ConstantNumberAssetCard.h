@@ -9,7 +9,7 @@
 class ConstantNumberAssetCard : public AssetCard
 {
   public:
-    ConstantNumberAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase);
+    ConstantNumberAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase, const ProjectSnapshot& snapshot);
     virtual ~ConstantNumberAssetCard();
 
     void        renderContextMenuItems(GatedDatabase& gatedDatabase, Windows& windows) const override;

@@ -1,7 +1,7 @@
 ﻿#include "Windows/ProjectExplorer/Cards/NodeAssetCard.h"
 
-NodeAssetCard::NodeAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase)
-  : AssetCard(assetGuid, gatedDatabase)
+NodeAssetCard::NodeAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase, const ProjectSnapshot& snapshot)
+  : AssetCard(assetGuid, gatedDatabase, snapshot)
 {
 }
 

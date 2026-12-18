@@ -2,13 +2,14 @@
 
 #include "Database/Port/CadaverPorts.h"
 #include "Execution/GatedDatabase.h"
+#include "Snapshot/ProjectSnapshot.h"
 
 #include <glm/glm.hpp>
-#include <nlohmann/json.hpp>
 
-PortTag::PortTag(const std::shared_ptr<CADacomb::SceneGraph::Port>& port, GatedDatabase& gatedDatabase)
+PortTag::PortTag(const std::shared_ptr<CADacomb::SceneGraph::Port>& port, GatedDatabase& gatedDatabase, const ProjectSnapshot& snapshot)
   : basePort(port)
   , gatedDatabase(gatedDatabase)
+  , snapshot(snapshot)
 {
 }
 
@@ -21,19 +22,17 @@ ImU32 PortTag::getColor() const
 
 size_t PortTag::getConnections() const
 {
-    nlohmann::json res = gatedDatabase
-                           .execute({
-                             {    "type",     "GetPortConnectionCount" },
-                             { "version",                            1 },
-                             {    "port", basePort->getId().toString() }
-    })
-                           .toJson();
-    return res.at("count").get<size_t>();
+    return snapshot.countPortConnections(basePort->getId());
 }
 
 GatedDatabase& PortTag::getGatedDatabase() const
 {
     return gatedDatabase;
+}
+
+const ProjectSnapshot& PortTag::getSnapshot() const
+{
+    return snapshot;
 }
 
 ImU32 PortTag::getColorFromRegistry(const std::string& portType)

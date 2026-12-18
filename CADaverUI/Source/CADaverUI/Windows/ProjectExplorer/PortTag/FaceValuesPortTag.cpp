@@ -11,8 +11,8 @@
 #include <memory>
 #include <nlohmann/json.hpp>
 
-FaceValuesPortTag::FaceValuesPortTag(const std::shared_ptr<CADacomb::SceneGraph::Port>& port, GatedDatabase& gatedDatabase)
-  : PortTag(port, gatedDatabase)
+FaceValuesPortTag::FaceValuesPortTag(const std::shared_ptr<CADacomb::SceneGraph::Port>& port, GatedDatabase& gatedDatabase, const ProjectSnapshot& snapshot)
+  : PortTag(port, gatedDatabase, snapshot)
   , port(port)
 {
 }

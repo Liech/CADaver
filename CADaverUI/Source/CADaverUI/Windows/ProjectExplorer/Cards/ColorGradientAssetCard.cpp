@@ -8,8 +8,8 @@
 #include <algorithm>
 #include <imgui.h>
 
-ColorGradientAssetCard::ColorGradientAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase)
-  : AssetCard(assetGuid, gatedDatabase)
+ColorGradientAssetCard::ColorGradientAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase, const ProjectSnapshot& snapshot)
+  : AssetCard(assetGuid, gatedDatabase, snapshot)
 {
 }
 

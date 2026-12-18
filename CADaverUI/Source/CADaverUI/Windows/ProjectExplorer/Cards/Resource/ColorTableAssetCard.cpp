@@ -9,8 +9,8 @@
 #include <imgui.h>
 #include <nlohmann/json.hpp>
 
-ColorTableAssetCard::ColorTableAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase)
-  : AssetCard(assetGuid, gatedDatabase)
+ColorTableAssetCard::ColorTableAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase, const ProjectSnapshot& snapshot)
+  : AssetCard(assetGuid, gatedDatabase, snapshot)
 {
 }
 

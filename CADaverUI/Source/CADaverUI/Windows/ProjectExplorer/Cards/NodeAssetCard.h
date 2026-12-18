@@ -6,7 +6,7 @@
 class NodeAssetCard : public AssetCard
 {
   public:
-    NodeAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase);
+    NodeAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase, const ProjectSnapshot& snapshot);
     virtual ~NodeAssetCard();
 
   protected:

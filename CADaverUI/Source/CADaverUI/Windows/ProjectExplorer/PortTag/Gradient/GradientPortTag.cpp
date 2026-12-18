@@ -10,8 +10,8 @@
 #include <limits>
 #include <nlohmann/json.hpp>
 
-GradientPortTag::GradientPortTag(const std::shared_ptr<CADacomb::SceneGraph::Port>& port, GatedDatabase& gatedDatabase)
-  : PortTag(port, gatedDatabase)
+GradientPortTag::GradientPortTag(const std::shared_ptr<CADacomb::SceneGraph::Port>& port, GatedDatabase& gatedDatabase, const ProjectSnapshot& snapshot)
+  : PortTag(port, gatedDatabase, snapshot)
   , port(port)
 {
 }

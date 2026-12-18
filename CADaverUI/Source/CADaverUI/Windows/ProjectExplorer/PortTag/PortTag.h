@@ -9,13 +9,14 @@
 #include <string>
 
 class GatedDatabase;
+class ProjectSnapshot;
 class Windows;
 
 // Base class defining UI presentation, metadata, tooltips, and context menu behavior of a SceneGraph port.
 class PortTag
 {
   public:
-    PortTag(const std::shared_ptr<CADacomb::SceneGraph::Port>& port, GatedDatabase& gatedDatabase);
+    PortTag(const std::shared_ptr<CADacomb::SceneGraph::Port>& port, GatedDatabase& gatedDatabase, const ProjectSnapshot& snapshot);
     virtual ~PortTag();
 
     virtual bool                                 isAttachPort() const       = 0;
@@ -33,10 +34,12 @@ class PortTag
     virtual void renderContextMenu(Windows& windows) const = 0;
 
   protected:
-    GatedDatabase& getGatedDatabase() const;
-    static ImU32   getColorFromRegistry(const std::string& portType);
+    GatedDatabase&         getGatedDatabase() const;
+    const ProjectSnapshot& getSnapshot() const;
+    static ImU32           getColorFromRegistry(const std::string& portType);
 
   private:
     std::shared_ptr<CADacomb::SceneGraph::Port> basePort;
     GatedDatabase&                              gatedDatabase;
+    const ProjectSnapshot&                      snapshot;
 };

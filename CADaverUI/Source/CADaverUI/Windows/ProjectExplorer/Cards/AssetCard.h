@@ -11,13 +11,14 @@
 
 class GatedDatabase;
 class PortTag;
+class ProjectSnapshot;
 class Windows;
 
 // Base UI widget rendering a single SceneGraph asset card with icon and flow-layout port tags.
 class AssetCard
 {
   public:
-    AssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase);
+    AssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase, const ProjectSnapshot& snapshot);
     virtual ~AssetCard();
 
     const CADacomb::GUID&                 getId() const;
@@ -31,10 +32,11 @@ class AssetCard
     virtual bool canHide() const;
 
   protected:
-    virtual void        onDoubleClick(GatedDatabase& gatedDatabase, Windows& windows) const = 0;
-    virtual std::string getIcon() const                                                     = 0;
-    virtual void        renderCustomBody();
-    GatedDatabase&      getGatedDatabase() const;
+    virtual void           onDoubleClick(GatedDatabase& gatedDatabase, Windows& windows) const = 0;
+    virtual std::string    getIcon() const                                                     = 0;
+    virtual void           renderCustomBody();
+    GatedDatabase&         getGatedDatabase() const;
+    const ProjectSnapshot& getSnapshot() const;
 
   private:
     void  refreshCachedPorts();
@@ -48,6 +50,7 @@ class AssetCard
 
     CADacomb::GUID                                           assetGuid;
     GatedDatabase&                                           gatedDatabase;
+    const ProjectSnapshot&                                   snapshot;
     bool                                                     isRenaming       = false;
     bool                                                     focusRenameInput = false;
     std::string                                              renameBuffer;

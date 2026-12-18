@@ -9,7 +9,7 @@
 class SplitCurveAssetCard : public AssetCard
 {
   public:
-    SplitCurveAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase);
+    SplitCurveAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase, const ProjectSnapshot& snapshot);
     virtual ~SplitCurveAssetCard();
 
     void renderContextMenuItems(GatedDatabase& gatedDatabase, Windows& windows) const override;

@@ -1,5 +1,7 @@
 ﻿#pragma once
 
+#include "Snapshot/ProjectSnapshotCache.h"
+
 #include <map>
 #include <memory>
 #include <set>
@@ -24,10 +26,14 @@ class Windows
 
     void render();
 
+    ProjectSnapshotCache&  getSnapshotCache();
+    const ProjectSnapshot& getProjectSnapshot() const;
+
     std::set<std::string> getOpen() const;
 
   private:
     std::map<std::string, std::shared_ptr<Window>> windowMap;
+    ProjectSnapshotCache                           snapshotCache;
     GatedDatabase*                                 gatedDatabase = nullptr;
     Defer*                                         defer         = nullptr;
 };

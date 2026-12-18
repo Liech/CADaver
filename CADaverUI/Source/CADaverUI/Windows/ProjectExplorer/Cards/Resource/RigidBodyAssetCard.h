@@ -6,7 +6,7 @@
 class RigidBodyAssetCard : public AssetCard
 {
   public:
-    RigidBodyAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase);
+    RigidBodyAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase, const ProjectSnapshot& snapshot);
     virtual ~RigidBodyAssetCard();
 
     void renderContextMenuItems(GatedDatabase& gatedDatabase, Windows& windows) const override;

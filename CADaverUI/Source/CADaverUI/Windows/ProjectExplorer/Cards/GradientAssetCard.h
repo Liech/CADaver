@@ -10,7 +10,7 @@
 class GradientAssetCard : public AssetCard
 {
   public:
-    GradientAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase);
+    GradientAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase, const ProjectSnapshot& snapshot);
     virtual ~GradientAssetCard();
 
     void renderContextMenuItems(GatedDatabase& gatedDatabase, Windows& windows) const override;

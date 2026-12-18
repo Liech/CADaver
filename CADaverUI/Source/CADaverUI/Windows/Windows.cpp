@@ -71,6 +71,11 @@ std::shared_ptr<Window> Windows::get(const std::string& type) const
 
 void Windows::render()
 {
+    if (gatedDatabase)
+    {
+        snapshotCache.refresh(*gatedDatabase);
+    }
+
     std::vector<std::string> keys;
     keys.reserve(windowMap.size());
     for (const auto& pair : windowMap)
@@ -111,6 +116,16 @@ void Windows::render()
     {
         windowMap.erase(type);
     }
+}
+
+ProjectSnapshotCache& Windows::getSnapshotCache()
+{
+    return snapshotCache;
+}
+
+const ProjectSnapshot& Windows::getProjectSnapshot() const
+{
+    return snapshotCache.getSnapshot();
 }
 
 std::set<std::string> Windows::getOpen() const

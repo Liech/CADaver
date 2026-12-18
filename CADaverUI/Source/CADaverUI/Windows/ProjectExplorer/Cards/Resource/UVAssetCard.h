@@ -6,7 +6,7 @@
 class UVAssetCard : public AssetCard
 {
   public:
-    UVAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase);
+    UVAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase, const ProjectSnapshot& snapshot);
     virtual ~UVAssetCard();
 
   protected:

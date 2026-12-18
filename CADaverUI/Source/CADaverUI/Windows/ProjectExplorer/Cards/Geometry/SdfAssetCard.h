@@ -9,7 +9,7 @@
 class SdfAssetCard : public AssetCard
 {
   public:
-    SdfAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase);
+    SdfAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase, const ProjectSnapshot& snapshot);
     virtual ~SdfAssetCard();
 
     void renderContextMenuItems(GatedDatabase& gatedDatabase, Windows& windows) const override;

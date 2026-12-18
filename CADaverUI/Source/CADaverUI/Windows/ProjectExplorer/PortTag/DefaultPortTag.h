@@ -9,7 +9,7 @@
 class DefaultPortTag : public PortTag
 {
   public:
-    explicit DefaultPortTag(const std::shared_ptr<CADacomb::SceneGraph::Port>& port, GatedDatabase& gatedDatabase);
+    explicit DefaultPortTag(const std::shared_ptr<CADacomb::SceneGraph::Port>& port, GatedDatabase& gatedDatabase, const ProjectSnapshot& snapshot);
     virtual ~DefaultPortTag();
 
     bool                                 isAttachPort() const override;

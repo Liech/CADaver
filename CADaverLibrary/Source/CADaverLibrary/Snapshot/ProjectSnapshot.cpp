@@ -210,6 +210,19 @@ std::optional<ConnectionSnapshot> ProjectSnapshot::findParentAttachment(const CA
     return std::nullopt;
 }
 
+size_t ProjectSnapshot::countPortConnections(const CADacomb::GUID& portId) const
+{
+    size_t count = 0;
+    for (const ConnectionSnapshot& conn : connections)
+    {
+        if (conn.getParentPortId() == portId || conn.getChildPortId() == portId)
+        {
+            count++;
+        }
+    }
+    return count;
+}
+
 void ProjectSnapshot::rebuildAssetIndex()
 {
     assetIndexByGuid.clear();

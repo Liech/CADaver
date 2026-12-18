@@ -11,8 +11,8 @@
 #include <imgui.h>
 #include <memory>
 
-CurveSdfAssetCard::CurveSdfAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase)
-  : AssetCard(assetGuid, gatedDatabase)
+CurveSdfAssetCard::CurveSdfAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase, const ProjectSnapshot& snapshot)
+  : AssetCard(assetGuid, gatedDatabase, snapshot)
 {
 }
 

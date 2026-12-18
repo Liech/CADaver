@@ -8,7 +8,7 @@
 class TimeNumberAssetCard : public AssetCard
 {
   public:
-    TimeNumberAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase);
+    TimeNumberAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase, const ProjectSnapshot& snapshot);
     virtual ~TimeNumberAssetCard();
 
     void        onDoubleClick(GatedDatabase& gatedDatabase, Windows& windows) const override;

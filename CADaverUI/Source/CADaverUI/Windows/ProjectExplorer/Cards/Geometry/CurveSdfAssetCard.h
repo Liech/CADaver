@@ -8,7 +8,7 @@
 class CurveSdfAssetCard : public AssetCard
 {
   public:
-    CurveSdfAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase);
+    CurveSdfAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase, const ProjectSnapshot& snapshot);
     virtual ~CurveSdfAssetCard();
 
     void        renderContextMenuItems(GatedDatabase& gatedDatabase, Windows& windows) const override;

@@ -8,7 +8,7 @@
 class SdfPortTag : public PortTag
 {
   public:
-    explicit SdfPortTag(const std::shared_ptr<CADacomb::SceneGraph::Port>& port, GatedDatabase& gatedDatabase);
+    explicit SdfPortTag(const std::shared_ptr<CADacomb::SceneGraph::Port>& port, GatedDatabase& gatedDatabase, const ProjectSnapshot& snapshot);
     virtual ~SdfPortTag();
 
     bool                                 isAttachPort() const override;

@@ -43,6 +43,7 @@ class ProjectSnapshot
     std::vector<ConnectionSnapshot>   getOutgoingConnections(const CADacomb::GUID& parentId, CADacomb::SceneGraph::ConnectionMode mode) const;
     std::vector<ConnectionSnapshot>   getIncomingConnections(const CADacomb::GUID& childId) const;
     std::optional<ConnectionSnapshot> findParentAttachment(const CADacomb::GUID& childId) const;
+    size_t                            countPortConnections(const CADacomb::GUID& portId) const;
 
   private:
     void rebuildAssetIndex();

@@ -8,7 +8,7 @@
 class CurveLinkPortTag : public PortTag
 {
   public:
-    explicit CurveLinkPortTag(const std::shared_ptr<CADacomb::SceneGraph::Port>& port, GatedDatabase& gatedDatabase);
+    explicit CurveLinkPortTag(const std::shared_ptr<CADacomb::SceneGraph::Port>& port, GatedDatabase& gatedDatabase, const ProjectSnapshot& snapshot);
     virtual ~CurveLinkPortTag();
 
     bool                                 isAttachPort() const override;

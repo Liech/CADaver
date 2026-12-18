@@ -11,8 +11,8 @@
 #include <memory>
 #include <nlohmann/json.hpp>
 
-PhysicsPortTag::PhysicsPortTag(const std::shared_ptr<CADacomb::SceneGraph::Port>& port, GatedDatabase& gatedDatabase)
-  : PortTag(port, gatedDatabase)
+PhysicsPortTag::PhysicsPortTag(const std::shared_ptr<CADacomb::SceneGraph::Port>& port, GatedDatabase& gatedDatabase, const ProjectSnapshot& snapshot)
+  : PortTag(port, gatedDatabase, snapshot)
   , port(port)
 {
 }

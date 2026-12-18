@@ -6,7 +6,7 @@
 class TextNoteAssetCard : public AssetCard
 {
   public:
-    TextNoteAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase);
+    TextNoteAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase, const ProjectSnapshot& snapshot);
     virtual ~TextNoteAssetCard();
 
     void renderContextMenuItems(GatedDatabase& gatedDatabase, Windows& windows) const override;

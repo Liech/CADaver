@@ -6,7 +6,7 @@
 class SkeletonAssetCard : public AssetCard
 {
   public:
-    SkeletonAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase);
+    SkeletonAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase, const ProjectSnapshot& snapshot);
     virtual ~SkeletonAssetCard();
 
   protected:

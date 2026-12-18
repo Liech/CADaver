@@ -9,7 +9,7 @@
 class PhysicsPortTag : public PortTag
 {
   public:
-    explicit PhysicsPortTag(const std::shared_ptr<CADacomb::SceneGraph::Port>& port, GatedDatabase& gatedDatabase);
+    explicit PhysicsPortTag(const std::shared_ptr<CADacomb::SceneGraph::Port>& port, GatedDatabase& gatedDatabase, const ProjectSnapshot& snapshot);
     virtual ~PhysicsPortTag();
 
     bool                                 isAttachPort() const override;

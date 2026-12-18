@@ -6,6 +6,7 @@
 #include "CADacomb/Scene/SceneGraph/Port/PortGender.h"
 #include "Database/Port/CadaverPorts.h"
 #include "Execution/GatedDatabase.h"
+#include "Snapshot/ProjectSnapshot.h"
 #include "Utility/MatrixJson.h"
 #include "Windows/ProjectExplorer/PortPillRenderer.h"
 #include "Windows/ProjectExplorer/PortTag/PortTag.h"
@@ -20,9 +21,10 @@
 #include <unordered_map>
 #include <vector>
 
-AssetCard::AssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase)
+AssetCard::AssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase, const ProjectSnapshot& snapshot)
   : assetGuid(assetGuid)
   , gatedDatabase(gatedDatabase)
+  , snapshot(snapshot)
 {
 }
 
@@ -35,12 +37,12 @@ const CADacomb::GUID& AssetCard::getId() const
 
 std::string AssetCard::getName() const
 {
-    Polyglot::Node res = gatedDatabase.execute({
-      {      "type",       "GetAssetInfo" },
-      {   "version",                    1 },
-      { "assetGuid", assetGuid.toString() }
-    });
-    return res["assetName"].asString();
+    std::optional<AssetSnapshot> assetSnap = snapshot.findAsset(assetGuid);
+    if (assetSnap.has_value())
+    {
+        return assetSnap->getName();
+    }
+    return assetGuid.toString();
 }
 
 std::vector<std::unique_ptr<PortTag>> AssetCard::getPortTags() const
@@ -58,7 +60,7 @@ std::vector<std::unique_ptr<PortTag>> AssetCard::getPortTags() const
     for (const nlohmann::json& portJson : res.at("ports"))
     {
         std::shared_ptr<CADacomb::SceneGraph::Port> port = portFactory.fromJson(portJson);
-        tags.push_back(PortTagFactory::getInstance().getTag(port, gatedDatabase));
+        tags.push_back(PortTagFactory::getInstance().getTag(port, gatedDatabase, snapshot));
     }
     return tags;
 }
@@ -96,13 +98,9 @@ void AssetCard::refreshCachedPorts()
 
 void AssetCard::render(Windows& windows)
 {
-    std::string    nodeIdStr  = assetGuid.toString();
-    Polyglot::Node selRes     = gatedDatabase.execute({
-      {      "type", "GetAssetSelection" },
-      {   "version",                   1 },
-      { "assetGuid",           nodeIdStr }
-    });
-    bool           isSelected = selRes["type"].asString() == "GetAssetSelection";
+    std::string                  nodeIdStr  = assetGuid.toString();
+    std::optional<AssetSnapshot> assetSnap  = snapshot.findAsset(assetGuid);
+    bool                         isSelected = assetSnap.has_value() && assetSnap->isSelected();
 
     ImU32 cardBg     = isSelected ? IM_COL32(36, 52, 74, 240) : IM_COL32(18, 20, 24, 235);
     ImU32 cardBorder = isSelected ? IM_COL32(110, 175, 255, 255) : IM_COL32(60, 65, 75, 220);
@@ -173,20 +171,19 @@ GatedDatabase& AssetCard::getGatedDatabase() const
     return gatedDatabase;
 }
 
+const ProjectSnapshot& AssetCard::getSnapshot() const
+{
+    return snapshot;
+}
+
 float AssetCard::renderTitle()
 {
-    std::string nodeIdStr = assetGuid.toString();
+    std::string                  nodeIdStr = assetGuid.toString();
+    std::optional<AssetSnapshot> assetSnap = snapshot.findAsset(assetGuid);
 
-    bool visible = true;
+    bool visible = assetSnap.has_value() ? assetSnap->isVisible() : true;
     if (canHide())
     {
-        Polyglot::Node visRes = gatedDatabase.execute({
-          {      "type", "GetAssetVisibility" },
-          {   "version",                    1 },
-          { "assetGuid",            nodeIdStr }
-        });
-        visible               = visRes["visible"].asBool();
-
         if (SvgIconRenderer::getInstance().renderVisibilityButton("##Vis_" + nodeIdStr, visible))
         {
             bool recursive = ImGui::GetIO().KeyShift;
@@ -384,7 +381,7 @@ void AssetCard::handleDropOnNode(const CADacomb::GUID& draggedNodeId) const
         {
             if (targetPort->isCompatibleWith(*draggedPort))
             {
-                std::unique_ptr<PortTag> tag = PortTagFactory::getInstance().getTag(targetPort, gatedDatabase);
+                std::unique_ptr<PortTag> tag = PortTagFactory::getInstance().getTag(targetPort, gatedDatabase, snapshot);
                 gatedDatabase.execute({
                   {    "type",            "ConnectNodeToPort" },
                   { "version",                              1 },
@@ -444,7 +441,7 @@ void AssetCard::handlePortDropOnNode(const CADacomb::GUID& draggedNodeId, const 
         }
         if (targetPort->isCompatibleWith(*draggedPort))
         {
-            std::unique_ptr<PortTag> tag = PortTagFactory::getInstance().getTag(targetPort, gatedDatabase);
+            std::unique_ptr<PortTag> tag = PortTagFactory::getInstance().getTag(targetPort, gatedDatabase, snapshot);
             gatedDatabase.execute({
               {                   "type",                      "ConnectPorts" },
               {                "version",                                   1 },
@@ -473,7 +470,7 @@ bool AssetCard::renderMaleAttachPorts() const
         {
             continue;
         }
-        std::unique_ptr<PortTag> tag = PortTagFactory::getInstance().getTag(port, gatedDatabase);
+        std::unique_ptr<PortTag> tag = PortTagFactory::getInstance().getTag(port, gatedDatabase, snapshot);
         if (tag && tag->isAttachPort())
         {
             maleAttachPorts.push_back(port);
@@ -489,7 +486,7 @@ bool AssetCard::renderMaleAttachPorts() const
     for (size_t i = 0; i < maleAttachPorts.size(); i++)
     {
         const std::shared_ptr<CADacomb::SceneGraph::Port>& port = maleAttachPorts[i];
-        std::unique_ptr<PortTag>                           tag  = PortTagFactory::getInstance().getTag(port, gatedDatabase);
+        std::unique_ptr<PortTag>                           tag  = PortTagFactory::getInstance().getTag(port, gatedDatabase, snapshot);
         tag->render();
         if (ImGui::BeginDragDropSource())
         {
@@ -511,7 +508,7 @@ void AssetCard::renderPortTags(Windows& windows) const
 
     for (const std::shared_ptr<CADacomb::SceneGraph::Port>& port : cachedPorts)
     {
-        std::unique_ptr<PortTag> tag      = PortTagFactory::getInstance().getTag(port, gatedDatabase);
+        std::unique_ptr<PortTag> tag      = PortTagFactory::getInstance().getTag(port, gatedDatabase, snapshot);
         bool                     isOutput = port->getGender() != CADacomb::SceneGraph::PortGender::Male;
         size_t                   limit    = tag->getConnectionLimit();
         if ((!isOutput && tag->isAttachPort()) || (limit != std::numeric_limits<size_t>::max() && tag->getConnections() >= limit))

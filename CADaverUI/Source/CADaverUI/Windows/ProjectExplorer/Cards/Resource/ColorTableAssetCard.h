@@ -11,7 +11,7 @@
 class ColorTableAssetCard : public AssetCard
 {
   public:
-    ColorTableAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase);
+    ColorTableAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase, const ProjectSnapshot& snapshot);
     virtual ~ColorTableAssetCard();
 
     void renderContextMenuItems(GatedDatabase& gatedDatabase, Windows& windows) const override;

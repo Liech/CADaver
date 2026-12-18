@@ -9,7 +9,7 @@
 class JointLimitPortTag : public PortTag
 {
   public:
-    explicit JointLimitPortTag(const std::shared_ptr<CADacomb::SceneGraph::Port>& port, GatedDatabase& gatedDatabase);
+    explicit JointLimitPortTag(const std::shared_ptr<CADacomb::SceneGraph::Port>& port, GatedDatabase& gatedDatabase, const ProjectSnapshot& snapshot);
     virtual ~JointLimitPortTag();
 
     bool                                 isAttachPort() const override;

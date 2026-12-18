@@ -6,7 +6,7 @@
 class CurveAssetCard : public AssetCard
 {
   public:
-    CurveAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase);
+    CurveAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase, const ProjectSnapshot& snapshot);
     virtual ~CurveAssetCard();
 
   protected:

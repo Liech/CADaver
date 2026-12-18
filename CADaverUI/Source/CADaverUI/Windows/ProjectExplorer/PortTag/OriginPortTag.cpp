@@ -6,8 +6,8 @@
 
 #include <imgui.h>
 
-OriginPortTag::OriginPortTag(const std::shared_ptr<CADacomb::SceneGraph::OriginPort>& port, GatedDatabase& gatedDatabase)
-  : PortTag(port, gatedDatabase)
+OriginPortTag::OriginPortTag(const std::shared_ptr<CADacomb::SceneGraph::OriginPort>& port, GatedDatabase& gatedDatabase, const ProjectSnapshot& snapshot)
+  : PortTag(port, gatedDatabase, snapshot)
   , port(port)
 {
 }

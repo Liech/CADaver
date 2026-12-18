@@ -8,7 +8,7 @@
 class GradientPortTag : public PortTag
 {
   public:
-    explicit GradientPortTag(const std::shared_ptr<CADacomb::SceneGraph::Port>& port, GatedDatabase& gatedDatabase);
+    explicit GradientPortTag(const std::shared_ptr<CADacomb::SceneGraph::Port>& port, GatedDatabase& gatedDatabase, const ProjectSnapshot& snapshot);
     virtual ~GradientPortTag();
 
     bool                                 isAttachPort() const override;

@@ -15,6 +15,12 @@ set(Source_Files
 )
 source_group("Source" FILES ${Source_Files})
 
+set(Snapshot_Files
+    "Source/CADaverUI/Snapshot/ProjectSnapshotCache.h"
+    "Source/CADaverUI/Snapshot/ProjectSnapshotCache.cpp"
+)
+source_group("Source/Snapshot" FILES ${Snapshot_Files})
+
 set(Component_Files
     "Source/CADaverUI/Component/AssetComboBox.h"
     "Source/CADaverUI/Component/AssetComboBox.cpp"
@@ -470,6 +476,7 @@ source_group("Source/Windows/ProjectExplorer/SceneGraph" FILES ${Windows_Project
 
 set(ALL_FILES
     ${Source_Files}
+    ${Snapshot_Files}
     ${Component_Files}
     ${Windows_Files}
     ${Windows_About_Files}

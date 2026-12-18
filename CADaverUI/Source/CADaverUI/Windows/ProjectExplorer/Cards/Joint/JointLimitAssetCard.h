@@ -6,7 +6,7 @@
 class JointLimitAssetCard : public AssetCard
 {
   public:
-    JointLimitAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase);
+    JointLimitAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase, const ProjectSnapshot& snapshot);
     virtual ~JointLimitAssetCard();
 
     void renderContextMenuItems(GatedDatabase& gatedDatabase, Windows& windows) const override;

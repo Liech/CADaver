@@ -9,7 +9,7 @@
 class OriginPortTag : public PortTag
 {
   public:
-    explicit OriginPortTag(const std::shared_ptr<CADacomb::SceneGraph::OriginPort>& port, GatedDatabase& gatedDatabase);
+    explicit OriginPortTag(const std::shared_ptr<CADacomb::SceneGraph::OriginPort>& port, GatedDatabase& gatedDatabase, const ProjectSnapshot& snapshot);
     virtual ~OriginPortTag();
 
     bool                                 isAttachPort() const override;

@@ -6,7 +6,7 @@
 class VoxelAsset1BitCard : public AssetCard
 {
   public:
-    VoxelAsset1BitCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase);
+    VoxelAsset1BitCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase, const ProjectSnapshot& snapshot);
     virtual ~VoxelAsset1BitCard();
 
     virtual void        renderContextMenuItems(GatedDatabase& gatedDatabase, Windows& windows) const override;

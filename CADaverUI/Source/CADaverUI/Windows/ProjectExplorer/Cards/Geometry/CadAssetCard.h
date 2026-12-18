@@ -6,7 +6,7 @@
 class CadAssetCard : public AssetCard
 {
   public:
-    CadAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase);
+    CadAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase, const ProjectSnapshot& snapshot);
     virtual ~CadAssetCard();
 
     void renderContextMenuItems(GatedDatabase& gatedDatabase, Windows& windows) const override;

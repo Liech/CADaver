@@ -9,7 +9,7 @@
 class FixedPortTag : public PortTag
 {
   public:
-    explicit FixedPortTag(const std::shared_ptr<CADacomb::SceneGraph::FixedPort>& port, GatedDatabase& gatedDatabase);
+    explicit FixedPortTag(const std::shared_ptr<CADacomb::SceneGraph::FixedPort>& port, GatedDatabase& gatedDatabase, const ProjectSnapshot& snapshot);
     virtual ~FixedPortTag();
 
     bool                                 isAttachPort() const override;

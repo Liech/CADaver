@@ -10,8 +10,8 @@
 #include <imgui.h>
 #include <nlohmann/json.hpp>
 
-SdfPortTag::SdfPortTag(const std::shared_ptr<CADacomb::SceneGraph::Port>& port, GatedDatabase& gatedDatabase)
-  : PortTag(port, gatedDatabase)
+SdfPortTag::SdfPortTag(const std::shared_ptr<CADacomb::SceneGraph::Port>& port, GatedDatabase& gatedDatabase, const ProjectSnapshot& snapshot)
+  : PortTag(port, gatedDatabase, snapshot)
   , port(port)
 {
 }

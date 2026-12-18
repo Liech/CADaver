@@ -7,8 +7,8 @@
 #include <cstdio>
 #include <imgui.h>
 
-SplitCurveAssetCard::SplitCurveAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase)
-  : AssetCard(assetGuid, gatedDatabase)
+SplitCurveAssetCard::SplitCurveAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase, const ProjectSnapshot& snapshot)
+  : AssetCard(assetGuid, gatedDatabase, snapshot)
 {
 }
 

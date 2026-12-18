@@ -9,7 +9,7 @@
 class JointMotorPortTag : public PortTag
 {
   public:
-    explicit JointMotorPortTag(const std::shared_ptr<CADacomb::SceneGraph::Port>& port, GatedDatabase& gatedDatabase);
+    explicit JointMotorPortTag(const std::shared_ptr<CADacomb::SceneGraph::Port>& port, GatedDatabase& gatedDatabase, const ProjectSnapshot& snapshot);
     virtual ~JointMotorPortTag();
 
     bool                                 isAttachPort() const override;

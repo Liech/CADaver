@@ -8,7 +8,7 @@
 class NumberPortTag : public PortTag
 {
   public:
-    explicit NumberPortTag(const std::shared_ptr<CADacomb::SceneGraph::Port>& port, GatedDatabase& gatedDatabase);
+    explicit NumberPortTag(const std::shared_ptr<CADacomb::SceneGraph::Port>& port, GatedDatabase& gatedDatabase, const ProjectSnapshot& snapshot);
     virtual ~NumberPortTag();
 
     bool                                 isAttachPort() const override;

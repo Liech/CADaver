@@ -12,8 +12,8 @@
 #include <memory>
 #include <nlohmann/json.hpp>
 
-CurvePortTag::CurvePortTag(const std::shared_ptr<CurvePort>& port, GatedDatabase& gatedDatabase)
-  : PortTag(port, gatedDatabase)
+CurvePortTag::CurvePortTag(const std::shared_ptr<CurvePort>& port, GatedDatabase& gatedDatabase, const ProjectSnapshot& snapshot)
+  : PortTag(port, gatedDatabase, snapshot)
   , port(port)
 {
 }

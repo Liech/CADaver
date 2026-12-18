@@ -11,7 +11,7 @@
 class ColorGradientAssetCard : public AssetCard
 {
   public:
-    ColorGradientAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase);
+    ColorGradientAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase, const ProjectSnapshot& snapshot);
     virtual ~ColorGradientAssetCard();
 
     void renderContextMenuItems(GatedDatabase& gatedDatabase, Windows& windows) const override;

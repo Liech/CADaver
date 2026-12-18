@@ -10,7 +10,7 @@
 class TextureAssetCard : public AssetCard
 {
   public:
-    TextureAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase);
+    TextureAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase, const ProjectSnapshot& snapshot);
     virtual ~TextureAssetCard();
 
     void renderContextMenuItems(GatedDatabase& gatedDatabase, Windows& windows) const override;

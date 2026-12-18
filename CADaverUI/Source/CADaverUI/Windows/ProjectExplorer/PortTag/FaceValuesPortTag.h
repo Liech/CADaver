@@ -9,7 +9,7 @@
 class FaceValuesPortTag : public PortTag
 {
   public:
-    explicit FaceValuesPortTag(const std::shared_ptr<CADacomb::SceneGraph::Port>& port, GatedDatabase& gatedDatabase);
+    explicit FaceValuesPortTag(const std::shared_ptr<CADacomb::SceneGraph::Port>& port, GatedDatabase& gatedDatabase, const ProjectSnapshot& snapshot);
     virtual ~FaceValuesPortTag();
 
     bool                                 isAttachPort() const override;

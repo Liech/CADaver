@@ -6,7 +6,7 @@
 class TriangulationSkinningAssetCard : public AssetCard
 {
   public:
-    TriangulationSkinningAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase);
+    TriangulationSkinningAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase, const ProjectSnapshot& snapshot);
     virtual ~TriangulationSkinningAssetCard();
 
     bool canHide() const override;
