@@ -45,20 +45,20 @@ std::string SplitCurveAssetCard::getIcon() const
 
 void SplitCurveAssetCard::renderCustomBody()
 {
-    Polyglot::Node infoRes = getGatedDatabase().execute({
-      {      "type",     "GetAssetInfo" },
-      {   "version",                  1 },
-      { "assetGuid", getId().toString() }
-    });
-    if (!infoRes.contains("type") || infoRes["type"].asString() != "GetAssetInfo")
-    {
-        return;
-    }
-
-    size_t currentSignature = infoRes.contains("inputSignature") ? infoRes["inputSignature"].asSize() : infoRes["revision"].asSize();
+    size_t currentSignature = getGatedDatabase().getStateRevision();
     if (!hasCache || currentSignature != cachedSignature)
     {
         cachedSignature = currentSignature;
+
+        Polyglot::Node infoRes = getGatedDatabase().execute({
+          {      "type",     "GetAssetInfo" },
+          {   "version",                  1 },
+          { "assetGuid", getId().toString() }
+        });
+        if (!infoRes.contains("type") || infoRes["type"].asString() != "GetAssetInfo")
+        {
+            return;
+        }
 
         std::string modeName    = infoRes.contains("modeName") ? infoRes["modeName"].asString() : "FixedCount";
         size_t      outputCount = 0;

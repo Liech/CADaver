@@ -1,6 +1,7 @@
 ﻿#include "Component/AssetComboBox.h"
 
 #include "Execution/GatedDatabase.h"
+#include "Snapshot/ProjectSnapshot.h"
 
 #include <imgui.h>
 #include <utility>
@@ -55,6 +56,24 @@ bool AssetComboBox::render(GatedDatabase& gatedDatabase)
         }
     }
 
+    return renderItems(matchingAssets);
+}
+
+bool AssetComboBox::render(const ProjectSnapshot& snapshot)
+{
+    std::vector<std::pair<CADacomb::GUID, std::string>> matchingAssets;
+    for (const AssetSnapshot& asset : snapshot.getAssets())
+    {
+        if (matchesFilter(asset.getType()))
+        {
+            matchingAssets.emplace_back(asset.getId(), asset.getName());
+        }
+    }
+    return renderItems(matchingAssets);
+}
+
+bool AssetComboBox::renderItems(const std::vector<std::pair<CADacomb::GUID, std::string>>& matchingAssets)
+{
     if (matchingAssets.empty())
     {
         selectedGuid = CADacomb::GUID();

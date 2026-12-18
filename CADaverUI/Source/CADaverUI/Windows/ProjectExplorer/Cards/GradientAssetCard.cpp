@@ -2,6 +2,7 @@
 
 #include "CADacomb/Interpolation/Gradient.h"
 #include "Execution/GatedDatabase.h"
+#include "Snapshot/ProjectSnapshot.h"
 #include "Windows/Asset/GradientEditWindow.h"
 #include "Windows/Windows.h"
 
@@ -46,21 +47,17 @@ std::string GradientAssetCard::getIcon() const
 
 void GradientAssetCard::renderCustomBody()
 {
-    Polyglot::Node infoRes = getGatedDatabase().execute({
-      {      "type",     "GetAssetInfo" },
-      {   "version",                  1 },
-      { "assetGuid", getId().toString() }
-    });
-    if (!infoRes.contains("type") || infoRes["type"].asString() != "GetAssetInfo")
+    std::optional<AssetSnapshot> assetSnap = getSnapshot().findAsset(getId());
+    if (!assetSnap.has_value())
     {
         return;
     }
 
-    size_t currentRevision = infoRes["revision"].asSize();
+    size_t currentRevision = assetSnap->getRevision();
     if (!hasCache || currentRevision != cachedRevision)
     {
         cachedRevision  = currentRevision;
-        cachedStopCount = infoRes.contains("stopCount") ? infoRes["stopCount"].asSize() : 0;
+        cachedStopCount = 0;
         cachedSamples.clear();
 
         Polyglot::Node res = getGatedDatabase().execute({

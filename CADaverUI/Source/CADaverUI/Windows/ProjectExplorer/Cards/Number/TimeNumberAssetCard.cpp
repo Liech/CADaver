@@ -1,6 +1,7 @@
 ﻿#include "Windows/ProjectExplorer/Cards/Number/TimeNumberAssetCard.h"
 
 #include "Execution/GatedDatabase.h"
+#include "Snapshot/ProjectSnapshot.h"
 
 #include <cstdio>
 #include <imgui.h>
@@ -21,12 +22,7 @@ std::string TimeNumberAssetCard::getIcon() const
 
 void TimeNumberAssetCard::renderCustomBody()
 {
-    Polyglot::Node timeRes     = getGatedDatabase().execute({
-      {    "type", "GetCurrentTime" },
-      { "version",                1 }
-    });
-    double         currentTime = (timeRes.contains("type") && timeRes["type"].asString() == "GetCurrentTime") ? timeRes["currentTime"].asDouble() : 0.0;
-    char           buf[64];
-    std::snprintf(buf, sizeof(buf), "Time: %.2fs", currentTime);
+    char buf[64];
+    std::snprintf(buf, sizeof(buf), "Time: %.2fs", getSnapshot().getCurrentTime());
     ImGui::TextDisabled("%s", buf);
 }

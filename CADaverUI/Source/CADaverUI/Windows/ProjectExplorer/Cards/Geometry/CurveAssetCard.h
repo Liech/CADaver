@@ -13,4 +13,9 @@ class CurveAssetCard : public AssetCard
     void        onDoubleClick(GatedDatabase& gatedDatabase, Windows& windows) const override;
     std::string getIcon() const override;
     void        renderCustomBody() override;
+
+  private:
+    size_t      cachedRevision = 0;
+    bool        hasCache       = false;
+    std::string cachedSummary;
 };

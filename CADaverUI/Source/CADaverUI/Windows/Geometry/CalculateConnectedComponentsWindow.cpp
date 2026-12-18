@@ -2,6 +2,7 @@
 
 #include "Execution/Defer.h"
 #include "Execution/GatedDatabase.h"
+#include "Windows/Windows.h"
 
 #include <chrono>
 #include <imgui.h>
@@ -67,7 +68,7 @@ void CalculateConnectedComponentsWindow::render()
     {
         handleEscapeClose();
 
-        assetComboBox.render(*gatedDatabase);
+        (windows ? assetComboBox.render(windows->getProjectSnapshot()) : assetComboBox.render(*gatedDatabase));
 
         ImGui::Checkbox("Split into separate assets", &splitIntoAssets);
 

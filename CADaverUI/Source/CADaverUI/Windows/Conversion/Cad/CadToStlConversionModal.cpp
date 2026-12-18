@@ -2,6 +2,7 @@
 
 #include "Execution/Defer.h"
 #include "Execution/GatedDatabase.h"
+#include "Windows/Windows.h"
 
 #include <imgui.h>
 
@@ -43,7 +44,7 @@ void CadToStlConversionModal::render()
 
     if (ImGui::Begin("Convert to STL##CadModal", &openState, ImGuiWindowFlags_AlwaysAutoResize))
     {
-        assetComboBox.render(*gatedDatabase);
+        (windows ? assetComboBox.render(windows->getProjectSnapshot()) : assetComboBox.render(*gatedDatabase));
         ImGui::Spacing();
 
         float p = static_cast<float>(precision);

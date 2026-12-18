@@ -2,6 +2,7 @@
 
 #include "Execution/Defer.h"
 #include "Execution/GatedDatabase.h"
+#include "Windows/Windows.h"
 
 #include <imgui.h>
 
@@ -43,7 +44,7 @@ void SvoToStlConversionModal::render()
 
     if (ImGui::Begin("Convert to STL##SvoModal", &openState, ImGuiWindowFlags_AlwaysAutoResize))
     {
-        bool changed = assetComboBox.render(*gatedDatabase);
+        bool changed = (windows ? assetComboBox.render(windows->getProjectSnapshot()) : assetComboBox.render(*gatedDatabase));
         if (changed || assetComboBox.getSelectedGuid() != lastTrackedGuid)
         {
             lastTrackedGuid = assetComboBox.getSelectedGuid();

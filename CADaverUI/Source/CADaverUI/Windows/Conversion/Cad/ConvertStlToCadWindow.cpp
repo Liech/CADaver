@@ -2,6 +2,7 @@
 
 #include "Execution/Defer.h"
 #include "Execution/GatedDatabase.h"
+#include "Windows/Windows.h"
 
 #include <imgui.h>
 
@@ -41,7 +42,7 @@ void ConvertStlToCadWindow::render()
     {
         handleEscapeClose();
 
-        assetComboBox.render(*gatedDatabase);
+        (windows ? assetComboBox.render(windows->getProjectSnapshot()) : assetComboBox.render(*gatedDatabase));
 
         ImGui::InputFloat("Stitch Tolerance", &stitchTolerance, 0.0001f, 0.01f, "%.6f");
         ImGui::Checkbox("Try Make Solid", &tryMakeSolid);

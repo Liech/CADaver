@@ -3,6 +3,7 @@
 #include "Execution/Defer.h"
 #include "Execution/GatedDatabase.h"
 #include "Windows/Conversion/Cad/DefaultCadConversion.h"
+#include "Windows/Windows.h"
 
 #include <imgui.h>
 
@@ -44,7 +45,7 @@ void ConvertClusteringToCadWindow::render()
     {
         handleEscapeClose();
 
-        assetComboBox.render(*gatedDatabase);
+        (windows ? assetComboBox.render(windows->getProjectSnapshot()) : assetComboBox.render(*gatedDatabase));
         renderComponentComboBox();
 
         ImGui::InputFloat("Planarity Tolerance", &planarityTolerance, 0.0001f, 0.01f, "%.6f");

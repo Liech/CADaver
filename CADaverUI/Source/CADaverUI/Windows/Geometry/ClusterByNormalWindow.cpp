@@ -2,6 +2,7 @@
 
 #include "Execution/Defer.h"
 #include "Execution/GatedDatabase.h"
+#include "Windows/Windows.h"
 
 #include <algorithm>
 #include <imgui.h>
@@ -43,7 +44,7 @@ void ClusterByNormalWindow::render()
     {
         handleEscapeClose();
 
-        assetComboBox.render(*gatedDatabase);
+        (windows ? assetComboBox.render(windows->getProjectSnapshot()) : assetComboBox.render(*gatedDatabase));
 
         ImGui::Checkbox("Neighbor Threshold", &neighborThresholdActive);
         ImGui::BeginDisabled(!neighborThresholdActive);

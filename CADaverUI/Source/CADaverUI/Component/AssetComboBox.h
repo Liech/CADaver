@@ -6,6 +6,7 @@
 #include <vector>
 
 class GatedDatabase;
+class ProjectSnapshot;
 
 // Combo box component for selecting an asset from the project, optionally filtered by one or more types.
 class AssetComboBox
@@ -17,6 +18,7 @@ class AssetComboBox
     virtual ~AssetComboBox();
 
     bool render(GatedDatabase& gatedDatabase);
+    bool render(const ProjectSnapshot& snapshot);
 
     const CADacomb::GUID& getSelectedGuid() const;
     void                  setSelectedGuid(const CADacomb::GUID& guid);
@@ -26,6 +28,7 @@ class AssetComboBox
 
   private:
     bool matchesFilter(const std::string& itemType) const;
+    bool renderItems(const std::vector<std::pair<CADacomb::GUID, std::string>>& matchingAssets);
 
     CADacomb::GUID           selectedGuid;
     std::string              filterType;

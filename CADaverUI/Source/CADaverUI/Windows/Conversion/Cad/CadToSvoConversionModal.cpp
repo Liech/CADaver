@@ -2,6 +2,7 @@
 
 #include "Execution/Defer.h"
 #include "Execution/GatedDatabase.h"
+#include "Windows/Windows.h"
 
 #include <imgui.h>
 
@@ -44,7 +45,7 @@ void CadToSvoConversionModal::render()
 
     if (ImGui::Begin("Convert to SVO##CadModal", &openState, ImGuiWindowFlags_AlwaysAutoResize))
     {
-        assetComboBox.render(*gatedDatabase);
+        (windows ? assetComboBox.render(windows->getProjectSnapshot()) : assetComboBox.render(*gatedDatabase));
         ImGui::Spacing();
 
         resolutionComboBox.render();

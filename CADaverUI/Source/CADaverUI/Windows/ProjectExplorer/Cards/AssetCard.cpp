@@ -574,75 +574,43 @@ void AssetCard::renderCardContextMenu(Windows& windows)
         });
     }
 
-    if (canHide())
+    std::optional<AssetSnapshot> assetSnap = snapshot.findAsset(assetGuid);
+    if (canHide() && assetSnap.has_value())
     {
-        Polyglot::Node visRes = gatedDatabase.execute({
-          {      "type", "GetAssetVisibility" },
-          {   "version",                    1 },
-          { "assetGuid",            nodeIdStr }
-        });
-        if (visRes.contains("visible"))
-        {
-            bool visible = visRes["visible"].asBool();
-            if (ImGui::MenuItem(visible ? "Hide Subtree" : "Show Subtree"))
-            {
-                gatedDatabase.execute({
-                  {      "type", "SetAssetVisibility" },
-                  {   "version",                    1 },
-                  { "assetGuid",            nodeIdStr },
-                  {   "visible",             !visible },
-                  { "recursive",                 true }
-                });
-            }
-        }
-    }
-
-    Polyglot::Node graphRes   = gatedDatabase.execute({
-      {    "type", "GetSceneGraph" },
-      { "version",               1 }
-    });
-    std::string    rootNodeId = graphRes["sceneGraph"]["RootNodeId"].asString();
-
-    Polyglot::Node connsRes = gatedDatabase.execute({
-      {    "type", "GetNodeConnections" },
-      { "version",                    1 },
-      {    "node",            nodeIdStr }
-    });
-
-    std::string childAttachPortId;
-    if (connsRes.contains("connections"))
-    {
-        for (const Polyglot::Node& conn : connsRes["connections"].asArray())
-        {
-            if (conn["Mode"].asString() == "Attach" && conn["ChildNodeId"].asString() == nodeIdStr && conn["ParentNodeId"].asString() != rootNodeId)
-            {
-                childAttachPortId = conn["ChildPortId"].asString();
-                break;
-            }
-        }
-    }
-
-    if (!childAttachPortId.empty() && ImGui::MenuItem("Detach"))
-    {
-        Polyglot::Node rootPortsRes = gatedDatabase.execute({
-          {    "type", "GetNodePorts" },
-          { "version",              1 },
-          {    "node",     rootNodeId }
-        });
-        if (rootPortsRes["type"].asString() == "GetNodePorts" && !rootPortsRes["ports"].asArray().empty())
+        bool visible = assetSnap->isVisible();
+        if (ImGui::MenuItem(visible ? "Hide Subtree" : "Show Subtree"))
         {
             gatedDatabase.execute({
-              {                   "type",                                      "ConnectPorts" },
-              {                "version",                                                   1 },
-              {                   "mode",                                            "Attach" },
-              {                 "parent",                                          rootNodeId },
-              {             "parentPort", rootPortsRes["ports"].asArray()[0]["Id"].asString() },
-              {       "parentParameters",                             nlohmann::json::array() },
-              {                  "child",                                           nodeIdStr },
-              {              "childPort",                                   childAttachPortId },
-              {        "childParameters",                             nlohmann::json::array() },
-              {            "localOffset",                 MatrixJson::toJson(glm::dmat4(1.0)) },
-              { "preserveWorldTransform",                                                true }
+              {      "type", "SetAssetVisibility" },
+              {   "version",                    1 },
+              { "assetGuid",            nodeIdStr },
+              {   "visible",             !visible },
+              { "recursive",                 true }
+            });
+        }
+    }
+
+    const CADacomb::GUID&             rootNodeId   = snapshot.getRootNodeId();
+    std::optional<ConnectionSnapshot> parentAttach = snapshot.findParentAttachment(assetGuid);
+    bool                              canDetach    = parentAttach.has_value() && parentAttach->getParentNodeId() != rootNodeId;
+
+    if (canDetach && ImGui::MenuItem("Detach"))
+    {
+        const std::vector<PortSnapshot>& rootPorts = snapshot.getRootPorts();
+        if (!rootPorts.empty())
+        {
+            gatedDatabase.execute({
+              {                   "type",                            "ConnectPorts" },
+              {                "version",                                         1 },
+              {                   "mode",                                  "Attach" },
+              {                 "parent",                     rootNodeId.toString() },
+              {             "parentPort",           rootPorts[0].getId().toString() },
+              {       "parentParameters",                   nlohmann::json::array() },
+              {                  "child",                                 nodeIdStr },
+              {              "childPort", parentAttach->getChildPortId().toString() },
+              {        "childParameters",                   nlohmann::json::array() },
+              {            "localOffset",       MatrixJson::toJson(glm::dmat4(1.0)) },
+              { "preserveWorldTransform",                                      true }
             });
         }
     }

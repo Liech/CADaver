@@ -1,6 +1,7 @@
 ﻿#include "Windows/Asset/SdfEditWindow.h"
 
 #include "Execution/GatedDatabase.h"
+#include "Windows/Windows.h"
 
 #include <algorithm>
 #include <cstring>
@@ -51,7 +52,7 @@ void SdfEditWindow::render()
     ImGui::SetNextWindowSize(ImVec2(560.0f, 520.0f), ImGuiCond_FirstUseEver);
     if (ImGui::Begin("Edit SDF##SdfEditWindow", &openState))
     {
-        assetComboBox.render(*gatedDatabase);
+        (windows ? assetComboBox.render(windows->getProjectSnapshot()) : assetComboBox.render(*gatedDatabase));
 
         CADacomb::GUID selectedGuid = assetComboBox.getSelectedGuid();
         if (!selectedGuid.isEmpty() && selectedGuid != loadedAssetGuid)

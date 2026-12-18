@@ -3,6 +3,7 @@
 #include "Component/SaveFileDialog.h"
 #include "Execution/Defer.h"
 #include "Execution/GatedDatabase.h"
+#include "Windows/Windows.h"
 
 #include <filesystem>
 #include <imgui.h>
@@ -44,7 +45,7 @@ void SaveAssetWindow::render()
     {
         handleEscapeClose();
 
-        assetComboBox.render(*gatedDatabase);
+        (windows ? assetComboBox.render(windows->getProjectSnapshot()) : assetComboBox.render(*gatedDatabase));
 
         if (browseOnOpen)
         {

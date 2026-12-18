@@ -1,6 +1,7 @@
 ﻿#include "Windows/Asset/CurveSdfEditWindow.h"
 
 #include "Execution/GatedDatabase.h"
+#include "Windows/Windows.h"
 
 #include <algorithm>
 #include <cstring>
@@ -53,7 +54,7 @@ void CurveSdfEditWindow::render()
     ImGui::SetNextWindowSize(ImVec2(580.0f, 580.0f), ImGuiCond_FirstUseEver);
     if (ImGui::Begin("Edit Curve SDF##CurveSdfEditWindow", &openState))
     {
-        assetComboBox.render(*gatedDatabase);
+        (windows ? assetComboBox.render(windows->getProjectSnapshot()) : assetComboBox.render(*gatedDatabase));
 
         CADacomb::GUID selectedGuid = assetComboBox.getSelectedGuid();
         if (!selectedGuid.isEmpty() && selectedGuid != loadedAssetGuid)
