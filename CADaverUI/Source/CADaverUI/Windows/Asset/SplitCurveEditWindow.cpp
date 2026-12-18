@@ -1,8 +1,8 @@
 ﻿#include "Windows/Asset/SplitCurveEditWindow.h"
 
-#include "Database/Asset/Geometry/SplitCurveAsset.h"
-#include "Execution/Defer.h"
-#include "Execution/GatedDatabase.h"
+#include "Geometry/Curve/SplitCurveAsset.h"
+#include "Core/Execution/Defer.h"
+#include "Core/Execution/GatedDatabase.h"
 
 #include <algorithm>
 #include <imgui.h>

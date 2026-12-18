@@ -1,7 +1,7 @@
 ﻿#pragma once
 
-#include "CADacomb/Util/GUID.h"
-#include "Database/Asset/Geometry/CurveKind.h"
+#include "CADacomb/Core/Util/GUID.h"
+#include "Geometry/Curve/CurveKind.h"
 #include "Vulcant/Toolkit/SceneData.h"
 
 #include <memory>

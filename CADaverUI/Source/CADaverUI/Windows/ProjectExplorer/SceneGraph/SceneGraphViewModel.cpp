@@ -1,7 +1,7 @@
 ﻿#include "Windows/ProjectExplorer/SceneGraph/SceneGraphViewModel.h"
 
 #include "CADacomb/Scene/SceneGraph/ConnectionMode.h"
-#include "Execution/GatedDatabase.h"
+#include "Core/Execution/GatedDatabase.h"
 
 #include <nlohmann/json.hpp>
 #include <unordered_set>

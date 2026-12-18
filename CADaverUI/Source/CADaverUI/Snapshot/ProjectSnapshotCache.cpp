@@ -1,6 +1,6 @@
 ﻿#include "Snapshot/ProjectSnapshotCache.h"
 
-#include "Execution/GatedDatabase.h"
+#include "Core/Execution/GatedDatabase.h"
 #include "Polyglot/Node.h"
 
 #include <algorithm>

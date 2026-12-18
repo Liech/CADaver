@@ -1,6 +1,6 @@
 ﻿#pragma once
 
-#include "Database/Port/CurvePort.h"
+#include "Geometry/Curve/CurvePort.h"
 #include "Windows/ProjectExplorer/PortTag/PortTag.h"
 
 #include <memory>

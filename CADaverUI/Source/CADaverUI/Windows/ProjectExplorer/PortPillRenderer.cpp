@@ -1,7 +1,7 @@
 ﻿#include "Windows/ProjectExplorer/PortPillRenderer.h"
 
-#include "Execution/GatedDatabase.h"
-#include "Utility/MatrixJson.h"
+#include "Core/Execution/GatedDatabase.h"
+#include "Core/Utility/MatrixJson.h"
 
 #include <algorithm>
 #include <glm/glm.hpp>

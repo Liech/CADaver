@@ -1,8 +1,8 @@
 ﻿#include "Windows/ProjectExplorer/Cards/ProgressAssetCard.h"
 
-#include "Execution/GatedDatabase.h"
-#include "Windows/Project/ProgressWindow.h"
-#include "Windows/Project/TaskNotificationModal.h"
+#include "Core/Execution/GatedDatabase.h"
+#include "Windows/App/Project/ProgressWindow.h"
+#include "Windows/App/Project/TaskNotificationModal.h"
 #include "Windows/Windows.h"
 
 #include <imgui.h>

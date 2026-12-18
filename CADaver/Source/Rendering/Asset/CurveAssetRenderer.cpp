@@ -2,8 +2,8 @@
 
 #include "CAD/CadOutline_frag.h"
 #include "CAD/CadOutline_vert.h"
-#include "Database/Asset/Geometry/CurveAsset.h"
-#include "Database/Selection/Selection.h"
+#include "Geometry/Curve/CurveAsset.h"
+#include "Workspace/Selection/Selection.h"
 #include "Rendering/Renderer.h"
 #include "Vulcant/Interface/Resource/VulcantBuffer.h"
 #include "Vulcant/Interface/Graphic/VulcantCullMode.h"

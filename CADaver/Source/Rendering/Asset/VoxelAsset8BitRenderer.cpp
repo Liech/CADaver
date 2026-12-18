@@ -1,13 +1,13 @@
 ﻿#include "VoxelAsset8BitRenderer.h"
 
-#include "Database/Asset/Geometry/VoxelAsset8Bit.h"
-#include "Database/Asset/Resource/ColorTableResource.h"
-#include "Database/Preferences/SVOPreferences.h"
-#include "Database/Project.h"
-#include "Database/Selection/Selection.h"
-#include "Database/Selection/SelectionEntry.h"
-#include "Database/Selection/VoxelSubObjectSelection.h"
-#include "Execution/GatedDatabase.h"
+#include "Geometry/Voxel/VoxelAsset8Bit.h"
+#include "Resources/ColorTable/ColorTableResource.h"
+#include "Workspace/Preferences/SVOPreferences.h"
+#include "Core/Database/Project.h"
+#include "Workspace/Selection/Selection.h"
+#include "Workspace/Selection/SelectionEntry.h"
+#include "Geometry/Voxel/VoxelSubObjectSelection.h"
+#include "Core/Execution/GatedDatabase.h"
 #include "Rendering/Renderer.h"
 
 #include <cstdint>

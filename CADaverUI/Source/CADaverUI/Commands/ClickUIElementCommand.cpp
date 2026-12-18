@@ -94,9 +94,9 @@ Polyglot::Node ClickUIElementCommand::execute(Database& database)
 }
 
 #ifdef ISTESTPROJECT
-#include "Database/Database.h"
-#include "Execution/GatedDatabase.h"
-#include "Execution/UndoStack.h"
+#include "Core/Database/Database.h"
+#include "Core/Execution/GatedDatabase.h"
+#include "Core/Execution/UndoStack.h"
 #include "Windows/Windows.h"
 #include <catch2/catch_test_macros.hpp>
 

@@ -2,8 +2,8 @@
 
 #include "CAD/CadOutline_frag.h"
 #include "CAD/CadOutline_vert.h"
-#include "Database/Asset/NodeAsset.h"
-#include "Database/Selection/Selection.h"
+#include "Workspace/SceneGraph/NodeAsset.h"
+#include "Workspace/Selection/Selection.h"
 #include "Rendering/Renderer.h"
 #include "Vulcant/Interface/Graphic/VulcantCullMode.h"
 #include "Vulcant/Interface/Graphic/VulcantGraphicCommand.h"

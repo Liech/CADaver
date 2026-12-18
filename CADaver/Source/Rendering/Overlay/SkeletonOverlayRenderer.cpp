@@ -1,6 +1,6 @@
 ﻿#include "Rendering/Overlay/SkeletonOverlayRenderer.h"
 
-#include "CADacomb/Animation/Skeleton/Skeleton.h"
+#include "CADacomb/Simulation/Animation/Skeleton/Skeleton.h"
 #include "Rendering/Renderer.h"
 #include "Triangulation/Triangulation_Default_frag.h"
 #include "Triangulation/Triangulation_vert.h"

@@ -1,8 +1,8 @@
 ﻿#include "Windows/IO/LoadAssetWindow.h"
 
 #include "Component/LoadFileDialog.h"
-#include "Execution/Defer.h"
-#include "Execution/GatedDatabase.h"
+#include "Core/Execution/Defer.h"
+#include "Core/Execution/GatedDatabase.h"
 
 #include <filesystem>
 #include <imgui.h>

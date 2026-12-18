@@ -1,7 +1,7 @@
 ﻿#include "Time/TimeControls.h"
 
-#include "Execution/Defer.h"
-#include "Execution/GatedDatabase.h"
+#include "Core/Execution/Defer.h"
+#include "Core/Execution/GatedDatabase.h"
 
 #include <format>
 #include <imgui.h>

@@ -1,10 +1,10 @@
 ﻿#include "UI/Curve/CurveDrawController.h"
 
-#include "CADacomb/CAD/Interface/Topology/Edge.h"
-#include "CADacomb/CAD/Sm/Kernel/KernelSm.h"
-#include "CADacomb/Util/Ray.h"
-#include "Database/Asset/Geometry/CurveAsset.h"
-#include "Execution/GatedDatabase.h"
+#include "CADacomb/Geometry/CAD/Interface/Topology/Edge.h"
+#include "CADacomb/Geometry/CAD/Sm/Kernel/KernelSm.h"
+#include "CADacomb/Core/Util/Ray.h"
+#include "Geometry/Curve/CurveAsset.h"
+#include "Core/Execution/GatedDatabase.h"
 
 #include <imgui.h>
 

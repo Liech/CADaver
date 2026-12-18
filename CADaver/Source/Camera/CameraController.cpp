@@ -1,8 +1,8 @@
 ﻿#include "Camera/CameraController.h"
 
-#include "CADacomb/Util/AABB3.h"
-#include "Database/Preferences/CameraPreferences.h"
-#include "Execution/GatedDatabase.h"
+#include "CADacomb/Core/Util/AABB3.h"
+#include "Workspace/Preferences/CameraPreferences.h"
+#include "Core/Execution/GatedDatabase.h"
 #include "Vulcant/Interface/VulcantInputValue.h"
 #include "Vulcant/Interface/VulcantWindow.h"
 #include "Vulcant/Toolkit/Camera/ArcCam.h"

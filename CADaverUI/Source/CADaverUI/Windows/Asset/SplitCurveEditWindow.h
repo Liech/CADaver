@@ -1,7 +1,7 @@
 ﻿#pragma once
 
-#include "CADacomb/CAD/Curve/CurveSplitMode.h"
-#include "CADacomb/Util/GUID.h"
+#include "CADacomb/Geometry/CAD/Curve/CurveSplitMode.h"
+#include "CADacomb/Core/Util/GUID.h"
 #include "Windows/Window.h"
 
 #include <cstddef>

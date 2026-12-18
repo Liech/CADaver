@@ -1,8 +1,8 @@
 ﻿#include "UI/ContextMenu/AssetContextMenuRenderer.h"
 
-#include "Database/Selection/SubObjectSelection.h"
-#include "Database/Selection/SubObjectSelectionFactory.h"
-#include "Execution/GatedDatabase.h"
+#include "Workspace/Selection/SubObjectSelection.h"
+#include "Workspace/Selection/SubObjectSelectionFactory.h"
+#include "Core/Execution/GatedDatabase.h"
 #include "UI/ContextMenu/AssetContextMenu.h"
 #include "UI/ContextMenu/AssetContextMenuFactory.h"
 #include "UI/ContextMenu/SubObject/SubObjectContextMenu.h"

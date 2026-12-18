@@ -1,9 +1,9 @@
 ﻿#include "UIElement/Menu/File/LoadProjectMenuEntry.h"
 
 #include "Component/LoadFileDialog.h"
-#include "Execution/GatedDatabase.h"
-#include "Execution/UndoStack.h"
-#include "Windows/Project/TaskNotificationModal.h"
+#include "Core/Execution/GatedDatabase.h"
+#include "Core/Execution/UndoStack.h"
+#include "Windows/App/Project/TaskNotificationModal.h"
 #include "Windows/Windows.h"
 
 LoadProjectMenuEntry::LoadProjectMenuEntry(GatedDatabase& gatedDatabase, UndoStack& undoStack, Windows& windows)
@@ -62,8 +62,8 @@ void LoadProjectMenuEntry::click()
 }
 
 #ifdef ISTESTPROJECT
-#include "Execution/GatedDatabase.h"
-#include "Execution/UndoStack.h"
+#include "Core/Execution/GatedDatabase.h"
+#include "Core/Execution/UndoStack.h"
 #include "Windows/Windows.h"
 
 #include <catch2/catch_test_macros.hpp>

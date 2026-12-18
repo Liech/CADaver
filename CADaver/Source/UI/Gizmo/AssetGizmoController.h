@@ -1,6 +1,6 @@
 ﻿#pragma once
 
-#include "CADacomb/Util/GUID.h"
+#include "CADacomb/Core/Util/GUID.h"
 #include "UI/Gizmo/GizmoMode.h"
 #include "UI/Gizmo/GizmoOverlay.h"
 #include "Vulcant/Toolkit/SceneData.h"

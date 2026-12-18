@@ -1,8 +1,8 @@
 ﻿#include "Search/PreferenceTabSearcher.h"
 
-#include "Windows/Preferences/PreferenceTab.h"
-#include "Windows/Preferences/PreferenceTabFactory.h"
-#include "Windows/Preferences/PreferencesWindow.h"
+#include "Windows/App/Preferences/PreferenceTab.h"
+#include "Windows/App/Preferences/PreferenceTabFactory.h"
+#include "Windows/App/Preferences/PreferencesWindow.h"
 #include "Windows/Windows.h"
 
 PreferenceTabSearcher::PreferenceTabSearcher(Windows& windows)

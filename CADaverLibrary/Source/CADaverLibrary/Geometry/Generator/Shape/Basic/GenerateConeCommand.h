@@ -1,0 +1,36 @@
+﻿#pragma once
+
+#include "Core/Execution/Command.h"
+
+#include <memory>
+
+#include <cstddef>
+#include <string>
+
+class TriangulationAsset;
+
+// Generates a parametric cone triangulation asset.
+class GenerateConeCommand : public Command
+{
+  public:
+    GenerateConeCommand();
+    virtual ~GenerateConeCommand();
+
+    virtual std::string    getType() const override;
+    virtual int            getVersion() const override;
+    virtual std::string    getDescription() const override;
+    virtual void           setInput(const Polyglot::Node& node) override;
+    virtual Polyglot::Node execute(Database& database) override;
+
+    virtual bool   isUndoable() const override;
+    virtual void   undo(Database& database) override;
+    virtual void   redo(Database& database) override;
+    virtual size_t getUndoSize() const override;
+
+  private:
+    std::string                         assetName;
+    std::shared_ptr<TriangulationAsset> createdAsset;
+    size_t                              segments = 32;
+    float                               radius   = 0.5f;
+    float                               height   = 1.0f;
+};

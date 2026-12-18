@@ -8,7 +8,7 @@
 class CommandLineArgs;
 class McpServer;
 
-#include "MCP/McpPipeStream.h"
+#include "Core/MCP/McpPipeStream.h"
 
 // Runner managing an interactive UI session driven concurrently by an MCP server.
 class InteractiveMcpRunner

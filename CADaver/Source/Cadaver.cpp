@@ -2,7 +2,7 @@
 
 #include "Camera/ViewController.h"
 #include "Commands/CaptureScreenshotCommand.h"
-#include "Database/Preferences/CameraPreferences.h"
+#include "Workspace/Preferences/CameraPreferences.h"
 #include "Picking/ViewportPickingController.h"
 #include "Rendering/Renderer.h"
 #include "UI/Menu/TopMenu.h"
@@ -14,8 +14,8 @@
 #include "Vulcant/Toolkit/SceneData.h"
 #include "Vulcant/VulcantV/VulcantVDevice.h"
 #include "Vulcant/Wrapper/Window.h"
-#include "Windows/Preferences/PreferencesWindow.h"
-#include "Windows/Project/TaskNotificationModal.h"
+#include "Windows/App/Preferences/PreferencesWindow.h"
+#include "Windows/App/Project/TaskNotificationModal.h"
 
 #include <imgui.h>
 

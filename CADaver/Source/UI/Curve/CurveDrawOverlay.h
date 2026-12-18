@@ -1,6 +1,6 @@
 ﻿#pragma once
 
-#include "Database/Asset/Geometry/CurveKind.h"
+#include "Geometry/Curve/CurveKind.h"
 #include "UI/Curve/CurveDrawOverlayAction.h"
 #include "UI/Curve/CurveDrawPlane.h"
 

@@ -1,8 +1,8 @@
 ﻿#include "UIElement/Menu/File/SaveProjectMenuEntry.h"
 
 #include "Component/SaveFileDialog.h"
-#include "Execution/GatedDatabase.h"
-#include "Windows/Project/TaskNotificationModal.h"
+#include "Core/Execution/GatedDatabase.h"
+#include "Windows/App/Project/TaskNotificationModal.h"
 #include "Windows/Windows.h"
 
 SaveProjectMenuEntry::SaveProjectMenuEntry(GatedDatabase& gatedDatabase, UndoStack& undoStack, Windows& windows)
@@ -69,8 +69,8 @@ void SaveProjectMenuEntry::click()
 }
 
 #ifdef ISTESTPROJECT
-#include "Execution/GatedDatabase.h"
-#include "Execution/UndoStack.h"
+#include "Core/Execution/GatedDatabase.h"
+#include "Core/Execution/UndoStack.h"
 #include "Windows/Windows.h"
 
 #include <catch2/catch_test_macros.hpp>

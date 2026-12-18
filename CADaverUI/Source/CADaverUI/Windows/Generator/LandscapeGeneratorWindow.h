@@ -1,6 +1,6 @@
 ﻿#pragma once
 
-#include "CADacomb/Volume/SVO/Generator/LandscapeConfig.h"
+#include "CADacomb/Geometry/Volume/SVO/Generator/LandscapeConfig.h"
 #include "Component/VoxelResolutionComboBox.h"
 #include "Windows/Window.h"
 

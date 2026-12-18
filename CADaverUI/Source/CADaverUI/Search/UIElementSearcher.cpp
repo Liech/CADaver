@@ -54,11 +54,11 @@ std::vector<SearchResult> UIElementSearcher::search(const std::string& query)
 }
 
 #ifdef ISTESTPROJECT
-#include "Database/Preferences/CameraPreferences.h"
-#include "Database/Preferences/RenderPreferences.h"
-#include "Database/Preferences/UIPreferences.h"
-#include "Execution/GatedDatabase.h"
-#include "Execution/UndoStack.h"
+#include "Workspace/Preferences/CameraPreferences.h"
+#include "Workspace/Preferences/RenderPreferences.h"
+#include "Workspace/Preferences/UIPreferences.h"
+#include "Core/Execution/GatedDatabase.h"
+#include "Core/Execution/UndoStack.h"
 #include "Windows/Windows.h"
 #include <catch2/catch_test_macros.hpp>
 

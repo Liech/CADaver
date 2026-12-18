@@ -1,6 +1,6 @@
 ﻿#pragma once
 
-#include "CADacomb/Util/GUID.h"
+#include "CADacomb/Core/Util/GUID.h"
 #include "Component/AssetComboBox.h"
 #include "Component/VoxelResolutionComboBox.h"
 #include "Windows/Window.h"

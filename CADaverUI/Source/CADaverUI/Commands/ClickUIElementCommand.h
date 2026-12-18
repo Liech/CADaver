@@ -1,6 +1,6 @@
 ﻿#pragma once
 
-#include "Execution/Command.h"
+#include "Core/Execution/Command.h"
 
 class UIElementFactory;
 

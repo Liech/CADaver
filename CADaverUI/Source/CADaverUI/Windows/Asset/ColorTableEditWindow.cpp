@@ -1,8 +1,8 @@
 ﻿#include "Windows/Asset/ColorTableEditWindow.h"
 
-#include "CADacomb/Interpolation/ColorInterpolation.h"
-#include "Execution/Defer.h"
-#include "Execution/GatedDatabase.h"
+#include "CADacomb/Math/Interpolation/ColorInterpolation.h"
+#include "Core/Execution/Defer.h"
+#include "Core/Execution/GatedDatabase.h"
 
 #include <algorithm>
 #include <cmath>

@@ -1,10 +1,10 @@
 ﻿#include "Commands/CaptureScreenshotCommand.h"
 
 #include "CADacombRender/Texture/TextureImageConverter.h"
-#include "Database/Asset/Resource/TextureResource.h"
-#include "Database/Asset/TextureAsset.h"
-#include "Database/Database.h"
-#include "Database/Project.h"
+#include "Resources/Texture/TextureResource.h"
+#include "Resources/Texture/TextureAsset.h"
+#include "Core/Database/Database.h"
+#include "Core/Database/Project.h"
 #include "Rendering/Renderer.h"
 
 CaptureScreenshotCommand::CaptureScreenshotCommand(Renderer& rendererInput)

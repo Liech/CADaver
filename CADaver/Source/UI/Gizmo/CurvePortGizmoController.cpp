@@ -1,9 +1,9 @@
 ﻿#include "UI/Gizmo/CurvePortGizmoController.h"
 
-#include "CADacomb/Util/Ray.h"
-#include "Execution/GatedDatabase.h"
-#include "Execution/UndoStack.h"
-#include "Utility/MatrixJson.h"
+#include "CADacomb/Core/Util/Ray.h"
+#include "Core/Execution/GatedDatabase.h"
+#include "Core/Execution/UndoStack.h"
+#include "Core/Utility/MatrixJson.h"
 
 #include <imgui.h>
 

@@ -1,7 +1,7 @@
 ﻿#pragma once
 
-#include "Execution/GatedDatabase.h"
-#include "Execution/UndoStack.h"
+#include "Core/Execution/GatedDatabase.h"
+#include "Core/Execution/UndoStack.h"
 #include "UIElement/UIElement.h"
 #include "Windows/Windows.h"
 

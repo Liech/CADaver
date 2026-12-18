@@ -1,14 +1,14 @@
 ﻿#include "Search/SearchBar.h"
 
-#include "Execution/Defer.h"
-#include "Execution/GatedDatabase.h"
-#include "Search/CommandSearcher.h"
-#include "Search/ConceptSearcher.h"
+#include "Core/Execution/Defer.h"
+#include "Core/Execution/GatedDatabase.h"
+#include "Workspace/Search/CommandSearcher.h"
+#include "Workspace/Search/ConceptSearcher.h"
 #include "Search/PreferenceTabSearcher.h"
 #include "Search/UIElementSearcher.h"
 #include "Search/WindowSearcher.h"
-#include "Windows/About/CommandsInfoWindow.h"
-#include "Windows/About/ConceptsInfoWindow.h"
+#include "Windows/App/About/CommandsInfoWindow.h"
+#include "Windows/App/About/ConceptsInfoWindow.h"
 #include "Windows/Windows.h"
 
 #include <algorithm>

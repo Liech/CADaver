@@ -1,7 +1,7 @@
 ﻿#pragma once
 
-#include "CADacomb/Interpolation/Color.h"
-#include "CADacomb/Util/GUID.h"
+#include "CADacomb/Math/Interpolation/Color.h"
+#include "CADacomb/Core/Util/GUID.h"
 #include "Windows/Window.h"
 
 #include <cstddef>

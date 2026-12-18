@@ -3,7 +3,7 @@
 #include "../AssetRenderer.h"
 #include "CADacombRender/SVORaycast/Renderer/SVORaycastRenderer.h"
 #include "CADacombRender/SVORaycast/TetraProxy/SVOTetraRaycastRenderer.h"
-#include "Database/Preferences/SVOPreferences.h"
+#include "Workspace/Preferences/SVOPreferences.h"
 #include "Vulcant/Toolkit/SceneData.h"
 
 #include <chrono>

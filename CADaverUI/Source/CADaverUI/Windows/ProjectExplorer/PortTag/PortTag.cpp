@@ -1,8 +1,8 @@
 ﻿#include "Windows/ProjectExplorer/PortTag/PortTag.h"
 
-#include "Database/Port/CadaverPorts.h"
-#include "Execution/GatedDatabase.h"
-#include "Snapshot/ProjectSnapshot.h"
+#include "Core/Database/CadaverPorts.h"
+#include "Core/Execution/GatedDatabase.h"
+#include "Core/Snapshot/ProjectSnapshot.h"
 
 #include <glm/glm.hpp>
 

@@ -1,7 +1,7 @@
 ﻿#include "Windows/Asset/TextNoteEditWindow.h"
 
-#include "Execution/Defer.h"
-#include "Execution/GatedDatabase.h"
+#include "Core/Execution/Defer.h"
+#include "Core/Execution/GatedDatabase.h"
 
 #include <cstring>
 #include <imgui.h>

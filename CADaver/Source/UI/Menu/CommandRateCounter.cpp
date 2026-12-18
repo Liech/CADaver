@@ -1,6 +1,6 @@
 ﻿#include "UI/Menu/CommandRateCounter.h"
 
-#include "Execution/GatedDatabase.h"
+#include "Core/Execution/GatedDatabase.h"
 
 CommandRateCounter::CommandRateCounter()
   : totalCount(std::make_shared<size_t>(0))

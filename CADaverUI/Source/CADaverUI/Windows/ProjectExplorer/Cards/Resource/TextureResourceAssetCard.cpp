@@ -1,7 +1,7 @@
 ﻿#include "Windows/ProjectExplorer/Cards/Resource/TextureResourceAssetCard.h"
 
-#include "Execution/GatedDatabase.h"
-#include "Snapshot/ProjectSnapshot.h"
+#include "Core/Execution/GatedDatabase.h"
+#include "Core/Snapshot/ProjectSnapshot.h"
 #include "Windows/IO/SaveAssetWindow.h"
 #include "Windows/Windows.h"
 

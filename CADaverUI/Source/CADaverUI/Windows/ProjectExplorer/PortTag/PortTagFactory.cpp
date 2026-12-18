@@ -3,7 +3,7 @@
 #include "CADacomb/Scene/SceneGraph/Port/BasePort.h"
 #include "CADacomb/Scene/SceneGraph/Port/FixedPort.h"
 #include "CADacomb/Scene/SceneGraph/Port/OriginPort.h"
-#include "Database/Port/CurvePort.h"
+#include "Geometry/Curve/CurvePort.h"
 #include "Windows/ProjectExplorer/PortTag/BasePortTag.h"
 #include "Windows/ProjectExplorer/PortTag/Curve/CurveLinkPortTag.h"
 #include "Windows/ProjectExplorer/PortTag/CurvePortTag.h"
@@ -138,10 +138,10 @@ std::unique_ptr<PortTag> PortTagFactory::getTag(const std::shared_ptr<CADacomb::
 }
 
 #ifdef ISTESTPROJECT
-#include "Database/Port/Target/PhysicsTargetPort.h"
-#include "Database/Port/Target/TextureTargetPort.h"
-#include "Execution/GatedDatabase.h"
-#include "Snapshot/ProjectSnapshot.h"
+#include "Physics/PhysicsTargetPort.h"
+#include "Resources/Texture/TextureTargetPort.h"
+#include "Core/Execution/GatedDatabase.h"
+#include "Core/Snapshot/ProjectSnapshot.h"
 
 #include <catch2/catch_test_macros.hpp>
 

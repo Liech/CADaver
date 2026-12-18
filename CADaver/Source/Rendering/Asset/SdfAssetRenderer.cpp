@@ -1,8 +1,8 @@
 ﻿#include "Rendering/Asset/SdfAssetRenderer.h"
 
-#include "Database/Asset/Geometry/SdfAsset.h"
-#include "Database/Preferences/SdfPreferences.h"
-#include "Execution/GatedDatabase.h"
+#include "Geometry/Sdf/SdfAsset.h"
+#include "Workspace/Preferences/SdfPreferences.h"
+#include "Core/Execution/GatedDatabase.h"
 #include "Rendering/Renderer.h"
 
 #include <glm/glm.hpp>

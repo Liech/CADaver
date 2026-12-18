@@ -2,8 +2,8 @@
 
 #include "CAD/CadOutline_frag.h"
 #include "CAD/CadOutline_vert.h"
-#include "Database/Asset/Geometry/CadAsset.h"
-#include "Database/Project.h"
+#include "Geometry/Cad/CadAsset.h"
+#include "Core/Database/Project.h"
 #include "Rendering/Overlay/CadExtrudePreviewState.h"
 #include "Rendering/Renderer.h"
 #include "Triangulation/Triangulation_Default_frag.h"

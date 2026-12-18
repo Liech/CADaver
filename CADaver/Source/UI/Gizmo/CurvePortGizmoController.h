@@ -1,7 +1,7 @@
 ﻿#pragma once
 
-#include "CADacomb/CAD/Curve/SplineSampler.h"
-#include "CADacomb/Util/GUID.h"
+#include "CADacomb/Geometry/CAD/Curve/SplineSampler.h"
+#include "CADacomb/Core/Util/GUID.h"
 #include "Vulcant/Toolkit/SceneData.h"
 
 #include <glm/glm.hpp>

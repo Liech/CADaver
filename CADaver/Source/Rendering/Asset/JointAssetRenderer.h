@@ -1,8 +1,8 @@
 ﻿#pragma once
 
-#include "CADacomb/Physics/Joint/HardLimit.h"
-#include "CADacomb/Physics/Joint/JointMotor.h"
-#include "CADacomb/Physics/Joint/SoftLimit.h"
+#include "CADacomb/Simulation/Physics/Joint/HardLimit.h"
+#include "CADacomb/Simulation/Physics/Joint/JointMotor.h"
+#include "CADacomb/Simulation/Physics/Joint/SoftLimit.h"
 #include "Rendering/AssetOutlineParams.h"
 #include "Rendering/AssetRenderer.h"
 #include "Vulcant/Toolkit/Renderer/MeshRenderer.h"

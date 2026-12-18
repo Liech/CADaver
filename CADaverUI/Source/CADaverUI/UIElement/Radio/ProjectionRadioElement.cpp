@@ -1,7 +1,7 @@
 ﻿#include "UIElement/Radio/ProjectionRadioElement.h"
 
-#include "Database/Preferences/CameraPreferences.h"
-#include "Execution/GatedDatabase.h"
+#include "Workspace/Preferences/CameraPreferences.h"
+#include "Core/Execution/GatedDatabase.h"
 
 ProjectionRadioElement::ProjectionRadioElement(bool orthographic, GatedDatabase& gatedDatabase, UndoStack& undoStack, Windows& windows)
   : RadioUIElement("Projection", getProjectionLabel(orthographic), gatedDatabase, undoStack, windows)
@@ -69,7 +69,7 @@ std::string ProjectionRadioElement::getProjectionLabel(bool orthographic)
 }
 
 #ifdef ISTESTPROJECT
-#include "Execution/UndoStack.h"
+#include "Core/Execution/UndoStack.h"
 #include "Windows/Windows.h"
 #include <catch2/catch_test_macros.hpp>
 

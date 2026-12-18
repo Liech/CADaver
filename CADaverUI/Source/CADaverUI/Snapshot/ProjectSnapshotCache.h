@@ -1,6 +1,6 @@
 ﻿#pragma once
 
-#include "Snapshot/ProjectSnapshot.h"
+#include "Core/Snapshot/ProjectSnapshot.h"
 
 #include <cstddef>
 #include <cstdint>

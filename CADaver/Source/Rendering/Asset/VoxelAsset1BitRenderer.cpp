@@ -1,11 +1,11 @@
 ﻿#include "VoxelAsset1BitRenderer.h"
 
-#include "Database/Asset/Geometry/VoxelAsset1Bit.h"
-#include "Database/Preferences/SVOPreferences.h"
-#include "Database/Selection/Selection.h"
-#include "Database/Selection/SelectionEntry.h"
-#include "Database/Selection/VoxelSubObjectSelection.h"
-#include "Execution/GatedDatabase.h"
+#include "Geometry/Voxel/VoxelAsset1Bit.h"
+#include "Workspace/Preferences/SVOPreferences.h"
+#include "Workspace/Selection/Selection.h"
+#include "Workspace/Selection/SelectionEntry.h"
+#include "Geometry/Voxel/VoxelSubObjectSelection.h"
+#include "Core/Execution/GatedDatabase.h"
 #include "Rendering/Renderer.h"
 
 #include <cstdint>

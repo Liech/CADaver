@@ -1,8 +1,8 @@
 ﻿#include "UI/Gizmo/AssetGizmoController.h"
 
-#include "Execution/GatedDatabase.h"
-#include "Execution/UndoStack.h"
-#include "Utility/MatrixJson.h"
+#include "Core/Execution/GatedDatabase.h"
+#include "Core/Execution/UndoStack.h"
+#include "Core/Utility/MatrixJson.h"
 
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtc/type_ptr.hpp>

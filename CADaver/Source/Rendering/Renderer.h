@@ -1,6 +1,6 @@
 ﻿#pragma once
 
-#include "CADacomb/Util/GUID.h"
+#include "CADacomb/Core/Util/GUID.h"
 #include "Vulcant/Interface/Graphic/VulcantCullMode.h"
 #include "Vulcant/Toolkit/Renderer/MeshRenderer.h"
 #include "Vulcant/Toolkit/SceneData.h"

@@ -1,6 +1,6 @@
 ﻿#pragma once
 
-#include "CADacomb/Formula/Formula.h"
+#include "CADacomb/Math/Formula/Formula.h"
 #include "Component/VoxelResolutionComboBox.h"
 #include "Windows/Generator/FunctionAssetTargetType.h"
 #include "Windows/Window.h"

@@ -1,6 +1,6 @@
 ﻿#pragma once
 
-#include "CADacomb/Util/GUID.h"
+#include "CADacomb/Core/Util/GUID.h"
 #include "Windows/ProjectExplorer/SceneGraph/SceneGraphConnectionItem.h"
 
 #include <cstddef>

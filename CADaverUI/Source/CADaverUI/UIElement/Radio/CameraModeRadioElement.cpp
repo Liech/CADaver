@@ -1,7 +1,7 @@
 ﻿#include "UIElement/Radio/CameraModeRadioElement.h"
 
-#include "Database/Preferences/CameraPreferences.h"
-#include "Execution/GatedDatabase.h"
+#include "Workspace/Preferences/CameraPreferences.h"
+#include "Core/Execution/GatedDatabase.h"
 
 CameraModeRadioElement::CameraModeRadioElement(int targetMode, GatedDatabase& gatedDatabase, UndoStack& undoStack, Windows& windows)
   : RadioUIElement("Camera Type", getModeLabel(targetMode), gatedDatabase, undoStack, windows)
@@ -73,7 +73,7 @@ std::string CameraModeRadioElement::getModeLabel(int mode)
 }
 
 #ifdef ISTESTPROJECT
-#include "Execution/UndoStack.h"
+#include "Core/Execution/UndoStack.h"
 #include "Windows/Windows.h"
 #include <catch2/catch_test_macros.hpp>
 

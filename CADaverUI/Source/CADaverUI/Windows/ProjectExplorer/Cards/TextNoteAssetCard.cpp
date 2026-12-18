@@ -1,7 +1,7 @@
 ﻿#include "Windows/ProjectExplorer/Cards/TextNoteAssetCard.h"
 
-#include "Execution/GatedDatabase.h"
-#include "Snapshot/ProjectSnapshot.h"
+#include "Core/Execution/GatedDatabase.h"
+#include "Core/Snapshot/ProjectSnapshot.h"
 #include "Windows/Asset/TextNoteEditWindow.h"
 #include "Windows/ProjectExplorer/CardTextFormatter.h"
 #include "Windows/Windows.h"

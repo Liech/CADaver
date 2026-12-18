@@ -1,7 +1,7 @@
 ﻿#pragma once
 
-#include "CADacomb/Interpolation/Gradient.h"
-#include "CADacomb/Util/GUID.h"
+#include "CADacomb/Math/Interpolation/Gradient.h"
+#include "CADacomb/Core/Util/GUID.h"
 #include "Windows/Window.h"
 
 #include <cstddef>

@@ -1,9 +1,9 @@
 ﻿#pragma once
 
 #include "../AssetRenderer.h"
-#include "CADacomb/Util/AABB3.h"
+#include "CADacomb/Core/Util/AABB3.h"
 #include "CADacombRender/SDFRaycast/SdfRaycastRenderer.h"
-#include "Database/Preferences/SdfPreferences.h"
+#include "Workspace/Preferences/SdfPreferences.h"
 #include "Vulcant/Toolkit/SceneData.h"
 
 #include <limits>

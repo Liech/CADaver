@@ -1,6 +1,6 @@
 ﻿#pragma once
 
-#include "CADacomb/VectorGraphics/Data/VectorGraphics.h"
+#include "CADacomb/Geometry/VectorGraphics/Data/VectorGraphics.h"
 
 #include <imgui.h>
 #include <string>

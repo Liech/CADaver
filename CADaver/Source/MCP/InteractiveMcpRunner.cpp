@@ -2,15 +2,15 @@
 
 #include "Cadaver.h"
 #include "CommandLineArgs.h"
-#include "Execution/Defer.h"
-#include "Execution/GatedDatabase.h"
-#include "MCP/McpServer.h"
+#include "Core/Execution/Defer.h"
+#include "Core/Execution/GatedDatabase.h"
+#include "Core/MCP/McpServer.h"
 #include "Polyglot/Node.h"
 #include "Vulcant/Interface/VulcantDevice.h"
 #include "Vulcant/Interface/VulcantWindow.h"
 #include "Vulcant/VulcantV/VulcantVDevice.h"
 #include "Vulcant/Wrapper/Window.h"
-#include "Windows/Console/SystemConsole.h"
+#include "Windows/App/Console/SystemConsole.h"
 
 #include <chrono>
 #include <cstdlib>

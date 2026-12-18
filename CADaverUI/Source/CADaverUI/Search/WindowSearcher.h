@@ -1,7 +1,7 @@
 ﻿#pragma once
 
-#include "Search/SearchMatcher.h"
-#include "Search/Searcher.h"
+#include "Workspace/Search/SearchMatcher.h"
+#include "Workspace/Search/Searcher.h"
 
 class Windows;
 

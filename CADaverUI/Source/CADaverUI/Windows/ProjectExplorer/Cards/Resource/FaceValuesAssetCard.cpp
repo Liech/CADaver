@@ -1,7 +1,7 @@
 ﻿#include "Windows/ProjectExplorer/Cards/Resource/FaceValuesAssetCard.h"
 
-#include "Execution/GatedDatabase.h"
-#include "Snapshot/ProjectSnapshot.h"
+#include "Core/Execution/GatedDatabase.h"
+#include "Core/Snapshot/ProjectSnapshot.h"
 
 #include "Windows/Conversion/Cad/ConvertClusteringToCadWindow.h"
 #include "Windows/ProjectExplorer/CardTextFormatter.h"

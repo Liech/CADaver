@@ -1,10 +1,10 @@
 ﻿#pragma once
 
 #include "../AssetRenderer.h"
-#include "CADacomb/Util/GUID.h"
+#include "CADacomb/Core/Util/GUID.h"
 #include "CADacombRender/SVORaycast/Renderer/SVORaycastRenderer.h"
 #include "CADacombRender/SVORaycast/TetraProxy/SVOTetraRaycastRenderer.h"
-#include "Database/Preferences/SVOPreferences.h"
+#include "Workspace/Preferences/SVOPreferences.h"
 #include "Vulcant/Toolkit/SceneData.h"
 
 #include <chrono>

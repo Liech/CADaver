@@ -1,7 +1,7 @@
 ﻿#pragma once
 
-#include "CADacomb/SDF/Sdf.h"
-#include "CADacomb/Util/GUID.h"
+#include "CADacomb/Geometry/SDF/Sdf.h"
+#include "CADacomb/Core/Util/GUID.h"
 #include "Component/AssetComboBox.h"
 #include "Windows/Window.h"
 

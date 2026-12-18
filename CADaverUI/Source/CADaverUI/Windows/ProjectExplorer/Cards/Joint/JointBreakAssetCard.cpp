@@ -1,7 +1,7 @@
 ﻿#include "Windows/ProjectExplorer/Cards/Joint/JointBreakAssetCard.h"
 
-#include "Execution/GatedDatabase.h"
-#include "Snapshot/ProjectSnapshot.h"
+#include "Core/Execution/GatedDatabase.h"
+#include "Core/Snapshot/ProjectSnapshot.h"
 #include "Windows/Asset/Joint/JointBreakEditWindow.h"
 #include "Windows/Windows.h"
 

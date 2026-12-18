@@ -1,7 +1,7 @@
 ﻿#include "Windows/ProjectExplorer/Cards/Geometry/CadAssetCard.h"
 
-#include "Execution/GatedDatabase.h"
-#include "Snapshot/ProjectSnapshot.h"
+#include "Core/Execution/GatedDatabase.h"
+#include "Core/Snapshot/ProjectSnapshot.h"
 #include "Windows/Conversion/Cad/CadToStlConversionModal.h"
 #include "Windows/Conversion/Cad/CadToSvoConversionModal.h"
 #include "Windows/IO/SaveAssetWindow.h"

@@ -1,7 +1,7 @@
 ﻿#include "UIElement/Radio/WireframeRadioElement.h"
 
-#include "Database/Preferences/RenderPreferences.h"
-#include "Execution/GatedDatabase.h"
+#include "Workspace/Preferences/RenderPreferences.h"
+#include "Core/Execution/GatedDatabase.h"
 
 WireframeRadioElement::WireframeRadioElement(int targetMode, GatedDatabase& gatedDatabase, UndoStack& undoStack, Windows& windows)
   : RadioUIElement("Wireframe", getModeLabel(targetMode), gatedDatabase, undoStack, windows)
@@ -77,7 +77,7 @@ std::string WireframeRadioElement::getModeLabel(int mode)
 }
 
 #ifdef ISTESTPROJECT
-#include "Execution/UndoStack.h"
+#include "Core/Execution/UndoStack.h"
 #include "Windows/Windows.h"
 #include <catch2/catch_test_macros.hpp>
 

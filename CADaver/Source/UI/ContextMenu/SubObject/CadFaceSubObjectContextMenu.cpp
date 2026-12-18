@@ -1,6 +1,6 @@
 ﻿#include "UI/ContextMenu/SubObject/CadFaceSubObjectContextMenu.h"
 
-#include "Database/Selection/CadFaceSubObjectSelection.h"
+#include "Geometry/Cad/CadFaceSubObjectSelection.h"
 #include "UI/Gizmo/CadExtrudeGizmoController.h"
 
 #include <imgui.h>

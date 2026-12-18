@@ -1,7 +1,7 @@
 ﻿#include "UI/ViewCube/ViewCubeHomeMenuEntry.h"
 
 #include "Camera/ViewController.h"
-#include "Execution/GatedDatabase.h"
+#include "Core/Execution/GatedDatabase.h"
 
 ViewCubeHomeMenuEntry::ViewCubeHomeMenuEntry(ViewController& viewController, GatedDatabase& gatedDatabase, UndoStack& undoStack, Windows& windows)
   : MenuEntry("Home", "Edit/Camera/Home", "", gatedDatabase, undoStack, windows)
@@ -27,7 +27,7 @@ void ViewCubeHomeMenuEntry::click()
 }
 
 #ifdef ISTESTPROJECT
-#include "Execution/UndoStack.h"
+#include "Core/Execution/UndoStack.h"
 #include "Windows/Windows.h"
 #include <catch2/catch_test_macros.hpp>
 

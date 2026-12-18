@@ -3,7 +3,7 @@
 #include "HeadlessScriptRunner.h"
 #include "MCP/HeadlessMcpRunner.h"
 #include "MCP/InteractiveMcpRunner.h"
-#include "Windows/Console/SystemConsole.h"
+#include "Windows/App/Console/SystemConsole.h"
 
 #include <cstdlib>
 

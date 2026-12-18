@@ -1,8 +1,8 @@
 ﻿#include "Windows/ProjectExplorer/Cards/GradientAssetCard.h"
 
-#include "CADacomb/Interpolation/Gradient.h"
-#include "Execution/GatedDatabase.h"
-#include "Snapshot/ProjectSnapshot.h"
+#include "CADacomb/Math/Interpolation/Gradient.h"
+#include "Core/Execution/GatedDatabase.h"
+#include "Core/Snapshot/ProjectSnapshot.h"
 #include "Windows/Asset/GradientEditWindow.h"
 #include "Windows/Windows.h"
 

@@ -1,7 +1,7 @@
 ﻿#pragma once
 
-#include "Picking/RectSelectionContainment.h"
-#include "Picking/RectSelectionVisibility.h"
+#include "Workspace/Selection/Picking/RectSelectionContainment.h"
+#include "Workspace/Selection/Picking/RectSelectionVisibility.h"
 
 #include <cstdint>
 #include <glm/glm.hpp>

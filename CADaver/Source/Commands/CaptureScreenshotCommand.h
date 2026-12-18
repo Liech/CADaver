@@ -1,7 +1,7 @@
 ﻿#pragma once
 
-#include "CADacomb/Util/GUID.h"
-#include "Execution/Command.h"
+#include "CADacomb/Core/Util/GUID.h"
+#include "Core/Execution/Command.h"
 
 #include <memory>
 #include <string>

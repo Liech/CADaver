@@ -1,9 +1,9 @@
 ﻿#include "Windows/Asset/ColorGradientEditWindow.h"
 
-#include "Database/Asset/ColorGradientAsset.h"
-#include "Database/Asset/GradientAsset.h"
-#include "Execution/Defer.h"
-#include "Execution/GatedDatabase.h"
+#include "Resources/Gradient/ColorGradientAsset.h"
+#include "Resources/Gradient/GradientAsset.h"
+#include "Core/Execution/Defer.h"
+#include "Core/Execution/GatedDatabase.h"
 
 #include <algorithm>
 #include <cmath>

@@ -1,8 +1,8 @@
 ﻿#include "UIElement/Radio/ColorThemeRadioElement.h"
 
-#include "Database/Preferences/UIPreferences.h"
-#include "Execution/GatedDatabase.h"
-#include "Windows/Preferences/UIPreferencesTab.h"
+#include "Workspace/Preferences/UIPreferences.h"
+#include "Core/Execution/GatedDatabase.h"
+#include "Windows/App/Preferences/UIPreferencesTab.h"
 
 ColorThemeRadioElement::ColorThemeRadioElement(int targetTheme, GatedDatabase& gatedDatabase, UndoStack& undoStack, Windows& windows)
   : RadioUIElement("Color Theme", getThemeLabel(targetTheme), gatedDatabase, undoStack, windows)
@@ -79,7 +79,7 @@ std::string ColorThemeRadioElement::getThemeLabel(int theme)
 }
 
 #ifdef ISTESTPROJECT
-#include "Execution/UndoStack.h"
+#include "Core/Execution/UndoStack.h"
 #include "Windows/Windows.h"
 #include <catch2/catch_test_macros.hpp>
 

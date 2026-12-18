@@ -1,11 +1,11 @@
 ﻿#include "MCP/HeadlessMcpRunner.h"
 
 #include "CommandLineArgs.h"
-#include "Execution/GatedDatabase.h"
-#include "MCP/McpPipeStream.h"
-#include "MCP/McpServer.h"
-#include "MCP/McpSocketServer.h"
-#include "Windows/Console/SystemConsole.h"
+#include "Core/Execution/GatedDatabase.h"
+#include "Core/MCP/McpPipeStream.h"
+#include "Core/MCP/McpServer.h"
+#include "Core/MCP/McpSocketServer.h"
+#include "Windows/App/Console/SystemConsole.h"
 
 #include <cstdlib>
 #include <iostream>

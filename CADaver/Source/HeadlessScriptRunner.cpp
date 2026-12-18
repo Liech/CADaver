@@ -1,8 +1,8 @@
 ﻿#include "HeadlessScriptRunner.h"
 
 #include "CommandLineArgs.h"
-#include "Execution/GatedDatabase.h"
-#include "Execution/ScriptBridge.h"
+#include "Core/Execution/GatedDatabase.h"
+#include "Core/Execution/ScriptBridge.h"
 #include "Polyglot/Lua/LuaEngine.h"
 #include "Polyglot/Python/PythonEngine.h"
 

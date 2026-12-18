@@ -1,8 +1,8 @@
 ﻿#include "Windows/Generator/FunctionAssetGeneratorWindow.h"
 
-#include "CADacomb/Formula/FormulaLuaEmitter.h"
-#include "Execution/Defer.h"
-#include "Execution/GatedDatabase.h"
+#include "CADacomb/Math/Formula/FormulaLuaEmitter.h"
+#include "Core/Execution/Defer.h"
+#include "Core/Execution/GatedDatabase.h"
 
 #include <cstring>
 #include <imgui.h>
@@ -453,8 +453,8 @@ void FunctionAssetGeneratorWindow::render()
 }
 
 #ifdef ISTESTPROJECT
-#include "CADacomb/Formula/FormulaLuaEvaluator.h"
-#include "Utility/LuaSVOField.h"
+#include "CADacomb/Math/Formula/FormulaLuaEvaluator.h"
+#include "Core/Utility/LuaSVOField.h"
 
 #include <catch2/catch_test_macros.hpp>
 

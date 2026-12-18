@@ -1,10 +1,10 @@
 ﻿#include "Rendering/Asset/VectorGraphicsAssetRenderer.h"
 
 #include "CADacomb/Texture/Texture.h"
-#include "CADacomb/VectorGraphics/Rasterizer/VectorGraphicsRasterizer.h"
+#include "CADacomb/Geometry/VectorGraphics/Rasterizer/VectorGraphicsRasterizer.h"
 #include "CADacombRender/Texture/TextureImageConverter.h"
-#include "Database/Asset/VectorGraphicsAsset.h"
-#include "Execution/GatedDatabase.h"
+#include "Resources/VectorGraphics/VectorGraphicsAsset.h"
+#include "Core/Execution/GatedDatabase.h"
 #include "Rendering/Renderer.h"
 #include "Texture/TextureQuad_frag.h"
 #include "Texture/TextureQuad_vert.h"

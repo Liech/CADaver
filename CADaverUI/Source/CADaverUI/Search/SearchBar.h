@@ -1,7 +1,7 @@
 ﻿#pragma once
 
-#include "Search/SearchResult.h"
-#include "Search/SearchService.h"
+#include "Workspace/Search/SearchResult.h"
+#include "Workspace/Search/SearchService.h"
 
 #include <string>
 #include <utility>
