@@ -33,6 +33,10 @@ ProjectSnapshot ProjectSnapshot::fromNode(const Polyglot::Node& node)
         snapshot.connections.push_back(ConnectionSnapshot::fromNode(connNode));
     }
 
+    if (node.contains("selectionRevision"))
+    {
+        snapshot.selectionRevision = static_cast<size_t>(node["selectionRevision"].asInt64());
+    }
     if (node.contains("preferences"))
     {
         snapshot.preferences.fromNode(node["preferences"]);
@@ -66,12 +70,13 @@ Polyglot::Node ProjectSnapshot::toNode() const
     }
 
     return Polyglot::Node({
-      {  "rootNodeId", rootNodeId.toString() },
-      {   "rootPorts",        rootPortsArray },
-      {      "assets",           assetsArray },
-      { "connections",            connsArray },
-      { "currentTime",           currentTime },
-      { "preferences",  preferences.toNode() }
+      {        "rootNodeId",                  rootNodeId.toString() },
+      {         "rootPorts",                         rootPortsArray },
+      {            "assets",                            assetsArray },
+      {       "connections",                             connsArray },
+      {       "currentTime",                            currentTime },
+      { "selectionRevision", static_cast<int64_t>(selectionRevision) },
+      {       "preferences",                   preferences.toNode() }
     });
 }
 
@@ -140,6 +145,26 @@ double ProjectSnapshot::getCurrentTime() const
 void ProjectSnapshot::setCurrentTime(double time)
 {
     currentTime = time;
+}
+
+size_t ProjectSnapshot::getStateRevision() const
+{
+    return stateRevision;
+}
+
+void ProjectSnapshot::setStateRevision(size_t revision)
+{
+    stateRevision = revision;
+}
+
+size_t ProjectSnapshot::getSelectionRevision() const
+{
+    return selectionRevision;
+}
+
+void ProjectSnapshot::setSelectionRevision(size_t revision)
+{
+    selectionRevision = revision;
 }
 
 const Preferences& ProjectSnapshot::getPreferences() const
@@ -238,6 +263,24 @@ void ProjectSnapshot::setAssetDetailProvider(const CADacomb::GUID& id, std::func
     if (it != assetIndexByGuid.end() && it->second < assets.size())
     {
         assets[it->second].setDetailProvider(std::move(provider));
+    }
+}
+
+void ProjectSnapshot::setAssetBulkViewProvider(const CADacomb::GUID& id, std::function<std::unique_ptr<BulkViewRAII>()> provider)
+{
+    std::unordered_map<std::string, size_t>::const_iterator it = assetIndexByGuid.find(id.toString());
+    if (it != assetIndexByGuid.end() && it->second < assets.size())
+    {
+        assets[it->second].setBulkViewProvider(std::move(provider));
+    }
+}
+
+void ProjectSnapshot::setAssetSelectionViewProvider(const CADacomb::GUID& id, std::function<std::unique_ptr<SelectionViewRAII>()> provider)
+{
+    std::unordered_map<std::string, size_t>::const_iterator it = assetIndexByGuid.find(id.toString());
+    if (it != assetIndexByGuid.end() && it->second < assets.size())
+    {
+        assets[it->second].setSelectionViewProvider(std::move(provider));
     }
 }
 

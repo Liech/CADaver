@@ -1,14 +1,18 @@
 ﻿#pragma once
 
 #include "../AssetRenderer.h"
+#include "CADacomb/Core/Util/AABB3.h"
+#include "CADacomb/Core/Util/GUID.h"
 #include "CADacombRender/SVORaycast/Renderer/SVORaycastRenderer.h"
 #include "CADacombRender/SVORaycast/TetraProxy/SVOTetraRaycastRenderer.h"
 #include "Vulcant/Toolkit/SceneData.h"
 
 #include <chrono>
+#include <glm/glm.hpp>
 #include <limits>
 #include <memory>
 
+class AssetSnapshot;
 class Renderer;
 class VoxelAsset1Bit;
 
@@ -25,9 +29,13 @@ class VoxelAsset1BitRenderer : public AssetRenderer
     virtual void renderSelectionMask(Renderer& renderer, Vulcant::VulcantImage& maskImage, const Vulcant::Toolkit::SceneData& sceneData) override;
 
   private:
-    void updateSelectionRaycast(Renderer& renderer);
+    void updateSelectionRaycast(Renderer& renderer, const AssetSnapshot& assetSnapshot, const ProjectSnapshot& projectSnapshot);
 
-    std::shared_ptr<const VoxelAsset1Bit>                      asset;
+    CADacomb::GUID                                             assetId;
+    CADacomb::AABB3                                            uploadedAABB;
+    glm::dmat4                                                 uploadedWorldTransform = glm::dmat4(1.0);
+    size_t                                                     lastTransformStateRev  = std::numeric_limits<size_t>::max();
+    bool                                                       hasUploadedSvo         = false;
     std::unique_ptr<CADacomb::Render::SVORaycastRenderer>      raycastRenderer;
     std::unique_ptr<CADacomb::Render::SVORaycastRenderer>      selectionRaycastRenderer;
     std::unique_ptr<CADacomb::Render::SVOTetraRaycastRenderer> tetraRaycastRenderer;

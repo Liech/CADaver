@@ -52,6 +52,7 @@ Polyglot::Node GetProjectSnapshotCommand::execute(Database& database)
 {
     ProjectSnapshot snapshot;
     snapshot.setCurrentTime(database.getCurrentTime());
+    snapshot.setSelectionRevision(database.getSelection().getRevision());
     snapshot.setPreferences(database.getPreferences());
 
     const Project&                                          project   = database.getProject();

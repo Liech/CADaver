@@ -38,6 +38,10 @@ class ProjectSnapshot
     void                                   addConnection(const ConnectionSnapshot& connection);
     double                                 getCurrentTime() const;
     void                                   setCurrentTime(double time);
+    size_t                                 getStateRevision() const;
+    void                                   setStateRevision(size_t revision);
+    size_t                                 getSelectionRevision() const;
+    void                                   setSelectionRevision(size_t revision);
     const Preferences&                     getPreferences() const;
     void                                   setPreferences(const Preferences& newPreferences);
 
@@ -49,6 +53,8 @@ class ProjectSnapshot
     std::vector<ConnectionSnapshot>   getIncomingConnections(const CADacomb::GUID& childId) const;
     std::optional<ConnectionSnapshot> findParentAttachment(const CADacomb::GUID& childId) const;
     void                              setAssetDetailProvider(const CADacomb::GUID& id, std::function<AssetDetailQuery()> provider);
+    void                              setAssetBulkViewProvider(const CADacomb::GUID& id, std::function<std::unique_ptr<BulkViewRAII>()> provider);
+    void                              setAssetSelectionViewProvider(const CADacomb::GUID& id, std::function<std::unique_ptr<SelectionViewRAII>()> provider);
     size_t                            countPortConnections(const CADacomb::GUID& portId) const;
 
   private:
@@ -58,7 +64,9 @@ class ProjectSnapshot
     std::vector<PortSnapshot>               rootPorts;
     std::vector<AssetSnapshot>              assets;
     std::vector<ConnectionSnapshot>         connections;
-    double                                  currentTime = 0.0;
+    double                                  currentTime       = 0.0;
+    size_t                                  stateRevision     = 0;
+    size_t                                  selectionRevision = 0;
     Preferences                             preferences;
     std::unordered_map<std::string, size_t> assetIndexByGuid;
 };

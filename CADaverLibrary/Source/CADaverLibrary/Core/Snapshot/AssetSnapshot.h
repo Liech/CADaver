@@ -1,12 +1,15 @@
 ﻿#pragma once
 
 #include "CADacomb/Core/Util/GUID.h"
-#include "Polyglot/Node.h"
+#include "Core/BulkView/BulkViewRAII.h"
+#include "Core/BulkView/SelectionViewRAII.h"
 #include "Core/Snapshot/AssetDetailQuery.h"
 #include "Core/Snapshot/PortSnapshot.h"
+#include "Polyglot/Node.h"
 
 #include <cstddef>
 #include <functional>
+#include <memory>
 #include <optional>
 #include <string>
 #include <vector>
@@ -39,18 +42,24 @@ class AssetSnapshot
     void                             setPorts(std::vector<PortSnapshot> newPorts);
     void                             addPort(const PortSnapshot& port);
 
-    std::optional<PortSnapshot> findPort(const CADacomb::GUID& portId) const;
-    AssetDetailQuery            getDetails() const;
-    void                        setDetailProvider(std::function<AssetDetailQuery()> provider);
+    std::optional<PortSnapshot>        findPort(const CADacomb::GUID& portId) const;
+    AssetDetailQuery                   getDetails() const;
+    void                               setDetailProvider(std::function<AssetDetailQuery()> provider);
+    std::unique_ptr<BulkViewRAII>      getBulkView() const;
+    void                               setBulkViewProvider(std::function<std::unique_ptr<BulkViewRAII>()> provider);
+    std::unique_ptr<SelectionViewRAII> getSelectionView() const;
+    void                               setSelectionViewProvider(std::function<std::unique_ptr<SelectionViewRAII>()> provider);
 
   private:
-    CADacomb::GUID                    id;
-    std::string                       name;
-    std::string                       type;
-    size_t                            revision    = 0;
-    size_t                            sizeInBytes = 0;
-    bool                              visible     = true;
-    bool                              selected    = false;
-    std::vector<PortSnapshot>         ports;
-    std::function<AssetDetailQuery()> detailProvider;
+    CADacomb::GUID                                    id;
+    std::string                                       name;
+    std::string                                       type;
+    size_t                                            revision    = 0;
+    size_t                                            sizeInBytes = 0;
+    bool                                              visible     = true;
+    bool                                              selected    = false;
+    std::vector<PortSnapshot>                         ports;
+    std::function<AssetDetailQuery()>                 detailProvider;
+    std::function<std::unique_ptr<BulkViewRAII>()>    bulkViewProvider;
+    std::function<std::unique_ptr<SelectionViewRAII>()> selectionViewProvider;
 };

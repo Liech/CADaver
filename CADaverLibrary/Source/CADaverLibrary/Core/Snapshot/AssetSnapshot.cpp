@@ -157,3 +157,31 @@ void AssetSnapshot::setDetailProvider(std::function<AssetDetailQuery()> provider
 {
     detailProvider = std::move(provider);
 }
+
+std::unique_ptr<BulkViewRAII> AssetSnapshot::getBulkView() const
+{
+    if (!bulkViewProvider)
+    {
+        return nullptr;
+    }
+    return bulkViewProvider();
+}
+
+void AssetSnapshot::setBulkViewProvider(std::function<std::unique_ptr<BulkViewRAII>()> provider)
+{
+    bulkViewProvider = std::move(provider);
+}
+
+std::unique_ptr<SelectionViewRAII> AssetSnapshot::getSelectionView() const
+{
+    if (!selectionViewProvider)
+    {
+        return nullptr;
+    }
+    return selectionViewProvider();
+}
+
+void AssetSnapshot::setSelectionViewProvider(std::function<std::unique_ptr<SelectionViewRAII>()> provider)
+{
+    selectionViewProvider = std::move(provider);
+}

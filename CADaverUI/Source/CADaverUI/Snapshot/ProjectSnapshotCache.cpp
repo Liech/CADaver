@@ -167,6 +167,26 @@ void ProjectSnapshotCache::wireDetailProviders()
                                             }
                                             return locked->query(assetId, effectiveRevision);
                                         });
+        snapshot.setAssetBulkViewProvider(assetId,
+                                          [weakCache, assetId]() -> std::unique_ptr<BulkViewRAII>
+                                          {
+                                              std::shared_ptr<DetailCacheState> locked = weakCache.lock();
+                                              if (!locked || !locked->database)
+                                              {
+                                                  return nullptr;
+                                              }
+                                              return locked->database->getBulkView(assetId);
+                                          });
+        snapshot.setAssetSelectionViewProvider(assetId,
+                                               [weakCache, assetId]() -> std::unique_ptr<SelectionViewRAII>
+                                               {
+                                                   std::shared_ptr<DetailCacheState> locked = weakCache.lock();
+                                                   if (!locked || !locked->database)
+                                                   {
+                                                       return nullptr;
+                                                   }
+                                                   return locked->database->getSelectionView(assetId);
+                                               });
     }
 }
 
@@ -190,7 +210,8 @@ void ProjectSnapshotCache::refresh(GatedDatabase& gatedDatabase)
     });
     if (response.contains("type") && response["type"].asString() == "GetProjectSnapshot" && response.contains("snapshot"))
     {
-        snapshot       = ProjectSnapshot::fromNode(response["snapshot"]);
+        snapshot = ProjectSnapshot::fromNode(response["snapshot"]);
+        snapshot.setStateRevision(currentRevision);
         lastDatabase   = &gatedDatabase;
         cachedRevision = currentRevision;
         valid          = true;
