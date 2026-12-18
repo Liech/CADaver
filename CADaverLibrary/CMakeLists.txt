@@ -809,8 +809,28 @@ set(Database_Asset_Joint_Files
 )
 source_group("Source/Database/Asset/Joint" FILES ${Database_Asset_Joint_Files})
 
+set(Snapshot_Files
+    "Source/CADaverLibrary/Snapshot/AssetSnapshot.h"
+    "Source/CADaverLibrary/Snapshot/AssetSnapshot.cpp"
+    "Source/CADaverLibrary/Snapshot/ConnectionSnapshot.h"
+    "Source/CADaverLibrary/Snapshot/ConnectionSnapshot.cpp"
+    "Source/CADaverLibrary/Snapshot/PortSnapshot.h"
+    "Source/CADaverLibrary/Snapshot/PortSnapshot.cpp"
+    "Source/CADaverLibrary/Snapshot/ProjectSnapshot.h"
+    "Source/CADaverLibrary/Snapshot/ProjectSnapshot.cpp"
+)
+source_group("Source/Snapshot" FILES ${Snapshot_Files})
+
+set(Command_Project_Snapshot_Files
+    "Source/CADaverLibrary/Commands/Project/Snapshot/GetProjectSnapshotCommand.h"
+    "Source/CADaverLibrary/Commands/Project/Snapshot/GetProjectSnapshotCommand.cpp"
+)
+source_group("Source/Commands/Project/Snapshot" FILES ${Command_Project_Snapshot_Files})
+
 set(ALL_FILES
     ${Source_Files}
+    ${Snapshot_Files}
+    ${Command_Project_Snapshot_Files}
     ${Conversion_Files}
     ${Command_Files}
     ${Command_Conversion_Files}

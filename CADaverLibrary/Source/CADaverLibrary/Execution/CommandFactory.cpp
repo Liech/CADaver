@@ -104,6 +104,7 @@
 #include "Commands/Project/RemoveAssetCommand.h"
 #include "Commands/Project/RenameAssetCommand.h"
 #include "Commands/Project/SetAssetVisibilityCommand.h"
+#include "Commands/Project/Snapshot/GetProjectSnapshotCommand.h"
 #include "Commands/SceneGraph/ConnectNodeToPortCommand.h"
 #include "Commands/SceneGraph/ConnectPortsCommand.h"
 #include "Commands/SceneGraph/CreateNodeCommand.h"
@@ -235,6 +236,7 @@ void CommandFactory::registerCommands()
     registerCommand("GetAssetNames", []() { return std::make_unique<GetAssetNamesCommand>(); });
     registerCommand("GetAssetVisibility", []() { return std::make_unique<GetAssetVisibilityCommand>(); });
     registerCommand("GetAssets", []() { return std::make_unique<GetAssetsCommand>(); });
+    registerCommand("GetProjectSnapshot", []() { return std::make_unique<GetProjectSnapshotCommand>(); });
     registerCommand("SetAssetVisibility", []() { return std::make_unique<SetAssetVisibilityCommand>(); });
     registerCommand("CreateTextNote", []() { return std::make_unique<CreateTextNoteCommand>(); });
     registerCommand("GetTextNote", []() { return std::make_unique<GetTextNoteCommand>(); });
@@ -447,6 +449,7 @@ TEST_CASE("CommandFactory/DefaultRegisteredCommands")
     CHECK(factory.create("CreateCurveSdf") != nullptr);
     CHECK(factory.create("GetCurveSdf") != nullptr);
     CHECK(factory.create("UpdateCurveSdf") != nullptr);
-    CHECK(factory.getAllCommands().size() == 134);
+    CHECK(factory.create("GetProjectSnapshot") != nullptr);
+    CHECK(factory.getAllCommands().size() == 135);
 }
 #endif
