@@ -34,7 +34,7 @@ class TextureAssetRenderer : public AssetRenderer
     virtual ~TextureAssetRenderer();
 
     void setAsset(const std::shared_ptr<const Asset>& asset) override;
-    void render(Renderer& renderer, GatedDatabase& gatedDatabase, const Vulcant::Toolkit::SceneData& sceneData) override;
+    void render(Renderer& renderer, GatedDatabase& gatedDatabase, const ProjectSnapshot& projectSnapshot, const Vulcant::Toolkit::SceneData& sceneData) override;
 
   private:
     void initializeResources(Renderer& renderer);
@@ -57,8 +57,6 @@ class TextureAssetRenderer : public AssetRenderer
     glm::ivec2                                       lastResolution = glm::ivec2(0, 0);
     size_t                                           lastRevision   = 0;
     CADacomb::GUID                                   lastTextureGuid;
-    size_t                                           lastTextureRevision        = 0;
-    size_t                                           lastSelectionStateRevision = std::numeric_limits<size_t>::max();
-    bool                                             cachedIsSelected           = false;
-    bool                                             dirty                      = true;
+    size_t                                           lastTextureRevision = 0;
+    bool                                             dirty               = true;
 };

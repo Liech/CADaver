@@ -13,6 +13,7 @@
 #include "Workspace/Selection/Selection.h"
 #include "Workspace/Selection/SelectionEntry.h"
 #include "Core/Execution/GatedDatabase.h"
+#include "Core/Snapshot/ProjectSnapshot.h"
 #include "Rendering/Renderer.h"
 #include "Selection/SelectionMask_frag.h"
 #include "Triangulation/Triangulation_Default_frag.h"
@@ -293,7 +294,7 @@ void StepAssetRenderer::rebuildGeometry(const CadFaceSubObjectSelection* faceSel
     outlineVertexCount = static_cast<uint32_t>(cachedOutlineVertices.size());
 }
 
-void StepAssetRenderer::render(Renderer& renderer, GatedDatabase& gatedDatabase, const Vulcant::Toolkit::SceneData& sceneData)
+void StepAssetRenderer::render(Renderer& renderer, GatedDatabase& gatedDatabase, const ProjectSnapshot& projectSnapshot, const Vulcant::Toolkit::SceneData& sceneData)
 {
     if (!asset)
     {
@@ -306,7 +307,7 @@ void StepAssetRenderer::render(Renderer& renderer, GatedDatabase& gatedDatabase,
         dirty = true;
     }
 
-    const RenderPreferences& renderPreferences = renderer.getRenderPreferences();
+    const RenderPreferences& renderPreferences = projectSnapshot.getPreferences().getRenderPreferences();
 
     glm::ivec2               targetRes      = renderer.getColor().getResolution();
     Vulcant::VulcantCullMode targetCullMode = static_cast<Vulcant::VulcantCullMode>(renderPreferences.getCullMode());

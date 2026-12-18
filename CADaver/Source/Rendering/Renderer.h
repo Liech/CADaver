@@ -16,7 +16,7 @@ class CadExtrudePreviewRenderer;
 class CadExtrudePreviewState;
 class GatedDatabase;
 class Project;
-class RenderPreferences;
+class ProjectSnapshot;
 class Selection;
 class SelectionOutlineRenderer;
 
@@ -38,7 +38,7 @@ class Renderer
 
     void setResolution(const glm::ivec2& resolution);
 
-    void render(const Vulcant::Toolkit::SceneData& sceneData);
+    void render(const Vulcant::Toolkit::SceneData& sceneData, const ProjectSnapshot& projectSnapshot);
     void beginUiFrame();
 
     Vulcant::VulcantDevice&  getDevice() const;
@@ -46,20 +46,18 @@ class Renderer
     Vulcant::VulcantImage&   getDepth() const;
     Vulcant::VulcantImage&   getNormal() const;
     Vulcant::VulcantImage&   getResult() const;
-    const Project&           getProject() const;
-    const Selection&         getSelection() const;
-    const RenderPreferences& getRenderPreferences() const;
-    CadExtrudePreviewState&  getCadExtrudePreviewState();
+    const Project&          getProject() const;
+    const Selection&        getSelection() const;
+    CadExtrudePreviewState& getCadExtrudePreviewState();
 
   private:
-    glm::vec4 getClearColor() const;
-    void      clear();
-    void      renderAsset(const std::shared_ptr<const Asset>& asset, const Vulcant::Toolkit::SceneData& sceneData);
-    void      renderSelectionOutlines(const Vulcant::Toolkit::SceneData& sceneData);
-    void      pruneRenderers(const std::vector<std::shared_ptr<const Asset>>& activeAssets);
-    void      renderUi();
-    void      recordClearPass();
-    void      recordUiCommand();
+    void clear(const ProjectSnapshot& projectSnapshot);
+    void renderAsset(const std::shared_ptr<const Asset>& asset, const ProjectSnapshot& projectSnapshot, const Vulcant::Toolkit::SceneData& sceneData);
+    void renderSelectionOutlines(const ProjectSnapshot& projectSnapshot, const Vulcant::Toolkit::SceneData& sceneData);
+    void pruneRenderers(const std::vector<std::shared_ptr<const Asset>>& activeAssets);
+    void renderUi();
+    void recordClearPass(const ProjectSnapshot& projectSnapshot);
+    void recordUiCommand();
 
     Vulcant::VulcantDevice&                                  device;
     Vulcant::VulcantWindow&                                  window;

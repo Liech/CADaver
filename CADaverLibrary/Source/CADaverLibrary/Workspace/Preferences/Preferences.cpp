@@ -4,6 +4,41 @@ Preferences::Preferences() {}
 
 Preferences::~Preferences() {}
 
+Polyglot::Node Preferences::toNode() const
+{
+    return Polyglot::Node({
+      {     "ui",     uiPreferences.toNode() },
+      { "camera", cameraPreferences.toNode() },
+      { "render", renderPreferences.toNode() },
+      {    "svo",    svoPreferences.toNode() },
+      {    "sdf",    sdfPreferences.toNode() }
+    });
+}
+
+void Preferences::fromNode(const Polyglot::Node& node)
+{
+    if (node.contains("ui"))
+    {
+        uiPreferences.fromNode(node["ui"]);
+    }
+    if (node.contains("camera"))
+    {
+        cameraPreferences.fromNode(node["camera"]);
+    }
+    if (node.contains("render"))
+    {
+        renderPreferences.fromNode(node["render"]);
+    }
+    if (node.contains("svo"))
+    {
+        svoPreferences.fromNode(node["svo"]);
+    }
+    if (node.contains("sdf"))
+    {
+        sdfPreferences.fromNode(node["sdf"]);
+    }
+}
+
 nlohmann::json Preferences::toJson() const
 {
     nlohmann::json jsonObject;

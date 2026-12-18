@@ -5,11 +5,9 @@
 #include "AssetRenderFactory.h"
 #include "AssetRenderer.h"
 #include "Core/Database/Asset.h"
-#include "Workspace/Preferences/Preferences.h"
-#include "Workspace/Preferences/RenderPreferences.h"
-#include "Workspace/Preferences/UIPreferences.h"
-#include "Workspace/Selection/Selection.h"
 #include "Core/Execution/GatedDatabase.h"
+#include "Core/Snapshot/AssetSnapshot.h"
+#include "Core/Snapshot/ProjectSnapshot.h"
 #include "Rendering/Overlay/CadExtrudePreviewRenderer.h"
 #include "Rendering/Overlay/CadExtrudePreviewState.h"
 #include "Rendering/Overlay/SelectionOutlineRenderer.h"
@@ -18,6 +16,7 @@
 #include "Vulcant/Interface/VulcantDevice.h"
 #include "Vulcant/Interface/VulcantUi.h"
 #include "Vulcant/Interface/VulcantWindow.h"
+#include "Workspace/Selection/Selection.h"
 
 #include <imgui.h>
 
@@ -91,9 +90,9 @@ void Renderer::setResolution(const glm::ivec2& newResolution)
     recordUiCommand();
 }
 
-void Renderer::render(const Vulcant::Toolkit::SceneData& sceneData)
+void Renderer::render(const Vulcant::Toolkit::SceneData& sceneData, const ProjectSnapshot& projectSnapshot)
 {
-    clear();
+    clear(projectSnapshot);
 
     const auto& project = gatedDatabase.get().getProject();
     pruneRenderers(project.getAssets());
@@ -102,11 +101,11 @@ void Renderer::render(const Vulcant::Toolkit::SceneData& sceneData)
     {
         if (asset && asset->getVisible())
         {
-            renderAsset(asset, sceneData);
+            renderAsset(asset, projectSnapshot, sceneData);
         }
     }
 
-    renderSelectionOutlines(sceneData);
+    renderSelectionOutlines(projectSnapshot, sceneData);
 
     if (cadExtrudePreviewRenderer && cadExtrudePreviewState)
     {
@@ -116,34 +115,27 @@ void Renderer::render(const Vulcant::Toolkit::SceneData& sceneData)
     renderUi();
 }
 
-void Renderer::renderSelectionOutlines(const Vulcant::Toolkit::SceneData& sceneData)
+void Renderer::renderSelectionOutlines(const ProjectSnapshot& projectSnapshot, const Vulcant::Toolkit::SceneData& sceneData)
 {
     if (!selectionOutlineRenderer || !colorImage || resolution.x <= 0 || resolution.y <= 0)
     {
         return;
     }
 
-    const auto& selectionEntries = gatedDatabase.get().getSelection().getEntries();
-    if (selectionEntries.empty())
+    const std::vector<AssetSnapshot> selectedAssets = projectSnapshot.getSelectedAssets();
+    if (selectedAssets.empty())
     {
         return;
     }
 
-    const auto&                                 project = gatedDatabase.get().getProject();
     std::vector<std::shared_ptr<AssetRenderer>> selectedRenderers;
-    for (const auto& entry : selectionEntries)
+    for (const AssetSnapshot& assetSnapshot : selectedAssets)
     {
-        const CADacomb::GUID& guid = entry.getTargetGuid();
-        if (!project.hasAsset(guid))
+        if (!assetSnapshot.isVisible())
         {
             continue;
         }
-        auto asset = project.getAsset(guid);
-        if (!asset || !asset->getVisible())
-        {
-            continue;
-        }
-        auto it = renderers.find(guid);
+        auto it = renderers.find(assetSnapshot.getId());
         if (it != renderers.end() && it->second)
         {
             selectedRenderers.push_back(it->second);
@@ -167,12 +159,12 @@ void Renderer::renderSelectionOutlines(const Vulcant::Toolkit::SceneData& sceneD
     selectionOutlineRenderer->applyOutline(*colorImage);
 }
 
-void Renderer::clear()
+void Renderer::clear(const ProjectSnapshot& projectSnapshot)
 {
-    recordClearPass();
+    recordClearPass(projectSnapshot);
 }
 
-void Renderer::renderAsset(const std::shared_ptr<const Asset>& asset, const Vulcant::Toolkit::SceneData& sceneData)
+void Renderer::renderAsset(const std::shared_ptr<const Asset>& asset, const ProjectSnapshot& projectSnapshot, const Vulcant::Toolkit::SceneData& sceneData)
 {
     if (!asset)
     {
@@ -193,7 +185,7 @@ void Renderer::renderAsset(const std::shared_ptr<const Asset>& asset, const Vulc
 
     if (it != renderers.end() && it->second)
     {
-        it->second->render(*this, gatedDatabase, sceneData);
+        it->second->render(*this, gatedDatabase, projectSnapshot, sceneData);
     }
 }
 
@@ -254,11 +246,6 @@ void Renderer::renderUi()
     window.blitImage(resultImage);
 }
 
-glm::vec4 Renderer::getClearColor() const
-{
-    return gatedDatabase.get().getPreferences().getUIPreferences().getBackgroundColor();
-}
-
 Vulcant::VulcantDevice& Renderer::getDevice() const
 {
     return device;
@@ -294,17 +281,12 @@ const Selection& Renderer::getSelection() const
     return gatedDatabase.get().getSelection();
 }
 
-const RenderPreferences& Renderer::getRenderPreferences() const
-{
-    return gatedDatabase.get().getPreferences().getRenderPreferences();
-}
-
 CadExtrudePreviewState& Renderer::getCadExtrudePreviewState()
 {
     return *cadExtrudePreviewState;
 }
 
-void Renderer::recordClearPass()
+void Renderer::recordClearPass(const ProjectSnapshot& projectSnapshot)
 {
     if (!colorImage || !depthImage || !normalImage)
     {
@@ -334,7 +316,7 @@ void Renderer::recordClearPass()
     }
 
     drawCmd->startRecord();
-    drawCmd->setClearColor(getClearColor());
+    drawCmd->setClearColor(projectSnapshot.getPreferences().getUIPreferences().getBackgroundColor());
     clearRenderer->record(*drawCmd);
     drawCmd->endRecord();
     drawCmd->runAsync();

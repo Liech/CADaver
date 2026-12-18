@@ -15,7 +15,7 @@
 #include "Physics/Joint/JointLimitResource.h"
 #include "Physics/Joint/JointMotorResource.h"
 #include "Core/Database/Project.h"
-#include "Workspace/Selection/Selection.h"
+#include "Core/Snapshot/ProjectSnapshot.h"
 #include "Rendering/Renderer.h"
 #include "Vulcant/Interface/Graphic/VulcantCullMode.h"
 #include "Vulcant/Interface/Graphic/VulcantGraphicCommand.h"
@@ -540,7 +540,7 @@ void JointAssetRenderer::rebuildGeometry()
     vertexCount = static_cast<uint32_t>(cachedVertices.size());
 }
 
-void JointAssetRenderer::render(Renderer& renderer, GatedDatabase&, const Vulcant::Toolkit::SceneData& sceneData)
+void JointAssetRenderer::render(Renderer& renderer, GatedDatabase&, const ProjectSnapshot& projectSnapshot, const Vulcant::Toolkit::SceneData& sceneData)
 {
     if (!asset)
     {
@@ -590,7 +590,7 @@ void JointAssetRenderer::render(Renderer& renderer, GatedDatabase&, const Vulcan
         return;
     }
 
-    bool               isSelected = renderer.getSelection().findEntry(asset->getId()) != nullptr;
+    bool               isSelected = projectSnapshot.isAssetSelected(asset->getId());
     glm::vec3          baseColor  = asset->isEnabled() ? glm::vec3(0.20f, 0.85f, 0.85f) : glm::vec3(0.45f, 0.45f, 0.45f);
     glm::vec3          color      = isSelected ? glm::vec3(1.0f, 0.58f, 0.08f) : baseColor;
     AssetOutlineParams outlineParams;

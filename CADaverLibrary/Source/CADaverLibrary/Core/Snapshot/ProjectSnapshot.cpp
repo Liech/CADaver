@@ -33,6 +33,11 @@ ProjectSnapshot ProjectSnapshot::fromNode(const Polyglot::Node& node)
         snapshot.connections.push_back(ConnectionSnapshot::fromNode(connNode));
     }
 
+    if (node.contains("preferences"))
+    {
+        snapshot.preferences.fromNode(node["preferences"]);
+    }
+
     snapshot.rebuildAssetIndex();
     return snapshot;
 }
@@ -65,7 +70,8 @@ Polyglot::Node ProjectSnapshot::toNode() const
       {   "rootPorts",        rootPortsArray },
       {      "assets",           assetsArray },
       { "connections",            connsArray },
-      { "currentTime",           currentTime }
+      { "currentTime",           currentTime },
+      { "preferences",  preferences.toNode() }
     });
 }
 
@@ -136,6 +142,16 @@ void ProjectSnapshot::setCurrentTime(double time)
     currentTime = time;
 }
 
+const Preferences& ProjectSnapshot::getPreferences() const
+{
+    return preferences;
+}
+
+void ProjectSnapshot::setPreferences(const Preferences& newPreferences)
+{
+    preferences = newPreferences;
+}
+
 std::optional<AssetSnapshot> ProjectSnapshot::findAsset(const CADacomb::GUID& id) const
 {
     std::unordered_map<std::string, size_t>::const_iterator it = assetIndexByGuid.find(id.toString());
@@ -144,6 +160,12 @@ std::optional<AssetSnapshot> ProjectSnapshot::findAsset(const CADacomb::GUID& id
         return std::nullopt;
     }
     return assets[it->second];
+}
+
+bool ProjectSnapshot::isAssetSelected(const CADacomb::GUID& id) const
+{
+    std::optional<AssetSnapshot> asset = findAsset(id);
+    return asset.has_value() && asset->isSelected();
 }
 
 std::vector<AssetSnapshot> ProjectSnapshot::getAssetsByType(const std::string& type) const

@@ -46,7 +46,7 @@ class TriangulationAssetRenderer : public AssetRenderer
     virtual ~TriangulationAssetRenderer();
 
     void setAsset(const std::shared_ptr<const Asset>& asset) override;
-    void render(Renderer& renderer, GatedDatabase& gatedDatabase, const Vulcant::Toolkit::SceneData& sceneData) override;
+    void render(Renderer& renderer, GatedDatabase& gatedDatabase, const ProjectSnapshot& projectSnapshot, const Vulcant::Toolkit::SceneData& sceneData) override;
     void renderSelectionMask(Renderer& renderer, Vulcant::VulcantImage& maskImage, const Vulcant::Toolkit::SceneData& sceneData) override;
 
     void rebuildVertices();
@@ -90,8 +90,6 @@ class TriangulationAssetRenderer : public AssetRenderer
     glm::vec3                                                               lastColor             = glm::vec3(0.0f);
     size_t                                                                  lastSelectionRevision = std::numeric_limits<size_t>::max();
     size_t                                                                  lastRevision          = 0;
-    size_t                                                                  lastTimeStateRevision = std::numeric_limits<size_t>::max();
-    double                                                                  cachedCurrentTime     = 0.0;
     CADacomb::GUID                                                          lastAnimationGuid;
     double                                                                  lastAnimationTime    = -1.0;
     uint32_t                                                                vertexCount          = 0;

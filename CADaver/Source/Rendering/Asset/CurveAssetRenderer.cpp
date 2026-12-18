@@ -3,7 +3,7 @@
 #include "CAD/CadOutline_frag.h"
 #include "CAD/CadOutline_vert.h"
 #include "Geometry/Curve/CurveAsset.h"
-#include "Workspace/Selection/Selection.h"
+#include "Core/Snapshot/ProjectSnapshot.h"
 #include "Rendering/Renderer.h"
 #include "Vulcant/Interface/Resource/VulcantBuffer.h"
 #include "Vulcant/Interface/Graphic/VulcantCullMode.h"
@@ -117,7 +117,7 @@ void CurveAssetRenderer::rebuildGeometry()
     vertexCount = static_cast<uint32_t>(cachedVertices.size());
 }
 
-void CurveAssetRenderer::render(Renderer& renderer, GatedDatabase&, const Vulcant::Toolkit::SceneData& sceneData)
+void CurveAssetRenderer::render(Renderer& renderer, GatedDatabase&, const ProjectSnapshot& projectSnapshot, const Vulcant::Toolkit::SceneData& sceneData)
 {
     if (!asset)
     {
@@ -165,7 +165,7 @@ void CurveAssetRenderer::render(Renderer& renderer, GatedDatabase&, const Vulcan
         return;
     }
 
-    bool               isSelected = renderer.getSelection().findEntry(asset->getId()) != nullptr;
+    bool               isSelected = projectSnapshot.isAssetSelected(asset->getId());
     glm::vec3          color      = isSelected ? glm::vec3(1.0f, 0.58f, 0.08f) : asset->getLineColor();
     AssetOutlineParams outlineParams;
     outlineParams.lineColor    = glm::vec4(color, 1.0f);

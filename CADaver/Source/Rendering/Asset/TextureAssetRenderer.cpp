@@ -6,6 +6,7 @@
 #include "Core/Database/Database.h"
 #include "Core/Database/Project.h"
 #include "Core/Execution/GatedDatabase.h"
+#include "Core/Snapshot/ProjectSnapshot.h"
 #include "Rendering/Renderer.h"
 #include "Texture/TextureQuad_frag.h"
 #include "Texture/TextureQuad_vert.h"
@@ -44,12 +45,11 @@ TextureAssetRenderer::~TextureAssetRenderer()
 
 void TextureAssetRenderer::setAsset(const std::shared_ptr<const Asset>& newAsset)
 {
-    asset                      = std::dynamic_pointer_cast<const TextureAsset>(newAsset);
-    lastSelectionStateRevision = std::numeric_limits<size_t>::max();
-    dirty                      = true;
+    asset = std::dynamic_pointer_cast<const TextureAsset>(newAsset);
+    dirty = true;
 }
 
-void TextureAssetRenderer::render(Renderer& renderer, GatedDatabase& gatedDatabase, const Vulcant::Toolkit::SceneData& sceneData)
+void TextureAssetRenderer::render(Renderer& renderer, GatedDatabase&, const ProjectSnapshot& projectSnapshot, const Vulcant::Toolkit::SceneData& sceneData)
 {
     if (!asset)
     {
@@ -92,20 +92,8 @@ void TextureAssetRenderer::render(Renderer& renderer, GatedDatabase& gatedDataba
 
     sceneDataUbo->uploadToGPU(&sceneData, 1);
 
-    size_t currentStateRevision = gatedDatabase.getStateRevision();
-    if (currentStateRevision != lastSelectionStateRevision)
-    {
-        lastSelectionStateRevision = currentStateRevision;
-        Polyglot::Node selRes      = gatedDatabase.execute({
-          {      "type",       "GetAssetSelection" },
-          {   "version",                         1 },
-          { "assetGuid", asset->getId().toString() }
-        });
-        cachedIsSelected           = selRes.contains("type") && selRes["type"].asString() == "GetAssetSelection";
-    }
-
     quadParams.params.wireframeColor = glm::vec4(1.0f, 0.65f, 0.1f, 1.0f);
-    quadParams.params.wireframeMode  = cachedIsSelected ? 1 : 0;
+    quadParams.params.wireframeMode  = projectSnapshot.isAssetSelected(asset->getId()) ? 1 : 0;
     quadParams.setTransformation(asset->getWorldTransform());
     quadParamsUbo->uploadToGPU(&quadParams, 1);
 

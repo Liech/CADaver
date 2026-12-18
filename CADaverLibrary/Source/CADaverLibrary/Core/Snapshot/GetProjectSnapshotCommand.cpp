@@ -42,7 +42,7 @@ std::string GetProjectSnapshotCommand::getDescription() const
            "{\n"
            "  \"type\": \"GetProjectSnapshot\",\n"
            "  \"version\": 1,\n"
-           "  \"snapshot\": { \"rootNodeId\": <string>, \"rootPorts\": [...], \"assets\": [...], \"connections\": [...], \"currentTime\": <double> }\n"
+           "  \"snapshot\": { \"rootNodeId\": <string>, \"rootPorts\": [...], \"assets\": [...], \"connections\": [...], \"currentTime\": <double>, \"preferences\": <object> }\n"
            "}";
 }
 
@@ -52,6 +52,7 @@ Polyglot::Node GetProjectSnapshotCommand::execute(Database& database)
 {
     ProjectSnapshot snapshot;
     snapshot.setCurrentTime(database.getCurrentTime());
+    snapshot.setPreferences(database.getPreferences());
 
     const Project&                                          project   = database.getProject();
     const Selection&                                        selection = database.getSelection();

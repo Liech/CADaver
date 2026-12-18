@@ -6,6 +6,7 @@
 #include "Core/Snapshot/AssetSnapshot.h"
 #include "Core/Snapshot/ConnectionSnapshot.h"
 #include "Core/Snapshot/PortSnapshot.h"
+#include "Workspace/Preferences/Preferences.h"
 
 #include <cstddef>
 #include <functional>
@@ -37,8 +38,11 @@ class ProjectSnapshot
     void                                   addConnection(const ConnectionSnapshot& connection);
     double                                 getCurrentTime() const;
     void                                   setCurrentTime(double time);
+    const Preferences&                     getPreferences() const;
+    void                                   setPreferences(const Preferences& newPreferences);
 
     std::optional<AssetSnapshot>      findAsset(const CADacomb::GUID& id) const;
+    bool                              isAssetSelected(const CADacomb::GUID& id) const;
     std::vector<AssetSnapshot>        getAssetsByType(const std::string& type) const;
     std::vector<AssetSnapshot>        getSelectedAssets() const;
     std::vector<ConnectionSnapshot>   getOutgoingConnections(const CADacomb::GUID& parentId, CADacomb::SceneGraph::ConnectionMode mode) const;
@@ -55,5 +59,6 @@ class ProjectSnapshot
     std::vector<AssetSnapshot>              assets;
     std::vector<ConnectionSnapshot>         connections;
     double                                  currentTime = 0.0;
+    Preferences                             preferences;
     std::unordered_map<std::string, size_t> assetIndexByGuid;
 };

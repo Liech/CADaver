@@ -5,6 +5,7 @@
 #include "CADacombRender/Texture/TextureImageConverter.h"
 #include "Resources/VectorGraphics/VectorGraphicsAsset.h"
 #include "Core/Execution/GatedDatabase.h"
+#include "Core/Snapshot/ProjectSnapshot.h"
 #include "Rendering/Renderer.h"
 #include "Texture/TextureQuad_frag.h"
 #include "Texture/TextureQuad_vert.h"
@@ -46,12 +47,11 @@ VectorGraphicsAssetRenderer::~VectorGraphicsAssetRenderer()
 
 void VectorGraphicsAssetRenderer::setAsset(const std::shared_ptr<const Asset>& newAsset)
 {
-    asset                      = std::dynamic_pointer_cast<const VectorGraphicsAsset>(newAsset);
-    lastSelectionStateRevision = std::numeric_limits<size_t>::max();
-    dirty                      = true;
+    asset = std::dynamic_pointer_cast<const VectorGraphicsAsset>(newAsset);
+    dirty = true;
 }
 
-void VectorGraphicsAssetRenderer::render(Renderer& renderer, GatedDatabase& gatedDatabase, const Vulcant::Toolkit::SceneData& sceneData)
+void VectorGraphicsAssetRenderer::render(Renderer& renderer, GatedDatabase&, const ProjectSnapshot& projectSnapshot, const Vulcant::Toolkit::SceneData& sceneData)
 {
     if (!asset || (asset->getVectorGraphics().isEmpty() && !asset->getVectorGraphics().hasViewBox()))
     {
@@ -85,20 +85,8 @@ void VectorGraphicsAssetRenderer::render(Renderer& renderer, GatedDatabase& gate
 
     sceneDataUbo->uploadToGPU(&sceneData, 1);
 
-    size_t currentStateRevision = gatedDatabase.getStateRevision();
-    if (currentStateRevision != lastSelectionStateRevision)
-    {
-        lastSelectionStateRevision = currentStateRevision;
-        Polyglot::Node selRes      = gatedDatabase.execute({
-          {      "type",       "GetAssetSelection" },
-          {   "version",                         1 },
-          { "assetGuid", asset->getId().toString() }
-        });
-        cachedIsSelected           = selRes.contains("type") && selRes["type"].asString() == "GetAssetSelection";
-    }
-
     quadParams.params.wireframeColor = glm::vec4(1.0f, 0.65f, 0.1f, 1.0f);
-    quadParams.params.wireframeMode  = cachedIsSelected ? 1 : 0;
+    quadParams.params.wireframeMode  = projectSnapshot.isAssetSelected(asset->getId()) ? 1 : 0;
     quadParams.setTransformation(asset->getWorldTransform());
     quadParamsUbo->uploadToGPU(&quadParams, 1);
 

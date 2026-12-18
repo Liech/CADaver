@@ -3,7 +3,6 @@
 #include "../AssetRenderer.h"
 #include "CADacomb/Core/Util/AABB3.h"
 #include "CADacombRender/SDFRaycast/SdfRaycastRenderer.h"
-#include "Workspace/Preferences/SdfPreferences.h"
 #include "Vulcant/Toolkit/SceneData.h"
 
 #include <limits>
@@ -27,7 +26,7 @@ class SdfAssetRenderer : public AssetRenderer
     virtual ~SdfAssetRenderer();
 
     virtual void setAsset(const std::shared_ptr<const Asset>& asset) override;
-    virtual void render(Renderer& renderer, GatedDatabase& gatedDatabase, const Vulcant::Toolkit::SceneData& sceneData) override;
+    virtual void render(Renderer& renderer, GatedDatabase& gatedDatabase, const ProjectSnapshot& projectSnapshot, const Vulcant::Toolkit::SceneData& sceneData) override;
 
   private:
     static void applyInputsFromNode(CADacomb::Sdf& targetSdf, const Polyglot::Node& node);
@@ -37,5 +36,4 @@ class SdfAssetRenderer : public AssetRenderer
     size_t                                                lastStateRevision     = std::numeric_limits<size_t>::max();
     bool                                                  cachedIsAttachedChild = false;
     CADacomb::AABB3                                       cachedBounds;
-    SdfPreferences                                        cachedSdfPrefs;
 };

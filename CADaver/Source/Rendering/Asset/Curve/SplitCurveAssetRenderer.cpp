@@ -5,7 +5,7 @@
 #include "CADacomb/Geometry/CAD/Curve/SplineSampler.h"
 #include "Geometry/Curve/SplitCurveAsset.h"
 #include "Core/Database/Project.h"
-#include "Workspace/Selection/Selection.h"
+#include "Core/Snapshot/ProjectSnapshot.h"
 #include "Rendering/Renderer.h"
 #include "Vulcant/Interface/Graphic/VulcantCullMode.h"
 #include "Vulcant/Interface/Graphic/VulcantGraphicCommand.h"
@@ -149,7 +149,7 @@ void SplitCurveAssetRenderer::rebuildGeometry(const Project& project)
     oddCount  = static_cast<uint32_t>(oddVertices.size());
 }
 
-void SplitCurveAssetRenderer::render(Renderer& renderer, GatedDatabase&, const Vulcant::Toolkit::SceneData& sceneData)
+void SplitCurveAssetRenderer::render(Renderer& renderer, GatedDatabase&, const ProjectSnapshot& projectSnapshot, const Vulcant::Toolkit::SceneData& sceneData)
 {
     if (!asset)
     {
@@ -219,7 +219,7 @@ void SplitCurveAssetRenderer::render(Renderer& renderer, GatedDatabase&, const V
     }
 
     glm::dmat4 worldTransform = asset->resolveSourceWorldTransform(project);
-    bool       isSelected     = renderer.getSelection().findEntry(asset->getId()) != nullptr;
+    bool       isSelected     = projectSnapshot.isAssetSelected(asset->getId());
     glm::vec3  evenColor      = isSelected ? glm::vec3(1.0f, 0.85f, 0.25f) : glm::vec3(0.20f, 0.85f, 1.0f);
     glm::vec3  oddColor       = isSelected ? glm::vec3(1.0f, 0.45f, 0.12f) : glm::vec3(1.0f, 0.65f, 0.15f);
 

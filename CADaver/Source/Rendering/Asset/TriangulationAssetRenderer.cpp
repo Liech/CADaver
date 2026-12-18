@@ -13,6 +13,7 @@
 #include "Workspace/Selection/Selection.h"
 #include "Workspace/Selection/SelectionEntry.h"
 #include "Geometry/Triangulation/TriangleSubObjectSelection.h"
+#include "Core/Snapshot/ProjectSnapshot.h"
 #include "Core/Execution/GatedDatabase.h"
 #include "Rendering/Overlay/SkeletonOverlayRenderer.h"
 #include "Rendering/Renderer.h"
@@ -322,7 +323,7 @@ TriangulationSurfaceModule* TriangulationAssetRenderer::resolveActiveModule(cons
     return surfaceModules.front().get();
 }
 
-void TriangulationAssetRenderer::render(Renderer& renderer, GatedDatabase& gatedDatabase, const Vulcant::Toolkit::SceneData& sceneData)
+void TriangulationAssetRenderer::render(Renderer& renderer, GatedDatabase& gatedDatabase, const ProjectSnapshot& projectSnapshot, const Vulcant::Toolkit::SceneData& sceneData)
 {
     if (!asset)
     {
@@ -335,7 +336,7 @@ void TriangulationAssetRenderer::render(Renderer& renderer, GatedDatabase& gated
         dirty = true;
     }
 
-    const RenderPreferences& renderPreferences = renderer.getRenderPreferences();
+    const RenderPreferences& renderPreferences = projectSnapshot.getPreferences().getRenderPreferences();
 
     const Vulcant::VulcantImage* targetColor = &renderer.getColor();
     glm::ivec2                   targetRes   = targetColor->getResolution();
@@ -366,24 +367,7 @@ void TriangulationAssetRenderer::render(Renderer& renderer, GatedDatabase& gated
 
     auto           activeAnimation = resolveActiveAnimation(renderer);
     CADacomb::GUID activeAnimGuid  = activeAnimation ? activeAnimation->getId() : CADacomb::GUID();
-    double         currentTime     = 0.0;
-    if (activeAnimation)
-    {
-        size_t currentStateRevision = gatedDatabase.getStateRevision();
-        if (currentStateRevision != lastTimeStateRevision)
-        {
-            lastTimeStateRevision  = currentStateRevision;
-            Polyglot::Node timeRes = gatedDatabase.execute({
-              {    "type", "GetCurrentTime" },
-              { "version",                1 }
-            });
-            if (timeRes.contains("currentTime"))
-            {
-                cachedCurrentTime = timeRes["currentTime"].asDouble();
-            }
-        }
-        currentTime = cachedCurrentTime;
-    }
+    double         currentTime     = activeAnimation ? projectSnapshot.getCurrentTime() : 0.0;
 
     bool animationChanged = (activeAnimGuid != lastAnimationGuid) || (activeAnimation && currentTime != lastAnimationTime);
     if (dirty || asset->getRevision() != lastRevision || lastColor != asset->getMeshColor() || currentSelectionRevision != lastSelectionRevision || animationChanged || !vertexBuffer)

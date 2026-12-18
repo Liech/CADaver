@@ -3,6 +3,7 @@
 #include "Geometry/Sdf/SdfAsset.h"
 #include "Workspace/Preferences/SdfPreferences.h"
 #include "Core/Execution/GatedDatabase.h"
+#include "Core/Snapshot/ProjectSnapshot.h"
 #include "Rendering/Renderer.h"
 
 #include <glm/glm.hpp>
@@ -78,7 +79,7 @@ void SdfAssetRenderer::applyInputsFromNode(CADacomb::Sdf& targetSdf, const Polyg
     }
 }
 
-void SdfAssetRenderer::render(Renderer& renderer, GatedDatabase& gatedDatabase, const Vulcant::Toolkit::SceneData& sceneData)
+void SdfAssetRenderer::render(Renderer& renderer, GatedDatabase& gatedDatabase, const ProjectSnapshot& projectSnapshot, const Vulcant::Toolkit::SceneData& sceneData)
 {
     if (!asset)
     {
@@ -128,16 +129,6 @@ void SdfAssetRenderer::render(Renderer& renderer, GatedDatabase& gatedDatabase, 
 
         cachedBounds = resolvedSdf.getAABB();
 
-        Polyglot::Node sdfPrefRes = gatedDatabase.execute({
-          {    "type", "GetSdfPreferences" },
-          { "version",                   1 }
-        });
-        cachedSdfPrefs            = SdfPreferences();
-        if (sdfPrefRes.contains("preferences"))
-        {
-            cachedSdfPrefs.fromNode(sdfPrefRes["preferences"]);
-        }
-
         if (!cachedIsAttachedChild)
         {
             if (!raycastRenderer)
@@ -160,7 +151,8 @@ void SdfAssetRenderer::render(Renderer& renderer, GatedDatabase& gatedDatabase, 
         return;
     }
 
-    glm::vec3 baseColor(0.72f, 0.78f, 0.86f);
+    const SdfPreferences& sdfPrefs = projectSnapshot.getPreferences().getSdfPreferences();
+    glm::vec3             baseColor(0.72f, 0.78f, 0.86f);
     raycastRenderer->render(renderer.getColor(),
                             renderer.getNormal(),
                             renderer.getDepth(),
@@ -168,9 +160,9 @@ void SdfAssetRenderer::render(Renderer& renderer, GatedDatabase& gatedDatabase, 
                             cachedBounds,
                             asset->getWorldTransform(),
                             baseColor,
-                            static_cast<uint32_t>(cachedSdfPrefs.getMaxSteps()),
-                            static_cast<float>(cachedSdfPrefs.getHitEpsilon()),
-                            static_cast<float>(cachedSdfPrefs.getStepScale()),
-                            static_cast<float>(cachedSdfPrefs.getNormalEpsilon()),
-                            static_cast<float>(cachedSdfPrefs.getAmbientStrength()));
+                            static_cast<uint32_t>(sdfPrefs.getMaxSteps()),
+                            static_cast<float>(sdfPrefs.getHitEpsilon()),
+                            static_cast<float>(sdfPrefs.getStepScale()),
+                            static_cast<float>(sdfPrefs.getNormalEpsilon()),
+                            static_cast<float>(sdfPrefs.getAmbientStrength()));
 }

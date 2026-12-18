@@ -1,5 +1,6 @@
 ﻿#pragma once
 
+#include "Polyglot/Node.h"
 #include "Workspace/Preferences/CameraPreferences.h"
 #include "Workspace/Preferences/RenderPreferences.h"
 #include "Workspace/Preferences/SVOPreferences.h"
@@ -15,6 +16,9 @@ class Preferences
   public:
     Preferences();
     virtual ~Preferences();
+
+    Polyglot::Node toNode() const;
+    void           fromNode(const Polyglot::Node& node);
 
     nlohmann::json toJson() const;
     void           fromJson(const nlohmann::json& jsonObject);

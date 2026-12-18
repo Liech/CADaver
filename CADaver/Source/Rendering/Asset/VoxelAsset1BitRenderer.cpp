@@ -6,6 +6,7 @@
 #include "Workspace/Selection/SelectionEntry.h"
 #include "Geometry/Voxel/VoxelSubObjectSelection.h"
 #include "Core/Execution/GatedDatabase.h"
+#include "Core/Snapshot/ProjectSnapshot.h"
 #include "Rendering/Renderer.h"
 
 #include <cstdint>
@@ -65,28 +66,14 @@ void VoxelAsset1BitRenderer::updateSelectionRaycast(Renderer& renderer)
     }
 }
 
-void VoxelAsset1BitRenderer::render(Renderer& renderer, GatedDatabase& gatedDatabase, const Vulcant::Toolkit::SceneData& worldSceneData)
+void VoxelAsset1BitRenderer::render(Renderer& renderer, GatedDatabase&, const ProjectSnapshot& projectSnapshot, const Vulcant::Toolkit::SceneData& worldSceneData)
 {
     if (!asset || !asset->hasSVO())
     {
         return;
     }
 
-    size_t currentStateRevision = gatedDatabase.getStateRevision();
-    if (currentStateRevision != lastPrefsStateRevision)
-    {
-        lastPrefsStateRevision    = currentStateRevision;
-        Polyglot::Node svoPrefRes = gatedDatabase.execute({
-          {    "type", "GetSVOPreferences" },
-          { "version",                   1 }
-        });
-        cachedSvoPrefs            = SVOPreferences();
-        if (svoPrefRes.contains("preferences"))
-        {
-            cachedSvoPrefs.fromNode(svoPrefRes["preferences"]);
-        }
-    }
-    const SVOPreferences& svoPrefs = cachedSvoPrefs;
+    const SVOPreferences& svoPrefs = projectSnapshot.getPreferences().getSVOPreferences();
 
     int renderMode = svoPrefs.getRenderMode();
     if (renderMode != lastRenderMode)

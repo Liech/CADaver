@@ -120,7 +120,7 @@ void Cadaver::onRender()
         sceneData = viewController->getSceneData();
     }
 
-    renderer->render(sceneData);
+    renderer->render(sceneData, windows.getProjectSnapshot());
 }
 
 void Cadaver::onResize(const glm::ivec2& newResolution)

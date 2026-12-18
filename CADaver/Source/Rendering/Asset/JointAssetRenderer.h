@@ -35,7 +35,7 @@ class JointAssetRenderer : public AssetRenderer
     virtual ~JointAssetRenderer();
 
     void setAsset(const std::shared_ptr<const Asset>& asset) override;
-    void render(Renderer& renderer, GatedDatabase& gatedDatabase, const Vulcant::Toolkit::SceneData& sceneData) override;
+    void render(Renderer& renderer, GatedDatabase& gatedDatabase, const ProjectSnapshot& projectSnapshot, const Vulcant::Toolkit::SceneData& sceneData) override;
 
   private:
     void        initializeResources(Renderer& renderer);
