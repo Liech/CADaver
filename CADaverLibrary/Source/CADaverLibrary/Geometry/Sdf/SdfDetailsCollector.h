@@ -2,7 +2,9 @@
 
 #include "Core/Snapshot/AssetDetailsCollector.h"
 
-// Collects lightweight formula expression details for SdfAsset.
+class SdfAsset;
+
+// Collects lightweight formula expression and resolved binding details for SdfAsset.
 class SdfDetailsCollector : public AssetDetailsCollector
 {
   public:
@@ -10,4 +12,7 @@ class SdfDetailsCollector : public AssetDetailsCollector
     virtual ~SdfDetailsCollector();
 
     void populate(const Asset& asset, const Project& project, Polyglot::Node& target) const override;
+    void populate(const Asset& asset, const Database& database, Polyglot::Node& target) const override;
+
+    static void populateBindings(const SdfAsset& sdfAsset, const Database& database, Polyglot::Node& target);
 };

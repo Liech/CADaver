@@ -115,7 +115,7 @@ void CurveAssetRenderer::rebuildGeometry(const CurveAsset& curveAsset)
     vertexCount = static_cast<uint32_t>(cachedVertices.size());
 }
 
-void CurveAssetRenderer::render(Renderer& renderer, GatedDatabase&, const AssetSnapshot& assetSnapshot, const ProjectSnapshot& projectSnapshot, const Vulcant::Toolkit::SceneData& sceneData)
+void CurveAssetRenderer::render(Renderer& renderer, const AssetSnapshot& assetSnapshot, const ProjectSnapshot& projectSnapshot, const Vulcant::Toolkit::SceneData& sceneData)
 {
     if (assetId.isEmpty())
     {

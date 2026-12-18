@@ -31,7 +31,7 @@ class VectorGraphicsAssetRenderer : public AssetRenderer
     virtual ~VectorGraphicsAssetRenderer();
 
     void setAsset(const CADacomb::GUID& assetId) override;
-    void render(Renderer& renderer, GatedDatabase& gatedDatabase, const AssetSnapshot& assetSnapshot, const ProjectSnapshot& projectSnapshot, const Vulcant::Toolkit::SceneData& sceneData) override;
+    void render(Renderer& renderer, const AssetSnapshot& assetSnapshot, const ProjectSnapshot& projectSnapshot, const Vulcant::Toolkit::SceneData& sceneData) override;
 
   private:
     void initializeResources(Renderer& renderer);

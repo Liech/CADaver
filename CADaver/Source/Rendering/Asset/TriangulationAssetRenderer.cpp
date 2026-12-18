@@ -337,7 +337,7 @@ TriangulationSurfaceModule* TriangulationAssetRenderer::resolveAndUpdateActiveMo
     return lastActiveModule;
 }
 
-void TriangulationAssetRenderer::render(Renderer& renderer, GatedDatabase&, const AssetSnapshot& assetSnapshot, const ProjectSnapshot& projectSnapshot, const Vulcant::Toolkit::SceneData& sceneData)
+void TriangulationAssetRenderer::render(Renderer& renderer, const AssetSnapshot& assetSnapshot, const ProjectSnapshot& projectSnapshot, const Vulcant::Toolkit::SceneData& sceneData)
 {
     if (assetId.isEmpty())
     {

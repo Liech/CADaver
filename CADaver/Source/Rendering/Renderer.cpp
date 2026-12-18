@@ -4,7 +4,6 @@
 #include "AssetRenderer.h"
 #include "Core/BulkView/BulkViewRAII.h"
 #include "Core/BulkView/SelectionViewRAII.h"
-#include "Core/Execution/GatedDatabase.h"
 #include "Core/Snapshot/AssetSnapshot.h"
 #include "Core/Snapshot/ProjectSnapshot.h"
 #include "Rendering/Overlay/CadExtrudePreviewRenderer.h"
@@ -20,11 +19,10 @@
 #include <imgui.h>
 #include <ImGuizmo.h>
 
-Renderer::Renderer(Vulcant::VulcantDevice& device, Vulcant::VulcantWindow& window, const glm::ivec2& resolution, GatedDatabase& gatedDatabase)
+Renderer::Renderer(Vulcant::VulcantDevice& device, Vulcant::VulcantWindow& window, const glm::ivec2& resolution)
   : device(device)
   , window(window)
   , resolution(resolution)
-  , gatedDatabase(gatedDatabase)
   , selectionOutlineRenderer(std::make_unique<SelectionOutlineRenderer>(device))
   , cadExtrudePreviewState(std::make_unique<CadExtrudePreviewState>())
   , cadExtrudePreviewRenderer(std::make_unique<CadExtrudePreviewRenderer>())
@@ -180,7 +178,7 @@ void Renderer::renderAsset(const AssetSnapshot& assetSnapshot, const ProjectSnap
 
     if (it != renderers.end() && it->second)
     {
-        it->second->render(*this, gatedDatabase, assetSnapshot, projectSnapshot, sceneData);
+        it->second->render(*this, assetSnapshot, projectSnapshot, sceneData);
     }
 }
 

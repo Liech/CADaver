@@ -185,7 +185,7 @@ void Cadaver::prepare()
     windows.setInput(gatedDatabase, defer);
     windows.open("Project");
 
-    renderer = std::make_unique<Renderer>(device, *window, resolution, gatedDatabase);
+    renderer = std::make_unique<Renderer>(device, *window, resolution);
     gatedDatabase.getCommandFactory().registerCommand("CaptureScreenshot", [this]() { return std::make_unique<CaptureScreenshotCommand>(*renderer); });
 
     topMenu           = std::make_unique<TopMenu>();

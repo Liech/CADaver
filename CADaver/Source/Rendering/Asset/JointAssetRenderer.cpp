@@ -522,7 +522,7 @@ void JointAssetRenderer::rebuildGeometry(const JointAsset& jointAsset)
     vertexCount = static_cast<uint32_t>(cachedVertices.size());
 }
 
-void JointAssetRenderer::render(Renderer& renderer, GatedDatabase&, const AssetSnapshot& assetSnapshot, const ProjectSnapshot& projectSnapshot, const Vulcant::Toolkit::SceneData& sceneData)
+void JointAssetRenderer::render(Renderer& renderer, const AssetSnapshot& assetSnapshot, const ProjectSnapshot& projectSnapshot, const Vulcant::Toolkit::SceneData& sceneData)
 {
     if (assetId.isEmpty())
     {

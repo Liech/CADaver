@@ -5,7 +5,6 @@
 #include "Resources/Texture/TextureAsset.h"
 #include "Core/Database/Database.h"
 #include "Core/Database/Project.h"
-#include "Core/Execution/GatedDatabase.h"
 #include "Core/BulkView/BulkViewRAII.h"
 #include "Core/Snapshot/AssetSnapshot.h"
 #include "Core/Snapshot/ProjectSnapshot.h"
@@ -48,7 +47,7 @@ void TextureAssetRenderer::setAsset(const CADacomb::GUID& newAssetId)
     dirty                 = true;
 }
 
-void TextureAssetRenderer::render(Renderer& renderer, GatedDatabase&, const AssetSnapshot& assetSnapshot, const ProjectSnapshot& projectSnapshot, const Vulcant::Toolkit::SceneData& sceneData)
+void TextureAssetRenderer::render(Renderer& renderer, const AssetSnapshot& assetSnapshot, const ProjectSnapshot& projectSnapshot, const Vulcant::Toolkit::SceneData& sceneData)
 {
     if (assetId.isEmpty())
     {

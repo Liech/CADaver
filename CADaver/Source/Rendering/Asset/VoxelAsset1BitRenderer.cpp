@@ -63,7 +63,7 @@ void VoxelAsset1BitRenderer::updateSelectionRaycast(Renderer& renderer, const As
     }
 }
 
-void VoxelAsset1BitRenderer::render(Renderer& renderer, GatedDatabase&, const AssetSnapshot& assetSnapshot, const ProjectSnapshot& projectSnapshot, const Vulcant::Toolkit::SceneData& worldSceneData)
+void VoxelAsset1BitRenderer::render(Renderer& renderer, const AssetSnapshot& assetSnapshot, const ProjectSnapshot& projectSnapshot, const Vulcant::Toolkit::SceneData& worldSceneData)
 {
     if (assetId.isEmpty())
     {

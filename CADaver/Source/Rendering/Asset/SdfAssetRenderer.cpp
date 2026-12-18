@@ -1,7 +1,6 @@
 ﻿#include "Rendering/Asset/SdfAssetRenderer.h"
 
 #include "Core/BulkView/BulkViewRAII.h"
-#include "Core/Execution/GatedDatabase.h"
 #include "Core/Snapshot/AssetSnapshot.h"
 #include "Core/Snapshot/ProjectSnapshot.h"
 #include "Geometry/Sdf/SdfAsset.h"
@@ -75,7 +74,7 @@ void SdfAssetRenderer::applyInputsFromNode(CADacomb::Sdf& targetSdf, const Polyg
     }
 }
 
-void SdfAssetRenderer::render(Renderer& renderer, GatedDatabase& gatedDatabase, const AssetSnapshot& assetSnapshot, const ProjectSnapshot& projectSnapshot, const Vulcant::Toolkit::SceneData& sceneData)
+void SdfAssetRenderer::render(Renderer& renderer, const AssetSnapshot& assetSnapshot, const ProjectSnapshot& projectSnapshot, const Vulcant::Toolkit::SceneData& sceneData)
 {
     if (assetId.isEmpty())
     {
@@ -96,16 +95,13 @@ void SdfAssetRenderer::render(Renderer& renderer, GatedDatabase& gatedDatabase, 
             resolvedSdf              = sdfAsset.getSdf();
             uploadedWorldTransform   = sdfAsset.getWorldTransform();
         }
-        Polyglot::Node bindingsRes = gatedDatabase.execute({
-          {      "type",   "GetSdfBindings" },
-          {   "version",                  1 },
-          { "assetGuid", assetId.toString() }
-        });
+        AssetDetailQuery detailQuery = assetSnapshot.getDetails();
 
         cachedIsAttachedChild = false;
-        if (bindingsRes.contains("type") && bindingsRes["type"].asString() == "GetSdfBindings")
+        if (detailQuery.isSuccess())
         {
-            cachedIsAttachedChild = bindingsRes.contains("isAttachedSdfChild") && bindingsRes["isAttachedSdfChild"].asBool();
+            const Polyglot::Node& bindingsRes = detailQuery.getData();
+            cachedIsAttachedChild             = bindingsRes.contains("isAttachedSdfChild") && bindingsRes["isAttachedSdfChild"].asBool();
             if (!cachedIsAttachedChild)
             {
                 if (bindingsRes.contains("formula"))

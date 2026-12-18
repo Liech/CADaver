@@ -26,7 +26,7 @@ class SdfAssetRenderer : public AssetRenderer
     virtual ~SdfAssetRenderer();
 
     virtual void setAsset(const CADacomb::GUID& assetId) override;
-    virtual void render(Renderer& renderer, GatedDatabase& gatedDatabase, const AssetSnapshot& assetSnapshot, const ProjectSnapshot& projectSnapshot, const Vulcant::Toolkit::SceneData& sceneData) override;
+    virtual void render(Renderer& renderer, const AssetSnapshot& assetSnapshot, const ProjectSnapshot& projectSnapshot, const Vulcant::Toolkit::SceneData& sceneData) override;
 
   private:
     static void applyInputsFromNode(CADacomb::Sdf& targetSdf, const Polyglot::Node& node);

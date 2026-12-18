@@ -109,7 +109,7 @@ void VoxelAsset8BitRenderer::syncColorTable(const ProjectSnapshot& projectSnapsh
     }
 }
 
-void VoxelAsset8BitRenderer::render(Renderer& renderer, GatedDatabase&, const AssetSnapshot& assetSnapshot, const ProjectSnapshot& projectSnapshot, const Vulcant::Toolkit::SceneData& worldSceneData)
+void VoxelAsset8BitRenderer::render(Renderer& renderer, const AssetSnapshot& assetSnapshot, const ProjectSnapshot& projectSnapshot, const Vulcant::Toolkit::SceneData& worldSceneData)
 {
     if (assetId.isEmpty())
     {

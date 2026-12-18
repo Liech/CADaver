@@ -10,4 +10,5 @@ class CurveSdfDetailsCollector : public AssetDetailsCollector
     virtual ~CurveSdfDetailsCollector();
 
     void populate(const Asset& asset, const Project& project, Polyglot::Node& target) const override;
+    void populate(const Asset& asset, const Database& database, Polyglot::Node& target) const override;
 };

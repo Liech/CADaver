@@ -15,7 +15,6 @@ class AssetRenderer;
 class AssetSnapshot;
 class CadExtrudePreviewRenderer;
 class CadExtrudePreviewState;
-class GatedDatabase;
 class ProjectSnapshot;
 class SelectionOutlineRenderer;
 
@@ -32,7 +31,7 @@ namespace Vulcant
 class Renderer
 {
   public:
-    Renderer(Vulcant::VulcantDevice& device, Vulcant::VulcantWindow& window, const glm::ivec2& resolution, GatedDatabase& gatedDatabase);
+    Renderer(Vulcant::VulcantDevice& device, Vulcant::VulcantWindow& window, const glm::ivec2& resolution);
     virtual ~Renderer();
 
     void setResolution(const glm::ivec2& resolution);
@@ -59,7 +58,6 @@ class Renderer
     Vulcant::VulcantDevice&                                  device;
     Vulcant::VulcantWindow&                                  window;
     glm::ivec2                                               resolution;
-    GatedDatabase&                                           gatedDatabase;
     std::unique_ptr<Vulcant::VulcantGraphicCommand>          drawCmd;
     std::unique_ptr<Vulcant::VulcantGraphicCommand>          uiCmdG;
     std::unique_ptr<Vulcant::VulcantUi>                      ui;

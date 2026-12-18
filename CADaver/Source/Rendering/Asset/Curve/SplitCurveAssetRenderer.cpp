@@ -381,7 +381,7 @@ void SplitCurveAssetRenderer::rebuildGeometry(const ProjectSnapshot& projectSnap
     oddCount  = static_cast<uint32_t>(oddVertices.size());
 }
 
-void SplitCurveAssetRenderer::render(Renderer& renderer, GatedDatabase&, const AssetSnapshot& assetSnapshot, const ProjectSnapshot& projectSnapshot, const Vulcant::Toolkit::SceneData& sceneData)
+void SplitCurveAssetRenderer::render(Renderer& renderer, const AssetSnapshot& assetSnapshot, const ProjectSnapshot& projectSnapshot, const Vulcant::Toolkit::SceneData& sceneData)
 {
     if (assetId.isEmpty())
     {

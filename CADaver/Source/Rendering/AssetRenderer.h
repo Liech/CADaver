@@ -9,7 +9,6 @@ namespace Vulcant
 }
 
 class AssetSnapshot;
-class GatedDatabase;
 class ProjectSnapshot;
 class Renderer;
 
@@ -21,6 +20,6 @@ class AssetRenderer
     virtual ~AssetRenderer();
 
     virtual void setAsset(const CADacomb::GUID& assetId);
-    virtual void render(Renderer& renderer, GatedDatabase& gatedDatabase, const AssetSnapshot& assetSnapshot, const ProjectSnapshot& projectSnapshot, const Vulcant::Toolkit::SceneData& sceneData) = 0;
+    virtual void render(Renderer& renderer, const AssetSnapshot& assetSnapshot, const ProjectSnapshot& projectSnapshot, const Vulcant::Toolkit::SceneData& sceneData) = 0;
     virtual void renderSelectionMask(Renderer& renderer, Vulcant::VulcantImage& maskImage, const Vulcant::Toolkit::SceneData& sceneData);
 };

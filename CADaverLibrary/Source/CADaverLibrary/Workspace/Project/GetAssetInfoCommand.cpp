@@ -69,7 +69,7 @@ Polyglot::Node GetAssetInfoCommand::execute(Database& database)
     std::unique_ptr<AssetDetailsCollector> collector = AssetDetailsFactory::getInstance().create(foundAsset->getType());
     if (collector)
     {
-        collector->populate(*foundAsset, database.getProject(), response);
+        collector->populate(*foundAsset, database, response);
     }
 
     return response;

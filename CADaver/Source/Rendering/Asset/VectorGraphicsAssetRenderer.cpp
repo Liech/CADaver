@@ -4,7 +4,6 @@
 #include "CADacomb/Geometry/VectorGraphics/Rasterizer/VectorGraphicsRasterizer.h"
 #include "CADacombRender/Texture/TextureImageConverter.h"
 #include "Resources/VectorGraphics/VectorGraphicsAsset.h"
-#include "Core/Execution/GatedDatabase.h"
 #include "Core/BulkView/BulkViewRAII.h"
 #include "Core/Snapshot/AssetSnapshot.h"
 #include "Core/Snapshot/ProjectSnapshot.h"
@@ -50,7 +49,7 @@ void VectorGraphicsAssetRenderer::setAsset(const CADacomb::GUID& newAssetId)
     dirty                 = true;
 }
 
-void VectorGraphicsAssetRenderer::render(Renderer& renderer, GatedDatabase&, const AssetSnapshot& assetSnapshot, const ProjectSnapshot& projectSnapshot, const Vulcant::Toolkit::SceneData& sceneData)
+void VectorGraphicsAssetRenderer::render(Renderer& renderer, const AssetSnapshot& assetSnapshot, const ProjectSnapshot& projectSnapshot, const Vulcant::Toolkit::SceneData& sceneData)
 {
     if (assetId.isEmpty())
     {

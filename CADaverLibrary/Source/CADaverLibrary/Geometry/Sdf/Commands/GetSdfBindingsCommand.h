@@ -18,8 +18,8 @@ class GetSdfBindingsCommand : public Command
     virtual void           setInput(const Polyglot::Node& node) override;
     virtual Polyglot::Node execute(Database& database) override;
 
-  private:
     static Polyglot::Node serializeSdfInputs(const CADacomb::Sdf& sdf);
 
+  private:
     CADacomb::GUID assetGuid;
 };

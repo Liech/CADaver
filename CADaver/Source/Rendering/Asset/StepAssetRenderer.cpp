@@ -286,7 +286,7 @@ void StepAssetRenderer::rebuildGeometry(const CadAsset& cadAsset, const CadFaceS
     outlineVertexCount = static_cast<uint32_t>(cachedOutlineVertices.size());
 }
 
-void StepAssetRenderer::render(Renderer& renderer, GatedDatabase&, const AssetSnapshot& assetSnapshot, const ProjectSnapshot& projectSnapshot, const Vulcant::Toolkit::SceneData& sceneData)
+void StepAssetRenderer::render(Renderer& renderer, const AssetSnapshot& assetSnapshot, const ProjectSnapshot& projectSnapshot, const Vulcant::Toolkit::SceneData& sceneData)
 {
     if (assetId.isEmpty())
     {
