@@ -42,30 +42,32 @@ class TriangulationAssetRenderer : public AssetRenderer
 {
   public:
     TriangulationAssetRenderer();
-    TriangulationAssetRenderer(std::shared_ptr<const TriangulationAsset> asset);
     virtual ~TriangulationAssetRenderer();
 
-    void setAsset(const std::shared_ptr<const Asset>& asset) override;
-    void render(Renderer& renderer, GatedDatabase& gatedDatabase, const ProjectSnapshot& projectSnapshot, const Vulcant::Toolkit::SceneData& sceneData) override;
+    void setAsset(const CADacomb::GUID& assetId) override;
+    void render(Renderer& renderer, GatedDatabase& gatedDatabase, const AssetSnapshot& assetSnapshot, const ProjectSnapshot& projectSnapshot, const Vulcant::Toolkit::SceneData& sceneData) override;
     void renderSelectionMask(Renderer& renderer, Vulcant::VulcantImage& maskImage, const Vulcant::Toolkit::SceneData& sceneData) override;
 
-    void rebuildVertices();
-
   private:
-    void                                     initializeResources(Renderer& renderer);
-    void                                     ensureModulePipeline(Renderer& renderer, TriangulationSurfaceModule& module);
-    void                                     ensureSelectionMaskPipeline(Renderer& renderer, Vulcant::VulcantImage& maskImage);
-    void                                     invalidatePipelines();
-    TriangulationSurfaceModule*              resolveActiveModule(const Renderer& renderer, const Asset*& outResource) const;
-    std::shared_ptr<const AnimationResource> resolveActiveAnimation(const Renderer& renderer) const;
-    void                                     rebuildVerticesAtTime(const std::shared_ptr<const TriangulationSkinningResource>& skinning,
-                                                                   const std::shared_ptr<const SkeletonAsset>&                 skeleton,
-                                                                   const std::shared_ptr<const AnimationResource>&             activeAnimation,
-                                                                   double                                                      animationTime,
-                                                                   const TriangleSubObjectSelection*                           triangleSelection);
-    void renderSkeletonOverlay(Renderer& renderer, const Vulcant::Toolkit::SceneData& sceneData, const std::shared_ptr<const AnimationResource>& activeAnimation, double currentTime);
+    void                        initializeResources(Renderer& renderer);
+    void                        ensureModulePipeline(Renderer& renderer, TriangulationSurfaceModule& module);
+    void                        ensureSelectionMaskPipeline(Renderer& renderer, Vulcant::VulcantImage& maskImage);
+    void                        invalidatePipelines();
+    TriangulationSurfaceModule* resolveAndUpdateActiveModule(Renderer& renderer, const AssetSnapshot& assetSnapshot, const ProjectSnapshot& projectSnapshot);
+    CADacomb::GUID              resolveActiveAnimationGuid(const ProjectSnapshot& projectSnapshot) const;
+    void                        rebuildVerticesAtTime(const TriangulationAsset&          triAsset,
+                                                      const TriangulationSkinningResource* skinning,
+                                                      const SkeletonAsset*               skeleton,
+                                                      const AnimationResource*           activeAnimation,
+                                                      double                             animationTime,
+                                                      const TriangleSubObjectSelection*  triangleSelection);
+    void renderSkeletonOverlay(Renderer& renderer, const ProjectSnapshot& projectSnapshot, const Vulcant::Toolkit::SceneData& sceneData, const CADacomb::GUID& activeAnimGuid, double currentTime);
 
-    std::shared_ptr<const TriangulationAsset>                               asset;
+    CADacomb::GUID                                                          assetId;
+    glm::dmat4                                                              uploadedWorldTransform = glm::dmat4(1.0);
+    size_t                                                                  lastTransformStateRev  = std::numeric_limits<size_t>::max();
+    size_t                                                                  lastModuleStateRev     = std::numeric_limits<size_t>::max();
+    TriangulationSurfaceModule*                                             lastActiveModule       = nullptr;
     std::vector<std::unique_ptr<TriangulationSurfaceModule>>                surfaceModules;
     std::unique_ptr<SkeletonOverlayRenderer>                                skeletonOverlayRenderer;
     std::unique_ptr<Vulcant::VulcantShader>                                 vertShader;

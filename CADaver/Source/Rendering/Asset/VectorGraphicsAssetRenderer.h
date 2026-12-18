@@ -28,19 +28,21 @@ class VectorGraphicsAssetRenderer : public AssetRenderer
 {
   public:
     VectorGraphicsAssetRenderer();
-    VectorGraphicsAssetRenderer(std::shared_ptr<const VectorGraphicsAsset> asset);
     virtual ~VectorGraphicsAssetRenderer();
 
-    void setAsset(const std::shared_ptr<const Asset>& asset) override;
-    void render(Renderer& renderer, GatedDatabase& gatedDatabase, const ProjectSnapshot& projectSnapshot, const Vulcant::Toolkit::SceneData& sceneData) override;
+    void setAsset(const CADacomb::GUID& assetId) override;
+    void render(Renderer& renderer, GatedDatabase& gatedDatabase, const AssetSnapshot& assetSnapshot, const ProjectSnapshot& projectSnapshot, const Vulcant::Toolkit::SceneData& sceneData) override;
 
   private:
     void initializeResources(Renderer& renderer);
-    void uploadQuadVertices();
-    void uploadRasterizedImage(Renderer& renderer);
+    void uploadQuadVertices(const VectorGraphicsAsset& vectorAsset);
+    void uploadRasterizedImage(Renderer& renderer, const VectorGraphicsAsset& vectorAsset);
     void rebuildPipeline(Renderer& renderer);
 
-    std::shared_ptr<const VectorGraphicsAsset>       asset;
+    CADacomb::GUID                                   assetId;
+    glm::dmat4                                       uploadedWorldTransform = glm::dmat4(1.0);
+    size_t                                           lastTransformStateRev  = std::numeric_limits<size_t>::max();
+    bool                                             hasRenderableContent   = false;
     std::unique_ptr<Vulcant::VulcantShader>          vertShader;
     std::unique_ptr<Vulcant::VulcantShader>          fragShader;
     std::unique_ptr<Vulcant::VulcantGraphicPipeline> pipeline;

@@ -19,7 +19,6 @@ namespace Vulcant
     class VulcantShader;
 }
 
-class Project;
 class Renderer;
 class SplitCurveAsset;
 
@@ -30,17 +29,18 @@ class SplitCurveAssetRenderer : public AssetRenderer
     SplitCurveAssetRenderer();
     virtual ~SplitCurveAssetRenderer();
 
-    void setAsset(const std::shared_ptr<const Asset>& asset) override;
-    void render(Renderer& renderer, GatedDatabase& gatedDatabase, const ProjectSnapshot& projectSnapshot, const Vulcant::Toolkit::SceneData& sceneData) override;
+    void setAsset(const CADacomb::GUID& assetId) override;
+    void render(Renderer& renderer, GatedDatabase& gatedDatabase, const AssetSnapshot& assetSnapshot, const ProjectSnapshot& projectSnapshot, const Vulcant::Toolkit::SceneData& sceneData) override;
 
   private:
     void initializeResources(Renderer& renderer);
     void ensurePipeline(Renderer& renderer);
     void invalidatePipeline();
-    void rebuildGeometry(const Project& project);
+    void rebuildGeometry(const ProjectSnapshot& projectSnapshot);
     void appendOutlineQuad(std::vector<Vulcant::Toolkit::MeshVertex>& target, const glm::vec3& p0, const glm::vec3& p1);
 
-    std::shared_ptr<const SplitCurveAsset>           asset;
+    CADacomb::GUID                                   assetId;
+    glm::dmat4                                       uploadedWorldTransform = glm::dmat4(1.0);
     std::unique_ptr<Vulcant::VulcantShader>          outlineVertShader;
     std::unique_ptr<Vulcant::VulcantShader>          outlineFragShader;
     std::unique_ptr<Vulcant::VulcantGraphicPipeline> outlinePipeline;

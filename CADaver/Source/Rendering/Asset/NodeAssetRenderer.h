@@ -6,6 +6,7 @@
 #include "Vulcant/Toolkit/SceneData.h"
 
 #include <glm/glm.hpp>
+#include <limits>
 #include <memory>
 #include <vector>
 
@@ -28,8 +29,8 @@ class NodeAssetRenderer : public AssetRenderer
     NodeAssetRenderer();
     virtual ~NodeAssetRenderer();
 
-    void setAsset(const std::shared_ptr<const Asset>& asset) override;
-    void render(Renderer& renderer, GatedDatabase& gatedDatabase, const ProjectSnapshot& projectSnapshot, const Vulcant::Toolkit::SceneData& sceneData) override;
+    void setAsset(const CADacomb::GUID& assetId) override;
+    void render(Renderer& renderer, GatedDatabase& gatedDatabase, const AssetSnapshot& assetSnapshot, const ProjectSnapshot& projectSnapshot, const Vulcant::Toolkit::SceneData& sceneData) override;
 
   private:
     void initializeResources(Renderer& renderer);
@@ -38,7 +39,9 @@ class NodeAssetRenderer : public AssetRenderer
     void buildGeometry();
     void appendOutlineQuad(const glm::vec3& p0, const glm::vec3& p1);
 
-    std::shared_ptr<const NodeAsset>                 asset;
+    CADacomb::GUID                                   assetId;
+    glm::dmat4                                       uploadedWorldTransform = glm::dmat4(1.0);
+    size_t                                           lastTransformStateRev  = std::numeric_limits<size_t>::max();
     std::unique_ptr<Vulcant::VulcantShader>          outlineVertShader;
     std::unique_ptr<Vulcant::VulcantShader>          outlineFragShader;
     std::unique_ptr<Vulcant::VulcantGraphicPipeline> outlinePipeline;

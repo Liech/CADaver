@@ -14,7 +14,8 @@
 #include "Physics/Joint/JointBreakResource.h"
 #include "Physics/Joint/JointLimitResource.h"
 #include "Physics/Joint/JointMotorResource.h"
-#include "Core/Database/Project.h"
+#include "Core/BulkView/BulkViewRAII.h"
+#include "Core/Snapshot/AssetSnapshot.h"
 #include "Core/Snapshot/ProjectSnapshot.h"
 #include "Rendering/Renderer.h"
 #include "Vulcant/Interface/Graphic/VulcantCullMode.h"
@@ -44,10 +45,11 @@ JointAssetRenderer::~JointAssetRenderer()
     invalidatePipeline();
 }
 
-void JointAssetRenderer::setAsset(const std::shared_ptr<const Asset>& newAsset)
+void JointAssetRenderer::setAsset(const CADacomb::GUID& newAssetId)
 {
-    asset = std::dynamic_pointer_cast<const JointAsset>(newAsset);
-    dirty = true;
+    assetId           = newAssetId;
+    lastStateRevision = std::numeric_limits<size_t>::max();
+    dirty             = true;
 }
 
 void JointAssetRenderer::initializeResources(Renderer& renderer)
@@ -93,7 +95,7 @@ void JointAssetRenderer::invalidatePipeline()
     outlinePipeline.reset();
 }
 
-void JointAssetRenderer::resolveJointState(const Project& project)
+void JointAssetRenderer::resolveJointState(const ProjectSnapshot& projectSnapshot, const JointAsset& jointAsset)
 {
     for (size_t i = 0; i < 6; i++)
     {
@@ -103,12 +105,7 @@ void JointAssetRenderer::resolveJointState(const Project& project)
     }
     breakable = false;
 
-    if (!asset)
-    {
-        return;
-    }
-
-    CADacomb::Physics::JointPreset preset = asset->getPreset();
+    CADacomb::Physics::JointPreset preset = jointAsset.getPreset();
     if (preset == CADacomb::Physics::JointPreset::Hinge)
     {
         hardLimits[CADacomb::Physics::jointAxisIndex(CADacomb::Physics::JointAxis::AngularZ)] = CADacomb::Physics::HardLimit::makeFree();
@@ -137,44 +134,38 @@ void JointAssetRenderer::resolveJointState(const Project& project)
         }
     }
 
-    std::shared_ptr<const CADacomb::SceneGraph::SceneGraph> graph = project.getSceneGraph().lock();
-    if (!graph)
+    for (const ConnectionSnapshot& conn : projectSnapshot.getOutgoingConnections(assetId, CADacomb::SceneGraph::ConnectionMode::Link))
     {
-        return;
-    }
-
-    const CADacomb::GUID& jointId = asset->getId();
-    for (const std::weak_ptr<const CADacomb::SceneGraph::PortConnection>& weakConn : graph->getConnections(jointId))
-    {
-        std::shared_ptr<const CADacomb::SceneGraph::PortConnection> conn = weakConn.lock();
-        if (!conn || conn->getMode() != CADacomb::SceneGraph::ConnectionMode::Link || conn->getParentNodeId() != jointId)
+        std::optional<AssetSnapshot> linkedSnap = projectSnapshot.findAsset(conn.getChildNodeId());
+        if (!linkedSnap.has_value())
+        {
+            continue;
+        }
+        std::unique_ptr<BulkViewRAII> linkedView = linkedSnap->getBulkView();
+        if (!linkedView)
         {
             continue;
         }
 
-        std::shared_ptr<const Asset> linked = project.getAsset(conn->getChildNodeId());
-        if (!linked)
+        if (linkedView->isType<JointLimitResource>())
         {
-            continue;
-        }
-
-        if (auto limitRes = std::dynamic_pointer_cast<const JointLimitResource>(linked))
-        {
-            size_t idx      = CADacomb::Physics::jointAxisIndex(limitRes->getAxis());
-            hardLimits[idx] = limitRes->getHardLimit();
-            if (limitRes->getSoftLimit().isEnabled())
+            const JointLimitResource& limitRes = linkedView->get<JointLimitResource>();
+            size_t                    idx      = CADacomb::Physics::jointAxisIndex(limitRes.getAxis());
+            hardLimits[idx]                    = limitRes.getHardLimit();
+            if (limitRes.getSoftLimit().isEnabled())
             {
-                softLimits[idx] = limitRes->getSoftLimit();
+                softLimits[idx] = limitRes.getSoftLimit();
             }
         }
-        else if (auto motorRes = std::dynamic_pointer_cast<const JointMotorResource>(linked))
+        else if (linkedView->isType<JointMotorResource>())
         {
-            size_t idx  = CADacomb::Physics::jointAxisIndex(motorRes->getAxis());
-            motors[idx] = motorRes->getMotor();
+            const JointMotorResource& motorRes = linkedView->get<JointMotorResource>();
+            size_t                    idx      = CADacomb::Physics::jointAxisIndex(motorRes.getAxis());
+            motors[idx]                        = motorRes.getMotor();
         }
-        else if (auto breakRes = std::dynamic_pointer_cast<const JointBreakResource>(linked))
+        else if (linkedView->isType<JointBreakResource>())
         {
-            const CADacomb::Physics::JointBreakConfig& cfg = breakRes->getBreakConfig();
+            const CADacomb::Physics::JointBreakConfig& cfg = linkedView->get<JointBreakResource>().getBreakConfig();
             if (cfg.isEnabled() && (cfg.getMaxForce() > 0.0 || cfg.getMaxTorque() > 0.0))
             {
                 breakable = true;
@@ -183,14 +174,10 @@ void JointAssetRenderer::resolveJointState(const Project& project)
     }
 }
 
-std::string JointAssetRenderer::buildStateSignature() const
+std::string JointAssetRenderer::buildStateSignature(const JointAsset& jointAsset) const
 {
-    if (!asset)
-    {
-        return "";
-    }
     std::ostringstream ss;
-    ss << static_cast<int>(asset->getPreset()) << '|' << static_cast<int>(asset->getSwingType()) << '|' << (asset->isEnabled() ? 1 : 0) << '|' << (breakable ? 1 : 0);
+    ss << static_cast<int>(jointAsset.getPreset()) << '|' << static_cast<int>(jointAsset.getSwingType()) << '|' << (jointAsset.isEnabled() ? 1 : 0) << '|' << (breakable ? 1 : 0);
     for (size_t i = 0; i < 6; i++)
     {
         ss << '|' << static_cast<int>(hardLimits[i].getMode()) << ',' << hardLimits[i].getMin() << ',' << hardLimits[i].getMax();
@@ -420,7 +407,7 @@ void JointAssetRenderer::appendAngularAxis(int axisIndex, const glm::vec3& rotAx
     }
 }
 
-void JointAssetRenderer::appendSwingLimitEnvelope()
+void JointAssetRenderer::appendSwingLimitEnvelope(const JointAsset& jointAsset)
 {
     const CADacomb::Physics::HardLimit& swingY = hardLimits[CADacomb::Physics::jointAxisIndex(CADacomb::Physics::JointAxis::AngularY)];
     const CADacomb::Physics::HardLimit& swingZ = hardLimits[CADacomb::Physics::jointAxisIndex(CADacomb::Physics::JointAxis::AngularZ)];
@@ -437,7 +424,7 @@ void JointAssetRenderer::appendSwingLimitEnvelope()
     for (int side = -1; side <= 1; side += 2)
     {
         float xPos = xBase * static_cast<float>(side);
-        if (asset->getSwingType() == CADacomb::Physics::JointSwingType::Pyramid)
+        if (jointAsset.getSwingType() == CADacomb::Physics::JointSwingType::Pyramid)
         {
             glm::vec3 c0(xPos, rY, rZ);
             glm::vec3 c1(xPos, -rY, rZ);
@@ -472,15 +459,10 @@ void JointAssetRenderer::appendSwingLimitEnvelope()
     }
 }
 
-void JointAssetRenderer::rebuildGeometry()
+void JointAssetRenderer::rebuildGeometry(const JointAsset& jointAsset)
 {
     cachedVertices.clear();
     vertexCount = 0;
-
-    if (!asset)
-    {
-        return;
-    }
 
     // Centered pivot hub and symmetric XYZ crosshair at (0,0,0)
     appendOctahedron(0.075f);
@@ -488,7 +470,7 @@ void JointAssetRenderer::rebuildGeometry()
     appendOutlineQuad(glm::vec3(0.0f, -0.11f, 0.0f), glm::vec3(0.0f, 0.11f, 0.0f));
     appendOutlineQuad(glm::vec3(0.0f, 0.0f, -0.11f), glm::vec3(0.0f, 0.0f, 0.11f));
 
-    if (!asset->isEnabled())
+    if (!jointAsset.isEnabled())
     {
         float xLen = 0.18f;
         appendOutlineQuad(glm::vec3(-xLen, -xLen, 0.0f), glm::vec3(xLen, xLen, 0.0f));
@@ -529,7 +511,7 @@ void JointAssetRenderer::rebuildGeometry()
     appendAngularAxis(3, glm::vec3(1.0f, 0.0f, 0.0f), glm::vec3(0.0f, 1.0f, 0.0f), glm::vec3(0.0f, 0.0f, 1.0f));
     if (useSwingEnvelope)
     {
-        appendSwingLimitEnvelope();
+        appendSwingLimitEnvelope(jointAsset);
     }
     else
     {
@@ -540,9 +522,9 @@ void JointAssetRenderer::rebuildGeometry()
     vertexCount = static_cast<uint32_t>(cachedVertices.size());
 }
 
-void JointAssetRenderer::render(Renderer& renderer, GatedDatabase&, const ProjectSnapshot& projectSnapshot, const Vulcant::Toolkit::SceneData& sceneData)
+void JointAssetRenderer::render(Renderer& renderer, GatedDatabase&, const AssetSnapshot& assetSnapshot, const ProjectSnapshot& projectSnapshot, const Vulcant::Toolkit::SceneData& sceneData)
 {
-    if (!asset)
+    if (assetId.isEmpty())
     {
         return;
     }
@@ -565,24 +547,38 @@ void JointAssetRenderer::render(Renderer& renderer, GatedDatabase&, const Projec
         lastResolution = targetRes;
     }
 
-    resolveJointState(renderer.getProject());
-    std::string signature = buildStateSignature();
-    if (dirty || signature != lastSignature)
+    size_t currentStateRev = projectSnapshot.getStateRevision();
+    if (dirty || currentStateRev != lastStateRevision)
     {
-        rebuildGeometry();
-        if (vertexCount > 0)
+        std::unique_ptr<BulkViewRAII> view = assetSnapshot.getBulkView();
+        if (!view || !view->isType<JointAsset>())
         {
-            vertexBuffer = renderer.getDevice().createVertexBuffer(vertexCount, sizeof(Vulcant::Toolkit::MeshVertex), false);
-            vertexBuffer->uploadToGPU(cachedVertices.data(), vertexCount, 0);
-            uint32_t indirectCmd[4] = { vertexCount, 1u, 0u, 0u };
-            indirectBuffer->uploadToGPU(indirectCmd, 1);
+            return;
         }
-        else
+        const JointAsset& jointAsset = view->get<JointAsset>();
+        uploadedWorldTransform       = jointAsset.getWorldTransform();
+        uploadedEnabled              = jointAsset.isEnabled();
+        lastStateRevision            = currentStateRev;
+
+        resolveJointState(projectSnapshot, jointAsset);
+        std::string signature = buildStateSignature(jointAsset);
+        if (dirty || signature != lastSignature)
         {
-            vertexBuffer.reset();
+            rebuildGeometry(jointAsset);
+            if (vertexCount > 0)
+            {
+                vertexBuffer = renderer.getDevice().createVertexBuffer(vertexCount, sizeof(Vulcant::Toolkit::MeshVertex), false);
+                vertexBuffer->uploadToGPU(cachedVertices.data(), vertexCount, 0);
+                uint32_t indirectCmd[4] = { vertexCount, 1u, 0u, 0u };
+                indirectBuffer->uploadToGPU(indirectCmd, 1);
+            }
+            else
+            {
+                vertexBuffer.reset();
+            }
+            dirty         = false;
+            lastSignature = signature;
         }
-        dirty         = false;
-        lastSignature = signature;
     }
 
     if (vertexCount == 0 || !vertexBuffer || !drawCmd)
@@ -590,13 +586,13 @@ void JointAssetRenderer::render(Renderer& renderer, GatedDatabase&, const Projec
         return;
     }
 
-    bool               isSelected = projectSnapshot.isAssetSelected(asset->getId());
-    glm::vec3          baseColor  = asset->isEnabled() ? glm::vec3(0.20f, 0.85f, 0.85f) : glm::vec3(0.45f, 0.45f, 0.45f);
+    bool               isSelected = assetSnapshot.isSelected();
+    glm::vec3          baseColor  = uploadedEnabled ? glm::vec3(0.20f, 0.85f, 0.85f) : glm::vec3(0.45f, 0.45f, 0.45f);
     glm::vec3          color      = isSelected ? glm::vec3(1.0f, 0.58f, 0.08f) : baseColor;
     AssetOutlineParams outlineParams;
     outlineParams.lineColor    = glm::vec4(color, 1.0f);
     outlineParams.viewportSize = glm::vec2(targetRes);
-    outlineParams.setTransformation(asset->getWorldTransform());
+    outlineParams.setTransformation(uploadedWorldTransform);
 
     sceneDataUbo->uploadToGPU(&sceneData, 1);
     outlineParamsUbo->uploadToGPU(&outlineParams, 1);

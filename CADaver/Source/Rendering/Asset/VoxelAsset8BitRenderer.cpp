@@ -1,24 +1,19 @@
 ﻿#include "VoxelAsset8BitRenderer.h"
 
+#include "Core/BulkView/BulkViewRAII.h"
+#include "Core/BulkView/SelectionViewRAII.h"
+#include "Core/Snapshot/AssetSnapshot.h"
+#include "Core/Snapshot/ProjectSnapshot.h"
 #include "Geometry/Voxel/VoxelAsset8Bit.h"
+#include "Geometry/Voxel/VoxelSubObjectSelection.h"
+#include "Rendering/Renderer.h"
 #include "Resources/ColorTable/ColorTableResource.h"
 #include "Workspace/Preferences/SVOPreferences.h"
-#include "Core/Database/Project.h"
-#include "Workspace/Selection/Selection.h"
 #include "Workspace/Selection/SelectionEntry.h"
-#include "Geometry/Voxel/VoxelSubObjectSelection.h"
-#include "Core/Execution/GatedDatabase.h"
-#include "Core/Snapshot/ProjectSnapshot.h"
-#include "Rendering/Renderer.h"
 
 #include <cstdint>
 
 VoxelAsset8BitRenderer::VoxelAsset8BitRenderer() {}
-
-VoxelAsset8BitRenderer::VoxelAsset8BitRenderer(std::shared_ptr<const VoxelAsset8Bit> assetInput)
-  : asset(std::move(assetInput))
-{
-}
 
 VoxelAsset8BitRenderer::~VoxelAsset8BitRenderer()
 {
@@ -27,16 +22,17 @@ VoxelAsset8BitRenderer::~VoxelAsset8BitRenderer()
     tetraRaycastRenderer.reset();
 }
 
-void VoxelAsset8BitRenderer::setAsset(const std::shared_ptr<const Asset>& newAsset)
+void VoxelAsset8BitRenderer::setAsset(const CADacomb::GUID& newAssetId)
 {
-    asset = std::dynamic_pointer_cast<const VoxelAsset8Bit>(newAsset);
-    dirty = true;
+    assetId               = newAssetId;
+    lastTransformStateRev = std::numeric_limits<size_t>::max();
+    hasUploadedSvo        = false;
+    dirty                 = true;
 }
 
-void VoxelAsset8BitRenderer::updateSelectionRaycast(Renderer& renderer)
+void VoxelAsset8BitRenderer::updateSelectionRaycast(Renderer& renderer, const AssetSnapshot& assetSnapshot, const ProjectSnapshot& projectSnapshot)
 {
-    const Selection& selection                = renderer.getSelection();
-    size_t           currentSelectionRevision = selection.getRevision();
+    size_t currentSelectionRevision = projectSnapshot.getSelectionRevision();
 
     if (currentSelectionRevision == lastSelectionRevision && !dirty)
     {
@@ -46,13 +42,13 @@ void VoxelAsset8BitRenderer::updateSelectionRaycast(Renderer& renderer)
     lastSelectionRevision   = currentSelectionRevision;
     hasSelectionRaycastData = false;
 
-    const SelectionEntry* entry = selection.findEntry(asset->getId());
-    if (!entry)
+    std::unique_ptr<SelectionViewRAII> selectionView = assetSnapshot.getSelectionView();
+    if (!selectionView)
     {
         return;
     }
 
-    for (const auto& subObj : entry->getSubObjects())
+    for (const auto& subObj : selectionView->get().getSubObjects())
     {
         auto voxelSub = std::dynamic_pointer_cast<const VoxelSubObjectSelection>(subObj);
         if (voxelSub && !voxelSub->isEmpty())
@@ -68,52 +64,54 @@ void VoxelAsset8BitRenderer::updateSelectionRaycast(Renderer& renderer)
     }
 }
 
-void VoxelAsset8BitRenderer::syncColorTable(Renderer& renderer, bool forceUpload)
+void VoxelAsset8BitRenderer::syncColorTable(const ProjectSnapshot& projectSnapshot, bool forceUpload)
 {
-    const Project& project = renderer.getProject();
-    auto           linked  = std::dynamic_pointer_cast<const ColorTableResource>(project.getLinkedAsset(asset->getId(), "ColorTable"));
+    std::optional<AssetSnapshot> linkedSnap = projectSnapshot.findLinkedAsset(assetId, "ColorTable");
+    bool                         candidate  = linkedSnap.has_value() && linkedSnap->isVisible();
+    CADacomb::GUID               guid       = candidate ? linkedSnap->getId() : CADacomb::GUID();
+    size_t                       revision   = candidate ? linkedSnap->getRevision() : 0;
 
-    bool           active   = linked && linked->getVisible() && !linked->getColorTable().isEmpty();
-    CADacomb::GUID guid     = active ? linked->getId() : CADacomb::GUID();
-    size_t         revision = active ? linked->getRevision() : 0;
-
-    if (!forceUpload && active == lastColorTableActive && guid == lastColorTableGuid && revision == lastColorTableRevision)
+    if (!forceUpload && candidate == lastColorTableActive && guid == lastColorTableGuid && revision == lastColorTableRevision)
     {
         return;
     }
 
-    lastColorTableActive   = active;
     lastColorTableGuid     = guid;
     lastColorTableRevision = revision;
 
-    if (raycastRenderer)
+    if (candidate)
     {
-        if (active)
+        std::unique_ptr<BulkViewRAII> colorView = linkedSnap->getBulkView();
+        if (colorView && colorView->isType<ColorTableResource>() && !colorView->get<ColorTableResource>().getColorTable().isEmpty())
         {
-            raycastRenderer->setColorTable(linked->getColorTable());
-        }
-        else
-        {
-            raycastRenderer->clearColorTable();
+            lastColorTableActive = true;
+            const auto& table    = colorView->get<ColorTableResource>().getColorTable();
+            if (raycastRenderer)
+            {
+                raycastRenderer->setColorTable(table);
+            }
+            if (tetraRaycastRenderer)
+            {
+                tetraRaycastRenderer->setColorTable(table);
+            }
+            return;
         }
     }
 
+    lastColorTableActive = false;
+    if (raycastRenderer)
+    {
+        raycastRenderer->clearColorTable();
+    }
     if (tetraRaycastRenderer)
     {
-        if (active)
-        {
-            tetraRaycastRenderer->setColorTable(linked->getColorTable());
-        }
-        else
-        {
-            tetraRaycastRenderer->clearColorTable();
-        }
+        tetraRaycastRenderer->clearColorTable();
     }
 }
 
-void VoxelAsset8BitRenderer::render(Renderer& renderer, GatedDatabase&, const ProjectSnapshot& projectSnapshot, const Vulcant::Toolkit::SceneData& worldSceneData)
+void VoxelAsset8BitRenderer::render(Renderer& renderer, GatedDatabase&, const AssetSnapshot& assetSnapshot, const ProjectSnapshot& projectSnapshot, const Vulcant::Toolkit::SceneData& worldSceneData)
 {
-    if (!asset || !asset->hasSVO())
+    if (assetId.isEmpty())
     {
         return;
     }
@@ -140,7 +138,8 @@ void VoxelAsset8BitRenderer::render(Renderer& renderer, GatedDatabase&, const Pr
     }
 
     const glm::vec3 baseMeshColor(0.6f, 0.75f, 0.9f);
-    uint32_t        maxDepth = (svoPrefs.getMaxDepth() > 0) ? static_cast<uint32_t>(svoPrefs.getMaxDepth()) : 0u;
+    uint32_t        maxDepth        = (svoPrefs.getMaxDepth() > 0) ? static_cast<uint32_t>(svoPrefs.getMaxDepth()) : 0u;
+    size_t          currentStateRev = projectSnapshot.getStateRevision();
 
     if (renderMode == 1)
     {
@@ -152,24 +151,47 @@ void VoxelAsset8BitRenderer::render(Renderer& renderer, GatedDatabase&, const Pr
             forceColorTable      = true;
         }
 
-        if (dirty || asset->getRevision() != lastRevision || lastRebuildCounter != svoPrefs.getRebuildCounter())
+        bool needsUpload    = dirty || assetSnapshot.getRevision() != lastRevision || lastRebuildCounter != svoPrefs.getRebuildCounter();
+        bool needsTransform = currentStateRev != lastTransformStateRev;
+        if (needsUpload || needsTransform)
         {
-            tetraRaycastRenderer->uploadSVO(asset->getSVO(), asset->getAABB(), 4u);
-            dirty              = false;
-            lastRevision       = asset->getRevision();
-            lastRebuildCounter = svoPrefs.getRebuildCounter();
+            std::unique_ptr<BulkViewRAII> view = assetSnapshot.getBulkView();
+            if (!view || !view->isType<VoxelAsset8Bit>())
+            {
+                return;
+            }
+            const VoxelAsset8Bit& voxelAsset = view->get<VoxelAsset8Bit>();
+            uploadedWorldTransform           = voxelAsset.getWorldTransform();
+            uploadedAABB                     = voxelAsset.getAABB();
+            lastTransformStateRev            = currentStateRev;
+            hasUploadedSvo                   = voxelAsset.hasSVO();
+            if (needsUpload)
+            {
+                if (hasUploadedSvo)
+                {
+                    tetraRaycastRenderer->uploadSVO(voxelAsset.getSVO(), uploadedAABB, 4u);
+                }
+                dirty              = false;
+                lastRevision       = assetSnapshot.getRevision();
+                lastRebuildCounter = svoPrefs.getRebuildCounter();
+            }
         }
 
-        syncColorTable(renderer, forceColorTable);
+        if (!hasUploadedSvo)
+        {
+            return;
+        }
+
+        syncColorTable(projectSnapshot, forceColorTable);
 
         float elapsedSeconds = std::chrono::duration<float>(std::chrono::steady_clock::now() - wobbleStartTime).count();
-        tetraRaycastRenderer->deformSine(asset->getAABB(), elapsedSeconds, 0.08f);
+        tetraRaycastRenderer->deformSine(uploadedAABB, elapsedSeconds, 0.08f);
         tetraRaycastRenderer->render(renderer.getColor(),
                                      renderer.getNormal(),
                                      renderer.getDepth(),
                                      worldSceneData,
-                                     asset->getAABB(),
-                                     asset->getWorldTransform(),
+                                     uploadedAABB,
+                                     uploadedWorldTransform,
                                      baseMeshColor,
                                      static_cast<float>(svoPrefs.getMinPixelSize()),
                                      maxDepth);
@@ -183,17 +205,40 @@ void VoxelAsset8BitRenderer::render(Renderer& renderer, GatedDatabase&, const Pr
         forceColorTable = true;
     }
 
-    updateSelectionRaycast(renderer);
+    updateSelectionRaycast(renderer, assetSnapshot, projectSnapshot);
 
-    if (dirty || asset->getRevision() != lastRevision || lastRebuildCounter != svoPrefs.getRebuildCounter())
+    bool needsUpload    = dirty || assetSnapshot.getRevision() != lastRevision || lastRebuildCounter != svoPrefs.getRebuildCounter();
+    bool needsTransform = currentStateRev != lastTransformStateRev;
+    if (needsUpload || needsTransform)
     {
-        raycastRenderer->uploadSVO(asset->getSVO());
-        dirty              = false;
-        lastRevision       = asset->getRevision();
-        lastRebuildCounter = svoPrefs.getRebuildCounter();
+        std::unique_ptr<BulkViewRAII> view = assetSnapshot.getBulkView();
+        if (!view || !view->isType<VoxelAsset8Bit>())
+        {
+            return;
+        }
+        const VoxelAsset8Bit& voxelAsset = view->get<VoxelAsset8Bit>();
+        uploadedWorldTransform           = voxelAsset.getWorldTransform();
+        uploadedAABB                     = voxelAsset.getAABB();
+        lastTransformStateRev            = currentStateRev;
+        hasUploadedSvo                   = voxelAsset.hasSVO();
+        if (needsUpload)
+        {
+            if (hasUploadedSvo)
+            {
+                raycastRenderer->uploadSVO(voxelAsset.getSVO());
+            }
+            dirty              = false;
+            lastRevision       = assetSnapshot.getRevision();
+            lastRebuildCounter = svoPrefs.getRebuildCounter();
+        }
     }
 
-    syncColorTable(renderer, forceColorTable);
+    if (!hasUploadedSvo)
+    {
+        return;
+    }
+
+    syncColorTable(projectSnapshot, forceColorTable);
 
     if (hasSelectionRaycastData && selectionRaycastRenderer)
     {
@@ -201,8 +246,8 @@ void VoxelAsset8BitRenderer::render(Renderer& renderer, GatedDatabase&, const Pr
                                          renderer.getNormal(),
                                          renderer.getDepth(),
                                          worldSceneData,
-                                         asset->getAABB(),
-                                         asset->getWorldTransform(),
+                                         uploadedAABB,
+                                         uploadedWorldTransform,
                                          glm::vec3(1.0f, 0.55f, 0.05f),
                                          static_cast<float>(svoPrefs.getMinPixelSize()),
                                          maxDepth);
@@ -212,8 +257,8 @@ void VoxelAsset8BitRenderer::render(Renderer& renderer, GatedDatabase&, const Pr
                             renderer.getNormal(),
                             renderer.getDepth(),
                             worldSceneData,
-                            asset->getAABB(),
-                            asset->getWorldTransform(),
+                            uploadedAABB,
+                            uploadedWorldTransform,
                             baseMeshColor,
                             static_cast<float>(svoPrefs.getMinPixelSize()),
                             maxDepth);

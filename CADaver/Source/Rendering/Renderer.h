@@ -8,16 +8,15 @@
 #include <glm/glm.hpp>
 #include <map>
 #include <memory>
+#include <string>
 #include <vector>
 
-class Asset;
 class AssetRenderer;
+class AssetSnapshot;
 class CadExtrudePreviewRenderer;
 class CadExtrudePreviewState;
 class GatedDatabase;
-class Project;
 class ProjectSnapshot;
-class Selection;
 class SelectionOutlineRenderer;
 
 namespace Vulcant
@@ -45,16 +44,14 @@ class Renderer
     Vulcant::VulcantImage&   getColor() const;
     Vulcant::VulcantImage&   getDepth() const;
     Vulcant::VulcantImage&   getNormal() const;
-    Vulcant::VulcantImage&   getResult() const;
-    const Project&          getProject() const;
-    const Selection&        getSelection() const;
+    Vulcant::VulcantImage&  getResult() const;
     CadExtrudePreviewState& getCadExtrudePreviewState();
 
   private:
     void clear(const ProjectSnapshot& projectSnapshot);
-    void renderAsset(const std::shared_ptr<const Asset>& asset, const ProjectSnapshot& projectSnapshot, const Vulcant::Toolkit::SceneData& sceneData);
+    void renderAsset(const AssetSnapshot& assetSnapshot, const ProjectSnapshot& projectSnapshot, const Vulcant::Toolkit::SceneData& sceneData);
     void renderSelectionOutlines(const ProjectSnapshot& projectSnapshot, const Vulcant::Toolkit::SceneData& sceneData);
-    void pruneRenderers(const std::vector<std::shared_ptr<const Asset>>& activeAssets);
+    void pruneRenderers(const ProjectSnapshot& projectSnapshot);
     void renderUi();
     void recordClearPass(const ProjectSnapshot& projectSnapshot);
     void recordUiCommand();
@@ -74,5 +71,5 @@ class Renderer
     std::unique_ptr<CadExtrudePreviewState>                  cadExtrudePreviewState;
     std::unique_ptr<CadExtrudePreviewRenderer>               cadExtrudePreviewRenderer;
     std::map<CADacomb::GUID, std::shared_ptr<AssetRenderer>> renderers;
-    std::map<CADacomb::GUID, std::weak_ptr<const Asset>>     rendererAssets;
+    std::map<CADacomb::GUID, std::string>                    rendererTypes;
 };

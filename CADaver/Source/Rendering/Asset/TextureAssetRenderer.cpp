@@ -6,6 +6,8 @@
 #include "Core/Database/Database.h"
 #include "Core/Database/Project.h"
 #include "Core/Execution/GatedDatabase.h"
+#include "Core/BulkView/BulkViewRAII.h"
+#include "Core/Snapshot/AssetSnapshot.h"
 #include "Core/Snapshot/ProjectSnapshot.h"
 #include "Rendering/Renderer.h"
 #include "Texture/TextureQuad_frag.h"
@@ -24,11 +26,6 @@
 
 TextureAssetRenderer::TextureAssetRenderer() {}
 
-TextureAssetRenderer::TextureAssetRenderer(std::shared_ptr<const TextureAsset> assetInput)
-  : asset(std::move(assetInput))
-{
-}
-
 TextureAssetRenderer::~TextureAssetRenderer()
 {
     if (drawCmd)
@@ -43,21 +40,23 @@ TextureAssetRenderer::~TextureAssetRenderer()
     textureImage.reset();
 }
 
-void TextureAssetRenderer::setAsset(const std::shared_ptr<const Asset>& newAsset)
+void TextureAssetRenderer::setAsset(const CADacomb::GUID& newAssetId)
 {
-    asset = std::dynamic_pointer_cast<const TextureAsset>(newAsset);
-    dirty = true;
+    assetId               = newAssetId;
+    lastTransformStateRev = std::numeric_limits<size_t>::max();
+    hasUploadedTexture    = false;
+    dirty                 = true;
 }
 
-void TextureAssetRenderer::render(Renderer& renderer, GatedDatabase&, const ProjectSnapshot& projectSnapshot, const Vulcant::Toolkit::SceneData& sceneData)
+void TextureAssetRenderer::render(Renderer& renderer, GatedDatabase&, const AssetSnapshot& assetSnapshot, const ProjectSnapshot& projectSnapshot, const Vulcant::Toolkit::SceneData& sceneData)
 {
-    if (!asset)
+    if (assetId.isEmpty())
     {
         return;
     }
 
-    std::shared_ptr<const TextureResource> texResource = renderer.getProject().getLinkedTexture(asset->getId());
-    if (!texResource || texResource->getTexture().isEmpty())
+    std::optional<AssetSnapshot> linkedTexSnap = projectSnapshot.findLinkedAsset(assetId, "Texture");
+    if (!linkedTexSnap.has_value())
     {
         return;
     }
@@ -67,15 +66,43 @@ void TextureAssetRenderer::render(Renderer& renderer, GatedDatabase&, const Proj
         initializeResources(renderer);
     }
 
-    bool textureChanged = (texResource->getId() != lastTextureGuid) || (texResource->getRevision() != lastTextureRevision);
-    if (dirty || asset->getRevision() != lastRevision || textureChanged)
+    size_t currentStateRev = projectSnapshot.getStateRevision();
+    bool   textureChanged  = (linkedTexSnap->getId() != lastTextureGuid) || (linkedTexSnap->getRevision() != lastTextureRevision);
+    bool   needsUpload     = dirty || assetSnapshot.getRevision() != lastRevision || textureChanged;
+    bool   needsTransform  = currentStateRev != lastTransformStateRev;
+
+    if (needsUpload || needsTransform)
     {
-        uploadQuadVertices();
-        uploadTextureImage(renderer, *texResource);
-        lastRevision        = asset->getRevision();
-        lastTextureGuid     = texResource->getId();
-        lastTextureRevision = texResource->getRevision();
-        dirty               = false;
+        std::unique_ptr<BulkViewRAII> assetView = assetSnapshot.getBulkView();
+        if (!assetView || !assetView->isType<TextureAsset>())
+        {
+            return;
+        }
+        const TextureAsset& textureAsset = assetView->get<TextureAsset>();
+        uploadedWorldTransform           = textureAsset.getWorldTransform();
+        lastTransformStateRev            = currentStateRev;
+
+        if (needsUpload)
+        {
+            std::unique_ptr<BulkViewRAII> texView = linkedTexSnap->getBulkView();
+            if (!texView || !texView->isType<TextureResource>() || texView->get<TextureResource>().getTexture().isEmpty())
+            {
+                hasUploadedTexture = false;
+                return;
+            }
+            uploadQuadVertices(textureAsset);
+            uploadTextureImage(renderer, texView->get<TextureResource>());
+            lastRevision        = assetSnapshot.getRevision();
+            lastTextureGuid     = linkedTexSnap->getId();
+            lastTextureRevision = linkedTexSnap->getRevision();
+            hasUploadedTexture  = true;
+            dirty               = false;
+        }
+    }
+
+    if (!hasUploadedTexture)
+    {
+        return;
     }
 
     glm::ivec2 currentResolution = renderer.getColor().getResolution();
@@ -93,8 +120,8 @@ void TextureAssetRenderer::render(Renderer& renderer, GatedDatabase&, const Proj
     sceneDataUbo->uploadToGPU(&sceneData, 1);
 
     quadParams.params.wireframeColor = glm::vec4(1.0f, 0.65f, 0.1f, 1.0f);
-    quadParams.params.wireframeMode  = projectSnapshot.isAssetSelected(asset->getId()) ? 1 : 0;
-    quadParams.setTransformation(asset->getWorldTransform());
+    quadParams.params.wireframeMode  = assetSnapshot.isSelected() ? 1 : 0;
+    quadParams.setTransformation(uploadedWorldTransform);
     quadParamsUbo->uploadToGPU(&quadParams, 1);
 
     drawCmd->wait();
@@ -127,9 +154,9 @@ void TextureAssetRenderer::initializeResources(Renderer& renderer)
     indirectBuffer->uploadToGPU(drawArgs, 1);
 }
 
-void TextureAssetRenderer::uploadQuadVertices()
+void TextureAssetRenderer::uploadQuadVertices(const TextureAsset& textureAsset)
 {
-    const glm::dvec2& size  = asset->getWorldSize();
+    const glm::dvec2& size  = textureAsset.getWorldSize();
     float             halfW = static_cast<float>(size.x * 0.5);
     float             halfH = static_cast<float>(size.y * 0.5);
     glm::vec3         n(0.0f, 0.0f, 1.0f);

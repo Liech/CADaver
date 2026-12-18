@@ -47,6 +47,8 @@ class ProjectSnapshot
 
     std::optional<AssetSnapshot>      findAsset(const CADacomb::GUID& id) const;
     bool                              isAssetSelected(const CADacomb::GUID& id) const;
+    std::optional<AssetSnapshot>      findLinkedAsset(const CADacomb::GUID& parentAssetId, const std::string& portType) const;
+    std::vector<AssetSnapshot>        findLinkedAssets(const CADacomb::GUID& parentAssetId, const std::string& portType) const;
     std::vector<AssetSnapshot>        getAssetsByType(const std::string& type) const;
     std::vector<AssetSnapshot>        getSelectedAssets() const;
     std::vector<ConnectionSnapshot>   getOutgoingConnections(const CADacomb::GUID& parentId, CADacomb::SceneGraph::ConnectionMode mode) const;

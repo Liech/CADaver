@@ -5,6 +5,7 @@
 #include "CADacombRender/SDFRaycast/SdfRaycastRenderer.h"
 #include "Vulcant/Toolkit/SceneData.h"
 
+#include <glm/glm.hpp>
 #include <limits>
 #include <memory>
 #include <string>
@@ -22,16 +23,16 @@ class SdfAssetRenderer : public AssetRenderer
 {
   public:
     SdfAssetRenderer();
-    explicit SdfAssetRenderer(std::shared_ptr<const SdfAsset> asset);
     virtual ~SdfAssetRenderer();
 
-    virtual void setAsset(const std::shared_ptr<const Asset>& asset) override;
-    virtual void render(Renderer& renderer, GatedDatabase& gatedDatabase, const ProjectSnapshot& projectSnapshot, const Vulcant::Toolkit::SceneData& sceneData) override;
+    virtual void setAsset(const CADacomb::GUID& assetId) override;
+    virtual void render(Renderer& renderer, GatedDatabase& gatedDatabase, const AssetSnapshot& assetSnapshot, const ProjectSnapshot& projectSnapshot, const Vulcant::Toolkit::SceneData& sceneData) override;
 
   private:
     static void applyInputsFromNode(CADacomb::Sdf& targetSdf, const Polyglot::Node& node);
 
-    std::shared_ptr<const SdfAsset>                       asset;
+    CADacomb::GUID                                        assetId;
+    glm::dmat4                                            uploadedWorldTransform = glm::dmat4(1.0);
     std::unique_ptr<CADacomb::Render::SdfRaycastRenderer> raycastRenderer;
     size_t                                                lastStateRevision     = std::numeric_limits<size_t>::max();
     bool                                                  cachedIsAttachedChild = false;

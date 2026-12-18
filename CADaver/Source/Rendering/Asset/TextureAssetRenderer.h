@@ -30,19 +30,21 @@ class TextureAssetRenderer : public AssetRenderer
 {
   public:
     TextureAssetRenderer();
-    TextureAssetRenderer(std::shared_ptr<const TextureAsset> asset);
     virtual ~TextureAssetRenderer();
 
-    void setAsset(const std::shared_ptr<const Asset>& asset) override;
-    void render(Renderer& renderer, GatedDatabase& gatedDatabase, const ProjectSnapshot& projectSnapshot, const Vulcant::Toolkit::SceneData& sceneData) override;
+    void setAsset(const CADacomb::GUID& assetId) override;
+    void render(Renderer& renderer, GatedDatabase& gatedDatabase, const AssetSnapshot& assetSnapshot, const ProjectSnapshot& projectSnapshot, const Vulcant::Toolkit::SceneData& sceneData) override;
 
   private:
     void initializeResources(Renderer& renderer);
-    void uploadQuadVertices();
+    void uploadQuadVertices(const TextureAsset& textureAsset);
     void uploadTextureImage(Renderer& renderer, const TextureResource& resource);
     void rebuildPipeline(Renderer& renderer);
 
-    std::shared_ptr<const TextureAsset>              asset;
+    CADacomb::GUID                                   assetId;
+    glm::dmat4                                       uploadedWorldTransform = glm::dmat4(1.0);
+    size_t                                           lastTransformStateRev  = std::numeric_limits<size_t>::max();
+    bool                                             hasUploadedTexture     = false;
     std::unique_ptr<Vulcant::VulcantShader>          vertShader;
     std::unique_ptr<Vulcant::VulcantShader>          fragShader;
     std::unique_ptr<Vulcant::VulcantGraphicPipeline> pipeline;

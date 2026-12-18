@@ -1,15 +1,14 @@
 ﻿#pragma once
 
+#include "CADacomb/Core/Util/GUID.h"
 #include "Vulcant/Toolkit/SceneData.h"
-
-#include <memory>
 
 namespace Vulcant
 {
     class VulcantImage;
 }
 
-class Asset;
+class AssetSnapshot;
 class GatedDatabase;
 class ProjectSnapshot;
 class Renderer;
@@ -21,7 +20,7 @@ class AssetRenderer
     AssetRenderer();
     virtual ~AssetRenderer();
 
-    virtual void setAsset(const std::shared_ptr<const Asset>& asset);
-    virtual void render(Renderer& renderer, GatedDatabase& gatedDatabase, const ProjectSnapshot& projectSnapshot, const Vulcant::Toolkit::SceneData& sceneData) = 0;
+    virtual void setAsset(const CADacomb::GUID& assetId);
+    virtual void render(Renderer& renderer, GatedDatabase& gatedDatabase, const AssetSnapshot& assetSnapshot, const ProjectSnapshot& projectSnapshot, const Vulcant::Toolkit::SceneData& sceneData) = 0;
     virtual void renderSelectionMask(Renderer& renderer, Vulcant::VulcantImage& maskImage, const Vulcant::Toolkit::SceneData& sceneData);
 };

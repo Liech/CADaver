@@ -193,6 +193,55 @@ bool ProjectSnapshot::isAssetSelected(const CADacomb::GUID& id) const
     return asset.has_value() && asset->isSelected();
 }
 
+std::optional<AssetSnapshot> ProjectSnapshot::findLinkedAsset(const CADacomb::GUID& parentAssetId, const std::string& portType) const
+{
+    std::optional<AssetSnapshot> parentAsset = findAsset(parentAssetId);
+    if (!parentAsset.has_value())
+    {
+        return std::nullopt;
+    }
+
+    for (const ConnectionSnapshot& conn : connections)
+    {
+        if (conn.getMode() == CADacomb::SceneGraph::ConnectionMode::Link && conn.getParentNodeId() == parentAssetId)
+        {
+            std::optional<PortSnapshot> parentPort = parentAsset->findPort(conn.getParentPortId());
+            if (parentPort.has_value() && parentPort->getType() == portType)
+            {
+                return findAsset(conn.getChildNodeId());
+            }
+        }
+    }
+    return std::nullopt;
+}
+
+std::vector<AssetSnapshot> ProjectSnapshot::findLinkedAssets(const CADacomb::GUID& parentAssetId, const std::string& portType) const
+{
+    std::vector<AssetSnapshot>   result;
+    std::optional<AssetSnapshot> parentAsset = findAsset(parentAssetId);
+    if (!parentAsset.has_value())
+    {
+        return result;
+    }
+
+    for (const ConnectionSnapshot& conn : connections)
+    {
+        if (conn.getMode() == CADacomb::SceneGraph::ConnectionMode::Link && conn.getParentNodeId() == parentAssetId)
+        {
+            std::optional<PortSnapshot> parentPort = parentAsset->findPort(conn.getParentPortId());
+            if (parentPort.has_value() && parentPort->getType() == portType)
+            {
+                std::optional<AssetSnapshot> child = findAsset(conn.getChildNodeId());
+                if (child.has_value())
+                {
+                    result.push_back(*child);
+                }
+            }
+        }
+    }
+    return result;
+}
+
 std::vector<AssetSnapshot> ProjectSnapshot::getAssetsByType(const std::string& type) const
 {
     std::vector<AssetSnapshot> result;

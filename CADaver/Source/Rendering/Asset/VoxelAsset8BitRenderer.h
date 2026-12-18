@@ -1,15 +1,18 @@
 ﻿#pragma once
 
 #include "../AssetRenderer.h"
+#include "CADacomb/Core/Util/AABB3.h"
 #include "CADacomb/Core/Util/GUID.h"
 #include "CADacombRender/SVORaycast/Renderer/SVORaycastRenderer.h"
 #include "CADacombRender/SVORaycast/TetraProxy/SVOTetraRaycastRenderer.h"
 #include "Vulcant/Toolkit/SceneData.h"
 
 #include <chrono>
+#include <glm/glm.hpp>
 #include <limits>
 #include <memory>
 
+class AssetSnapshot;
 class Renderer;
 class VoxelAsset8Bit;
 
@@ -18,18 +21,21 @@ class VoxelAsset8BitRenderer : public AssetRenderer
 {
   public:
     VoxelAsset8BitRenderer();
-    explicit VoxelAsset8BitRenderer(std::shared_ptr<const VoxelAsset8Bit> asset);
     virtual ~VoxelAsset8BitRenderer();
 
-    virtual void setAsset(const std::shared_ptr<const Asset>& asset) override;
-    virtual void render(Renderer& renderer, GatedDatabase& gatedDatabase, const ProjectSnapshot& projectSnapshot, const Vulcant::Toolkit::SceneData& sceneData) override;
+    virtual void setAsset(const CADacomb::GUID& assetId) override;
+    virtual void render(Renderer& renderer, GatedDatabase& gatedDatabase, const AssetSnapshot& assetSnapshot, const ProjectSnapshot& projectSnapshot, const Vulcant::Toolkit::SceneData& sceneData) override;
     virtual void renderSelectionMask(Renderer& renderer, Vulcant::VulcantImage& maskImage, const Vulcant::Toolkit::SceneData& sceneData) override;
 
   private:
-    void updateSelectionRaycast(Renderer& renderer);
-    void syncColorTable(Renderer& renderer, bool forceUpload);
+    void updateSelectionRaycast(Renderer& renderer, const AssetSnapshot& assetSnapshot, const ProjectSnapshot& projectSnapshot);
+    void syncColorTable(const ProjectSnapshot& projectSnapshot, bool forceUpload);
 
-    std::shared_ptr<const VoxelAsset8Bit>                      asset;
+    CADacomb::GUID                                             assetId;
+    CADacomb::AABB3                                            uploadedAABB;
+    glm::dmat4                                                 uploadedWorldTransform = glm::dmat4(1.0);
+    size_t                                                     lastTransformStateRev  = std::numeric_limits<size_t>::max();
+    bool                                                       hasUploadedSvo         = false;
     std::unique_ptr<CADacomb::Render::SVORaycastRenderer>      raycastRenderer;
     std::unique_ptr<CADacomb::Render::SVORaycastRenderer>      selectionRaycastRenderer;
     std::unique_ptr<CADacomb::Render::SVOTetraRaycastRenderer> tetraRaycastRenderer;

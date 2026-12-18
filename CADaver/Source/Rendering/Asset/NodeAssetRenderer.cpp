@@ -2,8 +2,10 @@
 
 #include "CAD/CadOutline_frag.h"
 #include "CAD/CadOutline_vert.h"
-#include "Workspace/SceneGraph/NodeAsset.h"
+#include "Core/BulkView/BulkViewRAII.h"
+#include "Core/Snapshot/AssetSnapshot.h"
 #include "Core/Snapshot/ProjectSnapshot.h"
+#include "Workspace/SceneGraph/NodeAsset.h"
 #include "Rendering/Renderer.h"
 #include "Vulcant/Interface/Graphic/VulcantCullMode.h"
 #include "Vulcant/Interface/Graphic/VulcantGraphicCommand.h"
@@ -28,9 +30,10 @@ NodeAssetRenderer::~NodeAssetRenderer()
     invalidatePipeline();
 }
 
-void NodeAssetRenderer::setAsset(const std::shared_ptr<const Asset>& newAsset)
+void NodeAssetRenderer::setAsset(const CADacomb::GUID& newAssetId)
 {
-    asset = std::dynamic_pointer_cast<const NodeAsset>(newAsset);
+    assetId               = newAssetId;
+    lastTransformStateRev = std::numeric_limits<size_t>::max();
 }
 
 void NodeAssetRenderer::initializeResources(Renderer& renderer)
@@ -117,9 +120,9 @@ void NodeAssetRenderer::buildGeometry()
     vertexCount = static_cast<uint32_t>(cachedVertices.size());
 }
 
-void NodeAssetRenderer::render(Renderer& renderer, GatedDatabase&, const ProjectSnapshot& projectSnapshot, const Vulcant::Toolkit::SceneData& sceneData)
+void NodeAssetRenderer::render(Renderer& renderer, GatedDatabase&, const AssetSnapshot& assetSnapshot, const ProjectSnapshot& projectSnapshot, const Vulcant::Toolkit::SceneData& sceneData)
 {
-    if (!asset)
+    if (assetId.isEmpty())
     {
         return;
     }
@@ -146,12 +149,24 @@ void NodeAssetRenderer::render(Renderer& renderer, GatedDatabase&, const Project
         return;
     }
 
-    bool               isSelected = projectSnapshot.isAssetSelected(asset->getId());
+    size_t currentStateRev = projectSnapshot.getStateRevision();
+    if (currentStateRev != lastTransformStateRev)
+    {
+        std::unique_ptr<BulkViewRAII> view = assetSnapshot.getBulkView();
+        if (!view || !view->isType<NodeAsset>())
+        {
+            return;
+        }
+        uploadedWorldTransform = view->get<NodeAsset>().getWorldTransform();
+        lastTransformStateRev  = currentStateRev;
+    }
+
+    bool               isSelected = assetSnapshot.isSelected();
     glm::vec3          color      = isSelected ? glm::vec3(1.0f, 0.58f, 0.08f) : glm::vec3(0.85f, 0.90f, 0.95f);
     AssetOutlineParams outlineParams;
     outlineParams.lineColor    = glm::vec4(color, 1.0f);
     outlineParams.viewportSize = glm::vec2(targetRes);
-    outlineParams.setTransformation(asset->getWorldTransform());
+    outlineParams.setTransformation(uploadedWorldTransform);
 
     sceneDataUbo->uploadToGPU(&sceneData, 1);
     outlineParamsUbo->uploadToGPU(&outlineParams, 1);

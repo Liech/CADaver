@@ -2,8 +2,10 @@
 
 #include "CAD/CadOutline_frag.h"
 #include "CAD/CadOutline_vert.h"
+#include "Core/BulkView/BulkViewRAII.h"
+#include "Core/Snapshot/AssetSnapshot.h"
+#include "Core/Snapshot/ProjectSnapshot.h"
 #include "Geometry/Cad/CadAsset.h"
-#include "Core/Database/Project.h"
 #include "Rendering/Overlay/CadExtrudePreviewState.h"
 #include "Rendering/Renderer.h"
 #include "Triangulation/Triangulation_Default_frag.h"
@@ -331,32 +333,34 @@ void CadExtrudePreviewRenderer::rebuildExtrudedGeometry(float distance)
     outlineVertexCount = static_cast<uint32_t>(cachedOutlineVertices.size());
 }
 
-void CadExtrudePreviewRenderer::render(Renderer& renderer, const Project& project, CadExtrudePreviewState& state, const Vulcant::Toolkit::SceneData& sceneData)
+void CadExtrudePreviewRenderer::render(Renderer& renderer, const ProjectSnapshot& projectSnapshot, CadExtrudePreviewState& state, const Vulcant::Toolkit::SceneData& sceneData)
 {
     if (!state.isActive())
     {
         return;
     }
 
-    const CADacomb::GUID& assetGuid = state.getAssetGuid();
-    if (!project.hasAsset(assetGuid))
+    const CADacomb::GUID&        assetGuid = state.getAssetGuid();
+    std::optional<AssetSnapshot> assetSnap = projectSnapshot.findAsset(assetGuid);
+    if (!assetSnap.has_value() || !assetSnap->isVisible())
     {
         state.clear();
         return;
     }
 
-    auto cadAsset = std::dynamic_pointer_cast<const CadAsset>(project.getAsset(assetGuid));
-    if (!cadAsset || !cadAsset->getVisible())
+    if (state.getTargetRevision() != lastTargetRevision || assetSnap->getRevision() != lastAssetRevision)
     {
-        state.clear();
-        return;
-    }
-
-    if (state.getTargetRevision() != lastTargetRevision || cadAsset->getRevision() != lastAssetRevision)
-    {
-        rebuildFaceCaches(*cadAsset, state);
+        std::unique_ptr<BulkViewRAII> view = assetSnap->getBulkView();
+        if (!view || !view->isType<CadAsset>())
+        {
+            state.clear();
+            return;
+        }
+        const CadAsset& cadAsset = view->get<CadAsset>();
+        uploadedWorldTransform   = cadAsset.getWorldTransform();
+        rebuildFaceCaches(cadAsset, state);
         lastTargetRevision  = state.getTargetRevision();
-        lastAssetRevision   = cadAsset->getRevision();
+        lastAssetRevision   = assetSnap->getRevision();
         lastPreviewRevision = std::numeric_limits<size_t>::max();
     }
 
@@ -424,13 +428,13 @@ void CadExtrudePreviewRenderer::render(Renderer& renderer, const Project& projec
     bool isAdd                       = distance > 0.0;
     meshParams.params.wireframeColor = glm::vec4(0.05f, 0.35f, 0.20f, 1.0f);
     meshParams.params.wireframeMode  = 0;
-    meshParams.setTransformation(cadAsset->getWorldTransform());
+    meshParams.setTransformation(uploadedWorldTransform);
     meshParamsUbo->uploadToGPU(&meshParams, 1);
 
     AssetOutlineParams outlineParams;
     outlineParams.lineColor    = isAdd ? glm::vec4(0.05f, 0.38f, 0.22f, 1.0f) : glm::vec4(0.95f, 0.26f, 0.20f, 1.0f);
     outlineParams.viewportSize = glm::vec2(targetRes);
-    outlineParams.setTransformation(cadAsset->getWorldTransform());
+    outlineParams.setTransformation(uploadedWorldTransform);
     outlineParamsUbo->uploadToGPU(&outlineParams, 1);
 
     ensurePipelines(renderer);

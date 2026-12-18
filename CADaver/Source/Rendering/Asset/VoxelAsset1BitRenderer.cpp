@@ -14,11 +14,6 @@
 
 VoxelAsset1BitRenderer::VoxelAsset1BitRenderer() {}
 
-VoxelAsset1BitRenderer::VoxelAsset1BitRenderer(std::shared_ptr<const VoxelAsset1Bit> assetInput)
-  : assetId(assetInput ? assetInput->getId() : CADacomb::GUID())
-{
-}
-
 VoxelAsset1BitRenderer::~VoxelAsset1BitRenderer()
 {
     raycastRenderer.reset();
@@ -26,9 +21,9 @@ VoxelAsset1BitRenderer::~VoxelAsset1BitRenderer()
     tetraRaycastRenderer.reset();
 }
 
-void VoxelAsset1BitRenderer::setAsset(const std::shared_ptr<const Asset>& newAsset)
+void VoxelAsset1BitRenderer::setAsset(const CADacomb::GUID& newAssetId)
 {
-    assetId               = newAsset ? newAsset->getId() : CADacomb::GUID();
+    assetId               = newAssetId;
     lastTransformStateRev = std::numeric_limits<size_t>::max();
     hasUploadedSvo        = false;
     dirty                 = true;
@@ -68,15 +63,9 @@ void VoxelAsset1BitRenderer::updateSelectionRaycast(Renderer& renderer, const As
     }
 }
 
-void VoxelAsset1BitRenderer::render(Renderer& renderer, GatedDatabase&, const ProjectSnapshot& projectSnapshot, const Vulcant::Toolkit::SceneData& worldSceneData)
+void VoxelAsset1BitRenderer::render(Renderer& renderer, GatedDatabase&, const AssetSnapshot& assetSnapshot, const ProjectSnapshot& projectSnapshot, const Vulcant::Toolkit::SceneData& worldSceneData)
 {
     if (assetId.isEmpty())
-    {
-        return;
-    }
-
-    std::optional<AssetSnapshot> assetSnapshot = projectSnapshot.findAsset(assetId);
-    if (!assetSnapshot.has_value())
     {
         return;
     }
@@ -113,11 +102,11 @@ void VoxelAsset1BitRenderer::render(Renderer& renderer, GatedDatabase&, const Pr
             dirty                = true;
         }
 
-        bool needsUpload    = dirty || assetSnapshot->getRevision() != lastRevision || lastRebuildCounter != svoPrefs.getRebuildCounter();
+        bool needsUpload    = dirty || assetSnapshot.getRevision() != lastRevision || lastRebuildCounter != svoPrefs.getRebuildCounter();
         bool needsTransform = currentStateRev != lastTransformStateRev;
         if (needsUpload || needsTransform)
         {
-            std::unique_ptr<BulkViewRAII> view = assetSnapshot->getBulkView();
+            std::unique_ptr<BulkViewRAII> view = assetSnapshot.getBulkView();
             if (!view || !view->isType<VoxelAsset1Bit>())
             {
                 return;
@@ -134,7 +123,7 @@ void VoxelAsset1BitRenderer::render(Renderer& renderer, GatedDatabase&, const Pr
                     tetraRaycastRenderer->uploadSVO(voxelAsset.getSVO(), uploadedAABB, 4u);
                 }
                 dirty              = false;
-                lastRevision       = assetSnapshot->getRevision();
+                lastRevision       = assetSnapshot.getRevision();
                 lastRebuildCounter = svoPrefs.getRebuildCounter();
             }
         }
@@ -164,13 +153,13 @@ void VoxelAsset1BitRenderer::render(Renderer& renderer, GatedDatabase&, const Pr
         dirty           = true;
     }
 
-    updateSelectionRaycast(renderer, *assetSnapshot, projectSnapshot);
+    updateSelectionRaycast(renderer, assetSnapshot, projectSnapshot);
 
-    bool needsUpload    = dirty || assetSnapshot->getRevision() != lastRevision || lastRebuildCounter != svoPrefs.getRebuildCounter();
+    bool needsUpload    = dirty || assetSnapshot.getRevision() != lastRevision || lastRebuildCounter != svoPrefs.getRebuildCounter();
     bool needsTransform = currentStateRev != lastTransformStateRev;
     if (needsUpload || needsTransform)
     {
-        std::unique_ptr<BulkViewRAII> view = assetSnapshot->getBulkView();
+        std::unique_ptr<BulkViewRAII> view = assetSnapshot.getBulkView();
         if (!view || !view->isType<VoxelAsset1Bit>())
         {
             return;
@@ -187,7 +176,7 @@ void VoxelAsset1BitRenderer::render(Renderer& renderer, GatedDatabase&, const Pr
                 raycastRenderer->uploadSVO(voxelAsset.getSVO());
             }
             dirty              = false;
-            lastRevision       = assetSnapshot->getRevision();
+            lastRevision       = assetSnapshot.getRevision();
             lastRebuildCounter = svoPrefs.getRebuildCounter();
         }
     }

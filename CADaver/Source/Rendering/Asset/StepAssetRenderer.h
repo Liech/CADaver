@@ -38,14 +38,13 @@ class StepAssetRenderer : public AssetRenderer
 {
   public:
     StepAssetRenderer();
-    StepAssetRenderer(std::shared_ptr<const CadAsset> asset);
     virtual ~StepAssetRenderer();
 
-    void setAsset(const std::shared_ptr<const Asset>& asset) override;
-    void render(Renderer& renderer, GatedDatabase& gatedDatabase, const ProjectSnapshot& projectSnapshot, const Vulcant::Toolkit::SceneData& sceneData) override;
+    void setAsset(const CADacomb::GUID& assetId) override;
+    void render(Renderer& renderer, GatedDatabase& gatedDatabase, const AssetSnapshot& assetSnapshot, const ProjectSnapshot& projectSnapshot, const Vulcant::Toolkit::SceneData& sceneData) override;
     void renderSelectionMask(Renderer& renderer, Vulcant::VulcantImage& maskImage, const Vulcant::Toolkit::SceneData& sceneData) override;
 
-    void rebuildGeometry(const CadFaceSubObjectSelection* faceSelection = nullptr);
+    void rebuildGeometry(const CadAsset& cadAsset, const CadFaceSubObjectSelection* faceSelection = nullptr);
 
   private:
     void initializeResources(Renderer& renderer);
@@ -56,7 +55,9 @@ class StepAssetRenderer : public AssetRenderer
     void appendEdgeSegments(const CADacomb::CAD::Edge& edge);
     void appendOutlineQuad(const glm::vec3& p0, const glm::vec3& p1);
 
-    std::shared_ptr<const CadAsset>                  asset;
+    CADacomb::GUID                                   assetId;
+    glm::dmat4                                       uploadedWorldTransform = glm::dmat4(1.0);
+    size_t                                           lastTransformStateRev  = std::numeric_limits<size_t>::max();
     std::unique_ptr<Vulcant::VulcantShader>          surfaceVertShader;
     std::unique_ptr<Vulcant::VulcantShader>          surfaceFragShader;
     std::unique_ptr<Vulcant::VulcantGraphicPipeline> surfacePipeline;

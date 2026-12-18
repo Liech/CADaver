@@ -1,9 +1,11 @@
 ﻿#include "Rendering/Asset/SdfAssetRenderer.h"
 
+#include "Core/BulkView/BulkViewRAII.h"
+#include "Core/Execution/GatedDatabase.h"
+#include "Core/Snapshot/AssetSnapshot.h"
+#include "Core/Snapshot/ProjectSnapshot.h"
 #include "Geometry/Sdf/SdfAsset.h"
 #include "Workspace/Preferences/SdfPreferences.h"
-#include "Core/Execution/GatedDatabase.h"
-#include "Core/Snapshot/ProjectSnapshot.h"
 #include "Rendering/Renderer.h"
 
 #include <glm/glm.hpp>
@@ -12,19 +14,13 @@
 
 SdfAssetRenderer::SdfAssetRenderer() {}
 
-SdfAssetRenderer::SdfAssetRenderer(std::shared_ptr<const SdfAsset> assetInput)
-  : asset(std::move(assetInput))
-{
-}
-
 SdfAssetRenderer::~SdfAssetRenderer() {}
 
-void SdfAssetRenderer::setAsset(const std::shared_ptr<const Asset>& assetInput)
+void SdfAssetRenderer::setAsset(const CADacomb::GUID& assetIdInput)
 {
-    auto sdfAsset = std::dynamic_pointer_cast<const SdfAsset>(assetInput);
-    if (sdfAsset != asset)
+    if (assetIdInput != assetId)
     {
-        asset                 = std::move(sdfAsset);
+        assetId               = assetIdInput;
         lastStateRevision     = std::numeric_limits<size_t>::max();
         cachedIsAttachedChild = false;
     }
@@ -79,21 +75,31 @@ void SdfAssetRenderer::applyInputsFromNode(CADacomb::Sdf& targetSdf, const Polyg
     }
 }
 
-void SdfAssetRenderer::render(Renderer& renderer, GatedDatabase& gatedDatabase, const ProjectSnapshot& projectSnapshot, const Vulcant::Toolkit::SceneData& sceneData)
+void SdfAssetRenderer::render(Renderer& renderer, GatedDatabase& gatedDatabase, const AssetSnapshot& assetSnapshot, const ProjectSnapshot& projectSnapshot, const Vulcant::Toolkit::SceneData& sceneData)
 {
-    if (!asset)
+    if (assetId.isEmpty())
     {
         return;
     }
 
-    size_t currentRevision = gatedDatabase.getStateRevision();
+    size_t currentRevision = projectSnapshot.getStateRevision();
     if (currentRevision != lastStateRevision || !raycastRenderer)
     {
-        CADacomb::Sdf  resolvedSdf = asset->getSdf();
+        CADacomb::Sdf resolvedSdf;
+        {
+            std::unique_ptr<BulkViewRAII> view = assetSnapshot.getBulkView();
+            if (!view || !view->isType<SdfAsset>())
+            {
+                return;
+            }
+            const SdfAsset& sdfAsset = view->get<SdfAsset>();
+            resolvedSdf              = sdfAsset.getSdf();
+            uploadedWorldTransform   = sdfAsset.getWorldTransform();
+        }
         Polyglot::Node bindingsRes = gatedDatabase.execute({
-          {      "type",          "GetSdfBindings" },
-          {   "version",                         1 },
-          { "assetGuid", asset->getId().toString() }
+          {      "type",   "GetSdfBindings" },
+          {   "version",                  1 },
+          { "assetGuid", assetId.toString() }
         });
 
         cachedIsAttachedChild = false;
@@ -158,7 +164,7 @@ void SdfAssetRenderer::render(Renderer& renderer, GatedDatabase& gatedDatabase, 
                             renderer.getDepth(),
                             sceneData,
                             cachedBounds,
-                            asset->getWorldTransform(),
+                            uploadedWorldTransform,
                             baseColor,
                             static_cast<uint32_t>(sdfPrefs.getMaxSteps()),
                             static_cast<float>(sdfPrefs.getHitEpsilon()),

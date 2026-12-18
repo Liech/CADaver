@@ -1,12 +1,9 @@
-﻿#define CADAVER_ALLOW_GATED_GET
-
-#include "Renderer.h"
+﻿#include "Renderer.h"
 
 #include "AssetRenderFactory.h"
 #include "AssetRenderer.h"
 #include "Core/BulkView/BulkViewRAII.h"
 #include "Core/BulkView/SelectionViewRAII.h"
-#include "Core/Database/Asset.h"
 #include "Core/Execution/GatedDatabase.h"
 #include "Core/Snapshot/AssetSnapshot.h"
 #include "Core/Snapshot/ProjectSnapshot.h"
@@ -18,13 +15,10 @@
 #include "Vulcant/Interface/VulcantDevice.h"
 #include "Vulcant/Interface/VulcantUi.h"
 #include "Vulcant/Interface/VulcantWindow.h"
-#include "Workspace/Selection/Selection.h"
 
 #include <cassert>
 #include <imgui.h>
-
 #include <ImGuizmo.h>
-#include <set>
 
 Renderer::Renderer(Vulcant::VulcantDevice& device, Vulcant::VulcantWindow& window, const glm::ivec2& resolution, GatedDatabase& gatedDatabase)
   : device(device)
@@ -42,7 +36,7 @@ Renderer::Renderer(Vulcant::VulcantDevice& device, Vulcant::VulcantWindow& windo
 Renderer::~Renderer()
 {
     renderers.clear();
-    rendererAssets.clear();
+    rendererTypes.clear();
     cadExtrudePreviewRenderer.reset();
     selectionOutlineRenderer.reset();
 
@@ -63,7 +57,7 @@ Renderer::~Renderer()
 void Renderer::setResolution(const glm::ivec2& newResolution)
 {
     renderers.clear();
-    rendererAssets.clear();
+    rendererTypes.clear();
     if (selectionOutlineRenderer)
     {
         selectionOutlineRenderer->invalidateSets();
@@ -97,14 +91,13 @@ void Renderer::render(const Vulcant::Toolkit::SceneData& sceneData, const Projec
 {
     clear(projectSnapshot);
 
-    const auto& project = gatedDatabase.get().getProject();
-    pruneRenderers(project.getAssets());
+    pruneRenderers(projectSnapshot);
 
-    for (const auto& asset : project.getAssets())
+    for (const AssetSnapshot& assetSnapshot : projectSnapshot.getAssets())
     {
-        if (asset && asset->getVisible())
+        if (assetSnapshot.isVisible())
         {
-            renderAsset(asset, projectSnapshot, sceneData);
+            renderAsset(assetSnapshot, projectSnapshot, sceneData);
         }
     }
 
@@ -112,7 +105,7 @@ void Renderer::render(const Vulcant::Toolkit::SceneData& sceneData, const Projec
 
     if (cadExtrudePreviewRenderer && cadExtrudePreviewState)
     {
-        cadExtrudePreviewRenderer->render(*this, project, *cadExtrudePreviewState, sceneData);
+        cadExtrudePreviewRenderer->render(*this, projectSnapshot, *cadExtrudePreviewState, sceneData);
     }
 
     renderUi();
@@ -170,50 +163,37 @@ void Renderer::clear(const ProjectSnapshot& projectSnapshot)
     recordClearPass(projectSnapshot);
 }
 
-void Renderer::renderAsset(const std::shared_ptr<const Asset>& asset, const ProjectSnapshot& projectSnapshot, const Vulcant::Toolkit::SceneData& sceneData)
+void Renderer::renderAsset(const AssetSnapshot& assetSnapshot, const ProjectSnapshot& projectSnapshot, const Vulcant::Toolkit::SceneData& sceneData)
 {
-    if (!asset)
-    {
-        return;
-    }
-
-    auto it = renderers.find(asset->getId());
+    const CADacomb::GUID& assetId = assetSnapshot.getId();
+    auto                  it      = renderers.find(assetId);
     if (it == renderers.end())
     {
-        auto newRenderer = AssetRenderFactory::getInstance().create(asset->getType());
+        auto newRenderer = AssetRenderFactory::getInstance().create(assetSnapshot.getType());
         if (newRenderer)
         {
-            newRenderer->setAsset(asset);
-            it                             = renderers.emplace(asset->getId(), std::move(newRenderer)).first;
-            rendererAssets[asset->getId()] = asset;
+            newRenderer->setAsset(assetId);
+            it                     = renderers.emplace(assetId, std::move(newRenderer)).first;
+            rendererTypes[assetId] = assetSnapshot.getType();
         }
     }
 
     if (it != renderers.end() && it->second)
     {
-        it->second->render(*this, gatedDatabase, projectSnapshot, sceneData);
+        it->second->render(*this, gatedDatabase, assetSnapshot, projectSnapshot, sceneData);
     }
 }
 
-void Renderer::pruneRenderers(const std::vector<std::shared_ptr<const Asset>>& activeAssets)
+void Renderer::pruneRenderers(const ProjectSnapshot& projectSnapshot)
 {
-    std::map<CADacomb::GUID, const Asset*> activePointers;
-    for (const auto& a : activeAssets)
-    {
-        if (a)
-        {
-            activePointers[a->getId()] = a.get();
-        }
-    }
-
     for (auto it = renderers.begin(); it != renderers.end();)
     {
-        auto activeIt = activePointers.find(it->first);
-        auto cachedIt = rendererAssets.find(it->first);
-        bool samePtr  = activeIt != activePointers.end() && cachedIt != rendererAssets.end() && cachedIt->second.lock().get() == activeIt->second;
-        if (!samePtr)
+        std::optional<AssetSnapshot> activeAsset = projectSnapshot.findAsset(it->first);
+        auto                         cachedIt    = rendererTypes.find(it->first);
+        bool                         sameAsset   = activeAsset.has_value() && cachedIt != rendererTypes.end() && cachedIt->second == activeAsset->getType();
+        if (!sameAsset)
         {
-            rendererAssets.erase(it->first);
+            rendererTypes.erase(it->first);
             it = renderers.erase(it);
         }
         else
@@ -275,16 +255,6 @@ Vulcant::VulcantImage& Renderer::getNormal() const
 Vulcant::VulcantImage& Renderer::getResult() const
 {
     return *colorImage;
-}
-
-const Project& Renderer::getProject() const
-{
-    return gatedDatabase.get().getProject();
-}
-
-const Selection& Renderer::getSelection() const
-{
-    return gatedDatabase.get().getSelection();
 }
 
 CadExtrudePreviewState& Renderer::getCadExtrudePreviewState()

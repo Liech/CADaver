@@ -21,11 +21,10 @@ class VoxelAsset1BitRenderer : public AssetRenderer
 {
   public:
     VoxelAsset1BitRenderer();
-    explicit VoxelAsset1BitRenderer(std::shared_ptr<const VoxelAsset1Bit> asset);
     virtual ~VoxelAsset1BitRenderer();
 
-    virtual void setAsset(const std::shared_ptr<const Asset>& asset) override;
-    virtual void render(Renderer& renderer, GatedDatabase& gatedDatabase, const ProjectSnapshot& projectSnapshot, const Vulcant::Toolkit::SceneData& sceneData) override;
+    virtual void setAsset(const CADacomb::GUID& assetId) override;
+    virtual void render(Renderer& renderer, GatedDatabase& gatedDatabase, const AssetSnapshot& assetSnapshot, const ProjectSnapshot& projectSnapshot, const Vulcant::Toolkit::SceneData& sceneData) override;
     virtual void renderSelectionMask(Renderer& renderer, Vulcant::VulcantImage& maskImage, const Vulcant::Toolkit::SceneData& sceneData) override;
 
   private:

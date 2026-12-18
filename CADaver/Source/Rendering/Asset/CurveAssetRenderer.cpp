@@ -2,8 +2,10 @@
 
 #include "CAD/CadOutline_frag.h"
 #include "CAD/CadOutline_vert.h"
-#include "Geometry/Curve/CurveAsset.h"
+#include "Core/BulkView/BulkViewRAII.h"
+#include "Core/Snapshot/AssetSnapshot.h"
 #include "Core/Snapshot/ProjectSnapshot.h"
+#include "Geometry/Curve/CurveAsset.h"
 #include "Rendering/Renderer.h"
 #include "Vulcant/Interface/Resource/VulcantBuffer.h"
 #include "Vulcant/Interface/Graphic/VulcantCullMode.h"
@@ -28,10 +30,11 @@ CurveAssetRenderer::~CurveAssetRenderer()
     invalidatePipeline();
 }
 
-void CurveAssetRenderer::setAsset(const std::shared_ptr<const Asset>& newAsset)
+void CurveAssetRenderer::setAsset(const CADacomb::GUID& newAssetId)
 {
-    asset = std::dynamic_pointer_cast<const CurveAsset>(newAsset);
-    dirty = true;
+    assetId               = newAssetId;
+    lastTransformStateRev = std::numeric_limits<size_t>::max();
+    dirty                 = true;
 }
 
 void CurveAssetRenderer::initializeResources(Renderer& renderer)
@@ -98,17 +101,12 @@ void CurveAssetRenderer::appendOutlineQuad(const glm::vec3& p0, const glm::vec3&
     cachedVertices.push_back(v10);
 }
 
-void CurveAssetRenderer::rebuildGeometry()
+void CurveAssetRenderer::rebuildGeometry(const CurveAsset& curveAsset)
 {
     cachedVertices.clear();
     vertexCount = 0;
 
-    if (!asset)
-    {
-        return;
-    }
-
-    const auto& pts = asset->getSampledPoints();
+    const auto& pts = curveAsset.getSampledPoints();
     for (size_t i = 0; i + 1 < pts.size(); i++)
     {
         appendOutlineQuad(glm::vec3(pts[i]), glm::vec3(pts[i + 1]));
@@ -117,9 +115,9 @@ void CurveAssetRenderer::rebuildGeometry()
     vertexCount = static_cast<uint32_t>(cachedVertices.size());
 }
 
-void CurveAssetRenderer::render(Renderer& renderer, GatedDatabase&, const ProjectSnapshot& projectSnapshot, const Vulcant::Toolkit::SceneData& sceneData)
+void CurveAssetRenderer::render(Renderer& renderer, GatedDatabase&, const AssetSnapshot& assetSnapshot, const ProjectSnapshot& projectSnapshot, const Vulcant::Toolkit::SceneData& sceneData)
 {
-    if (!asset)
+    if (assetId.isEmpty())
     {
         return;
     }
@@ -142,22 +140,38 @@ void CurveAssetRenderer::render(Renderer& renderer, GatedDatabase&, const Projec
         lastResolution = targetRes;
     }
 
-    if (dirty || asset->getRevision() != lastRevision)
+    size_t currentStateRev = projectSnapshot.getStateRevision();
+    bool   needsGeometry   = dirty || assetSnapshot.getRevision() != lastRevision;
+    bool   needsTransform  = currentStateRev != lastTransformStateRev;
+    if (needsGeometry || needsTransform)
     {
-        rebuildGeometry();
-        if (vertexCount > 0)
+        std::unique_ptr<BulkViewRAII> view = assetSnapshot.getBulkView();
+        if (!view || !view->isType<CurveAsset>())
         {
-            vertexBuffer = renderer.getDevice().createVertexBuffer(vertexCount, sizeof(Vulcant::Toolkit::MeshVertex), false);
-            vertexBuffer->uploadToGPU(cachedVertices.data(), vertexCount, 0);
-            uint32_t indirectCmd[4] = { vertexCount, 1u, 0u, 0u };
-            indirectBuffer->uploadToGPU(indirectCmd, 1);
+            return;
         }
-        else
+        const CurveAsset& curveAsset = view->get<CurveAsset>();
+        uploadedWorldTransform       = curveAsset.getWorldTransform();
+        uploadedLineColor            = curveAsset.getLineColor();
+        lastTransformStateRev        = currentStateRev;
+
+        if (needsGeometry)
         {
-            vertexBuffer.reset();
+            rebuildGeometry(curveAsset);
+            if (vertexCount > 0)
+            {
+                vertexBuffer = renderer.getDevice().createVertexBuffer(vertexCount, sizeof(Vulcant::Toolkit::MeshVertex), false);
+                vertexBuffer->uploadToGPU(cachedVertices.data(), vertexCount, 0);
+                uint32_t indirectCmd[4] = { vertexCount, 1u, 0u, 0u };
+                indirectBuffer->uploadToGPU(indirectCmd, 1);
+            }
+            else
+            {
+                vertexBuffer.reset();
+            }
+            dirty        = false;
+            lastRevision = assetSnapshot.getRevision();
         }
-        dirty        = false;
-        lastRevision = asset->getRevision();
     }
 
     if (vertexCount == 0 || !vertexBuffer || !drawCmd)
@@ -165,12 +179,12 @@ void CurveAssetRenderer::render(Renderer& renderer, GatedDatabase&, const Projec
         return;
     }
 
-    bool               isSelected = projectSnapshot.isAssetSelected(asset->getId());
-    glm::vec3          color      = isSelected ? glm::vec3(1.0f, 0.58f, 0.08f) : asset->getLineColor();
+    bool               isSelected = assetSnapshot.isSelected();
+    glm::vec3          color      = isSelected ? glm::vec3(1.0f, 0.58f, 0.08f) : uploadedLineColor;
     AssetOutlineParams outlineParams;
     outlineParams.lineColor    = glm::vec4(color, 1.0f);
     outlineParams.viewportSize = glm::vec2(targetRes);
-    outlineParams.setTransformation(asset->getWorldTransform());
+    outlineParams.setTransformation(uploadedWorldTransform);
 
     sceneDataUbo->uploadToGPU(&sceneData, 1);
     outlineParamsUbo->uploadToGPU(&outlineParams, 1);

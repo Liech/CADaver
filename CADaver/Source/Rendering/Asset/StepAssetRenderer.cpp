@@ -7,14 +7,15 @@
 #include "CADacomb/Geometry/CAD/Interface/Topology/Shape.h"
 #include "CADacomb/Geometry/CAD/Interface/Topology/Wire.h"
 #include "CADacomb/Geometry/CAD/Interface/Types/CurveType.h"
-#include "Geometry/Cad/CadAsset.h"
-#include "Workspace/Preferences/RenderPreferences.h"
-#include "Geometry/Cad/CadFaceSubObjectSelection.h"
-#include "Workspace/Selection/Selection.h"
-#include "Workspace/Selection/SelectionEntry.h"
-#include "Core/Execution/GatedDatabase.h"
+#include "Core/BulkView/BulkViewRAII.h"
+#include "Core/BulkView/SelectionViewRAII.h"
+#include "Core/Snapshot/AssetSnapshot.h"
 #include "Core/Snapshot/ProjectSnapshot.h"
+#include "Geometry/Cad/CadAsset.h"
+#include "Geometry/Cad/CadFaceSubObjectSelection.h"
 #include "Rendering/Renderer.h"
+#include "Workspace/Preferences/RenderPreferences.h"
+#include "Workspace/Selection/SelectionEntry.h"
 #include "Selection/SelectionMask_frag.h"
 #include "Triangulation/Triangulation_Default_frag.h"
 #include "Triangulation/Triangulation_vert.h"
@@ -32,11 +33,6 @@
 
 StepAssetRenderer::StepAssetRenderer() {}
 
-StepAssetRenderer::StepAssetRenderer(std::shared_ptr<const CadAsset> assetInput)
-  : asset(std::move(assetInput))
-{
-}
-
 StepAssetRenderer::~StepAssetRenderer()
 {
     if (drawCmd)
@@ -53,10 +49,11 @@ StepAssetRenderer::~StepAssetRenderer()
     selectionMaskFragShader.reset();
 }
 
-void StepAssetRenderer::setAsset(const std::shared_ptr<const Asset>& newAsset)
+void StepAssetRenderer::setAsset(const CADacomb::GUID& newAssetId)
 {
-    asset = std::dynamic_pointer_cast<const CadAsset>(newAsset);
-    dirty = true;
+    assetId               = newAssetId;
+    lastTransformStateRev = std::numeric_limits<size_t>::max();
+    dirty                 = true;
 }
 
 void StepAssetRenderer::initializeResources(Renderer& renderer)
@@ -231,21 +228,16 @@ void StepAssetRenderer::collectShapeOutlines(const CADacomb::CAD::Shape& shape)
     }
 }
 
-void StepAssetRenderer::rebuildGeometry(const CadFaceSubObjectSelection* faceSelection)
+void StepAssetRenderer::rebuildGeometry(const CadAsset& cadAsset, const CadFaceSubObjectSelection* faceSelection)
 {
     cachedSurfaceVertices.clear();
     cachedOutlineVertices.clear();
     surfaceVertexCount = 0;
     outlineVertexCount = 0;
 
-    if (!asset)
-    {
-        return;
-    }
-
-    const auto& triangulation = asset->getTriangulation();
-    const auto& faceIndices   = asset->getTriangleFaceIndices();
-    lastColor                 = asset->getMeshColor();
+    const auto& triangulation = cadAsset.getTriangulation();
+    const auto& faceIndices   = cadAsset.getTriangleFaceIndices();
+    lastColor                 = cadAsset.getMeshColor();
     glm::vec3 highlightColor  = glm::mix(lastColor, glm::vec3(1.0f, 0.55f, 0.05f), 0.78f);
 
     if (!triangulation.indices.empty())
@@ -288,15 +280,15 @@ void StepAssetRenderer::rebuildGeometry(const CadFaceSubObjectSelection* faceSel
         }
     }
 
-    collectShapeOutlines(asset->getCadShape());
+    collectShapeOutlines(cadAsset.getCadShape());
 
     surfaceVertexCount = static_cast<uint32_t>(cachedSurfaceVertices.size());
     outlineVertexCount = static_cast<uint32_t>(cachedOutlineVertices.size());
 }
 
-void StepAssetRenderer::render(Renderer& renderer, GatedDatabase& gatedDatabase, const ProjectSnapshot& projectSnapshot, const Vulcant::Toolkit::SceneData& sceneData)
+void StepAssetRenderer::render(Renderer& renderer, GatedDatabase&, const AssetSnapshot& assetSnapshot, const ProjectSnapshot& projectSnapshot, const Vulcant::Toolkit::SceneData& sceneData)
 {
-    if (!asset)
+    if (assetId.isEmpty())
     {
         return;
     }
@@ -322,69 +314,83 @@ void StepAssetRenderer::render(Renderer& renderer, GatedDatabase& gatedDatabase,
         }
     }
 
+    size_t currentStateRev          = projectSnapshot.getStateRevision();
+    size_t currentSelectionRevision = projectSnapshot.getSelectionRevision();
+    bool   needsRebuild             = dirty || assetSnapshot.getRevision() != lastRevision || currentSelectionRevision != lastSelectionRevision;
+    bool   needsTransform           = currentStateRev != lastTransformStateRev;
+
+    if (needsRebuild || needsTransform)
+    {
+        std::unique_ptr<BulkViewRAII> view = assetSnapshot.getBulkView();
+        if (!view || !view->isType<CadAsset>())
+        {
+            return;
+        }
+        const CadAsset& cadAsset = view->get<CadAsset>();
+        uploadedWorldTransform   = cadAsset.getWorldTransform();
+        lastTransformStateRev    = currentStateRev;
+
+        if (needsRebuild || lastColor != cadAsset.getMeshColor())
+        {
+            lastColor             = cadAsset.getMeshColor();
+            lastSelectionRevision = currentSelectionRevision;
+
+            std::unique_ptr<SelectionViewRAII> selectionView = assetSnapshot.getSelectionView();
+            const CadFaceSubObjectSelection*   faceSelection = nullptr;
+            if (selectionView)
+            {
+                for (const auto& subObj : selectionView->get().getSubObjects())
+                {
+                    if (auto cadFaceSub = dynamic_cast<const CadFaceSubObjectSelection*>(subObj.get()))
+                    {
+                        faceSelection = cadFaceSub;
+                        break;
+                    }
+                }
+            }
+
+            rebuildGeometry(cadAsset, faceSelection);
+
+            if (surfaceVertexCount > 0)
+            {
+                surfaceVertexBuffer = renderer.getDevice().createVertexBuffer(surfaceVertexCount, sizeof(Vulcant::Toolkit::MeshVertex), false);
+                surfaceVertexBuffer->uploadToGPU(cachedSurfaceVertices.data(), surfaceVertexCount, 0);
+                uint32_t indirectCmd[4] = { surfaceVertexCount, 1u, 0u, 0u };
+                surfaceIndirectBuffer->uploadToGPU(indirectCmd, 1);
+            }
+            else
+            {
+                surfaceVertexBuffer.reset();
+            }
+
+            if (outlineVertexCount > 0)
+            {
+                outlineVertexBuffer = renderer.getDevice().createVertexBuffer(outlineVertexCount, sizeof(Vulcant::Toolkit::MeshVertex), false);
+                outlineVertexBuffer->uploadToGPU(cachedOutlineVertices.data(), outlineVertexCount, 0);
+                uint32_t indirectCmd[4] = { outlineVertexCount, 1u, 0u, 0u };
+                outlineIndirectBuffer->uploadToGPU(indirectCmd, 1);
+            }
+            else
+            {
+                outlineVertexBuffer.reset();
+            }
+
+            dirty        = false;
+            lastRevision = assetSnapshot.getRevision();
+        }
+    }
+
     sceneDataUbo->uploadToGPU(&sceneData, 1);
 
     meshParams.params.wireframeColor = glm::vec4(renderPreferences.getWireframeColor(), 1.5f);
     meshParams.params.wireframeMode  = renderPreferences.getWireframeMode();
-    meshParams.setTransformation(asset->getWorldTransform());
+    meshParams.setTransformation(uploadedWorldTransform);
     meshParamsUbo->uploadToGPU(&meshParams, 1);
 
     AssetOutlineParams outlineParams;
     outlineParams.viewportSize = glm::vec2(targetRes);
-    outlineParams.setTransformation(asset->getWorldTransform());
+    outlineParams.setTransformation(uploadedWorldTransform);
     outlineParamsUbo->uploadToGPU(&outlineParams, 1);
-
-    const Selection& selection                = renderer.getSelection();
-    size_t           currentSelectionRevision = selection.getRevision();
-
-    if (dirty || asset->getRevision() != lastRevision || lastColor != asset->getMeshColor() || currentSelectionRevision != lastSelectionRevision)
-    {
-        lastColor             = asset->getMeshColor();
-        lastSelectionRevision = currentSelectionRevision;
-
-        const CadFaceSubObjectSelection* faceSelection  = nullptr;
-        const SelectionEntry*            selectionEntry = selection.findEntry(asset->getId());
-        if (selectionEntry)
-        {
-            for (const auto& subObj : selectionEntry->getSubObjects())
-            {
-                if (auto cadFaceSub = dynamic_cast<const CadFaceSubObjectSelection*>(subObj.get()))
-                {
-                    faceSelection = cadFaceSub;
-                    break;
-                }
-            }
-        }
-
-        rebuildGeometry(faceSelection);
-
-        if (surfaceVertexCount > 0)
-        {
-            surfaceVertexBuffer = renderer.getDevice().createVertexBuffer(surfaceVertexCount, sizeof(Vulcant::Toolkit::MeshVertex), false);
-            surfaceVertexBuffer->uploadToGPU(cachedSurfaceVertices.data(), surfaceVertexCount, 0);
-            uint32_t indirectCmd[4] = { surfaceVertexCount, 1u, 0u, 0u };
-            surfaceIndirectBuffer->uploadToGPU(indirectCmd, 1);
-        }
-        else
-        {
-            surfaceVertexBuffer.reset();
-        }
-
-        if (outlineVertexCount > 0)
-        {
-            outlineVertexBuffer = renderer.getDevice().createVertexBuffer(outlineVertexCount, sizeof(Vulcant::Toolkit::MeshVertex), false);
-            outlineVertexBuffer->uploadToGPU(cachedOutlineVertices.data(), outlineVertexCount, 0);
-            uint32_t indirectCmd[4] = { outlineVertexCount, 1u, 0u, 0u };
-            outlineIndirectBuffer->uploadToGPU(indirectCmd, 1);
-        }
-        else
-        {
-            outlineVertexBuffer.reset();
-        }
-
-        dirty        = false;
-        lastRevision = asset->getRevision();
-    }
 
     if ((surfaceVertexCount == 0 && outlineVertexCount == 0) || !drawCmd)
     {
@@ -421,7 +427,7 @@ void StepAssetRenderer::render(Renderer& renderer, GatedDatabase& gatedDatabase,
 
 void StepAssetRenderer::renderSelectionMask(Renderer& renderer, Vulcant::VulcantImage& maskImage, const Vulcant::Toolkit::SceneData& sceneData)
 {
-    if (!asset || surfaceVertexCount == 0 || !surfaceVertexBuffer || !drawCmd || !surfaceVertShader)
+    if (assetId.isEmpty() || surfaceVertexCount == 0 || !surfaceVertexBuffer || !drawCmd || !surfaceVertShader)
     {
         return;
     }
@@ -433,7 +439,7 @@ void StepAssetRenderer::renderSelectionMask(Renderer& renderer, Vulcant::Vulcant
     }
 
     sceneDataUbo->uploadToGPU(&sceneData, 1);
-    meshParams.setTransformation(asset->getWorldTransform());
+    meshParams.setTransformation(uploadedWorldTransform);
     meshParamsUbo->uploadToGPU(&meshParams, 1);
 
     ensureSelectionMaskPipeline(renderer, maskImage);

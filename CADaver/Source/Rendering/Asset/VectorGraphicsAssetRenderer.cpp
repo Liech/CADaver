@@ -5,6 +5,8 @@
 #include "CADacombRender/Texture/TextureImageConverter.h"
 #include "Resources/VectorGraphics/VectorGraphicsAsset.h"
 #include "Core/Execution/GatedDatabase.h"
+#include "Core/BulkView/BulkViewRAII.h"
+#include "Core/Snapshot/AssetSnapshot.h"
 #include "Core/Snapshot/ProjectSnapshot.h"
 #include "Rendering/Renderer.h"
 #include "Texture/TextureQuad_frag.h"
@@ -26,11 +28,6 @@
 
 VectorGraphicsAssetRenderer::VectorGraphicsAssetRenderer() {}
 
-VectorGraphicsAssetRenderer::VectorGraphicsAssetRenderer(std::shared_ptr<const VectorGraphicsAsset> assetInput)
-  : asset(std::move(assetInput))
-{
-}
-
 VectorGraphicsAssetRenderer::~VectorGraphicsAssetRenderer()
 {
     if (drawCmd)
@@ -45,15 +42,17 @@ VectorGraphicsAssetRenderer::~VectorGraphicsAssetRenderer()
     textureImage.reset();
 }
 
-void VectorGraphicsAssetRenderer::setAsset(const std::shared_ptr<const Asset>& newAsset)
+void VectorGraphicsAssetRenderer::setAsset(const CADacomb::GUID& newAssetId)
 {
-    asset = std::dynamic_pointer_cast<const VectorGraphicsAsset>(newAsset);
-    dirty = true;
+    assetId               = newAssetId;
+    lastTransformStateRev = std::numeric_limits<size_t>::max();
+    hasRenderableContent  = false;
+    dirty                 = true;
 }
 
-void VectorGraphicsAssetRenderer::render(Renderer& renderer, GatedDatabase&, const ProjectSnapshot& projectSnapshot, const Vulcant::Toolkit::SceneData& sceneData)
+void VectorGraphicsAssetRenderer::render(Renderer& renderer, GatedDatabase&, const AssetSnapshot& assetSnapshot, const ProjectSnapshot& projectSnapshot, const Vulcant::Toolkit::SceneData& sceneData)
 {
-    if (!asset || (asset->getVectorGraphics().isEmpty() && !asset->getVectorGraphics().hasViewBox()))
+    if (assetId.isEmpty())
     {
         return;
     }
@@ -63,12 +62,36 @@ void VectorGraphicsAssetRenderer::render(Renderer& renderer, GatedDatabase&, con
         initializeResources(renderer);
     }
 
-    if (dirty || asset->getRevision() != lastRevision)
+    size_t currentStateRev = projectSnapshot.getStateRevision();
+    bool   needsUpload     = dirty || assetSnapshot.getRevision() != lastRevision;
+    bool   needsTransform  = currentStateRev != lastTransformStateRev;
+    if (needsUpload || needsTransform)
     {
-        uploadQuadVertices();
-        uploadRasterizedImage(renderer);
-        lastRevision = asset->getRevision();
-        dirty        = false;
+        std::unique_ptr<BulkViewRAII> view = assetSnapshot.getBulkView();
+        if (!view || !view->isType<VectorGraphicsAsset>())
+        {
+            return;
+        }
+        const VectorGraphicsAsset& vectorAsset = view->get<VectorGraphicsAsset>();
+        uploadedWorldTransform                 = vectorAsset.getWorldTransform();
+        lastTransformStateRev                  = currentStateRev;
+        hasRenderableContent                   = !vectorAsset.getVectorGraphics().isEmpty() || vectorAsset.getVectorGraphics().hasViewBox();
+
+        if (needsUpload)
+        {
+            if (hasRenderableContent)
+            {
+                uploadQuadVertices(vectorAsset);
+                uploadRasterizedImage(renderer, vectorAsset);
+            }
+            lastRevision = assetSnapshot.getRevision();
+            dirty        = false;
+        }
+    }
+
+    if (!hasRenderableContent)
+    {
+        return;
     }
 
     glm::ivec2 currentResolution = renderer.getColor().getResolution();
@@ -86,8 +109,8 @@ void VectorGraphicsAssetRenderer::render(Renderer& renderer, GatedDatabase&, con
     sceneDataUbo->uploadToGPU(&sceneData, 1);
 
     quadParams.params.wireframeColor = glm::vec4(1.0f, 0.65f, 0.1f, 1.0f);
-    quadParams.params.wireframeMode  = projectSnapshot.isAssetSelected(asset->getId()) ? 1 : 0;
-    quadParams.setTransformation(asset->getWorldTransform());
+    quadParams.params.wireframeMode  = assetSnapshot.isSelected() ? 1 : 0;
+    quadParams.setTransformation(uploadedWorldTransform);
     quadParamsUbo->uploadToGPU(&quadParams, 1);
 
     drawCmd->wait();
@@ -120,9 +143,9 @@ void VectorGraphicsAssetRenderer::initializeResources(Renderer& renderer)
     indirectBuffer->uploadToGPU(drawArgs, 1);
 }
 
-void VectorGraphicsAssetRenderer::uploadQuadVertices()
+void VectorGraphicsAssetRenderer::uploadQuadVertices(const VectorGraphicsAsset& vectorAsset)
 {
-    const glm::dvec2& size  = asset->getWorldSize();
+    const glm::dvec2& size  = vectorAsset.getWorldSize();
     float             halfW = static_cast<float>(size.x * 0.5);
     float             halfH = static_cast<float>(size.y * 0.5);
     glm::vec3         n(0.0f, 0.0f, 1.0f);
@@ -139,7 +162,7 @@ void VectorGraphicsAssetRenderer::uploadQuadVertices()
     vertexBuffer->uploadToGPU(vertices.data(), vertices.size(), 0);
 }
 
-void VectorGraphicsAssetRenderer::uploadRasterizedImage(Renderer& renderer)
+void VectorGraphicsAssetRenderer::uploadRasterizedImage(Renderer& renderer, const VectorGraphicsAsset& vectorAsset)
 {
     auto& device = renderer.getDevice();
     if (drawCmd)
@@ -148,7 +171,7 @@ void VectorGraphicsAssetRenderer::uploadRasterizedImage(Renderer& renderer)
     }
 
     constexpr uint32_t maxDimension = 1024;
-    const glm::dvec2&  size         = asset->getWorldSize();
+    const glm::dvec2&  size         = vectorAsset.getWorldSize();
     uint32_t           rasterWidth  = maxDimension;
     uint32_t           rasterHeight = maxDimension;
     if (size.x > 1e-9 && size.y > 1e-9)
@@ -165,7 +188,7 @@ void VectorGraphicsAssetRenderer::uploadRasterizedImage(Renderer& renderer)
         }
     }
 
-    CADacomb::Texture::Texture rasterized = CADacomb::VectorGraphics::VectorGraphicsRasterizer::rasterize(asset->getVectorGraphics(), rasterWidth, rasterHeight, glm::u8vec4(255, 255, 255, 255));
+    CADacomb::Texture::Texture rasterized = CADacomb::VectorGraphics::VectorGraphicsRasterizer::rasterize(vectorAsset.getVectorGraphics(), rasterWidth, rasterHeight, glm::u8vec4(255, 255, 255, 255));
 
     descriptorSet.reset();
     textureImage = CADacombRender::TextureImageConverter::toVulcantImage(device, rasterized, Vulcant::VulcantImageUsage::SampleOnly);

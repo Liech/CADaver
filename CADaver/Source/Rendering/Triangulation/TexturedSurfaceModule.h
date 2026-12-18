@@ -28,13 +28,10 @@ class TexturedSurfaceModule : public TriangulationSurfaceModule
     void                                                   update(Vulcant::VulcantDevice& device, const TriangulationAsset& asset, const Asset* resource) override;
     std::vector<std::shared_ptr<Vulcant::VulcantResource>> getSet1Resources() const override;
 
-    void setTextureResource(std::shared_ptr<const TextureResource> resource);
-    void setUVResource(std::shared_ptr<const UVResource> resource);
+    void updateTextured(Vulcant::VulcantDevice& device, const TriangulationAsset& asset, const UVResource& uvResource, const TextureResource& textureResource);
     bool consumeResourcesChanged();
 
   private:
-    std::shared_ptr<const TextureResource>  textureResource;
-    std::shared_ptr<const UVResource>       uvResource;
     std::unique_ptr<Vulcant::VulcantBuffer> uvBuffer;
     std::unique_ptr<Vulcant::VulcantImage>  textureImage;
     size_t                                  uvCapacity = 0;
