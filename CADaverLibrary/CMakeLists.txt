@@ -30,6 +30,9 @@ add_executable(CadaverLibraryTest ${ALL_FILES})
 add_library(CadaverLibrary ${ALL_FILES})
 set_property(TARGET CadaverLibraryTest PROPERTY CXX_STANDARD 20)
 set_property(TARGET CadaverLibrary PROPERTY CXX_STANDARD 20)
+if(MSVC)
+    target_sources(CadaverLibraryTest PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/../utf8.manifest")
+endif()
 
 target_link_libraries(CadaverLibraryTest PRIVATE
     CADacomb::CADacomb

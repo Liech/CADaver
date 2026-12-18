@@ -93,6 +93,9 @@ set(ALL_FILES
 
 add_executable(CadaverExe WIN32 ${ALL_FILES})
 set_property(TARGET CadaverExe PROPERTY CXX_STANDARD 20)
+if(MSVC)
+    target_sources(CadaverExe PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/../utf8.manifest")
+endif()
 
 target_link_libraries(CadaverExe
     glm::glm

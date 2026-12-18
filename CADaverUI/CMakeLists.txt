@@ -24,6 +24,9 @@ add_executable(CadaverUITest ${ALL_FILES})
 add_library(CadaverUI ${ALL_FILES})
 set_property(TARGET CadaverUITest PROPERTY CXX_STANDARD 20)
 set_property(TARGET CadaverUI PROPERTY CXX_STANDARD 20)
+if(MSVC)
+    target_sources(CadaverUITest PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/../utf8.manifest")
+endif()
 
 target_link_libraries(CadaverUITest PRIVATE
     CadaverLibrary

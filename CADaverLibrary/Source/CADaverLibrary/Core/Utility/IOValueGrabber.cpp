@@ -183,4 +183,23 @@ TEST_CASE("IOValueGrabber/DeliverBytesToFile")
 
     std::filesystem::remove(tempPath);
 }
+
+TEST_CASE("IOValueGrabber/DeliverAndGrabUtf8UmlautFile")
+{
+    std::filesystem::path expectedPath = std::filesystem::temp_directory_path() / std::filesystem::path(u8"Wirbels\u00E4ule.stl");
+    std::string           utf8Path     = expectedPath.string();
+    std::vector<uint8_t>  bytes        = { 0x73, 0x6F, 0x6C, 0x69, 0x64 };
+
+    Polyglot::Node dest(utf8Path);
+    REQUIRE(IOValueGrabber::deliverBytes(dest, bytes));
+
+    // Must create the true Unicode filename on disk (not mojibake "WirbelsÃ¤ule.stl") and read it back via UTF-8 std::string.
+    REQUIRE(std::filesystem::exists(expectedPath));
+    CHECK(std::filesystem::path(utf8Path).stem().string() == "Wirbels\xC3\xA4ule");
+
+    std::vector<uint8_t> readBack = IOValueGrabber::grabBytes(dest);
+    CHECK(readBack == bytes);
+
+    std::filesystem::remove(expectedPath);
+}
 #endif
