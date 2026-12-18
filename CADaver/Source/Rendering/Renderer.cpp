@@ -4,6 +4,8 @@
 
 #include "AssetRenderFactory.h"
 #include "AssetRenderer.h"
+#include "Core/BulkView/BulkViewRAII.h"
+#include "Core/BulkView/SelectionViewRAII.h"
 #include "Core/Database/Asset.h"
 #include "Core/Execution/GatedDatabase.h"
 #include "Core/Snapshot/AssetSnapshot.h"
@@ -18,6 +20,7 @@
 #include "Vulcant/Interface/VulcantWindow.h"
 #include "Workspace/Selection/Selection.h"
 
+#include <cassert>
 #include <imgui.h>
 
 #include <ImGuizmo.h>
@@ -113,6 +116,9 @@ void Renderer::render(const Vulcant::Toolkit::SceneData& sceneData, const Projec
     }
 
     renderUi();
+
+    assert(!BulkViewRAII::isInUse());
+    assert(!SelectionViewRAII::isInUse());
 }
 
 void Renderer::renderSelectionOutlines(const ProjectSnapshot& projectSnapshot, const Vulcant::Toolkit::SceneData& sceneData)
