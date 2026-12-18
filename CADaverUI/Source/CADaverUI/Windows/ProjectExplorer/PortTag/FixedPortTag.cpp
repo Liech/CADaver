@@ -72,21 +72,7 @@ void FixedPortTag::render() const
 
 void FixedPortTag::handleDragDrop() const
 {
-    if (ImGui::BeginDragDropTarget())
-    {
-        if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload("SCENEGRAPH_NODE"))
-        {
-            std::string draggedNodeId(static_cast<const char*>(payload->Data));
-            getGatedDatabase().execute({
-              {    "type",      "ConnectNodeToPort" },
-              { "version",                        1 },
-              {    "port", port->getId().toString() },
-              {    "node",            draggedNodeId },
-              {    "mode",                 "Attach" }
-            });
-        }
-        ImGui::EndDragDropTarget();
-    }
+    PortPillRenderer::handleDragDrop(port, "Attach", getGatedDatabase());
 }
 
 bool FixedPortTag::hasContextMenu() const

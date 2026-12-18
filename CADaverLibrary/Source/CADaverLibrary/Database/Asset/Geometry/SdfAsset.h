@@ -1,12 +1,12 @@
 ﻿#pragma once
 
 #include "CADacomb/Formula/Formula.h"
-#include "CADacomb/Formula/FormulaBindings.h"
 #include "CADacomb/SDF/Sdf.h"
 #include "CADacomb/Util/AABB3.h"
 #include "Database/Asset.h"
 
 #include <string>
+#include <unordered_set>
 
 class Project;
 
@@ -33,9 +33,15 @@ class SdfAsset : public Asset
     const CADacomb::AABB3& getAABB() const;
     void                   setAABB(const CADacomb::AABB3& aabb);
 
-    CADacomb::FormulaBindings   resolveBindings(const Project& project, double currentTime) const;
+    CADacomb::Sdf               resolveSdf(const Project& project, double currentTime) const;
+    CADacomb::AABB3             resolveCombinedAABB(const Project& project) const;
+    bool                        isAttachedSdfChild(const Project& project) const;
     std::vector<CADacomb::GUID> getLinkedInputAssetIds(const Project& project) const;
 
   private:
+    CADacomb::Sdf   resolveSdfInternal(const Project& project, double currentTime, std::unordered_set<std::string>& visited) const;
+    CADacomb::AABB3 resolveCombinedAABBInternal(const Project& project, std::unordered_set<std::string>& visited) const;
+    void            collectLinkedInputAssetIds(const Project& project, std::unordered_set<std::string>& visited, std::vector<CADacomb::GUID>& outIds) const;
+
     CADacomb::Sdf sdf;
 };

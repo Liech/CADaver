@@ -112,10 +112,12 @@ Polyglot::Node SaveAssetCommand::execute(Database& database)
 
     if (assetToSave->getType() == "Sdf")
     {
-        auto                      sdfAsset = std::dynamic_pointer_cast<const SdfAsset>(assetToSave);
-        CADacomb::FormulaBindings bindings = sdfAsset->resolveBindings(database.getProject(), database.getCurrentTime());
-        SdfAssetSaver             sdfSaver(bindings);
-        if (!sdfSaver.save(*assetToSave, destination))
+        auto     sdfAsset = std::dynamic_pointer_cast<const SdfAsset>(assetToSave);
+        SdfAsset resolvedAsset;
+        resolvedAsset.setName(sdfAsset->getName());
+        resolvedAsset.setSdf(sdfAsset->resolveSdf(database.getProject(), database.getCurrentTime()));
+        SdfAssetSaver sdfSaver;
+        if (!sdfSaver.save(resolvedAsset, destination))
         {
             return createErrorResponse("WriteFailed", "Failed to save SDF asset: " + baseAsset->getName());
         }

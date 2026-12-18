@@ -602,6 +602,14 @@ set(Database_Port_Curve_Files
 )
 source_group("Source/Database/Port/Curve" FILES ${Database_Port_Curve_Files})
 
+set(Database_Port_Sdf_Files
+    "Source/CADaverLibrary/Database/Port/Sdf/SdfSourcePort.h"
+    "Source/CADaverLibrary/Database/Port/Sdf/SdfSourcePort.cpp"
+    "Source/CADaverLibrary/Database/Port/Sdf/SdfTargetPort.h"
+    "Source/CADaverLibrary/Database/Port/Sdf/SdfTargetPort.cpp"
+)
+source_group("Source/Database/Port/Sdf" FILES ${Database_Port_Sdf_Files})
+
 set(Database_Selection_Files
     "Source/CADaverLibrary/Database/Selection/AnyTrueMergeStrategy.h"
     "Source/CADaverLibrary/Database/Selection/AnyTrueMergeStrategy.cpp"
@@ -838,6 +846,7 @@ set(ALL_FILES
     ${Database_Port_Gradient_Files}
     ${Database_Port_Number_Files}
     ${Database_Port_Curve_Files}
+    ${Database_Port_Sdf_Files}
     ${Database_Selection_Files}
     ${Database_Asset_Files}
     ${Database_Asset_Number_Files}

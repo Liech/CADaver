@@ -47,8 +47,9 @@ std::string OriginPortTag::getDescription() const
 void OriginPortTag::render() const
 {
     CADacomb::SceneGraph::PortGender gender = port->getGender();
+    bool                             active = getConnections() > 0;
     PortPillRenderer                 pillRenderer(ImGui::GetWindowDrawList(), ImGui::GetCursorScreenPos());
-    bool                             hovered = pillRenderer.drawPill(port->getId().toString(), "Children", gender, true, getColor(), IM_COL32(20, 22, 26, 255));
+    bool                             hovered = pillRenderer.drawPill(port->getId().toString(), "Children", gender, true, getColor(), IM_COL32(20, 22, 26, 255), !active);
 
     if (hovered)
     {
@@ -58,6 +59,7 @@ void OriginPortTag::render() const
             pillRenderer.renderTooltipRow("Adapter", CADacomb::SceneGraph::toString(gender));
             pillRenderer.renderTooltipRow("Type", port->getType());
             pillRenderer.renderTooltipRow("Mode", "Attach");
+            pillRenderer.renderTooltipRow("Status", active ? "Connected" : "Idle");
             pillRenderer.renderTooltipRow("Port", port->getClassName());
             pillRenderer.endTooltipTable();
         }
@@ -67,21 +69,7 @@ void OriginPortTag::render() const
 
 void OriginPortTag::handleDragDrop() const
 {
-    if (ImGui::BeginDragDropTarget())
-    {
-        if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload("SCENEGRAPH_NODE"))
-        {
-            std::string draggedNodeId(static_cast<const char*>(payload->Data));
-            getGatedDatabase().execute({
-              {    "type",      "ConnectNodeToPort" },
-              { "version",                        1 },
-              {    "port", port->getId().toString() },
-              {    "node",            draggedNodeId },
-              {    "mode",                 "Attach" }
-            });
-        }
-        ImGui::EndDragDropTarget();
-    }
+    PortPillRenderer::handleDragDrop(port, "Attach", getGatedDatabase());
 }
 
 bool OriginPortTag::hasContextMenu() const

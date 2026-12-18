@@ -3,89 +3,18 @@
 #include "Database/Asset/Geometry/SdfAsset.h"
 #include "Utility/IOValueGrabber.h"
 
-#include <iomanip>
 #include <nlohmann/json.hpp>
-#include <sstream>
 #include <vector>
 
 SdfAssetSaver::SdfAssetSaver() {}
 
-SdfAssetSaver::SdfAssetSaver(const CADacomb::FormulaBindings& bindingsInput)
-  : bindings(bindingsInput)
-{
-}
-
 SdfAssetSaver::~SdfAssetSaver() {}
-
-std::string SdfAssetSaver::bakeBindingsHelper(const CADacomb::FormulaBindings& bindings)
-{
-    if (bindings.isEmpty())
-    {
-        return "";
-    }
-
-    std::ostringstream out;
-    out << std::fixed << std::setprecision(7);
-
-    for (size_t i = 0; i < bindings.getNumberCount(); i++)
-    {
-        out << "static const float " << bindings.getNumberName(i) << " = " << bindings.getNumberValue(i) << ";\n";
-    }
-
-    const size_t segments = 64;
-    for (size_t i = 0; i < bindings.getGradientCount(); i++)
-    {
-        const std::string&        name    = bindings.getGradientName(i);
-        const std::vector<float>& samples = bindings.getGradientSamples(i);
-        if (samples.empty())
-        {
-            continue;
-        }
-
-        out << "\nfloat " << name << "(float t)\n";
-        out << "{\n";
-        out << "    float tc = clamp(t, 0.0, 1.0);\n";
-        for (size_t s = 0; s < segments; s++)
-        {
-            double t0   = static_cast<double>(s) / static_cast<double>(segments);
-            double t1   = static_cast<double>(s + 1) / static_cast<double>(segments);
-            size_t idx0 = (s * (samples.size() - 1)) / segments;
-            size_t idx1 = ((s + 1) * (samples.size() - 1)) / segments;
-            double invW = 1.0 / (t1 - t0);
-
-            if (s + 1 < segments)
-            {
-                out << "    if (tc <= " << t1 << ")\n";
-                out << "    {\n";
-                out << "        return lerp(" << samples[idx0] << ", " << samples[idx1] << ", (tc - " << t0 << ") * " << invW << ");\n";
-                out << "    }\n";
-            }
-            else
-            {
-                out << "    return lerp(" << samples[idx0] << ", " << samples[idx1] << ", (tc - " << t0 << ") * " << invW << ");\n";
-            }
-        }
-        out << "}\n";
-    }
-
-    return out.str();
-}
 
 bool SdfAssetSaver::save(const Asset& asset, const Polyglot::Node& destination) const
 {
-    const auto& sdfAsset = static_cast<const SdfAsset&>(asset);
-    const auto& bounds   = sdfAsset.getAABB();
-
-    CADacomb::Formula exportedFormula = sdfAsset.getFormula();
-    if (!bindings.isEmpty())
-    {
-        std::string baked = bakeBindingsHelper(bindings);
-        if (!exportedFormula.getHelper().empty())
-        {
-            baked += "\n" + exportedFormula.getHelper();
-        }
-        exportedFormula.setHelper(baked);
-    }
+    const auto&       sdfAsset        = static_cast<const SdfAsset&>(asset);
+    const auto&       bounds          = sdfAsset.getAABB();
+    CADacomb::Formula exportedFormula = sdfAsset.getSdf().toStandaloneFormula();
 
     nlohmann::json json;
     json["Version"]   = 1;
@@ -144,23 +73,24 @@ TEST_CASE("SdfAssetSaver/RoundTripFormulaAndBounds")
 
 #include "CADacomb/Formula/FormulaLuaEvaluator.h"
 
-TEST_CASE("SdfAssetSaver/BakesBindingsIntoStandaloneSdf")
+TEST_CASE("SdfAssetSaver/BakesInputsIntoStandaloneSdf")
 {
-    SdfAsset          asset;
     CADacomb::Formula formula;
     formula.setName("evalSdf");
     formula.setInputCount(3);
     formula.setOutputCount(1);
     formula.setExpression("float3 p = float3(input[0], input[1], input[2]);\n"
                           "output[0] = length(p) - (baseR + prof(0.5));");
-    asset.setFormula(formula);
 
-    CADacomb::FormulaBindings bindings;
-    bindings.addNumber("baseR", 0.5);
+    CADacomb::Sdf sdf(formula, CADacomb::AABB3(glm::dvec3(-1.0), glm::dvec3(1.0)));
+    sdf.addNumber("baseR", 0.5);
     CADacomb::Interpolation::Gradient grad;
     grad.addStop(0.0, 0.0);
     grad.addStop(1.0, 0.4);
-    bindings.addGradient("prof", grad);
+    sdf.addGradient("prof", grad);
+
+    SdfAsset asset;
+    asset.setSdf(sdf);
 
     std::vector<uint8_t> savedBytes;
     Polyglot::Node       writer(
@@ -170,7 +100,7 @@ TEST_CASE("SdfAssetSaver/BakesBindingsIntoStandaloneSdf")
           return Polyglot::Node(true);
       });
 
-    SdfAssetSaver saver(bindings);
+    SdfAssetSaver saver;
     REQUIRE(saver.save(asset, writer));
 
     SdfAssetLoader loader;

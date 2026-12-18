@@ -3,6 +3,7 @@
 #include "CADacomb/Scene/SceneGraph/Port/PortGender.h"
 #include "Execution/GatedDatabase.h"
 #include "Windows/Asset/Joint/JointEditWindow.h"
+#include "Windows/Asset/SdfEditWindow.h"
 #include "Windows/Asset/TextNoteEditWindow.h"
 #include "Windows/ProjectExplorer/PortPillRenderer.h"
 #include "Windows/Windows.h"
@@ -73,21 +74,7 @@ void BasePortTag::render() const
 
 void BasePortTag::handleDragDrop() const
 {
-    if (ImGui::BeginDragDropTarget())
-    {
-        if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload("SCENEGRAPH_NODE"))
-        {
-            std::string draggedNodeId(static_cast<const char*>(payload->Data));
-            getGatedDatabase().execute({
-              {    "type",      "ConnectNodeToPort" },
-              { "version",                        1 },
-              {    "port", port->getId().toString() },
-              {    "node",            draggedNodeId },
-              {    "mode",                 "Attach" }
-            });
-        }
-        ImGui::EndDragDropTarget();
-    }
+    PortPillRenderer::handleDragDrop(port, "Attach", getGatedDatabase());
 }
 
 bool BasePortTag::hasContextMenu() const
@@ -161,6 +148,43 @@ void BasePortTag::renderContextMenu(Windows& windows) const
             if (editWindow)
             {
                 editWindow->setTarget(CADacomb::GUID(result.at("asset").get<std::string>()));
+            }
+        }
+    }
+
+    if (ImGui::MenuItem("Add SDF..."))
+    {
+        nlohmann::json formulaJson = {
+            {     "Version",                                                                                1 },
+            {        "Name",                                                                            "sdf" },
+            {  "InputCount",                                                                                3 },
+            { "OutputCount",                                                                                1 },
+            {      "Helper",                                                                               "" },
+            {  "Expression", "float3 p = float3(input[0], input[1], input[2]);\noutput[0] = length(p) - 0.5;" }
+        };
+        nlohmann::json result = getGatedDatabase()
+                                  .execute({
+                                    {      "type",       "GenerateFunctionSdf" },
+                                    {   "version",                           1 },
+                                    { "assetName",                       "Sdf" },
+                                    {   "formula", Polyglot::Node(formulaJson) }
+        })
+                                  .toJson();
+        if (result.value("type", std::string()) == "GenerateFunctionSdf")
+        {
+            std::string newAssetId = result.at("assetGuid").get<std::string>();
+            getGatedDatabase().execute({
+              {    "type",      "ConnectNodeToPort" },
+              { "version",                        1 },
+              {    "port", port->getId().toString() },
+              {    "node",               newAssetId },
+              {    "mode",                 "Attach" }
+            });
+            windows.open("SdfEdit");
+            auto editWindow = std::dynamic_pointer_cast<SdfEditWindow>(windows.get("SdfEdit"));
+            if (editWindow)
+            {
+                editWindow->setTargetAsset(CADacomb::GUID(newAssetId));
             }
         }
     }

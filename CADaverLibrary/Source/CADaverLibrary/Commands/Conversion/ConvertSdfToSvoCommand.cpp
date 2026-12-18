@@ -78,8 +78,10 @@ Polyglot::Node ConvertSdfToSvoCommand::execute(Database& database)
 
     assetTransformation = baseAsset->getWorldTransform();
 
-    CADacomb::FormulaBindings bindings = sdfAsset->resolveBindings(database.getProject(), database.getCurrentTime());
-    auto                      svoAsset = AssetConverter::sdfToSvo(*sdfAsset, dimension, bindings);
+    SdfAsset evalAsset;
+    evalAsset.setName(sdfAsset->getName());
+    evalAsset.setSdf(sdfAsset->resolveSdf(database.getProject(), database.getCurrentTime()));
+    auto svoAsset = AssetConverter::sdfToSvo(evalAsset, dimension);
     if (!svoAsset || bar.isCanceled())
     {
         return createErrorResponse("ConversionFailed", "Failed to convert SDF asset to SVO");

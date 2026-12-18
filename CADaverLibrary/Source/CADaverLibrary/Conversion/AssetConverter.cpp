@@ -34,10 +34,10 @@ AssetConverter::AssetConverter() {}
 
 AssetConverter::~AssetConverter() {}
 
-std::shared_ptr<VoxelAsset1Bit> AssetConverter::sdfToSvo(const SdfAsset& asset, uint32_t dimension, const CADacomb::FormulaBindings& bindings)
+std::shared_ptr<VoxelAsset1Bit> AssetConverter::sdfToSvo(const SdfAsset& asset, uint32_t dimension)
 {
     std::string error;
-    auto        svo = CADacomb::SdfToSVOConverter::convert(asset.getSdf(), bindings, dimension, error);
+    auto        svo = CADacomb::SdfToSVOConverter::convert(asset.getSdf(), dimension, error);
     if (!svo)
     {
         return nullptr;
@@ -57,10 +57,10 @@ std::shared_ptr<VoxelAsset1Bit> AssetConverter::sdfToSvo(const SdfAsset& asset, 
     return resultAsset;
 }
 
-std::shared_ptr<TriangulationAsset> AssetConverter::sdfToStl(const SdfAsset& asset, uint32_t resolution, const CADacomb::FormulaBindings& bindings)
+std::shared_ptr<TriangulationAsset> AssetConverter::sdfToStl(const SdfAsset& asset, uint32_t resolution)
 {
     std::string error;
-    auto        triangulation = CADacomb::SdfToTriangulationConverter::convert(asset.getSdf(), bindings, resolution, error);
+    auto        triangulation = CADacomb::SdfToTriangulationConverter::convert(asset.getSdf(), resolution, error);
     if (!triangulation || triangulation->vertices.empty())
     {
         return nullptr;

@@ -303,20 +303,24 @@ void SceneTreeRenderer::detachNode(GatedDatabase& gatedDatabase, const SceneGrap
                                                 .toJson();
                     if (portsRes.at("type").get<std::string>() == "GetNodePorts" && !portsRes.at("ports").empty())
                     {
-                        std::string rootPortId = portsRes.at("ports")[0].at("Id").get<std::string>();
-                        gatedDatabase.execute({
-                          {                   "type",                      "ConnectPorts" },
-                          {                "version",                                   1 },
-                          {                   "mode",                            "Attach" },
-                          {                 "parent",      model.getRootNode().toString() },
-                          {             "parentPort",                          rootPortId },
-                          {       "parentParameters",             nlohmann::json::array() },
-                          {                  "child",                   nodeId.toString() },
-                          {              "childPort",      conn.getChildPort().toString() },
-                          {        "childParameters",             nlohmann::json::array() },
-                          {            "localOffset", MatrixJson::toJson(glm::dmat4(1.0)) },
-                          { "preserveWorldTransform",                                true }
-                        });
+                        std::string    rootPortId = portsRes.at("ports")[0].at("Id").get<std::string>();
+                        nlohmann::json attachRes  = gatedDatabase
+                                                      .execute({
+                                                        {    "type", "ConnectNodeToPort" },
+                                                        { "version",                   1 },
+                                                        {    "port",          rootPortId },
+                                                        {    "node",   nodeId.toString() },
+                                                        {    "mode",            "Attach" }
+                        })
+                                                      .toJson();
+                        if (attachRes.value("type", std::string()) != "ConnectNodeToPort")
+                        {
+                            gatedDatabase.execute({
+                              {       "type",               "DisconnectPorts" },
+                              {    "version",                               1 },
+                              { "connection", conn.getConnection().toString() }
+                            });
+                        }
                     }
                 }
                 return;
@@ -349,6 +353,17 @@ void SceneTreeRenderer::handleDetachDropTarget(GatedDatabase& gatedDatabase, con
     {
         CADacomb::GUID draggedId(std::string(static_cast<const char*>(payload->Data)));
         detachNode(gatedDatabase, model, draggedId);
+    }
+
+    if (const ImGuiPayload* portPayload = ImGui::AcceptDragDropPayload("SCENEGRAPH_PORT"))
+    {
+        std::string raw(static_cast<const char*>(portPayload->Data));
+        size_t      sep = raw.find('|');
+        if (sep != std::string::npos)
+        {
+            CADacomb::GUID draggedNodeId(raw.substr(0, sep));
+            detachNode(gatedDatabase, model, draggedNodeId);
+        }
     }
 
     ImGui::EndDragDropTarget();

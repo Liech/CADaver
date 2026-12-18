@@ -1,9 +1,10 @@
 ﻿#pragma once
 
+#include "CADacomb/SDF/Sdf.h"
 #include "CADacomb/Util/GUID.h"
 #include "Execution/Command.h"
 
-// Read-only command resolving all linked Number and Gradient uniform bindings for an SdfAsset.
+// Read-only command resolving all linked Number, Gradient, and attached SDF child inputs for an SdfAsset.
 class GetSdfBindingsCommand : public Command
 {
   public:
@@ -18,5 +19,7 @@ class GetSdfBindingsCommand : public Command
     virtual Polyglot::Node execute(Database& database) override;
 
   private:
+    static Polyglot::Node serializeSdfInputs(const CADacomb::Sdf& sdf);
+
     CADacomb::GUID assetGuid;
 };

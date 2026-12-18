@@ -1,11 +1,19 @@
 ﻿#pragma once
 
 #include "../AssetRenderer.h"
+#include "CADacomb/Util/AABB3.h"
 #include "CADacombRender/SDFRaycast/SdfRaycastRenderer.h"
+#include "Database/Preferences/SdfPreferences.h"
 #include "Vulcant/Toolkit/SceneData.h"
 
+#include <limits>
 #include <memory>
 #include <string>
+
+namespace Polyglot
+{
+    class Node;
+}
 
 class Renderer;
 class SdfAsset;
@@ -22,11 +30,12 @@ class SdfAssetRenderer : public AssetRenderer
     virtual void render(Renderer& renderer, GatedDatabase& gatedDatabase, const Vulcant::Toolkit::SceneData& sceneData) override;
 
   private:
+    static void applyInputsFromNode(CADacomb::Sdf& targetSdf, const Polyglot::Node& node);
+
     std::shared_ptr<const SdfAsset>                       asset;
     std::unique_ptr<CADacomb::Render::SdfRaycastRenderer> raycastRenderer;
-    std::string                                           lastFormulaName;
-    std::string                                           lastFormulaHelper;
-    std::string                                           lastFormulaExpression;
-    std::string                                           lastBindingSignature;
-    bool                                                  dirty = true;
+    size_t                                                lastStateRevision     = std::numeric_limits<size_t>::max();
+    bool                                                  cachedIsAttachedChild = false;
+    CADacomb::AABB3                                       cachedBounds;
+    SdfPreferences                                        cachedSdfPrefs;
 };

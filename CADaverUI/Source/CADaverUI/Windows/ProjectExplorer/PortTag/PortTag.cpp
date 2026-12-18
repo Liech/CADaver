@@ -3,6 +3,7 @@
 #include "Database/Port/CadaverPorts.h"
 #include "Execution/GatedDatabase.h"
 
+#include <glm/glm.hpp>
 #include <nlohmann/json.hpp>
 
 PortTag::PortTag(const std::shared_ptr<CADacomb::SceneGraph::Port>& port, GatedDatabase& gatedDatabase)

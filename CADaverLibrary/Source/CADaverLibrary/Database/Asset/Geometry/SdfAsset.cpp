@@ -11,11 +11,13 @@
 #include "Database/Asset/Number/TimeNumberAsset.h"
 #include "Database/Port/Gradient/GradientTargetPort.h"
 #include "Database/Port/Number/NumberTargetPort.h"
+#include "Database/Port/Sdf/SdfSourcePort.h"
+#include "Database/Port/Sdf/SdfTargetPort.h"
 #include "Database/Project.h"
-#include <cassert>
 
 #include <algorithm>
 #include <cassert>
+#include <glm/gtc/matrix_inverse.hpp>
 #include <stdexcept>
 #include <utility>
 
@@ -31,6 +33,8 @@ std::string SdfAsset::getType() const
 std::vector<std::unique_ptr<CADacomb::SceneGraph::Port>> SdfAsset::createPorts() const
 {
     std::vector<std::unique_ptr<CADacomb::SceneGraph::Port>> ports = Asset::createPorts();
+    ports.push_back(std::make_unique<SdfSourcePort>());
+    ports.push_back(std::make_unique<SdfTargetPort>());
     ports.push_back(std::make_unique<NumberTargetPort>());
     ports.push_back(std::make_unique<GradientTargetPort>());
     return ports;
@@ -75,29 +79,67 @@ void SdfAsset::setAABB(const CADacomb::AABB3& newAabb)
     markModified();
 }
 
-CADacomb::FormulaBindings SdfAsset::resolveBindings(const Project& project, double currentTime) const
+CADacomb::Sdf SdfAsset::resolveSdf(const Project& project, double currentTime) const
 {
-    CADacomb::FormulaBindings bindings;
+    std::unordered_set<std::string> visited;
+    CADacomb::Sdf                   resolved = resolveSdfInternal(project, currentTime, visited);
+    resolved.setAABB(resolveCombinedAABB(project));
+    return resolved;
+}
+
+CADacomb::Sdf SdfAsset::resolveSdfInternal(const Project& project, double currentTime, std::unordered_set<std::string>& visited) const
+{
+    CADacomb::Sdf resolved(sdf.getFormula(), sdf.getAABB());
+    std::string   myIdStr = getId().toString();
+    if (!visited.insert(myIdStr).second)
+    {
+        return resolved;
+    }
 
     std::shared_ptr<const CADacomb::SceneGraph::SceneGraph> graph = project.getSceneGraph().lock();
     if (!graph)
     {
-        return bindings;
+        visited.erase(myIdStr);
+        return resolved;
     }
 
     std::shared_ptr<const CADacomb::SceneGraph::SceneNode> myNode = graph->getNode(getId()).lock();
     if (!myNode)
     {
-        return bindings;
+        visited.erase(myIdStr);
+        return resolved;
     }
 
-    std::vector<std::pair<std::string, std::shared_ptr<const Asset>>> numberSources;
-    std::vector<std::pair<std::string, std::shared_ptr<const Asset>>> gradientSources;
+    std::vector<std::pair<std::string, std::shared_ptr<const Asset>>>    numberSources;
+    std::vector<std::pair<std::string, std::shared_ptr<const Asset>>>    gradientSources;
+    std::vector<std::pair<std::string, std::shared_ptr<const SdfAsset>>> sdfChildren;
 
     for (const std::weak_ptr<const CADacomb::SceneGraph::PortConnection>& weakConn : graph->getConnections(getId()))
     {
         std::shared_ptr<const CADacomb::SceneGraph::PortConnection> conn = weakConn.lock();
-        if (!conn || conn->getMode() != CADacomb::SceneGraph::ConnectionMode::Link)
+        if (!conn)
+        {
+            continue;
+        }
+
+        if (conn->getMode() == CADacomb::SceneGraph::ConnectionMode::Attach)
+        {
+            if (conn->getParentNodeId() == getId())
+            {
+                std::shared_ptr<const CADacomb::SceneGraph::Port> parentPort = myNode->getPort(conn->getParentPortId()).lock();
+                if (parentPort && parentPort->getType() == "Sdf")
+                {
+                    auto childSdf = std::dynamic_pointer_cast<const SdfAsset>(project.getAsset(conn->getChildNodeId()));
+                    if (childSdf)
+                    {
+                        sdfChildren.emplace_back(childSdf->getId().toString(), childSdf);
+                    }
+                }
+            }
+            continue;
+        }
+
+        if (conn->getMode() != CADacomb::SceneGraph::ConnectionMode::Link)
         {
             continue;
         }
@@ -144,16 +186,17 @@ CADacomb::FormulaBindings SdfAsset::resolveBindings(const Project& project, doub
     auto sortByGuid = [](const auto& a, const auto& b) { return a.first < b.first; };
     std::sort(numberSources.begin(), numberSources.end(), sortByGuid);
     std::sort(gradientSources.begin(), gradientSources.end(), sortByGuid);
+    std::sort(sdfChildren.begin(), sdfChildren.end(), sortByGuid);
 
     for (const auto& entry : numberSources)
     {
         if (auto constNum = std::dynamic_pointer_cast<const ConstantNumberAsset>(entry.second))
         {
-            bindings.addNumber(constNum->getName(), constNum->getValue());
+            resolved.addNumber(constNum->getName(), constNum->getValue());
         }
         else if (auto timeNum = std::dynamic_pointer_cast<const TimeNumberAsset>(entry.second))
         {
-            bindings.addNumber(timeNum->getName(), currentTime);
+            resolved.addNumber(timeNum->getName(), currentTime);
         }
     }
 
@@ -161,32 +204,186 @@ CADacomb::FormulaBindings SdfAsset::resolveBindings(const Project& project, doub
     {
         if (auto grad = std::dynamic_pointer_cast<const GradientAsset>(entry.second))
         {
-            bindings.addGradient(grad->getName(), grad->getGradient());
+            resolved.addGradient(grad->getName(), grad->getGradient());
         }
     }
 
-    return bindings;
+    glm::dmat4 myWorld = getWorldTransform();
+    for (const auto& entry : sdfChildren)
+    {
+        const std::shared_ptr<const SdfAsset>& childSdf = entry.second;
+        if (visited.count(childSdf->getId().toString()) > 0)
+        {
+            continue;
+        }
+        glm::dmat4    relInvTransform = glm::inverse(childSdf->getWorldTransform()) * myWorld;
+        CADacomb::Sdf childResolved   = childSdf->resolveSdfInternal(project, currentTime, visited);
+        resolved.addChild(childSdf->getName(), childResolved, relInvTransform);
+    }
+
+    visited.erase(myIdStr);
+    return resolved;
 }
 
-std::vector<CADacomb::GUID> SdfAsset::getLinkedInputAssetIds(const Project& project) const
+CADacomb::AABB3 SdfAsset::resolveCombinedAABB(const Project& project) const
 {
-    std::vector<CADacomb::GUID>                             linkedIds;
+    std::unordered_set<std::string> visited;
+    return resolveCombinedAABBInternal(project, visited);
+}
+
+CADacomb::AABB3 SdfAsset::resolveCombinedAABBInternal(const Project& project, std::unordered_set<std::string>& visited) const
+{
+    CADacomb::AABB3 combined = sdf.getAABB();
+    std::string     myIdStr  = getId().toString();
+    if (!visited.insert(myIdStr).second)
+    {
+        return combined;
+    }
+
     std::shared_ptr<const CADacomb::SceneGraph::SceneGraph> graph = project.getSceneGraph().lock();
     if (!graph)
     {
-        return linkedIds;
+        visited.erase(myIdStr);
+        return combined;
     }
 
     std::shared_ptr<const CADacomb::SceneGraph::SceneNode> myNode = graph->getNode(getId()).lock();
     if (!myNode)
     {
-        return linkedIds;
+        visited.erase(myIdStr);
+        return combined;
+    }
+
+    glm::dmat4 invMyWorld = glm::inverse(getWorldTransform());
+    for (const std::weak_ptr<const CADacomb::SceneGraph::PortConnection>& weakConn : graph->getConnections(getId()))
+    {
+        std::shared_ptr<const CADacomb::SceneGraph::PortConnection> conn = weakConn.lock();
+        if (!conn || conn->getMode() != CADacomb::SceneGraph::ConnectionMode::Attach || conn->getParentNodeId() != getId())
+        {
+            continue;
+        }
+
+        std::shared_ptr<const CADacomb::SceneGraph::Port> parentPort = myNode->getPort(conn->getParentPortId()).lock();
+        if (!parentPort || parentPort->getType() != "Sdf")
+        {
+            continue;
+        }
+
+        auto childSdf = std::dynamic_pointer_cast<const SdfAsset>(project.getAsset(conn->getChildNodeId()));
+        if (!childSdf || visited.count(childSdf->getId().toString()) > 0)
+        {
+            continue;
+        }
+
+        CADacomb::AABB3 childBounds = childSdf->resolveCombinedAABBInternal(project, visited);
+        glm::dmat4      childToMe   = invMyWorld * childSdf->getWorldTransform();
+        glm::dvec3      cmin        = childBounds.getMin();
+        glm::dvec3      cmax        = childBounds.getMax();
+        for (int xi = 0; xi < 2; xi++)
+        {
+            for (int yi = 0; yi < 2; yi++)
+            {
+                for (int zi = 0; zi < 2; zi++)
+                {
+                    glm::dvec3 corner(xi == 0 ? cmin.x : cmax.x, yi == 0 ? cmin.y : cmax.y, zi == 0 ? cmin.z : cmax.z);
+                    glm::dvec3 transformed = glm::dvec3(childToMe * glm::dvec4(corner, 1.0));
+                    combined.expand(transformed);
+                }
+            }
+        }
+    }
+
+    visited.erase(myIdStr);
+    return combined;
+}
+
+bool SdfAsset::isAttachedSdfChild(const Project& project) const
+{
+    std::shared_ptr<const CADacomb::SceneGraph::SceneGraph> graph = project.getSceneGraph().lock();
+    if (!graph)
+    {
+        return false;
+    }
+
+    std::shared_ptr<const CADacomb::SceneGraph::SceneNode> myNode = graph->getNode(getId()).lock();
+    if (!myNode)
+    {
+        return false;
     }
 
     for (const std::weak_ptr<const CADacomb::SceneGraph::PortConnection>& weakConn : graph->getConnections(getId()))
     {
         std::shared_ptr<const CADacomb::SceneGraph::PortConnection> conn = weakConn.lock();
-        if (!conn || conn->getMode() != CADacomb::SceneGraph::ConnectionMode::Link)
+        if (!conn || conn->getMode() != CADacomb::SceneGraph::ConnectionMode::Attach || conn->getChildNodeId() != getId())
+        {
+            continue;
+        }
+
+        std::shared_ptr<const CADacomb::SceneGraph::Port> childPort = myNode->getPort(conn->getChildPortId()).lock();
+        if (childPort && childPort->getType() == "Sdf")
+        {
+            return true;
+        }
+    }
+
+    return false;
+}
+
+std::vector<CADacomb::GUID> SdfAsset::getLinkedInputAssetIds(const Project& project) const
+{
+    std::unordered_set<std::string> visited;
+    std::vector<CADacomb::GUID>     linkedIds;
+    collectLinkedInputAssetIds(project, visited, linkedIds);
+    return linkedIds;
+}
+
+void SdfAsset::collectLinkedInputAssetIds(const Project& project, std::unordered_set<std::string>& visited, std::vector<CADacomb::GUID>& outIds) const
+{
+    std::string myIdStr = getId().toString();
+    if (!visited.insert(myIdStr).second)
+    {
+        return;
+    }
+
+    std::shared_ptr<const CADacomb::SceneGraph::SceneGraph> graph = project.getSceneGraph().lock();
+    if (!graph)
+    {
+        return;
+    }
+
+    std::shared_ptr<const CADacomb::SceneGraph::SceneNode> myNode = graph->getNode(getId()).lock();
+    if (!myNode)
+    {
+        return;
+    }
+
+    for (const std::weak_ptr<const CADacomb::SceneGraph::PortConnection>& weakConn : graph->getConnections(getId()))
+    {
+        std::shared_ptr<const CADacomb::SceneGraph::PortConnection> conn = weakConn.lock();
+        if (!conn)
+        {
+            continue;
+        }
+
+        if (conn->getMode() == CADacomb::SceneGraph::ConnectionMode::Attach)
+        {
+            if (conn->getParentNodeId() == getId())
+            {
+                std::shared_ptr<const CADacomb::SceneGraph::Port> parentPort = myNode->getPort(conn->getParentPortId()).lock();
+                if (parentPort && parentPort->getType() == "Sdf")
+                {
+                    auto childSdf = std::dynamic_pointer_cast<const SdfAsset>(project.getAsset(conn->getChildNodeId()));
+                    if (childSdf && visited.count(childSdf->getId().toString()) == 0)
+                    {
+                        outIds.push_back(childSdf->getId());
+                        childSdf->collectLinkedInputAssetIds(project, visited, outIds);
+                    }
+                }
+            }
+            continue;
+        }
+
+        if (conn->getMode() != CADacomb::SceneGraph::ConnectionMode::Link)
         {
             continue;
         }
@@ -211,11 +408,12 @@ std::vector<CADacomb::GUID> SdfAsset::getLinkedInputAssetIds(const Project& proj
         std::shared_ptr<const CADacomb::SceneGraph::Port> myPort = myNode->getPort(myPortId).lock();
         if (myPort && (myPort->getType() == "Number" || myPort->getType() == "Gradient"))
         {
-            linkedIds.push_back(otherNodeId);
+            if (visited.insert(otherNodeId.toString()).second)
+            {
+                outIds.push_back(otherNodeId);
+            }
         }
     }
-
-    return linkedIds;
 }
 
 nlohmann::json SdfAsset::toJson(CADacomb::ResourceStore& resourceStore) const

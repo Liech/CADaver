@@ -1,6 +1,11 @@
 ﻿#include "Windows/ProjectExplorer/PortPillRenderer.h"
 
+#include "Execution/GatedDatabase.h"
+#include "Utility/MatrixJson.h"
+
 #include <algorithm>
+#include <glm/glm.hpp>
+#include <nlohmann/json.hpp>
 
 PortPillRenderer::PortPillRenderer(ImDrawList* draw, const ImVec2& startPos)
   : draw(draw)
@@ -12,7 +17,7 @@ PortPillRenderer::PortPillRenderer(ImDrawList* draw, const ImVec2& startPos)
 
 PortPillRenderer::~PortPillRenderer() {}
 
-bool PortPillRenderer::drawPill(const std::string& id, const std::string& iconName, CADacomb::SceneGraph::PortGender gender, bool isAttach, ImU32 bgColor, ImU32 fgColor)
+bool PortPillRenderer::drawPill(const std::string& id, const std::string& iconName, CADacomb::SceneGraph::PortGender gender, bool isAttach, ImU32 bgColor, ImU32 fgColor, bool outlined)
 {
     bool   hasLeftTriangle  = (gender == CADacomb::SceneGraph::PortGender::Male || gender == CADacomb::SceneGraph::PortGender::Neutral);
     bool   hasRightTriangle = (gender == CADacomb::SceneGraph::PortGender::Female || gender == CADacomb::SceneGraph::PortGender::Neutral);
@@ -23,24 +28,88 @@ bool PortPillRenderer::drawPill(const std::string& id, const std::string& iconNa
 
     if (isAttach)
     {
-        renderAttachmentBackground(bgColor, hovered);
+        renderAttachmentBackground(bgColor, hovered, outlined);
     }
     else
     {
-        renderLinkBackground(bgColor, hovered);
+        renderLinkBackground(bgColor, hovered, outlined);
     }
 
+    ImU32 symbolColor = outlined ? bgColor : fgColor;
     if (hasLeftTriangle)
     {
-        renderLeftTriangle(fgColor);
+        renderLeftTriangle(symbolColor);
     }
-    renderIcon(iconName, fgColor);
+    renderIcon(iconName, symbolColor);
     if (hasRightTriangle)
     {
-        renderRightTriangle(fgColor);
+        renderRightTriangle(symbolColor);
     }
 
     return hovered;
+}
+
+void PortPillRenderer::handleDragDrop(const std::shared_ptr<CADacomb::SceneGraph::Port>& port, const std::string& modeLabel, GatedDatabase& gatedDatabase)
+{
+    if (!ImGui::BeginDragDropTarget())
+    {
+        return;
+    }
+
+    if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload("SCENEGRAPH_NODE"))
+    {
+        std::string draggedNodeId(static_cast<const char*>(payload->Data));
+        gatedDatabase.execute({
+          {    "type",      "ConnectNodeToPort" },
+          { "version",                        1 },
+          {    "port", port->getId().toString() },
+          {    "node",            draggedNodeId },
+          {    "mode",                modeLabel }
+        });
+    }
+
+    if (port->getGender() != CADacomb::SceneGraph::PortGender::Male)
+    {
+        if (const ImGuiPayload* portPayload = ImGui::AcceptDragDropPayload("SCENEGRAPH_PORT"))
+        {
+            std::string raw(static_cast<const char*>(portPayload->Data));
+            size_t      sep = raw.find('|');
+            if (sep != std::string::npos)
+            {
+                std::string    draggedNodeId = raw.substr(0, sep);
+                std::string    draggedPortId = raw.substr(sep + 1);
+                nlohmann::json ownerRes      = gatedDatabase
+                                                 .execute({
+                                                   {    "type",           "GetPortOwner" },
+                                                   { "version",                        1 },
+                                                   {    "port", port->getId().toString() }
+                })
+                                                 .toJson();
+                if (ownerRes.value("type", std::string()) == "GetPortOwner")
+                {
+                    std::string parentNodeId = ownerRes.at("node").get<std::string>();
+                    if (parentNodeId != draggedNodeId)
+                    {
+                        gatedDatabase.execute({
+                          {                   "type",                      "ConnectPorts" },
+                          {                "version",                                   1 },
+                          {                   "mode",                           modeLabel },
+                          {                 "parent",                        parentNodeId },
+                          {             "parentPort",            port->getId().toString() },
+                          {       "parentParameters",             nlohmann::json::array() },
+                          {                  "child",                       draggedNodeId },
+                          {              "childPort",                       draggedPortId },
+                          {        "childParameters",             nlohmann::json::array() },
+                          {            "localOffset", MatrixJson::toJson(glm::dmat4(1.0)) },
+                          { "preserveWorldTransform",                                true }
+                        });
+                    }
+                }
+            }
+        }
+    }
+
+    ImGui::EndDragDropTarget();
 }
 
 float PortPillRenderer::computePillWidth(CADacomb::SceneGraph::PortGender gender)
@@ -55,25 +124,45 @@ float PortPillRenderer::computePillWidth(CADacomb::SceneGraph::PortGender gender
     return padX * 2.0f + iconSize + (hasLeftTriangle ? triW + triGap : 0.0f) + (hasRightTriangle ? triGap + triW : 0.0f);
 }
 
-void PortPillRenderer::renderAttachmentBackground(ImU32 color, bool hovered) const
+void PortPillRenderer::renderAttachmentBackground(ImU32 color, bool hovered, bool outlined) const
 {
     ImVec2 maxPos(startPos.x + pillSize.x, startPos.y + pillSize.y);
     float  rounding = pillSize.y * attachmentRoundingFactor;
-    draw->AddRectFilled(startPos, maxPos, color, rounding);
-    if (hovered)
+    if (outlined)
     {
-        draw->AddRect(startPos, maxPos, IM_COL32(255, 255, 255, 210), rounding, 0, hoverBorderThickness);
+        ImU32 fillColor   = hovered ? IM_COL32(38, 42, 52, 230) : IM_COL32(24, 27, 34, 200);
+        ImU32 borderColor = hovered ? IM_COL32(255, 255, 255, 210) : color;
+        draw->AddRectFilled(startPos, maxPos, fillColor, rounding);
+        draw->AddRect(startPos, maxPos, borderColor, rounding, 0, hoverBorderThickness);
+    }
+    else
+    {
+        draw->AddRectFilled(startPos, maxPos, color, rounding);
+        if (hovered)
+        {
+            draw->AddRect(startPos, maxPos, IM_COL32(255, 255, 255, 210), rounding, 0, hoverBorderThickness);
+        }
     }
 }
 
-void PortPillRenderer::renderLinkBackground(ImU32 color, bool hovered) const
+void PortPillRenderer::renderLinkBackground(ImU32 color, bool hovered, bool outlined) const
 {
     ImVec2 maxPos(startPos.x + pillSize.x, startPos.y + pillSize.y);
     float  rounding = lineHeight * linkRoundingFactor;
-    draw->AddRectFilled(startPos, maxPos, color, rounding);
-    if (hovered)
+    if (outlined)
     {
-        draw->AddRect(startPos, maxPos, IM_COL32(255, 255, 255, 210), rounding, 0, hoverBorderThickness);
+        ImU32 fillColor   = hovered ? IM_COL32(38, 42, 52, 230) : IM_COL32(24, 27, 34, 200);
+        ImU32 borderColor = hovered ? IM_COL32(255, 255, 255, 210) : color;
+        draw->AddRectFilled(startPos, maxPos, fillColor, rounding);
+        draw->AddRect(startPos, maxPos, borderColor, rounding, 0, hoverBorderThickness);
+    }
+    else
+    {
+        draw->AddRectFilled(startPos, maxPos, color, rounding);
+        if (hovered)
+        {
+            draw->AddRect(startPos, maxPos, IM_COL32(255, 255, 255, 210), rounding, 0, hoverBorderThickness);
+        }
     }
 }
 

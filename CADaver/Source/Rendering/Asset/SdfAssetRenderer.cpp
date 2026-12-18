@@ -23,12 +23,58 @@ void SdfAssetRenderer::setAsset(const std::shared_ptr<const Asset>& assetInput)
     auto sdfAsset = std::dynamic_pointer_cast<const SdfAsset>(assetInput);
     if (sdfAsset != asset)
     {
-        asset = std::move(sdfAsset);
-        lastFormulaName.clear();
-        lastFormulaHelper.clear();
-        lastFormulaExpression.clear();
-        lastBindingSignature.clear();
-        dirty = true;
+        asset                 = std::move(sdfAsset);
+        lastStateRevision     = std::numeric_limits<size_t>::max();
+        cachedIsAttachedChild = false;
+    }
+}
+
+void SdfAssetRenderer::applyInputsFromNode(CADacomb::Sdf& targetSdf, const Polyglot::Node& node)
+{
+    if (node.contains("numbers"))
+    {
+        for (const Polyglot::Node& numNode : node["numbers"].asArray())
+        {
+            targetSdf.addNumber(numNode["name"].asString(), numNode["value"].asDouble());
+        }
+    }
+    if (node.contains("gradients"))
+    {
+        for (const Polyglot::Node& gradNode : node["gradients"].asArray())
+        {
+            CADacomb::Interpolation::Gradient gradient = CADacomb::Interpolation::Gradient::fromJson(gradNode["gradient"].toJson());
+            targetSdf.addGradient(gradNode["name"].asString(), gradient);
+        }
+    }
+    if (node.contains("sdfChildren"))
+    {
+        for (const Polyglot::Node& childNode : node["sdfChildren"].asArray())
+        {
+            const Polyglot::Node& fNode = childNode["formula"];
+            CADacomb::Formula     childFormula;
+            childFormula.setName(fNode["name"].asString());
+            childFormula.setHelper(fNode["helper"].asString());
+            childFormula.setExpression(fNode["expression"].asString());
+            childFormula.setInputCount(static_cast<size_t>(fNode["inputCount"].asInt()));
+            childFormula.setOutputCount(static_cast<size_t>(fNode["outputCount"].asInt()));
+
+            glm::dmat4  relInvTransform(1.0);
+            const auto& matArr = childNode["relInvTransform"].asArray();
+            if (matArr.size() == 16)
+            {
+                for (int col = 0; col < 4; col++)
+                {
+                    for (int row = 0; row < 4; row++)
+                    {
+                        relInvTransform[col][row] = matArr[static_cast<size_t>(col * 4 + row)].asDouble();
+                    }
+                }
+            }
+
+            CADacomb::Sdf childSdf(childFormula, CADacomb::AABB3());
+            applyInputsFromNode(childSdf, childNode["bindings"]);
+            targetSdf.addChild(childNode["name"].asString(), childSdf, relInvTransform);
+        }
     }
 }
 
@@ -39,73 +85,68 @@ void SdfAssetRenderer::render(Renderer& renderer, GatedDatabase& gatedDatabase, 
         return;
     }
 
-    if (!raycastRenderer)
+    size_t currentRevision = gatedDatabase.getStateRevision();
+    if (currentRevision != lastStateRevision || !raycastRenderer)
     {
-        raycastRenderer = std::make_unique<CADacomb::Render::SdfRaycastRenderer>(renderer.getDevice());
-        dirty           = true;
-    }
+        CADacomb::Sdf  resolvedSdf = asset->getSdf();
+        Polyglot::Node bindingsRes = gatedDatabase.execute({
+          {      "type",          "GetSdfBindings" },
+          {   "version",                         1 },
+          { "assetGuid", asset->getId().toString() }
+        });
 
-    CADacomb::FormulaBindings bindings;
-    Polyglot::Node            bindingsRes = gatedDatabase.execute({
-      {      "type",          "GetSdfBindings" },
-      {   "version",                         1 },
-      { "assetGuid", asset->getId().toString() }
-    });
-    if (bindingsRes.contains("type") && bindingsRes["type"].asString() == "GetSdfBindings")
-    {
-        for (const Polyglot::Node& numNode : bindingsRes["numbers"].asArray())
+        cachedIsAttachedChild = false;
+        if (bindingsRes.contains("type") && bindingsRes["type"].asString() == "GetSdfBindings")
         {
-            bindings.addNumber(numNode["name"].asString(), numNode["value"].asDouble());
-        }
-        for (const Polyglot::Node& gradNode : bindingsRes["gradients"].asArray())
-        {
-            std::vector<float> samples;
-            const auto&        samplesArr = gradNode["samples"].asArray();
-            samples.reserve(samplesArr.size());
-            for (const Polyglot::Node& s : samplesArr)
+            cachedIsAttachedChild = bindingsRes.contains("isAttachedSdfChild") && bindingsRes["isAttachedSdfChild"].asBool();
+            if (!cachedIsAttachedChild)
             {
-                samples.push_back(static_cast<float>(s.asDouble()));
+                applyInputsFromNode(resolvedSdf, bindingsRes);
+                if (bindingsRes.contains("combinedBoundsMin") && bindingsRes.contains("combinedBoundsMax"))
+                {
+                    const auto& bmin = bindingsRes["combinedBoundsMin"].asArray();
+                    const auto& bmax = bindingsRes["combinedBoundsMax"].asArray();
+                    if (bmin.size() == 3 && bmax.size() == 3)
+                    {
+                        resolvedSdf.setAABB(
+                          CADacomb::AABB3(glm::dvec3(bmin[0].asDouble(), bmin[1].asDouble(), bmin[2].asDouble()), glm::dvec3(bmax[0].asDouble(), bmax[1].asDouble(), bmax[2].asDouble())));
+                    }
+                }
             }
-            bindings.addGradientSamples(gradNode["name"].asString(), samples);
         }
-    }
 
-    const CADacomb::Formula& formula          = asset->getFormula();
-    std::string              bindingSignature = bindings.getSignatureKey();
-    bool                     formulaChanged   = (formula.getName() != lastFormulaName) || (formula.getHelper() != lastFormulaHelper) || (formula.getExpression() != lastFormulaExpression);
-    bool                     signatureChanged = (bindingSignature != lastBindingSignature);
+        cachedBounds = resolvedSdf.getAABB();
 
-    if (dirty || formulaChanged || signatureChanged)
-    {
-        std::string error;
-        if (!raycastRenderer->setSdf(asset->getSdf(), bindings, error) && !error.empty())
+        Polyglot::Node sdfPrefRes = gatedDatabase.execute({
+          {    "type", "GetSdfPreferences" },
+          { "version",                   1 }
+        });
+        cachedSdfPrefs            = SdfPreferences();
+        if (sdfPrefRes.contains("preferences"))
         {
-            std::cerr << "SdfAssetRenderer shader error: " << error << std::endl;
+            cachedSdfPrefs.fromNode(sdfPrefRes["preferences"]);
         }
-        lastFormulaName       = formula.getName();
-        lastFormulaHelper     = formula.getHelper();
-        lastFormulaExpression = formula.getExpression();
-        lastBindingSignature  = bindingSignature;
-        dirty                 = false;
-    }
-    else
-    {
-        raycastRenderer->updateBindings(bindings);
+
+        if (!cachedIsAttachedChild)
+        {
+            if (!raycastRenderer)
+            {
+                raycastRenderer = std::make_unique<CADacomb::Render::SdfRaycastRenderer>(renderer.getDevice());
+            }
+
+            std::string error;
+            if (!raycastRenderer->setSdf(resolvedSdf, error) && !error.empty())
+            {
+                std::cerr << "SdfAssetRenderer shader error: " << error << std::endl;
+            }
+        }
+
+        lastStateRevision = currentRevision;
     }
 
-    if (!raycastRenderer->isReady())
+    if (cachedIsAttachedChild || !raycastRenderer || !raycastRenderer->isReady())
     {
         return;
-    }
-
-    Polyglot::Node sdfPrefRes = gatedDatabase.execute({
-      {    "type", "GetSdfPreferences" },
-      { "version",                   1 }
-    });
-    SdfPreferences sdfPrefs;
-    if (sdfPrefRes.contains("preferences"))
-    {
-        sdfPrefs.fromNode(sdfPrefRes["preferences"]);
     }
 
     glm::vec3 baseColor(0.72f, 0.78f, 0.86f);
@@ -113,12 +154,12 @@ void SdfAssetRenderer::render(Renderer& renderer, GatedDatabase& gatedDatabase, 
                             renderer.getNormal(),
                             renderer.getDepth(),
                             sceneData,
-                            asset->getAABB(),
+                            cachedBounds,
                             asset->getWorldTransform(),
                             baseColor,
-                            static_cast<uint32_t>(sdfPrefs.getMaxSteps()),
-                            static_cast<float>(sdfPrefs.getHitEpsilon()),
-                            static_cast<float>(sdfPrefs.getStepScale()),
-                            static_cast<float>(sdfPrefs.getNormalEpsilon()),
-                            static_cast<float>(sdfPrefs.getAmbientStrength()));
+                            static_cast<uint32_t>(cachedSdfPrefs.getMaxSteps()),
+                            static_cast<float>(cachedSdfPrefs.getHitEpsilon()),
+                            static_cast<float>(cachedSdfPrefs.getStepScale()),
+                            static_cast<float>(cachedSdfPrefs.getNormalEpsilon()),
+                            static_cast<float>(cachedSdfPrefs.getAmbientStrength()));
 }

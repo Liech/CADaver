@@ -72,21 +72,7 @@ void FaceValuesPortTag::render() const
 
 void FaceValuesPortTag::handleDragDrop() const
 {
-    if (ImGui::BeginDragDropTarget())
-    {
-        if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload("SCENEGRAPH_NODE"))
-        {
-            std::string draggedNodeId(static_cast<const char*>(payload->Data));
-            getGatedDatabase().execute({
-              {    "type",      "ConnectNodeToPort" },
-              { "version",                        1 },
-              {    "port", port->getId().toString() },
-              {    "node",            draggedNodeId },
-              {    "mode",                   "Link" }
-            });
-        }
-        ImGui::EndDragDropTarget();
-    }
+    PortPillRenderer::handleDragDrop(port, "Link", getGatedDatabase());
 }
 
 bool FaceValuesPortTag::hasContextMenu() const

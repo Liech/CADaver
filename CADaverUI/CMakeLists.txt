@@ -428,6 +428,30 @@ set(Windows_ProjectExplorer_PortTag_Joint_Files
 )
 source_group("Source/Windows/ProjectExplorer/PortTag/Joint" FILES ${Windows_ProjectExplorer_PortTag_Joint_Files})
 
+set(Windows_ProjectExplorer_PortTag_Sdf_Files
+    "Source/CADaverUI/Windows/ProjectExplorer/PortTag/Sdf/SdfPortTag.h"
+    "Source/CADaverUI/Windows/ProjectExplorer/PortTag/Sdf/SdfPortTag.cpp"
+)
+source_group("Source/Windows/ProjectExplorer/PortTag/Sdf" FILES ${Windows_ProjectExplorer_PortTag_Sdf_Files})
+
+set(Windows_ProjectExplorer_PortTag_Number_Files
+    "Source/CADaverUI/Windows/ProjectExplorer/PortTag/Number/NumberPortTag.h"
+    "Source/CADaverUI/Windows/ProjectExplorer/PortTag/Number/NumberPortTag.cpp"
+)
+source_group("Source/Windows/ProjectExplorer/PortTag/Number" FILES ${Windows_ProjectExplorer_PortTag_Number_Files})
+
+set(Windows_ProjectExplorer_PortTag_Gradient_Files
+    "Source/CADaverUI/Windows/ProjectExplorer/PortTag/Gradient/GradientPortTag.h"
+    "Source/CADaverUI/Windows/ProjectExplorer/PortTag/Gradient/GradientPortTag.cpp"
+)
+source_group("Source/Windows/ProjectExplorer/PortTag/Gradient" FILES ${Windows_ProjectExplorer_PortTag_Gradient_Files})
+
+set(Windows_ProjectExplorer_PortTag_Curve_Files
+    "Source/CADaverUI/Windows/ProjectExplorer/PortTag/Curve/CurveLinkPortTag.h"
+    "Source/CADaverUI/Windows/ProjectExplorer/PortTag/Curve/CurveLinkPortTag.cpp"
+)
+source_group("Source/Windows/ProjectExplorer/PortTag/Curve" FILES ${Windows_ProjectExplorer_PortTag_Curve_Files})
+
 set(Windows_ProjectExplorer_SceneGraph_Files
     "Source/CADaverUI/Windows/ProjectExplorer/SceneGraph/SceneGraphConnectionItem.h"
     "Source/CADaverUI/Windows/ProjectExplorer/SceneGraph/SceneGraphConnectionItem.cpp"
@@ -465,6 +489,10 @@ set(ALL_FILES
     ${Windows_ProjectExplorer_Cards_Resource_Files}
     ${Windows_ProjectExplorer_PortTag_Files}
     ${Windows_ProjectExplorer_PortTag_Joint_Files}
+    ${Windows_ProjectExplorer_PortTag_Sdf_Files}
+    ${Windows_ProjectExplorer_PortTag_Number_Files}
+    ${Windows_ProjectExplorer_PortTag_Gradient_Files}
+    ${Windows_ProjectExplorer_PortTag_Curve_Files}
     ${Windows_ProjectExplorer_SceneGraph_Files}
     ${UIElement_Files}
     ${UIElement_Menu_Files}

@@ -86,25 +86,27 @@ std::string SdfAssetCard::getIcon() const
 
 void SdfAssetCard::renderCustomBody()
 {
-    nlohmann::json res = getGatedDatabase()
-                           .execute({
-                             {      "type",       "GetSdfData" },
-                             {   "version",                  1 },
-                             { "assetGuid", getId().toString() }
-    })
-                           .toJson();
-    if (res.value("type", std::string()) != "GetSdfData")
+    size_t rev = getGatedDatabase().getStateRevision();
+    if (rev != lastPreviewRevision)
     {
-        return;
+        cachedPreview.clear();
+        nlohmann::json res = getGatedDatabase()
+                               .execute({
+                                 {      "type",       "GetSdfData" },
+                                 {   "version",                  1 },
+                                 { "assetGuid", getId().toString() }
+        })
+                               .toJson();
+        if (res.value("type", std::string()) == "GetSdfData" && res.contains("sdf") && res["sdf"].contains("Formula") && res["sdf"]["Formula"].contains("Expression"))
+        {
+            std::string expr = res["sdf"]["Formula"]["Expression"].get<std::string>();
+            cachedPreview    = CardTextFormatter::formatSingleLinePreview(expr, 48);
+        }
+        lastPreviewRevision = rev;
     }
 
-    if (res.contains("sdf") && res["sdf"].contains("Formula") && res["sdf"]["Formula"].contains("Expression"))
+    if (!cachedPreview.empty())
     {
-        std::string expr    = res["sdf"]["Formula"]["Expression"].get<std::string>();
-        std::string preview = CardTextFormatter::formatSingleLinePreview(expr, 48);
-        if (!preview.empty())
-        {
-            ImGui::TextDisabled("%s", preview.c_str());
-        }
+        ImGui::TextDisabled("%s", cachedPreview.c_str());
     }
 }

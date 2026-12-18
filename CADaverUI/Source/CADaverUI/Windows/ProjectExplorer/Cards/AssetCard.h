@@ -1,8 +1,10 @@
 ﻿#pragma once
 
+#include "CADacomb/Scene/SceneGraph/Port/Port.h"
 #include "CADacomb/Util/GUID.h"
 
 #include <imgui.h>
+#include <limits>
 #include <memory>
 #include <string>
 #include <vector>
@@ -35,15 +37,20 @@ class AssetCard
     GatedDatabase&      getGatedDatabase() const;
 
   private:
+    void  refreshCachedPorts();
     float renderTitle();
     bool  handleCardInteractions() const;
     void  handleDropOnNode(const CADacomb::GUID& draggedNodeId) const;
+    void  handlePortDropOnNode(const CADacomb::GUID& draggedNodeId, const CADacomb::GUID& draggedPortId) const;
+    bool  renderMaleAttachPorts() const;
     void  renderPortTags(Windows& windows) const;
     void  renderCardContextMenu(Windows& windows);
 
-    CADacomb::GUID assetGuid;
-    GatedDatabase& gatedDatabase;
-    bool           isRenaming       = false;
-    bool           focusRenameInput = false;
-    std::string    renameBuffer;
+    CADacomb::GUID                                           assetGuid;
+    GatedDatabase&                                           gatedDatabase;
+    bool                                                     isRenaming       = false;
+    bool                                                     focusRenameInput = false;
+    std::string                                              renameBuffer;
+    size_t                                                   lastPortsRevision = std::numeric_limits<size_t>::max();
+    std::vector<std::shared_ptr<CADacomb::SceneGraph::Port>> cachedPorts;
 };

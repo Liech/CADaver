@@ -8,6 +8,8 @@
 #include "Database/Port/Gradient/GradientTargetPort.h"
 #include "Database/Port/Number/NumberSourcePort.h"
 #include "Database/Port/Number/NumberTargetPort.h"
+#include "Database/Port/Sdf/SdfSourcePort.h"
+#include "Database/Port/Sdf/SdfTargetPort.h"
 
 #include "Database/Port/Joint/JointBreakSourcePort.h"
 #include "Database/Port/Joint/JointBreakTargetPort.h"
@@ -73,6 +75,8 @@ CADacomb::SceneGraph::PortFactory CadaverPorts::createPortFactory()
     factory.registerPort("CurveTargetPort", []() { return std::make_unique<CurveTargetPort>(); });
     factory.registerPort("NumberSourcePort", []() { return std::make_unique<NumberSourcePort>(); });
     factory.registerPort("NumberTargetPort", []() { return std::make_unique<NumberTargetPort>(); });
+    factory.registerPort("SdfSourcePort", []() { return std::make_unique<SdfSourcePort>(); });
+    factory.registerPort("SdfTargetPort", []() { return std::make_unique<SdfTargetPort>(); });
     return factory;
 }
 
@@ -95,6 +99,7 @@ CADacomb::SceneGraph::PortColorRegistry CadaverPorts::createPortColorRegistry()
     registry.registerColor("ColorGradient", glm::u8vec4(235, 115, 175, 255));
     registry.registerColor("Curve", glm::u8vec4(45, 200, 245, 255));
     registry.registerColor("Number", glm::u8vec4(110, 210, 140, 255));
+    registry.registerColor("Sdf", glm::u8vec4(240, 140, 65, 255));
     return registry;
 }
 

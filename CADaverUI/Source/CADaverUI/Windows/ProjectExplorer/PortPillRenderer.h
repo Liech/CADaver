@@ -1,10 +1,14 @@
 ﻿#pragma once
 
+#include "CADacomb/Scene/SceneGraph/Port/Port.h"
 #include "CADacomb/Scene/SceneGraph/Port/PortGender.h"
 #include "Windows/ProjectExplorer/SvgIconRenderer.h"
 
 #include <imgui.h>
+#include <memory>
 #include <string>
+
+class GatedDatabase;
 
 // Renders port pills and modular tooltip parts while managing all internal layout factors and cursor positioning.
 class PortPillRenderer
@@ -13,11 +17,12 @@ class PortPillRenderer
     PortPillRenderer(ImDrawList* draw, const ImVec2& startPos);
     virtual ~PortPillRenderer();
 
-    bool         drawPill(const std::string& id, const std::string& iconName, CADacomb::SceneGraph::PortGender gender, bool isAttach, ImU32 bgColor, ImU32 fgColor);
+    bool         drawPill(const std::string& id, const std::string& iconName, CADacomb::SceneGraph::PortGender gender, bool isAttach, ImU32 bgColor, ImU32 fgColor, bool outlined = false);
     static float computePillWidth(CADacomb::SceneGraph::PortGender gender);
+    static void  handleDragDrop(const std::shared_ptr<CADacomb::SceneGraph::Port>& port, const std::string& modeLabel, GatedDatabase& gatedDatabase);
 
-    void renderAttachmentBackground(ImU32 color, bool hovered) const;
-    void renderLinkBackground(ImU32 color, bool hovered) const;
+    void renderAttachmentBackground(ImU32 color, bool hovered, bool outlined = false) const;
+    void renderLinkBackground(ImU32 color, bool hovered, bool outlined = false) const;
     void renderLeftTriangle(ImU32 color);
     void renderIcon(const std::string& iconName, ImU32 color);
     void renderRightTriangle(ImU32 color);

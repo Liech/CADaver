@@ -78,8 +78,10 @@ Polyglot::Node ConvertSdfToStlCommand::execute(Database& database)
 
     assetTransformation = baseAsset->getWorldTransform();
 
-    CADacomb::FormulaBindings bindings = sdfAsset->resolveBindings(database.getProject(), database.getCurrentTime());
-    auto                      stlAsset = AssetConverter::sdfToStl(*sdfAsset, resolution, bindings);
+    SdfAsset evalAsset;
+    evalAsset.setName(sdfAsset->getName());
+    evalAsset.setSdf(sdfAsset->resolveSdf(database.getProject(), database.getCurrentTime()));
+    auto stlAsset = AssetConverter::sdfToStl(evalAsset, resolution);
     if (!stlAsset || bar.isCanceled())
     {
         return createErrorResponse("ConversionFailed", "Failed to convert SDF asset to STL");
