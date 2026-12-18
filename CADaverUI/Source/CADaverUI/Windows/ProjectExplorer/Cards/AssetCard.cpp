@@ -55,14 +55,45 @@ std::vector<std::unique_ptr<PortTag>> AssetCard::getPortTags() const
     })
                            .toJson();
 
-    CADacomb::SceneGraph::PortFactory     portFactory = CadaverPorts::createPortFactory();
-    std::vector<std::unique_ptr<PortTag>> tags;
+    static const CADacomb::SceneGraph::PortFactory portFactory = CadaverPorts::createPortFactory();
+    std::vector<std::unique_ptr<PortTag>>          tags;
     for (const nlohmann::json& portJson : res.at("ports"))
     {
         std::shared_ptr<CADacomb::SceneGraph::Port> port = portFactory.fromJson(portJson);
         tags.push_back(PortTagFactory::getInstance().getTag(port, gatedDatabase));
     }
     return tags;
+}
+
+void AssetCard::refreshCachedPorts()
+{
+    size_t rev = gatedDatabase.getStateRevision();
+    if (rev == lastPortsRevision)
+    {
+        return;
+    }
+
+    cachedPorts.clear();
+    nlohmann::json portsRes = gatedDatabase
+                                .execute({
+                                  {    "type",       "GetNodePorts" },
+                                  { "version",                    1 },
+                                  {    "node", assetGuid.toString() }
+    })
+                                .toJson();
+    if (portsRes.value("type", std::string()) == "GetNodePorts")
+    {
+        static const CADacomb::SceneGraph::PortFactory portFactory = CadaverPorts::createPortFactory();
+        for (const nlohmann::json& portJson : portsRes.at("ports"))
+        {
+            std::shared_ptr<CADacomb::SceneGraph::Port> port = portFactory.fromJson(portJson);
+            if (port)
+            {
+                cachedPorts.push_back(port);
+            }
+        }
+    }
+    lastPortsRevision = rev;
 }
 
 void AssetCard::render(Windows& windows)
@@ -91,13 +122,22 @@ void AssetCard::render(Windows& windows)
     ImGuiChildFlags childFlags = ImGuiChildFlags_AutoResizeY | ImGuiChildFlags_Borders;
     if (ImGui::BeginChild(cardId.c_str(), ImVec2(0.0f, 0.0f), childFlags, ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoScrollWithMouse))
     {
-        bool  cardDoubleClicked = handleCardInteractions();
-        float nameStartX        = renderTitle();
+        refreshCachedPorts();
+        bool cardDoubleClicked = handleCardInteractions();
+        bool hasLeftPorts      = renderMaleAttachPorts();
+        if (hasLeftPorts)
+        {
+            ImGui::SameLine(0.0f, 6.0f);
+        }
+
+        ImGui::BeginGroup();
+        float groupStartX = ImGui::GetCursorPosX();
+        float nameStartX  = renderTitle();
         if (cardDoubleClicked && !isRenaming)
         {
             onDoubleClick(gatedDatabase, windows);
         }
-        float contentIndent = nameStartX - ImGui::GetCursorPosX();
+        float contentIndent = nameStartX - groupStartX;
         if (contentIndent > 0.0f)
         {
             ImGui::Indent(contentIndent);
@@ -108,6 +148,7 @@ void AssetCard::render(Windows& windows)
         {
             ImGui::Unindent(contentIndent);
         }
+        ImGui::EndGroup();
 
         renderCardContextMenu(windows);
     }
@@ -285,6 +326,20 @@ bool AssetCard::handleCardInteractions() const
                 handleDropOnNode(draggedId);
             }
         }
+        if (const ImGuiPayload* portPayload = ImGui::AcceptDragDropPayload("SCENEGRAPH_PORT"))
+        {
+            std::string raw(static_cast<const char*>(portPayload->Data));
+            size_t      sep = raw.find('|');
+            if (sep != std::string::npos)
+            {
+                CADacomb::GUID draggedNodeId(raw.substr(0, sep));
+                CADacomb::GUID draggedPortId(raw.substr(sep + 1));
+                if (draggedNodeId != assetGuid)
+                {
+                    handlePortDropOnNode(draggedNodeId, draggedPortId);
+                }
+            }
+        }
         ImGui::EndDragDropTarget();
     }
 
@@ -349,31 +404,118 @@ void AssetCard::handleDropOnNode(const CADacomb::GUID& draggedNodeId) const
     }
 }
 
-void AssetCard::renderPortTags(Windows& windows) const
+void AssetCard::handlePortDropOnNode(const CADacomb::GUID& draggedNodeId, const CADacomb::GUID& draggedPortId) const
 {
-    std::string nodeIdStr = assetGuid.toString();
-
-    nlohmann::json portsRes = gatedDatabase
-                                .execute({
-                                  {    "type", "GetNodePorts" },
-                                  { "version",              1 },
-                                  {    "node",      nodeIdStr }
+    nlohmann::json targetPortsRes  = gatedDatabase
+                                       .execute({
+                                         {    "type",       "GetNodePorts" },
+                                         { "version",                    1 },
+                                         {    "node", assetGuid.toString() }
     })
-                                .toJson();
-
-    CADacomb::SceneGraph::PortFactory                        portFactory = CadaverPorts::createPortFactory();
-    std::vector<std::shared_ptr<CADacomb::SceneGraph::Port>> ports;
-    for (const nlohmann::json& portJson : portsRes.at("ports"))
+                                       .toJson();
+    nlohmann::json draggedPortsRes = gatedDatabase
+                                       .execute({
+                                         {    "type",           "GetNodePorts" },
+                                         { "version",                        1 },
+                                         {    "node", draggedNodeId.toString() }
+    })
+                                       .toJson();
+    if (targetPortsRes.at("type").get<std::string>() != "GetNodePorts" || draggedPortsRes.at("type").get<std::string>() != "GetNodePorts")
     {
-        std::shared_ptr<CADacomb::SceneGraph::Port> port = portFactory.fromJson(portJson);
-        ports.push_back(port);
+        return;
     }
 
+    CADacomb::SceneGraph::PortFactory           portFactory = CadaverPorts::createPortFactory();
+    std::shared_ptr<CADacomb::SceneGraph::Port> draggedPort;
+    for (const nlohmann::json& portJson : draggedPortsRes.at("ports"))
+    {
+        std::shared_ptr<CADacomb::SceneGraph::Port> p = portFactory.fromJson(portJson);
+        if (p && p->getId() == draggedPortId)
+        {
+            draggedPort = p;
+            break;
+        }
+    }
+    if (!draggedPort)
+    {
+        return;
+    }
+
+    for (const nlohmann::json& portJson : targetPortsRes.at("ports"))
+    {
+        std::shared_ptr<CADacomb::SceneGraph::Port> targetPort = portFactory.fromJson(portJson);
+        if (!targetPort || targetPort->getGender() == CADacomb::SceneGraph::PortGender::Male)
+        {
+            continue;
+        }
+        if (targetPort->isCompatibleWith(*draggedPort))
+        {
+            std::unique_ptr<PortTag> tag = PortTagFactory::getInstance().getTag(targetPort, gatedDatabase);
+            gatedDatabase.execute({
+              {                   "type",                      "ConnectPorts" },
+              {                "version",                                   1 },
+              {                   "mode",                 tag->getModeLabel() },
+              {                 "parent",                assetGuid.toString() },
+              {             "parentPort",      targetPort->getId().toString() },
+              {       "parentParameters",             nlohmann::json::array() },
+              {                  "child",            draggedNodeId.toString() },
+              {              "childPort",            draggedPortId.toString() },
+              {        "childParameters",             nlohmann::json::array() },
+              {            "localOffset", MatrixJson::toJson(glm::dmat4(1.0)) },
+              { "preserveWorldTransform",                                true }
+            });
+            return;
+        }
+    }
+}
+
+bool AssetCard::renderMaleAttachPorts() const
+{
+    std::string                                              nodeIdStr = assetGuid.toString();
+    std::vector<std::shared_ptr<CADacomb::SceneGraph::Port>> maleAttachPorts;
+    for (const std::shared_ptr<CADacomb::SceneGraph::Port>& port : cachedPorts)
+    {
+        if (!port || port->getGender() != CADacomb::SceneGraph::PortGender::Male)
+        {
+            continue;
+        }
+        std::unique_ptr<PortTag> tag = PortTagFactory::getInstance().getTag(port, gatedDatabase);
+        if (tag && tag->isAttachPort())
+        {
+            maleAttachPorts.push_back(port);
+        }
+    }
+
+    if (maleAttachPorts.empty())
+    {
+        return false;
+    }
+
+    ImGui::BeginGroup();
+    for (size_t i = 0; i < maleAttachPorts.size(); i++)
+    {
+        const std::shared_ptr<CADacomb::SceneGraph::Port>& port = maleAttachPorts[i];
+        std::unique_ptr<PortTag>                           tag  = PortTagFactory::getInstance().getTag(port, gatedDatabase);
+        tag->render();
+        if (ImGui::BeginDragDropSource())
+        {
+            std::string payload = nodeIdStr + "|" + port->getId().toString();
+            ImGui::SetDragDropPayload("SCENEGRAPH_PORT", payload.c_str(), payload.size() + 1);
+            ImGui::Text("%s (%s)", getName().c_str(), port->getName().c_str());
+            ImGui::EndDragDropSource();
+        }
+    }
+    ImGui::EndGroup();
+    return true;
+}
+
+void AssetCard::renderPortTags(Windows& windows) const
+{
     float spacingX     = ImGui::GetTextLineHeight() * 0.25f;
     float windowRightX = ImGui::GetWindowPos().x + ImGui::GetWindowContentRegionMax().x;
     float lastEndX     = 0.0f;
 
-    for (const std::shared_ptr<CADacomb::SceneGraph::Port>& port : ports)
+    for (const std::shared_ptr<CADacomb::SceneGraph::Port>& port : cachedPorts)
     {
         std::unique_ptr<PortTag> tag      = PortTagFactory::getInstance().getTag(port, gatedDatabase);
         bool                     isOutput = port->getGender() != CADacomb::SceneGraph::PortGender::Male;
