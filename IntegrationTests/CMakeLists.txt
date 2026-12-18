@@ -1,31 +1,20 @@
 find_package(Catch2 REQUIRED)
 
-set(Script_Python_Files
-    "Scripts/Python/test_clear_project.py"
-    "Scripts/Python/test_generate_landscape.py"
-    "Scripts/Python/test_svo_io.py"
-    "Scripts/Python/test_step_io.py"
+file(GLOB_RECURSE Script_Files CONFIGURE_DEPENDS
+    "${CMAKE_CURRENT_SOURCE_DIR}/Scripts/*.py"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Scripts/*.lua"
 )
-source_group("Scripts/Python" FILES ${Script_Python_Files})
+source_group(TREE "${CMAKE_CURRENT_SOURCE_DIR}/Scripts" PREFIX "Scripts" FILES ${Script_Files})
 
-set(Script_Lua_Files
-    "Scripts/Lua/test_lua_pipeline.lua"
-    "Scripts/Lua/test_svo_io.lua"
-    "Scripts/Lua/test_step_io.lua"
+file(GLOB_RECURSE Source_Files CONFIGURE_DEPENDS
+    "${CMAKE_CURRENT_SOURCE_DIR}/Source/*.h"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Source/*.cpp"
 )
-source_group("Scripts/Lua" FILES ${Script_Lua_Files})
-
-set(Source_Files
-    "Source/testMain.cpp"
-    "Source/IntegrationTestRunner.h"
-    "Source/IntegrationTestRunner.cpp"
-)
-source_group("Source" FILES ${Source_Files})
+source_group(TREE "${CMAKE_CURRENT_SOURCE_DIR}/Source" PREFIX "Source" FILES ${Source_Files})
 
 add_executable(CadaverIntegrationTest
     ${Source_Files}
-    ${Script_Python_Files}
-    ${Script_Lua_Files}
+    ${Script_Files}
 )
 
 set_property(TARGET CadaverIntegrationTest PROPERTY CXX_STANDARD 20)

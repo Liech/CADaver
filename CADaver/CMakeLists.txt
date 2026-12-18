@@ -17,24 +17,11 @@ endif()
 find_package(Polyglot CONFIG REQUIRED)
 get_filename_component(POLYGLOT_PYTHON_ROOT "${Python3_EXECUTABLE}" DIRECTORY)
 
-set(Source_Files
-    "Source/main.cpp"
-    "Source/Cadaver.h"
-    "Source/Cadaver.cpp"
-    "Source/CommandLineArgs.h"
-    "Source/CommandLineArgs.cpp"
-    "Source/HeadlessScriptRunner.h"
-    "Source/HeadlessScriptRunner.cpp"
+file(GLOB_RECURSE Source_Files CONFIGURE_DEPENDS
+    "${CMAKE_CURRENT_SOURCE_DIR}/Source/*.h"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Source/*.cpp"
 )
-source_group("Source" FILES ${Source_Files})
-
-set(MCP_Files
-    "Source/MCP/HeadlessMcpRunner.h"
-    "Source/MCP/HeadlessMcpRunner.cpp"
-    "Source/MCP/InteractiveMcpRunner.h"
-    "Source/MCP/InteractiveMcpRunner.cpp"
-)
-source_group("Source/MCP" FILES ${MCP_Files})
+source_group(TREE "${CMAKE_CURRENT_SOURCE_DIR}/Source" PREFIX "Source" FILES ${Source_Files})
 
 find_program(SLANG_COMPILER NAMES slangc slangc.exe PATH_SUFFIXES tools/shader-slang REQUIRED)
 
@@ -42,38 +29,21 @@ set(SHADER_GEN_DIR "${CMAKE_CURRENT_BINARY_DIR}/generated_shaders")
 file(MAKE_DIRECTORY ${SHADER_GEN_DIR})
 set(GENERATED_SHADER_HEADERS "")
 
-set(Shader_Files
-    "Shaders/Triangulation/SurfaceModifier.slang"
-    "Shaders/Triangulation/DefaultSurfaceModifier.slang"
-    "Shaders/Triangulation/IndexedFaceColorModifier.slang"
-    "Shaders/Triangulation/TexturedSurfaceModifier.slang"
-    "Shaders/Triangulation/TriangulationCore.slang"
-    "Shaders/Triangulation/Triangulation_vert.exe.slang"
-    "Shaders/Triangulation/Triangulation_Default_frag.exe.slang"
-    "Shaders/Triangulation/Triangulation_IndexedFaceColor_frag.exe.slang"
-    "Shaders/Triangulation/Triangulation_Textured_frag.exe.slang"
-    "Shaders/Cad/CadOutline_vert.exe.slang"
-    "Shaders/Cad/CadOutline_frag.exe.slang"
-    "Shaders/Texture/TextureQuad_vert.exe.slang"
-    "Shaders/Texture/TextureQuad_frag.exe.slang"
-    "Shaders/Selection/SelectionMask_frag.exe.slang"
-    "Shaders/Selection/SelectionMaskClear_comp.exe.slang"
-    "Shaders/Selection/SelectionOutline_comp.exe.slang"
+file(GLOB_RECURSE Shader_Files CONFIGURE_DEPENDS
+    "${CMAKE_CURRENT_SOURCE_DIR}/Shaders/*.slang"
 )
-source_group("Shaders" FILES ${Shader_Files})
+source_group(TREE "${CMAKE_CURRENT_SOURCE_DIR}/Shaders" PREFIX "Shaders" FILES ${Shader_Files})
 
-set(Shader_Dependencies
-    "${CMAKE_CURRENT_SOURCE_DIR}/Shaders/Triangulation/SurfaceModifier.slang"
-    "${CMAKE_CURRENT_SOURCE_DIR}/Shaders/Triangulation/DefaultSurfaceModifier.slang"
-    "${CMAKE_CURRENT_SOURCE_DIR}/Shaders/Triangulation/IndexedFaceColorModifier.slang"
-    "${CMAKE_CURRENT_SOURCE_DIR}/Shaders/Triangulation/TexturedSurfaceModifier.slang"
-    "${CMAKE_CURRENT_SOURCE_DIR}/Shaders/Triangulation/TriangulationCore.slang"
-)
+set(Shader_Dependencies "")
+foreach(CANDIDATE_SHADER ${Shader_Files})
+    if(NOT CANDIDATE_SHADER MATCHES "\\.exe\\.slang$")
+        list(APPEND Shader_Dependencies "${CANDIDATE_SHADER}")
+    endif()
+endforeach()
 
 foreach(SHADER_FILE ${Shader_Files})
     if(SHADER_FILE MATCHES "\\.exe\\.slang$")
-        set(ABS_SHADER_PATH "${CMAKE_CURRENT_SOURCE_DIR}/${SHADER_FILE}")
-        file(RELATIVE_PATH REL_PATH "${CMAKE_CURRENT_SOURCE_DIR}/Shaders" "${ABS_SHADER_PATH}")
+        file(RELATIVE_PATH REL_PATH "${CMAKE_CURRENT_SOURCE_DIR}/Shaders" "${SHADER_FILE}")
 
         get_filename_component(REL_DIR "${REL_PATH}" DIRECTORY)
         string(REPLACE ".exe.slang" "" BASE_NAME "${REL_PATH}")
@@ -95,7 +65,7 @@ foreach(SHADER_FILE ${Shader_Files})
 
         add_custom_command(
             OUTPUT "${OUTPUT_HEADER}"
-            COMMAND "${SLANG_COMPILER}" "${ABS_SHADER_PATH}"
+            COMMAND "${SLANG_COMPILER}" "${SHADER_FILE}"
                     -target spirv
                     -entry main
                     ${STAGE_FLAG}
@@ -106,7 +76,7 @@ foreach(SHADER_FILE ${Shader_Files})
                     -o "${OUTPUT_HEADER}"
                     -I "${CMAKE_CURRENT_SOURCE_DIR}/Shaders"
                     -I "${VULCANT_SHADER_LIBRARY_DIR}"
-            DEPENDS "${ABS_SHADER_PATH}" ${Shader_Dependencies}
+            DEPENDS "${SHADER_FILE}" ${Shader_Dependencies}
             COMMENT "Compiling Slang Entry Point: ${REL_PATH}"
             VERBATIM
         )
@@ -115,221 +85,8 @@ foreach(SHADER_FILE ${Shader_Files})
     endif()
 endforeach()
 
-set(Rendering_Files
-    "Source/Rendering/Renderer.h"
-    "Source/Rendering/Renderer.cpp"
-    "Source/Rendering/AssetRenderer.h"
-    "Source/Rendering/AssetRenderer.cpp"
-    "Source/Rendering/AssetRenderFactory.h"
-    "Source/Rendering/AssetRenderFactory.cpp"
-    "Source/Rendering/AssetMeshParams.h"
-    "Source/Rendering/AssetMeshParams.cpp"
-    "Source/Rendering/AssetOutlineParams.h"
-    "Source/Rendering/AssetOutlineParams.cpp"
-)
-source_group("Source/Rendering" FILES ${Rendering_Files})
-
-set(Rendering_Asset_Files
-    "Source/Rendering/Asset/CurveAssetRenderer.h"
-    "Source/Rendering/Asset/CurveAssetRenderer.cpp"
-    "Source/Rendering/Asset/JointAssetRenderer.h"
-    "Source/Rendering/Asset/JointAssetRenderer.cpp"
-    "Source/Rendering/Asset/NodeAssetRenderer.h"
-    "Source/Rendering/Asset/NodeAssetRenderer.cpp"
-    "Source/Rendering/Asset/SdfAssetRenderer.h"
-    "Source/Rendering/Asset/SdfAssetRenderer.cpp"
-    "Source/Rendering/Asset/StepAssetRenderer.h"
-    "Source/Rendering/Asset/StepAssetRenderer.cpp"
-    "Source/Rendering/Asset/TextureAssetRenderer.h"
-    "Source/Rendering/Asset/TextureAssetRenderer.cpp"
-    "Source/Rendering/Asset/TriangulationAssetRenderer.h"
-    "Source/Rendering/Asset/TriangulationAssetRenderer.cpp"
-    "Source/Rendering/Asset/VectorGraphicsAssetRenderer.h"
-    "Source/Rendering/Asset/VectorGraphicsAssetRenderer.cpp"
-    "Source/Rendering/Asset/VoxelAsset1BitRenderer.h"
-    "Source/Rendering/Asset/VoxelAsset1BitRenderer.cpp"
-    "Source/Rendering/Asset/VoxelAsset8BitRenderer.h"
-    "Source/Rendering/Asset/VoxelAsset8BitRenderer.cpp"
-)
-source_group("Source/Rendering/Asset" FILES ${Rendering_Asset_Files})
-
-set(Rendering_Asset_Curve_Files
-    "Source/Rendering/Asset/Curve/SplitCurveAssetRenderer.h"
-    "Source/Rendering/Asset/Curve/SplitCurveAssetRenderer.cpp"
-)
-source_group("Source/Rendering/Asset/Curve" FILES ${Rendering_Asset_Curve_Files})
-
-set(Rendering_Overlay_Files
-    "Source/Rendering/Overlay/CadExtrudePreviewFaceCache.h"
-    "Source/Rendering/Overlay/CadExtrudePreviewFaceCache.cpp"
-    "Source/Rendering/Overlay/CadExtrudePreviewRenderer.h"
-    "Source/Rendering/Overlay/CadExtrudePreviewRenderer.cpp"
-    "Source/Rendering/Overlay/CadExtrudePreviewState.h"
-    "Source/Rendering/Overlay/CadExtrudePreviewState.cpp"
-    "Source/Rendering/Overlay/SelectionOutlineRenderer.h"
-    "Source/Rendering/Overlay/SelectionOutlineRenderer.cpp"
-    "Source/Rendering/Overlay/SkeletonOverlayRenderer.h"
-    "Source/Rendering/Overlay/SkeletonOverlayRenderer.cpp"
-)
-source_group("Source/Rendering/Overlay" FILES ${Rendering_Overlay_Files})
-
-set(Rendering_Triangulation_Files
-    "Source/Rendering/Triangulation/TriangulationSurfaceModule.h"
-    "Source/Rendering/Triangulation/TriangulationSurfaceModule.cpp"
-    "Source/Rendering/Triangulation/DefaultSurfaceModule.h"
-    "Source/Rendering/Triangulation/DefaultSurfaceModule.cpp"
-    "Source/Rendering/Triangulation/IndexedFaceColorModule.h"
-    "Source/Rendering/Triangulation/IndexedFaceColorModule.cpp"
-    "Source/Rendering/Triangulation/TexturedSurfaceModule.h"
-    "Source/Rendering/Triangulation/TexturedSurfaceModule.cpp"
-)
-source_group("Source/Rendering/Triangulation" FILES ${Rendering_Triangulation_Files})
-
-set(UI_Component_Files
-    "Source/UI/Component/ViewCubeWidget.h"
-    "Source/UI/Component/ViewCubeWidget.cpp"
-)
-source_group("Source/UI/Component" FILES ${UI_Component_Files})
-
-set(UI_ViewCube_Files
-    "Source/UI/ViewCube/ViewCubeHomeMenuEntry.h"
-    "Source/UI/ViewCube/ViewCubeHomeMenuEntry.cpp"
-    "Source/UI/ViewCube/ViewCubeRollCounterClockwiseMenuEntry.h"
-    "Source/UI/ViewCube/ViewCubeRollCounterClockwiseMenuEntry.cpp"
-    "Source/UI/ViewCube/ViewCubeRollClockwiseMenuEntry.h"
-    "Source/UI/ViewCube/ViewCubeRollClockwiseMenuEntry.cpp"
-    "Source/UI/ViewCube/ViewCubeToggleOrthographicMenuEntry.h"
-    "Source/UI/ViewCube/ViewCubeToggleOrthographicMenuEntry.cpp"
-    "Source/UI/ViewCube/ViewCubeRotateUpMenuEntry.h"
-    "Source/UI/ViewCube/ViewCubeRotateUpMenuEntry.cpp"
-    "Source/UI/ViewCube/ViewCubeRotateDownMenuEntry.h"
-    "Source/UI/ViewCube/ViewCubeRotateDownMenuEntry.cpp"
-    "Source/UI/ViewCube/ViewCubeRotateLeftMenuEntry.h"
-    "Source/UI/ViewCube/ViewCubeRotateLeftMenuEntry.cpp"
-    "Source/UI/ViewCube/ViewCubeRotateRightMenuEntry.h"
-    "Source/UI/ViewCube/ViewCubeRotateRightMenuEntry.cpp"
-)
-source_group("Source/UI/ViewCube" FILES ${UI_ViewCube_Files})
-
-set(UI_ContextMenu_Files
-    "Source/UI/ContextMenu/AssetContextMenu.h"
-    "Source/UI/ContextMenu/AssetContextMenu.cpp"
-    "Source/UI/ContextMenu/AssetContextMenuFactory.h"
-    "Source/UI/ContextMenu/AssetContextMenuFactory.cpp"
-    "Source/UI/ContextMenu/AssetContextMenuRenderer.h"
-    "Source/UI/ContextMenu/AssetContextMenuRenderer.cpp"
-)
-source_group("Source/UI/ContextMenu" FILES ${UI_ContextMenu_Files})
-
-set(UI_ContextMenu_Asset_Files
-    "Source/UI/ContextMenu/Asset/CadAssetContextMenu.h"
-    "Source/UI/ContextMenu/Asset/CadAssetContextMenu.cpp"
-    "Source/UI/ContextMenu/Asset/JointAssetContextMenu.h"
-    "Source/UI/ContextMenu/Asset/JointAssetContextMenu.cpp"
-    "Source/UI/ContextMenu/Asset/SdfAssetContextMenu.h"
-    "Source/UI/ContextMenu/Asset/SdfAssetContextMenu.cpp"
-    "Source/UI/ContextMenu/Asset/TextureAssetContextMenu.h"
-    "Source/UI/ContextMenu/Asset/TextureAssetContextMenu.cpp"
-    "Source/UI/ContextMenu/Asset/TriangulationAssetContextMenu.h"
-    "Source/UI/ContextMenu/Asset/TriangulationAssetContextMenu.cpp"
-    "Source/UI/ContextMenu/Asset/VectorGraphicsAssetContextMenu.h"
-    "Source/UI/ContextMenu/Asset/VectorGraphicsAssetContextMenu.cpp"
-    "Source/UI/ContextMenu/Asset/VoxelAsset1BitContextMenu.h"
-    "Source/UI/ContextMenu/Asset/VoxelAsset1BitContextMenu.cpp"
-    "Source/UI/ContextMenu/Asset/VoxelAsset8BitContextMenu.h"
-    "Source/UI/ContextMenu/Asset/VoxelAsset8BitContextMenu.cpp"
-)
-source_group("Source/UI/ContextMenu/Asset" FILES ${UI_ContextMenu_Asset_Files})
-
-set(UI_ContextMenu_SubObject_Files
-    "Source/UI/ContextMenu/SubObject/SubObjectContextMenu.h"
-    "Source/UI/ContextMenu/SubObject/SubObjectContextMenu.cpp"
-    "Source/UI/ContextMenu/SubObject/SubObjectContextMenuFactory.h"
-    "Source/UI/ContextMenu/SubObject/SubObjectContextMenuFactory.cpp"
-    "Source/UI/ContextMenu/SubObject/CadFaceSubObjectContextMenu.h"
-    "Source/UI/ContextMenu/SubObject/CadFaceSubObjectContextMenu.cpp"
-)
-source_group("Source/UI/ContextMenu/SubObject" FILES ${UI_ContextMenu_SubObject_Files})
-
-set(UI_Gizmo_Files
-    "Source/UI/Gizmo/GizmoMode.h"
-    "Source/UI/Gizmo/GizmoOverlay.h"
-    "Source/UI/Gizmo/GizmoOverlay.cpp"
-    "Source/UI/Gizmo/AssetGizmoController.h"
-    "Source/UI/Gizmo/AssetGizmoController.cpp"
-    "Source/UI/Gizmo/CadExtrudeOverlayAction.h"
-    "Source/UI/Gizmo/CadExtrudeGizmoOverlay.h"
-    "Source/UI/Gizmo/CadExtrudeGizmoOverlay.cpp"
-    "Source/UI/Gizmo/CadExtrudeGizmoController.h"
-    "Source/UI/Gizmo/CadExtrudeGizmoController.cpp"
-    "Source/UI/Gizmo/CurvePointGizmoController.h"
-    "Source/UI/Gizmo/CurvePointGizmoController.cpp"
-    "Source/UI/Gizmo/CurvePortGizmoController.h"
-    "Source/UI/Gizmo/CurvePortGizmoController.cpp"
-)
-source_group("Source/UI/Gizmo" FILES ${UI_Gizmo_Files})
-
-set(UI_Curve_Files
-    "Source/UI/Curve/CurveDrawPlane.h"
-    "Source/UI/Curve/CurveDrawOverlayAction.h"
-    "Source/UI/Curve/CurveDrawOverlay.h"
-    "Source/UI/Curve/CurveDrawOverlay.cpp"
-    "Source/UI/Curve/CurveDrawController.h"
-    "Source/UI/Curve/CurveDrawController.cpp"
-    "Source/UI/Curve/DrawCurveMenuEntry.h"
-    "Source/UI/Curve/DrawCurveMenuEntry.cpp"
-)
-source_group("Source/UI/Curve" FILES ${UI_Curve_Files})
-
-set(UI_Menu_Files
-    "Source/UI/Menu/CommandRateCounter.h"
-    "Source/UI/Menu/CommandRateCounter.cpp"
-    "Source/UI/Menu/TopMenu.h"
-    "Source/UI/Menu/TopMenu.cpp"
-)
-source_group("Source/UI/Menu" FILES ${UI_Menu_Files})
-
-set(Camera_Files
-    "Source/Camera/CameraController.h"
-    "Source/Camera/CameraController.cpp"
-    "Source/Camera/ViewController.h"
-    "Source/Camera/ViewController.cpp"
-)
-source_group("Source/Camera" FILES ${Camera_Files})
-
-set(Picking_Files
-    "Source/Picking/SelectionRectOverlay.h"
-    "Source/Picking/SelectionRectOverlay.cpp"
-    "Source/Picking/ViewportPickingController.h"
-    "Source/Picking/ViewportPickingController.cpp"
-)
-source_group("Source/Picking" FILES ${Picking_Files})
-
-set(Commands_Files
-    "Source/Commands/CaptureScreenshotCommand.h"
-    "Source/Commands/CaptureScreenshotCommand.cpp"
-)
-source_group("Source/Commands" FILES ${Commands_Files})
-
 set(ALL_FILES
     ${Source_Files}
-    ${Commands_Files}
-    ${MCP_Files}
-    ${Camera_Files}
-    ${Picking_Files}
-    ${Rendering_Files}
-    ${Rendering_Asset_Files}
-    ${Rendering_Asset_Curve_Files}
-    ${Rendering_Overlay_Files}
-    ${Rendering_Triangulation_Files}
-    ${UI_Menu_Files}
-    ${UI_Component_Files}
-    ${UI_ViewCube_Files}
-    ${UI_ContextMenu_Files}
-    ${UI_ContextMenu_Asset_Files}
-    ${UI_ContextMenu_SubObject_Files}
-    ${UI_Gizmo_Files}
-    ${UI_Curve_Files}
     ${Shader_Files}
     ${GENERATED_SHADER_HEADERS}
 )
