@@ -12,6 +12,6 @@ class SdfAssetRayPicker : public AssetRayPicker
     virtual CADacomb::AABB3 getAABB(const Asset& asset) const override;
     virtual PickResult      pick(const CADacomb::Ray& ray, const Asset& asset) const override;
 
-  private:
+  protected:
     static bool intersectAABBInterval(const CADacomb::Ray& ray, const CADacomb::AABB3& aabb, double& outNear, double& outFar);
 };

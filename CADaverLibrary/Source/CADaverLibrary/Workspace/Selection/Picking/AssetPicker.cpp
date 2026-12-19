@@ -33,6 +33,7 @@ PickResult AssetPicker::pickRay(const CADacomb::Ray& ray, const Project& project
         {
             continue;
         }
+        typePicker->setProject(&project);
 
         glm::dmat4    model        = asset->getWorldTransform();
         glm::dmat4    inverseModel = glm::inverse(model);
@@ -90,6 +91,7 @@ std::vector<SelectionEntry> AssetPicker::pickFrustum(const SelectionFrustum& wor
             {
                 continue;
             }
+        typePicker->setProject(&project);
 
             SelectionFrustum   localFrustum = worldFrustum.transformed(asset->getWorldTransform());
             CADacomb::AABB3    aabb         = typePicker->getAABB(*asset);
@@ -139,6 +141,7 @@ std::vector<SelectionEntry> AssetPicker::pickFrustum(const SelectionFrustum& wor
         {
             continue;
         }
+        typePicker->setProject(&project);
 
         SelectionFrustum   localFrustum = worldFrustum.transformed(asset->getWorldTransform());
         CADacomb::AABB3    aabb         = typePicker->getAABB(*asset);

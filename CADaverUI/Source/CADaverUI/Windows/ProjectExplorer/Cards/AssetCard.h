@@ -3,6 +3,8 @@
 #include "CADacomb/Scene/SceneGraph/Port/Port.h"
 #include "CADacomb/Core/Util/GUID.h"
 
+#include "Polyglot/Node.h"
+
 #include <imgui.h>
 #include <limits>
 #include <memory>
@@ -35,6 +37,8 @@ class AssetCard
     virtual void           onDoubleClick(GatedDatabase& gatedDatabase, Windows& windows) const = 0;
     virtual std::string    getIcon() const                                                     = 0;
     virtual void           renderCustomBody();
+    // Appends live, asset-specific rows to the icon tooltip; receives the asset's detail data (only called when details are available).
+    virtual void           renderTooltipDetailRows(const Polyglot::Node& details) const;
     GatedDatabase&         getGatedDatabase() const;
     const ProjectSnapshot& getSnapshot() const;
 
@@ -47,6 +51,8 @@ class AssetCard
     bool  renderMaleAttachPorts() const;
     void  renderPortTags(Windows& windows) const;
     void  renderCardContextMenu(Windows& windows);
+    void  renderTooltip() const;
+    void  renderTooltipDetails() const;
 
     CADacomb::GUID                                           assetGuid;
     GatedDatabase&                                           gatedDatabase;

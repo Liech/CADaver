@@ -1,0 +1,154 @@
+﻿#include "Geometry/Sdf/CurveSdfAssetRayPicker.h"
+
+#include "CADacomb/Math/Formula/FormulaLuaEvaluator.h"
+#include "Core/Database/Project.h"
+#include "Geometry/Sdf/CurveSdfAsset.h"
+
+#include <algorithm>
+#include <map>
+#include <memory>
+#include <mutex>
+#include <string>
+
+namespace
+{
+    struct CachedEvaluator
+    {
+        std::string                                    helper;
+        std::string                                    expression;
+        std::shared_ptr<CADacomb::FormulaLuaEvaluator> evaluator;
+    };
+
+    std::mutex                              cacheMutex;
+    std::map<std::string, CachedEvaluator>& getCache()
+    {
+        static std::map<std::string, CachedEvaluator> cache;
+        return cache;
+    }
+
+    // Compiling the generated curve formula is expensive, so reuse the evaluator while the generated source is unchanged.
+    std::shared_ptr<CADacomb::FormulaLuaEvaluator> getEvaluator(const std::string& key, const CADacomb::Formula& formula)
+    {
+        std::lock_guard<std::mutex> lock(cacheMutex);
+        CachedEvaluator&            entry = getCache()[key];
+        if (entry.evaluator && entry.helper == formula.getHelper() && entry.expression == formula.getExpression())
+        {
+            return entry.evaluator;
+        }
+
+        auto        evaluator = std::make_shared<CADacomb::FormulaLuaEvaluator>();
+        std::string error;
+        if (!evaluator->compile(formula, error))
+        {
+            entry = CachedEvaluator();
+            return nullptr;
+        }
+        entry.helper     = formula.getHelper();
+        entry.expression = formula.getExpression();
+        entry.evaluator  = evaluator;
+        return evaluator;
+    }
+}
+
+CurveSdfAssetRayPicker::CurveSdfAssetRayPicker() {}
+
+CurveSdfAssetRayPicker::~CurveSdfAssetRayPicker() {}
+
+void CurveSdfAssetRayPicker::setProject(const Project* newProject)
+{
+    project = newProject;
+}
+
+CADacomb::AABB3 CurveSdfAssetRayPicker::getAABB(const Asset& asset) const
+{
+    const auto& curveSdf = static_cast<const CurveSdfAsset&>(asset);
+    if (!project)
+    {
+        return curveSdf.getAABB();
+    }
+    return curveSdf.resolveCombinedAABB(*project);
+}
+
+PickResult CurveSdfAssetRayPicker::pick(const CADacomb::Ray& ray, const Asset& asset) const
+{
+    PickResult result;
+    if (!project)
+    {
+        return result;
+    }
+
+    const auto&   curveSdf = static_cast<const CurveSdfAsset&>(asset);
+    CADacomb::Sdf resolved = curveSdf.resolveSdf(*project, 0.0);
+
+    double tNear = 0.0;
+    double tFar  = 0.0;
+    if (!intersectAABBInterval(ray, resolved.getAABB(), tNear, tFar))
+    {
+        return result;
+    }
+
+    std::shared_ptr<CADacomb::FormulaLuaEvaluator> evaluator = getEvaluator(asset.getId().toString(), resolved.toStandaloneFormula());
+    if (!evaluator)
+    {
+        return result;
+    }
+
+    const int    maxSteps   = 128;
+    const double hitEpsilon = 1e-3;
+    double       t          = tNear;
+    glm::dvec3   origin     = ray.getOrigin();
+    glm::dvec3   direction  = ray.getDirection();
+
+    for (int step = 0; step < maxSteps && t <= tFar; step++)
+    {
+        glm::dvec3         p      = origin + direction * t;
+        std::vector<float> output = evaluator->evaluate({ static_cast<float>(p.x), static_cast<float>(p.y), static_cast<float>(p.z) });
+        if (output.empty())
+        {
+            return result;
+        }
+
+        double dist = static_cast<double>(output[0]);
+        if (dist <= hitEpsilon)
+        {
+            result.setHit(asset.getId(), asset.getType(), t, p);
+            return result;
+        }
+
+        // Curve distance fields may be only approximately Lipschitz; step conservatively.
+        t += std::max(dist * 0.8, 1e-3);
+    }
+
+    return result;
+}
+
+#ifdef ISTESTPROJECT
+#include "Geometry/Curve/CurveAsset.h"
+
+#include <catch2/catch_test_macros.hpp>
+
+TEST_CASE("CurveSdfAssetRayPicker/HitsTubeAlongLinkedCurve")
+{
+    Project project;
+
+    auto curveAsset = std::make_shared<CurveAsset>();
+    curveAsset->setCurveData(CurveKind::Polyline, { glm::dvec3(0.0, 0.0, 0.0), glm::dvec3(4.0, 0.0, 0.0) }, false, false);
+    project.addAsset(curveAsset);
+
+    auto curveSdf = std::make_shared<CurveSdfAsset>();
+    project.addAsset(curveSdf);
+    REQUIRE(project.linkResource(curveAsset->getId(), curveSdf->getId(), "Curve"));
+
+    CurveSdfAssetRayPicker picker;
+    picker.setProject(&project);
+
+    CADacomb::AABB3 aabb = picker.getAABB(*curveSdf);
+    CHECK(aabb.getMax().x > 3.9);
+
+    PickResult hit = picker.pick(CADacomb::Ray(glm::dvec3(2.0, 0.0, 5.0), glm::dvec3(0.0, 0.0, -1.0)), *curveSdf);
+    CHECK(hit.isHit());
+
+    PickResult miss = picker.pick(CADacomb::Ray(glm::dvec3(2.0, 0.4, 5.0), glm::dvec3(0.0, 0.0, -1.0)), *curveSdf);
+    CHECK_FALSE(miss.isHit());
+}
+#endif

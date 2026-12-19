@@ -103,3 +103,20 @@ void CurveSdfAssetCard::renderCustomBody()
     size_t                samplesPerCurve  = data.contains("samplesPerCurve") ? data["samplesPerCurve"].asSize() : 0;
     ImGui::TextDisabled("%zu curves | %zu samples", linkedCurveCount, samplesPerCurve);
 }
+
+void CurveSdfAssetCard::renderTooltipDetailRows(const Polyglot::Node& data) const
+{
+    if (data.contains("linkedCurveCount"))
+    {
+        ImGui::Text("Linked curves: %zu", data["linkedCurveCount"].asSize());
+    }
+    if (data.contains("samplesPerCurve"))
+    {
+        ImGui::Text("Samples per curve: %zu", data["samplesPerCurve"].asSize());
+    }
+    if (data.contains("expression"))
+    {
+        ImGui::TextDisabled("Expression:");
+        ImGui::TextWrapped("%s", data["expression"].asString().c_str());
+    }
+}

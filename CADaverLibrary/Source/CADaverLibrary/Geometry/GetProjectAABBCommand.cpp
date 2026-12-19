@@ -60,6 +60,7 @@ Polyglot::Node GetProjectAABBCommand::execute(Database& database)
             continue;
         }
 
+        picker->setProject(&database.getProject());
         CADacomb::AABB3 localBounds = picker->getAABB(*asset);
         if (localBounds.getMin().x <= localBounds.getMax().x)
         {

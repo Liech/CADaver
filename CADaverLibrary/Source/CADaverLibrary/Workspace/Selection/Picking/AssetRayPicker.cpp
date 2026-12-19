@@ -4,6 +4,8 @@ AssetRayPicker::AssetRayPicker() {}
 
 AssetRayPicker::~AssetRayPicker() {}
 
+void AssetRayPicker::setProject(const Project*) {}
+
 bool AssetRayPicker::supportsSubObjectFrustumPicking() const
 {
     return false;

@@ -12,6 +12,7 @@ AssetSnapshot AssetSnapshot::fromNode(const Polyglot::Node& node)
     snapshot.id          = CADacomb::GUID(node["id"].asString());
     snapshot.name        = node["name"].asString();
     snapshot.type        = node["type"].asString();
+    snapshot.description = node.contains("description") ? node["description"].asString() : std::string();
     snapshot.revision    = node["revision"].asSize();
     snapshot.sizeInBytes = node["sizeInBytes"].asSize();
     snapshot.visible     = node["visible"].asBool();
@@ -39,6 +40,7 @@ Polyglot::Node AssetSnapshot::toNode() const
       {          "id", id.toString() },
       {        "name",          name },
       {        "type",          type },
+      { "description",   description },
       {    "revision",      revision },
       { "sizeInBytes",   sizeInBytes },
       {     "visible",       visible },
@@ -75,6 +77,16 @@ const std::string& AssetSnapshot::getType() const
 void AssetSnapshot::setType(const std::string& newType)
 {
     type = newType;
+}
+
+const std::string& AssetSnapshot::getDescription() const
+{
+    return description;
+}
+
+void AssetSnapshot::setDescription(const std::string& newDescription)
+{
+    description = newDescription;
 }
 
 size_t AssetSnapshot::getRevision() const

@@ -11,6 +11,7 @@
 #include <set>
 
 class Asset;
+class Project;
 class SelectionFrustum;
 class SelectionVisibilityBuffer;
 class SubObjectSelection;
@@ -22,6 +23,8 @@ class AssetRayPicker
     AssetRayPicker();
     virtual ~AssetRayPicker();
 
+    // Optional context for pickers that must resolve linked assets (e.g. curves). Default ignores it.
+    virtual void                                setProject(const Project* project);
     virtual CADacomb::AABB3                     getAABB(const Asset& asset) const                        = 0;
     virtual PickResult                          pick(const CADacomb::Ray& ray, const Asset& asset) const = 0;
     virtual bool                                supportsSubObjectFrustumPicking() const;

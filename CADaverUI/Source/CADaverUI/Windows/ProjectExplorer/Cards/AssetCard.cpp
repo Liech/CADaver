@@ -166,6 +166,25 @@ bool AssetCard::canHide() const
 
 void AssetCard::renderCustomBody() {}
 
+void AssetCard::renderTooltipDetails() const
+{
+    std::optional<AssetSnapshot> assetSnap = snapshot.findAsset(assetGuid);
+    if (!assetSnap.has_value())
+    {
+        return;
+    }
+    AssetDetailQuery details = assetSnap->getDetails();
+    if (!details.isSuccess())
+    {
+        return;
+    }
+    ImGui::Separator();
+    ImGui::TextDisabled("Live details");
+    renderTooltipDetailRows(details.getData());
+}
+
+void AssetCard::renderTooltipDetailRows(const Polyglot::Node&) const {}
+
 GatedDatabase& AssetCard::getGatedDatabase() const
 {
     return gatedDatabase;
@@ -201,6 +220,19 @@ float AssetCard::renderTitle()
     bool  isDimmed  = canHide() && !visible;
     ImU32 iconColor = isDimmed ? IM_COL32(125, 130, 140, 180) : IM_COL32(235, 240, 248, 255);
     SvgIconRenderer::getInstance().renderIcon(getIcon(), ImGui::GetTextLineHeight(), iconColor);
+    {
+        ImVec2 iconMin = ImGui::GetItemRectMin();
+        ImVec2 iconMax = ImGui::GetItemRectMax();
+        if (iconMax.x <= iconMin.x)
+        {
+            float size = ImGui::GetTextLineHeight();
+            iconMax    = ImVec2(iconMin.x + size, iconMin.y + size);
+        }
+        if (!isRenaming && !ImGui::IsMouseDragging(ImGuiMouseButton_Left) && ImGui::IsMouseHoveringRect(iconMin, iconMax) && ImGui::IsWindowHovered(ImGuiHoveredFlags_ChildWindows))
+        {
+            renderTooltip();
+        }
+    }
     ImGui::SameLine(0.0f, 6.0f);
 
     float nameStartX = ImGui::GetCursorPosX();
@@ -268,6 +300,63 @@ float AssetCard::renderTitle()
     }
 
     return nameStartX;
+}
+
+void AssetCard::renderTooltip() const
+{
+    std::optional<AssetSnapshot> assetSnap = snapshot.findAsset(assetGuid);
+    if (!assetSnap.has_value())
+    {
+        return;
+    }
+
+    ImGui::BeginTooltip();
+    ImGui::PushTextWrapPos(ImGui::GetFontSize() * 32.0f);
+
+    ImGui::TextUnformatted(assetSnap->getName().c_str());
+    ImGui::SameLine();
+    ImGui::TextDisabled("(%s)", assetSnap->getType().c_str());
+
+    if (!assetSnap->getDescription().empty())
+    {
+        ImGui::Separator();
+        ImGui::TextWrapped("%s", assetSnap->getDescription().c_str());
+    }
+
+    ImGui::Separator();
+    ImGui::TextDisabled("ID: %s", assetGuid.toString().c_str());
+    ImGui::Text("Revision: %zu", assetSnap->getRevision());
+
+    double sizeBytes = static_cast<double>(assetSnap->getSizeInBytes());
+    if (sizeBytes >= 1024.0 * 1024.0)
+    {
+        ImGui::Text("Memory: %.2f MiB", sizeBytes / (1024.0 * 1024.0));
+    }
+    else if (sizeBytes >= 1024.0)
+    {
+        ImGui::Text("Memory: %.1f KiB", sizeBytes / 1024.0);
+    }
+    else
+    {
+        ImGui::Text("Memory: %.0f B", sizeBytes);
+    }
+
+    ImGui::Text("Visible: %s | Selected: %s", assetSnap->isVisible() ? "yes" : "no", assetSnap->isSelected() ? "yes" : "no");
+
+    const std::vector<PortSnapshot>& ports = assetSnap->getPorts();
+    if (!ports.empty())
+    {
+        ImGui::Text("Ports: %zu", ports.size());
+        for (const PortSnapshot& port : ports)
+        {
+            ImGui::BulletText("%s [%s]", port.getName().c_str(), port.getType().c_str());
+        }
+    }
+
+    renderTooltipDetails();
+
+    ImGui::PopTextWrapPos();
+    ImGui::EndTooltip();
 }
 
 bool AssetCard::handleCardInteractions() const

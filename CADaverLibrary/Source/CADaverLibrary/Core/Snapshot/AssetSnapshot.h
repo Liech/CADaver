@@ -30,6 +30,8 @@ class AssetSnapshot
     void                             setName(const std::string& newName);
     const std::string&               getType() const;
     void                             setType(const std::string& newType);
+    const std::string&               getDescription() const;
+    void                             setDescription(const std::string& newDescription);
     size_t                           getRevision() const;
     void                             setRevision(size_t newRevision);
     size_t                           getSizeInBytes() const;
@@ -54,6 +56,7 @@ class AssetSnapshot
     CADacomb::GUID                                    id;
     std::string                                       name;
     std::string                                       type;
+    std::string                                       description;
     size_t                                            revision    = 0;
     size_t                                            sizeInBytes = 0;
     bool                                              visible     = true;

@@ -14,4 +14,5 @@ class CurveSdfAssetCard : public AssetCard
 
   protected:
     void renderCustomBody() override;
+    void renderTooltipDetailRows(const Polyglot::Node& details) const override;
 };

@@ -94,6 +94,7 @@ Polyglot::Node GetProjectSnapshotCommand::execute(Database& database)
         assetSnapshot.setId(asset->getId());
         assetSnapshot.setName(asset->getName());
         assetSnapshot.setType(asset->getType());
+        assetSnapshot.setDescription(asset->getDescription());
         assetSnapshot.setRevision(asset->getRevision());
         assetSnapshot.setSizeInBytes(asset->getSizeInBytes());
         assetSnapshot.setVisible(asset->getVisible());

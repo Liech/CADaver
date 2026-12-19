@@ -58,6 +58,7 @@ Polyglot::Node GetAssetAABBCommand::execute(Database& database)
     auto                  picker = pickerFactory.create(foundAsset->getType());
     if (picker)
     {
+        picker->setProject(&database.getProject());
         CADacomb::AABB3 localBounds = picker->getAABB(*foundAsset);
         if (localBounds.getMin().x <= localBounds.getMax().x)
         {
