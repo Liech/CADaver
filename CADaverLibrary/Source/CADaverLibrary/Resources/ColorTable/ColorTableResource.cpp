@@ -16,6 +16,11 @@ std::string ColorTableResource::getType() const
     return "ColorTableResource";
 }
 
+std::string ColorTableResource::getDescription() const
+{
+    return "Asset: ColorTableResource\nPurpose: Color table for multi-colored volumes. Stores a color table mapping indices to colors, used e.g. by 8-bit voxel assets.";
+}
+
 std::vector<std::unique_ptr<CADacomb::SceneGraph::Port>> ColorTableResource::createPorts() const
 {
     std::vector<std::unique_ptr<CADacomb::SceneGraph::Port>> ports;

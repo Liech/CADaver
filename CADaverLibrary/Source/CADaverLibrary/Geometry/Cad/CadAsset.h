@@ -20,6 +20,7 @@ class CadAsset : public Asset
     virtual ~CadAsset();
 
     std::string                                              getType() const override;
+    std::string getDescription() const override;
     std::vector<std::unique_ptr<CADacomb::SceneGraph::Port>> createPorts() const override;
 
     const CADacomb::CAD::Shape& getCadShape() const;

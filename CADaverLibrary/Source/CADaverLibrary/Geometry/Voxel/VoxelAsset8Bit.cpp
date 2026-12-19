@@ -18,6 +18,11 @@ std::string VoxelAsset8Bit::getType() const
     return "Voxel8Bit";
 }
 
+std::string VoxelAsset8Bit::getDescription() const
+{
+    return "Asset: Voxel8Bit\nPurpose: 8-bit indexed voxel volume. Sparse voxel octree storing an 8-bit value per voxel (SVO of uint8), typically color table indices for multi-colored volumes.";
+}
+
 std::vector<std::unique_ptr<CADacomb::SceneGraph::Port>> VoxelAsset8Bit::createPorts() const
 {
     std::vector<std::unique_ptr<CADacomb::SceneGraph::Port>> ports = Asset::createPorts();

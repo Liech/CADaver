@@ -21,6 +21,11 @@ std::string JointMotorResource::getType() const
     return "JointMotorResource";
 }
 
+std::string JointMotorResource::getDescription() const
+{
+    return "Asset: JointMotorResource\nPurpose: Joint axis motor. Defines a per-axis actuator motor (target and drive parameters) for the linked JointAsset.";
+}
+
 std::vector<std::unique_ptr<CADacomb::SceneGraph::Port>> JointMotorResource::createPorts() const
 {
     std::vector<std::unique_ptr<CADacomb::SceneGraph::Port>> ports;

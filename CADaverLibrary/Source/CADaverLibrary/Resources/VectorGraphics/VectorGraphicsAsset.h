@@ -15,6 +15,7 @@ class VectorGraphicsAsset : public Asset
     virtual ~VectorGraphicsAsset();
 
     std::string getType() const override;
+    std::string getDescription() const override;
 
     const CADacomb::VectorGraphics::VectorGraphics& getVectorGraphics() const;
     CADacomb::VectorGraphics::VectorGraphics&       getVectorGraphics();

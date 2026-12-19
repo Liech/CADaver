@@ -82,6 +82,10 @@ class MockAsset : public Asset
     {
         return "Triangulation";
     }
+    std::string getDescription() const override
+    {
+        return "Mock";
+    }
     size_t getSizeInBytes() const override
     {
         return sizeof(MockAsset);

@@ -23,6 +23,11 @@ std::string CadAsset::getType() const
     return "Cad";
 }
 
+std::string CadAsset::getDescription() const
+{
+    return "Asset: Cad\nPurpose: CAD model geometry with tessellated mesh. Stores boundary-representation CAD geometry together with its tessellated triangle mesh used for display and conversion.";
+}
+
 std::vector<std::unique_ptr<CADacomb::SceneGraph::Port>> CadAsset::createPorts() const
 {
     std::vector<std::unique_ptr<CADacomb::SceneGraph::Port>> ports = Asset::createPorts();

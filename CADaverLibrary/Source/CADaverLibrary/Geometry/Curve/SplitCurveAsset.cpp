@@ -23,6 +23,11 @@ std::string SplitCurveAsset::getType() const
     return "SplitCurve";
 }
 
+std::string SplitCurveAsset::getDescription() const
+{
+    return "Asset: SplitCurve\nPurpose: Splits curves into sub-curves. Link-only asset that consumes one or more curves and an optional spacing Gradient and outputs the resulting split sub-curves.";
+}
+
 std::vector<std::unique_ptr<CADacomb::SceneGraph::Port>> SplitCurveAsset::createPorts() const
 {
     std::vector<std::unique_ptr<CADacomb::SceneGraph::Port>> ports;

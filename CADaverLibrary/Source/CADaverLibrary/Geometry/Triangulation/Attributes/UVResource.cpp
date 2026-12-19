@@ -17,6 +17,11 @@ std::string UVResource::getType() const
     return "UVResource";
 }
 
+std::string UVResource::getDescription() const
+{
+    return "Asset: UVResource\nPurpose: Per-face-corner UV coordinates. Provides texture coordinates for a matching TriangulationAsset via a UVSourcePort.";
+}
+
 std::vector<std::unique_ptr<CADacomb::SceneGraph::Port>> UVResource::createPorts() const
 {
     std::vector<std::unique_ptr<CADacomb::SceneGraph::Port>> ports;

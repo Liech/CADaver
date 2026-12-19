@@ -14,7 +14,8 @@ class Asset : public CADacomb::Scene::Asset
 
     void setName(const std::string& name) override;
 
-    virtual size_t getSizeInBytes() const = 0;
+    virtual std::string getDescription() const = 0;
+    virtual size_t      getSizeInBytes() const = 0;
 
     size_t getRevision() const;
 

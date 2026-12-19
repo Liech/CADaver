@@ -18,6 +18,11 @@ std::string VoxelAsset1Bit::getType() const
     return "Voxel1Bit";
 }
 
+std::string VoxelAsset1Bit::getDescription() const
+{
+    return "Asset: Voxel1Bit\nPurpose: 1-bit binary voxel volume. Sparse voxel octree storing occupied/empty voxels (SVO of bool). Convertible to and from 8-bit voxels and other geometry.";
+}
+
 std::vector<std::unique_ptr<CADacomb::SceneGraph::Port>> VoxelAsset1Bit::createPorts() const
 {
     std::vector<std::unique_ptr<CADacomb::SceneGraph::Port>> ports = Asset::createPorts();

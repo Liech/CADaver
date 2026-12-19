@@ -16,6 +16,11 @@ std::string ColorGradientAsset::getType() const
     return "ColorGradient";
 }
 
+std::string ColorGradientAsset::getDescription() const
+{
+    return "Asset: ColorGradient\nPurpose: Color ramp. Wraps a color gradient (position to color) that can be linked to other assets.";
+}
+
 std::vector<std::unique_ptr<CADacomb::SceneGraph::Port>> ColorGradientAsset::createPorts() const
 {
     std::vector<std::unique_ptr<CADacomb::SceneGraph::Port>> ports;

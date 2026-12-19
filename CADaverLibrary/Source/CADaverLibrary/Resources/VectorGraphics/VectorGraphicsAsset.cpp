@@ -20,6 +20,11 @@ std::string VectorGraphicsAsset::getType() const
     return "VectorGraphics";
 }
 
+std::string VectorGraphicsAsset::getDescription() const
+{
+    return "Asset: VectorGraphics\nPurpose: 2D vector graphics document. Holds a 2D vector graphics document that is placed in 3D space via the asset transformation.";
+}
+
 const CADacomb::VectorGraphics::VectorGraphics& VectorGraphicsAsset::getVectorGraphics() const
 {
     return *vectorGraphics;

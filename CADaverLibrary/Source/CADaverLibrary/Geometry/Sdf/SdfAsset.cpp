@@ -30,6 +30,11 @@ std::string SdfAsset::getType() const
     return "Sdf";
 }
 
+std::string SdfAsset::getDescription() const
+{
+    return "Asset: Sdf\nPurpose: Signed distance field defined by a formula. Wraps a signed distance function with optional linked Number and Gradient uniform ports. Can be converted to meshes (STL) or voxels (SVO).";
+}
+
 std::vector<std::unique_ptr<CADacomb::SceneGraph::Port>> SdfAsset::createPorts() const
 {
     std::vector<std::unique_ptr<CADacomb::SceneGraph::Port>> ports = Asset::createPorts();

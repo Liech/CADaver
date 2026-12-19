@@ -13,6 +13,11 @@ std::string ProgressBarAsset::getType() const
     return "Progress";
 }
 
+std::string ProgressBarAsset::getDescription() const
+{
+    return "Asset: Progress\nPurpose: Placeholder for a running asynchronous task. Represents an in-progress asynchronous operation (name and progress) that temporarily replaces the assets consumed by that operation in the project.";
+}
+
 std::vector<std::unique_ptr<CADacomb::SceneGraph::Port>> ProgressBarAsset::createPorts() const
 {
     return {};

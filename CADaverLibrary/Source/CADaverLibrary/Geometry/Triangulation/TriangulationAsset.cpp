@@ -24,6 +24,11 @@ std::string TriangulationAsset::getType() const
     return "Triangulation";
 }
 
+std::string TriangulationAsset::getDescription() const
+{
+    return "Asset: Triangulation\nPurpose: Triangle mesh with visual properties. Stores triangulated surface geometry (vertices, indices) and its visual properties such as color.";
+}
+
 std::vector<std::unique_ptr<CADacomb::SceneGraph::Port>> TriangulationAsset::createPorts() const
 {
     std::vector<std::unique_ptr<CADacomb::SceneGraph::Port>> ports = Asset::createPorts();

@@ -10,6 +10,7 @@ class NodeAsset : public Asset
     virtual ~NodeAsset();
 
     std::string getType() const override;
+    std::string getDescription() const override;
     size_t      getSizeInBytes() const override;
 
     nlohmann::json toJson(CADacomb::ResourceStore& resourceStore) const override;

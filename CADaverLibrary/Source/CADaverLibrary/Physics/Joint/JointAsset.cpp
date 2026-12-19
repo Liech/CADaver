@@ -30,6 +30,11 @@ std::string JointAsset::getType() const
     return "Joint";
 }
 
+std::string JointAsset::getDescription() const
+{
+    return "Asset: Joint\nPurpose: Articulated physics joint. Spatial asset connecting two bodies via Base ports (Attach or Link) with linkable limit, motor and break resources.";
+}
+
 std::vector<std::unique_ptr<CADacomb::SceneGraph::Port>> JointAsset::createPorts() const
 {
     std::vector<std::unique_ptr<CADacomb::SceneGraph::Port>> ports;

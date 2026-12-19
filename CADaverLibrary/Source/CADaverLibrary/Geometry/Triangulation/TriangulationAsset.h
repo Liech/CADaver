@@ -15,6 +15,7 @@ class TriangulationAsset : public Asset
     virtual ~TriangulationAsset();
 
     std::string                                              getType() const override;
+    std::string getDescription() const override;
     std::vector<std::unique_ptr<CADacomb::SceneGraph::Port>> createPorts() const override;
 
     const CADacomb::Triangulation& getTriangulation() const;

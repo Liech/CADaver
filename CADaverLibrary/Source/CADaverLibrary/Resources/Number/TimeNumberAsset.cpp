@@ -16,6 +16,11 @@ std::string TimeNumberAsset::getType() const
     return "TimeNumber";
 }
 
+std::string TimeNumberAsset::getDescription() const
+{
+    return "Asset: TimeNumber\nPurpose: Current time as number. Link-only asset exposing the current simulation/animation time of the database via a NumberSourcePort.";
+}
+
 std::vector<std::unique_ptr<CADacomb::SceneGraph::Port>> TimeNumberAsset::createPorts() const
 {
     std::vector<std::unique_ptr<CADacomb::SceneGraph::Port>> ports;

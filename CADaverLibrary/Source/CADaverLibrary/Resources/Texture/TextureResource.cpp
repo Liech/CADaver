@@ -19,6 +19,11 @@ std::string TextureResource::getType() const
     return "TextureResource";
 }
 
+std::string TextureResource::getDescription() const
+{
+    return "Asset: TextureResource\nPurpose: 2D texture image. Spatially independent 2D texture, linked to 3D assets via a TextureSourcePort.";
+}
+
 std::vector<std::unique_ptr<CADacomb::SceneGraph::Port>> TextureResource::createPorts() const
 {
     std::vector<std::unique_ptr<CADacomb::SceneGraph::Port>> ports;

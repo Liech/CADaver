@@ -13,6 +13,7 @@ class ColorTableResource : public Asset
     virtual ~ColorTableResource();
 
     std::string                                              getType() const override;
+    std::string getDescription() const override;
     std::vector<std::unique_ptr<CADacomb::SceneGraph::Port>> createPorts() const override;
     size_t                                                   getSizeInBytes() const override;
 

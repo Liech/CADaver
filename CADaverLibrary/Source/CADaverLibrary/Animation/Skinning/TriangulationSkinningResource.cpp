@@ -19,6 +19,11 @@ std::string TriangulationSkinningResource::getType() const
     return "TriangulationSkinningResource";
 }
 
+std::string TriangulationSkinningResource::getDescription() const
+{
+    return "Asset: TriangulationSkinningResource\nPurpose: Per-vertex skinning weights binding a Triangulation to a Skeleton. Links a TriangulationAsset and a SkeletonAsset and stores per-vertex joint weights so the mesh deforms with the skeleton.";
+}
+
 std::vector<std::unique_ptr<CADacomb::SceneGraph::Port>> TriangulationSkinningResource::createPorts() const
 {
     std::vector<std::unique_ptr<CADacomb::SceneGraph::Port>> ports;

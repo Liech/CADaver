@@ -16,6 +16,7 @@ class VoxelAsset1Bit : public Asset
     virtual ~VoxelAsset1Bit();
 
     std::string                                              getType() const override;
+    std::string getDescription() const override;
     std::vector<std::unique_ptr<CADacomb::SceneGraph::Port>> createPorts() const override;
 
     uint32_t getDimension() const;

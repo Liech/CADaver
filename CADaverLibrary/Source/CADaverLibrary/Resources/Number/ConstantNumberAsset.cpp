@@ -16,6 +16,11 @@ std::string ConstantNumberAsset::getType() const
     return "ConstantNumber";
 }
 
+std::string ConstantNumberAsset::getDescription() const
+{
+    return "Asset: ConstantNumber\nPurpose: Constant scalar number. Link-only asset storing a constant number exposed via a NumberSourcePort.";
+}
+
 std::vector<std::unique_ptr<CADacomb::SceneGraph::Port>> ConstantNumberAsset::createPorts() const
 {
     std::vector<std::unique_ptr<CADacomb::SceneGraph::Port>> ports;

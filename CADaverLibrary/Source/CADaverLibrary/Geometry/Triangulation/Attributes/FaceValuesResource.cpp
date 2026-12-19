@@ -21,6 +21,11 @@ std::string FaceValuesResource::getType() const
     return "FaceValuesResource";
 }
 
+std::string FaceValuesResource::getDescription() const
+{
+    return "Asset: FaceValuesResource\nPurpose: Per-face values with color mapping. Assigns indexed JSON values to the faces of a triangulation and maps them to colors using a Lua color mapping script.";
+}
+
 std::vector<std::unique_ptr<CADacomb::SceneGraph::Port>> FaceValuesResource::createPorts() const
 {
     std::vector<std::unique_ptr<CADacomb::SceneGraph::Port>> ports;

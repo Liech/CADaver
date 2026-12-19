@@ -1,6 +1,7 @@
 ﻿#include "Windows/WindowFactory.h"
 
 #include "Windows/App/About/AboutWindow.h"
+#include "Windows/App/About/AssetsInfoWindow.h"
 #include "Windows/App/About/CommandsInfoWindow.h"
 #include "Windows/App/About/ConceptsInfoWindow.h"
 #include "Windows/App/About/WindowsInfoWindow.h"
@@ -95,6 +96,7 @@ void WindowFactory::registerWindow(const std::string& name, std::function<std::s
 void WindowFactory::registerWindows()
 {
     registerWindow("About", []() { return std::make_shared<AboutWindow>(); });
+    registerWindow("AssetsInfo", []() { return std::make_shared<AssetsInfoWindow>(); });
     registerWindow("CommandsInfo", []() { return std::make_shared<CommandsInfoWindow>(); });
     registerWindow("ConceptsInfo", []() { return std::make_shared<ConceptsInfoWindow>(); });
     registerWindow("WindowsInfo", []() { return std::make_shared<WindowsInfoWindow>(); });
@@ -147,6 +149,7 @@ TEST_CASE("WindowFactory/DefaultRegisteredWindows")
     WindowFactory factory;
     CHECK(factory.create("UnknownWindow") == nullptr);
     CHECK(factory.create("About") != nullptr);
+    CHECK(factory.create("AssetsInfo") != nullptr);
     CHECK(factory.create("CommandsInfo") != nullptr);
     CHECK(factory.create("ConceptsInfo") != nullptr);
     CHECK(factory.create("WindowsInfo") != nullptr);
@@ -188,6 +191,6 @@ TEST_CASE("WindowFactory/DefaultRegisteredWindows")
     CHECK(factory.create("FunctionAssetGenerator") != nullptr);
     CHECK(factory.create("Console") != nullptr);
     CHECK(factory.create("Project") != nullptr);
-    CHECK(factory.getAllWindows().size() == 43);
+    CHECK(factory.getAllWindows().size() == 44);
 }
 #endif

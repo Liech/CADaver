@@ -21,6 +21,11 @@ std::string RigidBodyResource::getType() const
     return "RigidBodyResource";
 }
 
+std::string RigidBodyResource::getDescription() const
+{
+    return "Asset: RigidBodyResource\nPurpose: Rigid body physics properties. Provides rigid body properties (e.g. mass and material) 1:1 to a linked asset via a PhysicsSourcePort.";
+}
+
 std::vector<std::unique_ptr<CADacomb::SceneGraph::Port>> RigidBodyResource::createPorts() const
 {
     std::vector<std::unique_ptr<CADacomb::SceneGraph::Port>> ports;

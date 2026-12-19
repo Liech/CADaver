@@ -17,6 +17,11 @@ std::string AnimationResource::getType() const
     return "AnimationResource";
 }
 
+std::string AnimationResource::getDescription() const
+{
+    return "Asset: AnimationResource\nPurpose: Reusable keyframe animation clip. Provides a keyframe AnimationClip via an AnimationSourcePort that can be linked to a SkeletonAsset.";
+}
+
 std::vector<std::unique_ptr<CADacomb::SceneGraph::Port>> AnimationResource::createPorts() const
 {
     std::vector<std::unique_ptr<CADacomb::SceneGraph::Port>> ports;

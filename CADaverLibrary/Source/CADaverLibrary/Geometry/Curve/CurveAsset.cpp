@@ -22,6 +22,11 @@ std::string CurveAsset::getType() const
     return "Curve";
 }
 
+std::string CurveAsset::getDescription() const
+{
+    return "Asset: Curve\nPurpose: Editable 3D curve or wire. Stores a line, polyline, rectangle, circle or freeform 3D spline curve. Usable as input for splitting, curve SDFs and CAD operations.";
+}
+
 std::vector<std::unique_ptr<CADacomb::SceneGraph::Port>> CurveAsset::createPorts() const
 {
     std::vector<std::unique_ptr<CADacomb::SceneGraph::Port>> ports     = Asset::createPorts();

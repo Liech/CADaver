@@ -16,6 +16,11 @@ std::string GradientAsset::getType() const
     return "Gradient";
 }
 
+std::string GradientAsset::getDescription() const
+{
+    return "Asset: Gradient\nPurpose: Scalar gradient curve. Wraps a scalar gradient (position to value) that can be linked as an input to other assets, e.g. SDFs or split curves.";
+}
+
 std::vector<std::unique_ptr<CADacomb::SceneGraph::Port>> GradientAsset::createPorts() const
 {
     std::vector<std::unique_ptr<CADacomb::SceneGraph::Port>> ports;

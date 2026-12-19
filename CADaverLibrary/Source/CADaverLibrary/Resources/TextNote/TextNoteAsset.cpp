@@ -22,6 +22,11 @@ std::string TextNoteAsset::getType() const
     return "TextNote";
 }
 
+std::string TextNoteAsset::getDescription() const
+{
+    return "Asset: TextNote\nPurpose: Text note. Text note with Base attachment ports (Origin/Children) and a Text link port. Can be attached to other assets.";
+}
+
 std::vector<std::unique_ptr<CADacomb::SceneGraph::Port>> TextNoteAsset::createPorts() const
 {
     std::vector<std::unique_ptr<CADacomb::SceneGraph::Port>> ports;

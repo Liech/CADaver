@@ -246,6 +246,11 @@ std::string CurveSdfAsset::getType() const
     return "CurveSdf";
 }
 
+std::string CurveSdfAsset::getDescription() const
+{
+    return "Asset: CurveSdf\nPurpose: Formula-driven SDF along curves. SDF evaluated in the local frame of one or more linked curves (CurveAsset or SplitCurveAsset) using a formula, with optional Number and Gradient inputs.";
+}
+
 std::vector<std::unique_ptr<CADacomb::SceneGraph::Port>> CurveSdfAsset::createPorts() const
 {
     std::vector<std::unique_ptr<CADacomb::SceneGraph::Port>> ports = SdfAsset::createPorts();

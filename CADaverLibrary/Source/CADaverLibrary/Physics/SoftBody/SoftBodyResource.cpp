@@ -41,6 +41,11 @@ std::string SoftBodyResource::getType() const
     return "SoftBodyResource";
 }
 
+std::string SoftBodyResource::getDescription() const
+{
+    return "Asset: SoftBodyResource\nPurpose: Soft body physics properties. Provides soft body properties 1:1 to a linked asset via a PhysicsSourcePort.";
+}
+
 std::vector<std::unique_ptr<CADacomb::SceneGraph::Port>> SoftBodyResource::createPorts() const
 {
     std::vector<std::unique_ptr<CADacomb::SceneGraph::Port>> ports;

@@ -2,11 +2,13 @@
 
 #include "Core/Execution/Defer.h"
 #include "Core/Execution/GatedDatabase.h"
+#include "Workspace/Search/AssetClassSearcher.h"
 #include "Workspace/Search/CommandSearcher.h"
 #include "Workspace/Search/ConceptSearcher.h"
 #include "Search/PreferenceTabSearcher.h"
 #include "Search/UIElementSearcher.h"
 #include "Search/WindowSearcher.h"
+#include "Windows/App/About/AssetsInfoWindow.h"
 #include "Windows/App/About/CommandsInfoWindow.h"
 #include "Windows/App/About/ConceptsInfoWindow.h"
 #include "Windows/Windows.h"
@@ -36,6 +38,7 @@ void SearchBar::init(GatedDatabase& gatedDatabaseRef, Windows& windowsRef, UIEle
     searchService.addSearcher(std::make_unique<WindowSearcher>(windowsRef));
     searchService.addSearcher(std::make_unique<PreferenceTabSearcher>(windowsRef));
     searchService.addSearcher(std::make_unique<ConceptSearcher>());
+    searchService.addSearcher(std::make_unique<AssetClassSearcher>());
     searchService.addSearcher(std::make_unique<CommandSearcher>(gatedDatabaseRef.getCommandFactory()));
 
     initialized = true;
@@ -256,6 +259,10 @@ void SearchBar::renderResultCard(size_t index, const SearchResult& item, bool is
     else if (item.getCategory() == "Note")
     {
         badgeColor = ImVec4(0.9f, 0.5f, 0.9f, 1.0f);
+    }
+    else if (item.getCategory() == "AssetClass")
+    {
+        badgeColor = ImVec4(1.0f, 0.65f, 0.2f, 1.0f);
     }
     else if (item.getCategory() == "Concept")
     {
@@ -525,6 +532,20 @@ void SearchBar::executeSelection(size_t index, Defer& defer)
                   if (auto commandsInfo = std::dynamic_pointer_cast<CommandsInfoWindow>(window))
                   {
                       commandsInfo->selectCommand(commandType);
+                  }
+              });
+        }
+        else if (item.getCategory() == "AssetClass")
+        {
+            std::string assetType = item.getTitle();
+            defer.defer(
+              [this, assetType]()
+              {
+                  windows->open("AssetsInfo");
+                  auto window = windows->get("AssetsInfo");
+                  if (auto assetsInfo = std::dynamic_pointer_cast<AssetsInfoWindow>(window))
+                  {
+                      assetsInfo->selectAsset(assetType);
                   }
               });
         }

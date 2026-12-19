@@ -19,6 +19,11 @@ std::string SkeletonAsset::getType() const
     return "Skeleton";
 }
 
+std::string SkeletonAsset::getDescription() const
+{
+    return "Asset: Skeleton\nPurpose: Skeletal joint hierarchy. Spatial asset representing a hierarchy of bones with Base, Skeleton and Animation ports. Can be animated by an AnimationResource and drive skinned triangulations.";
+}
+
 std::vector<std::unique_ptr<CADacomb::SceneGraph::Port>> SkeletonAsset::createPorts() const
 {
     std::vector<std::unique_ptr<CADacomb::SceneGraph::Port>> ports;

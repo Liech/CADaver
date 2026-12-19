@@ -22,6 +22,11 @@ std::string JointLimitResource::getType() const
     return "JointLimitResource";
 }
 
+std::string JointLimitResource::getDescription() const
+{
+    return "Asset: JointLimitResource\nPurpose: Joint axis limits. Defines per-axis HardLimit, SoftLimit and friction for the linked JointAsset.";
+}
+
 std::vector<std::unique_ptr<CADacomb::SceneGraph::Port>> JointLimitResource::createPorts() const
 {
     std::vector<std::unique_ptr<CADacomb::SceneGraph::Port>> ports;

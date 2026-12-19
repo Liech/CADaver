@@ -15,6 +15,7 @@
 #include "UIElement/Menu/File/QuitMenuEntry.h"
 #include "UIElement/Menu/File/SaveProjectMenuEntry.h"
 #include "UIElement/Menu/Help/AboutMenuEntry.h"
+#include "UIElement/Menu/Help/AssetsInfoMenuEntry.h"
 #include "UIElement/Menu/Help/CommandsInfoMenuEntry.h"
 #include "UIElement/Menu/Help/ConceptsInfoMenuEntry.h"
 #include "UIElement/Menu/Help/WindowsInfoMenuEntry.h"
@@ -87,6 +88,7 @@ void UIElementFactory::registerDefaults(GatedDatabase& gatedDatabase, UndoStack&
     registerElement("Landscape", [&gatedDatabase, &undoStack, &windows]() { return std::make_shared<LandscapeMenuEntry>(gatedDatabase, undoStack, windows); });
     registerElement("Screenshot", [&gatedDatabase, &undoStack, &windows]() { return std::make_shared<ScreenshotMenuEntry>(gatedDatabase, undoStack, windows); });
     registerElement("About", [&gatedDatabase, &undoStack, &windows]() { return std::make_shared<AboutMenuEntry>(gatedDatabase, undoStack, windows); });
+    registerElement("Assets", [&gatedDatabase, &undoStack, &windows]() { return std::make_shared<AssetsInfoMenuEntry>(gatedDatabase, undoStack, windows); });
     registerElement("Commands", [&gatedDatabase, &undoStack, &windows]() { return std::make_shared<CommandsInfoMenuEntry>(gatedDatabase, undoStack, windows); });
     registerElement("Concepts", [&gatedDatabase, &undoStack, &windows]() { return std::make_shared<ConceptsInfoMenuEntry>(gatedDatabase, undoStack, windows); });
     registerElement("Windows", [&gatedDatabase, &undoStack, &windows]() { return std::make_shared<WindowsInfoMenuEntry>(gatedDatabase, undoStack, windows); });
@@ -176,6 +178,7 @@ TEST_CASE("UIElementFactory/Defaults")
     REQUIRE(factory.create("Landscape") != nullptr);
     REQUIRE(factory.create("Screenshot") != nullptr);
     REQUIRE(factory.create("About") != nullptr);
+    REQUIRE(factory.create("Assets") != nullptr);
     REQUIRE(factory.create("Commands") != nullptr);
     REQUIRE(factory.create("Concepts") != nullptr);
     REQUIRE(factory.create("Windows") != nullptr);
@@ -187,6 +190,6 @@ TEST_CASE("UIElementFactory/Defaults")
     REQUIRE(factory.create("NewCube") != nullptr);
     REQUIRE(factory.create("NewShapeGenerator") != nullptr);
     REQUIRE(factory.create("Unknown") == nullptr);
-    REQUIRE(factory.getAllElements().size() == 44);
+    REQUIRE(factory.getAllElements().size() == 45);
 }
 #endif

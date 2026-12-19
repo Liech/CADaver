@@ -16,6 +16,11 @@ std::string TextureAsset::getType() const
     return "Texture";
 }
 
+std::string TextureAsset::getDescription() const
+{
+    return "Asset: Texture\nPurpose: Textured 3D quad. Quad in world space that displays a linked TextureResource via a TextureTargetPort.";
+}
+
 std::vector<std::unique_ptr<CADacomb::SceneGraph::Port>> TextureAsset::createPorts() const
 {
     std::vector<std::unique_ptr<CADacomb::SceneGraph::Port>> ports = Asset::createPorts();

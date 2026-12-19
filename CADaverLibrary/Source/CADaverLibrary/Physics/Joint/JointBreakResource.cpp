@@ -21,6 +21,11 @@ std::string JointBreakResource::getType() const
     return "JointBreakResource";
 }
 
+std::string JointBreakResource::getDescription() const
+{
+    return "Asset: JointBreakResource\nPurpose: Joint break thresholds. Defines force and torque thresholds at which the linked JointAsset breaks.";
+}
+
 std::vector<std::unique_ptr<CADacomb::SceneGraph::Port>> JointBreakResource::createPorts() const
 {
     std::vector<std::unique_ptr<CADacomb::SceneGraph::Port>> ports;

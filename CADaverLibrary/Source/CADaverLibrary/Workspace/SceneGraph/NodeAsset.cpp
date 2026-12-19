@@ -16,6 +16,11 @@ std::string NodeAsset::getType() const
     return "Node";
 }
 
+std::string NodeAsset::getDescription() const
+{
+    return "Asset: Node\nPurpose: Empty transform node. Empty spatial node providing Origin and Children Base ports for grouping and anchoring other assets.";
+}
+
 size_t NodeAsset::getSizeInBytes() const
 {
     return sizeof(NodeAsset);
