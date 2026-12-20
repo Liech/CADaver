@@ -1,3 +1,6 @@
+<!-- Level 3: Interactive -->
+[![AI Contribution](https://raw.githubusercontent.com/Essk/ai-contribution-level/main/badges/level-3.svg)](https://github.com/Essk/ai-contribution-level)
+
 # CADaver - Now
 
 CADaver is currently a STL/STEP/voxel file viewer with conversions between everything. The STL->CAD conversion is very unfinisheed.

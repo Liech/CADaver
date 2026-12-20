@@ -46,6 +46,7 @@ Prefer to ask what to do next instead of tunnelvision fixing.
   {
   }
   ```
+* **No `friend`**: The `friend` keyword is strictly forbidden. Design clean public/const interfaces instead.
 
 ## 6. Class & Struct Layout & Empty Lines
 * never use using or typedef
@@ -128,3 +129,30 @@ Prefer to ask what to do next instead of tunnelvision fixing.
 * When adding a nullptr check, make sure the variable can be a nullptr in any circumstances
 * Do not add unecessary checks. Let it crash if it needs to crash.
 * Avoid defensive programming or checking for empty/valid values when variables should already be valid (e.g. do not check `if (guid.toString().empty())` before returning it). Keep code minimal and direct.
+
+## 14. JSON Serialization (`toJson` / `fromJson`)
+* **All keys are mandatory**: Never use `contains()`, `value()`, or type checks (e.g. `is_array()`, `is_object()`) in `fromJson`. Access all keys directly via `.at("key")` and let it crash if a key is missing or malformed.
+* **Everything is versioned**: Every serialized JSON object must include a mandatory `"Version"` integer field (e.g. `"Version": 1`) written in `toJson` and read via `.at("Version")` in `fromJson`.
+
+## 15. Building, Testing & MCP Verification
+### Build & Test (`.\build_and_test.bat`)
+* Always use `.\build_and_test.bat` from the workspace root to build and run all four test suites (`CadaverLibraryTest`, `CadaverUITest`, `CadaverStaticAnalysisTest`, `CadaverIntegrationTest`).
+* `.\build_and_test.bat` requires running outside the sandbox (vcpkg toolchain is outside the workspace and `CadaverLibraryTest` runs socket tests). Explain why before requesting permission.
+* `CadaverStaticAnalysisTest` enforces **UTF-8 BOM** (`0xEF 0xBB 0xBF`) on all `.h`/`.cpp` files under `CADaver/`. Re-apply BOM after editing or formatting.
+* `clang-format`: `C:\Program Files\Microsoft Visual Studio\18\Community\VC\Tools\Llvm\x64\bin\clang-format.exe -i <files>` (works inside the sandbox).
+
+### Live Verification via MCP (`CadaverExe.exe --mcp`)
+* `out\CADaver\CADaver\Debug\CadaverExe.exe --mcp` speaks **newline-delimited JSON-RPC 2.0 over stdin/stdout** (no TCP socket — runs inside the sandbox without elevated permissions).
+* Use the bundled Python to drive it: `.\out\vcpkg_installed\x64-windows\tools\python3\python.exe`.
+* Call flow:
+  1. Send `initialize`:
+     ```json
+     {"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2024-11-05","capabilities":{},"clientInfo":{"name":"agent","version":"1.0"}}}
+     ```
+  2. Discover commands with `{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}`.
+  3. Invoke any CADaver command directly as the tool `name` via `tools/call`:
+     ```json
+     {"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"LoadAsset","arguments":{"version":1,"name":"mesh","source":"C:\\path\\to\\file.fbx"}}}
+     ```
+  4. Visual check: call `CaptureScreenshot` (`{"version":1,"name":"shot"}`) -> take the returned `assetGuid` -> call `SaveAsset` (`{"version":1,"assetGuid":"...","destination":"<path>.png"}`) and view the PNG.
+  5. When reading stdout, skip any non-JSON log lines and parse lines starting with `{`.
