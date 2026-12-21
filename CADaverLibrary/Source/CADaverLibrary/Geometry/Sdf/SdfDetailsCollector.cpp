@@ -49,4 +49,8 @@ void SdfDetailsCollector::populateBindings(const SdfAsset& sdfAsset, const Datab
     target["numbers"]            = serialized["numbers"];
     target["gradients"]          = serialized["gradients"];
     target["sdfChildren"]        = serialized["sdfChildren"];
+    if (serialized.contains("curveData"))
+    {
+        target["curveData"] = serialized["curveData"];
+    }
 }

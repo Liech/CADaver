@@ -1,5 +1,6 @@
 ﻿#include "Renderer.h"
 
+#include "AdaptiveSdfTarget.h"
 #include "AssetRenderFactory.h"
 #include "AssetRenderer.h"
 #include "Core/BulkView/BulkViewRAII.h"
@@ -24,6 +25,7 @@ Renderer::Renderer(Vulcant::VulcantDevice& device, Vulcant::VulcantWindow& windo
   , window(window)
   , resolution(resolution)
   , selectionOutlineRenderer(std::make_unique<SelectionOutlineRenderer>(device))
+  , adaptiveSdfTarget(std::make_unique<AdaptiveSdfTarget>(device))
   , cadExtrudePreviewState(std::make_unique<CadExtrudePreviewState>())
   , cadExtrudePreviewRenderer(std::make_unique<CadExtrudePreviewRenderer>())
 {
@@ -36,6 +38,7 @@ Renderer::~Renderer()
     renderers.clear();
     rendererTypes.clear();
     cadExtrudePreviewRenderer.reset();
+    adaptiveSdfTarget.reset();
     selectionOutlineRenderer.reset();
 
     if (uiCmdG)
@@ -59,6 +62,10 @@ void Renderer::setResolution(const glm::ivec2& newResolution)
     if (selectionOutlineRenderer)
     {
         selectionOutlineRenderer->invalidateSets();
+    }
+    if (adaptiveSdfTarget)
+    {
+        adaptiveSdfTarget->invalidatePipelines();
     }
     if (cadExtrudePreviewRenderer)
     {
@@ -87,6 +94,11 @@ void Renderer::setResolution(const glm::ivec2& newResolution)
 
 void Renderer::render(const Vulcant::Toolkit::SceneData& sceneData, const ProjectSnapshot& projectSnapshot)
 {
+    if (adaptiveSdfTarget)
+    {
+        adaptiveSdfTarget->beginFrame(sceneData, projectSnapshot.getStateRevision(), resolution);
+    }
+
     clear(projectSnapshot);
 
     pruneRenderers(projectSnapshot);
@@ -97,6 +109,11 @@ void Renderer::render(const Vulcant::Toolkit::SceneData& sceneData, const Projec
         {
             renderAsset(assetSnapshot, projectSnapshot, sceneData);
         }
+    }
+
+    if (adaptiveSdfTarget && colorImage && normalImage && depthImage)
+    {
+        adaptiveSdfTarget->compositeIfUsed(*colorImage, *normalImage, *depthImage);
     }
 
     renderSelectionOutlines(projectSnapshot, sceneData);
@@ -253,6 +270,11 @@ Vulcant::VulcantImage& Renderer::getNormal() const
 Vulcant::VulcantImage& Renderer::getResult() const
 {
     return *colorImage;
+}
+
+AdaptiveSdfTarget& Renderer::getAdaptiveSdfTarget()
+{
+    return *adaptiveSdfTarget;
 }
 
 CadExtrudePreviewState& Renderer::getCadExtrudePreviewState()

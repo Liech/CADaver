@@ -99,11 +99,16 @@ Polyglot::Node GetSdfBindingsCommand::serializeSdfInputs(const CADacomb::Sdf& sd
         }));
     }
 
-    return Polyglot::Node({
+    Polyglot::Node result({
       {     "numbers",     numbersArray },
       {   "gradients",   gradientsArray },
       { "sdfChildren", sdfChildrenArray }
     });
+    if (sdf.hasCurveData())
+    {
+        result["curveData"] = Polyglot::Node(sdf.getCurveData().toJson());
+    }
+    return result;
 }
 
 Polyglot::Node GetSdfBindingsCommand::execute(Database& database)
@@ -137,7 +142,7 @@ Polyglot::Node GetSdfBindingsCommand::execute(Database& database)
       { "outputCount", static_cast<int>(resolvedFormula.getOutputCount()) }
     });
 
-    return createResponse({
+    Polyglot::Node response = createResponse({
       {          "assetGuid",      assetGuid.toString() },
       { "isAttachedSdfChild",           isAttachedChild },
       {            "formula",               formulaNode },
@@ -147,6 +152,11 @@ Polyglot::Node GetSdfBindingsCommand::execute(Database& database)
       {          "gradients",   serialized["gradients"] },
       {        "sdfChildren", serialized["sdfChildren"] }
     });
+    if (serialized.contains("curveData"))
+    {
+        response["curveData"] = serialized["curveData"];
+    }
+    return response;
 }
 
 #ifdef ISTESTPROJECT

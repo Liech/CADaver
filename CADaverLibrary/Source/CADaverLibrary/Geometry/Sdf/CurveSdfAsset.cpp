@@ -37,36 +37,6 @@ namespace
         double                         globalStart = 0.0;
     };
 
-    std::string makeGuidSuffix(const CADacomb::GUID& guid)
-    {
-        std::string raw = guid.toString();
-        std::string out;
-        out.reserve(8);
-        for (char c : raw)
-        {
-            if (std::isalnum(static_cast<unsigned char>(c)))
-            {
-                out.push_back(c);
-                if (out.size() >= 8)
-                {
-                    break;
-                }
-            }
-        }
-        return out.empty() ? "0" : out;
-    }
-
-    std::string replaceAll(std::string text, const std::string& from, const std::string& to)
-    {
-        size_t pos = 0;
-        while ((pos = text.find(from, pos)) != std::string::npos)
-        {
-            text.replace(pos, from.size(), to);
-            pos += to.size();
-        }
-        return text;
-    }
-
     std::vector<std::pair<CADacomb::CAD::SplineSampler, glm::dmat4>> collectLinkedCurves(const CurveSdfAsset& asset, const Project& project)
     {
         std::vector<std::pair<CADacomb::CAD::SplineSampler, glm::dmat4>> curves;
@@ -321,7 +291,7 @@ CADacomb::Sdf CurveSdfAsset::resolveSdfInternal(const Project& project, double c
     auto       linkedCurves = collectLinkedCurves(*this, project);
     glm::dmat4 invMyWorld   = glm::inverse(getWorldTransform());
 
-    std::vector<SampledCurveData> sampledCurves;
+    std::vector<CADacomb::SdfCurveEntry> sampledCurves;
     sampledCurves.reserve(linkedCurves.size());
     double totalLength = 0.0;
     for (const auto& [sampler, curveWorld] : linkedCurves)
@@ -330,197 +300,32 @@ CADacomb::Sdf CurveSdfAsset::resolveSdfInternal(const Project& project, double c
         SampledCurveData sc      = sampleCurveFrames(sampler, toLocal, samplesPerCurve);
         if (sc.frames.size() >= 2 && sc.length > 1e-9)
         {
-            sc.globalStart = totalLength;
+            CADacomb::SdfCurveEntry entry;
+            entry.length      = sc.length;
+            entry.globalStart = totalLength;
+            entry.frames.reserve(sc.frames.size());
+            for (const SampledCurveFrame& f : sc.frames)
+            {
+                CADacomb::SdfCurveFrame dst;
+                dst.point     = f.point;
+                dst.right     = f.right;
+                dst.up        = f.up;
+                dst.arcLength = f.arcLength;
+                entry.frames.push_back(dst);
+            }
             totalLength += sc.length;
-            sampledCurves.push_back(std::move(sc));
+            sampledCurves.push_back(std::move(entry));
         }
     }
 
-    std::string suffix     = makeGuidSuffix(getId());
-    std::string bodyFn     = "_csdfBody_" + suffix;
-    std::string smoothFn   = "_csdfSmoothMin_" + suffix;
-    std::string userHelper = getFormula().getHelper();
-    std::string userExpr   = getFormula().getExpression();
-
-    userExpr = replaceAll(userExpr, "input[0]", "_p.x");
-    userExpr = replaceAll(userExpr, "input[1]", "_p.y");
-    userExpr = replaceAll(userExpr, "input[2]", "_p.z");
-    userExpr = replaceAll(userExpr, "output[0]", "_curveOut");
-
-    std::ostringstream helperOut;
-    helperOut << std::fixed << std::setprecision(7);
-    if (!userHelper.empty())
-    {
-        helperOut << userHelper << "\n\n";
-    }
-
-    if (smoothBlend > 0.0 && sampledCurves.size() > 1)
-    {
-        helperOut << "float " << smoothFn << "(float a, float b, float k)\n{\n";
-        helperOut << "    float h = max(k - abs(a - b), 0.0) / k;\n";
-        helperOut << "    return min(a, b) - h * h * k * 0.25;\n";
-        helperOut << "}\n\n";
-    }
-
-    helperOut << "float " << bodyFn
-              << "(float3 _p, float curveProgress, float curveDistanceAlong, float curveLength, float curveOffsetRight, float curveOffsetUp, float curveDistance, float globalProgress, float "
-                 "curveIndex, float curveCount)\n{\n";
-    helperOut << "    float _curveOut = 0.0;\n";
-    {
-        std::istringstream exprStream(userExpr);
-        std::string        line;
-        while (std::getline(exprStream, line))
-        {
-            helperOut << "    " << line << "\n";
-        }
-    }
-    helperOut << "    return _curveOut;\n";
-    helperOut << "}\n";
-
-    std::ostringstream exprOut;
-    exprOut << std::fixed << std::setprecision(7);
-    exprOut << "float3 _p = float3(input[0], input[1], input[2]);\n";
-
-    if (sampledCurves.empty())
-    {
-        exprOut << "output[0] = " << bodyFn << "(_p, 0.0, 0.0, 0.0, _p.x, _p.y, length(_p), 0.0, 0.0, 0.0);\n";
-    }
-    else
-    {
-        double invTotalLen = 1.0 / std::max(totalLength, 1e-6);
-        double curveCountF = static_cast<double>(sampledCurves.size());
-
-        exprOut << "float _result = 1e9;\n";
-        exprOut << "float _hasResult = 0.0;\n";
-        exprOut << "float3 _boxQ = float3(0.0, 0.0, 0.0);\n";
-        exprOut << "float _boxDist = 0.0;\n";
-        exprOut << "float _bestDistSq = 1e20;\n";
-        exprOut << "float _bestDist = 0.0;\n";
-        exprOut << "float _capsuleDist = 0.0;\n";
-        exprOut << "float3 _bestPt = float3(0.0, 0.0, 0.0);\n";
-        exprOut << "float _bestS = 0.0;\n";
-        exprOut << "float3 _bestRight = float3(1.0, 0.0, 0.0);\n";
-        exprOut << "float3 _bestUp = float3(0.0, 1.0, 0.0);\n";
-        exprOut << "float _h = 0.0;\n";
-        exprOut << "float3 _segPt = float3(0.0, 0.0, 0.0);\n";
-        exprOut << "float3 _segDiff = float3(0.0, 0.0, 0.0);\n";
-        exprOut << "float _segDistSq = 0.0;\n";
-        exprOut << "float3 _rel = float3(0.0, 0.0, 0.0);\n";
-        exprOut << "float3 _rAxis = float3(1.0, 0.0, 0.0);\n";
-        exprOut << "float3 _uAxis = float3(0.0, 1.0, 0.0);\n";
-        exprOut << "float _cVal = 0.0;\n";
-
-        double padBound      = padding + smoothBlend;
-        bool   useSmoothMin  = (smoothBlend > 0.0 && sampledCurves.size() > 1);
-        for (size_t c = 0; c < sampledCurves.size(); c++)
-        {
-            const SampledCurveData& sc      = sampledCurves[c];
-            double                  invLenC = 1.0 / std::max(sc.length, 1e-6);
-
-            glm::dvec3 cMin = sc.frames.front().point;
-            glm::dvec3 cMax = sc.frames.front().point;
-            for (const SampledCurveFrame& frame : sc.frames)
-            {
-                cMin = glm::min(cMin, frame.point);
-                cMax = glm::max(cMax, frame.point);
-            }
-            cMin -= glm::dvec3(padBound);
-            cMax += glm::dvec3(padBound);
-
-            exprOut << "_boxQ = max(float3(" << cMin.x << ", " << cMin.y << ", " << cMin.z << ") - _p, max(_p - float3(" << cMax.x << ", " << cMax.y << ", " << cMax.z
-                    << "), float3(0.0, 0.0, 0.0)));\n";
-            exprOut << "_boxDist = length(_boxQ);\n";
-            if (useSmoothMin)
-            {
-                exprOut << "if (_boxDist <= 0.02)\n{\n";
-            }
-            else
-            {
-                exprOut << "if (_boxDist <= 0.02 && (_boxDist <= 0.0 || _boxDist < _result))\n{\n";
-            }
-            exprOut << "    _bestDistSq = 1e20;\n";
-            for (size_t k = 0; k + 1 < sc.frames.size(); k++)
-            {
-                const SampledCurveFrame& fa    = sc.frames[k];
-                const SampledCurveFrame& fb    = sc.frames[k + 1];
-                glm::dvec3               ba    = fb.point - fa.point;
-                double                   baDot = glm::dot(ba, ba);
-                if (baDot <= 1e-12)
-                {
-                    continue;
-                }
-                double     invBaDot = 1.0 / baDot;
-                double     ds       = fb.arcLength - fa.arcLength;
-                glm::dvec3 dr       = fb.right - fa.right;
-                glm::dvec3 du       = fb.up - fa.up;
-
-                exprOut << "    _h = clamp(dot(_p - float3(" << fa.point.x << ", " << fa.point.y << ", " << fa.point.z << "), float3(" << ba.x << ", " << ba.y << ", " << ba.z << ")) * " << invBaDot
-                        << ", 0.0, 1.0);\n";
-                exprOut << "    _segPt = float3(" << fa.point.x << ", " << fa.point.y << ", " << fa.point.z << ") + float3(" << ba.x << ", " << ba.y << ", " << ba.z << ") * _h;\n";
-                exprOut << "    _segDiff = _p - _segPt;\n";
-                exprOut << "    _segDistSq = dot(_segDiff, _segDiff);\n";
-                exprOut << "    if (_segDistSq < _bestDistSq)\n    {\n";
-                exprOut << "        _bestDistSq = _segDistSq;\n";
-                exprOut << "        _bestPt = _segPt;\n";
-                exprOut << "        _bestS = " << fa.arcLength << " + " << ds << " * _h;\n";
-                exprOut << "        _bestRight = float3(" << fa.right.x << ", " << fa.right.y << ", " << fa.right.z << ") + float3(" << dr.x << ", " << dr.y << ", " << dr.z << ") * _h;\n";
-                exprOut << "        _bestUp = float3(" << fa.up.x << ", " << fa.up.y << ", " << fa.up.z << ") + float3(" << du.x << ", " << du.y << ", " << du.z << ") * _h;\n";
-                exprOut << "    }\n";
-            }
-
-            exprOut << "    _bestDist = sqrt(_bestDistSq);\n";
-            exprOut << "    _capsuleDist = _bestDist - " << padBound << ";\n";
-            if (useSmoothMin)
-            {
-                exprOut << "    if (_capsuleDist <= 0.02)\n    {\n";
-            }
-            else
-            {
-                exprOut << "    if (_capsuleDist <= 0.02 && (_capsuleDist <= 0.0 || _capsuleDist < _result))\n    {\n";
-            }
-            exprOut << "        _rel = _p - _bestPt;\n";
-            exprOut << "        _rAxis = _bestRight / max(length(_bestRight), 0.000001);\n";
-            exprOut << "        _uAxis = _bestUp / max(length(_bestUp), 0.000001);\n";
-            exprOut << "        _cVal = " << bodyFn << "(_p, _bestS * " << invLenC << ", _bestS, " << sc.length << ", dot(_rel, _rAxis), dot(_rel, _uAxis), _bestDist, (" << sc.globalStart
-                    << " + _bestS) * " << invTotalLen << ", " << static_cast<double>(c) << ", " << curveCountF << ");\n";
-
-            if (useSmoothMin)
-            {
-                exprOut << "        if (_hasResult > 0.5)\n        {\n";
-                exprOut << "            _result = " << smoothFn << "(_result, _cVal, " << smoothBlend << ");\n";
-                exprOut << "        }\n";
-                exprOut << "        if (_hasResult <= 0.5)\n        {\n";
-                exprOut << "            _result = min(_result, _cVal);\n";
-                exprOut << "            _hasResult = 1.0;\n";
-                exprOut << "        }\n";
-            }
-            else
-            {
-                exprOut << "        _result = min(_result, _cVal);\n";
-                exprOut << "        _hasResult = 1.0;\n";
-            }
-
-            exprOut << "    }\n";
-            exprOut << "    if (_capsuleDist > 0.02)\n    {\n";
-            exprOut << "        if (_capsuleDist < _result)\n        {\n";
-            exprOut << "            _result = _capsuleDist;\n";
-            exprOut << "        }\n";
-            exprOut << "    }\n";
-            exprOut << "}\n";
-            exprOut << "if (_boxDist > 0.02)\n{\n";
-            exprOut << "    if (_boxDist < _result)\n    {\n";
-            exprOut << "        _result = _boxDist;\n";
-            exprOut << "    }\n";
-            exprOut << "}\n";
-        }
-
-        exprOut << "output[0] = _result;\n";
-    }
-
-    CADacomb::Formula generated = resolved.getFormula();
-    generated.setHelper(helperOut.str());
-    generated.setExpression(exprOut.str());
-    resolved.setFormula(generated);
+    CADacomb::SdfCurveData curveData;
+    curveData.setCurves(sampledCurves);
+    curveData.setTotalLength(totalLength);
+    curveData.setPadding(padding);
+    curveData.setSmoothBlend(smoothBlend);
+    curveData.setUserHelper(getFormula().getHelper());
+    curveData.setUserExpression(getFormula().getExpression());
+    resolved.setCurveData(curveData);
     return resolved;
 }
 

@@ -5,8 +5,11 @@
 #include "Core/Snapshot/ProjectSnapshot.h"
 #include "Geometry/Sdf/SdfAsset.h"
 #include "Workspace/Preferences/SdfPreferences.h"
+#include "Rendering/AdaptiveSdfTarget.h"
 #include "Rendering/Renderer.h"
 
+#include <algorithm>
+#include <cmath>
 #include <glm/glm.hpp>
 #include <iostream>
 #include <string>
@@ -41,6 +44,10 @@ void SdfAssetRenderer::applyInputsFromNode(CADacomb::Sdf& targetSdf, const Polyg
             CADacomb::Interpolation::Gradient gradient = CADacomb::Interpolation::Gradient::fromJson(gradNode["gradient"].toJson());
             targetSdf.addGradient(gradNode["name"].asString(), gradient);
         }
+    }
+    if (node.contains("curveData") && !node["curveData"].isNull())
+    {
+        targetSdf.setCurveData(CADacomb::SdfCurveData::fromJson(node["curveData"].toJson()));
     }
     if (node.contains("sdfChildren"))
     {
@@ -153,18 +160,47 @@ void SdfAssetRenderer::render(Renderer& renderer, const AssetSnapshot& assetSnap
         return;
     }
 
-    const SdfPreferences& sdfPrefs = projectSnapshot.getPreferences().getSdfPreferences();
-    glm::vec3             baseColor(0.72f, 0.78f, 0.86f);
-    raycastRenderer->render(renderer.getColor(),
-                            renderer.getNormal(),
-                            renderer.getDepth(),
-                            sceneData,
-                            cachedBounds,
-                            uploadedWorldTransform,
-                            baseColor,
-                            static_cast<uint32_t>(sdfPrefs.getMaxSteps()),
-                            static_cast<float>(sdfPrefs.getHitEpsilon()),
-                            static_cast<float>(sdfPrefs.getStepScale()),
-                            static_cast<float>(sdfPrefs.getNormalEpsilon()),
-                            static_cast<float>(sdfPrefs.getAmbientStrength()));
+    const SdfPreferences& sdfPrefs       = projectSnapshot.getPreferences().getSdfPreferences();
+    AdaptiveSdfTarget&    adaptiveTarget = renderer.getAdaptiveSdfTarget();
+    adaptiveTarget.markSdfRendered();
+
+    glm::vec3 baseColor(0.72f, 0.78f, 0.86f);
+    uint32_t  effectiveMaxSteps = std::max(16u, static_cast<uint32_t>(std::lround(static_cast<float>(sdfPrefs.getMaxSteps()) * adaptiveTarget.getStepScaleFactor())));
+    float     effectiveHitEps   = static_cast<float>(sdfPrefs.getHitEpsilon()) * adaptiveTarget.getEpsilonFactor();
+
+    if (adaptiveTarget.isLowResActive())
+    {
+        adaptiveTarget.prepareLowResPass();
+        Vulcant::Toolkit::SceneData scaledScene = sceneData;
+        glm::ivec2                  lowRes      = adaptiveTarget.getLowResolution();
+        scaledScene.resolution                  = glm::vec2(static_cast<float>(lowRes.x), static_cast<float>(lowRes.y));
+
+        raycastRenderer->render(adaptiveTarget.getLowColor(),
+                                adaptiveTarget.getLowNormal(),
+                                adaptiveTarget.getLowDepth(),
+                                scaledScene,
+                                cachedBounds,
+                                uploadedWorldTransform,
+                                baseColor,
+                                effectiveMaxSteps,
+                                effectiveHitEps,
+                                static_cast<float>(sdfPrefs.getStepScale()),
+                                static_cast<float>(sdfPrefs.getNormalEpsilon()),
+                                static_cast<float>(sdfPrefs.getAmbientStrength()));
+    }
+    else
+    {
+        raycastRenderer->render(renderer.getColor(),
+                                renderer.getNormal(),
+                                renderer.getDepth(),
+                                sceneData,
+                                cachedBounds,
+                                uploadedWorldTransform,
+                                baseColor,
+                                effectiveMaxSteps,
+                                effectiveHitEps,
+                                static_cast<float>(sdfPrefs.getStepScale()),
+                                static_cast<float>(sdfPrefs.getNormalEpsilon()),
+                                static_cast<float>(sdfPrefs.getAmbientStrength()));
+    }
 }

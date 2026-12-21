@@ -11,6 +11,7 @@
 #include <string>
 #include <vector>
 
+class AdaptiveSdfTarget;
 class AssetRenderer;
 class AssetSnapshot;
 class CadExtrudePreviewRenderer;
@@ -44,6 +45,7 @@ class Renderer
     Vulcant::VulcantImage&   getDepth() const;
     Vulcant::VulcantImage&   getNormal() const;
     Vulcant::VulcantImage&  getResult() const;
+    AdaptiveSdfTarget&      getAdaptiveSdfTarget();
     CadExtrudePreviewState& getCadExtrudePreviewState();
 
   private:
@@ -66,6 +68,7 @@ class Renderer
     std::unique_ptr<Vulcant::VulcantImage>                   normalImage;
     std::unique_ptr<Vulcant::Toolkit::MeshRenderer>          clearRenderer;
     std::unique_ptr<SelectionOutlineRenderer>                selectionOutlineRenderer;
+    std::unique_ptr<AdaptiveSdfTarget>                       adaptiveSdfTarget;
     std::unique_ptr<CadExtrudePreviewState>                  cadExtrudePreviewState;
     std::unique_ptr<CadExtrudePreviewRenderer>               cadExtrudePreviewRenderer;
     std::map<CADacomb::GUID, std::shared_ptr<AssetRenderer>> renderers;
