@@ -395,6 +395,8 @@ CADacomb::Sdf CurveSdfAsset::resolveSdfInternal(const Project& project, double c
         exprOut << "float3 _boxQ = float3(0.0, 0.0, 0.0);\n";
         exprOut << "float _boxDist = 0.0;\n";
         exprOut << "float _bestDistSq = 1e20;\n";
+        exprOut << "float _bestDist = 0.0;\n";
+        exprOut << "float _capsuleDist = 0.0;\n";
         exprOut << "float3 _bestPt = float3(0.0, 0.0, 0.0);\n";
         exprOut << "float _bestS = 0.0;\n";
         exprOut << "float3 _bestRight = float3(1.0, 0.0, 0.0);\n";
@@ -408,7 +410,8 @@ CADacomb::Sdf CurveSdfAsset::resolveSdfInternal(const Project& project, double c
         exprOut << "float3 _uAxis = float3(0.0, 1.0, 0.0);\n";
         exprOut << "float _cVal = 0.0;\n";
 
-        double padBound = padding + smoothBlend;
+        double padBound      = padding + smoothBlend;
+        bool   useSmoothMin  = (smoothBlend > 0.0 && sampledCurves.size() > 1);
         for (size_t c = 0; c < sampledCurves.size(); c++)
         {
             const SampledCurveData& sc      = sampledCurves[c];
@@ -427,7 +430,14 @@ CADacomb::Sdf CurveSdfAsset::resolveSdfInternal(const Project& project, double c
             exprOut << "_boxQ = max(float3(" << cMin.x << ", " << cMin.y << ", " << cMin.z << ") - _p, max(_p - float3(" << cMax.x << ", " << cMax.y << ", " << cMax.z
                     << "), float3(0.0, 0.0, 0.0)));\n";
             exprOut << "_boxDist = length(_boxQ);\n";
-            exprOut << "if (_boxDist <= 0.02)\n{\n";
+            if (useSmoothMin)
+            {
+                exprOut << "if (_boxDist <= 0.02)\n{\n";
+            }
+            else
+            {
+                exprOut << "if (_boxDist <= 0.02 && (_boxDist <= 0.0 || _boxDist < _result))\n{\n";
+            }
             exprOut << "    _bestDistSq = 1e20;\n";
             for (size_t k = 0; k + 1 < sc.frames.size(); k++)
             {
@@ -458,28 +468,44 @@ CADacomb::Sdf CurveSdfAsset::resolveSdfInternal(const Project& project, double c
                 exprOut << "    }\n";
             }
 
-            exprOut << "    _rel = _p - _bestPt;\n";
-            exprOut << "    _rAxis = _bestRight / max(length(_bestRight), 0.000001);\n";
-            exprOut << "    _uAxis = _bestUp / max(length(_bestUp), 0.000001);\n";
-            exprOut << "    _cVal = " << bodyFn << "(_p, _bestS * " << invLenC << ", _bestS, " << sc.length << ", dot(_rel, _rAxis), dot(_rel, _uAxis), sqrt(_bestDistSq), (" << sc.globalStart
-                    << " + _bestS) * " << invTotalLen << ", " << static_cast<double>(c) << ", " << curveCountF << ");\n";
-
-            if (smoothBlend > 0.0 && sampledCurves.size() > 1)
+            exprOut << "    _bestDist = sqrt(_bestDistSq);\n";
+            exprOut << "    _capsuleDist = _bestDist - " << padBound << ";\n";
+            if (useSmoothMin)
             {
-                exprOut << "    if (_hasResult > 0.5)\n    {\n";
-                exprOut << "        _result = " << smoothFn << "(_result, _cVal, " << smoothBlend << ");\n";
-                exprOut << "    }\n";
-                exprOut << "    if (_hasResult <= 0.5)\n    {\n";
-                exprOut << "        _result = min(_result, _cVal);\n";
-                exprOut << "        _hasResult = 1.0;\n";
-                exprOut << "    }\n";
+                exprOut << "    if (_capsuleDist <= 0.02)\n    {\n";
             }
             else
             {
-                exprOut << "    _result = min(_result, _cVal);\n";
-                exprOut << "    _hasResult = 1.0;\n";
+                exprOut << "    if (_capsuleDist <= 0.02 && (_capsuleDist <= 0.0 || _capsuleDist < _result))\n    {\n";
+            }
+            exprOut << "        _rel = _p - _bestPt;\n";
+            exprOut << "        _rAxis = _bestRight / max(length(_bestRight), 0.000001);\n";
+            exprOut << "        _uAxis = _bestUp / max(length(_bestUp), 0.000001);\n";
+            exprOut << "        _cVal = " << bodyFn << "(_p, _bestS * " << invLenC << ", _bestS, " << sc.length << ", dot(_rel, _rAxis), dot(_rel, _uAxis), _bestDist, (" << sc.globalStart
+                    << " + _bestS) * " << invTotalLen << ", " << static_cast<double>(c) << ", " << curveCountF << ");\n";
+
+            if (useSmoothMin)
+            {
+                exprOut << "        if (_hasResult > 0.5)\n        {\n";
+                exprOut << "            _result = " << smoothFn << "(_result, _cVal, " << smoothBlend << ");\n";
+                exprOut << "        }\n";
+                exprOut << "        if (_hasResult <= 0.5)\n        {\n";
+                exprOut << "            _result = min(_result, _cVal);\n";
+                exprOut << "            _hasResult = 1.0;\n";
+                exprOut << "        }\n";
+            }
+            else
+            {
+                exprOut << "        _result = min(_result, _cVal);\n";
+                exprOut << "        _hasResult = 1.0;\n";
             }
 
+            exprOut << "    }\n";
+            exprOut << "    if (_capsuleDist > 0.02)\n    {\n";
+            exprOut << "        if (_capsuleDist < _result)\n        {\n";
+            exprOut << "            _result = _capsuleDist;\n";
+            exprOut << "        }\n";
+            exprOut << "    }\n";
             exprOut << "}\n";
             exprOut << "if (_boxDist > 0.02)\n{\n";
             exprOut << "    if (_boxDist < _result)\n    {\n";
