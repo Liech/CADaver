@@ -3,6 +3,7 @@
 #include "Core/Execution/Defer.h"
 #include "Core/Execution/GatedDatabase.h"
 
+#include <cstring>
 #include <imgui.h>
 
 LandscapeGeneratorWindow::LandscapeGeneratorWindow()
@@ -94,7 +95,8 @@ void LandscapeGeneratorWindow::render()
     {
         handleEscapeClose();
         char nameBuffer[128];
-        strncpy_s(nameBuffer, sizeof(nameBuffer), assetName.c_str(), _TRUNCATE);
+        std::strncpy(nameBuffer, assetName.c_str(), sizeof(nameBuffer) - 1);
+        nameBuffer[sizeof(nameBuffer) - 1] = '\0';
         if (ImGui::InputText("Asset Name", nameBuffer, sizeof(nameBuffer)))
         {
             assetName = std::string(nameBuffer);

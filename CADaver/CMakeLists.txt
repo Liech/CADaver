@@ -117,13 +117,20 @@ target_include_directories(CadaverExe PUBLIC
 
 set_property(DIRECTORY PROPERTY VS_STARTUP_PROJECT CadaverExe)
 
+set(CADAVER_VCPKG_COPY_COMMANDS "")
+if(WIN32)
+    list(APPEND CADAVER_VCPKG_COPY_COMMANDS
+        COMMAND ${CMAKE_COMMAND} -E copy_directory
+            "$<IF:$<CONFIG:Debug>,${CMAKE_BINARY_DIR}/vcpkg_installed/x64-windows/debug/bin,${CMAKE_BINARY_DIR}/vcpkg_installed/x64-windows/bin>"
+            $<TARGET_FILE_DIR:CadaverExe>
+        COMMAND ${CMAKE_COMMAND} -E copy_directory
+            "$<IF:$<CONFIG:Debug>,${CMAKE_CURRENT_SOURCE_DIR}/../out/vcpkg_installed/x64-windows/debug/bin,${CMAKE_CURRENT_SOURCE_DIR}/../out/vcpkg_installed/x64-windows/bin>"
+            $<TARGET_FILE_DIR:CadaverExe>
+    )
+endif()
+
 add_custom_command(TARGET CadaverExe POST_BUILD
-    COMMAND ${CMAKE_COMMAND} -E copy_directory
-        "$<IF:$<CONFIG:Debug>,${CMAKE_BINARY_DIR}/vcpkg_installed/x64-windows/debug/bin,${CMAKE_BINARY_DIR}/vcpkg_installed/x64-windows/bin>"
-        $<TARGET_FILE_DIR:CadaverExe>
-    COMMAND ${CMAKE_COMMAND} -E copy_directory
-        "$<IF:$<CONFIG:Debug>,${CMAKE_CURRENT_SOURCE_DIR}/../out/vcpkg_installed/x64-windows/debug/bin,${CMAKE_CURRENT_SOURCE_DIR}/../out/vcpkg_installed/x64-windows/bin>"
-        $<TARGET_FILE_DIR:CadaverExe>
+    ${CADAVER_VCPKG_COPY_COMMANDS}
     COMMAND ${CMAKE_COMMAND} -E copy_if_different
         "${CMAKE_CURRENT_SOURCE_DIR}/../about.txt"
         "$<TARGET_FILE_DIR:CadaverExe>/about.txt"

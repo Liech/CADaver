@@ -2,13 +2,18 @@
 project(Solution)
 
 if(NOT DEFINED Python3_EXECUTABLE)
-    find_program(Python3_EXECUTABLE NAMES python python3 PATHS
-        "$ENV{LOCALAPPDATA}/Programs/Python/Python313"
-        "$ENV{LOCALAPPDATA}/Programs/Python/Python312"
-        "$ENV{LOCALAPPDATA}/Programs/Python/Python311"
-        "C:/msys64/mingw64/bin"
-        NO_DEFAULT_PATH
-    )
+    if(WIN32)
+        find_program(Python3_EXECUTABLE NAMES python python3 PATHS
+            "$ENV{LOCALAPPDATA}/Programs/Python/Python313"
+            "$ENV{LOCALAPPDATA}/Programs/Python/Python312"
+            "$ENV{LOCALAPPDATA}/Programs/Python/Python311"
+            "C:/msys64/mingw64/bin"
+            NO_DEFAULT_PATH
+        )
+    endif()
+    if(NOT Python3_EXECUTABLE)
+        find_program(Python3_EXECUTABLE NAMES python3 python REQUIRED)
+    endif()
 endif()
 
 set(GODOTCPP_USE_STATIC_CPP OFF CACHE BOOL "Use dynamic CRT" FORCE)

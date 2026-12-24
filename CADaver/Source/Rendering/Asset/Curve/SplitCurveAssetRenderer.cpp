@@ -1,7 +1,7 @@
 ﻿#include "Rendering/Asset/Curve/SplitCurveAssetRenderer.h"
 
-#include "CAD/CadOutline_frag.h"
-#include "CAD/CadOutline_vert.h"
+#include "Cad/CadOutline_frag.h"
+#include "Cad/CadOutline_vert.h"
 #include "CADacomb/Geometry/CAD/Curve/CurveSplitter.h"
 #include "CADacomb/Geometry/CAD/Curve/SplineSampler.h"
 #include "Core/BulkView/BulkViewRAII.h"

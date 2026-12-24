@@ -1,7 +1,7 @@
 ﻿#include "StepAssetRenderer.h"
 
-#include "CAD/CadOutline_frag.h"
-#include "CAD/CadOutline_vert.h"
+#include "Cad/CadOutline_frag.h"
+#include "Cad/CadOutline_vert.h"
 #include "CADacomb/Geometry/CAD/Interface/Topology/Edge.h"
 #include "CADacomb/Geometry/CAD/Interface/Topology/Face.h"
 #include "CADacomb/Geometry/CAD/Interface/Topology/Shape.h"

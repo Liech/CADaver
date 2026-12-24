@@ -1,7 +1,7 @@
 ﻿#include "Rendering/Asset/JointAssetRenderer.h"
 
-#include "CAD/CadOutline_frag.h"
-#include "CAD/CadOutline_vert.h"
+#include "Cad/CadOutline_frag.h"
+#include "Cad/CadOutline_vert.h"
 #include "CADacomb/Simulation/Physics/Joint/JointAxis.h"
 #include "CADacomb/Simulation/Physics/Joint/JointDofMode.h"
 #include "CADacomb/Simulation/Physics/Joint/JointMotorMode.h"
