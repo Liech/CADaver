@@ -1,15 +1,18 @@
 ﻿#pragma once
 
 #include "CADacomb/Core/Util/GUID.h"
-#include "Vulcant/Interface/Graphic/VulcantCullMode.h"
-#include "Vulcant/Toolkit/Renderer/MeshRenderer.h"
-#include "Vulcant/Toolkit/SceneData.h"
 
 #include <glm/glm.hpp>
 #include <map>
 #include <memory>
 #include <string>
 #include <vector>
+
+namespace Vulcant::Toolkit
+{
+    class MeshRenderer;
+    struct SceneData;
+}
 
 class AdaptiveSdfTarget;
 class AssetRenderer;

@@ -1,12 +1,16 @@
 ﻿#pragma once
 
-#include "CADacomb/Math/Formula/Formula.h"
 #include "CADacomb/Geometry/SDF/Sdf.h"
-#include "CADacomb/Core/Util/AABB3.h"
 #include "Core/Database/Asset.h"
 
 #include <string>
 #include <unordered_set>
+
+namespace CADacomb
+{
+    class AABB3;
+    class Formula;
+}
 
 class Project;
 

@@ -1,6 +1,7 @@
 ﻿#include "Windows/ProjectExplorer/PortPillRenderer.h"
 
 #include "Core/Execution/GatedDatabase.h"
+#include "CADacomb/Scene/SceneGraph/Port/Port.h"
 #include "Core/Utility/MatrixJson.h"
 
 #include <algorithm>

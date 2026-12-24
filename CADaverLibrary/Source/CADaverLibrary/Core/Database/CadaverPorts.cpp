@@ -1,6 +1,8 @@
 ﻿#include "Core/Database/CadaverPorts.h"
 
 #include "Geometry/Curve/CurveSourcePort.h"
+#include "CADacomb/Scene/SceneGraph/Port/PortColorRegistry.h"
+#include "CADacomb/Scene/SceneGraph/Port/PortFactory.h"
 #include "Geometry/Curve/CurveTargetPort.h"
 #include "Geometry/Curve/CurvePort.h"
 #include "Resources/Gradient/ColorGradientSourcePort.h"

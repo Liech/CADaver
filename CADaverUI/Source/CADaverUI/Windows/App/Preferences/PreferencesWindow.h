@@ -1,12 +1,13 @@
 ﻿#pragma once
 
-#include "Windows/App/Preferences/PreferenceTab.h"
 #include "Windows/App/Preferences/PreferenceTabFactory.h"
 #include "Windows/Window.h"
 
 #include <memory>
 #include <string>
 #include <vector>
+
+class PreferenceTab;
 
 class Preferences;
 

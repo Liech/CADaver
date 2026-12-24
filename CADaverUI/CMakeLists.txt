@@ -58,7 +58,9 @@ target_include_directories(CadaverUITest PUBLIC
 set_property(TARGET CadaverUITest PROPERTY COMPILE_DEFINITIONS ISTESTPROJECT=1)
 set_property(TARGET CadaverUITest PROPERTY FOLDER "Tests")
 
-find_package(Polyglot CONFIG REQUIRED)
+if(NOT TARGET Polyglot::Polyglot OR NOT DEFINED Polyglot_DIR)
+    find_package(Polyglot CONFIG REQUIRED)
+endif()
 get_filename_component(POLYGLOT_PYTHON_ROOT "${Python3_EXECUTABLE}" DIRECTORY)
 
 add_custom_command(TARGET CadaverUITest POST_BUILD

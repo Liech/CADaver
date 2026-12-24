@@ -1,6 +1,7 @@
 ﻿#include "Geometry/Generator/GenerateFunctionSdfCommand.h"
 
 #include "CADacomb/Math/Formula/FormulaLuaEvaluator.h"
+#include "CADacomb/Core/Util/AABB3.h"
 #include "Geometry/Sdf/SdfAsset.h"
 #include "Core/Database/Database.h"
 

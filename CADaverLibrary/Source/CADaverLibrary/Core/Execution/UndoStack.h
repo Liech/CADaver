@@ -1,11 +1,12 @@
 ﻿#pragma once
 
-#include "Core/Execution/UndoContainer.h"
 
 #include <cstddef>
 #include <functional>
 #include <memory>
 #include <vector>
+
+class UndoContainer;
 
 class GatedDatabase;
 

@@ -1,6 +1,7 @@
 ﻿#include "Core/Execution/UndoStack.h"
 
 #include "Core/Execution/GatedDatabase.h"
+#include "Core/Execution/UndoContainer.h"
 
 UndoStack::UndoStack(GatedDatabase& gatedDatabaseInput)
   : gatedDatabase(gatedDatabaseInput)

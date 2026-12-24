@@ -1,12 +1,16 @@
 ﻿#pragma once
 
-#include "CADacomb/Scene/SceneGraph/Port/Port.h"
 #include "CADacomb/Scene/SceneGraph/Port/PortGender.h"
 #include "Windows/ProjectExplorer/SvgIconRenderer.h"
 
 #include <imgui.h>
 #include <memory>
 #include <string>
+
+namespace CADacomb::SceneGraph
+{
+    class Port;
+}
 
 class GatedDatabase;
 

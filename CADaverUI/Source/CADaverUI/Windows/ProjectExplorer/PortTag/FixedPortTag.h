@@ -1,9 +1,13 @@
 ﻿#pragma once
 
-#include "CADacomb/Scene/SceneGraph/Port/FixedPort.h"
 #include "Windows/ProjectExplorer/PortTag/PortTag.h"
 
 #include <memory>
+
+namespace CADacomb::SceneGraph
+{
+    class FixedPort;
+}
 
 // PortTag specialization for FixedPort immutable transform connectors without local offset preservation.
 class FixedPortTag : public PortTag

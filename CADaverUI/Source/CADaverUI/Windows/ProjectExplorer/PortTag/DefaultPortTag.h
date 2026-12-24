@@ -1,9 +1,13 @@
 ﻿#pragma once
 
-#include "CADacomb/Scene/SceneGraph/Port/Port.h"
 #include "Windows/ProjectExplorer/PortTag/PortTag.h"
 
 #include <memory>
+
+namespace CADacomb::SceneGraph
+{
+    class Port;
+}
 
 // Default fallback PortTag implementation for unregistered port types.
 class DefaultPortTag : public PortTag

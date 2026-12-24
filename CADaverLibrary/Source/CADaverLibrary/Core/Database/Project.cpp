@@ -2,6 +2,8 @@
 
 #include "CADacomb/Scene/SceneGraph/Port/BasePort.h"
 #include "CADacomb/Scene/SceneGraph/PortConnection.h"
+#include "CADacomb/Scene/SceneGraph/SceneGraph.h"
+#include "Core/Database/Asset.h"
 #include "Resources/Texture/TextureResource.h"
 
 Project::Project() {}

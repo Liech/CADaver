@@ -1,9 +1,13 @@
 ﻿#pragma once
 
-#include "CADacomb/Scene/SceneGraph/Port/Port.h"
 #include "Windows/ProjectExplorer/PortTag/PortTag.h"
 
 #include <memory>
+
+namespace CADacomb::SceneGraph
+{
+    class Port;
+}
 
 // PortTag specialization for Physics ports providing RigidBody and SoftBody creation actions.
 class PhysicsPortTag : public PortTag

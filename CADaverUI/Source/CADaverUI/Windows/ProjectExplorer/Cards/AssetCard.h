@@ -1,6 +1,5 @@
 ﻿#pragma once
 
-#include "CADacomb/Scene/SceneGraph/Port/Port.h"
 #include "CADacomb/Core/Util/GUID.h"
 
 #include "Polyglot/Node.h"
@@ -10,6 +9,11 @@
 #include <memory>
 #include <string>
 #include <vector>
+
+namespace CADacomb::SceneGraph
+{
+    class Port;
+}
 
 class GatedDatabase;
 class PortTag;

@@ -1,6 +1,7 @@
 ﻿#include "Search/UIElementSearcher.h"
 
 #include "UIElement/Menu/MenuEntry.h"
+#include "UIElement/UIElementFactory.h"
 #include "UIElement/Radio/RadioUIElement.h"
 
 UIElementSearcher::UIElementSearcher(UIElementFactory& factory)

@@ -1,5 +1,6 @@
 ﻿#include "Geometry/Cad/CadAsset.h"
 #include <cassert>
+#include "CADacomb/Geometry/Triangle/Triangulation.h"
 
 #include "CADacomb/Geometry/CAD/Interface/Kernel/TessellationOptions.h"
 #include "CADacomb/Geometry/CAD/Interface/Topology/Shape.h"

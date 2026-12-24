@@ -1,12 +1,17 @@
 ﻿#pragma once
 
-#include "CADacomb/Scene/SceneGraph/Port/Port.h"
-#include "Windows/ProjectExplorer/PortTag/PortTag.h"
 
 #include <functional>
 #include <memory>
 #include <string>
 #include <unordered_map>
+
+class PortTag;
+
+namespace CADacomb::SceneGraph
+{
+    class Port;
+}
 
 // Factory creating specialized PortTag instances by port class name or port type, falling back to DefaultPortTag.
 class PortTagFactory

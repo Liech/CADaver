@@ -1,11 +1,12 @@
 ﻿#pragma once
 
-#include "Windows/ProjectExplorer/Cards/AssetCard.h"
 
 #include <functional>
 #include <memory>
 #include <string>
 #include <unordered_map>
+
+class AssetCard;
 
 class GatedDatabase;
 class ProjectSnapshot;

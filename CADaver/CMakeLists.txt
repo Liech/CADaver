@@ -14,7 +14,9 @@ if(DEFINED Vulcant_DIR AND EXISTS "${Vulcant_DIR}/ShaderLibrary")
 else()
     set(VULCANT_SHADER_LIBRARY_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../../Vulcant/VulcantToolkit/Shaders/ShaderLibrary")
 endif()
-find_package(Polyglot CONFIG REQUIRED)
+if(NOT TARGET Polyglot::Polyglot OR NOT DEFINED Polyglot_DIR)
+    find_package(Polyglot CONFIG REQUIRED)
+endif()
 get_filename_component(POLYGLOT_PYTHON_ROOT "${Python3_EXECUTABLE}" DIRECTORY)
 
 file(GLOB_RECURSE Source_Files CONFIGURE_DEPENDS

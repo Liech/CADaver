@@ -1,6 +1,7 @@
 ﻿#include "Windows/ProjectExplorer/PortTag/FaceValuesPortTag.h"
 
 #include "CADacomb/Scene/SceneGraph/Port/PortGender.h"
+#include "CADacomb/Scene/SceneGraph/Port/Port.h"
 #include "Core/Execution/GatedDatabase.h"
 #include "Windows/Geometry/CalculateConnectedComponentsWindow.h"
 #include "Windows/Geometry/ClusterByNormalWindow.h"

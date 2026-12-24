@@ -1,6 +1,7 @@
 ﻿#include "Windows/ProjectExplorer/PortTag/FixedPortTag.h"
 
 #include "CADacomb/Scene/SceneGraph/Port/PortGender.h"
+#include "CADacomb/Scene/SceneGraph/Port/FixedPort.h"
 #include "Core/Execution/GatedDatabase.h"
 #include "Windows/Asset/Joint/JointEditWindow.h"
 #include "Windows/Asset/TextNoteEditWindow.h"

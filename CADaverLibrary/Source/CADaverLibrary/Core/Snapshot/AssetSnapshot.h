@@ -1,9 +1,6 @@
 ﻿#pragma once
 
 #include "CADacomb/Core/Util/GUID.h"
-#include "Core/BulkView/BulkViewRAII.h"
-#include "Core/BulkView/SelectionViewRAII.h"
-#include "Core/Snapshot/AssetDetailQuery.h"
 #include "Core/Snapshot/PortSnapshot.h"
 #include "Polyglot/Node.h"
 
@@ -13,6 +10,10 @@
 #include <optional>
 #include <string>
 #include <vector>
+
+class AssetDetailQuery;
+class BulkViewRAII;
+class SelectionViewRAII;
 
 // Asset-agnostic snapshot of a single project asset (identity, lifecycle revision, visibility, selection, and ports).
 class AssetSnapshot

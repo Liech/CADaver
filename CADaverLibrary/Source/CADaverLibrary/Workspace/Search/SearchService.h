@@ -1,11 +1,12 @@
 ﻿#pragma once
 
 #include "Workspace/Search/SearchResult.h"
-#include "Workspace/Search/Searcher.h"
 
 #include <memory>
 #include <string>
 #include <vector>
+
+class Searcher;
 
 // Coordinates modular search sources and executes aggregated queries.
 class SearchService

@@ -1,10 +1,11 @@
 ﻿#pragma once
 
-#include "Workspace/Search/Concept/Concept.h"
 
 #include <memory>
 #include <string>
 #include <vector>
+
+class Concept;
 
 // Factory providing access to all registered conceptual documentation items.
 class ConceptFactory

@@ -1,6 +1,7 @@
 ﻿#include "Windows/ProjectExplorer/PortTag/BasePortTag.h"
 
 #include "CADacomb/Scene/SceneGraph/Port/PortGender.h"
+#include "CADacomb/Scene/SceneGraph/Port/BasePort.h"
 #include "Core/Execution/GatedDatabase.h"
 #include "Windows/Asset/CurveSdfEditWindow.h"
 #include "Windows/Asset/Joint/JointEditWindow.h"

@@ -2,13 +2,26 @@
 
 #include "../AssetRenderer.h"
 #include "CADacomb/Core/Util/AABB3.h"
-#include "CADacombRender/SDFRaycast/SdfRaycastRenderer.h"
-#include "Vulcant/Toolkit/SceneData.h"
 
 #include <glm/glm.hpp>
 #include <limits>
 #include <memory>
 #include <string>
+
+namespace CADacomb
+{
+    class Sdf;
+
+    namespace Render
+    {
+        class SdfRaycastRenderer;
+    }
+}
+
+namespace Vulcant::Toolkit
+{
+    struct SceneData;
+}
 
 namespace Polyglot
 {

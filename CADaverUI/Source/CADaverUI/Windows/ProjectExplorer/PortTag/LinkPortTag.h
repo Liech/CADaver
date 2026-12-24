@@ -1,10 +1,14 @@
 ﻿#pragma once
 
-#include "CADacomb/Scene/SceneGraph/Port/Port.h"
 #include "Windows/ProjectExplorer/PortTag/PortTag.h"
 
 #include <memory>
 #include <string>
+
+namespace CADacomb::SceneGraph
+{
+    class Port;
+}
 
 // Configurable Link-mode PortTag holding icon and description metadata.
 class LinkPortTag : public PortTag

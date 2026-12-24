@@ -1,9 +1,10 @@
 ﻿#pragma once
 
 #include "CADacomb/Core/Util/GUID.h"
-#include "Core/Database/Asset.h"
 
 #include <atomic>
+
+class Asset;
 
 // Scoped read-only RAII view into a single database Asset, tracking live active views.
 class BulkViewRAII

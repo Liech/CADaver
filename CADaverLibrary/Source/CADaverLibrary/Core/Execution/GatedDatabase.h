@@ -1,8 +1,6 @@
 ﻿#pragma once
 
 #include "CADacomb/Core/Util/GUID.h"
-#include "Core/BulkView/BulkViewRAII.h"
-#include "Core/BulkView/SelectionViewRAII.h"
 #include "Core/Database/Database.h"
 #include "Core/Execution/CommandFactory.h"
 #include "Polyglot/Node.h"
@@ -16,6 +14,8 @@
 #include <string>
 #include <vector>
 
+class BulkViewRAII;
+class SelectionViewRAII;
 class UndoContainer;
 
 // Guards access to the Database with a Polyglot::Node-based command boundary.

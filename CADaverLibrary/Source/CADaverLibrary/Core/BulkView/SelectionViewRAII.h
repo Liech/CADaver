@@ -1,9 +1,10 @@
 ﻿#pragma once
 
 #include "CADacomb/Core/Util/GUID.h"
-#include "Workspace/Selection/SelectionEntry.h"
 
 #include <atomic>
+
+class SelectionEntry;
 
 // Scoped read-only RAII view into a single asset's SelectionEntry, tracking live active views.
 class SelectionViewRAII

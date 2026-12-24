@@ -1,6 +1,7 @@
 ﻿#include "Windows/ProjectExplorer/PortTag/PortTag.h"
 
 #include "Core/Database/CadaverPorts.h"
+#include "CADacomb/Scene/SceneGraph/Port/Port.h"
 #include "Core/Execution/GatedDatabase.h"
 #include "Core/Snapshot/ProjectSnapshot.h"
 

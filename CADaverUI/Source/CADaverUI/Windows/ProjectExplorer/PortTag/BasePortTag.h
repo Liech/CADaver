@@ -1,9 +1,13 @@
 ﻿#pragma once
 
-#include "CADacomb/Scene/SceneGraph/Port/BasePort.h"
 #include "Windows/ProjectExplorer/PortTag/PortTag.h"
 
 #include <memory>
+
+namespace CADacomb::SceneGraph
+{
+    class BasePort;
+}
 
 // PortTag specialization for spatial Base attach ports with local-offset preservation and child creation menu.
 class BasePortTag : public PortTag

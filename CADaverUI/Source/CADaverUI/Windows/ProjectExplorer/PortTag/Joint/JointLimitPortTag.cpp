@@ -1,6 +1,7 @@
 ﻿#include "Windows/ProjectExplorer/PortTag/Joint/JointLimitPortTag.h"
 
 #include "CADacomb/Scene/SceneGraph/Port/PortGender.h"
+#include "CADacomb/Scene/SceneGraph/Port/Port.h"
 #include "Core/Execution/GatedDatabase.h"
 #include "Windows/Asset/Joint/JointLimitEditWindow.h"
 #include "Windows/ProjectExplorer/PortPillRenderer.h"

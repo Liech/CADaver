@@ -1,9 +1,5 @@
 ﻿#pragma once
 
-#include "CADacomb/Core/Util/AABB3.h"
-#include "CADacomb/Core/Util/GUID.h"
-#include "CADacomb/Core/Util/Ray.h"
-#include "Workspace/Selection/Picking/PickResult.h"
 #include "Workspace/Selection/Picking/RectSelectionContainment.h"
 
 #include <cstddef>
@@ -15,9 +11,13 @@
 
 namespace CADacomb
 {
+    class AABB3;
+    class GUID;
+    class Ray;
     class Triangulation;
 }
 
+struct PickResult;
 class SelectionFrustum;
 class SelectionVisibilityBuffer;
 class SubObjectSelection;

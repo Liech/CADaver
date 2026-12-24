@@ -1,15 +1,19 @@
 ﻿#pragma once
 
-#include "CADacomb/Simulation/Physics/Interface/Joint.h"
-#include "CADacomb/Simulation/Physics/Interface/Physics.h"
-#include "CADacomb/Simulation/Physics/Interface/RigidBody.h"
-#include "CADacomb/Simulation/Physics/Interface/SoftBody.h"
 #include "CADacomb/Core/Util/GUID.h"
 
 #include <cstddef>
 #include <glm/glm.hpp>
 #include <map>
 #include <memory>
+
+namespace CADacomb::Physics
+{
+    class Joint;
+    class Physics;
+    class RigidBody;
+    class SoftBody;
+}
 
 class Asset;
 class JointAsset;

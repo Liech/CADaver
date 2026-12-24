@@ -1,14 +1,18 @@
 ﻿#pragma once
 
 #include "CADacomb/Scene/Asset/AssetRegistry.h"
-#include "CADacomb/Scene/SceneGraph/SceneGraph.h"
 #include "CADacomb/Core/Util/GUID.h"
-#include "Core/Database/Asset.h"
 
 #include <glm/glm.hpp>
 #include <memory>
 #include <vector>
 
+namespace CADacomb::SceneGraph
+{
+    class SceneGraph;
+}
+
+class Asset;
 class TextureResource;
 
 // Headless project model managing assets through CADacomb::Scene::AssetRegistry without rendering dependencies.

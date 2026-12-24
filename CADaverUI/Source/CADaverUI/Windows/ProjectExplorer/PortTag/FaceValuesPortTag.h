@@ -1,9 +1,13 @@
 ﻿#pragma once
 
-#include "CADacomb/Scene/SceneGraph/Port/Port.h"
 #include "Windows/ProjectExplorer/PortTag/PortTag.h"
 
 #include <memory>
+
+namespace CADacomb::SceneGraph
+{
+    class Port;
+}
 
 // PortTag specialization for FaceValues ports providing connected-component and normal-clustering actions.
 class FaceValuesPortTag : public PortTag

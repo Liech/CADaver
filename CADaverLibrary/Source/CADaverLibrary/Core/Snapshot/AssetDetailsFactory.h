@@ -1,11 +1,12 @@
 ﻿#pragma once
 
-#include "Core/Snapshot/AssetDetailsCollector.h"
 
 #include <functional>
 #include <memory>
 #include <string>
 #include <unordered_map>
+
+class AssetDetailsCollector;
 
 // Pure factory creating concrete AssetDetailsCollector instances by asset type.
 class AssetDetailsFactory

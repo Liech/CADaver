@@ -1,6 +1,7 @@
 ﻿#include "Windows/App/Preferences/PreferenceTabFactory.h"
 
 #include "Windows/App/Preferences/CameraPreferencesTab.h"
+#include "Windows/App/Preferences/PreferenceTab.h"
 #include "Windows/App/Preferences/RenderPreferencesTab.h"
 #include "Windows/App/Preferences/SVOPreferencesTab.h"
 #include "Windows/App/Preferences/SdfPreferencesTab.h"

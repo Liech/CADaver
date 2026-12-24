@@ -1,6 +1,5 @@
 ﻿#pragma once
 
-#include "CADacomb/Scene/SceneGraph/Port/Port.h"
 #include "CADacomb/Scene/SceneGraph/Port/PortGender.h"
 #include "CADacomb/Core/Util/GUID.h"
 
@@ -8,6 +7,11 @@
 #include <memory>
 #include <string>
 #include <vector>
+
+namespace CADacomb::SceneGraph
+{
+    class Port;
+}
 
 // View-model data describing a single SceneNode port for ProjectWindow.
 class SceneGraphPortItem

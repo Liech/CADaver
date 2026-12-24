@@ -2,7 +2,8 @@
 
 #include "Workspace/Search/SearchMatcher.h"
 #include "Workspace/Search/Searcher.h"
-#include "UIElement/UIElementFactory.h"
+
+class UIElementFactory;
 
 // Searcher querying registered UI elements and executing their activation callbacks.
 class UIElementSearcher : public Searcher

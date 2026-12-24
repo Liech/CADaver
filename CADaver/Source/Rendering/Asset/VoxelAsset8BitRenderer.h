@@ -3,14 +3,22 @@
 #include "../AssetRenderer.h"
 #include "CADacomb/Core/Util/AABB3.h"
 #include "CADacomb/Core/Util/GUID.h"
-#include "CADacombRender/SVORaycast/Renderer/SVORaycastRenderer.h"
-#include "CADacombRender/SVORaycast/TetraProxy/SVOTetraRaycastRenderer.h"
-#include "Vulcant/Toolkit/SceneData.h"
 
 #include <chrono>
 #include <glm/glm.hpp>
 #include <limits>
 #include <memory>
+
+namespace CADacomb::Render
+{
+    class SVORaycastRenderer;
+    class SVOTetraRaycastRenderer;
+}
+
+namespace Vulcant::Toolkit
+{
+    struct SceneData;
+}
 
 class AssetSnapshot;
 class Renderer;

@@ -1,6 +1,7 @@
 ﻿#include "UIElement/UIElementFactory.h"
 
 #include "Core/Execution/GatedDatabase.h"
+#include "UIElement/UIElement.h"
 #include "Core/Execution/UndoStack.h"
 #include "UIElement/Menu/Create/FunctionAssetMenuEntry.h"
 #include "UIElement/Menu/Create/LandscapeMenuEntry.h"

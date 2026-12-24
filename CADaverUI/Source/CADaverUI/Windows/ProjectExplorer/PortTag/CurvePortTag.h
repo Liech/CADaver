@@ -1,9 +1,10 @@
 ﻿#pragma once
 
-#include "Geometry/Curve/CurvePort.h"
 #include "Windows/ProjectExplorer/PortTag/PortTag.h"
 
 #include <memory>
+
+class CurvePort;
 
 // PortTag specialization for CurvePort with closest-curve-progress attach binding and parameter tooltip details.
 class CurvePortTag : public PortTag

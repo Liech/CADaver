@@ -1,12 +1,13 @@
 ﻿#pragma once
 
-#include "Core/Execution/Command.h"
 
 #include <functional>
 #include <memory>
 #include <string>
 #include <unordered_map>
 #include <vector>
+
+class Command;
 
 // Factory responsible for instantiating registered Command objects by type name.
 class CommandFactory

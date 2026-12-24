@@ -1,12 +1,13 @@
 ﻿#pragma once
 
-#include "UIElement/UIElement.h"
 
 #include <functional>
 #include <map>
 #include <memory>
 #include <string>
 #include <vector>
+
+class UIElement;
 
 class GatedDatabase;
 class UndoStack;

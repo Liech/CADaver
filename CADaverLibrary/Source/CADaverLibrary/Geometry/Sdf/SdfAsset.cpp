@@ -1,5 +1,7 @@
 ﻿#include "Geometry/Sdf/SdfAsset.h"
 #include <cassert>
+#include "CADacomb/Math/Formula/Formula.h"
+#include "CADacomb/Core/Util/AABB3.h"
 
 #include "CADacomb/Scene/SceneGraph/ConnectionMode.h"
 #include "CADacomb/Scene/SceneGraph/Port/Port.h"

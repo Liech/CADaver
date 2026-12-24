@@ -1,10 +1,14 @@
 ﻿#pragma once
 
-#include "CADacomb/Core/Util/AABB3.h"
 #include "Workspace/Selection/Picking/FrustumContainment.h"
 
 #include <array>
 #include <glm/glm.hpp>
+
+namespace CADacomb
+{
+    class AABB3;
+}
 
 // Represents a 3D sub-frustum defined by a view-projection matrix and an NDC screen rectangle.
 class SelectionFrustum

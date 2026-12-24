@@ -1,8 +1,12 @@
 ﻿#pragma once
 
-#include "CADacomb/Geometry/SDF/Sdf.h"
 #include "CADacomb/Core/Util/GUID.h"
 #include "Core/Execution/Command.h"
+
+namespace CADacomb
+{
+    class Sdf;
+}
 
 // Read-only command resolving all linked Number, Gradient, and attached SDF child inputs for an SdfAsset.
 class GetSdfBindingsCommand : public Command

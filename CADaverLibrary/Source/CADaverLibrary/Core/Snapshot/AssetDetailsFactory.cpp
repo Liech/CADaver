@@ -1,6 +1,7 @@
 ﻿#include "Core/Snapshot/AssetDetailsFactory.h"
 
 #include "Resources/Gradient/ColorGradientDetailsCollector.h"
+#include "Core/Snapshot/AssetDetailsCollector.h"
 #include "Resources/Number/ConstantNumberDetailsCollector.h"
 #include "Resources/Gradient/GradientDetailsCollector.h"
 #include "Animation/SkeletonDetailsCollector.h"

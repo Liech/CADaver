@@ -1,6 +1,7 @@
 ﻿#include "Workspace/Search/SearchService.h"
 
 #include <algorithm>
+#include "Workspace/Search/Searcher.h"
 
 SearchService::SearchService() {}
 

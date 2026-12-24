@@ -1,15 +1,19 @@
 ﻿#pragma once
 
-#include "CADacomb/Core/Util/AABB3.h"
-#include "CADacomb/Core/Util/Ray.h"
 #include "Workspace/Selection/SelectionEntry.h"
 #include "Workspace/Selection/Picking/AssetRayPickerFactory.h"
-#include "Workspace/Selection/Picking/PickResult.h"
 #include "Workspace/Selection/Picking/RectSelectionContainment.h"
 #include "Workspace/Selection/Picking/RectSelectionVisibility.h"
 
 #include <vector>
 
+namespace CADacomb
+{
+    class AABB3;
+    class Ray;
+}
+
+struct PickResult;
 class Project;
 class SelectionFrustum;
 

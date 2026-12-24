@@ -1,12 +1,16 @@
 ﻿#pragma once
 
 #include "CADacomb/Scene/SceneGraph/ConnectionMode.h"
-#include "CADacomb/Scene/SceneGraph/Port/Port.h"
 
 #include <cstddef>
 #include <imgui.h>
 #include <memory>
 #include <string>
+
+namespace CADacomb::SceneGraph
+{
+    class Port;
+}
 
 class GatedDatabase;
 class ProjectSnapshot;

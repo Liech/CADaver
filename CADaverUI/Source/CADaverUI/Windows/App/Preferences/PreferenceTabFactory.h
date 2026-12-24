@@ -1,11 +1,12 @@
 ﻿#pragma once
 
-#include "Windows/App/Preferences/PreferenceTab.h"
 
 #include <functional>
 #include <memory>
 #include <string>
 #include <vector>
+
+class PreferenceTab;
 
 // Factory registering and creating preference tabs for PreferencesWindow.
 class PreferenceTabFactory

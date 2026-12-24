@@ -1,11 +1,15 @@
 ﻿#pragma once
 
-#include "CADacomb/Geometry/Triangle/Triangulation.h"
 #include "Core/Database/Asset.h"
 
 #include <glm/glm.hpp>
 #include <memory>
 #include <string>
+
+namespace CADacomb
+{
+    class Triangulation;
+}
 
 // Headless data asset containing triangulation geometry and visual properties.
 class TriangulationAsset : public Asset

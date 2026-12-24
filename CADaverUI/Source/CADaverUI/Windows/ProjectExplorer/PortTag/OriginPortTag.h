@@ -1,9 +1,13 @@
 ﻿#pragma once
 
-#include "CADacomb/Scene/SceneGraph/Port/OriginPort.h"
 #include "Windows/ProjectExplorer/PortTag/PortTag.h"
 
 #include <memory>
+
+namespace CADacomb::SceneGraph
+{
+    class OriginPort;
+}
 
 // PortTag specialization for OriginPort male attach connectors used to mount an asset onto a parent Base port.
 class OriginPortTag : public PortTag
