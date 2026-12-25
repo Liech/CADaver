@@ -1,11 +1,10 @@
 ﻿#include "Physics/SoftBody/CreateSoftBodyCommand.h"
 
-#include "CADacomb/Scene/SceneGraph/PortConnection.h"
 #include "CADacomb/Scene/SceneGraph/Port/Port.h"
+#include "CADacomb/Scene/SceneGraph/PortConnection.h"
 #include "CADacomb/Scene/SceneGraph/SceneGraph.h"
-#include "CADacomb/Scene/SceneGraph/SceneNode.h"
-#include "Physics/SoftBody/SoftBodyResource.h"
 #include "Core/Database/Database.h"
+#include "Physics/SoftBody/SoftBodyResource.h"
 
 CreateSoftBodyCommand::CreateSoftBodyCommand() {}
 
@@ -115,54 +114,5 @@ void CreateSoftBodyCommand::linkToTarget(Database& database) const
         return;
     }
 
-    CADacomb::Scene::AssetRegistry&                         registry   = database.getProject().getAssetRegistry();
-    std::shared_ptr<const CADacomb::SceneGraph::SceneGraph> graph      = registry.getSceneGraph().lock();
-    std::shared_ptr<const CADacomb::SceneGraph::SceneNode>  targetNode = graph->getNode(target).lock();
-    std::shared_ptr<const CADacomb::SceneGraph::SceneNode>  sourceNode = graph->getNode(createdAsset->getId()).lock();
-    if (!targetNode || !sourceNode)
-    {
-        return;
-    }
-
-    CADacomb::GUID targetPortId;
-    for (const std::shared_ptr<CADacomb::SceneGraph::Port>& port : targetNode->getPorts())
-    {
-        if (port->getType() == "Physics" && port->getGender() == CADacomb::SceneGraph::PortGender::Female)
-        {
-            targetPortId = port->getId();
-            break;
-        }
-    }
-
-    CADacomb::GUID sourcePortId;
-    for (const std::shared_ptr<CADacomb::SceneGraph::Port>& port : sourceNode->getPorts())
-    {
-        if (port->getType() == "Physics" && port->getGender() == CADacomb::SceneGraph::PortGender::Male)
-        {
-            sourcePortId = port->getId();
-            break;
-        }
-    }
-
-    if (targetPortId.isEmpty() || sourcePortId.isEmpty())
-    {
-        return;
-    }
-
-    for (const std::weak_ptr<const CADacomb::SceneGraph::PortConnection>& weakConn : graph->getConnections(target, targetPortId))
-    {
-        std::shared_ptr<const CADacomb::SceneGraph::PortConnection> existing = weakConn.lock();
-        if (existing && existing->getMode() == CADacomb::SceneGraph::ConnectionMode::Link)
-        {
-            registry.disconnect(existing->getId());
-        }
-    }
-
-    CADacomb::SceneGraph::PortConnection link;
-    link.setMode(CADacomb::SceneGraph::ConnectionMode::Link);
-    link.setParentNodeId(target);
-    link.setParentPortId(targetPortId);
-    link.setChildNodeId(createdAsset->getId());
-    link.setChildPortId(sourcePortId);
-    registry.connect(link);
+    database.getProject().linkResource(target, createdAsset->getId(), "Physics");
 }

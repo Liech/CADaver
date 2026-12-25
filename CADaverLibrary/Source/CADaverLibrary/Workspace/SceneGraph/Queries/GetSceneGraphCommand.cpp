@@ -1,5 +1,7 @@
 ﻿#include "Workspace/SceneGraph/Queries/GetSceneGraphCommand.h"
 
+#include "CADacomb/Scene/Asset/Asset.h"
+#include "CADacomb/Scene/SceneGraph/Port/Port.h"
 #include "CADacomb/Scene/SceneGraph/SceneGraph.h"
 #include "Core/Database/Database.h"
 #include "Core/Database/Project.h"
@@ -69,8 +71,29 @@ std::string GetSceneGraphCommand::getDescription() const
 Polyglot::Node GetSceneGraphCommand::execute(Database& database)
 {
     std::shared_ptr<const CADacomb::SceneGraph::SceneGraph> graph = database.getProject().getSceneGraph().lock();
+
+    nlohmann::json sceneGraphJson = graph->toJson();
+    sceneGraphJson["RootNodeId"]  = database.getProject().getRootAssetId().toString();
+
+    nlohmann::json nodesJson = nlohmann::json::array();
+    for (const std::shared_ptr<CADacomb::Scene::Asset>& asset : graph->getAssets().getAssets())
+    {
+        nlohmann::json portsJson = nlohmann::json::array();
+        for (const std::shared_ptr<CADacomb::SceneGraph::Port>& port : asset->getPorts())
+        {
+            portsJson.push_back(port->toJson());
+        }
+
+        nodesJson.push_back({
+          { "Version",                      1 },
+          {      "Id", asset->getId().toString() },
+          {   "Ports",              portsJson }
+        });
+    }
+    sceneGraphJson["Nodes"] = nodesJson;
+
     return createResponse({
-      { "sceneGraph", graph->toJson() }
+      { "sceneGraph", sceneGraphJson }
     });
 }
 

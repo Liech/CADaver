@@ -8,11 +8,15 @@
 #include <cassert>
 #include <stdexcept>
 
-JointLimitResource::JointLimitResource() {}
+JointLimitResource::JointLimitResource()
+{
+    addPort(std::make_unique<JointLimitSourcePort>());
+}
 
 JointLimitResource::JointLimitResource(CADacomb::Physics::JointAxis axisInput)
   : axis(axisInput)
 {
+    addPort(std::make_unique<JointLimitSourcePort>());
 }
 
 JointLimitResource::~JointLimitResource() {}
@@ -25,13 +29,6 @@ std::string JointLimitResource::getType() const
 std::string JointLimitResource::getDescription() const
 {
     return "Asset: JointLimitResource\nPurpose: Joint axis limits. Defines per-axis HardLimit, SoftLimit and friction for the linked JointAsset.";
-}
-
-std::vector<std::unique_ptr<CADacomb::SceneGraph::Port>> JointLimitResource::createPorts() const
-{
-    std::vector<std::unique_ptr<CADacomb::SceneGraph::Port>> ports;
-    ports.push_back(std::make_unique<JointLimitSourcePort>());
-    return ports;
 }
 
 size_t JointLimitResource::getSizeInBytes() const

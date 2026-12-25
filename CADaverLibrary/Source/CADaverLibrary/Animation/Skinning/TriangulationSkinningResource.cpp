@@ -11,7 +11,12 @@
 #include <cassert>
 #include <stdexcept>
 
-TriangulationSkinningResource::TriangulationSkinningResource() {}
+TriangulationSkinningResource::TriangulationSkinningResource()
+{
+    addPort(std::make_unique<SkinningSourcePort>());
+    addPort(std::make_unique<SkeletonTargetPort>());
+    syncPortMetrics();
+}
 
 TriangulationSkinningResource::~TriangulationSkinningResource() {}
 
@@ -25,37 +30,42 @@ std::string TriangulationSkinningResource::getDescription() const
     return "Asset: TriangulationSkinningResource\nPurpose: Per-vertex skinning weights binding a Triangulation to a Skeleton. Links a TriangulationAsset and a SkeletonAsset and stores per-vertex joint weights so the mesh deforms with the skeleton.";
 }
 
-std::vector<std::unique_ptr<CADacomb::SceneGraph::Port>> TriangulationSkinningResource::createPorts() const
+void TriangulationSkinningResource::syncPortMetrics()
 {
-    std::vector<std::unique_ptr<CADacomb::SceneGraph::Port>> ports;
-    ports.push_back(std::make_unique<SkinningSourcePort>());
-    ports.push_back(std::make_unique<SkeletonTargetPort>());
-    return ports;
-}
-
-bool TriangulationSkinningResource::canConnect(const CADacomb::SceneGraph::PortConnection&, const CADacomb::Scene::Asset& otherAsset) const
-{
-    if (const auto* triAsset = dynamic_cast<const TriangulationAsset*>(&otherAsset))
+    size_t requiredJointCount = 0;
+    for (const CADacomb::Animation::VertexSkinWeights& vw : skinning.getAllVertexWeights())
     {
-        return skinning.getVertexCount() == triAsset->getTriangulation().vertices.size();
-    }
-
-    if (const auto* skeletonAsset = dynamic_cast<const SkeletonAsset*>(&otherAsset))
-    {
-        size_t jointCount = skeletonAsset->getSkeleton().getJointCount();
-        for (const CADacomb::Animation::VertexSkinWeights& vw : skinning.getAllVertexWeights())
+        const glm::uvec4& idx = vw.getJointIndices();
+        const glm::dvec4& w   = vw.getWeights();
+        if (w.x > 0.0 && static_cast<size_t>(idx.x) + 1 > requiredJointCount)
         {
-            const glm::uvec4& idx = vw.getJointIndices();
-            const glm::dvec4& w   = vw.getWeights();
-            if ((w.x > 0.0 && idx.x >= jointCount) || (w.y > 0.0 && idx.y >= jointCount) || (w.z > 0.0 && idx.z >= jointCount) || (w.w > 0.0 && idx.w >= jointCount))
-            {
-                return false;
-            }
+            requiredJointCount = static_cast<size_t>(idx.x) + 1;
         }
-        return true;
+        if (w.y > 0.0 && static_cast<size_t>(idx.y) + 1 > requiredJointCount)
+        {
+            requiredJointCount = static_cast<size_t>(idx.y) + 1;
+        }
+        if (w.z > 0.0 && static_cast<size_t>(idx.z) + 1 > requiredJointCount)
+        {
+            requiredJointCount = static_cast<size_t>(idx.z) + 1;
+        }
+        if (w.w > 0.0 && static_cast<size_t>(idx.w) + 1 > requiredJointCount)
+        {
+            requiredJointCount = static_cast<size_t>(idx.w) + 1;
+        }
     }
 
-    return true;
+    for (const std::shared_ptr<CADacomb::SceneGraph::Port>& port : getPorts())
+    {
+        if (auto skinPort = std::dynamic_pointer_cast<SkinningSourcePort>(port))
+        {
+            skinPort->setVertexCount(skinning.getVertexCount());
+        }
+        else if (auto skelPort = std::dynamic_pointer_cast<SkeletonTargetPort>(port))
+        {
+            skelPort->setRequiredJointCount(requiredJointCount);
+        }
+    }
 }
 
 size_t TriangulationSkinningResource::getSizeInBytes() const
@@ -81,6 +91,7 @@ CADacomb::Animation::TriangulationSkinning& TriangulationSkinningResource::getSk
 void TriangulationSkinningResource::setSkinning(const CADacomb::Animation::TriangulationSkinning& newSkinning)
 {
     skinning = newSkinning;
+    syncPortMetrics();
     markModified();
 }
 
@@ -132,5 +143,6 @@ void TriangulationSkinningResource::fromJson(const nlohmann::json& json, const C
         skinning.setVertexWeights(i, CADacomb::Animation::VertexSkinWeights(idx, w));
     }
 
+    syncPortMetrics();
     markModified();
 }

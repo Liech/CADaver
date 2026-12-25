@@ -3,7 +3,6 @@
 #include "CADacomb/Core/Util/ProgressBar.h"
 #include "CADacomb/Scene/SceneGraph/Port/Port.h"
 #include "CADacomb/Scene/SceneGraph/SceneGraph.h"
-#include "CADacomb/Scene/SceneGraph/SceneNode.h"
 #include "CADacomb/Geometry/Volume/MagicaVox/VoxSceneData.h"
 #include "CADacomb/Math/Interpolation/ColorTable.h"
 #include "CADacomb/Scene/SceneGraph/PortConnection.h"
@@ -296,8 +295,7 @@ std::future<Polyglot::Node> GatedDatabase::executeAsync(const Polyglot::Node& co
     if (!abductedAssets.empty())
     {
         std::shared_ptr<const CADacomb::SceneGraph::SceneGraph> mainGraph = database.getProject().getSceneGraph().lock();
-        std::shared_ptr<const CADacomb::SceneGraph::SceneNode>  rootNode  = mainGraph->getRootNode().lock();
-        CADacomb::GUID                                          rootId    = rootNode ? rootNode->getId() : CADacomb::GUID();
+        CADacomb::GUID                                          rootId    = database.getProject().getRootAssetId();
 
         for (const std::shared_ptr<CADacomb::SceneGraph::PortConnection>& conn : mainGraph->getConnections())
         {
@@ -323,8 +321,8 @@ std::future<Polyglot::Node> GatedDatabase::executeAsync(const Polyglot::Node& co
                 continue;
             }
 
-            std::shared_ptr<const CADacomb::SceneGraph::SceneNode> parentNode = mainGraph->getNode(conn->getParentNodeId()).lock();
-            std::shared_ptr<const CADacomb::SceneGraph::SceneNode> childNode  = mainGraph->getNode(conn->getChildNodeId()).lock();
+            std::shared_ptr<const CADacomb::Scene::Asset> parentNode = mainGraph->getAssets().getAsset(conn->getParentNodeId()).lock();
+            std::shared_ptr<const CADacomb::Scene::Asset> childNode  = mainGraph->getAssets().getAsset(conn->getChildNodeId()).lock();
             if (!parentNode || !childNode)
             {
                 continue;
@@ -416,15 +414,15 @@ std::future<Polyglot::Node> GatedDatabase::executeAsync(const Polyglot::Node& co
           }
           if (!abductedLinks.empty())
           {
-              std::shared_ptr<const CADacomb::SceneGraph::SceneGraph> isoGraph = isolatedDb.getProject().getSceneGraph().lock();
+              std::shared_ptr<CADacomb::SceneGraph::SceneGraph> isoGraph = isolatedDb.getProject().getSceneGraph().lock();
               for (const auto& linkData : abductedLinks)
               {
-                  const CADacomb::GUID&                                  parentId   = std::get<0>(linkData);
-                  size_t                                                 parentIdx  = std::get<1>(linkData);
-                  const CADacomb::GUID&                                  childId    = std::get<2>(linkData);
-                  size_t                                                 childIdx   = std::get<3>(linkData);
-                  std::shared_ptr<const CADacomb::SceneGraph::SceneNode> parentNode = isoGraph->getNode(parentId).lock();
-                  std::shared_ptr<const CADacomb::SceneGraph::SceneNode> childNode  = isoGraph->getNode(childId).lock();
+                  const CADacomb::GUID&                         parentId   = std::get<0>(linkData);
+                  size_t                                        parentIdx  = std::get<1>(linkData);
+                  const CADacomb::GUID&                         childId    = std::get<2>(linkData);
+                  size_t                                        childIdx   = std::get<3>(linkData);
+                  std::shared_ptr<const CADacomb::Scene::Asset> parentNode = isoGraph->getAssets().getAsset(parentId).lock();
+                  std::shared_ptr<const CADacomb::Scene::Asset> childNode  = isoGraph->getAssets().getAsset(childId).lock();
                   if (parentNode && childNode && parentIdx < parentNode->getPorts().size() && childIdx < childNode->getPorts().size())
                   {
                       CADacomb::SceneGraph::PortConnection link;
@@ -435,7 +433,7 @@ std::future<Polyglot::Node> GatedDatabase::executeAsync(const Polyglot::Node& co
                       link.setChildNodeId(childId);
                       link.setChildPortId(childNode->getPorts()[childIdx]->getId());
                       link.setChildParameters(std::get<5>(linkData));
-                      isolatedDb.getProject().getAssetRegistry().connect(link);
+                      isoGraph->connect(link);
                   }
               }
           }
@@ -486,8 +484,8 @@ std::future<Polyglot::Node> GatedDatabase::executeAsync(const Polyglot::Node& co
                       continue;
                   }
 
-                  std::shared_ptr<const CADacomb::SceneGraph::SceneNode> parentNode = isoGraph->getNode(conn->getParentNodeId()).lock();
-                  std::shared_ptr<const CADacomb::SceneGraph::SceneNode> childNode  = isoGraph->getNode(conn->getChildNodeId()).lock();
+                  std::shared_ptr<const CADacomb::Scene::Asset> parentNode = isoGraph->getAssets().getAsset(conn->getParentNodeId()).lock();
+                  std::shared_ptr<const CADacomb::Scene::Asset> childNode  = isoGraph->getAssets().getAsset(conn->getChildNodeId()).lock();
                   if (!parentNode || !childNode)
                   {
                       continue;
@@ -545,7 +543,7 @@ std::future<Polyglot::Node> GatedDatabase::executeAsync(const Polyglot::Node& co
 
               auto restoreExternalConnections = [this, &preservedExternalConnections]()
               {
-                  std::shared_ptr<const CADacomb::SceneGraph::SceneGraph> mainGraph = database.getProject().getSceneGraph().lock();
+                  std::shared_ptr<CADacomb::SceneGraph::SceneGraph> mainGraph = database.getProject().getSceneGraph().lock();
                   for (const auto& connTuple : preservedExternalConnections)
                   {
                       CADacomb::SceneGraph::ConnectionMode mode            = std::get<0>(connTuple);
@@ -554,8 +552,8 @@ std::future<Polyglot::Node> GatedDatabase::executeAsync(const Polyglot::Node& co
                       const CADacomb::GUID&                childId         = std::get<3>(connTuple);
                       size_t                               childPortIndex  = std::get<4>(connTuple);
 
-                      std::shared_ptr<const CADacomb::SceneGraph::SceneNode> parentNode = mainGraph->getNode(parentId).lock();
-                      std::shared_ptr<const CADacomb::SceneGraph::SceneNode> childNode  = mainGraph->getNode(childId).lock();
+                      std::shared_ptr<const CADacomb::Scene::Asset> parentNode = mainGraph->getAssets().getAsset(parentId).lock();
+                      std::shared_ptr<const CADacomb::Scene::Asset> childNode  = mainGraph->getAssets().getAsset(childId).lock();
                       if (!parentNode || !childNode || parentPortIndex >= parentNode->getPorts().size() || childPortIndex >= childNode->getPorts().size())
                       {
                           continue;
@@ -566,7 +564,7 @@ std::future<Polyglot::Node> GatedDatabase::executeAsync(const Polyglot::Node& co
                           std::shared_ptr<const CADacomb::SceneGraph::PortConnection> existingAttach = mainGraph->getParentAttachment(childId).lock();
                           if (existingAttach)
                           {
-                              database.getProject().getAssetRegistry().disconnect(existingAttach->getId());
+                              mainGraph->disconnect(existingAttach->getId());
                           }
                       }
 
@@ -578,7 +576,7 @@ std::future<Polyglot::Node> GatedDatabase::executeAsync(const Polyglot::Node& co
                       conn.setChildNodeId(childId);
                       conn.setChildPortId(childNode->getPorts()[childPortIndex]->getId());
                       conn.setChildParameters(std::get<6>(connTuple));
-                      database.getProject().getAssetRegistry().connect(conn);
+                      mainGraph->connect(conn);
                   }
               };
 
@@ -591,7 +589,7 @@ std::future<Polyglot::Node> GatedDatabase::executeAsync(const Polyglot::Node& co
                       database.getProject().setAssetTransformation(resultAssets[i]->getId(), resultTransformations[i]);
                   }
 
-                  std::shared_ptr<const CADacomb::SceneGraph::SceneGraph> mainGraph = database.getProject().getSceneGraph().lock();
+                  std::shared_ptr<CADacomb::SceneGraph::SceneGraph> mainGraph = database.getProject().getSceneGraph().lock();
                   for (const auto& linkTuple : resultLinks)
                   {
                       const CADacomb::GUID& parentId        = std::get<0>(linkTuple);
@@ -599,8 +597,8 @@ std::future<Polyglot::Node> GatedDatabase::executeAsync(const Polyglot::Node& co
                       const CADacomb::GUID& childId         = std::get<2>(linkTuple);
                       size_t                childPortIndex  = std::get<3>(linkTuple);
 
-                      std::shared_ptr<const CADacomb::SceneGraph::SceneNode> parentNode = mainGraph->getNode(parentId).lock();
-                      std::shared_ptr<const CADacomb::SceneGraph::SceneNode> childNode  = mainGraph->getNode(childId).lock();
+                      std::shared_ptr<const CADacomb::Scene::Asset> parentNode = mainGraph->getAssets().getAsset(parentId).lock();
+                      std::shared_ptr<const CADacomb::Scene::Asset> childNode  = mainGraph->getAssets().getAsset(childId).lock();
                       if (!parentNode || !childNode || parentPortIndex >= parentNode->getPorts().size() || childPortIndex >= childNode->getPorts().size())
                       {
                           continue;
@@ -614,7 +612,7 @@ std::future<Polyglot::Node> GatedDatabase::executeAsync(const Polyglot::Node& co
                       link.setChildNodeId(childId);
                       link.setChildPortId(childNode->getPorts()[childPortIndex]->getId());
                       link.setChildParameters(std::get<5>(linkTuple));
-                      database.getProject().getAssetRegistry().connect(link);
+                      mainGraph->connect(link);
                   }
                   restoreExternalConnections();
                   if (selectionChanged)
@@ -638,7 +636,7 @@ std::future<Polyglot::Node> GatedDatabase::executeAsync(const Polyglot::Node& co
                       database.getProject().setAssetTransformation(abductedAssets[i]->getId(), abductedTransformations[i]);
                   }
 
-                  std::shared_ptr<const CADacomb::SceneGraph::SceneGraph> mainGraph = database.getProject().getSceneGraph().lock();
+                  std::shared_ptr<CADacomb::SceneGraph::SceneGraph> mainGraph = database.getProject().getSceneGraph().lock();
                   for (const auto& linkTuple : abductedLinks)
                   {
                       const CADacomb::GUID& parentId        = std::get<0>(linkTuple);
@@ -646,8 +644,8 @@ std::future<Polyglot::Node> GatedDatabase::executeAsync(const Polyglot::Node& co
                       const CADacomb::GUID& childId         = std::get<2>(linkTuple);
                       size_t                childPortIndex  = std::get<3>(linkTuple);
 
-                      std::shared_ptr<const CADacomb::SceneGraph::SceneNode> parentNode = mainGraph->getNode(parentId).lock();
-                      std::shared_ptr<const CADacomb::SceneGraph::SceneNode> childNode  = mainGraph->getNode(childId).lock();
+                      std::shared_ptr<const CADacomb::Scene::Asset> parentNode = mainGraph->getAssets().getAsset(parentId).lock();
+                      std::shared_ptr<const CADacomb::Scene::Asset> childNode  = mainGraph->getAssets().getAsset(childId).lock();
                       if (!parentNode || !childNode || parentPortIndex >= parentNode->getPorts().size() || childPortIndex >= childNode->getPorts().size())
                       {
                           continue;
@@ -661,7 +659,7 @@ std::future<Polyglot::Node> GatedDatabase::executeAsync(const Polyglot::Node& co
                       link.setChildNodeId(childId);
                       link.setChildPortId(childNode->getPorts()[childPortIndex]->getId());
                       link.setChildParameters(std::get<5>(linkTuple));
-                      database.getProject().getAssetRegistry().connect(link);
+                      mainGraph->connect(link);
                   }
                   restoreExternalConnections();
 

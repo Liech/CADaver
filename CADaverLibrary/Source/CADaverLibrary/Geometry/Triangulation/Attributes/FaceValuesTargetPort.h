@@ -16,4 +16,10 @@ class FaceValuesTargetPort : public CADacomb::SceneGraph::Port
     size_t                           getMaxAttachments() const override;
     size_t                           getMaxLinks() const override;
     glm::dmat4                       portToMatrix(const std::vector<double>& parameters) const override;
+
+    size_t getFaceCount() const;
+    void   setFaceCount(size_t count);
+
+  private:
+    size_t faceCount = 0;
 };

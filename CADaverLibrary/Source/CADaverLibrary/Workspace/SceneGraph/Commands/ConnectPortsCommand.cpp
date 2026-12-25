@@ -2,7 +2,6 @@
 
 #include "CADacomb/Scene/SceneGraph/Port/FixedPort.h"
 #include "CADacomb/Scene/SceneGraph/SceneGraph.h"
-#include "CADacomb/Scene/SceneGraph/SceneNode.h"
 #include "Core/Database/Asset.h"
 #include "Core/Database/Database.h"
 #include "Core/Database/Project.h"
@@ -62,14 +61,14 @@ void ConnectPortsCommand::setInput(const Polyglot::Node& input)
 
 Polyglot::Node ConnectPortsCommand::execute(Database& database)
 {
-    std::vector<double> effectiveParentParameters = parentParameters;
-    glm::dmat4          effectiveLocalOffset      = localOffset;
+    std::vector<double>                               effectiveParentParameters = parentParameters;
+    glm::dmat4                                        effectiveLocalOffset      = localOffset;
+    std::shared_ptr<CADacomb::SceneGraph::SceneGraph> graph                     = database.getProject().getSceneGraph().lock();
 
     if (mode == CADacomb::SceneGraph::ConnectionMode::Attach && preserveWorldTransform)
     {
-        std::shared_ptr<const CADacomb::SceneGraph::SceneGraph> graph      = database.getProject().getSceneGraph().lock();
-        std::shared_ptr<const CADacomb::SceneGraph::SceneNode>  parentNode = graph->getNode(parent).lock();
-        std::shared_ptr<const CADacomb::SceneGraph::Port>       port       = parentNode ? parentNode->getPort(parentPort).lock() : nullptr;
+        std::shared_ptr<const CADacomb::Scene::Asset>     parentAsset = graph->getAssets().getAsset(parent).lock();
+        std::shared_ptr<const CADacomb::SceneGraph::Port> port        = parentAsset ? parentAsset->getPort(parentPort).lock() : nullptr;
         if (port)
         {
             glm::dmat4 parentWorld    = graph->getWorldTransform(parent);
@@ -101,21 +100,20 @@ Polyglot::Node ConnectPortsCommand::execute(Database& database)
     hasPreviousAttachment = false;
     if (mode == CADacomb::SceneGraph::ConnectionMode::Attach)
     {
-        std::shared_ptr<const CADacomb::SceneGraph::SceneGraph>     graph    = database.getProject().getSceneGraph().lock();
         std::shared_ptr<const CADacomb::SceneGraph::PortConnection> existing = graph->getParentAttachment(child).lock();
         if (existing)
         {
             previousAttachment    = *existing;
             hasPreviousAttachment = true;
-            database.getProject().getAssetRegistry().disconnect(previousAttachment.getId());
+            graph->disconnect(previousAttachment.getId());
         }
     }
 
-    if (!database.getProject().getAssetRegistry().connect(portConnection))
+    if (!graph->connect(portConnection))
     {
         if (hasPreviousAttachment)
         {
-            database.getProject().getAssetRegistry().connect(previousAttachment);
+            graph->connect(previousAttachment);
             hasPreviousAttachment = false;
         }
         return createErrorResponse("CannotConnect", "Unable to connect the specified ports");
@@ -144,10 +142,11 @@ bool ConnectPortsCommand::isUndoable() const
 
 void ConnectPortsCommand::undo(Database& database)
 {
-    database.getProject().getAssetRegistry().disconnect(createdConnection.getId());
+    std::shared_ptr<CADacomb::SceneGraph::SceneGraph> graph = database.getProject().getSceneGraph().lock();
+    graph->disconnect(createdConnection.getId());
     if (hasPreviousAttachment)
     {
-        database.getProject().getAssetRegistry().connect(previousAttachment);
+        graph->connect(previousAttachment);
     }
 
     if (mode == CADacomb::SceneGraph::ConnectionMode::Link)
@@ -162,11 +161,12 @@ void ConnectPortsCommand::undo(Database& database)
 
 void ConnectPortsCommand::redo(Database& database)
 {
+    std::shared_ptr<CADacomb::SceneGraph::SceneGraph> graph = database.getProject().getSceneGraph().lock();
     if (hasPreviousAttachment)
     {
-        database.getProject().getAssetRegistry().disconnect(previousAttachment.getId());
+        graph->disconnect(previousAttachment.getId());
     }
-    database.getProject().getAssetRegistry().connect(createdConnection);
+    graph->connect(createdConnection);
 
     if (mode == CADacomb::SceneGraph::ConnectionMode::Link)
     {
@@ -201,24 +201,23 @@ TEST_CASE("ConnectPortsCommand/ConnectUndoAndRedo")
     auto     asset = std::make_shared<TriangulationAsset>();
     database.getProject().addAsset(asset);
 
-    std::shared_ptr<const CADacomb::SceneGraph::SceneGraph>     graph      = database.getProject().getSceneGraph().lock();
-    std::shared_ptr<const CADacomb::SceneGraph::SceneNode>      root       = graph->getRootNode().lock();
-    std::shared_ptr<const CADacomb::SceneGraph::SceneNode>      node       = asset->getSceneNode().lock();
+    std::shared_ptr<CADacomb::SceneGraph::SceneGraph>           graph      = database.getProject().getSceneGraph().lock();
+    std::shared_ptr<const CADacomb::Scene::Asset>               root       = graph->getAssets().getAsset(database.getProject().getRootAssetId()).lock();
     std::shared_ptr<const CADacomb::SceneGraph::PortConnection> attachment = graph->getParentAttachment(asset->getId()).lock();
 
-    REQUIRE(database.getProject().getAssetRegistry().disconnect(attachment->getId()));
+    REQUIRE(graph->disconnect(attachment->getId()));
     CHECK(graph->getParentAttachment(asset->getId()).expired());
 
     glm::dmat4 translation = glm::translate(glm::dmat4(1.0), glm::dvec3(4.0, 5.0, 6.0));
 
     ConnectPortsCommand cmd;
     cmd.setInput(Polyglot::Node({
-      {                   "mode",                                "Attach" },
-      {                 "parent",                root->getId().toString() },
-      {             "parentPort", root->getPorts()[0]->getId().toString() },
-      {       "parentParameters",                 nlohmann::json::array() },
-      {                  "child",               asset->getId().toString() },
-      {              "childPort", node->getPorts()[0]->getId().toString() },
+      {                   "mode",                                 "Attach" },
+      {                 "parent",                 root->getId().toString() },
+      {             "parentPort",  root->getPorts()[0]->getId().toString() },
+      {       "parentParameters",                  nlohmann::json::array() },
+      {                  "child",                asset->getId().toString() },
+      {              "childPort", asset->getPorts()[0]->getId().toString() },
       {        "childParameters",                 nlohmann::json::array() },
       {            "localOffset",         MatrixJson::toJson(translation) },
       { "preserveWorldTransform",                                   false }
@@ -252,23 +251,21 @@ TEST_CASE("ConnectPortsCommand/ReattachReplacesPreviousAndUndoesCleanly")
     REQUIRE(database.getProject().setAssetTransformation(parentAsset->getId(), parentTransform));
     REQUIRE(database.getProject().setAssetTransformation(childAsset->getId(), childInitial));
 
-    std::shared_ptr<const CADacomb::SceneGraph::SceneGraph> graph      = database.getProject().getSceneGraph().lock();
-    std::shared_ptr<const CADacomb::SceneGraph::SceneNode>  parentNode = parentAsset->getSceneNode().lock();
-    std::shared_ptr<const CADacomb::SceneGraph::SceneNode>  childNode  = childAsset->getSceneNode().lock();
+    std::shared_ptr<const CADacomb::SceneGraph::SceneGraph> graph = database.getProject().getSceneGraph().lock();
 
     glm::dmat4 localOffset = glm::translate(glm::dmat4(1.0), glm::dvec3(0.0, 5.0, 0.0));
 
     ConnectPortsCommand cmd;
     cmd.setInput(Polyglot::Node({
-      {                   "mode",                                      "Attach" },
-      {                 "parent",               parentAsset->getId().toString() },
-      {             "parentPort", parentNode->getPorts()[1]->getId().toString() },
-      {       "parentParameters",                       nlohmann::json::array() },
-      {                  "child",                childAsset->getId().toString() },
-      {              "childPort",  childNode->getPorts()[0]->getId().toString() },
-      {        "childParameters",                       nlohmann::json::array() },
-      {            "localOffset",               MatrixJson::toJson(localOffset) },
-      { "preserveWorldTransform",                                         false }
+      {                   "mode",                                       "Attach" },
+      {                 "parent",                parentAsset->getId().toString() },
+      {             "parentPort", parentAsset->getPorts()[1]->getId().toString() },
+      {       "parentParameters",                        nlohmann::json::array() },
+      {                  "child",                 childAsset->getId().toString() },
+      {              "childPort",  childAsset->getPorts()[0]->getId().toString() },
+      {        "childParameters",                        nlohmann::json::array() },
+      {            "localOffset",                MatrixJson::toJson(localOffset) },
+      { "preserveWorldTransform",                                          false }
     }));
 
     nlohmann::json res = cmd.execute(database).toJson();
@@ -277,7 +274,7 @@ TEST_CASE("ConnectPortsCommand/ReattachReplacesPreviousAndUndoesCleanly")
 
     cmd.undo(database);
     CHECK(childAsset->getWorldTransform() == childInitial);
-    CHECK(graph->getParentAttachment(childAsset->getId()).lock()->getParentNodeId() == graph->getRootNode().lock()->getId());
+    CHECK(graph->getParentAttachment(childAsset->getId()).lock()->getParentNodeId() == database.getProject().getRootAssetId());
 
     cmd.redo(database);
     CHECK(childAsset->getWorldTransform() == parentTransform * localOffset);
@@ -285,12 +282,12 @@ TEST_CASE("ConnectPortsCommand/ReattachReplacesPreviousAndUndoesCleanly")
 
     ConnectPortsCommand invalidCycle;
     invalidCycle.setInput(Polyglot::Node({
-      {                   "mode",                                      "Attach" },
-      {                 "parent",                childAsset->getId().toString() },
-      {             "parentPort",  childNode->getPorts()[1]->getId().toString() },
-      {       "parentParameters",                       nlohmann::json::array() },
-      {                  "child",               parentAsset->getId().toString() },
-      {              "childPort", parentNode->getPorts()[0]->getId().toString() },
+      {                   "mode",                                       "Attach" },
+      {                 "parent",                 childAsset->getId().toString() },
+      {             "parentPort",  childAsset->getPorts()[1]->getId().toString() },
+      {       "parentParameters",                        nlohmann::json::array() },
+      {                  "child",                parentAsset->getId().toString() },
+      {              "childPort", parentAsset->getPorts()[0]->getId().toString() },
       {        "childParameters",                       nlohmann::json::array() },
       {            "localOffset",           MatrixJson::toJson(glm::dmat4(1.0)) },
       { "preserveWorldTransform",                                         false }

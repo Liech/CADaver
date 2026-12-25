@@ -1,15 +1,12 @@
 ﻿#include "Core/IO/ProjectArchive.h"
-#include <cassert>
-#include "CADacomb/Geometry/Triangle/Triangulation.h"
-#include "CADacomb/Scene/SceneGraph/Port/PortFactory.h"
-
 #include "CADacomb/Core/Binary/Storage/ZipResourceStore.h"
+#include "CADacomb/Geometry/Triangle/Triangulation.h"
+#include "CADacomb/Scene/SceneGraph/SceneGraph.h"
 #include "Core/Database/Asset.h"
 #include "Core/Database/CadaverAssetFactory.h"
-#include "Core/Database/Database.h"
 #include "Core/Database/CadaverPorts.h"
+#include "Core/Database/Database.h"
 #include "Core/Utility/IOValueGrabber.h"
-#include <cassert>
 
 #include <cassert>
 #include <nlohmann/json.hpp>
@@ -33,11 +30,13 @@ std::vector<uint8_t> ProjectArchive::saveToBytes(const Database& database) const
     CADacomb::ZipResourceStore store;
 
     nlohmann::json projectJson;
-    projectJson["Format"]        = "CADaverProject";
-    projectJson["Version"]       = 1;
-    projectJson["CurrentTime"]   = database.getCurrentTime();
-    projectJson["Selection"]     = database.getSelection().toJson();
-    projectJson["AssetRegistry"] = database.getProject().getAssetRegistry().toJson(store);
+    projectJson["Format"]      = "CADaverProject";
+    projectJson["Version"]     = 1;
+    projectJson["CurrentTime"] = database.getCurrentTime();
+    projectJson["Selection"]   = database.getSelection().toJson();
+    projectJson["Assets"]      = database.getProject().getAssetRegistry().toJson(store);
+    projectJson["SceneGraph"]  = database.getProject().getSceneGraph().lock()->toJson();
+    projectJson["RootAssetId"] = database.getProject().getRootAssetId().toString();
 
     std::string          manifestText = projectJson.dump();
     std::vector<uint8_t> manifestBytes(manifestText.begin(), manifestText.end());
@@ -63,14 +62,17 @@ void ProjectArchive::loadFromBytes(const std::vector<uint8_t>& bytes, Database& 
 
     assert(projectJson.at("Version").get<int>() == 1);
 
-    CadaverAssetFactory               assetFactory;
-    CADacomb::SceneGraph::PortFactory portFactory = CadaverPorts::createPortFactory();
+    CadaverAssetFactory::registerAssets();
+    CadaverPorts::registerPorts();
 
     database.getPhysicsSimulation().reset();
     database.getSelection().clear();
     database.getProject().clear();
 
-    database.getProject().getAssetRegistry().fromJson(projectJson.at("AssetRegistry"), assetFactory, portFactory, store);
+    database.getProject().getAssetRegistry().fromJson(projectJson.at("Assets"), store);
+    database.getProject().getSceneGraph().lock()->fromJson(projectJson.at("SceneGraph"));
+    database.getProject().setRootAssetId(CADacomb::GUID(projectJson.at("RootAssetId").get<std::string>()));
+    database.getProject().bindSceneGraphToAssets();
     database.getSelection().fromJson(projectJson.at("Selection"));
     database.setCurrentTime(projectJson.at("CurrentTime").get<double>());
 }

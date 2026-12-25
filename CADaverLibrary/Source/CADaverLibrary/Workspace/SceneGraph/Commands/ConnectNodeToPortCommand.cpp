@@ -1,7 +1,6 @@
 ﻿#include "Workspace/SceneGraph/Commands/ConnectNodeToPortCommand.h"
 
 #include "CADacomb/Scene/SceneGraph/Port/FixedPort.h"
-#include "CADacomb/Scene/SceneGraph/SceneNode.h"
 #include "CADacomb/Scene/SceneGraph/Port/PortGender.h"
 #include "CADacomb/Scene/SceneGraph/SceneGraph.h"
 #include "Core/Database/Asset.h"
@@ -55,10 +54,11 @@ Polyglot::Node ConnectNodeToPortCommand::execute(Database& database)
     executed = false;
     previousConnections.clear();
 
-    std::shared_ptr<const CADacomb::SceneGraph::SceneGraph> graph      = database.getProject().getSceneGraph().lock();
-    std::shared_ptr<const CADacomb::SceneGraph::SceneNode>  ownerNode  = graph->getPortOwner(port).lock();
-    std::shared_ptr<const CADacomb::SceneGraph::Port>       targetPort = ownerNode ? ownerNode->getPort(port).lock() : nullptr;
-    std::shared_ptr<const CADacomb::SceneGraph::SceneNode>  otherNode  = graph->getNode(node).lock();
+    std::shared_ptr<CADacomb::SceneGraph::SceneGraph> graph      = database.getProject().getSceneGraph().lock();
+    CADacomb::GUID                                    ownerId    = graph->getPortOwner(port);
+    std::shared_ptr<const CADacomb::Scene::Asset>     ownerNode  = graph->getAssets().getAsset(ownerId).lock();
+    std::shared_ptr<const CADacomb::SceneGraph::Port> targetPort = ownerNode ? ownerNode->getPort(port).lock() : nullptr;
+    std::shared_ptr<const CADacomb::Scene::Asset>     otherNode  = graph->getAssets().getAsset(node).lock();
 
     if (!ownerNode || !targetPort || !otherNode || ownerNode->getId() == otherNode->getId())
     {
@@ -68,7 +68,7 @@ Polyglot::Node ConnectNodeToPortCommand::execute(Database& database)
     std::shared_ptr<const CADacomb::SceneGraph::Port> otherPort;
     for (const std::shared_ptr<CADacomb::SceneGraph::Port>& candidate : otherNode->getPorts())
     {
-        if (targetPort->isCompatibleWith(*candidate))
+        if (targetPort->isCompatibleWith(*candidate) && candidate->isCompatibleWith(*targetPort))
         {
             otherPort = candidate;
             break;
@@ -80,10 +80,10 @@ Polyglot::Node ConnectNodeToPortCommand::execute(Database& database)
         return createErrorResponse("CannotConnect", "No compatible port found on dragged node");
     }
 
-    std::shared_ptr<const CADacomb::SceneGraph::SceneNode> parentNode = ownerNode;
-    std::shared_ptr<const CADacomb::SceneGraph::Port>      parentPort = targetPort;
-    std::shared_ptr<const CADacomb::SceneGraph::SceneNode> childNode  = otherNode;
-    std::shared_ptr<const CADacomb::SceneGraph::Port>      childPort  = otherPort;
+    std::shared_ptr<const CADacomb::Scene::Asset>     parentNode = ownerNode;
+    std::shared_ptr<const CADacomb::SceneGraph::Port> parentPort = targetPort;
+    std::shared_ptr<const CADacomb::Scene::Asset>     childNode  = otherNode;
+    std::shared_ptr<const CADacomb::SceneGraph::Port> childPort  = otherPort;
 
     if (targetPort->getGender() == CADacomb::SceneGraph::PortGender::Male)
     {
@@ -121,7 +121,7 @@ Polyglot::Node ConnectNodeToPortCommand::execute(Database& database)
         if (existing)
         {
             previousConnections.push_back(*existing);
-            database.getProject().getAssetRegistry().disconnect(existing->getId());
+            graph->disconnect(existing->getId());
         }
     }
     else
@@ -134,7 +134,7 @@ Polyglot::Node ConnectNodeToPortCommand::execute(Database& database)
                 if (conn && conn->getMode() == CADacomb::SceneGraph::ConnectionMode::Link)
                 {
                     previousConnections.push_back(*conn);
-                    database.getProject().getAssetRegistry().disconnect(conn->getId());
+                    graph->disconnect(conn->getId());
                 }
             }
         }
@@ -146,7 +146,7 @@ Polyglot::Node ConnectNodeToPortCommand::execute(Database& database)
                 if (conn && conn->getMode() == CADacomb::SceneGraph::ConnectionMode::Link)
                 {
                     previousConnections.push_back(*conn);
-                    database.getProject().getAssetRegistry().disconnect(conn->getId());
+                    graph->disconnect(conn->getId());
                 }
             }
         }
@@ -162,11 +162,11 @@ Polyglot::Node ConnectNodeToPortCommand::execute(Database& database)
     portConnection.setChildParameters(childPort->getDefaultParameters());
     portConnection.setLocalOffset(localOffset);
 
-    if (!database.getProject().getAssetRegistry().connect(portConnection))
+    if (!graph->connect(portConnection))
     {
         for (const CADacomb::SceneGraph::PortConnection& prev : previousConnections)
         {
-            database.getProject().getAssetRegistry().connect(prev);
+            graph->connect(prev);
         }
         previousConnections.clear();
         return createErrorResponse("CannotConnect", "Unable to connect node to port");
@@ -201,20 +201,22 @@ bool ConnectNodeToPortCommand::isUndoable() const
 
 void ConnectNodeToPortCommand::undo(Database& database)
 {
-    database.getProject().getAssetRegistry().disconnect(createdConnection.getId());
+    std::shared_ptr<CADacomb::SceneGraph::SceneGraph> graph = database.getProject().getSceneGraph().lock();
+    graph->disconnect(createdConnection.getId());
     for (const CADacomb::SceneGraph::PortConnection& prev : previousConnections)
     {
-        database.getProject().getAssetRegistry().connect(prev);
+        graph->connect(prev);
     }
 }
 
 void ConnectNodeToPortCommand::redo(Database& database)
 {
+    std::shared_ptr<CADacomb::SceneGraph::SceneGraph> graph = database.getProject().getSceneGraph().lock();
     for (const CADacomb::SceneGraph::PortConnection& prev : previousConnections)
     {
-        database.getProject().getAssetRegistry().disconnect(prev.getId());
+        graph->disconnect(prev.getId());
     }
-    database.getProject().getAssetRegistry().connect(createdConnection);
+    graph->connect(createdConnection);
 }
 
 size_t ConnectNodeToPortCommand::getUndoSize() const
@@ -254,12 +256,10 @@ TEST_CASE("ConnectNodeToPortCommand/AttachesNodeAndSupportsUndoRedo")
     database.getProject().addAsset(parentAsset);
     database.getProject().addAsset(childAsset);
 
-    std::shared_ptr<const CADacomb::SceneGraph::SceneGraph> graph      = database.getProject().getSceneGraph().lock();
-    std::shared_ptr<const CADacomb::SceneGraph::SceneNode>  parentNode = graph->getNode(parentAsset->getId()).lock();
-    REQUIRE(parentNode != nullptr);
+    std::shared_ptr<const CADacomb::SceneGraph::SceneGraph> graph = database.getProject().getSceneGraph().lock();
 
     CADacomb::GUID basePortId;
-    for (const std::shared_ptr<CADacomb::SceneGraph::Port>& p : parentNode->getPorts())
+    for (const std::shared_ptr<CADacomb::SceneGraph::Port>& p : parentAsset->getPorts())
     {
         if (p->getGender() == CADacomb::SceneGraph::PortGender::Female)
         {

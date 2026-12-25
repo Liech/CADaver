@@ -12,10 +12,9 @@ class AnimationResource : public Asset
     AnimationResource();
     virtual ~AnimationResource();
 
-    std::string                                              getType() const override;
+    std::string getType() const override;
     std::string getDescription() const override;
-    std::vector<std::unique_ptr<CADacomb::SceneGraph::Port>> createPorts() const override;
-    size_t                                                   getSizeInBytes() const override;
+    size_t      getSizeInBytes() const override;
 
     const CADacomb::Animation::AnimationClip& getClip() const;
     CADacomb::Animation::AnimationClip&       getClip();

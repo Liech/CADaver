@@ -41,3 +41,13 @@ glm::dmat4 SkinningTargetPort::portToMatrix(const std::vector<double>&) const
 {
     return glm::dmat4(1.0);
 }
+
+size_t SkinningTargetPort::getVertexCount() const
+{
+    return vertexCount;
+}
+
+void SkinningTargetPort::setVertexCount(size_t count)
+{
+    vertexCount = count;
+}

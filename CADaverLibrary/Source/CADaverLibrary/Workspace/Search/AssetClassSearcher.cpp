@@ -15,7 +15,8 @@ std::vector<SearchResult> AssetClassSearcher::search(const std::string& query)
         return results;
     }
 
-    CadaverAssetFactory factory;
+    CadaverAssetFactory::registerAssets();
+    CADacomb::Scene::AssetFactory& factory = CADacomb::Scene::AssetFactory::instance();
     for (const std::string& type : factory.getRegisteredTypes())
     {
         auto asset        = factory.create(type);

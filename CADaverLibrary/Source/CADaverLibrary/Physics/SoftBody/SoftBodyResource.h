@@ -23,12 +23,10 @@ class SoftBodyResource : public Asset
                      int                             solverIterations);
     virtual ~SoftBodyResource();
 
-    std::string                                              getType() const override;
+    std::string getType() const override;
     std::string getDescription() const override;
-    std::vector<std::unique_ptr<CADacomb::SceneGraph::Port>> createPorts() const override;
-    bool                                                     canConnect(const CADacomb::SceneGraph::PortConnection& connection, const CADacomb::Scene::Asset& otherAsset) const override;
-    size_t                                                   getSizeInBytes() const override;
-    bool                                                     hasVisualRepresentation() const override;
+    size_t      getSizeInBytes() const override;
+    bool        hasVisualRepresentation() const override;
 
     CADacomb::Physics::SoftBodyMode getMode() const;
     void                            setMode(CADacomb::Physics::SoftBodyMode mode);
@@ -60,6 +58,9 @@ class SoftBodyResource : public Asset
     void           fromJson(const nlohmann::json& json, const CADacomb::ResourceStore& resourceStore) override;
 
   private:
+    void initializePorts();
+    void syncPortMetrics();
+
     CADacomb::Physics::SoftBodyMode modeValue               = CADacomb::Physics::SoftBodyMode::Volumetric;
     double                          massValue               = 1.0;
     double                          pressureValue           = 2000.0;

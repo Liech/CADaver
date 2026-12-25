@@ -14,9 +14,8 @@ class TextureAsset : public Asset
     TextureAsset();
     virtual ~TextureAsset();
 
-    std::string                                              getType() const override;
+    std::string getType() const override;
     std::string getDescription() const override;
-    std::vector<std::unique_ptr<CADacomb::SceneGraph::Port>> createPorts() const override;
 
     const glm::dvec2& getWorldSize() const;
     void              setWorldSize(const glm::dvec2& size);

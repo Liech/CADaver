@@ -7,7 +7,10 @@
 #include <cassert>
 #include <stdexcept>
 
-ConstantNumberAsset::ConstantNumberAsset() {}
+ConstantNumberAsset::ConstantNumberAsset()
+{
+    addPort(std::make_unique<NumberSourcePort>());
+}
 
 ConstantNumberAsset::~ConstantNumberAsset() {}
 
@@ -19,13 +22,6 @@ std::string ConstantNumberAsset::getType() const
 std::string ConstantNumberAsset::getDescription() const
 {
     return "Asset: ConstantNumber\nPurpose: Constant scalar number. Link-only asset storing a constant number exposed via a NumberSourcePort.";
-}
-
-std::vector<std::unique_ptr<CADacomb::SceneGraph::Port>> ConstantNumberAsset::createPorts() const
-{
-    std::vector<std::unique_ptr<CADacomb::SceneGraph::Port>> ports;
-    ports.push_back(std::make_unique<NumberSourcePort>());
-    return ports;
 }
 
 size_t ConstantNumberAsset::getSizeInBytes() const
@@ -86,8 +82,8 @@ TEST_CASE("ConstantNumberAsset/JsonRoundTrip")
 
     CHECK(original.getType() == "ConstantNumber");
     CHECK_FALSE(original.hasVisualRepresentation());
-    REQUIRE(original.createPorts().size() == 1);
-    CHECK(original.createPorts()[0]->getClassName() == "NumberSourcePort");
+    REQUIRE(original.getPorts().size() == 1);
+    CHECK(original.getPorts()[0]->getClassName() == "NumberSourcePort");
 
     CADacomb::MemoryResourceStore store;
     nlohmann::json                serialized = original.toJson(store);

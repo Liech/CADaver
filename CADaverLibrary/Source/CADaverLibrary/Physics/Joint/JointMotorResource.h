@@ -16,11 +16,10 @@ class JointMotorResource : public Asset
     explicit JointMotorResource(CADacomb::Physics::JointAxis axis);
     virtual ~JointMotorResource();
 
-    std::string                                              getType() const override;
+    std::string getType() const override;
     std::string getDescription() const override;
-    std::vector<std::unique_ptr<CADacomb::SceneGraph::Port>> createPorts() const override;
-    size_t                                                   getSizeInBytes() const override;
-    bool                                                     hasVisualRepresentation() const override;
+    size_t      getSizeInBytes() const override;
+    bool        hasVisualRepresentation() const override;
 
     CADacomb::Physics::JointAxis getAxis() const;
     void                         setAxis(CADacomb::Physics::JointAxis axis);

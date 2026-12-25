@@ -1,9 +1,8 @@
 ﻿#include "Workspace/SceneGraph/Queries/GetPortConnectionCountCommand.h"
 
 #include "CADacomb/Scene/SceneGraph/Port/Port.h"
-#include "CADacomb/Scene/SceneGraph/SceneGraph.h"
 #include "CADacomb/Scene/SceneGraph/PortConnection.h"
-#include "CADacomb/Scene/SceneGraph/SceneNode.h"
+#include "CADacomb/Scene/SceneGraph/SceneGraph.h"
 #include "Core/Database/Database.h"
 #include "Core/Database/Project.h"
 
@@ -48,15 +47,15 @@ void GetPortConnectionCountCommand::setInput(const Polyglot::Node& input)
 
 Polyglot::Node GetPortConnectionCountCommand::execute(Database& database)
 {
-    std::shared_ptr<const CADacomb::SceneGraph::SceneGraph> graph = database.getProject().getSceneGraph().lock();
-    std::shared_ptr<const CADacomb::SceneGraph::SceneNode>  owner = graph->getPortOwner(port).lock();
-    if (!owner)
+    std::shared_ptr<const CADacomb::SceneGraph::SceneGraph> graph   = database.getProject().getSceneGraph().lock();
+    CADacomb::GUID                                          ownerId = graph->getPortOwner(port);
+    if (ownerId.isEmpty())
     {
         return createErrorResponse("PortNotFound", "Port not found: " + port.toString());
     }
 
     size_t count = 0;
-    for (const std::weak_ptr<const CADacomb::SceneGraph::PortConnection>& weakConnection : graph->getConnections(owner->getId()))
+    for (const std::weak_ptr<const CADacomb::SceneGraph::PortConnection>& weakConnection : graph->getConnections(ownerId))
     {
         std::shared_ptr<const CADacomb::SceneGraph::PortConnection> connection = weakConnection.lock();
         if (connection && (connection->getParentPortId() == port || connection->getChildPortId() == port))
@@ -82,12 +81,9 @@ TEST_CASE("GetPortConnectionCountCommand/CountsPortConnectionsOrPortNotFound")
     auto     asset = std::make_shared<TriangulationAsset>();
     database.getProject().addAsset(asset);
 
-    std::shared_ptr<const CADacomb::SceneGraph::SceneGraph> graph = database.getProject().getSceneGraph().lock();
-    std::shared_ptr<const CADacomb::SceneGraph::SceneNode>  node  = graph->getNode(asset->getId()).lock();
-    REQUIRE(node != nullptr);
-    REQUIRE_FALSE(node->getPorts().empty());
+    REQUIRE_FALSE(asset->getPorts().empty());
 
-    CADacomb::GUID portId = node->getPorts().front()->getId();
+    CADacomb::GUID portId = asset->getPorts().front()->getId();
 
     GetPortConnectionCountCommand cmd;
     cmd.setInput(Polyglot::Node({

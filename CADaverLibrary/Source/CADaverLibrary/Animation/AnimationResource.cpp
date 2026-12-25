@@ -8,7 +8,10 @@
 #include <cassert>
 #include <stdexcept>
 
-AnimationResource::AnimationResource() {}
+AnimationResource::AnimationResource()
+{
+    addPort(std::make_unique<AnimationSourcePort>());
+}
 
 AnimationResource::~AnimationResource() {}
 
@@ -20,13 +23,6 @@ std::string AnimationResource::getType() const
 std::string AnimationResource::getDescription() const
 {
     return "Asset: AnimationResource\nPurpose: Reusable keyframe animation clip. Provides a keyframe AnimationClip via an AnimationSourcePort that can be linked to a SkeletonAsset.";
-}
-
-std::vector<std::unique_ptr<CADacomb::SceneGraph::Port>> AnimationResource::createPorts() const
-{
-    std::vector<std::unique_ptr<CADacomb::SceneGraph::Port>> ports;
-    ports.push_back(std::make_unique<AnimationSourcePort>());
-    return ports;
 }
 
 size_t AnimationResource::getSizeInBytes() const

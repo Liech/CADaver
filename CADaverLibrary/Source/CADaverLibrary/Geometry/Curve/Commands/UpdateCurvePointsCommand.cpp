@@ -1,9 +1,7 @@
 ﻿#include "Geometry/Curve/Commands/UpdateCurvePointsCommand.h"
 
-#include "Geometry/Curve/CurveAsset.h"
-#include "CADacomb/Scene/SceneGraph/SceneNode.h"
 #include "Core/Database/Database.h"
-#include "Geometry/Curve/CurvePort.h"
+#include "Geometry/Curve/CurveAsset.h"
 
 UpdateCurvePointsCommand::UpdateCurvePointsCommand() {}
 
@@ -85,8 +83,6 @@ Polyglot::Node UpdateCurvePointsCommand::execute(Database& database)
         curveAsset->setControlPoints(newPoints);
     }
 
-    syncCurvePorts(database, *curveAsset);
-
     return createResponse({
       { "assetGuid", assetGuid.toString() }
     });
@@ -108,7 +104,6 @@ void UpdateCurvePointsCommand::undo(Database& database)
     if (curveAsset)
     {
         curveAsset->setCurveData(curveAsset->getCurveKind(), previousPoints, previousClosed, prevInterpolate);
-        syncCurvePorts(database, *curveAsset);
     }
 }
 
@@ -123,25 +118,6 @@ void UpdateCurvePointsCommand::redo(Database& database)
     if (curveAsset)
     {
         curveAsset->setCurveData(curveAsset->getCurveKind(), newPoints, newClosed, newInterpolate);
-        syncCurvePorts(database, *curveAsset);
-    }
-}
-
-void UpdateCurvePointsCommand::syncCurvePorts(Database& database, const CurveAsset& curveAsset) const
-{
-    std::shared_ptr<CADacomb::SceneGraph::SceneNode> node = database.getProject().getAssetRegistry().getSceneNode(curveAsset.getId()).lock();
-    if (node == nullptr)
-    {
-        return;
-    }
-
-    for (const std::shared_ptr<CADacomb::SceneGraph::Port>& port : node->getPorts())
-    {
-        std::shared_ptr<CurvePort> curvePort = std::dynamic_pointer_cast<CurvePort>(port);
-        if (curvePort != nullptr)
-        {
-            curvePort->setSampler(curveAsset.getSampler());
-        }
     }
 }
 

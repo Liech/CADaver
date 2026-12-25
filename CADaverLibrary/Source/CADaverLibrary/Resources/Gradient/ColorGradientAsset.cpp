@@ -7,7 +7,10 @@
 #include <cassert>
 #include <stdexcept>
 
-ColorGradientAsset::ColorGradientAsset() {}
+ColorGradientAsset::ColorGradientAsset()
+{
+    addPort(std::make_unique<ColorGradientSourcePort>());
+}
 
 ColorGradientAsset::~ColorGradientAsset() {}
 
@@ -19,13 +22,6 @@ std::string ColorGradientAsset::getType() const
 std::string ColorGradientAsset::getDescription() const
 {
     return "Asset: ColorGradient\nPurpose: Color ramp. Wraps a color gradient (position to color) that can be linked to other assets.";
-}
-
-std::vector<std::unique_ptr<CADacomb::SceneGraph::Port>> ColorGradientAsset::createPorts() const
-{
-    std::vector<std::unique_ptr<CADacomb::SceneGraph::Port>> ports;
-    ports.push_back(std::make_unique<ColorGradientSourcePort>());
-    return ports;
 }
 
 size_t ColorGradientAsset::getSizeInBytes() const
@@ -144,7 +140,7 @@ TEST_CASE("ColorGradientAsset/JsonRoundTrip")
 
     CHECK(original.getType() == "ColorGradient");
     CHECK_FALSE(original.hasVisualRepresentation());
-    std::vector<std::unique_ptr<CADacomb::SceneGraph::Port>> ports = original.createPorts();
+    const std::vector<std::shared_ptr<CADacomb::SceneGraph::Port>>& ports = original.getPorts();
     REQUIRE(ports.size() == 1);
     CHECK(ports[0]->getClassName() == "ColorGradientSourcePort");
     CHECK(ports[0]->getMaxAttachments() == 0);

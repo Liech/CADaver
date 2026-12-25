@@ -5,6 +5,7 @@
 
 #include <glm/glm.hpp>
 #include <memory>
+#include <string>
 #include <vector>
 
 namespace CADacomb::SceneGraph
@@ -43,8 +44,13 @@ class Project
 
     CADacomb::Scene::AssetRegistry&                       getAssetRegistry();
     const CADacomb::Scene::AssetRegistry&                 getAssetRegistry() const;
+    std::weak_ptr<CADacomb::SceneGraph::SceneGraph>       getSceneGraph();
     std::weak_ptr<const CADacomb::SceneGraph::SceneGraph> getSceneGraph() const;
+    const CADacomb::GUID&                                 getRootAssetId() const;
+    void                                                  setRootAssetId(const CADacomb::GUID& id);
+    void                                                  bindSceneGraphToAssets();
 
   private:
-    CADacomb::Scene::AssetRegistry assetRegistry;
+    std::shared_ptr<CADacomb::SceneGraph::SceneGraph> sceneGraph;
+    CADacomb::GUID                                    rootAssetId;
 };

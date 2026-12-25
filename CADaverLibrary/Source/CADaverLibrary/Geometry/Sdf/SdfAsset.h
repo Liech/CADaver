@@ -21,10 +21,9 @@ class SdfAsset : public Asset
     SdfAsset();
     virtual ~SdfAsset();
 
-    virtual std::string                                              getType() const override;
-    std::string getDescription() const override;
-    virtual std::vector<std::unique_ptr<CADacomb::SceneGraph::Port>> createPorts() const override;
-    virtual size_t                                                   getSizeInBytes() const override;
+    virtual std::string getType() const override;
+    std::string         getDescription() const override;
+    virtual size_t      getSizeInBytes() const override;
 
     nlohmann::json toJson(CADacomb::ResourceStore& resourceStore) const override;
     void           fromJson(const nlohmann::json& json, const CADacomb::ResourceStore& resourceStore) override;

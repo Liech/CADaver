@@ -1,20 +1,17 @@
 ﻿#include "Physics/Joint/JointAsset.h"
-#include <cassert>
-#include "CADacomb/Scene/SceneGraph/SceneNode.h"
-#include "CADacomb/Scene/SceneGraph/PortConnection.h"
-
 #include "CADacomb/Scene/SceneGraph/Port/OriginPort.h"
-#include "CADacomb/Scene/SceneGraph/SceneGraph.h"
 #include "Physics/Joint/Ports/JointBreakTargetPort.h"
 #include "Physics/Joint/Ports/JointLimitTargetPort.h"
 #include "Physics/Joint/Ports/JointMotorTargetPort.h"
 #include "Physics/Joint/SingleBasePort.h"
-#include <cassert>
 
 #include <cassert>
 #include <stdexcept>
 
-JointAsset::JointAsset() {}
+JointAsset::JointAsset()
+{
+    initializePorts();
+}
 
 JointAsset::JointAsset(CADacomb::Physics::JointPreset presetInput)
   : preset(presetInput)
@@ -23,6 +20,7 @@ JointAsset::JointAsset(CADacomb::Physics::JointPreset presetInput)
     {
         swingType = CADacomb::Physics::JointSwingType::Cone;
     }
+    initializePorts();
 }
 
 JointAsset::~JointAsset() {}
@@ -37,50 +35,16 @@ std::string JointAsset::getDescription() const
     return "Asset: Joint\nPurpose: Articulated physics joint. Spatial asset connecting two bodies via Base ports (Attach or Link) with linkable limit, motor and break resources.";
 }
 
-std::vector<std::unique_ptr<CADacomb::SceneGraph::Port>> JointAsset::createPorts() const
+void JointAsset::initializePorts()
 {
-    std::vector<std::unique_ptr<CADacomb::SceneGraph::Port>> ports;
-
     auto originPort = std::make_unique<CADacomb::SceneGraph::OriginPort>();
     originPort->setName("Origin");
-    ports.push_back(std::move(originPort));
+    addPort(std::move(originPort));
 
-    ports.push_back(std::make_unique<SingleBasePort>());
-    ports.push_back(std::make_unique<JointLimitTargetPort>());
-    ports.push_back(std::make_unique<JointMotorTargetPort>());
-    ports.push_back(std::make_unique<JointBreakTargetPort>());
-    return ports;
-}
-
-bool JointAsset::canConnect(const CADacomb::SceneGraph::PortConnection& connection, const CADacomb::Scene::Asset&) const
-{
-    std::shared_ptr<const CADacomb::SceneGraph::SceneGraph> graph = getSceneGraph().lock();
-    std::shared_ptr<const CADacomb::SceneGraph::SceneNode>  node  = getSceneNode().lock();
-    if (!graph || !node)
-    {
-        return true;
-    }
-
-    CADacomb::GUID myPortId;
-    if (connection.getParentNodeId() == getId())
-    {
-        myPortId = connection.getParentPortId();
-    }
-    else if (connection.getChildNodeId() == getId())
-    {
-        myPortId = connection.getChildPortId();
-    }
-    else
-    {
-        return true;
-    }
-
-    std::shared_ptr<const CADacomb::SceneGraph::Port> port = node->getPort(myPortId).lock();
-    if (port && port->getClassName() == "SingleBasePort")
-    {
-        return graph->getConnections(getId(), myPortId).empty();
-    }
-    return true;
+    addPort(std::make_unique<SingleBasePort>());
+    addPort(std::make_unique<JointLimitTargetPort>());
+    addPort(std::make_unique<JointMotorTargetPort>());
+    addPort(std::make_unique<JointBreakTargetPort>());
 }
 
 size_t JointAsset::getSizeInBytes() const
@@ -164,7 +128,7 @@ TEST_CASE("JointAsset/PortsAndJsonRoundTrip")
     original.setSwingType(CADacomb::Physics::JointSwingType::Cone);
     original.setEnabled(false);
 
-    std::vector<std::unique_ptr<CADacomb::SceneGraph::Port>> ports = original.createPorts();
+    const std::vector<std::shared_ptr<CADacomb::SceneGraph::Port>>& ports = original.getPorts();
     REQUIRE(ports.size() == 5);
     CHECK(ports[0]->getClassName() == "OriginPort");
     CHECK(ports[0]->getType() == "Base");

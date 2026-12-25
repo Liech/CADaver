@@ -14,6 +14,8 @@ FaceValuesResource::FaceValuesResource()
   : metadata(nlohmann::json::object())
   , luaScript(getDefaultLuaScript())
 {
+    addPort(std::make_unique<FaceValuesSourcePort>());
+    syncPortMetrics();
 }
 
 FaceValuesResource::~FaceValuesResource() {}
@@ -28,24 +30,15 @@ std::string FaceValuesResource::getDescription() const
     return "Asset: FaceValuesResource\nPurpose: Per-face values with color mapping. Assigns indexed JSON values to the faces of a triangulation and maps them to colors using a Lua color mapping script.";
 }
 
-std::vector<std::unique_ptr<CADacomb::SceneGraph::Port>> FaceValuesResource::createPorts() const
+void FaceValuesResource::syncPortMetrics()
 {
-    std::vector<std::unique_ptr<CADacomb::SceneGraph::Port>> ports;
-    ports.push_back(std::make_unique<FaceValuesSourcePort>());
-    return ports;
-}
-
-bool FaceValuesResource::canConnect(const CADacomb::SceneGraph::PortConnection&, const CADacomb::Scene::Asset& otherAsset) const
-{
-    const auto* triAsset = dynamic_cast<const TriangulationAsset*>(&otherAsset);
-    if (!triAsset)
+    for (const std::shared_ptr<CADacomb::SceneGraph::Port>& port : getPorts())
     {
-        return false;
+        if (auto fvPort = std::dynamic_pointer_cast<FaceValuesSourcePort>(port))
+        {
+            fvPort->setFaceCount(faceValueIndices.size());
+        }
     }
-
-    const CADacomb::Triangulation& tri       = triAsset->getTriangulation();
-    size_t                         faceCount = tri.indices.empty() ? (tri.vertices.size() / 3) : (tri.indices.size() / 3);
-    return faceValueIndices.size() == faceCount;
 }
 
 size_t FaceValuesResource::getSizeInBytes() const
@@ -80,6 +73,7 @@ const std::vector<uint32_t>& FaceValuesResource::getFaceValueIndices() const
 void FaceValuesResource::setFaceValueIndices(const std::vector<uint32_t>& newFaceValueIndices)
 {
     faceValueIndices = newFaceValueIndices;
+    syncPortMetrics();
     markModified();
 }
 
@@ -161,6 +155,7 @@ void FaceValuesResource::fromJson(const nlohmann::json& json, const CADacomb::Re
     faceValueIndices = assetData.at("faceValueIndices").get<std::vector<uint32_t>>();
     metadata         = assetData.at("metadata");
     luaScript        = assetData.at("luaScript").get<std::string>();
+    syncPortMetrics();
     markModified();
 }
 
@@ -183,11 +178,21 @@ TEST_CASE("FaceValuesResource/TopologyCanConnectAndJsonRoundTrip")
     fv.setValues({ { { "cluster", 0 } } });
     fv.setFaceValueIndices({ 0 });
 
-    CADacomb::SceneGraph::PortConnection dummyConn;
-    CHECK(fv.canConnect(dummyConn, triAsset));
+    std::shared_ptr<CADacomb::SceneGraph::Port> fvPort;
+    for (const std::shared_ptr<CADacomb::SceneGraph::Port>& p : triAsset.getPorts())
+    {
+        if (p->getType() == "FaceValues")
+        {
+            fvPort = p;
+            break;
+        }
+    }
+    REQUIRE(fvPort != nullptr);
+    REQUIRE(fv.getPorts().size() == 1);
+    CHECK(fv.getPorts()[0]->isCompatibleWith(*fvPort));
 
     fv.setFaceValueIndices({ 0, 0 });
-    CHECK_FALSE(fv.canConnect(dummyConn, triAsset));
+    CHECK_FALSE(fv.getPorts()[0]->isCompatibleWith(*fvPort));
     fv.setFaceValueIndices({ 0 });
 
     CADacomb::MemoryResourceStore store;

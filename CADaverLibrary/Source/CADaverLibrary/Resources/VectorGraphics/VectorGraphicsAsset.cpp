@@ -5,6 +5,8 @@
 
 #include "CADacomb/Geometry/VectorGraphics/Svg/SvgReader.h"
 #include "CADacomb/Geometry/VectorGraphics/Svg/SvgWriter.h"
+#include "CADacomb/Scene/SceneGraph/Port/BasePort.h"
+#include "CADacomb/Scene/SceneGraph/Port/OriginPort.h"
 #include <cassert>
 
 #include <cassert>
@@ -13,6 +15,13 @@
 VectorGraphicsAsset::VectorGraphicsAsset()
   : vectorGraphics(std::make_shared<CADacomb::VectorGraphics::VectorGraphics>())
 {
+    auto origin = std::make_shared<CADacomb::SceneGraph::OriginPort>();
+    origin->setName("Origin");
+    addPort(origin);
+
+    auto children = std::make_shared<CADacomb::SceneGraph::BasePort>();
+    children->setName("Children");
+    addPort(children);
 }
 
 VectorGraphicsAsset::~VectorGraphicsAsset() {}

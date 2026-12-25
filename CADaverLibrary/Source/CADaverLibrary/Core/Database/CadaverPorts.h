@@ -10,6 +10,6 @@ class CadaverPorts
     CadaverPorts();
     virtual ~CadaverPorts();
 
-    static CADacomb::SceneGraph::PortFactory       createPortFactory();
+    static void                                    registerPorts();
     static CADacomb::SceneGraph::PortColorRegistry createPortColorRegistry();
 };

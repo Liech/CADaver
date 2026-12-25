@@ -38,48 +38,54 @@
 #include "Resources/Texture/TextureTargetPort.h"
 #include "Geometry/Triangulation/Attributes/UVTargetPort.h"
 
+#include <mutex>
+
 CadaverPorts::CadaverPorts() {}
 
 CadaverPorts::~CadaverPorts() {}
 
-CADacomb::SceneGraph::PortFactory CadaverPorts::createPortFactory()
+void CadaverPorts::registerPorts()
 {
-    CADacomb::SceneGraph::PortFactory factory;
-    factory.registerPort("TextureSourcePort", []() { return std::make_unique<TextureSourcePort>(); });
-    factory.registerPort("TextureTargetPort", []() { return std::make_unique<TextureTargetPort>(); });
-    factory.registerPort("TextSourcePort", []() { return std::make_unique<TextSourcePort>(); });
-    factory.registerPort("PhysicsSourcePort", []() { return std::make_unique<PhysicsSourcePort>(); });
-    factory.registerPort("PhysicsTargetPort", []() { return std::make_unique<PhysicsTargetPort>(); });
-    factory.registerPort("UVSourcePort", []() { return std::make_unique<UVSourcePort>(); });
-    factory.registerPort("UVTargetPort", []() { return std::make_unique<UVTargetPort>(); });
-    factory.registerPort("FaceValuesSourcePort", []() { return std::make_unique<FaceValuesSourcePort>(); });
-    factory.registerPort("FaceValuesTargetPort", []() { return std::make_unique<FaceValuesTargetPort>(); });
-    factory.registerPort("ColorTableSourcePort", []() { return std::make_unique<ColorTableSourcePort>(); });
-    factory.registerPort("ColorTableTargetPort", []() { return std::make_unique<ColorTableTargetPort>(); });
-    factory.registerPort("SkinningSourcePort", []() { return std::make_unique<SkinningSourcePort>(); });
-    factory.registerPort("SkinningTargetPort", []() { return std::make_unique<SkinningTargetPort>(); });
-    factory.registerPort("SkeletonSourcePort", []() { return std::make_unique<SkeletonSourcePort>(); });
-    factory.registerPort("SkeletonTargetPort", []() { return std::make_unique<SkeletonTargetPort>(); });
-    factory.registerPort("AnimationSourcePort", []() { return std::make_unique<AnimationSourcePort>(); });
-    factory.registerPort("AnimationTargetPort", []() { return std::make_unique<AnimationTargetPort>(); });
-    factory.registerPort("SingleBasePort", []() { return std::make_unique<SingleBasePort>(); });
-    factory.registerPort("CurvePort", []() { return std::make_unique<CurvePort>(); });
-    factory.registerPort("JointLimitSourcePort", []() { return std::make_unique<JointLimitSourcePort>(); });
-    factory.registerPort("JointLimitTargetPort", []() { return std::make_unique<JointLimitTargetPort>(); });
-    factory.registerPort("JointMotorSourcePort", []() { return std::make_unique<JointMotorSourcePort>(); });
-    factory.registerPort("JointMotorTargetPort", []() { return std::make_unique<JointMotorTargetPort>(); });
-    factory.registerPort("JointBreakSourcePort", []() { return std::make_unique<JointBreakSourcePort>(); });
-    factory.registerPort("JointBreakTargetPort", []() { return std::make_unique<JointBreakTargetPort>(); });
-    factory.registerPort("GradientSourcePort", []() { return std::make_unique<GradientSourcePort>(); });
-    factory.registerPort("GradientTargetPort", []() { return std::make_unique<GradientTargetPort>(); });
-    factory.registerPort("ColorGradientSourcePort", []() { return std::make_unique<ColorGradientSourcePort>(); });
-    factory.registerPort("CurveSourcePort", []() { return std::make_unique<CurveSourcePort>(); });
-    factory.registerPort("CurveTargetPort", []() { return std::make_unique<CurveTargetPort>(); });
-    factory.registerPort("NumberSourcePort", []() { return std::make_unique<NumberSourcePort>(); });
-    factory.registerPort("NumberTargetPort", []() { return std::make_unique<NumberTargetPort>(); });
-    factory.registerPort("SdfSourcePort", []() { return std::make_unique<SdfSourcePort>(); });
-    factory.registerPort("SdfTargetPort", []() { return std::make_unique<SdfTargetPort>(); });
-    return factory;
+    static std::once_flag onceFlag;
+    std::call_once(onceFlag,
+                   []()
+                   {
+                       CADacomb::SceneGraph::PortFactory& factory = CADacomb::SceneGraph::PortFactory::instance();
+                       factory.registerPort("TextureSourcePort", []() { return std::make_unique<TextureSourcePort>(); });
+                       factory.registerPort("TextureTargetPort", []() { return std::make_unique<TextureTargetPort>(); });
+                       factory.registerPort("TextSourcePort", []() { return std::make_unique<TextSourcePort>(); });
+                       factory.registerPort("PhysicsSourcePort", []() { return std::make_unique<PhysicsSourcePort>(); });
+                       factory.registerPort("PhysicsTargetPort", []() { return std::make_unique<PhysicsTargetPort>(); });
+                       factory.registerPort("UVSourcePort", []() { return std::make_unique<UVSourcePort>(); });
+                       factory.registerPort("UVTargetPort", []() { return std::make_unique<UVTargetPort>(); });
+                       factory.registerPort("FaceValuesSourcePort", []() { return std::make_unique<FaceValuesSourcePort>(); });
+                       factory.registerPort("FaceValuesTargetPort", []() { return std::make_unique<FaceValuesTargetPort>(); });
+                       factory.registerPort("ColorTableSourcePort", []() { return std::make_unique<ColorTableSourcePort>(); });
+                       factory.registerPort("ColorTableTargetPort", []() { return std::make_unique<ColorTableTargetPort>(); });
+                       factory.registerPort("SkinningSourcePort", []() { return std::make_unique<SkinningSourcePort>(); });
+                       factory.registerPort("SkinningTargetPort", []() { return std::make_unique<SkinningTargetPort>(); });
+                       factory.registerPort("SkeletonSourcePort", []() { return std::make_unique<SkeletonSourcePort>(); });
+                       factory.registerPort("SkeletonTargetPort", []() { return std::make_unique<SkeletonTargetPort>(); });
+                       factory.registerPort("AnimationSourcePort", []() { return std::make_unique<AnimationSourcePort>(); });
+                       factory.registerPort("AnimationTargetPort", []() { return std::make_unique<AnimationTargetPort>(); });
+                       factory.registerPort("SingleBasePort", []() { return std::make_unique<SingleBasePort>(); });
+                       factory.registerPort("CurvePort", []() { return std::make_unique<CurvePort>(); });
+                       factory.registerPort("JointLimitSourcePort", []() { return std::make_unique<JointLimitSourcePort>(); });
+                       factory.registerPort("JointLimitTargetPort", []() { return std::make_unique<JointLimitTargetPort>(); });
+                       factory.registerPort("JointMotorSourcePort", []() { return std::make_unique<JointMotorSourcePort>(); });
+                       factory.registerPort("JointMotorTargetPort", []() { return std::make_unique<JointMotorTargetPort>(); });
+                       factory.registerPort("JointBreakSourcePort", []() { return std::make_unique<JointBreakSourcePort>(); });
+                       factory.registerPort("JointBreakTargetPort", []() { return std::make_unique<JointBreakTargetPort>(); });
+                       factory.registerPort("GradientSourcePort", []() { return std::make_unique<GradientSourcePort>(); });
+                       factory.registerPort("GradientTargetPort", []() { return std::make_unique<GradientTargetPort>(); });
+                       factory.registerPort("ColorGradientSourcePort", []() { return std::make_unique<ColorGradientSourcePort>(); });
+                       factory.registerPort("CurveSourcePort", []() { return std::make_unique<CurveSourcePort>(); });
+                       factory.registerPort("CurveTargetPort", []() { return std::make_unique<CurveTargetPort>(); });
+                       factory.registerPort("NumberSourcePort", []() { return std::make_unique<NumberSourcePort>(); });
+                       factory.registerPort("NumberTargetPort", []() { return std::make_unique<NumberTargetPort>(); });
+                       factory.registerPort("SdfSourcePort", []() { return std::make_unique<SdfSourcePort>(); });
+                       factory.registerPort("SdfTargetPort", []() { return std::make_unique<SdfTargetPort>(); });
+                   });
 }
 
 CADacomb::SceneGraph::PortColorRegistry CadaverPorts::createPortColorRegistry()
@@ -110,7 +116,8 @@ CADacomb::SceneGraph::PortColorRegistry CadaverPorts::createPortColorRegistry()
 
 TEST_CASE("CadaverPorts/RegistersPortsAndBlenderTextureColor")
 {
-    CADacomb::SceneGraph::PortFactory factory = CadaverPorts::createPortFactory();
+    CadaverPorts::registerPorts();
+    CADacomb::SceneGraph::PortFactory& factory = CADacomb::SceneGraph::PortFactory::instance();
     CHECK(factory.isRegistered("OriginPort"));
     CHECK(factory.isRegistered("BasePort"));
     CHECK(factory.isRegistered("TextureSourcePort"));

@@ -2,7 +2,6 @@
 
 #include "CADacomb/Scene/SceneGraph/Port/Port.h"
 #include "CADacomb/Scene/SceneGraph/SceneGraph.h"
-#include "CADacomb/Scene/SceneGraph/SceneNode.h"
 #include "Core/Database/Asset.h"
 #include "Core/Database/Database.h"
 #include "Core/Database/Project.h"
@@ -49,23 +48,23 @@ void GetPortOwnerCommand::setInput(const Polyglot::Node& input)
 
 Polyglot::Node GetPortOwnerCommand::execute(Database& database)
 {
-    std::shared_ptr<const CADacomb::SceneGraph::SceneGraph> graph = database.getProject().getSceneGraph().lock();
-    std::shared_ptr<const CADacomb::SceneGraph::SceneNode>  owner = graph->getPortOwner(port).lock();
-    if (!owner)
+    std::shared_ptr<const CADacomb::SceneGraph::SceneGraph> graph   = database.getProject().getSceneGraph().lock();
+    CADacomb::GUID                                          ownerId = graph->getPortOwner(port);
+    if (ownerId.isEmpty())
     {
         return createErrorResponse("PortNotFound", "Port not found: " + port.toString());
     }
 
     std::string assetType = "";
-    if (database.getProject().hasAsset(owner->getId()))
+    if (database.getProject().hasAsset(ownerId))
     {
-        assetType = database.getProject().getAsset(owner->getId())->getType();
+        assetType = database.getProject().getAsset(ownerId)->getType();
     }
 
     return createResponse({
-      {      "port",           port.toString() },
-      {      "node", owner->getId().toString() },
-      { "assetType",                 assetType }
+      {      "port",    port.toString() },
+      {      "node", ownerId.toString() },
+      { "assetType",          assetType }
     });
 }
 
@@ -80,11 +79,8 @@ TEST_CASE("GetPortOwnerCommand/ReturnsOwnerOrPortNotFound")
     auto     asset = std::make_shared<TriangulationAsset>();
     database.getProject().addAsset(asset);
 
-    std::shared_ptr<const CADacomb::SceneGraph::SceneGraph> graph = database.getProject().getSceneGraph().lock();
-    std::shared_ptr<const CADacomb::SceneGraph::SceneNode>  node  = graph->getNode(asset->getId()).lock();
-    REQUIRE(node != nullptr);
-    REQUIRE_FALSE(node->getPorts().empty());
-    CADacomb::GUID portId = node->getPorts()[0]->getId();
+    REQUIRE_FALSE(asset->getPorts().empty());
+    CADacomb::GUID portId = asset->getPorts()[0]->getId();
 
     GetPortOwnerCommand cmd;
     cmd.setInput(Polyglot::Node({

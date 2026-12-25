@@ -7,6 +7,8 @@
 #include "CADacomb/Geometry/CAD/Interface/Kernel/TessellationOptions.h"
 #include "CADacomb/Geometry/CAD/Interface/Topology/Shape.h"
 #include "CADacomb/Geometry/CAD/Sm/Kernel/KernelSm.h"
+#include "CADacomb/Scene/SceneGraph/Port/BasePort.h"
+#include "CADacomb/Scene/SceneGraph/Port/OriginPort.h"
 #include "Physics/PhysicsTargetPort.h"
 #include <cassert>
 
@@ -17,6 +19,15 @@
 CadAsset::CadAsset()
   : triangulation(std::make_unique<CADacomb::Triangulation>())
 {
+    auto origin = std::make_shared<CADacomb::SceneGraph::OriginPort>();
+    origin->setName("Origin");
+    addPort(origin);
+
+    auto children = std::make_shared<CADacomb::SceneGraph::BasePort>();
+    children->setName("Children");
+    addPort(children);
+
+    addPort(std::make_unique<PhysicsTargetPort>());
 }
 
 CadAsset::~CadAsset() {}
@@ -29,13 +40,6 @@ std::string CadAsset::getType() const
 std::string CadAsset::getDescription() const
 {
     return "Asset: Cad\nPurpose: CAD model geometry with tessellated mesh. Stores boundary-representation CAD geometry together with its tessellated triangle mesh used for display and conversion.";
-}
-
-std::vector<std::unique_ptr<CADacomb::SceneGraph::Port>> CadAsset::createPorts() const
-{
-    std::vector<std::unique_ptr<CADacomb::SceneGraph::Port>> ports = Asset::createPorts();
-    ports.push_back(std::make_unique<PhysicsTargetPort>());
-    return ports;
 }
 
 const CADacomb::CAD::Shape& CadAsset::getCadShape() const

@@ -21,3 +21,8 @@ size_t SingleBasePort::getMaxLinks() const
 {
     return 1;
 }
+
+size_t SingleBasePort::getMaxConnections() const
+{
+    return 1;
+}

@@ -4,6 +4,8 @@
 #include "CADacomb/Geometry/CAD/Interface/Topology/Edge.h"
 #include "CADacomb/Geometry/CAD/Interface/Topology/Wire.h"
 #include "CADacomb/Geometry/CAD/Sm/Kernel/KernelSm.h"
+#include "CADacomb/Scene/SceneGraph/Port/BasePort.h"
+#include "CADacomb/Scene/SceneGraph/Port/OriginPort.h"
 #include "Geometry/Curve/CurveSourcePort.h"
 #include "Geometry/Curve/CurvePort.h"
 #include <cassert>
@@ -13,7 +15,22 @@
 #include <cmath>
 #include <stdexcept>
 
-CurveAsset::CurveAsset() {}
+CurveAsset::CurveAsset()
+{
+    auto origin = std::make_shared<CADacomb::SceneGraph::OriginPort>();
+    origin->setName("Origin");
+    addPort(origin);
+
+    auto children = std::make_shared<CADacomb::SceneGraph::BasePort>();
+    children->setName("Children");
+    addPort(children);
+
+    std::unique_ptr<CurvePort> curvePort = std::make_unique<CurvePort>();
+    curvePort->setName("Curve");
+    curvePort->setSampler(sampler);
+    addPort(std::move(curvePort));
+    addPort(std::make_unique<CurveSourcePort>());
+}
 
 CurveAsset::~CurveAsset() {}
 
@@ -25,17 +42,6 @@ std::string CurveAsset::getType() const
 std::string CurveAsset::getDescription() const
 {
     return "Asset: Curve\nPurpose: Editable 3D curve or wire. Stores a line, polyline, rectangle, circle or freeform 3D spline curve. Usable as input for splitting, curve SDFs and CAD operations.";
-}
-
-std::vector<std::unique_ptr<CADacomb::SceneGraph::Port>> CurveAsset::createPorts() const
-{
-    std::vector<std::unique_ptr<CADacomb::SceneGraph::Port>> ports     = Asset::createPorts();
-    std::unique_ptr<CurvePort>                               curvePort = std::make_unique<CurvePort>();
-    curvePort->setName("Curve");
-    curvePort->setSampler(sampler);
-    ports.push_back(std::move(curvePort));
-    ports.push_back(std::make_unique<CurveSourcePort>());
-    return ports;
 }
 
 CurveKind CurveAsset::getCurveKind() const
@@ -217,6 +223,14 @@ void CurveAsset::rebuildGeometry()
     {
         sampledPoints = controlPoints;
         sampler       = CADacomb::CAD::SplineSampler();
+    }
+
+    for (const std::shared_ptr<CADacomb::SceneGraph::Port>& port : getPorts())
+    {
+        if (auto curvePort = std::dynamic_pointer_cast<CurvePort>(port))
+        {
+            curvePort->setSampler(sampler);
+        }
     }
 }
 

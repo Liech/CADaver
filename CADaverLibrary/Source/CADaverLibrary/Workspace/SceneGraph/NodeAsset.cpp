@@ -1,6 +1,6 @@
 ﻿#include "Workspace/SceneGraph/NodeAsset.h"
-#include <cassert>
-#include "CADacomb/Scene/SceneGraph/Port/Port.h"
+#include "CADacomb/Scene/SceneGraph/Port/BasePort.h"
+#include "CADacomb/Scene/SceneGraph/Port/OriginPort.h"
 
 #include <cassert>
 #include <stdexcept>
@@ -8,6 +8,14 @@
 NodeAsset::NodeAsset()
 {
     setName("Node");
+
+    auto origin = std::make_shared<CADacomb::SceneGraph::OriginPort>();
+    origin->setName("Origin");
+    addPort(origin);
+
+    auto children = std::make_shared<CADacomb::SceneGraph::BasePort>();
+    children->setName("Children");
+    addPort(children);
 }
 
 NodeAsset::~NodeAsset() {}
@@ -57,7 +65,7 @@ TEST_CASE("NodeAsset/TypePortsAndJsonRoundTrip")
     node.setName("Anchor");
 
     CHECK(node.getType() == "Node");
-    std::vector<std::unique_ptr<CADacomb::SceneGraph::Port>> ports = node.createPorts();
+    const std::vector<std::shared_ptr<CADacomb::SceneGraph::Port>>& ports = node.getPorts();
     REQUIRE(ports.size() == 2);
     CHECK(ports[0]->getName() == "Origin");
     CHECK(ports[1]->getName() == "Children");

@@ -3,6 +3,8 @@
 #include "CADacomb/Core/Binary/Storage/ResourceStore.h"
 #include "CADacomb/Geometry/Triangle/Triangulation.h"
 
+#include "CADacomb/Scene/SceneGraph/Port/BasePort.h"
+#include "CADacomb/Scene/SceneGraph/Port/OriginPort.h"
 #include "Geometry/Triangulation/Attributes/FaceValuesTargetPort.h"
 #include "Physics/PhysicsTargetPort.h"
 #include "Animation/Skinning/SkinningTargetPort.h"
@@ -17,6 +19,20 @@
 TriangulationAsset::TriangulationAsset()
   : triangulation(std::make_unique<CADacomb::Triangulation>())
 {
+    auto origin = std::make_shared<CADacomb::SceneGraph::OriginPort>();
+    origin->setName("Origin");
+    addPort(origin);
+
+    auto children = std::make_shared<CADacomb::SceneGraph::BasePort>();
+    children->setName("Children");
+    addPort(children);
+
+    addPort(std::make_unique<TextureTargetPort>());
+    addPort(std::make_unique<UVTargetPort>());
+    addPort(std::make_unique<FaceValuesTargetPort>());
+    addPort(std::make_unique<PhysicsTargetPort>());
+    addPort(std::make_unique<SkinningTargetPort>());
+    syncPortMetrics();
 }
 
 TriangulationAsset::~TriangulationAsset() {}
@@ -31,15 +47,35 @@ std::string TriangulationAsset::getDescription() const
     return "Asset: Triangulation\nPurpose: Triangle mesh with visual properties. Stores triangulated surface geometry (vertices, indices) and its visual properties such as color.";
 }
 
-std::vector<std::unique_ptr<CADacomb::SceneGraph::Port>> TriangulationAsset::createPorts() const
+void TriangulationAsset::syncPortMetrics()
 {
-    std::vector<std::unique_ptr<CADacomb::SceneGraph::Port>> ports = Asset::createPorts();
-    ports.push_back(std::make_unique<TextureTargetPort>());
-    ports.push_back(std::make_unique<UVTargetPort>());
-    ports.push_back(std::make_unique<FaceValuesTargetPort>());
-    ports.push_back(std::make_unique<PhysicsTargetPort>());
-    ports.push_back(std::make_unique<SkinningTargetPort>());
-    return ports;
+    size_t faceCount   = 0;
+    size_t vertexCount = 0;
+    if (triangulation)
+    {
+        faceCount   = triangulation->indices.empty() ? (triangulation->vertices.size() / 3) : (triangulation->indices.size() / 3);
+        vertexCount = triangulation->vertices.size();
+    }
+
+    for (const std::shared_ptr<CADacomb::SceneGraph::Port>& port : getPorts())
+    {
+        if (auto uvPort = std::dynamic_pointer_cast<UVTargetPort>(port))
+        {
+            uvPort->setCornerCount(faceCount * 3);
+        }
+        else if (auto fvPort = std::dynamic_pointer_cast<FaceValuesTargetPort>(port))
+        {
+            fvPort->setFaceCount(faceCount);
+        }
+        else if (auto skinPort = std::dynamic_pointer_cast<SkinningTargetPort>(port))
+        {
+            skinPort->setVertexCount(vertexCount);
+        }
+        else if (auto physPort = std::dynamic_pointer_cast<PhysicsTargetPort>(port))
+        {
+            physPort->setSupportsSoftBody(true);
+        }
+    }
 }
 
 const CADacomb::Triangulation& TriangulationAsset::getTriangulation() const
@@ -55,6 +91,7 @@ CADacomb::Triangulation& TriangulationAsset::getTriangulation()
 void TriangulationAsset::setTriangulation(std::unique_ptr<CADacomb::Triangulation> tri)
 {
     triangulation = std::move(tri);
+    syncPortMetrics();
     markModified();
 }
 
@@ -120,6 +157,7 @@ void TriangulationAsset::fromJson(const nlohmann::json& json, const CADacomb::Re
     std::vector<uint8_t> bytes       = resourceStore.read(resourceKey);
     std::istringstream   stream(std::string(bytes.begin(), bytes.end()), std::ios::binary);
     triangulation = CADacomb::Triangulation::fromSTLStream(stream);
+    syncPortMetrics();
     markModified();
 }
 

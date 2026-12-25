@@ -7,7 +7,10 @@
 #include <cassert>
 #include <stdexcept>
 
-SoftBodyResource::SoftBodyResource() {}
+SoftBodyResource::SoftBodyResource()
+{
+    initializePorts();
+}
 
 SoftBodyResource::SoftBodyResource(CADacomb::Physics::SoftBodyMode modeInput,
                                    double                          massInput,
@@ -32,6 +35,7 @@ SoftBodyResource::SoftBodyResource(CADacomb::Physics::SoftBodyMode modeInput,
   , restitutionValue(restitutionInput)
   , solverIterationsValue(solverIterationsInput)
 {
+    initializePorts();
 }
 
 SoftBodyResource::~SoftBodyResource() {}
@@ -46,16 +50,21 @@ std::string SoftBodyResource::getDescription() const
     return "Asset: SoftBodyResource\nPurpose: Soft body physics properties. Provides soft body properties 1:1 to a linked asset via a PhysicsSourcePort.";
 }
 
-std::vector<std::unique_ptr<CADacomb::SceneGraph::Port>> SoftBodyResource::createPorts() const
+void SoftBodyResource::initializePorts()
 {
-    std::vector<std::unique_ptr<CADacomb::SceneGraph::Port>> ports;
-    ports.push_back(std::make_unique<PhysicsSourcePort>());
-    return ports;
+    addPort(std::make_unique<PhysicsSourcePort>());
+    syncPortMetrics();
 }
 
-bool SoftBodyResource::canConnect(const CADacomb::SceneGraph::PortConnection&, const CADacomb::Scene::Asset& otherAsset) const
+void SoftBodyResource::syncPortMetrics()
 {
-    return otherAsset.getType() == "Triangulation";
+    for (const std::shared_ptr<CADacomb::SceneGraph::Port>& port : getPorts())
+    {
+        if (auto physPort = std::dynamic_pointer_cast<PhysicsSourcePort>(port))
+        {
+            physPort->setRequiresSoftBodySupport(true);
+        }
+    }
 }
 
 size_t SoftBodyResource::getSizeInBytes() const
@@ -253,6 +262,7 @@ void SoftBodyResource::fromJson(const nlohmann::json& json, const CADacomb::Reso
     frictionValue           = assetData.at("friction").get<double>();
     restitutionValue        = assetData.at("restitution").get<double>();
     solverIterationsValue   = assetData.at("solverIterations").get<int>();
+    syncPortMetrics();
     markModified();
 }
 
@@ -270,7 +280,7 @@ TEST_CASE("SoftBodyResource/PortsAndJsonRoundTrip")
     original.setName("BalloonSoftBody");
     CHECK(original.getType() == "SoftBodyResource");
 
-    std::vector<std::unique_ptr<CADacomb::SceneGraph::Port>> ports = original.createPorts();
+    const std::vector<std::shared_ptr<CADacomb::SceneGraph::Port>>& ports = original.getPorts();
     REQUIRE(ports.size() == 1);
     CHECK(ports[0]->getClassName() == "PhysicsSourcePort");
     CHECK(ports[0]->getType() == "Physics");

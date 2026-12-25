@@ -8,11 +8,21 @@
 #include <cassert>
 #include <stdexcept>
 
-TextNoteAsset::TextNoteAsset() {}
+TextNoteAsset::TextNoteAsset()
+{
+    std::unique_ptr<CADacomb::SceneGraph::OriginPort> origin = std::make_unique<CADacomb::SceneGraph::OriginPort>();
+    origin->setName("Origin");
+    addPort(std::move(origin));
+    addPort(std::make_unique<TextSourcePort>());
+}
 
 TextNoteAsset::TextNoteAsset(const std::string& textInput)
   : text(textInput)
 {
+    std::unique_ptr<CADacomb::SceneGraph::OriginPort> origin = std::make_unique<CADacomb::SceneGraph::OriginPort>();
+    origin->setName("Origin");
+    addPort(std::move(origin));
+    addPort(std::make_unique<TextSourcePort>());
 }
 
 TextNoteAsset::~TextNoteAsset() {}
@@ -25,16 +35,6 @@ std::string TextNoteAsset::getType() const
 std::string TextNoteAsset::getDescription() const
 {
     return "Asset: TextNote\nPurpose: Text note. Text note with Base attachment ports (Origin/Children) and a Text link port. Can be attached to other assets.";
-}
-
-std::vector<std::unique_ptr<CADacomb::SceneGraph::Port>> TextNoteAsset::createPorts() const
-{
-    std::vector<std::unique_ptr<CADacomb::SceneGraph::Port>> ports;
-    std::unique_ptr<CADacomb::SceneGraph::OriginPort>        origin = std::make_unique<CADacomb::SceneGraph::OriginPort>();
-    origin->setName("Origin");
-    ports.push_back(std::move(origin));
-    ports.push_back(std::make_unique<TextSourcePort>());
-    return ports;
 }
 
 size_t TextNoteAsset::getSizeInBytes() const
@@ -87,7 +87,7 @@ TEST_CASE("TextNoteAsset/PortsAndJsonRoundTrip")
     original.setName("DesignNote");
     CHECK(original.getType() == "TextNote");
 
-    std::vector<std::unique_ptr<CADacomb::SceneGraph::Port>> ports = original.createPorts();
+    const std::vector<std::shared_ptr<CADacomb::SceneGraph::Port>>& ports = original.getPorts();
     REQUIRE(ports.size() == 2);
     CHECK(ports[0]->getName() == "Origin");
     CHECK(ports[0]->getGender() == CADacomb::SceneGraph::PortGender::Male);

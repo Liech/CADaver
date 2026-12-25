@@ -7,7 +7,10 @@
 #include <cassert>
 #include <stdexcept>
 
-GradientAsset::GradientAsset() {}
+GradientAsset::GradientAsset()
+{
+    addPort(std::make_unique<GradientSourcePort>());
+}
 
 GradientAsset::~GradientAsset() {}
 
@@ -19,13 +22,6 @@ std::string GradientAsset::getType() const
 std::string GradientAsset::getDescription() const
 {
     return "Asset: Gradient\nPurpose: Scalar gradient curve. Wraps a scalar gradient (position to value) that can be linked as an input to other assets, e.g. SDFs or split curves.";
-}
-
-std::vector<std::unique_ptr<CADacomb::SceneGraph::Port>> GradientAsset::createPorts() const
-{
-    std::vector<std::unique_ptr<CADacomb::SceneGraph::Port>> ports;
-    ports.push_back(std::make_unique<GradientSourcePort>());
-    return ports;
 }
 
 size_t GradientAsset::getSizeInBytes() const
@@ -162,7 +158,7 @@ TEST_CASE("GradientAsset/JsonRoundTrip")
 
     CHECK(original.getType() == "Gradient");
     CHECK_FALSE(original.hasVisualRepresentation());
-    std::vector<std::unique_ptr<CADacomb::SceneGraph::Port>> ports = original.createPorts();
+    const std::vector<std::shared_ptr<CADacomb::SceneGraph::Port>>& ports = original.getPorts();
     REQUIRE(ports.size() == 1);
     CHECK(ports[0]->getClassName() == "GradientSourcePort");
     CHECK(ports[0]->getMaxAttachments() == 0);

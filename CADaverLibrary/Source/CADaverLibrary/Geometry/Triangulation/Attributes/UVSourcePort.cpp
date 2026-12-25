@@ -1,4 +1,5 @@
 ﻿#include "Geometry/Triangulation/Attributes/UVSourcePort.h"
+#include "Geometry/Triangulation/Attributes/UVTargetPort.h"
 
 UVSourcePort::UVSourcePort()
 {
@@ -40,4 +41,25 @@ size_t UVSourcePort::getMaxLinks() const
 glm::dmat4 UVSourcePort::portToMatrix(const std::vector<double>&) const
 {
     return glm::dmat4(1.0);
+}
+
+bool UVSourcePort::isCompatibleWith(const CADacomb::SceneGraph::Port& other) const
+{
+    if (!Port::isCompatibleWith(other))
+    {
+        return false;
+    }
+
+    const auto* target = dynamic_cast<const UVTargetPort*>(&other);
+    return target != nullptr && cornerCount == target->getCornerCount();
+}
+
+size_t UVSourcePort::getCornerCount() const
+{
+    return cornerCount;
+}
+
+void UVSourcePort::setCornerCount(size_t count)
+{
+    cornerCount = count;
 }

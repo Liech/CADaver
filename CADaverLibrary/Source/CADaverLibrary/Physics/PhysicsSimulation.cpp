@@ -4,7 +4,6 @@
 #include "CADacomb/Simulation/Physics/Joint/JointAxisFeedback.h"
 #include "CADacomb/Scene/SceneGraph/Port/Port.h"
 #include "CADacomb/Scene/SceneGraph/SceneGraph.h"
-#include "CADacomb/Scene/SceneGraph/SceneNode.h"
 #include "CADacomb/Simulation/Physics/Interface/RigidBody.h"
 #include "CADacomb/Simulation/Physics/Interface/SoftBody.h"
 #include "CADacomb/Geometry/Triangle/Triangulation.h"
@@ -341,17 +340,17 @@ void PhysicsSimulation::resolveJointEndpoints(const Project& project, const CADa
     outBodyAId = CADacomb::GUID();
     outBodyBId = CADacomb::GUID();
 
-    std::shared_ptr<const CADacomb::SceneGraph::SceneGraph> graph     = project.getSceneGraph().lock();
-    std::shared_ptr<const CADacomb::SceneGraph::SceneNode>  rootNode  = graph->getRootNode().lock();
-    std::shared_ptr<const CADacomb::SceneGraph::SceneNode>  jointNode = graph->getNode(jointAssetId).lock();
-    if (!jointNode)
+    std::shared_ptr<const CADacomb::SceneGraph::SceneGraph> graph      = project.getSceneGraph().lock();
+    CADacomb::GUID                                          rootId     = project.getRootAssetId();
+    std::shared_ptr<const CADacomb::Scene::Asset>           jointAsset = graph->getAssets().getAsset(jointAssetId).lock();
+    if (!jointAsset)
     {
         return;
     }
 
     CADacomb::GUID originPortId;
     CADacomb::GUID childPortId;
-    for (const std::shared_ptr<CADacomb::SceneGraph::Port>& port : jointNode->getPorts())
+    for (const std::shared_ptr<CADacomb::SceneGraph::Port>& port : jointAsset->getPorts())
     {
         if (port->getClassName() == "OriginPort")
         {
@@ -374,7 +373,7 @@ void PhysicsSimulation::resolveJointEndpoints(const Project& project, const CADa
                 continue;
             }
             CADacomb::GUID otherId = (conn->getParentNodeId() == jointAssetId) ? conn->getChildNodeId() : conn->getParentNodeId();
-            if (rootNode && otherId == rootNode->getId())
+            if (otherId == rootId)
             {
                 continue;
             }
@@ -404,7 +403,7 @@ void PhysicsSimulation::resolveJointEndpoints(const Project& project, const CADa
                 continue;
             }
             CADacomb::GUID otherId = (conn->getParentNodeId() == jointAssetId) ? conn->getChildNodeId() : conn->getParentNodeId();
-            if (!rootNode || otherId != rootNode->getId())
+            if (otherId != rootId)
             {
                 outBodyBId = otherId;
                 break;
@@ -435,8 +434,7 @@ void PhysicsSimulation::applySimulatedWorldTransform(Project& project, const CAD
         return;
     }
 
-    std::shared_ptr<const CADacomb::SceneGraph::SceneNode> rootNode = graph->getRootNode().lock();
-    if (rootNode && parentAttachment->getParentNodeId() == rootNode->getId())
+    if (parentAttachment->getParentNodeId() == project.getRootAssetId())
     {
         project.setAssetTransformation(assetId, worldTransform);
         return;
@@ -497,31 +495,28 @@ TEST_CASE("PhysicsSimulation/JointAssetAttachChainWithDecomposedResources")
     auto jointAsset = std::make_shared<JointAsset>(CADacomb::Physics::JointPreset::Hinge);
     project.addAsset(jointAsset);
 
-    auto graph      = project.getSceneGraph().lock();
-    auto anchorNode = graph->getNode(anchor->getId()).lock();
-    auto jointNode  = graph->getNode(jointAsset->getId()).lock();
-    auto armNode    = graph->getNode(arm->getId()).lock();
+    auto graph = project.getSceneGraph().lock();
 
     // Re-attach JointAsset to anchor's BasePort and Arm to JointAsset's SingleBasePort
-    project.getAssetRegistry().disconnect(graph->getParentAttachment(jointAsset->getId()).lock()->getId());
+    graph->disconnect(graph->getParentAttachment(jointAsset->getId()).lock()->getId());
     CADacomb::SceneGraph::PortConnection anchorToJoint;
     anchorToJoint.setMode(CADacomb::SceneGraph::ConnectionMode::Attach);
     anchorToJoint.setParentNodeId(anchor->getId());
-    anchorToJoint.setParentPortId(anchorNode->getPorts()[1]->getId());
+    anchorToJoint.setParentPortId(anchor->getPorts()[1]->getId());
     anchorToJoint.setLocalOffset(glm::translate(glm::dmat4(1.0), glm::dvec3(1.5, 0.5, 0.5)));
     anchorToJoint.setChildNodeId(jointAsset->getId());
-    anchorToJoint.setChildPortId(jointNode->getPorts()[0]->getId());
-    REQUIRE(project.getAssetRegistry().connect(anchorToJoint));
+    anchorToJoint.setChildPortId(jointAsset->getPorts()[0]->getId());
+    REQUIRE(graph->connect(anchorToJoint));
 
-    project.getAssetRegistry().disconnect(graph->getParentAttachment(arm->getId()).lock()->getId());
+    graph->disconnect(graph->getParentAttachment(arm->getId()).lock()->getId());
     CADacomb::SceneGraph::PortConnection jointToArm;
     jointToArm.setMode(CADacomb::SceneGraph::ConnectionMode::Attach);
     jointToArm.setParentNodeId(jointAsset->getId());
-    jointToArm.setParentPortId(jointNode->getPorts()[1]->getId());
+    jointToArm.setParentPortId(jointAsset->getPorts()[1]->getId());
     jointToArm.setLocalOffset(glm::translate(glm::dmat4(1.0), glm::dvec3(0.2, 0.0, 0.0)));
     jointToArm.setChildNodeId(arm->getId());
-    jointToArm.setChildPortId(armNode->getPorts()[0]->getId());
-    REQUIRE(project.getAssetRegistry().connect(jointToArm));
+    jointToArm.setChildPortId(arm->getPorts()[0]->getId());
+    REQUIRE(graph->connect(jointToArm));
 
     auto limitRes = std::make_shared<JointLimitResource>(CADacomb::Physics::JointAxis::AngularZ);
     limitRes->setHardLimit(CADacomb::Physics::HardLimit::makeLimited(-0.8, 0.8));
@@ -563,17 +558,15 @@ TEST_CASE("PhysicsSimulation/JointAssetLinkConnectionsAndBreaking")
     project.addAsset(jointAsset);
     project.setAssetTransformation(jointAsset->getId(), glm::translate(glm::dmat4(1.0), glm::dvec3(0.0, 3.0, 0.0)));
 
-    auto graph     = project.getSceneGraph().lock();
-    auto jointNode = graph->getNode(jointAsset->getId()).lock();
-    auto boxNode   = graph->getNode(box->getId()).lock();
+    auto graph = project.getSceneGraph().lock();
 
     CADacomb::SceneGraph::PortConnection linkChild;
     linkChild.setMode(CADacomb::SceneGraph::ConnectionMode::Link);
     linkChild.setParentNodeId(jointAsset->getId());
-    linkChild.setParentPortId(jointNode->getPorts()[1]->getId());
+    linkChild.setParentPortId(jointAsset->getPorts()[1]->getId());
     linkChild.setChildNodeId(box->getId());
-    linkChild.setChildPortId(boxNode->getPorts()[0]->getId());
-    REQUIRE(project.getAssetRegistry().connect(linkChild));
+    linkChild.setChildPortId(box->getPorts()[0]->getId());
+    REQUIRE(graph->connect(linkChild));
 
     auto breakRes = std::make_shared<JointBreakResource>(CADacomb::Physics::JointBreakConfig(10.0, 0.0));
     project.addAsset(breakRes);

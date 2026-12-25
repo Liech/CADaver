@@ -1,10 +1,9 @@
 ﻿#include "Workspace/Project/DuplicateAssetCommand.h"
 
 #include "CADacomb/Core/Binary/Storage/MemoryResourceStore.h"
-#include "CADacomb/Scene/SceneGraph/SceneNode.h"
 #include "CADacomb/Geometry/Triangle/Triangulation.h"
-#include "CADacomb/Scene/SceneGraph/Port/PortFactory.h"
 #include "CADacomb/Scene/SceneGraph/Port/BasePort.h"
+#include "CADacomb/Scene/SceneGraph/Port/PortFactory.h"
 #include "CADacomb/Scene/SceneGraph/PortConnection.h"
 #include "CADacomb/Scene/SceneGraph/SceneGraph.h"
 #include "Core/Database/Asset.h"
@@ -56,8 +55,8 @@ void DuplicateAssetCommand::setInput(const Polyglot::Node& input)
 
 Polyglot::Node DuplicateAssetCommand::execute(Database& database)
 {
-    CADacomb::Scene::AssetRegistry&                         registry = database.getProject().getAssetRegistry();
-    std::shared_ptr<const CADacomb::SceneGraph::SceneGraph> graph    = registry.getSceneGraph().lock();
+    CADacomb::Scene::AssetRegistry&                   registry = database.getProject().getAssetRegistry();
+    std::shared_ptr<CADacomb::SceneGraph::SceneGraph> graph    = database.getProject().getSceneGraph().lock();
     if (registry.getAsset(asset).expired())
     {
         return createErrorResponse("AssetNotFound", "Asset not found: " + asset.toString());
@@ -66,43 +65,37 @@ Polyglot::Node DuplicateAssetCommand::execute(Database& database)
     std::vector<CADacomb::GUID> subtreeIds = collectSubtree(*graph, asset);
 
     CADacomb::MemoryResourceStore            resourceStore;
-    CadaverAssetFactory                      assetFactory;
-    CADacomb::SceneGraph::PortFactory        portFactory = CadaverPorts::createPortFactory();
+    CadaverAssetFactory::registerAssets();
+    CADacomb::Scene::AssetFactory&           assetFactory = CADacomb::Scene::AssetFactory::instance();
+    CadaverPorts::registerPorts();
     std::map<CADacomb::GUID, CADacomb::GUID> nodeMap;
     std::map<CADacomb::GUID, CADacomb::GUID> portMap;
     createdAssets.clear();
 
     for (const CADacomb::GUID& oldId : subtreeIds)
     {
-        std::shared_ptr<const CADacomb::Scene::Asset>          sourceAsset = registry.getAsset(oldId).lock();
-        std::shared_ptr<const CADacomb::SceneGraph::SceneNode> oldNode     = graph->getNode(oldId).lock();
+        std::shared_ptr<const CADacomb::Scene::Asset> sourceAsset = registry.getAsset(oldId).lock();
 
         nlohmann::json                          serialized = sourceAsset->toJson(resourceStore);
         std::shared_ptr<CADacomb::Scene::Asset> cloned(assetFactory.fromJson(serialized, resourceStore));
         CADacomb::GUID                          newId = CADacomb::GUID::random();
         cloned->setId(newId);
+        cloned->setSceneGraph(graph);
 
-        registry.addAsset(cloned);
-
-        std::shared_ptr<const CADacomb::SceneGraph::SceneNode> newNode = graph->getNode(newId).lock();
-        nodeMap[oldId]                                                 = newId;
-        createdAssets.push_back(newId);
-
-        const std::vector<std::shared_ptr<CADacomb::SceneGraph::Port>>& oldPorts = oldNode->getPorts();
-        const std::vector<std::shared_ptr<CADacomb::SceneGraph::Port>>& newPorts = newNode->getPorts();
+        const std::vector<std::shared_ptr<CADacomb::SceneGraph::Port>>& oldPorts = sourceAsset->getPorts();
+        const std::vector<std::shared_ptr<CADacomb::SceneGraph::Port>>& newPorts = cloned->getPorts();
         size_t                                                          shared   = std::min(oldPorts.size(), newPorts.size());
         for (size_t i = 0; i < shared; i++)
         {
-            portMap[oldPorts[i]->getId()] = newPorts[i]->getId();
-        }
-        for (size_t i = shared; i < oldPorts.size(); i++)
-        {
-            std::unique_ptr<CADacomb::SceneGraph::Port> clonedPort = portFactory.fromJson(oldPorts[i]->toJson());
-            CADacomb::GUID                              newPortId  = CADacomb::GUID::random();
-            clonedPort->setId(newPortId);
+            CADacomb::GUID newPortId = CADacomb::GUID::random();
+            newPorts[i]->setId(newPortId);
             portMap[oldPorts[i]->getId()] = newPortId;
-            registry.addPort(newId, std::move(clonedPort));
         }
+
+        registry.addAsset(cloned);
+
+        nodeMap[oldId] = newId;
+        createdAssets.push_back(newId);
     }
 
     std::vector<CADacomb::SceneGraph::PortConnection> connectionsToAdd;
@@ -128,9 +121,9 @@ Polyglot::Node DuplicateAssetCommand::execute(Database& database)
             CADacomb::GUID externalNodeId = parentInSubtree ? conn->getChildNodeId() : conn->getParentNodeId();
             CADacomb::GUID externalPortId = parentInSubtree ? conn->getChildPortId() : conn->getParentPortId();
 
-            std::shared_ptr<const CADacomb::SceneGraph::SceneNode> externalNode = graph->getNode(externalNodeId).lock();
-            std::shared_ptr<const CADacomb::SceneGraph::Port>      externalPort = externalNode->getPort(externalPortId).lock();
-            if (externalPort->getMaxLinks() == std::numeric_limits<size_t>::max())
+            std::shared_ptr<const CADacomb::Scene::Asset>     externalAsset = registry.getAsset(externalNodeId).lock();
+            std::shared_ptr<const CADacomb::SceneGraph::Port> externalPort  = externalAsset ? externalAsset->getPort(externalPortId).lock() : nullptr;
+            if (externalPort && externalPort->getMaxLinks() == std::numeric_limits<size_t>::max())
             {
                 CADacomb::SceneGraph::PortConnection clonedConn;
                 clonedConn.setMode(CADacomb::SceneGraph::ConnectionMode::Link);
@@ -147,13 +140,13 @@ Polyglot::Node DuplicateAssetCommand::execute(Database& database)
 
     for (const CADacomb::SceneGraph::PortConnection& clonedConn : connectionsToAdd)
     {
-        registry.connect(clonedConn);
+        graph->connect(clonedConn);
     }
 
-    CADacomb::GUID                                         dupRootId = nodeMap.at(asset);
-    std::shared_ptr<const CADacomb::SceneGraph::SceneNode> rootNode  = graph->getRootNode().lock();
-    std::shared_ptr<const CADacomb::SceneGraph::SceneNode> dupRoot   = graph->getNode(dupRootId).lock();
-    if (rootNode && dupRoot && !rootNode->getPorts().empty())
+    CADacomb::GUID                                dupRootId = nodeMap.at(asset);
+    std::shared_ptr<const CADacomb::Scene::Asset> rootAsset = registry.getAsset(database.getProject().getRootAssetId()).lock();
+    std::shared_ptr<const CADacomb::Scene::Asset> dupRoot   = registry.getAsset(dupRootId).lock();
+    if (rootAsset && dupRoot && !rootAsset->getPorts().empty())
     {
         glm::dmat4 sourceWorldTransform = graph->getWorldTransform(asset);
         for (const std::shared_ptr<CADacomb::SceneGraph::Port>& port : dupRoot->getPorts())
@@ -162,18 +155,18 @@ Polyglot::Node DuplicateAssetCommand::execute(Database& database)
             {
                 CADacomb::SceneGraph::PortConnection rootConn;
                 rootConn.setMode(CADacomb::SceneGraph::ConnectionMode::Attach);
-                rootConn.setParentNodeId(rootNode->getId());
-                rootConn.setParentPortId(rootNode->getPorts()[0]->getId());
+                rootConn.setParentNodeId(rootAsset->getId());
+                rootConn.setParentPortId(rootAsset->getPorts()[0]->getId());
                 rootConn.setLocalOffset(sourceWorldTransform);
                 rootConn.setChildNodeId(dupRootId);
                 rootConn.setChildPortId(port->getId());
-                registry.connect(rootConn);
+                graph->connect(rootConn);
                 break;
             }
         }
     }
 
-    redoSnapshot = registry.createUndoSnapshot(createdAssets);
+    redoSnapshot = CADacomb::Scene::UndoSnapshot::capture(registry, *graph, createdAssets);
 
     return createResponse({
       { "asset", nodeMap.at(asset).toString() }
@@ -195,9 +188,11 @@ void DuplicateAssetCommand::undo(Database& database)
 
 void DuplicateAssetCommand::redo(Database& database)
 {
-    CadaverAssetFactory               assetFactory;
-    CADacomb::SceneGraph::PortFactory portFactory = CadaverPorts::createPortFactory();
-    database.getProject().getAssetRegistry().restoreUndoSnapshot(redoSnapshot, assetFactory, portFactory);
+    CadaverAssetFactory::registerAssets();
+    CadaverPorts::registerPorts();
+    std::shared_ptr<CADacomb::SceneGraph::SceneGraph> graph = database.getProject().getSceneGraph().lock();
+    redoSnapshot.restore(database.getProject().getAssetRegistry(), graph);
+    database.getProject().bindSceneGraphToAssets();
 }
 
 size_t DuplicateAssetCommand::getUndoSize() const
@@ -252,25 +247,23 @@ TEST_CASE("DuplicateAssetCommand/DuplicatesSubtreeAsFreeNodeWithUndoRedo")
     database.getProject().addAsset(parentAsset);
     database.getProject().addAsset(childAsset);
 
-    CADacomb::Scene::AssetRegistry&                         registry = database.getProject().getAssetRegistry();
-    std::shared_ptr<const CADacomb::SceneGraph::SceneGraph> graph    = registry.getSceneGraph().lock();
+    std::shared_ptr<CADacomb::SceneGraph::SceneGraph> graph = database.getProject().getSceneGraph().lock();
 
     auto           parentBasePort   = std::make_unique<CADacomb::SceneGraph::BasePort>();
     CADacomb::GUID parentBasePortId = parentBasePort->getId();
-    REQUIRE(registry.addPort(parentAsset->getId(), std::move(parentBasePort)));
+    parentAsset->addPort(std::move(parentBasePort));
 
     std::shared_ptr<const CADacomb::SceneGraph::PortConnection> childRootAttach = graph->getParentAttachment(childAsset->getId()).lock();
-    REQUIRE(registry.disconnect(childRootAttach->getId()));
+    REQUIRE(graph->disconnect(childRootAttach->getId()));
 
-    std::shared_ptr<const CADacomb::SceneGraph::SceneNode> childNode = childAsset->getSceneNode().lock();
-    CADacomb::SceneGraph::PortConnection                   attachConn;
+    CADacomb::SceneGraph::PortConnection attachConn;
     attachConn.setMode(CADacomb::SceneGraph::ConnectionMode::Attach);
     attachConn.setParentNodeId(parentAsset->getId());
     attachConn.setParentPortId(parentBasePortId);
     attachConn.setLocalOffset(glm::translate(glm::dmat4(1.0), glm::dvec3(2.0, 0.0, 0.0)));
     attachConn.setChildNodeId(childAsset->getId());
-    attachConn.setChildPortId(childNode->getPorts()[0]->getId());
-    REQUIRE(registry.connect(attachConn));
+    attachConn.setChildPortId(childAsset->getPorts()[0]->getId());
+    REQUIRE(graph->connect(attachConn));
 
     DuplicateAssetCommand cmd;
     cmd.setInput(Polyglot::Node({
@@ -284,7 +277,7 @@ TEST_CASE("DuplicateAssetCommand/DuplicatesSubtreeAsFreeNodeWithUndoRedo")
     CHECK(dupParentId != parentAsset->getId());
     CHECK(database.getProject().getAssetCount() == 4);
     REQUIRE_FALSE(graph->getParentAttachment(dupParentId).expired());
-    CHECK(graph->getParentAttachment(dupParentId).lock()->getParentNodeId() == graph->getRootNode().lock()->getId());
+    CHECK(graph->getParentAttachment(dupParentId).lock()->getParentNodeId() == database.getProject().getRootAssetId());
     CHECK(graph->getChildAttachments(dupParentId).size() == 1);
 
     cmd.undo(database);
@@ -293,7 +286,7 @@ TEST_CASE("DuplicateAssetCommand/DuplicatesSubtreeAsFreeNodeWithUndoRedo")
     cmd.redo(database);
     CHECK(database.getProject().getAssetCount() == 4);
     REQUIRE_FALSE(graph->getParentAttachment(dupParentId).expired());
-    CHECK(graph->getParentAttachment(dupParentId).lock()->getParentNodeId() == graph->getRootNode().lock()->getId());
+    CHECK(graph->getParentAttachment(dupParentId).lock()->getParentNodeId() == database.getProject().getRootAssetId());
     CHECK(graph->getChildAttachments(dupParentId).size() == 1);
 }
 #endif

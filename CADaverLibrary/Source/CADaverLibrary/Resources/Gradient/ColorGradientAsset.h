@@ -12,11 +12,10 @@ class ColorGradientAsset : public Asset
     ColorGradientAsset();
     virtual ~ColorGradientAsset();
 
-    std::string                                              getType() const override;
+    std::string getType() const override;
     std::string getDescription() const override;
-    std::vector<std::unique_ptr<CADacomb::SceneGraph::Port>> createPorts() const override;
-    size_t                                                   getSizeInBytes() const override;
-    bool                                                     hasVisualRepresentation() const override;
+    size_t      getSizeInBytes() const override;
+    bool        hasVisualRepresentation() const override;
 
     const CADacomb::Interpolation::ColorGradient& getColorGradient() const;
     void                                          setColorGradient(const CADacomb::Interpolation::ColorGradient& newColorGradient);

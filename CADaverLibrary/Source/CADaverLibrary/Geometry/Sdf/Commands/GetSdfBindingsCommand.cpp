@@ -166,7 +166,6 @@ Polyglot::Node GetSdfBindingsCommand::execute(Database& database)
 #include "CADacomb/Scene/SceneGraph/ConnectionMode.h"
 #include "CADacomb/Scene/SceneGraph/PortConnection.h"
 #include "CADacomb/Scene/SceneGraph/SceneGraph.h"
-#include "CADacomb/Scene/SceneGraph/SceneNode.h"
 #include "Resources/Gradient/GradientAsset.h"
 #include "Resources/Number/ConstantNumberAsset.h"
 #include "Resources/Number/TimeNumberAsset.h"
@@ -208,18 +207,9 @@ TEST_CASE("GetSdfBindingsCommand/ResolvesConstantTimeAndGradientPorts")
     gradAsset->setGradient(grad);
     database.getProject().addAsset(gradAsset);
 
-    auto sdfNode   = sdfAsset->getSceneNode().lock();
-    auto constNode = constNum->getSceneNode().lock();
-    auto timeNode  = timeNum->getSceneNode().lock();
-    auto gradNode  = gradAsset->getSceneNode().lock();
-    REQUIRE(sdfNode != nullptr);
-    REQUIRE(constNode != nullptr);
-    REQUIRE(timeNode != nullptr);
-    REQUIRE(gradNode != nullptr);
-
     CADacomb::GUID numTargetPortId;
     CADacomb::GUID gradTargetPortId;
-    for (const auto& port : sdfNode->getPorts())
+    for (const auto& port : sdfAsset->getPorts())
     {
         if (port->getType() == "Number")
         {
@@ -242,12 +232,12 @@ TEST_CASE("GetSdfBindingsCommand/ResolvesConstantTimeAndGradientPorts")
         conn.setParentPortId(parentPortId);
         conn.setChildNodeId(childId);
         conn.setChildPortId(childPortId);
-        REQUIRE(database.getProject().getAssetRegistry().connect(conn));
+        REQUIRE(database.getProject().getSceneGraph().lock()->connect(conn));
     };
 
-    linkNodes(sdfAsset->getId(), numTargetPortId, constNum->getId(), constNode->getPorts()[0]->getId());
-    linkNodes(sdfAsset->getId(), numTargetPortId, timeNum->getId(), timeNode->getPorts()[0]->getId());
-    linkNodes(sdfAsset->getId(), gradTargetPortId, gradAsset->getId(), gradNode->getPorts()[0]->getId());
+    linkNodes(sdfAsset->getId(), numTargetPortId, constNum->getId(), constNum->getPorts()[0]->getId());
+    linkNodes(sdfAsset->getId(), numTargetPortId, timeNum->getId(), timeNum->getPorts()[0]->getId());
+    linkNodes(sdfAsset->getId(), gradTargetPortId, gradAsset->getId(), gradAsset->getPorts()[0]->getId());
 
     GetSdfBindingsCommand cmd;
     cmd.setInput(Polyglot::Node({
@@ -304,15 +294,8 @@ TEST_CASE("GetSdfBindingsCommand/ResolvesNestedSdfChildrenAndCombinedBounds")
     sphereB->setAABB(CADacomb::AABB3(glm::dvec3(-0.6), glm::dvec3(0.6)));
     database.getProject().addAsset(sphereB);
 
-    auto parentNode  = parentSdf->getSceneNode().lock();
-    auto sphereANode = sphereA->getSceneNode().lock();
-    auto sphereBNode = sphereB->getSceneNode().lock();
-    REQUIRE(parentNode != nullptr);
-    REQUIRE(sphereANode != nullptr);
-    REQUIRE(sphereBNode != nullptr);
-
     CADacomb::GUID parentSdfTargetPort;
-    for (const auto& port : parentNode->getPorts())
+    for (const auto& port : parentSdf->getPorts())
     {
         if (port->getType() == "Sdf" && port->getGender() == CADacomb::SceneGraph::PortGender::Female)
         {
@@ -320,7 +303,7 @@ TEST_CASE("GetSdfBindingsCommand/ResolvesNestedSdfChildrenAndCombinedBounds")
         }
     }
     CADacomb::GUID sphereASourcePort;
-    for (const auto& port : sphereANode->getPorts())
+    for (const auto& port : sphereA->getPorts())
     {
         if (port->getType() == "Sdf" && port->getGender() == CADacomb::SceneGraph::PortGender::Male)
         {
@@ -328,7 +311,7 @@ TEST_CASE("GetSdfBindingsCommand/ResolvesNestedSdfChildrenAndCombinedBounds")
         }
     }
     CADacomb::GUID sphereBSourcePort;
-    for (const auto& port : sphereBNode->getPorts())
+    for (const auto& port : sphereB->getPorts())
     {
         if (port->getType() == "Sdf" && port->getGender() == CADacomb::SceneGraph::PortGender::Male)
         {
@@ -343,11 +326,11 @@ TEST_CASE("GetSdfBindingsCommand/ResolvesNestedSdfChildrenAndCombinedBounds")
     REQUIRE(graph != nullptr);
     if (auto existingA = graph->getParentAttachment(sphereA->getId()).lock())
     {
-        database.getProject().getAssetRegistry().disconnect(existingA->getId());
+        graph->disconnect(existingA->getId());
     }
     if (auto existingB = graph->getParentAttachment(sphereB->getId()).lock())
     {
-        database.getProject().getAssetRegistry().disconnect(existingB->getId());
+        graph->disconnect(existingB->getId());
     }
 
     CADacomb::SceneGraph::PortConnection connA;
@@ -357,7 +340,7 @@ TEST_CASE("GetSdfBindingsCommand/ResolvesNestedSdfChildrenAndCombinedBounds")
     connA.setParentPortId(parentSdfTargetPort);
     connA.setChildNodeId(sphereA->getId());
     connA.setChildPortId(sphereASourcePort);
-    REQUIRE(database.getProject().getAssetRegistry().connect(connA));
+    REQUIRE(graph->connect(connA));
 
     CADacomb::SceneGraph::PortConnection connB;
     connB.setId(CADacomb::GUID::random());
@@ -367,7 +350,7 @@ TEST_CASE("GetSdfBindingsCommand/ResolvesNestedSdfChildrenAndCombinedBounds")
     connB.setChildNodeId(sphereB->getId());
     connB.setChildPortId(sphereBSourcePort);
     connB.setLocalOffset(glm::translate(glm::dmat4(1.0), glm::dvec3(2.0, 0.0, 0.0)));
-    REQUIRE(database.getProject().getAssetRegistry().connect(connB));
+    REQUIRE(graph->connect(connB));
 
     CHECK_FALSE(parentSdf->isAttachedSdfChild(database.getProject()));
     CHECK(sphereA->isAttachedSdfChild(database.getProject()));

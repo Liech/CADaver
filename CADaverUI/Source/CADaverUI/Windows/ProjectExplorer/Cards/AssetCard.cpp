@@ -56,8 +56,9 @@ std::vector<std::unique_ptr<PortTag>> AssetCard::getPortTags() const
     })
                            .toJson();
 
-    static const CADacomb::SceneGraph::PortFactory portFactory = CadaverPorts::createPortFactory();
-    std::vector<std::unique_ptr<PortTag>>          tags;
+    CadaverPorts::registerPorts();
+    CADacomb::SceneGraph::PortFactory&    portFactory = CADacomb::SceneGraph::PortFactory::instance();
+    std::vector<std::unique_ptr<PortTag>> tags;
     for (const nlohmann::json& portJson : res.at("ports"))
     {
         std::shared_ptr<CADacomb::SceneGraph::Port> port = portFactory.fromJson(portJson);
@@ -84,7 +85,8 @@ void AssetCard::refreshCachedPorts()
                                 .toJson();
     if (portsRes.value("type", std::string()) == "GetNodePorts")
     {
-        static const CADacomb::SceneGraph::PortFactory portFactory = CadaverPorts::createPortFactory();
+        CadaverPorts::registerPorts();
+        CADacomb::SceneGraph::PortFactory& portFactory = CADacomb::SceneGraph::PortFactory::instance();
         for (const nlohmann::json& portJson : portsRes.at("ports"))
         {
             std::shared_ptr<CADacomb::SceneGraph::Port> port = portFactory.fromJson(portJson);
@@ -449,7 +451,8 @@ void AssetCard::handleDropOnNode(const CADacomb::GUID& draggedNodeId) const
         return;
     }
 
-    CADacomb::SceneGraph::PortFactory                        portFactory = CadaverPorts::createPortFactory();
+    CadaverPorts::registerPorts();
+    CADacomb::SceneGraph::PortFactory&                       portFactory = CADacomb::SceneGraph::PortFactory::instance();
     std::vector<std::shared_ptr<CADacomb::SceneGraph::Port>> targetPorts;
     std::vector<std::shared_ptr<CADacomb::SceneGraph::Port>> draggedPorts;
     for (const nlohmann::json& portJson : targetPortsRes.at("ports"))
@@ -506,7 +509,8 @@ void AssetCard::handlePortDropOnNode(const CADacomb::GUID& draggedNodeId, const 
         return;
     }
 
-    CADacomb::SceneGraph::PortFactory           portFactory = CadaverPorts::createPortFactory();
+    CadaverPorts::registerPorts();
+    CADacomb::SceneGraph::PortFactory&          portFactory = CADacomb::SceneGraph::PortFactory::instance();
     std::shared_ptr<CADacomb::SceneGraph::Port> draggedPort;
     for (const nlohmann::json& portJson : draggedPortsRes.at("ports"))
     {

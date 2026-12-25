@@ -1,7 +1,6 @@
 ﻿#include "Workspace/Project/SetAssetVisibilityCommand.h"
 
 #include "CADacomb/Scene/SceneGraph/SceneGraph.h"
-#include "CADacomb/Scene/SceneGraph/SceneNode.h"
 #include "CADacomb/Scene/SceneGraph/PortConnection.h"
 #include "Core/Database/Asset.h"
 #include "Core/Database/Database.h"
@@ -204,24 +203,22 @@ TEST_CASE("SetAssetVisibilityCommand/RecursiveUpdatesSubtree")
     database.getProject().addAsset(parentAsset);
     database.getProject().addAsset(childAsset);
 
-    CADacomb::Scene::AssetRegistry&                         registry = database.getProject().getAssetRegistry();
-    std::shared_ptr<const CADacomb::SceneGraph::SceneGraph> graph    = registry.getSceneGraph().lock();
+    std::shared_ptr<CADacomb::SceneGraph::SceneGraph> graph = database.getProject().getSceneGraph().lock();
 
     auto           parentBasePort   = std::make_unique<CADacomb::SceneGraph::BasePort>();
     CADacomb::GUID parentBasePortId = parentBasePort->getId();
-    REQUIRE(registry.addPort(parentAsset->getId(), std::move(parentBasePort)));
+    parentAsset->addPort(std::move(parentBasePort));
 
     std::shared_ptr<const CADacomb::SceneGraph::PortConnection> childRootAttach = graph->getParentAttachment(childAsset->getId()).lock();
-    REQUIRE(registry.disconnect(childRootAttach->getId()));
+    REQUIRE(graph->disconnect(childRootAttach->getId()));
 
-    std::shared_ptr<const CADacomb::SceneGraph::SceneNode> childNode = childAsset->getSceneNode().lock();
-    CADacomb::SceneGraph::PortConnection                   attachConn;
+    CADacomb::SceneGraph::PortConnection attachConn;
     attachConn.setMode(CADacomb::SceneGraph::ConnectionMode::Attach);
     attachConn.setParentNodeId(parentAsset->getId());
     attachConn.setParentPortId(parentBasePortId);
     attachConn.setChildNodeId(childAsset->getId());
-    attachConn.setChildPortId(childNode->getPorts()[0]->getId());
-    REQUIRE(registry.connect(attachConn));
+    attachConn.setChildPortId(childAsset->getPorts()[0]->getId());
+    REQUIRE(graph->connect(attachConn));
 
     SetAssetVisibilityCommand cmd;
     cmd.setInput(Polyglot::Node({

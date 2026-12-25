@@ -16,4 +16,11 @@ class SkeletonTargetPort : public CADacomb::SceneGraph::Port
     size_t                           getMaxAttachments() const override;
     size_t                           getMaxLinks() const override;
     glm::dmat4                       portToMatrix(const std::vector<double>& parameters) const override;
+    bool                             isCompatibleWith(const CADacomb::SceneGraph::Port& other) const override;
+
+    size_t getRequiredJointCount() const;
+    void   setRequiredJointCount(size_t count);
+
+  private:
+    size_t requiredJointCount = 0;
 };

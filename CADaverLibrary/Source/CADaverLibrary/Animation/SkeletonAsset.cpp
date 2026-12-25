@@ -10,7 +10,12 @@
 #include <glm/gtc/quaternion.hpp>
 #include <stdexcept>
 
-SkeletonAsset::SkeletonAsset() {}
+SkeletonAsset::SkeletonAsset()
+{
+    addPort(std::make_unique<SkeletonSourcePort>());
+    addPort(std::make_unique<AnimationTargetPort>());
+    syncPortMetrics();
+}
 
 SkeletonAsset::~SkeletonAsset() {}
 
@@ -24,12 +29,15 @@ std::string SkeletonAsset::getDescription() const
     return "Asset: Skeleton\nPurpose: Skeletal joint hierarchy. Spatial asset representing a hierarchy of bones with Base, Skeleton and Animation ports. Can be animated by an AnimationResource and drive skinned triangulations.";
 }
 
-std::vector<std::unique_ptr<CADacomb::SceneGraph::Port>> SkeletonAsset::createPorts() const
+void SkeletonAsset::syncPortMetrics()
 {
-    std::vector<std::unique_ptr<CADacomb::SceneGraph::Port>> ports;
-    ports.push_back(std::make_unique<SkeletonSourcePort>());
-    ports.push_back(std::make_unique<AnimationTargetPort>());
-    return ports;
+    for (const std::shared_ptr<CADacomb::SceneGraph::Port>& port : getPorts())
+    {
+        if (auto skelPort = std::dynamic_pointer_cast<SkeletonSourcePort>(port))
+        {
+            skelPort->setJointCount(skeleton.getJointCount());
+        }
+    }
 }
 
 size_t SkeletonAsset::getSizeInBytes() const
@@ -50,6 +58,7 @@ CADacomb::Animation::Skeleton& SkeletonAsset::getSkeleton()
 void SkeletonAsset::setSkeleton(const CADacomb::Animation::Skeleton& newSkeleton)
 {
     skeleton = newSkeleton;
+    syncPortMetrics();
     markModified();
 }
 
@@ -126,5 +135,6 @@ void SkeletonAsset::fromJson(const nlohmann::json& json, const CADacomb::Resourc
     }
 
     skeleton = std::move(loadedSkeleton);
+    syncPortMetrics();
     markModified();
 }

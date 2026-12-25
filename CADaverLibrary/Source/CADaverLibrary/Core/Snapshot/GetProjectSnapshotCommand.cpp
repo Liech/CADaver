@@ -3,7 +3,6 @@
 #include "CADacomb/Scene/SceneGraph/Port/Port.h"
 #include "CADacomb/Scene/SceneGraph/PortConnection.h"
 #include "CADacomb/Scene/SceneGraph/SceneGraph.h"
-#include "CADacomb/Scene/SceneGraph/SceneNode.h"
 #include "Core/Database/Asset.h"
 #include "Core/Database/Database.h"
 #include "Core/Snapshot/AssetSnapshot.h"
@@ -61,11 +60,11 @@ Polyglot::Node GetProjectSnapshotCommand::execute(Database& database)
 
     if (graph)
     {
-        std::shared_ptr<const CADacomb::SceneGraph::SceneNode> rootNode = graph->getRootNode().lock();
-        if (rootNode)
+        std::shared_ptr<const CADacomb::Scene::Asset> rootAsset = graph->getAssets().getAsset(project.getRootAssetId()).lock();
+        if (rootAsset)
         {
-            snapshot.setRootNodeId(rootNode->getId());
-            for (const std::shared_ptr<CADacomb::SceneGraph::Port>& port : rootNode->getPorts())
+            snapshot.setRootNodeId(rootAsset->getId());
+            for (const std::shared_ptr<CADacomb::SceneGraph::Port>& port : rootAsset->getPorts())
             {
                 if (port)
                 {
@@ -100,18 +99,11 @@ Polyglot::Node GetProjectSnapshotCommand::execute(Database& database)
         assetSnapshot.setVisible(asset->getVisible());
         assetSnapshot.setSelected(selection.isSelected(asset->getId()));
 
-        if (graph)
+        for (const std::shared_ptr<CADacomb::SceneGraph::Port>& port : asset->getPorts())
         {
-            std::shared_ptr<const CADacomb::SceneGraph::SceneNode> node = graph->getNode(asset->getId()).lock();
-            if (node)
+            if (port)
             {
-                for (const std::shared_ptr<CADacomb::SceneGraph::Port>& port : node->getPorts())
-                {
-                    if (port)
-                    {
-                        assetSnapshot.addPort(PortSnapshot::fromPort(*port));
-                    }
-                }
+                assetSnapshot.addPort(PortSnapshot::fromPort(*port));
             }
         }
 

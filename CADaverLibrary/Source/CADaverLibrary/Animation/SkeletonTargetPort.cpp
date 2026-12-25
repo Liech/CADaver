@@ -1,4 +1,5 @@
 ﻿#include "Animation/SkeletonTargetPort.h"
+#include "Animation/SkeletonSourcePort.h"
 
 SkeletonTargetPort::SkeletonTargetPort()
 {
@@ -40,4 +41,25 @@ size_t SkeletonTargetPort::getMaxLinks() const
 glm::dmat4 SkeletonTargetPort::portToMatrix(const std::vector<double>&) const
 {
     return glm::dmat4(1.0);
+}
+
+bool SkeletonTargetPort::isCompatibleWith(const CADacomb::SceneGraph::Port& other) const
+{
+    if (!Port::isCompatibleWith(other))
+    {
+        return false;
+    }
+
+    const auto* source = dynamic_cast<const SkeletonSourcePort*>(&other);
+    return source != nullptr && requiredJointCount <= source->getJointCount();
+}
+
+size_t SkeletonTargetPort::getRequiredJointCount() const
+{
+    return requiredJointCount;
+}
+
+void SkeletonTargetPort::setRequiredJointCount(size_t count)
+{
+    requiredJointCount = count;
 }

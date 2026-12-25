@@ -1,9 +1,8 @@
 ﻿#include "Workspace/SceneGraph/Commands/UpdateConnectionParametersCommand.h"
 
 #include "CADacomb/Scene/SceneGraph/Port/Port.h"
-#include "CADacomb/Scene/SceneGraph/SceneGraph.h"
-#include "CADacomb/Scene/SceneGraph/SceneNode.h"
 #include "CADacomb/Scene/SceneGraph/PortConnection.h"
+#include "CADacomb/Scene/SceneGraph/SceneGraph.h"
 #include "Core/Database/Asset.h"
 #include "Core/Database/Database.h"
 #include "Core/Database/Project.h"
@@ -51,7 +50,7 @@ void UpdateConnectionParametersCommand::setInput(const Polyglot::Node& input)
 
 Polyglot::Node UpdateConnectionParametersCommand::execute(Database& database)
 {
-    std::shared_ptr<const CADacomb::SceneGraph::SceneGraph>     graph    = database.getProject().getSceneGraph().lock();
+    std::shared_ptr<CADacomb::SceneGraph::SceneGraph>           graph    = database.getProject().getSceneGraph().lock();
     std::shared_ptr<const CADacomb::SceneGraph::PortConnection> existing = graph->getConnection(connection).lock();
     if (!existing)
     {
@@ -62,7 +61,7 @@ Polyglot::Node UpdateConnectionParametersCommand::execute(Database& database)
     previousChildParameters  = existing->getChildParameters();
     childNode                = existing->getChildNodeId();
 
-    if (!database.getProject().getAssetRegistry().updateConnectionParameters(connection, parentParameters, childParameters))
+    if (!graph->updateConnectionParameters(connection, parentParameters, childParameters))
     {
         return createErrorResponse("InvalidParameters", "Connection parameters do not match port dimensions");
     }
@@ -77,12 +76,12 @@ bool UpdateConnectionParametersCommand::isUndoable() const
 
 void UpdateConnectionParametersCommand::undo(Database& database)
 {
-    database.getProject().getAssetRegistry().updateConnectionParameters(connection, previousParentParameters, previousChildParameters);
+    database.getProject().getSceneGraph().lock()->updateConnectionParameters(connection, previousParentParameters, previousChildParameters);
 }
 
 void UpdateConnectionParametersCommand::redo(Database& database)
 {
-    database.getProject().getAssetRegistry().updateConnectionParameters(connection, parentParameters, childParameters);
+    database.getProject().getSceneGraph().lock()->updateConnectionParameters(connection, parentParameters, childParameters);
 }
 
 size_t UpdateConnectionParametersCommand::getUndoSize() const
@@ -129,19 +128,16 @@ TEST_CASE("UpdateConnectionParametersCommand/UpdateUndoRedoAndMerge")
     database.getProject().addAsset(curve);
     database.getProject().addAsset(asset);
 
-    CADacomb::Scene::AssetRegistry&                         registry  = database.getProject().getAssetRegistry();
-    std::shared_ptr<const CADacomb::SceneGraph::SceneGraph> graph     = database.getProject().getSceneGraph().lock();
-    std::shared_ptr<const CADacomb::SceneGraph::SceneNode>  curveNode = curve->getSceneNode().lock();
-    std::shared_ptr<const CADacomb::SceneGraph::SceneNode>  assetNode = asset->getSceneNode().lock();
+    std::shared_ptr<CADacomb::SceneGraph::SceneGraph> graph = database.getProject().getSceneGraph().lock();
 
-    REQUIRE(registry.disconnect(graph->getParentAttachment(asset->getId()).lock()->getId()));
+    REQUIRE(graph->disconnect(graph->getParentAttachment(asset->getId()).lock()->getId()));
     CADacomb::SceneGraph::PortConnection attach;
     attach.setParentNodeId(curve->getId());
-    attach.setParentPortId(curveNode->getPorts()[2]->getId());
+    attach.setParentPortId(curve->getPorts()[2]->getId());
     attach.setParentParameters({ 0.0, 0.0 });
     attach.setChildNodeId(asset->getId());
-    attach.setChildPortId(assetNode->getPorts()[0]->getId());
-    REQUIRE(registry.connect(attach));
+    attach.setChildPortId(asset->getPorts()[0]->getId());
+    REQUIRE(graph->connect(attach));
 
     CADacomb::GUID mergeId = CADacomb::GUID::random();
 

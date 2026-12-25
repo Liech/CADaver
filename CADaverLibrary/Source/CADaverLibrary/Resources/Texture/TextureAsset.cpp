@@ -1,13 +1,26 @@
 ﻿#include "Resources/Texture/TextureAsset.h"
 #include <cassert>
 
+#include "CADacomb/Scene/SceneGraph/Port/BasePort.h"
+#include "CADacomb/Scene/SceneGraph/Port/OriginPort.h"
 #include "Resources/Texture/TextureTargetPort.h"
 #include <cassert>
 
 #include <cassert>
 #include <stdexcept>
 
-TextureAsset::TextureAsset() {}
+TextureAsset::TextureAsset()
+{
+    auto origin = std::make_shared<CADacomb::SceneGraph::OriginPort>();
+    origin->setName("Origin");
+    addPort(origin);
+
+    auto children = std::make_shared<CADacomb::SceneGraph::BasePort>();
+    children->setName("Children");
+    addPort(children);
+
+    addPort(std::make_unique<TextureTargetPort>());
+}
 
 TextureAsset::~TextureAsset() {}
 
@@ -19,13 +32,6 @@ std::string TextureAsset::getType() const
 std::string TextureAsset::getDescription() const
 {
     return "Asset: Texture\nPurpose: Textured 3D quad. Quad in world space that displays a linked TextureResource via a TextureTargetPort.";
-}
-
-std::vector<std::unique_ptr<CADacomb::SceneGraph::Port>> TextureAsset::createPorts() const
-{
-    std::vector<std::unique_ptr<CADacomb::SceneGraph::Port>> ports = Asset::createPorts();
-    ports.push_back(std::make_unique<TextureTargetPort>());
-    return ports;
 }
 
 const glm::dvec2& TextureAsset::getWorldSize() const
@@ -81,7 +87,7 @@ TEST_CASE("TextureAsset/PortsAndWorldSize")
     TextureAsset asset;
     CHECK(asset.getType() == "Texture");
 
-    std::vector<std::unique_ptr<CADacomb::SceneGraph::Port>> ports = asset.createPorts();
+    const std::vector<std::shared_ptr<CADacomb::SceneGraph::Port>>& ports = asset.getPorts();
     REQUIRE(ports.size() == 3);
     CHECK(ports[0]->getName() == "Origin");
     CHECK(ports[1]->getName() == "Children");

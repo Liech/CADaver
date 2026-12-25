@@ -16,4 +16,10 @@ class SkeletonSourcePort : public CADacomb::SceneGraph::Port
     size_t                           getMaxAttachments() const override;
     size_t                           getMaxLinks() const override;
     glm::dmat4                       portToMatrix(const std::vector<double>& parameters) const override;
+
+    size_t getJointCount() const;
+    void   setJointCount(size_t count);
+
+  private:
+    size_t jointCount = 0;
 };

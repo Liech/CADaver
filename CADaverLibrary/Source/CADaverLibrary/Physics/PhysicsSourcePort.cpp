@@ -1,4 +1,5 @@
 ﻿#include "Physics/PhysicsSourcePort.h"
+#include "Physics/PhysicsTargetPort.h"
 
 PhysicsSourcePort::PhysicsSourcePort()
 {
@@ -40,4 +41,30 @@ size_t PhysicsSourcePort::getMaxLinks() const
 glm::dmat4 PhysicsSourcePort::portToMatrix(const std::vector<double>&) const
 {
     return glm::dmat4(1.0);
+}
+
+bool PhysicsSourcePort::isCompatibleWith(const CADacomb::SceneGraph::Port& other) const
+{
+    if (!Port::isCompatibleWith(other))
+    {
+        return false;
+    }
+
+    if (!requiresSoftBodySupport)
+    {
+        return true;
+    }
+
+    const auto* target = dynamic_cast<const PhysicsTargetPort*>(&other);
+    return target != nullptr && target->getSupportsSoftBody();
+}
+
+bool PhysicsSourcePort::getRequiresSoftBodySupport() const
+{
+    return requiresSoftBodySupport;
+}
+
+void PhysicsSourcePort::setRequiresSoftBodySupport(bool requiresSupport)
+{
+    requiresSoftBodySupport = requiresSupport;
 }

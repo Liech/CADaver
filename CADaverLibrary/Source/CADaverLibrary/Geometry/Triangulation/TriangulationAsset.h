@@ -18,9 +18,8 @@ class TriangulationAsset : public Asset
     TriangulationAsset();
     virtual ~TriangulationAsset();
 
-    std::string                                              getType() const override;
+    std::string getType() const override;
     std::string getDescription() const override;
-    std::vector<std::unique_ptr<CADacomb::SceneGraph::Port>> createPorts() const override;
 
     const CADacomb::Triangulation& getTriangulation() const;
     CADacomb::Triangulation&       getTriangulation();
@@ -35,6 +34,8 @@ class TriangulationAsset : public Asset
     void           fromJson(const nlohmann::json& json, const CADacomb::ResourceStore& resourceStore) override;
 
   private:
+    void syncPortMetrics();
+
     std::unique_ptr<CADacomb::Triangulation> triangulation;
     glm::vec3                                meshColor = glm::vec3(0.75f, 0.78f, 0.82f);
 };

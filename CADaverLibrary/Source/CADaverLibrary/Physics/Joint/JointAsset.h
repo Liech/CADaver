@@ -16,11 +16,9 @@ class JointAsset : public Asset
     explicit JointAsset(CADacomb::Physics::JointPreset preset);
     virtual ~JointAsset();
 
-    std::string                                              getType() const override;
+    std::string getType() const override;
     std::string getDescription() const override;
-    std::vector<std::unique_ptr<CADacomb::SceneGraph::Port>> createPorts() const override;
-    bool                                                     canConnect(const CADacomb::SceneGraph::PortConnection& connection, const CADacomb::Scene::Asset& otherAsset) const override;
-    size_t                                                   getSizeInBytes() const override;
+    size_t      getSizeInBytes() const override;
 
     CADacomb::Physics::JointPreset getPreset() const;
     void                           setPreset(CADacomb::Physics::JointPreset preset);
@@ -35,6 +33,8 @@ class JointAsset : public Asset
     void           fromJson(const nlohmann::json& json, const CADacomb::ResourceStore& resourceStore) override;
 
   private:
+    void initializePorts();
+
     CADacomb::Physics::JointPreset    preset    = CADacomb::Physics::JointPreset::Fixed;
     CADacomb::Physics::JointSwingType swingType = CADacomb::Physics::JointSwingType::Pyramid;
     bool                              enabled   = true;

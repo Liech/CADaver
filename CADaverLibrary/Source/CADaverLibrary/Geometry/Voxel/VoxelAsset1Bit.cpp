@@ -3,6 +3,8 @@
 #include "CADacomb/Core/Binary/Storage/ResourceStore.h"
 
 #include "CADacomb/Geometry/Volume/SVO/SVOFile.h"
+#include "CADacomb/Scene/SceneGraph/Port/BasePort.h"
+#include "CADacomb/Scene/SceneGraph/Port/OriginPort.h"
 #include "Physics/PhysicsTargetPort.h"
 #include <cassert>
 
@@ -10,7 +12,18 @@
 #include <sstream>
 #include <stdexcept>
 
-VoxelAsset1Bit::VoxelAsset1Bit() {}
+VoxelAsset1Bit::VoxelAsset1Bit()
+{
+    auto origin = std::make_shared<CADacomb::SceneGraph::OriginPort>();
+    origin->setName("Origin");
+    addPort(origin);
+
+    auto children = std::make_shared<CADacomb::SceneGraph::BasePort>();
+    children->setName("Children");
+    addPort(children);
+
+    addPort(std::make_unique<PhysicsTargetPort>());
+}
 
 VoxelAsset1Bit::~VoxelAsset1Bit() {}
 
@@ -22,13 +35,6 @@ std::string VoxelAsset1Bit::getType() const
 std::string VoxelAsset1Bit::getDescription() const
 {
     return "Asset: Voxel1Bit\nPurpose: 1-bit binary voxel volume. Sparse voxel octree storing occupied/empty voxels (SVO of bool). Convertible to and from 8-bit voxels and other geometry.";
-}
-
-std::vector<std::unique_ptr<CADacomb::SceneGraph::Port>> VoxelAsset1Bit::createPorts() const
-{
-    std::vector<std::unique_ptr<CADacomb::SceneGraph::Port>> ports = Asset::createPorts();
-    ports.push_back(std::make_unique<PhysicsTargetPort>());
-    return ports;
 }
 
 uint32_t VoxelAsset1Bit::getDimension() const

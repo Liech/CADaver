@@ -12,4 +12,5 @@ class SingleBasePort : public CADacomb::SceneGraph::BasePort
     std::string getClassName() const override;
     size_t      getMaxAttachments() const override;
     size_t      getMaxLinks() const override;
+    size_t      getMaxConnections() const override;
 };

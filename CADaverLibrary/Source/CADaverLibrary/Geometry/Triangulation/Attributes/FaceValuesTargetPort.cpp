@@ -41,3 +41,13 @@ glm::dmat4 FaceValuesTargetPort::portToMatrix(const std::vector<double>&) const
 {
     return glm::dmat4(1.0);
 }
+
+size_t FaceValuesTargetPort::getFaceCount() const
+{
+    return faceCount;
+}
+
+void FaceValuesTargetPort::setFaceCount(size_t count)
+{
+    faceCount = count;
+}

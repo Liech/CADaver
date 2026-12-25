@@ -22,9 +22,8 @@ class CurveAsset : public Asset
     CurveAsset();
     virtual ~CurveAsset();
 
-    std::string                                              getType() const override;
+    std::string getType() const override;
     std::string getDescription() const override;
-    std::vector<std::unique_ptr<CADacomb::SceneGraph::Port>> createPorts() const override;
 
     CurveKind                      getCurveKind() const;
     const std::vector<glm::dvec3>& getControlPoints() const;

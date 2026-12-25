@@ -1,21 +1,20 @@
 ﻿#include "Geometry/Sdf/SdfAsset.h"
-#include <cassert>
-#include "CADacomb/Math/Formula/Formula.h"
 #include "CADacomb/Core/Util/AABB3.h"
-
+#include "CADacomb/Math/Formula/Formula.h"
 #include "CADacomb/Scene/SceneGraph/ConnectionMode.h"
+#include "CADacomb/Scene/SceneGraph/Port/BasePort.h"
+#include "CADacomb/Scene/SceneGraph/Port/OriginPort.h"
 #include "CADacomb/Scene/SceneGraph/Port/Port.h"
 #include "CADacomb/Scene/SceneGraph/PortConnection.h"
 #include "CADacomb/Scene/SceneGraph/SceneGraph.h"
-#include "CADacomb/Scene/SceneGraph/SceneNode.h"
-#include "Resources/Gradient/GradientAsset.h"
-#include "Resources/Number/ConstantNumberAsset.h"
-#include "Resources/Number/TimeNumberAsset.h"
-#include "Resources/Gradient/GradientTargetPort.h"
-#include "Resources/Number/NumberTargetPort.h"
+#include "Core/Database/Project.h"
 #include "Geometry/Sdf/SdfSourcePort.h"
 #include "Geometry/Sdf/SdfTargetPort.h"
-#include "Core/Database/Project.h"
+#include "Resources/Gradient/GradientAsset.h"
+#include "Resources/Gradient/GradientTargetPort.h"
+#include "Resources/Number/ConstantNumberAsset.h"
+#include "Resources/Number/NumberTargetPort.h"
+#include "Resources/Number/TimeNumberAsset.h"
 
 #include <algorithm>
 #include <cassert>
@@ -23,7 +22,21 @@
 #include <stdexcept>
 #include <utility>
 
-SdfAsset::SdfAsset() {}
+SdfAsset::SdfAsset()
+{
+    auto origin = std::make_shared<CADacomb::SceneGraph::OriginPort>();
+    origin->setName("Origin");
+    addPort(origin);
+
+    auto children = std::make_shared<CADacomb::SceneGraph::BasePort>();
+    children->setName("Children");
+    addPort(children);
+
+    addPort(std::make_unique<SdfSourcePort>());
+    addPort(std::make_unique<SdfTargetPort>());
+    addPort(std::make_unique<NumberTargetPort>());
+    addPort(std::make_unique<GradientTargetPort>());
+}
 
 SdfAsset::~SdfAsset() {}
 
@@ -35,16 +48,6 @@ std::string SdfAsset::getType() const
 std::string SdfAsset::getDescription() const
 {
     return "Asset: Sdf\nPurpose: Signed distance field defined by a formula. Wraps a signed distance function with optional linked Number and Gradient uniform ports. Can be converted to meshes (STL) or voxels (SVO).";
-}
-
-std::vector<std::unique_ptr<CADacomb::SceneGraph::Port>> SdfAsset::createPorts() const
-{
-    std::vector<std::unique_ptr<CADacomb::SceneGraph::Port>> ports = Asset::createPorts();
-    ports.push_back(std::make_unique<SdfSourcePort>());
-    ports.push_back(std::make_unique<SdfTargetPort>());
-    ports.push_back(std::make_unique<NumberTargetPort>());
-    ports.push_back(std::make_unique<GradientTargetPort>());
-    return ports;
 }
 
 size_t SdfAsset::getSizeInBytes() const
@@ -110,13 +113,6 @@ CADacomb::Sdf SdfAsset::resolveSdfInternal(const Project& project, double curren
         return resolved;
     }
 
-    std::shared_ptr<const CADacomb::SceneGraph::SceneNode> myNode = graph->getNode(getId()).lock();
-    if (!myNode)
-    {
-        visited.erase(myIdStr);
-        return resolved;
-    }
-
     std::vector<std::pair<std::string, std::shared_ptr<const Asset>>>    numberSources;
     std::vector<std::pair<std::string, std::shared_ptr<const Asset>>>    gradientSources;
     std::vector<std::pair<std::string, std::shared_ptr<const SdfAsset>>> sdfChildren;
@@ -133,7 +129,7 @@ CADacomb::Sdf SdfAsset::resolveSdfInternal(const Project& project, double curren
         {
             if (conn->getParentNodeId() == getId())
             {
-                std::shared_ptr<const CADacomb::SceneGraph::Port> parentPort = myNode->getPort(conn->getParentPortId()).lock();
+                std::shared_ptr<const CADacomb::SceneGraph::Port> parentPort = getPort(conn->getParentPortId()).lock();
                 if (parentPort && parentPort->getType() == "Sdf")
                 {
                     auto childSdf = std::dynamic_pointer_cast<const SdfAsset>(project.getAsset(conn->getChildNodeId()));
@@ -168,7 +164,7 @@ CADacomb::Sdf SdfAsset::resolveSdfInternal(const Project& project, double curren
             continue;
         }
 
-        std::shared_ptr<const CADacomb::SceneGraph::Port> myPort = myNode->getPort(myPortId).lock();
+        std::shared_ptr<const CADacomb::SceneGraph::Port> myPort = getPort(myPortId).lock();
         if (!myPort)
         {
             continue;
@@ -254,13 +250,6 @@ CADacomb::AABB3 SdfAsset::resolveCombinedAABBInternal(const Project& project, st
         return combined;
     }
 
-    std::shared_ptr<const CADacomb::SceneGraph::SceneNode> myNode = graph->getNode(getId()).lock();
-    if (!myNode)
-    {
-        visited.erase(myIdStr);
-        return combined;
-    }
-
     glm::dmat4 invMyWorld = glm::inverse(getWorldTransform());
     for (const std::weak_ptr<const CADacomb::SceneGraph::PortConnection>& weakConn : graph->getConnections(getId()))
     {
@@ -270,7 +259,7 @@ CADacomb::AABB3 SdfAsset::resolveCombinedAABBInternal(const Project& project, st
             continue;
         }
 
-        std::shared_ptr<const CADacomb::SceneGraph::Port> parentPort = myNode->getPort(conn->getParentPortId()).lock();
+        std::shared_ptr<const CADacomb::SceneGraph::Port> parentPort = getPort(conn->getParentPortId()).lock();
         if (!parentPort || parentPort->getType() != "Sdf")
         {
             continue;
@@ -312,12 +301,6 @@ bool SdfAsset::isAttachedSdfChild(const Project& project) const
         return false;
     }
 
-    std::shared_ptr<const CADacomb::SceneGraph::SceneNode> myNode = graph->getNode(getId()).lock();
-    if (!myNode)
-    {
-        return false;
-    }
-
     for (const std::weak_ptr<const CADacomb::SceneGraph::PortConnection>& weakConn : graph->getConnections(getId()))
     {
         std::shared_ptr<const CADacomb::SceneGraph::PortConnection> conn = weakConn.lock();
@@ -326,7 +309,7 @@ bool SdfAsset::isAttachedSdfChild(const Project& project) const
             continue;
         }
 
-        std::shared_ptr<const CADacomb::SceneGraph::Port> childPort = myNode->getPort(conn->getChildPortId()).lock();
+        std::shared_ptr<const CADacomb::SceneGraph::Port> childPort = getPort(conn->getChildPortId()).lock();
         if (childPort && childPort->getType() == "Sdf")
         {
             return true;
@@ -358,12 +341,6 @@ void SdfAsset::collectLinkedInputAssetIds(const Project& project, std::unordered
         return;
     }
 
-    std::shared_ptr<const CADacomb::SceneGraph::SceneNode> myNode = graph->getNode(getId()).lock();
-    if (!myNode)
-    {
-        return;
-    }
-
     for (const std::weak_ptr<const CADacomb::SceneGraph::PortConnection>& weakConn : graph->getConnections(getId()))
     {
         std::shared_ptr<const CADacomb::SceneGraph::PortConnection> conn = weakConn.lock();
@@ -376,7 +353,7 @@ void SdfAsset::collectLinkedInputAssetIds(const Project& project, std::unordered
         {
             if (conn->getParentNodeId() == getId())
             {
-                std::shared_ptr<const CADacomb::SceneGraph::Port> parentPort = myNode->getPort(conn->getParentPortId()).lock();
+                std::shared_ptr<const CADacomb::SceneGraph::Port> parentPort = getPort(conn->getParentPortId()).lock();
                 if (parentPort && parentPort->getType() == "Sdf")
                 {
                     auto childSdf = std::dynamic_pointer_cast<const SdfAsset>(project.getAsset(conn->getChildNodeId()));
@@ -412,7 +389,7 @@ void SdfAsset::collectLinkedInputAssetIds(const Project& project, std::unordered
             continue;
         }
 
-        std::shared_ptr<const CADacomb::SceneGraph::Port> myPort = myNode->getPort(myPortId).lock();
+        std::shared_ptr<const CADacomb::SceneGraph::Port> myPort = getPort(myPortId).lock();
         if (myPort && (myPort->getType() == "Number" || myPort->getType() == "Gradient"))
         {
             if (visited.insert(otherNodeId.toString()).second)

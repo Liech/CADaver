@@ -43,3 +43,13 @@ glm::dmat4 SkeletonSourcePort::portToMatrix(const std::vector<double>&) const
 {
     return glm::dmat4(1.0);
 }
+
+size_t SkeletonSourcePort::getJointCount() const
+{
+    return jointCount;
+}
+
+void SkeletonSourcePort::setJointCount(size_t count)
+{
+    jointCount = count;
+}

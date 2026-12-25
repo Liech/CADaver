@@ -1,11 +1,10 @@
 ﻿#include "Workspace/SceneGraph/Commands/CreateNodeCommand.h"
 
-#include "CADacomb/Scene/SceneGraph/PortConnection.h"
 #include "CADacomb/Scene/SceneGraph/Port/Port.h"
+#include "CADacomb/Scene/SceneGraph/PortConnection.h"
 #include "CADacomb/Scene/SceneGraph/SceneGraph.h"
-#include "CADacomb/Scene/SceneGraph/SceneNode.h"
-#include "Workspace/SceneGraph/NodeAsset.h"
 #include "Core/Database/Database.h"
+#include "Workspace/SceneGraph/NodeAsset.h"
 
 CreateNodeCommand::CreateNodeCommand() {}
 
@@ -93,17 +92,15 @@ void CreateNodeCommand::attachToParent(Database& database) const
         return;
     }
 
-    CADacomb::Scene::AssetRegistry&                         registry   = database.getProject().getAssetRegistry();
-    std::shared_ptr<const CADacomb::SceneGraph::SceneGraph> graph      = registry.getSceneGraph().lock();
-    std::shared_ptr<const CADacomb::SceneGraph::SceneNode>  parentNode = graph->getNode(parent).lock();
-    std::shared_ptr<const CADacomb::SceneGraph::SceneNode>  childNode  = graph->getNode(createdAsset->getId()).lock();
-    if (!parentNode || !childNode)
+    std::shared_ptr<CADacomb::SceneGraph::SceneGraph> graph       = database.getProject().getSceneGraph().lock();
+    std::shared_ptr<const CADacomb::Scene::Asset>     parentAsset = graph->getAssets().getAsset(parent).lock();
+    if (!parentAsset)
     {
         return;
     }
 
     std::shared_ptr<CADacomb::SceneGraph::Port> parentPort;
-    for (const std::shared_ptr<CADacomb::SceneGraph::Port>& port : parentNode->getPorts())
+    for (const std::shared_ptr<CADacomb::SceneGraph::Port>& port : parentAsset->getPorts())
     {
         if (port->getType() == "Base" && port->getGender() == CADacomb::SceneGraph::PortGender::Female)
         {
@@ -113,7 +110,7 @@ void CreateNodeCommand::attachToParent(Database& database) const
     }
 
     CADacomb::GUID childPortId;
-    for (const std::shared_ptr<CADacomb::SceneGraph::Port>& port : childNode->getPorts())
+    for (const std::shared_ptr<CADacomb::SceneGraph::Port>& port : createdAsset->getPorts())
     {
         if (port->getType() == "Base" && port->getGender() == CADacomb::SceneGraph::PortGender::Male)
         {
@@ -132,7 +129,7 @@ void CreateNodeCommand::attachToParent(Database& database) const
         std::shared_ptr<const CADacomb::SceneGraph::PortConnection> existing = weakConn.lock();
         if (existing && existing->getMode() == CADacomb::SceneGraph::ConnectionMode::Attach && existing->getChildNodeId() == createdAsset->getId())
         {
-            registry.disconnect(existing->getId());
+            graph->disconnect(existing->getId());
         }
     }
 
@@ -143,7 +140,7 @@ void CreateNodeCommand::attachToParent(Database& database) const
     connection.setParentParameters(parentPort->getDefaultParameters());
     connection.setChildNodeId(createdAsset->getId());
     connection.setChildPortId(childPortId);
-    registry.connect(connection);
+    graph->connect(connection);
 }
 
 #ifdef ISTESTPROJECT

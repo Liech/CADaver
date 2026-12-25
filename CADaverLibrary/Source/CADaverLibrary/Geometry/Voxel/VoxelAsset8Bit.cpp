@@ -3,6 +3,8 @@
 #include "CADacomb/Core/Binary/Storage/ResourceStore.h"
 
 #include "CADacomb/Geometry/Volume/SVO/SVOFile.h"
+#include "CADacomb/Scene/SceneGraph/Port/BasePort.h"
+#include "CADacomb/Scene/SceneGraph/Port/OriginPort.h"
 #include "Resources/ColorTable/ColorTableTargetPort.h"
 #include <cassert>
 
@@ -10,7 +12,18 @@
 #include <sstream>
 #include <stdexcept>
 
-VoxelAsset8Bit::VoxelAsset8Bit() {}
+VoxelAsset8Bit::VoxelAsset8Bit()
+{
+    auto origin = std::make_shared<CADacomb::SceneGraph::OriginPort>();
+    origin->setName("Origin");
+    addPort(origin);
+
+    auto children = std::make_shared<CADacomb::SceneGraph::BasePort>();
+    children->setName("Children");
+    addPort(children);
+
+    addPort(std::make_unique<ColorTableTargetPort>());
+}
 
 VoxelAsset8Bit::~VoxelAsset8Bit() {}
 
@@ -22,13 +35,6 @@ std::string VoxelAsset8Bit::getType() const
 std::string VoxelAsset8Bit::getDescription() const
 {
     return "Asset: Voxel8Bit\nPurpose: 8-bit indexed voxel volume. Sparse voxel octree storing an 8-bit value per voxel (SVO of uint8), typically color table indices for multi-colored volumes.";
-}
-
-std::vector<std::unique_ptr<CADacomb::SceneGraph::Port>> VoxelAsset8Bit::createPorts() const
-{
-    std::vector<std::unique_ptr<CADacomb::SceneGraph::Port>> ports = Asset::createPorts();
-    ports.push_back(std::make_unique<ColorTableTargetPort>());
-    return ports;
 }
 
 uint32_t VoxelAsset8Bit::getDimension() const

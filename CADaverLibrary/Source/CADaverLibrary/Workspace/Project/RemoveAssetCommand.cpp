@@ -1,7 +1,6 @@
 ﻿#include "Workspace/Project/RemoveAssetCommand.h"
 
 #include "CADacomb/Scene/SceneGraph/SceneGraph.h"
-#include "CADacomb/Scene/SceneGraph/SceneNode.h"
 #include "CADacomb/Scene/SceneGraph/Port/PortFactory.h"
 #include "CADacomb/Scene/SceneGraph/PortConnection.h"
 #include "Core/Database/Asset.h"
@@ -54,8 +53,8 @@ Polyglot::Node RemoveAssetCommand::execute(Database& database)
         return createErrorResponse("AssetNotFound", "Asset not found: " + assetGuid.toString());
     }
 
-    CADacomb::Scene::AssetRegistry&                         registry = database.getProject().getAssetRegistry();
-    std::shared_ptr<const CADacomb::SceneGraph::SceneGraph> graph    = registry.getSceneGraph().lock();
+    CADacomb::Scene::AssetRegistry&                   registry = database.getProject().getAssetRegistry();
+    std::shared_ptr<CADacomb::SceneGraph::SceneGraph> graph    = database.getProject().getSceneGraph().lock();
 
     removedAssetIds = collectSubtree(*graph, assetGuid);
     removedAssets.clear();
@@ -70,7 +69,7 @@ Polyglot::Node RemoveAssetCommand::execute(Database& database)
         }
     }
 
-    undoSnapshot = registry.createUndoSnapshot({});
+    undoSnapshot = CADacomb::Scene::UndoSnapshot::capture(registry, *graph, {});
 
     for (const CADacomb::GUID& id : removedAssetIds)
     {
@@ -91,15 +90,18 @@ void RemoveAssetCommand::undo(Database& database)
 {
     if (!removedAssetIds.empty())
     {
-        CADacomb::Scene::AssetRegistry& registry = database.getProject().getAssetRegistry();
+        CADacomb::Scene::AssetRegistry&                   registry = database.getProject().getAssetRegistry();
+        std::shared_ptr<CADacomb::SceneGraph::SceneGraph> graph    = database.getProject().getSceneGraph().lock();
         for (const std::shared_ptr<Asset>& asset : removedAssets)
         {
+            asset->setSceneGraph(graph);
             registry.addAsset(asset);
         }
 
-        CadaverAssetFactory               assetFactory;
-        CADacomb::SceneGraph::PortFactory portFactory = CadaverPorts::createPortFactory();
-        registry.restoreUndoSnapshot(undoSnapshot, assetFactory, portFactory);
+        CadaverAssetFactory::registerAssets();
+        CadaverPorts::registerPorts();
+        undoSnapshot.restore(registry, graph);
+        database.getProject().bindSceneGraphToAssets();
     }
 }
 
@@ -152,27 +154,25 @@ TEST_CASE("RemoveAssetCommand/UndoRestoresWorldTransformAndSubtree")
     database.getProject().addAsset(parentAsset);
     database.getProject().addAsset(childAsset);
 
-    CADacomb::Scene::AssetRegistry&                         registry = database.getProject().getAssetRegistry();
-    std::shared_ptr<const CADacomb::SceneGraph::SceneGraph> graph    = registry.getSceneGraph().lock();
+    std::shared_ptr<CADacomb::SceneGraph::SceneGraph> graph = database.getProject().getSceneGraph().lock();
 
     std::shared_ptr<const CADacomb::SceneGraph::PortConnection> parentRootAttach = graph->getParentAttachment(parentAsset->getId()).lock();
-    REQUIRE(registry.updateConnectionLocalOffset(parentRootAttach->getId(), targetTransform));
+    REQUIRE(graph->updateConnectionLocalOffset(parentRootAttach->getId(), targetTransform));
 
     auto           parentBasePort   = std::make_unique<CADacomb::SceneGraph::BasePort>();
     CADacomb::GUID parentBasePortId = parentBasePort->getId();
-    REQUIRE(registry.addPort(parentAsset->getId(), std::move(parentBasePort)));
+    parentAsset->addPort(std::move(parentBasePort));
 
     std::shared_ptr<const CADacomb::SceneGraph::PortConnection> childRootAttach = graph->getParentAttachment(childAsset->getId()).lock();
-    REQUIRE(registry.disconnect(childRootAttach->getId()));
+    REQUIRE(graph->disconnect(childRootAttach->getId()));
 
-    std::shared_ptr<const CADacomb::SceneGraph::SceneNode> childNode = childAsset->getSceneNode().lock();
-    CADacomb::SceneGraph::PortConnection                   attachConn;
+    CADacomb::SceneGraph::PortConnection attachConn;
     attachConn.setMode(CADacomb::SceneGraph::ConnectionMode::Attach);
     attachConn.setParentNodeId(parentAsset->getId());
     attachConn.setParentPortId(parentBasePortId);
     attachConn.setChildNodeId(childAsset->getId());
-    attachConn.setChildPortId(childNode->getPorts()[0]->getId());
-    REQUIRE(registry.connect(attachConn));
+    attachConn.setChildPortId(childAsset->getPorts()[0]->getId());
+    REQUIRE(graph->connect(attachConn));
 
     RemoveAssetCommand cmd;
     cmd.setInput(Polyglot::Node({

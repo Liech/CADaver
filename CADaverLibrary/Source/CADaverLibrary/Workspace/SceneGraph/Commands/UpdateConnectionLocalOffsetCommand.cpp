@@ -48,7 +48,7 @@ void UpdateConnectionLocalOffsetCommand::setInput(const Polyglot::Node& input)
 
 Polyglot::Node UpdateConnectionLocalOffsetCommand::execute(Database& database)
 {
-    std::shared_ptr<const CADacomb::SceneGraph::SceneGraph>     graph    = database.getProject().getSceneGraph().lock();
+    std::shared_ptr<CADacomb::SceneGraph::SceneGraph>           graph    = database.getProject().getSceneGraph().lock();
     std::shared_ptr<const CADacomb::SceneGraph::PortConnection> existing = graph->getConnection(connection).lock();
     if (!existing)
     {
@@ -58,7 +58,7 @@ Polyglot::Node UpdateConnectionLocalOffsetCommand::execute(Database& database)
     previousLocalOffset = existing->getLocalOffset();
     childNode           = existing->getChildNodeId();
 
-    if (!database.getProject().getAssetRegistry().updateConnectionLocalOffset(connection, localOffset))
+    if (!graph->updateConnectionLocalOffset(connection, localOffset))
     {
         return createErrorResponse("ConnectionNotFound", "Connection not found: " + connection.toString());
     }
@@ -73,12 +73,12 @@ bool UpdateConnectionLocalOffsetCommand::isUndoable() const
 
 void UpdateConnectionLocalOffsetCommand::undo(Database& database)
 {
-    database.getProject().getAssetRegistry().updateConnectionLocalOffset(connection, previousLocalOffset);
+    database.getProject().getSceneGraph().lock()->updateConnectionLocalOffset(connection, previousLocalOffset);
 }
 
 void UpdateConnectionLocalOffsetCommand::redo(Database& database)
 {
-    database.getProject().getAssetRegistry().updateConnectionLocalOffset(connection, localOffset);
+    database.getProject().getSceneGraph().lock()->updateConnectionLocalOffset(connection, localOffset);
 }
 
 size_t UpdateConnectionLocalOffsetCommand::getUndoSize() const

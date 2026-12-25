@@ -2,7 +2,6 @@
 
 #include "CADacomb/Scene/SceneGraph/ConnectionMode.h"
 #include "CADacomb/Scene/SceneGraph/SceneGraph.h"
-#include "CADacomb/Scene/SceneGraph/SceneNode.h"
 #include "CADacomb/Geometry/CAD/Interface/Topology/Solid.h"
 #include "CADacomb/Geometry/Triangle/Triangulation.h"
 #include "CADacomb/Scene/SceneGraph/Port/BasePort.h"
@@ -710,19 +709,17 @@ TEST_CASE("StepTimeCommand/AttachedJointChainUndoRedoPreservesTransforms")
     arm->setName("Arm");
     arm->setTriangulation(std::make_unique<CADacomb::Triangulation>(CADacomb::BaseShapeGenerator::box(1.0f, 1.0f, 1.0f)));
     db.getProject().addAsset(arm);
-    auto graph     = db.getProject().getSceneGraph().lock();
-    auto jointNode = graph->getNode(jointAsset->getId()).lock();
-    auto armNode   = graph->getNode(arm->getId()).lock();
-    db.getProject().getAssetRegistry().disconnect(graph->getParentAttachment(arm->getId()).lock()->getId());
+    auto graph = db.getProject().getSceneGraph().lock();
+    graph->disconnect(graph->getParentAttachment(arm->getId()).lock()->getId());
     CADacomb::SceneGraph::PortConnection jointToArm;
     jointToArm.setMode(CADacomb::SceneGraph::ConnectionMode::Attach);
     jointToArm.setParentNodeId(jointAsset->getId());
-    jointToArm.setParentPortId(jointNode->getPorts()[1]->getId());
+    jointToArm.setParentPortId(jointAsset->getPorts()[1]->getId());
     glm::dmat4 armLocalInitial = glm::translate(glm::dmat4(1.0), glm::dvec3(2.0, 0.0, 0.0));
     jointToArm.setLocalOffset(armLocalInitial);
     jointToArm.setChildNodeId(arm->getId());
-    jointToArm.setChildPortId(armNode->getPorts()[0]->getId());
-    REQUIRE(db.getProject().getAssetRegistry().connect(jointToArm));
+    jointToArm.setChildPortId(arm->getPorts()[0]->getId());
+    REQUIRE(graph->connect(jointToArm));
     CreateRigidBodyCommand armRbCmd;
     armRbCmd.setInput({
       {     "name",                 "ArmRB" },

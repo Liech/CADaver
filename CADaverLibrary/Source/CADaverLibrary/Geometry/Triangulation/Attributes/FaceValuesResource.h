@@ -14,11 +14,9 @@ class FaceValuesResource : public Asset
     FaceValuesResource();
     virtual ~FaceValuesResource();
 
-    std::string                                              getType() const override;
+    std::string getType() const override;
     std::string getDescription() const override;
-    std::vector<std::unique_ptr<CADacomb::SceneGraph::Port>> createPorts() const override;
-    bool                                                     canConnect(const CADacomb::SceneGraph::PortConnection& connection, const CADacomb::Scene::Asset& otherAsset) const override;
-    size_t                                                   getSizeInBytes() const override;
+    size_t      getSizeInBytes() const override;
 
     const std::vector<nlohmann::json>& getValues() const;
     void                               setValues(const std::vector<nlohmann::json>& values);
@@ -38,6 +36,8 @@ class FaceValuesResource : public Asset
     void           fromJson(const nlohmann::json& json, const CADacomb::ResourceStore& resourceStore) override;
 
   private:
+    void syncPortMetrics();
+
     std::vector<nlohmann::json> values;
     std::vector<uint32_t>       faceValueIndices;
     nlohmann::json              metadata;

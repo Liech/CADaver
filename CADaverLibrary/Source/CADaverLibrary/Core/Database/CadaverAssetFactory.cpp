@@ -32,40 +32,50 @@
 #include "Resources/Texture/TextureAsset.h"
 #include "Resources/VectorGraphics/VectorGraphicsAsset.h"
 
-CadaverAssetFactory::CadaverAssetFactory()
-{
-    registerAsset("AnimationResource", []() { return std::make_unique<AnimationResource>(); });
-    registerAsset("Cad", []() { return std::make_unique<CadAsset>(); });
-    registerAsset("ColorGradient", []() { return std::make_unique<ColorGradientAsset>(); });
-    registerAsset("ColorTableResource", []() { return std::make_unique<ColorTableResource>(); });
-    registerAsset("ConstantNumber", []() { return std::make_unique<ConstantNumberAsset>(); });
-    registerAsset("Curve", []() { return std::make_unique<CurveAsset>(); });
-    registerAsset("FaceValuesResource", []() { return std::make_unique<FaceValuesResource>(); });
-    registerAsset("Gradient", []() { return std::make_unique<GradientAsset>(); });
-    registerAsset("Joint", []() { return std::make_unique<JointAsset>(); });
-    registerAsset("JointBreakResource", []() { return std::make_unique<JointBreakResource>(); });
-    registerAsset("JointLimitResource", []() { return std::make_unique<JointLimitResource>(); });
-    registerAsset("JointMotorResource", []() { return std::make_unique<JointMotorResource>(); });
-    registerAsset("Node", []() { return std::make_unique<NodeAsset>(); });
-    registerAsset("RigidBodyResource", []() { return std::make_unique<RigidBodyResource>(); });
-    registerAsset("Sdf", []() { return std::make_unique<SdfAsset>(); });
-    registerAsset("CurveSdf", []() { return std::make_unique<CurveSdfAsset>(); });
-    registerAsset("Skeleton", []() { return std::make_unique<SkeletonAsset>(); });
-    registerAsset("SoftBodyResource", []() { return std::make_unique<SoftBodyResource>(); });
-    registerAsset("SplitCurve", []() { return std::make_unique<SplitCurveAsset>(); });
-    registerAsset("TextNote", []() { return std::make_unique<TextNoteAsset>(); });
-    registerAsset("Texture", []() { return std::make_unique<TextureAsset>(); });
-    registerAsset("TextureResource", []() { return std::make_unique<TextureResource>(); });
-    registerAsset("TimeNumber", []() { return std::make_unique<TimeNumberAsset>(); });
-    registerAsset("Triangulation", []() { return std::make_unique<TriangulationAsset>(); });
-    registerAsset("TriangulationSkinningResource", []() { return std::make_unique<TriangulationSkinningResource>(); });
-    registerAsset("UVResource", []() { return std::make_unique<UVResource>(); });
-    registerAsset("VectorGraphics", []() { return std::make_unique<VectorGraphicsAsset>(); });
-    registerAsset("Voxel1Bit", []() { return std::make_unique<VoxelAsset1Bit>(); });
-    registerAsset("Voxel8Bit", []() { return std::make_unique<VoxelAsset8Bit>(); });
-}
+#include <mutex>
+
+CadaverAssetFactory::CadaverAssetFactory() {}
 
 CadaverAssetFactory::~CadaverAssetFactory() {}
+
+void CadaverAssetFactory::registerAssets()
+{
+    static std::once_flag onceFlag;
+    std::call_once(onceFlag,
+                   []()
+                   {
+                       CADacomb::Scene::AssetFactory& factory = CADacomb::Scene::AssetFactory::instance();
+                       factory.registerAsset("AnimationResource", []() { return std::make_unique<AnimationResource>(); });
+                       factory.registerAsset("Cad", []() { return std::make_unique<CadAsset>(); });
+                       factory.registerAsset("ColorGradient", []() { return std::make_unique<ColorGradientAsset>(); });
+                       factory.registerAsset("ColorTableResource", []() { return std::make_unique<ColorTableResource>(); });
+                       factory.registerAsset("ConstantNumber", []() { return std::make_unique<ConstantNumberAsset>(); });
+                       factory.registerAsset("Curve", []() { return std::make_unique<CurveAsset>(); });
+                       factory.registerAsset("FaceValuesResource", []() { return std::make_unique<FaceValuesResource>(); });
+                       factory.registerAsset("Gradient", []() { return std::make_unique<GradientAsset>(); });
+                       factory.registerAsset("Joint", []() { return std::make_unique<JointAsset>(); });
+                       factory.registerAsset("JointBreakResource", []() { return std::make_unique<JointBreakResource>(); });
+                       factory.registerAsset("JointLimitResource", []() { return std::make_unique<JointLimitResource>(); });
+                       factory.registerAsset("JointMotorResource", []() { return std::make_unique<JointMotorResource>(); });
+                       factory.registerAsset("Node", []() { return std::make_unique<NodeAsset>(); });
+                       factory.registerAsset("RigidBodyResource", []() { return std::make_unique<RigidBodyResource>(); });
+                       factory.registerAsset("Sdf", []() { return std::make_unique<SdfAsset>(); });
+                       factory.registerAsset("CurveSdf", []() { return std::make_unique<CurveSdfAsset>(); });
+                       factory.registerAsset("Skeleton", []() { return std::make_unique<SkeletonAsset>(); });
+                       factory.registerAsset("SoftBodyResource", []() { return std::make_unique<SoftBodyResource>(); });
+                       factory.registerAsset("SplitCurve", []() { return std::make_unique<SplitCurveAsset>(); });
+                       factory.registerAsset("TextNote", []() { return std::make_unique<TextNoteAsset>(); });
+                       factory.registerAsset("Texture", []() { return std::make_unique<TextureAsset>(); });
+                       factory.registerAsset("TextureResource", []() { return std::make_unique<TextureResource>(); });
+                       factory.registerAsset("TimeNumber", []() { return std::make_unique<TimeNumberAsset>(); });
+                       factory.registerAsset("Triangulation", []() { return std::make_unique<TriangulationAsset>(); });
+                       factory.registerAsset("TriangulationSkinningResource", []() { return std::make_unique<TriangulationSkinningResource>(); });
+                       factory.registerAsset("UVResource", []() { return std::make_unique<UVResource>(); });
+                       factory.registerAsset("VectorGraphics", []() { return std::make_unique<VectorGraphicsAsset>(); });
+                       factory.registerAsset("Voxel1Bit", []() { return std::make_unique<VoxelAsset1Bit>(); });
+                       factory.registerAsset("Voxel8Bit", []() { return std::make_unique<VoxelAsset8Bit>(); });
+                   });
+}
 
 #ifdef ISTESTPROJECT
 #include "CADacomb/Core/Binary/Storage/MemoryResourceStore.h"
@@ -73,6 +83,7 @@ CadaverAssetFactory::~CadaverAssetFactory() {}
 #include "CADacomb/Geometry/CAD/Sm/Kernel/KernelSm.h"
 #include "CADacomb/Scene/Asset/AssetRegistry.h"
 #include "CADacomb/Scene/SceneGraph/Port/PortFactory.h"
+#include "CADacomb/Scene/SceneGraph/SceneGraph.h"
 #include "CADacomb/Geometry/VectorGraphics/Svg/SvgReader.h"
 #include "CADacomb/Geometry/Volume/MergeStrategy/MostPrevalentExceptMergeStrategy.h"
 #include "Core/Database/CadaverPorts.h"
@@ -166,6 +177,7 @@ TEST_CASE("CadaverAssetFactory/RegistryRoundTripAllAssetTypes")
 
     CADacomb::MemoryResourceStore store;
     nlohmann::json                registryJson = project.getAssetRegistry().toJson(store);
+    nlohmann::json                graphJson    = project.getSceneGraph().lock()->toJson();
 
     CHECK(store.getSizeInBytes() > 0);
     CHECK(store.exists(triAsset->getId().toString() + ".stl"));
@@ -174,12 +186,18 @@ TEST_CASE("CadaverAssetFactory/RegistryRoundTripAllAssetTypes")
     CHECK(store.exists(texResource->getId().toString() + ".png"));
     CHECK(store.exists(svgAsset->getId().toString() + ".svg"));
 
-    CadaverAssetFactory               factory;
-    CADacomb::SceneGraph::PortFactory portFactory = CadaverPorts::createPortFactory();
-    CADacomb::Scene::AssetRegistry    restoredRegistry;
-    restoredRegistry.fromJson(registryJson, factory, portFactory, store);
+    CadaverAssetFactory::registerAssets();
+    CadaverPorts::registerPorts();
+    auto restoredGraph = std::make_shared<CADacomb::SceneGraph::SceneGraph>();
+    restoredGraph->getAssets().fromJson(registryJson, store);
+    restoredGraph->fromJson(graphJson);
+    for (const std::shared_ptr<CADacomb::Scene::Asset>& entry : restoredGraph->getAssets().getAssets())
+    {
+        entry->setSceneGraph(restoredGraph);
+    }
+    CADacomb::Scene::AssetRegistry& restoredRegistry = restoredGraph->getAssets();
 
-    CHECK(restoredRegistry.getAssets().size() == 10);
+    CHECK(restoredRegistry.getAssets().size() == 11);
 
     auto restoredTri = std::dynamic_pointer_cast<TriangulationAsset>(restoredRegistry.getAsset(triAsset->getId()).lock());
     REQUIRE(restoredTri != nullptr);
@@ -245,34 +263,38 @@ TEST_CASE("CadaverAssetFactory/UndoSnapshotZeroOneAndAllAssets")
     glm::dmat4 initialTriTf = glm::translate(glm::dmat4(1.0), glm::dvec3(1.0, 0.0, 0.0));
     REQUIRE(project.setAssetTransformation(triAsset->getId(), initialTriTf));
 
-    CADacomb::Scene::AssetRegistry&   registry = project.getAssetRegistry();
-    CadaverAssetFactory               factory;
-    CADacomb::SceneGraph::PortFactory portFactory = CadaverPorts::createPortFactory();
+    CADacomb::Scene::AssetRegistry&                  registry = project.getAssetRegistry();
+    std::shared_ptr<CADacomb::SceneGraph::SceneGraph> graph    = project.getSceneGraph().lock();
+    CadaverAssetFactory::registerAssets();
+    CadaverPorts::registerPorts();
 
     // 0 assets: graph-only snapshot
-    CADacomb::Scene::UndoSnapshot graphSnapshot = registry.createUndoSnapshot();
+    CADacomb::Scene::UndoSnapshot graphSnapshot = CADacomb::Scene::UndoSnapshot::capture(registry, *graph);
     CHECK(graphSnapshot.getAssetCount() == 0);
     glm::dmat4 movedTriTf = glm::translate(glm::dmat4(1.0), glm::dvec3(9.0, 8.0, 7.0));
     REQUIRE(project.setAssetTransformation(triAsset->getId(), movedTriTf));
-    registry.restoreUndoSnapshot(graphSnapshot, factory, portFactory);
+    graphSnapshot.restore(registry, graph);
+    project.bindSceneGraphToAssets();
     CHECK(triAsset->getWorldTransform() == initialTriTf);
 
     // 1 asset: graph + single removed asset
-    CADacomb::Scene::UndoSnapshot singleSnapshot = registry.createUndoSnapshot({ triAsset->getId() });
+    CADacomb::Scene::UndoSnapshot singleSnapshot = CADacomb::Scene::UndoSnapshot::capture(registry, *graph, { triAsset->getId() });
     CHECK(singleSnapshot.getAssetCount() == 1);
     project.removeAsset(triAsset->getId());
     CHECK_FALSE(project.hasAsset(triAsset->getId()));
-    registry.restoreUndoSnapshot(singleSnapshot, factory, portFactory);
+    singleSnapshot.restore(registry, graph);
+    project.bindSceneGraphToAssets();
     REQUIRE(project.hasAsset(triAsset->getId()));
     CHECK(project.getAsset(triAsset->getId())->getWorldTransform() == initialTriTf);
     CHECK(project.getAsset(cadAsset->getId()).get() == cadAsset.get());
 
     // n assets: full snapshot
-    CADacomb::Scene::UndoSnapshot fullSnapshot = registry.createFullUndoSnapshot();
-    CHECK(fullSnapshot.getAssetCount() == 2);
+    CADacomb::Scene::UndoSnapshot fullSnapshot = CADacomb::Scene::UndoSnapshot::captureFull(registry, *graph);
+    CHECK(fullSnapshot.getAssetCount() == 3);
     project.removeAsset(cadAsset->getId());
     CHECK(project.getAssetCount() == 1);
-    registry.restoreUndoSnapshot(fullSnapshot, factory, portFactory);
+    fullSnapshot.restore(registry, graph);
+    project.bindSceneGraphToAssets();
     CHECK(project.getAssetCount() == 2);
     CHECK(project.hasAsset(cadAsset->getId()));
 }

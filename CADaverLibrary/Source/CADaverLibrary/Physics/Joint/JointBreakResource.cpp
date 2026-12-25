@@ -7,11 +7,15 @@
 #include <cassert>
 #include <stdexcept>
 
-JointBreakResource::JointBreakResource() {}
+JointBreakResource::JointBreakResource()
+{
+    addPort(std::make_unique<JointBreakSourcePort>());
+}
 
 JointBreakResource::JointBreakResource(const CADacomb::Physics::JointBreakConfig& breakConfigInput)
   : breakConfig(breakConfigInput)
 {
+    addPort(std::make_unique<JointBreakSourcePort>());
 }
 
 JointBreakResource::~JointBreakResource() {}
@@ -24,13 +28,6 @@ std::string JointBreakResource::getType() const
 std::string JointBreakResource::getDescription() const
 {
     return "Asset: JointBreakResource\nPurpose: Joint break thresholds. Defines force and torque thresholds at which the linked JointAsset breaks.";
-}
-
-std::vector<std::unique_ptr<CADacomb::SceneGraph::Port>> JointBreakResource::createPorts() const
-{
-    std::vector<std::unique_ptr<CADacomb::SceneGraph::Port>> ports;
-    ports.push_back(std::make_unique<JointBreakSourcePort>());
-    return ports;
 }
 
 size_t JointBreakResource::getSizeInBytes() const

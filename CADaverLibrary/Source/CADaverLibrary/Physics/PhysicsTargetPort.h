@@ -16,4 +16,10 @@ class PhysicsTargetPort : public CADacomb::SceneGraph::Port
     size_t                           getMaxAttachments() const override;
     size_t                           getMaxLinks() const override;
     glm::dmat4                       portToMatrix(const std::vector<double>& parameters) const override;
+
+    bool getSupportsSoftBody() const;
+    void setSupportsSoftBody(bool supports);
+
+  private:
+    bool supportsSoftBody = false;
 };

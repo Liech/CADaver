@@ -41,3 +41,13 @@ glm::dmat4 UVTargetPort::portToMatrix(const std::vector<double>&) const
 {
     return glm::dmat4(1.0);
 }
+
+size_t UVTargetPort::getCornerCount() const
+{
+    return cornerCount;
+}
+
+void UVTargetPort::setCornerCount(size_t count)
+{
+    cornerCount = count;
+}

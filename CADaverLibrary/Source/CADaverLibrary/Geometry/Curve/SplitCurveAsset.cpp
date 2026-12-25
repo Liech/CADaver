@@ -1,23 +1,24 @@
 ﻿#include "Geometry/Curve/SplitCurveAsset.h"
-#include <cassert>
+#include "CADacomb/Geometry/CAD/Curve/CurveSplitter.h"
 #include "CADacomb/Scene/SceneGraph/PortConnection.h"
 #include "CADacomb/Scene/SceneGraph/SceneGraph.h"
-#include "CADacomb/Scene/SceneGraph/SceneNode.h"
-
-#include "CADacomb/Geometry/CAD/Curve/CurveSplitter.h"
 #include "Core/Database/Project.h"
 #include "Geometry/Curve/CurveAsset.h"
 #include "Geometry/Curve/CurveSourcePort.h"
 #include "Geometry/Curve/CurveTargetPort.h"
 #include "Resources/Gradient/GradientAsset.h"
 #include "Resources/Gradient/GradientTargetPort.h"
-#include <cassert>
 
 #include <algorithm>
 #include <cassert>
 #include <stdexcept>
 
-SplitCurveAsset::SplitCurveAsset() {}
+SplitCurveAsset::SplitCurveAsset()
+{
+    addPort(std::make_unique<CurveTargetPort>());
+    addPort(std::make_unique<CurveSourcePort>());
+    addPort(std::make_unique<GradientTargetPort>());
+}
 
 SplitCurveAsset::~SplitCurveAsset() {}
 
@@ -29,15 +30,6 @@ std::string SplitCurveAsset::getType() const
 std::string SplitCurveAsset::getDescription() const
 {
     return "Asset: SplitCurve\nPurpose: Splits curves into sub-curves. Link-only asset that consumes one or more curves and an optional spacing Gradient and outputs the resulting split sub-curves.";
-}
-
-std::vector<std::unique_ptr<CADacomb::SceneGraph::Port>> SplitCurveAsset::createPorts() const
-{
-    std::vector<std::unique_ptr<CADacomb::SceneGraph::Port>> ports;
-    ports.push_back(std::make_unique<CurveTargetPort>());
-    ports.push_back(std::make_unique<CurveSourcePort>());
-    ports.push_back(std::make_unique<GradientTargetPort>());
-    return ports;
 }
 
 size_t SplitCurveAsset::getSizeInBytes() const
@@ -92,18 +84,12 @@ std::shared_ptr<const Asset> SplitCurveAsset::findLinkedCurveSource(const Projec
         return nullptr;
     }
 
-    std::shared_ptr<const CADacomb::SceneGraph::SceneNode> myNode = graph->getNode(getId()).lock();
-    if (!myNode)
-    {
-        return nullptr;
-    }
-
     for (const std::weak_ptr<const CADacomb::SceneGraph::PortConnection>& weakConn : graph->getConnections(getId()))
     {
         std::shared_ptr<const CADacomb::SceneGraph::PortConnection> conn = weakConn.lock();
         if (conn && conn->getMode() == CADacomb::SceneGraph::ConnectionMode::Link && conn->getChildNodeId() == getId())
         {
-            std::shared_ptr<const CADacomb::SceneGraph::Port> myPort = myNode->getPort(conn->getChildPortId()).lock();
+            std::shared_ptr<const CADacomb::SceneGraph::Port> myPort = getPort(conn->getChildPortId()).lock();
             if (myPort && myPort->getType() == "Curve")
             {
                 return project.getAsset(conn->getParentNodeId());
@@ -118,12 +104,6 @@ std::shared_ptr<const GradientAsset> SplitCurveAsset::findLinkedGradient(const P
 {
     std::shared_ptr<const CADacomb::SceneGraph::SceneGraph> graph = project.getSceneGraph().lock();
     if (!graph)
-    {
-        return nullptr;
-    }
-
-    std::shared_ptr<const CADacomb::SceneGraph::SceneNode> myNode = graph->getNode(getId()).lock();
-    if (!myNode)
     {
         return nullptr;
     }
@@ -153,7 +133,7 @@ std::shared_ptr<const GradientAsset> SplitCurveAsset::findLinkedGradient(const P
             continue;
         }
 
-        std::shared_ptr<const CADacomb::SceneGraph::Port> myPort = myNode->getPort(myPortId).lock();
+        std::shared_ptr<const CADacomb::SceneGraph::Port> myPort = getPort(myPortId).lock();
         if (myPort && myPort->getType() == "Gradient")
         {
             auto gradAsset = std::dynamic_pointer_cast<const GradientAsset>(project.getAsset(otherNodeId));
@@ -373,7 +353,7 @@ TEST_CASE("SplitCurveAsset/PortsEvaluationAndJsonRoundTrip")
     split->setCount(4);
     project.addAsset(split);
 
-    REQUIRE(split->createPorts().size() == 3);
+    REQUIRE(split->getPorts().size() == 3);
     REQUIRE(project.linkResource(curve->getId(), split->getId(), "Curve"));
 
     std::vector<CADacomb::CAD::SplineSampler> curves = split->evaluateCurves(project);

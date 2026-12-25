@@ -1,8 +1,8 @@
 ﻿#include "Workspace/SceneGraph/Queries/GetNodePortsCommand.h"
 
-#include "CADacomb/Scene/SceneGraph/SceneGraph.h"
+#include "CADacomb/Scene/Asset/Asset.h"
 #include "CADacomb/Scene/SceneGraph/Port/Port.h"
-#include "CADacomb/Scene/SceneGraph/SceneNode.h"
+#include "CADacomb/Scene/SceneGraph/SceneGraph.h"
 #include "Core/Database/Database.h"
 #include "Core/Database/Project.h"
 
@@ -54,15 +54,15 @@ void GetNodePortsCommand::setInput(const Polyglot::Node& input)
 
 Polyglot::Node GetNodePortsCommand::execute(Database& database)
 {
-    std::shared_ptr<const CADacomb::SceneGraph::SceneGraph> graph     = database.getProject().getSceneGraph().lock();
-    std::shared_ptr<const CADacomb::SceneGraph::SceneNode>  sceneNode = graph->getNode(node).lock();
-    if (!sceneNode)
+    std::shared_ptr<const CADacomb::SceneGraph::SceneGraph> graph = database.getProject().getSceneGraph().lock();
+    std::shared_ptr<const CADacomb::Scene::Asset>           asset = graph->getAssets().getAsset(node).lock();
+    if (!asset)
     {
         return createErrorResponse("NodeNotFound", "Node not found: " + node.toString());
     }
 
     nlohmann::json portsJson = nlohmann::json::array();
-    for (const std::shared_ptr<CADacomb::SceneGraph::Port>& port : sceneNode->getPorts())
+    for (const std::shared_ptr<CADacomb::SceneGraph::Port>& port : asset->getPorts())
     {
         portsJson.push_back(port->toJson());
     }

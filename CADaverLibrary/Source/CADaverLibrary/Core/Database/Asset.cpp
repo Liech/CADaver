@@ -1,6 +1,6 @@
 ﻿#include "Core/Database/Asset.h"
-#include <cassert>
 #include "CADacomb/Scene/SceneGraph/Port/Port.h"
+#include "Core/Database/CadaverPorts.h"
 
 #include <cassert>
 #include <stdexcept>
@@ -57,6 +57,7 @@ nlohmann::json Asset::toJson(CADacomb::ResourceStore& resourceStore) const
 
 void Asset::fromJson(const nlohmann::json& json, const CADacomb::ResourceStore& resourceStore)
 {
+    CadaverPorts::registerPorts();
     CADacomb::Scene::Asset::fromJson(json, resourceStore);
 
     const nlohmann::json& cadaverJson = json.at("CadaverAsset");
@@ -121,10 +122,7 @@ TEST_CASE("Asset/InheritsCadacombSceneAsset")
     CHECK(asset.CADacomb::Scene::Asset::getName() == "PartOne");
     CHECK(asset.getRevision() == initialRev + 1);
 
-    std::vector<std::unique_ptr<CADacomb::SceneGraph::Port>> ports = asset.createPorts();
-    REQUIRE(ports.size() == 2);
-    CHECK(ports[0]->getName() == "Origin");
-    CHECK(ports[1]->getName() == "Children");
+    CHECK(asset.getPorts().empty());
 }
 
 TEST_CASE("Asset/JsonRoundTripVisibility")

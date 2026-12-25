@@ -11,6 +11,7 @@
 TextureResource::TextureResource()
   : texture(std::make_shared<CADacomb::Texture::Texture>())
 {
+    addPort(std::make_unique<TextureSourcePort>());
 }
 
 TextureResource::~TextureResource() {}
@@ -23,13 +24,6 @@ std::string TextureResource::getType() const
 std::string TextureResource::getDescription() const
 {
     return "Asset: TextureResource\nPurpose: 2D texture image. Spatially independent 2D texture, linked to 3D assets via a TextureSourcePort.";
-}
-
-std::vector<std::unique_ptr<CADacomb::SceneGraph::Port>> TextureResource::createPorts() const
-{
-    std::vector<std::unique_ptr<CADacomb::SceneGraph::Port>> ports;
-    ports.push_back(std::make_unique<TextureSourcePort>());
-    return ports;
 }
 
 size_t TextureResource::getSizeInBytes() const
@@ -102,7 +96,7 @@ TEST_CASE("TextureResource/PortsAndJsonRoundTrip")
     original.setName("AlbedoMap");
     CHECK(original.getType() == "TextureResource");
 
-    std::vector<std::unique_ptr<CADacomb::SceneGraph::Port>> ports = original.createPorts();
+    const std::vector<std::shared_ptr<CADacomb::SceneGraph::Port>>& ports = original.getPorts();
     REQUIRE(ports.size() == 1);
     CHECK(ports[0]->getClassName() == "TextureSourcePort");
     CHECK(ports[0]->getType() == "Texture");

@@ -12,11 +12,9 @@ class UVResource : public Asset
     UVResource();
     virtual ~UVResource();
 
-    std::string                                              getType() const override;
+    std::string getType() const override;
     std::string getDescription() const override;
-    std::vector<std::unique_ptr<CADacomb::SceneGraph::Port>> createPorts() const override;
-    bool                                                     canConnect(const CADacomb::SceneGraph::PortConnection& connection, const CADacomb::Scene::Asset& otherAsset) const override;
-    size_t                                                   getSizeInBytes() const override;
+    size_t      getSizeInBytes() const override;
 
     const CADacomb::Texture::TriangulationUVs& getUVs() const;
     CADacomb::Texture::TriangulationUVs&       getUVs();
@@ -26,5 +24,7 @@ class UVResource : public Asset
     void           fromJson(const nlohmann::json& json, const CADacomb::ResourceStore& resourceStore) override;
 
   private:
+    void syncPortMetrics();
+
     CADacomb::Texture::TriangulationUVs uvs;
 };

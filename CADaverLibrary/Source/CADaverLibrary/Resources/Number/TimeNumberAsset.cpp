@@ -7,7 +7,10 @@
 #include <cassert>
 #include <stdexcept>
 
-TimeNumberAsset::TimeNumberAsset() {}
+TimeNumberAsset::TimeNumberAsset()
+{
+    addPort(std::make_unique<NumberSourcePort>());
+}
 
 TimeNumberAsset::~TimeNumberAsset() {}
 
@@ -19,13 +22,6 @@ std::string TimeNumberAsset::getType() const
 std::string TimeNumberAsset::getDescription() const
 {
     return "Asset: TimeNumber\nPurpose: Current time as number. Link-only asset exposing the current simulation/animation time of the database via a NumberSourcePort.";
-}
-
-std::vector<std::unique_ptr<CADacomb::SceneGraph::Port>> TimeNumberAsset::createPorts() const
-{
-    std::vector<std::unique_ptr<CADacomb::SceneGraph::Port>> ports;
-    ports.push_back(std::make_unique<NumberSourcePort>());
-    return ports;
 }
 
 size_t TimeNumberAsset::getSizeInBytes() const
@@ -71,8 +67,8 @@ TEST_CASE("TimeNumberAsset/JsonRoundTrip")
 
     CHECK(original.getType() == "TimeNumber");
     CHECK_FALSE(original.hasVisualRepresentation());
-    REQUIRE(original.createPorts().size() == 1);
-    CHECK(original.createPorts()[0]->getClassName() == "NumberSourcePort");
+    REQUIRE(original.getPorts().size() == 1);
+    CHECK(original.getPorts()[0]->getClassName() == "NumberSourcePort");
 
     CADacomb::MemoryResourceStore store;
     nlohmann::json                serialized = original.toJson(store);

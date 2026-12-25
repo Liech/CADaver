@@ -5,7 +5,6 @@
 #include "CADacomb/Scene/SceneGraph/Port/Port.h"
 #include "CADacomb/Scene/SceneGraph/PortConnection.h"
 #include "CADacomb/Scene/SceneGraph/SceneGraph.h"
-#include "CADacomb/Scene/SceneGraph/SceneNode.h"
 #include "Geometry/Curve/CurveAsset.h"
 #include "Geometry/Curve/SplitCurveAsset.h"
 #include "Geometry/Curve/CurveTargetPort.h"
@@ -40,9 +39,8 @@ namespace
     std::vector<std::pair<CADacomb::CAD::SplineSampler, glm::dmat4>> collectLinkedCurves(const CurveSdfAsset& asset, const Project& project)
     {
         std::vector<std::pair<CADacomb::CAD::SplineSampler, glm::dmat4>> curves;
-        std::shared_ptr<const CADacomb::SceneGraph::SceneGraph>          graph  = project.getSceneGraph().lock();
-        std::shared_ptr<const CADacomb::SceneGraph::SceneNode>           myNode = graph ? graph->getNode(asset.getId()).lock() : nullptr;
-        if (!graph || !myNode)
+        std::shared_ptr<const CADacomb::SceneGraph::SceneGraph>          graph = project.getSceneGraph().lock();
+        if (!graph)
         {
             return curves;
         }
@@ -73,7 +71,7 @@ namespace
                 continue;
             }
 
-            auto myPort = myNode->getPort(myPortId).lock();
+            auto myPort = asset.getPort(myPortId).lock();
             if (!myPort || myPort->getType() != "Curve")
             {
                 continue;
@@ -201,6 +199,8 @@ namespace
 
 CurveSdfAsset::CurveSdfAsset()
 {
+    addPort(std::make_unique<CurveTargetPort>());
+
     CADacomb::Formula formula = getFormula();
     formula.setName("curveSdfFormula");
     formula.setInputCount(3);
@@ -219,13 +219,6 @@ std::string CurveSdfAsset::getType() const
 std::string CurveSdfAsset::getDescription() const
 {
     return "Asset: CurveSdf\nPurpose: Formula-driven SDF along curves. SDF evaluated in the local frame of one or more linked curves (CurveAsset or SplitCurveAsset) using a formula, with optional Number and Gradient inputs.";
-}
-
-std::vector<std::unique_ptr<CADacomb::SceneGraph::Port>> CurveSdfAsset::createPorts() const
-{
-    std::vector<std::unique_ptr<CADacomb::SceneGraph::Port>> ports = SdfAsset::createPorts();
-    ports.push_back(std::make_unique<CurveTargetPort>());
-    return ports;
 }
 
 size_t CurveSdfAsset::getSizeInBytes() const
@@ -373,20 +366,16 @@ CADacomb::AABB3 CurveSdfAsset::resolveCombinedAABB(const Project& project) const
     std::shared_ptr<const CADacomb::SceneGraph::SceneGraph> graph = project.getSceneGraph().lock();
     if (graph)
     {
-        std::shared_ptr<const CADacomb::SceneGraph::SceneNode> myNode = graph->getNode(getId()).lock();
-        if (myNode)
+        for (const std::weak_ptr<const CADacomb::SceneGraph::PortConnection>& weakConn : graph->getConnections(getId()))
         {
-            for (const std::weak_ptr<const CADacomb::SceneGraph::PortConnection>& weakConn : graph->getConnections(getId()))
+            std::shared_ptr<const CADacomb::SceneGraph::PortConnection> conn = weakConn.lock();
+            if (conn && conn->getMode() == CADacomb::SceneGraph::ConnectionMode::Attach && conn->getParentNodeId() == getId())
             {
-                std::shared_ptr<const CADacomb::SceneGraph::PortConnection> conn = weakConn.lock();
-                if (conn && conn->getMode() == CADacomb::SceneGraph::ConnectionMode::Attach && conn->getParentNodeId() == getId())
+                auto myPort = getPort(conn->getParentPortId()).lock();
+                if (myPort && myPort->getType() == "Sdf")
                 {
-                    auto myPort = myNode->getPort(conn->getParentPortId()).lock();
-                    if (myPort && myPort->getType() == "Sdf")
-                    {
-                        curveBounds.expand(childBounds);
-                        break;
-                    }
+                    curveBounds.expand(childBounds);
+                    break;
                 }
             }
         }
@@ -404,9 +393,8 @@ std::vector<CADacomb::GUID> CurveSdfAsset::getLinkedInputAssetIds(const Project&
         seen.insert(id.toString());
     }
 
-    std::shared_ptr<const CADacomb::SceneGraph::SceneGraph> graph  = project.getSceneGraph().lock();
-    std::shared_ptr<const CADacomb::SceneGraph::SceneNode>  myNode = graph ? graph->getNode(getId()).lock() : nullptr;
-    if (!graph || !myNode)
+    std::shared_ptr<const CADacomb::SceneGraph::SceneGraph> graph = project.getSceneGraph().lock();
+    if (!graph)
     {
         return ids;
     }
@@ -421,7 +409,7 @@ std::vector<CADacomb::GUID> CurveSdfAsset::getLinkedInputAssetIds(const Project&
 
         CADacomb::GUID myPortId    = (conn->getParentNodeId() == getId()) ? conn->getParentPortId() : conn->getChildPortId();
         CADacomb::GUID otherNodeId = (conn->getParentNodeId() == getId()) ? conn->getChildNodeId() : conn->getParentNodeId();
-        auto           myPort      = myNode->getPort(myPortId).lock();
+        auto           myPort      = getPort(myPortId).lock();
         if (!myPort || myPort->getType() != "Curve")
         {
             continue;

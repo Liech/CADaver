@@ -1,4 +1,5 @@
 ﻿#include "Geometry/Triangulation/Attributes/FaceValuesSourcePort.h"
+#include "Geometry/Triangulation/Attributes/FaceValuesTargetPort.h"
 
 FaceValuesSourcePort::FaceValuesSourcePort()
 {
@@ -40,4 +41,25 @@ size_t FaceValuesSourcePort::getMaxLinks() const
 glm::dmat4 FaceValuesSourcePort::portToMatrix(const std::vector<double>&) const
 {
     return glm::dmat4(1.0);
+}
+
+bool FaceValuesSourcePort::isCompatibleWith(const CADacomb::SceneGraph::Port& other) const
+{
+    if (!Port::isCompatibleWith(other))
+    {
+        return false;
+    }
+
+    const auto* target = dynamic_cast<const FaceValuesTargetPort*>(&other);
+    return target != nullptr && faceCount == target->getFaceCount();
+}
+
+size_t FaceValuesSourcePort::getFaceCount() const
+{
+    return faceCount;
+}
+
+void FaceValuesSourcePort::setFaceCount(size_t count)
+{
+    faceCount = count;
 }

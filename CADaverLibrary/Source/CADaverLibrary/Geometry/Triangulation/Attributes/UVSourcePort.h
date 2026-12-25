@@ -16,4 +16,11 @@ class UVSourcePort : public CADacomb::SceneGraph::Port
     size_t                           getMaxAttachments() const override;
     size_t                           getMaxLinks() const override;
     glm::dmat4                       portToMatrix(const std::vector<double>& parameters) const override;
+    bool                             isCompatibleWith(const CADacomb::SceneGraph::Port& other) const override;
+
+    size_t getCornerCount() const;
+    void   setCornerCount(size_t count);
+
+  private:
+    size_t cornerCount = 0;
 };

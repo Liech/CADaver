@@ -14,10 +14,9 @@ class TextureResource : public Asset
     TextureResource();
     virtual ~TextureResource();
 
-    std::string                                              getType() const override;
+    std::string getType() const override;
     std::string getDescription() const override;
-    std::vector<std::unique_ptr<CADacomb::SceneGraph::Port>> createPorts() const override;
-    size_t                                                   getSizeInBytes() const override;
+    size_t      getSizeInBytes() const override;
 
     const CADacomb::Texture::Texture& getTexture() const;
     CADacomb::Texture::Texture&       getTexture();

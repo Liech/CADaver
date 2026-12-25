@@ -7,7 +7,10 @@
 #include <cassert>
 #include <stdexcept>
 
-ColorTableResource::ColorTableResource() {}
+ColorTableResource::ColorTableResource()
+{
+    addPort(std::make_unique<ColorTableSourcePort>());
+}
 
 ColorTableResource::~ColorTableResource() {}
 
@@ -19,13 +22,6 @@ std::string ColorTableResource::getType() const
 std::string ColorTableResource::getDescription() const
 {
     return "Asset: ColorTableResource\nPurpose: Color table for multi-colored volumes. Stores a color table mapping indices to colors, used e.g. by 8-bit voxel assets.";
-}
-
-std::vector<std::unique_ptr<CADacomb::SceneGraph::Port>> ColorTableResource::createPorts() const
-{
-    std::vector<std::unique_ptr<CADacomb::SceneGraph::Port>> ports;
-    ports.push_back(std::make_unique<ColorTableSourcePort>());
-    return ports;
 }
 
 size_t ColorTableResource::getSizeInBytes() const
@@ -84,7 +80,7 @@ TEST_CASE("ColorTableResource/JsonRoundTrip")
       { CADacomb::Interpolation::Color(0.0f, 0.0f, 0.0f, 0.0f), CADacomb::Interpolation::Color(1.0f, 0.25f, 0.5f, 1.0f), CADacomb::Interpolation::Color::fromHex("#33AAFF") }));
 
     CHECK(original.getType() == "ColorTableResource");
-    CHECK(original.createPorts().size() == 1);
+    CHECK(original.getPorts().size() == 1);
     CHECK(original.getColorTable().getSize() == 3);
     CHECK(original.getSizeInBytes() > sizeof(ColorTableResource));
 

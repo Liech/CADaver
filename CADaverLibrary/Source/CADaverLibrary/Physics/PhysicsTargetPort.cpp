@@ -41,3 +41,13 @@ glm::dmat4 PhysicsTargetPort::portToMatrix(const std::vector<double>&) const
 {
     return glm::dmat4(1.0);
 }
+
+bool PhysicsTargetPort::getSupportsSoftBody() const
+{
+    return supportsSoftBody;
+}
+
+void PhysicsTargetPort::setSupportsSoftBody(bool supports)
+{
+    supportsSoftBody = supports;
+}

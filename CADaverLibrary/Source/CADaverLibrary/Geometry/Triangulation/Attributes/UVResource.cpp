@@ -10,7 +10,11 @@
 #include <cassert>
 #include <stdexcept>
 
-UVResource::UVResource() {}
+UVResource::UVResource()
+{
+    addPort(std::make_unique<UVSourcePort>());
+    syncPortMetrics();
+}
 
 UVResource::~UVResource() {}
 
@@ -24,24 +28,15 @@ std::string UVResource::getDescription() const
     return "Asset: UVResource\nPurpose: Per-face-corner UV coordinates. Provides texture coordinates for a matching TriangulationAsset via a UVSourcePort.";
 }
 
-std::vector<std::unique_ptr<CADacomb::SceneGraph::Port>> UVResource::createPorts() const
+void UVResource::syncPortMetrics()
 {
-    std::vector<std::unique_ptr<CADacomb::SceneGraph::Port>> ports;
-    ports.push_back(std::make_unique<UVSourcePort>());
-    return ports;
-}
-
-bool UVResource::canConnect(const CADacomb::SceneGraph::PortConnection&, const CADacomb::Scene::Asset& otherAsset) const
-{
-    const auto* triAsset = dynamic_cast<const TriangulationAsset*>(&otherAsset);
-    if (!triAsset)
+    for (const std::shared_ptr<CADacomb::SceneGraph::Port>& port : getPorts())
     {
-        return false;
+        if (auto uvPort = std::dynamic_pointer_cast<UVSourcePort>(port))
+        {
+            uvPort->setCornerCount(uvs.getCornerCount());
+        }
     }
-
-    const CADacomb::Triangulation& tri       = triAsset->getTriangulation();
-    size_t                         faceCount = tri.indices.empty() ? (tri.vertices.size() / 3) : (tri.indices.size() / 3);
-    return uvs.getCornerCount() == faceCount * 3;
 }
 
 size_t UVResource::getSizeInBytes() const
@@ -62,6 +57,7 @@ CADacomb::Texture::TriangulationUVs& UVResource::getUVs()
 void UVResource::setUVs(const CADacomb::Texture::TriangulationUVs& newUVs)
 {
     uvs = newUVs;
+    syncPortMetrics();
     markModified();
 }
 
@@ -97,6 +93,7 @@ void UVResource::fromJson(const nlohmann::json& json, const CADacomb::ResourceSt
         uvs.setUV(i, glm::dvec2(uvArray[i * 2].get<double>(), uvArray[i * 2 + 1].get<double>()));
     }
 
+    syncPortMetrics();
     markModified();
 }
 
@@ -124,14 +121,24 @@ TEST_CASE("UVResource/TopologyCanConnectAndJsonRoundTrip")
     uvs.setUV(2, glm::dvec2(0.5, 1.0));
     uvRes.setUVs(uvs);
 
-    CADacomb::SceneGraph::PortConnection dummyConn;
-    CHECK(uvRes.canConnect(dummyConn, triAsset));
+    std::shared_ptr<CADacomb::SceneGraph::Port> uvPort;
+    for (const std::shared_ptr<CADacomb::SceneGraph::Port>& p : triAsset.getPorts())
+    {
+        if (p->getType() == "UV")
+        {
+            uvPort = p;
+            break;
+        }
+    }
+    REQUIRE(uvPort != nullptr);
+    REQUIRE(uvRes.getPorts().size() == 1);
+    CHECK(uvRes.getPorts()[0]->isCompatibleWith(*uvPort));
 
     UVResource                          wrongUvRes;
     CADacomb::Texture::TriangulationUVs wrongUvs;
     wrongUvs.resize(6);
     wrongUvRes.setUVs(wrongUvs);
-    CHECK_FALSE(wrongUvRes.canConnect(dummyConn, triAsset));
+    CHECK_FALSE(wrongUvRes.getPorts()[0]->isCompatibleWith(*uvPort));
 
     CADacomb::MemoryResourceStore store;
     nlohmann::json                json = uvRes.toJson(store);

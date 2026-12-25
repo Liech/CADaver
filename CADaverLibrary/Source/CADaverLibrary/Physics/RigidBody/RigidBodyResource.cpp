@@ -7,11 +7,15 @@
 #include <cassert>
 #include <stdexcept>
 
-RigidBodyResource::RigidBodyResource() {}
+RigidBodyResource::RigidBodyResource()
+{
+    addPort(std::make_unique<PhysicsSourcePort>());
+}
 
 RigidBodyResource::RigidBodyResource(bool isStaticInput)
   : staticBody(isStaticInput)
 {
+    addPort(std::make_unique<PhysicsSourcePort>());
 }
 
 RigidBodyResource::~RigidBodyResource() {}
@@ -24,13 +28,6 @@ std::string RigidBodyResource::getType() const
 std::string RigidBodyResource::getDescription() const
 {
     return "Asset: RigidBodyResource\nPurpose: Rigid body physics properties. Provides rigid body properties (e.g. mass and material) 1:1 to a linked asset via a PhysicsSourcePort.";
-}
-
-std::vector<std::unique_ptr<CADacomb::SceneGraph::Port>> RigidBodyResource::createPorts() const
-{
-    std::vector<std::unique_ptr<CADacomb::SceneGraph::Port>> ports;
-    ports.push_back(std::make_unique<PhysicsSourcePort>());
-    return ports;
 }
 
 size_t RigidBodyResource::getSizeInBytes() const
@@ -89,7 +86,7 @@ TEST_CASE("RigidBodyResource/PortsAndJsonRoundTrip")
     CHECK(original.getType() == "RigidBodyResource");
     CHECK(original.isStatic() == true);
 
-    std::vector<std::unique_ptr<CADacomb::SceneGraph::Port>> ports = original.createPorts();
+    const std::vector<std::shared_ptr<CADacomb::SceneGraph::Port>>& ports = original.getPorts();
     REQUIRE(ports.size() == 1);
     CHECK(ports[0]->getClassName() == "PhysicsSourcePort");
     CHECK(ports[0]->getType() == "Physics");

@@ -44,7 +44,7 @@ void DisconnectPortsCommand::setInput(const Polyglot::Node& input)
 
 Polyglot::Node DisconnectPortsCommand::execute(Database& database)
 {
-    std::shared_ptr<const CADacomb::SceneGraph::SceneGraph>     graph    = database.getProject().getSceneGraph().lock();
+    std::shared_ptr<CADacomb::SceneGraph::SceneGraph>           graph    = database.getProject().getSceneGraph().lock();
     std::shared_ptr<const CADacomb::SceneGraph::PortConnection> existing = graph->getConnection(connection).lock();
     if (!existing)
     {
@@ -52,7 +52,7 @@ Polyglot::Node DisconnectPortsCommand::execute(Database& database)
     }
 
     removedConnection = *existing;
-    if (!database.getProject().getAssetRegistry().disconnect(connection))
+    if (!graph->disconnect(connection))
     {
         return createErrorResponse("DisconnectFailed", "Failed to disconnect connection: " + connection.toString());
     }
@@ -73,7 +73,7 @@ bool DisconnectPortsCommand::isUndoable() const
 
 void DisconnectPortsCommand::undo(Database& database)
 {
-    database.getProject().getAssetRegistry().connect(removedConnection);
+    database.getProject().getSceneGraph().lock()->connect(removedConnection);
 
     std::shared_ptr<Asset> childAsset = database.getProject().getAsset(removedConnection.getChildNodeId());
     if (childAsset)
@@ -84,7 +84,7 @@ void DisconnectPortsCommand::undo(Database& database)
 
 void DisconnectPortsCommand::redo(Database& database)
 {
-    database.getProject().getAssetRegistry().disconnect(connection);
+    database.getProject().getSceneGraph().lock()->disconnect(connection);
 
     std::shared_ptr<Asset> childAsset = database.getProject().getAsset(removedConnection.getChildNodeId());
     if (childAsset)
