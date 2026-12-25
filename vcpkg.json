@@ -27,6 +27,15 @@
     "stb",
     "ufbx",
     "polyglot",
-    "miniz"
+    "miniz",
+    {
+      "name": "vulkan-loader",
+      "features": [
+        "xcb",
+        "xlib",
+        "wayland"
+      ],
+      "platform": "linux"
+    }
   ]
 }
