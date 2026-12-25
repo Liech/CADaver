@@ -1,6 +1,9 @@
 ﻿#include "Workspace/Project/DuplicateAssetCommand.h"
 
 #include "CADacomb/Core/Binary/Storage/MemoryResourceStore.h"
+#include "CADacomb/Scene/SceneGraph/SceneNode.h"
+#include "CADacomb/Geometry/Triangle/Triangulation.h"
+#include "CADacomb/Scene/SceneGraph/Port/PortFactory.h"
 #include "CADacomb/Scene/SceneGraph/Port/BasePort.h"
 #include "CADacomb/Scene/SceneGraph/PortConnection.h"
 #include "CADacomb/Scene/SceneGraph/SceneGraph.h"

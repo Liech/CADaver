@@ -1,6 +1,7 @@
 ﻿#include "Windows/ProjectExplorer/Cards/Geometry/SdfAssetCard.h"
 
 #include "Core/Execution/GatedDatabase.h"
+#include "Core/Snapshot/AssetDetailQuery.h"
 #include "Core/Snapshot/ProjectSnapshot.h"
 #include "Windows/Asset/SdfEditWindow.h"
 #include "Windows/Conversion/Sdf/SdfToStlConversionModal.h"

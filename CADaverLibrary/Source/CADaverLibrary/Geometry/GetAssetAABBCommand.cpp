@@ -1,6 +1,7 @@
 ﻿#include "Geometry/GetAssetAABBCommand.h"
 
 #include "CADacomb/Core/Util/AABB3.h"
+#include "Core/Database/Asset.h"
 #include "Core/Database/Database.h"
 #include "Workspace/Selection/Picking/AssetRayPicker.h"
 #include "Workspace/Selection/Picking/AssetRayPickerFactory.h"

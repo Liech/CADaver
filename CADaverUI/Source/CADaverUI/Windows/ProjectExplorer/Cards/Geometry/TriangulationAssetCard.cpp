@@ -1,6 +1,7 @@
 ﻿#include "Windows/ProjectExplorer/Cards/Geometry/TriangulationAssetCard.h"
 
 #include "Core/Execution/GatedDatabase.h"
+#include "Core/Snapshot/AssetDetailQuery.h"
 #include "Core/Snapshot/ProjectSnapshot.h"
 #include "Windows/Conversion/Cad/ConvertClusteringToCadWindow.h"
 #include "Windows/Conversion/Cad/ConvertStlToCadWindow.h"

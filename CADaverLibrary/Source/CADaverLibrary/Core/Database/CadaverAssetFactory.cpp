@@ -1,6 +1,8 @@
 ﻿#include "Core/Database/CadaverAssetFactory.h"
 
 #include "Resources/Gradient/ColorGradientAsset.h"
+#include "CADacomb/Geometry/Triangle/Triangulation.h"
+#include "CADacomb/Scene/Asset/UndoSnapshot.h"
 #include "Geometry/Cad/CadAsset.h"
 #include "Geometry/Curve/CurveAsset.h"
 #include "Geometry/Sdf/CurveSdfAsset.h"

@@ -1,6 +1,9 @@
 ﻿#include "Workspace/SceneGraph/NodeAssetRayPicker.h"
 
 #include "Workspace/SceneGraph/NodeAsset.h"
+#include "CADacomb/Core/Util/AABB3.h"
+#include "CADacomb/Core/Util/Ray.h"
+#include "Workspace/Selection/Picking/PickResult.h"
 
 #include <cmath>
 #include <glm/glm.hpp>

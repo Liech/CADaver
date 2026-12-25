@@ -1,6 +1,7 @@
 ﻿#include "Geometry/Triangulation/TriangulationDetailsCollector.h"
 
 #include "Geometry/Triangulation/TriangulationAsset.h"
+#include "CADacomb/Geometry/Triangle/Triangulation.h"
 
 #include <vector>
 

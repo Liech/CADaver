@@ -1,6 +1,9 @@
 ﻿#include "Snapshot/ProjectSnapshotCache.h"
 
 #include "Core/Execution/GatedDatabase.h"
+#include "Core/BulkView/BulkViewRAII.h"
+#include "Core/BulkView/SelectionViewRAII.h"
+#include "Core/Snapshot/AssetDetailQuery.h"
 #include "Polyglot/Node.h"
 
 #include <algorithm>

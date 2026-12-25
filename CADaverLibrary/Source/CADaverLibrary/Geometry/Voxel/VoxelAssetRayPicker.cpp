@@ -1,6 +1,8 @@
 ﻿#include "Geometry/Voxel/VoxelAssetRayPicker.h"
 
 #include "Geometry/Voxel/VoxelAsset1Bit.h"
+#include "CADacomb/Core/Util/Ray.h"
+#include "Workspace/Selection/Picking/PickResult.h"
 #include "Geometry/Voxel/VoxelAsset8Bit.h"
 #include "Workspace/Selection/AnyTrueMergeStrategy.h"
 #include "Geometry/Voxel/VoxelSubObjectSelection.h"

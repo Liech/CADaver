@@ -1,6 +1,8 @@
 ﻿#include "Geometry/Cad/CadAssetSaver.h"
 
+#include "CADacomb/Core/Util/AABB3.h"
 #include "CADacomb/Geometry/CAD/Sm/Kernel/KernelSm.h"
+#include "CADacomb/Geometry/CAD/Interface/Topology/Solid.h"
 #include "CADacomb/Core/Util/ProgressBar.h"
 #include "Geometry/Cad/CadAsset.h"
 #include "Core/Utility/IOValueGrabber.h"

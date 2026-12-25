@@ -1,5 +1,7 @@
 ﻿#include "Core/IO/ProjectArchive.h"
 #include <cassert>
+#include "CADacomb/Geometry/Triangle/Triangulation.h"
+#include "CADacomb/Scene/SceneGraph/Port/PortFactory.h"
 
 #include "CADacomb/Core/Binary/Storage/ZipResourceStore.h"
 #include "Core/Database/Asset.h"

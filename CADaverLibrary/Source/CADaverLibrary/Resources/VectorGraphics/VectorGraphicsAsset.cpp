@@ -1,5 +1,7 @@
 ﻿#include "Resources/VectorGraphics/VectorGraphicsAsset.h"
 #include <cassert>
+#include "CADacomb/Core/Binary/Storage/ResourceStore.h"
+#include "CADacomb/Geometry/VectorGraphics/Data/VectorBounds.h"
 
 #include "CADacomb/Geometry/VectorGraphics/Svg/SvgReader.h"
 #include "CADacomb/Geometry/VectorGraphics/Svg/SvgWriter.h"

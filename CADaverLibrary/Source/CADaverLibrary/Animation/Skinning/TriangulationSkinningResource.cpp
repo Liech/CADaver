@@ -1,5 +1,6 @@
 ﻿#include "Animation/Skinning/TriangulationSkinningResource.h"
 #include <cassert>
+#include "CADacomb/Geometry/Triangle/Triangulation.h"
 
 #include "Geometry/Triangulation/TriangulationAsset.h"
 #include "Animation/SkeletonAsset.h"

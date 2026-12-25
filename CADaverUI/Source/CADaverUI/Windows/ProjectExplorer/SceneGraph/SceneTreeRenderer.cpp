@@ -1,6 +1,7 @@
 ﻿#include "Windows/ProjectExplorer/SceneGraph/SceneTreeRenderer.h"
 
 #include "CADacomb/Scene/SceneGraph/ConnectionMode.h"
+#include "Windows/ProjectExplorer/Cards/AssetCard.h"
 #include "CADacomb/Scene/SceneGraph/Port/Port.h"
 #include "CADacomb/Scene/SceneGraph/Port/PortFactory.h"
 #include "Core/Database/CadaverPorts.h"

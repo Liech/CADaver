@@ -1,6 +1,8 @@
 ﻿#include "Workspace/SceneGraph/Queries/CanConnectPortsCommand.h"
 
 #include "CADacomb/Scene/SceneGraph/PortConnection.h"
+#include "CADacomb/Scene/SceneGraph/Port/Port.h"
+#include "CADacomb/Scene/SceneGraph/SceneNode.h"
 #include "CADacomb/Scene/SceneGraph/SceneGraph.h"
 #include "Core/Database/Database.h"
 #include "Core/Database/Project.h"

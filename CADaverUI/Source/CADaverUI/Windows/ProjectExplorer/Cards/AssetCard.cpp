@@ -1,6 +1,7 @@
 ﻿#include "Windows/ProjectExplorer/Cards/AssetCard.h"
 
 #include "CADacomb/Scene/SceneGraph/ConnectionMode.h"
+#include "Core/Snapshot/AssetDetailQuery.h"
 #include "CADacomb/Scene/SceneGraph/Port/Port.h"
 #include "CADacomb/Scene/SceneGraph/Port/PortFactory.h"
 #include "CADacomb/Scene/SceneGraph/Port/PortGender.h"

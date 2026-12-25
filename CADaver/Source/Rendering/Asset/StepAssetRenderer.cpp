@@ -3,6 +3,7 @@
 #include "Cad/CadOutline_frag.h"
 #include "Cad/CadOutline_vert.h"
 #include "CADacomb/Geometry/CAD/Interface/Topology/Edge.h"
+#include "CADacomb/Geometry/Triangle/Triangulation.h"
 #include "CADacomb/Geometry/CAD/Interface/Topology/Face.h"
 #include "CADacomb/Geometry/CAD/Interface/Topology/Shape.h"
 #include "CADacomb/Geometry/CAD/Interface/Topology/Wire.h"

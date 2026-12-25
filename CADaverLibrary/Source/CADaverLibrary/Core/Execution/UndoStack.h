@@ -6,6 +6,11 @@
 #include <memory>
 #include <vector>
 
+namespace CADacomb
+{
+    class GUID;
+}
+
 class UndoContainer;
 
 class GatedDatabase;

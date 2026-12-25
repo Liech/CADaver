@@ -1,6 +1,9 @@
 ﻿#include "Geometry/Curve/CurveAssetRayPicker.h"
 
 #include "Geometry/Curve/CurveAsset.h"
+#include "CADacomb/Core/Util/AABB3.h"
+#include "CADacomb/Core/Util/Ray.h"
+#include "Workspace/Selection/Picking/PickResult.h"
 
 #include <algorithm>
 #include <cmath>

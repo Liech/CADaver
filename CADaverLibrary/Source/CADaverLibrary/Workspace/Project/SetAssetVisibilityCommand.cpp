@@ -1,6 +1,8 @@
 ﻿#include "Workspace/Project/SetAssetVisibilityCommand.h"
 
 #include "CADacomb/Scene/SceneGraph/SceneGraph.h"
+#include "CADacomb/Scene/SceneGraph/SceneNode.h"
+#include "CADacomb/Scene/SceneGraph/PortConnection.h"
 #include "Core/Database/Asset.h"
 #include "Core/Database/Database.h"
 

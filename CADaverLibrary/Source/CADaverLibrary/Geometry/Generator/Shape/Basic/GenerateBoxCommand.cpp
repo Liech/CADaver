@@ -1,6 +1,7 @@
 ﻿#include "Geometry/Generator/Shape/Basic/GenerateBoxCommand.h"
 
 #include "CADacomb/Geometry/Triangle/BaseShapeGenerator.h"
+#include "CADacomb/Geometry/Triangle/Triangulation.h"
 #include "CADacomb/Core/Util/ProgressBar.h"
 #include "Geometry/Triangulation/TriangulationAsset.h"
 #include "Core/Database/Database.h"

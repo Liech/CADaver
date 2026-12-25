@@ -1,6 +1,7 @@
 ﻿#include "Workspace/Search/AssetSearcher.h"
 
 #include "Core/Database/Asset.h"
+#include "CADacomb/Geometry/Triangle/Triangulation.h"
 #include "Geometry/Cad/CadAsset.h"
 #include "Geometry/Triangulation/TriangulationAsset.h"
 #include "Geometry/Voxel/VoxelAsset1Bit.h"

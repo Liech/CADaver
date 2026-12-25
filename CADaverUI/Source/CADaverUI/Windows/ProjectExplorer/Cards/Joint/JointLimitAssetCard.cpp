@@ -1,6 +1,7 @@
 ﻿#include "Windows/ProjectExplorer/Cards/Joint/JointLimitAssetCard.h"
 
 #include "Core/Execution/GatedDatabase.h"
+#include "Core/Snapshot/AssetDetailQuery.h"
 #include "Core/Snapshot/ProjectSnapshot.h"
 #include "Windows/Asset/Joint/JointLimitEditWindow.h"
 #include "Windows/Windows.h"

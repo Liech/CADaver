@@ -1,5 +1,6 @@
 ﻿#include "Workspace/SceneGraph/NodeAsset.h"
 #include <cassert>
+#include "CADacomb/Scene/SceneGraph/Port/Port.h"
 
 #include <cassert>
 #include <stdexcept>

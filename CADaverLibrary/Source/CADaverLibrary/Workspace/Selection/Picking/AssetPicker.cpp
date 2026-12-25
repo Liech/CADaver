@@ -1,6 +1,9 @@
 ﻿#include "Workspace/Selection/Picking/AssetPicker.h"
 
 #include "Core/Database/Asset.h"
+#include "CADacomb/Core/Util/AABB3.h"
+#include "CADacomb/Core/Util/Ray.h"
+#include "Workspace/Selection/Picking/PickResult.h"
 #include "Core/Database/Project.h"
 #include "Workspace/Selection/SubObjectSelection.h"
 #include "Workspace/Selection/Picking/AssetRayPicker.h"

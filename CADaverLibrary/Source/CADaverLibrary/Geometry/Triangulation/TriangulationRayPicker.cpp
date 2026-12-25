@@ -1,6 +1,9 @@
 ﻿#include "Geometry/Triangulation/TriangulationRayPicker.h"
 
 #include "CADacomb/Geometry/Triangle/Triangulation.h"
+#include "CADacomb/Core/Util/AABB3.h"
+#include "CADacomb/Core/Util/Ray.h"
+#include "Workspace/Selection/Picking/PickResult.h"
 #include "Geometry/Triangulation/TriangleSubObjectSelection.h"
 #include "Workspace/Selection/Picking/SelectionFrustum.h"
 #include "Workspace/Selection/Picking/SelectionVisibilityBuffer.h"

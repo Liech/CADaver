@@ -1,6 +1,8 @@
 ﻿#include "Geometry/Sdf/CurveSdfAssetRayPicker.h"
 
 #include "CADacomb/Math/Formula/FormulaLuaEvaluator.h"
+#include "CADacomb/Core/Util/Ray.h"
+#include "Workspace/Selection/Picking/PickResult.h"
 #include "Core/Database/Project.h"
 #include "Geometry/Sdf/CurveSdfAsset.h"
 

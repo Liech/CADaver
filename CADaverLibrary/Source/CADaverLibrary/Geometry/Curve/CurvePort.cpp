@@ -1,6 +1,7 @@
 ﻿#include "Geometry/Curve/CurvePort.h"
 
 #include <limits>
+#include "CADacomb/Geometry/CAD/Interface/Topology/Edge.h"
 #include <stdexcept>
 
 CurvePort::CurvePort()

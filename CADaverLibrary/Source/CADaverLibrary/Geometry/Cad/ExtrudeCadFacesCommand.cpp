@@ -1,6 +1,7 @@
 ﻿#include "Geometry/Cad/ExtrudeCadFacesCommand.h"
 
 #include "CADacomb/Geometry/CAD/Interface/Topology/Shape.h"
+#include "CADacomb/Core/Util/AABB3.h"
 #include "CADacomb/Geometry/CAD/Sm/Kernel/KernelSm.h"
 #include "Geometry/Cad/CadAsset.h"
 #include "Core/Database/Database.h"

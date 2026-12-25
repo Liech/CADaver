@@ -6,6 +6,11 @@
 #include <string>
 #include <unordered_map>
 
+namespace CADacomb
+{
+    class GUID;
+}
+
 class AssetCard;
 
 class GatedDatabase;

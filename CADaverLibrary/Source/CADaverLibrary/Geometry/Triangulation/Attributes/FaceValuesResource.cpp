@@ -1,5 +1,7 @@
 ﻿#include "Geometry/Triangulation/Attributes/FaceValuesResource.h"
 #include <cassert>
+#include "CADacomb/Geometry/Triangle/Triangulation.h"
+#include "CADacomb/Scene/SceneGraph/PortConnection.h"
 
 #include "Geometry/Triangulation/TriangulationAsset.h"
 #include "Geometry/Triangulation/Attributes/FaceValuesSourcePort.h"

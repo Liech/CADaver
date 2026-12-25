@@ -1,6 +1,7 @@
 ﻿#include "Geometry/Sdf/Commands/GetSdfBindingsCommand.h"
 
 #include "Geometry/Sdf/SdfAsset.h"
+#include "CADacomb/Scene/SceneGraph/Port/Port.h"
 #include "CADacomb/Geometry/SDF/Sdf.h"
 #include "Core/Database/Database.h"
 

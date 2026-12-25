@@ -1,5 +1,6 @@
 ﻿#include "Rendering/Triangulation/IndexedFaceColorModule.h"
 
+#include "CADacomb/Geometry/Triangle/Triangulation.h"
 #include "Geometry/Triangulation/Attributes/FaceValuesResource.h"
 #include "Geometry/Triangulation/TriangulationAsset.h"
 #include "Polyglot/Lua/LuaEngine.h"

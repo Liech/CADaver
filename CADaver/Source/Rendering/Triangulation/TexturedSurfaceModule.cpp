@@ -1,5 +1,6 @@
 ﻿#include "Rendering/Triangulation/TexturedSurfaceModule.h"
 
+#include "CADacomb/Geometry/Triangle/Triangulation.h"
 #include "CADacombRender/Texture/TextureImageConverter.h"
 #include "Resources/Texture/TextureResource.h"
 #include "Geometry/Triangulation/TriangulationAsset.h"

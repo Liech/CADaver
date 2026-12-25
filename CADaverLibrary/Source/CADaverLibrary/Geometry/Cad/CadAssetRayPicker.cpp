@@ -1,6 +1,10 @@
 ﻿#include "Geometry/Cad/CadAssetRayPicker.h"
 
 #include "CADacomb/Geometry/CAD/Interface/Topology/Shape.h"
+#include "CADacomb/Core/Util/AABB3.h"
+#include "CADacomb/Core/Util/Ray.h"
+#include "CADacomb/Geometry/Triangle/Triangulation.h"
+#include "Workspace/Selection/Picking/PickResult.h"
 #include "Geometry/Cad/CadAsset.h"
 #include "Geometry/Cad/CadFaceSubObjectSelection.h"
 #include "Geometry/Triangulation/TriangleSubObjectSelection.h"

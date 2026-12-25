@@ -1,6 +1,7 @@
 ﻿#include "Windows/ProjectExplorer/Cards/SkeletonAssetCard.h"
 
 #include "Core/Execution/GatedDatabase.h"
+#include "Core/Snapshot/AssetDetailQuery.h"
 #include "Core/Snapshot/ProjectSnapshot.h"
 
 #include <cstdio>

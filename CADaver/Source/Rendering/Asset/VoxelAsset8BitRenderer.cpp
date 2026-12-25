@@ -1,8 +1,13 @@
 ﻿#include "VoxelAsset8BitRenderer.h"
 
+#include "CADacomb/Geometry/Volume/SVO/SVO.h"
+#include "CADacomb/Math/Interpolation/ColorTable.h"
+#include "CADacombRender/SVORaycast/Renderer/SVORaycastRenderer.h"
+#include "CADacombRender/SVORaycast/TetraProxy/SVOTetraRaycastRenderer.h"
 #include "Core/BulkView/BulkViewRAII.h"
 #include "Core/BulkView/SelectionViewRAII.h"
 #include "Core/Snapshot/AssetSnapshot.h"
+#include "Vulcant/Toolkit/SceneData.h"
 #include "Core/Snapshot/ProjectSnapshot.h"
 #include "Geometry/Voxel/VoxelAsset8Bit.h"
 #include "Geometry/Voxel/VoxelSubObjectSelection.h"

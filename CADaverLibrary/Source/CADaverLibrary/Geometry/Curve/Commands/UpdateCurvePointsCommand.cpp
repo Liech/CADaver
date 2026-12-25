@@ -1,6 +1,7 @@
 ﻿#include "Geometry/Curve/Commands/UpdateCurvePointsCommand.h"
 
 #include "Geometry/Curve/CurveAsset.h"
+#include "CADacomb/Scene/SceneGraph/SceneNode.h"
 #include "Core/Database/Database.h"
 #include "Geometry/Curve/CurvePort.h"
 

@@ -1,6 +1,9 @@
 ﻿#include "Resources/Texture/TextureAssetRayPicker.h"
 
 #include "Resources/Texture/TextureAsset.h"
+#include "CADacomb/Core/Util/AABB3.h"
+#include "CADacomb/Core/Util/Ray.h"
+#include "Workspace/Selection/Picking/PickResult.h"
 
 #include <cmath>
 #include <glm/glm.hpp>

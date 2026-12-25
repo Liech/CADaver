@@ -1,5 +1,6 @@
 ﻿#include "Resources/Texture/TextureResource.h"
 #include <cassert>
+#include "CADacomb/Core/Binary/Storage/ResourceStore.h"
 
 #include "Resources/Texture/TextureSourcePort.h"
 #include <cassert>

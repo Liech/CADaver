@@ -43,6 +43,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     bison \
     flex \
     libgomp1 \
+    libltdl-dev \
     libtool \
     && rm -rf /var/lib/apt/lists/*
 
@@ -55,9 +56,13 @@ RUN git clone https://github.com/microsoft/vcpkg.git "${VCPKG_ROOT}" \
 WORKDIR /src
 COPY . .
 
-RUN cmake -B build -G Ninja \
+RUN --mount=type=cache,target=/root/.cache/vcpkg/archives \
+    --mount=type=cache,target=/opt/vcpkg/downloads \
+    cmake -B build -G Ninja \
     -DCMAKE_BUILD_TYPE=Release \
     -DCMAKE_TOOLCHAIN_FILE="${VCPKG_ROOT}/scripts/buildsystems/vcpkg.cmake" \
+    -DCMAKE_CXX_SCAN_FOR_MODULES=OFF \
+    -DBUILD_POLYGLOT=ON \
     -DBUILD_VULCANT=ON \
     -DBUILD_CADACOMB=ON \
     -DBUILD_CADAVER=ON \

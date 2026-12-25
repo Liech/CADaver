@@ -1,6 +1,8 @@
 ﻿#include "Workspace/SceneGraph/Commands/ConnectPortsCommand.h"
 
 #include "CADacomb/Scene/SceneGraph/Port/FixedPort.h"
+#include "CADacomb/Scene/SceneGraph/SceneGraph.h"
+#include "CADacomb/Scene/SceneGraph/SceneNode.h"
 #include "Core/Database/Asset.h"
 #include "Core/Database/Database.h"
 #include "Core/Database/Project.h"

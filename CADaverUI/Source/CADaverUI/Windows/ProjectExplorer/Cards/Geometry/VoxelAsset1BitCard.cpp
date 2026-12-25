@@ -1,6 +1,7 @@
 ﻿#include "Windows/ProjectExplorer/Cards/Geometry/VoxelAsset1BitCard.h"
 
 #include "Core/Execution/GatedDatabase.h"
+#include "Core/Snapshot/AssetDetailQuery.h"
 #include "Core/Snapshot/ProjectSnapshot.h"
 #include "Windows/Conversion/Svo/SvoToStlConversionModal.h"
 #include "Windows/Conversion/Svo/SvoToStlMarchingCubesConversionModal.h"

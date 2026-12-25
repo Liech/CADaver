@@ -136,7 +136,11 @@ bool SystemConsole::attachParent()
 TEST_CASE("SystemConsole/Availability")
 {
     SystemConsole::setAvailable(true);
+#ifdef _WIN32
     CHECK(SystemConsole::isAvailable() == true);
+#else
+    CHECK(SystemConsole::isAvailable() == false);
+#endif
     SystemConsole::setAvailable(false);
     CHECK(SystemConsole::isAvailable() == false);
     SystemConsole::setAvailable(true);

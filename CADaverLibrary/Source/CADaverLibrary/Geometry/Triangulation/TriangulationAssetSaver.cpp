@@ -1,6 +1,7 @@
 ﻿#include "Geometry/Triangulation/TriangulationAssetSaver.h"
 
 #include "CADacomb/Core/Util/ProgressBar.h"
+#include "CADacomb/Geometry/Triangle/Triangulation.h"
 #include "Geometry/Triangulation/TriangulationAsset.h"
 #include "Core/Utility/IOValueGrabber.h"
 

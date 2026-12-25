@@ -1,5 +1,6 @@
 ﻿#include "Geometry/Triangulation/TriangulationAsset.h"
 #include <cassert>
+#include "CADacomb/Core/Binary/Storage/ResourceStore.h"
 #include "CADacomb/Geometry/Triangle/Triangulation.h"
 
 #include "Geometry/Triangulation/Attributes/FaceValuesTargetPort.h"

@@ -1,6 +1,7 @@
 ﻿#include "Animation/FbxAssetLoader.h"
 
 #include "CADacomb/Core/IO/FbxReader.h"
+#include "CADacomb/Simulation/Animation/Skeleton/SkeletonPose.h"
 #include "CADacomb/Core/IO/FbxSceneData.h"
 #include "CADacomb/Geometry/Triangle/Triangulation.h"
 #include "CADacomb/Core/Util/ProgressBar.h"

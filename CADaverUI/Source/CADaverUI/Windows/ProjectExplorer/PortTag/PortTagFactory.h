@@ -6,7 +6,9 @@
 #include <string>
 #include <unordered_map>
 
+class GatedDatabase;
 class PortTag;
+class ProjectSnapshot;
 
 namespace CADacomb::SceneGraph
 {

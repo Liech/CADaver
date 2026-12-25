@@ -1,6 +1,7 @@
 ﻿#include "Windows/ProjectExplorer/Cards/ColorGradientAssetCard.h"
 
 #include "CADacomb/Math/Interpolation/ColorGradient.h"
+#include "Core/Snapshot/AssetDetailQuery.h"
 #include "Core/Execution/GatedDatabase.h"
 #include "Core/Snapshot/ProjectSnapshot.h"
 #include "Windows/Asset/ColorGradientEditWindow.h"

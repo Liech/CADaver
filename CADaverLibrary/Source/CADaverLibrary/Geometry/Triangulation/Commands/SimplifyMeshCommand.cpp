@@ -1,6 +1,7 @@
 ﻿#include "Geometry/Triangulation/Commands/SimplifyMeshCommand.h"
 
 #include "CADacomb/Core/Util/ProgressBar.h"
+#include "CADacomb/Geometry/Triangle/Triangulation.h"
 #include "Geometry/Conversion/AssetConverter.h"
 #include "Geometry/Triangulation/TriangulationAsset.h"
 #include "Core/Database/Database.h"

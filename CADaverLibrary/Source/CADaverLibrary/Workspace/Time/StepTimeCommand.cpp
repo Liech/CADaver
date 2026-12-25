@@ -1,6 +1,10 @@
 ﻿#include "Workspace/Time/StepTimeCommand.h"
 
 #include "CADacomb/Scene/SceneGraph/ConnectionMode.h"
+#include "CADacomb/Scene/SceneGraph/SceneGraph.h"
+#include "CADacomb/Scene/SceneGraph/SceneNode.h"
+#include "CADacomb/Geometry/CAD/Interface/Topology/Solid.h"
+#include "CADacomb/Geometry/Triangle/Triangulation.h"
 #include "CADacomb/Scene/SceneGraph/Port/BasePort.h"
 #include "CADacomb/Scene/SceneGraph/PortConnection.h"
 #include "Core/Database/Asset.h"

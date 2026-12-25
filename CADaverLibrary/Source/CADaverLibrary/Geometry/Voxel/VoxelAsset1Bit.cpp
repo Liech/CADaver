@@ -1,5 +1,6 @@
 ﻿#include "Geometry/Voxel/VoxelAsset1Bit.h"
 #include <cassert>
+#include "CADacomb/Core/Binary/Storage/ResourceStore.h"
 
 #include "CADacomb/Geometry/Volume/SVO/SVOFile.h"
 #include "Physics/PhysicsTargetPort.h"

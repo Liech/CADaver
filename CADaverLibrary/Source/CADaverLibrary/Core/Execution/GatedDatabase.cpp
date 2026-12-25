@@ -1,6 +1,12 @@
 ﻿#include "Core/Execution/GatedDatabase.h"
 
 #include "CADacomb/Core/Util/ProgressBar.h"
+#include "CADacomb/Scene/SceneGraph/Port/Port.h"
+#include "CADacomb/Scene/SceneGraph/SceneGraph.h"
+#include "CADacomb/Scene/SceneGraph/SceneNode.h"
+#include "CADacomb/Geometry/Volume/MagicaVox/VoxSceneData.h"
+#include "CADacomb/Math/Interpolation/ColorTable.h"
+#include "CADacomb/Scene/SceneGraph/PortConnection.h"
 #include "Core/BulkView/LocalBulkViewRAII.h"
 #include "Core/BulkView/LocalSelectionViewRAII.h"
 #include "Core/Database/ProgressBarAsset.h"

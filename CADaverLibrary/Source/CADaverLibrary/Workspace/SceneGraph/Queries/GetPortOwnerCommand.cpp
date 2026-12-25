@@ -1,6 +1,9 @@
 ﻿#include "Workspace/SceneGraph/Queries/GetPortOwnerCommand.h"
 
+#include "CADacomb/Scene/SceneGraph/Port/Port.h"
 #include "CADacomb/Scene/SceneGraph/SceneGraph.h"
+#include "CADacomb/Scene/SceneGraph/SceneNode.h"
+#include "Core/Database/Asset.h"
 #include "Core/Database/Database.h"
 #include "Core/Database/Project.h"
 

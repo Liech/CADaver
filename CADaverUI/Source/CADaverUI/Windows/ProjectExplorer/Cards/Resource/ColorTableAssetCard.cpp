@@ -1,6 +1,7 @@
 ﻿#include "Windows/ProjectExplorer/Cards/Resource/ColorTableAssetCard.h"
 
 #include "CADacomb/Math/Interpolation/Color.h"
+#include "Core/Snapshot/AssetDetailQuery.h"
 #include "Core/Execution/GatedDatabase.h"
 #include "Core/Snapshot/ProjectSnapshot.h"
 #include "Windows/Asset/ColorTableEditWindow.h"

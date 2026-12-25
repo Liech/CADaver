@@ -3,6 +3,8 @@
 #include "AdaptiveSdfTarget.h"
 #include "AssetRenderFactory.h"
 #include "AssetRenderer.h"
+#include "Vulcant/Toolkit/Renderer/MeshRenderer.h"
+#include "Vulcant/Toolkit/SceneData.h"
 #include "Core/BulkView/BulkViewRAII.h"
 #include "Core/BulkView/SelectionViewRAII.h"
 #include "Core/Snapshot/AssetSnapshot.h"

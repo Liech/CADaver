@@ -1,6 +1,9 @@
 ﻿#include "Workspace/SceneGraph/Commands/CreateNodeCommand.h"
 
 #include "CADacomb/Scene/SceneGraph/PortConnection.h"
+#include "CADacomb/Scene/SceneGraph/Port/Port.h"
+#include "CADacomb/Scene/SceneGraph/SceneGraph.h"
+#include "CADacomb/Scene/SceneGraph/SceneNode.h"
 #include "Workspace/SceneGraph/NodeAsset.h"
 #include "Core/Database/Database.h"
 

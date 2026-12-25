@@ -2,6 +2,7 @@
 
 #include "Commands/ClickUIElementCommand.h"
 #include "Core/Execution/Defer.h"
+#include "UIElement/UIElement.h"
 #include "Core/Execution/GatedDatabase.h"
 #include "Core/Execution/UndoStack.h"
 #include "Windows/Windows.h"

@@ -1,6 +1,7 @@
 ﻿#include "Workspace/Search/GetDocumentationCommand.h"
 
 #include "Workspace/Search/Concept/Concept.h"
+#include "CADacomb/Geometry/Triangle/Triangulation.h"
 #include "Workspace/Search/Concept/ConceptFactory.h"
 #include "Core/Database/Asset.h"
 #include "Geometry/Cad/CadAsset.h"

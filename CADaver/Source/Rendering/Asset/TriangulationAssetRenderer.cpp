@@ -3,6 +3,8 @@
 #include "Animation/AnimationResource.h"
 #include "Animation/SkeletonAsset.h"
 #include "Animation/Skinning/TriangulationSkinningResource.h"
+#include "CADacomb/Geometry/Triangle/Triangulation.h"
+#include "CADacomb/Simulation/Animation/Skeleton/SkeletonPose.h"
 #include "Core/BulkView/BulkViewRAII.h"
 #include "Core/BulkView/SelectionViewRAII.h"
 #include "Core/Snapshot/AssetSnapshot.h"

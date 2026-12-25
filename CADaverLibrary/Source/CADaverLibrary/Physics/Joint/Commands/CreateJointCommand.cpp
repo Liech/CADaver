@@ -1,6 +1,8 @@
 ﻿#include "Physics/Joint/Commands/CreateJointCommand.h"
 
 #include "CADacomb/Scene/SceneGraph/Port/BasePort.h"
+#include "CADacomb/Scene/SceneGraph/SceneGraph.h"
+#include "CADacomb/Scene/SceneGraph/SceneNode.h"
 #include "CADacomb/Scene/SceneGraph/PortConnection.h"
 #include "Physics/Joint/JointAsset.h"
 #include "Core/Database/Database.h"

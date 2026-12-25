@@ -1,6 +1,8 @@
 ﻿#include "Geometry/Triangulation/TriangulationAssetRayPicker.h"
 
 #include "Geometry/Triangulation/TriangulationAsset.h"
+#include "CADacomb/Core/Util/AABB3.h"
+#include "Workspace/Selection/Picking/PickResult.h"
 
 TriangulationAssetRayPicker::TriangulationAssetRayPicker() {}
 

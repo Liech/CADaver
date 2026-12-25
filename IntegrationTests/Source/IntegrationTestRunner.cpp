@@ -16,9 +16,13 @@ int IntegrationTestRunner::runScript(const std::string& scriptRelativePath)
     scriptPath = std::filesystem::current_path() / scriptRelativePath;
 #endif
 
+#ifdef _WIN32
     std::filesystem::path exePath = std::filesystem::current_path() / "CadaverExe.exe";
-
-    std::string command = "\"\"" + exePath.string() + "\" --script \"" + scriptPath.string() + "\"\"";
+    std::string           command = "\"\"" + exePath.string() + "\" --script \"" + scriptPath.string() + "\"\"";
+#else
+    std::filesystem::path exePath = std::filesystem::current_path() / "CadaverExe";
+    std::string           command = "\"" + exePath.string() + "\" --script \"" + scriptPath.string() + "\"";
+#endif
     return std::system(command.c_str());
 }
 

@@ -1,6 +1,9 @@
 ﻿#include "Physics/RigidBody/CreateRigidBodyCommand.h"
 
 #include "CADacomb/Scene/SceneGraph/PortConnection.h"
+#include "CADacomb/Scene/SceneGraph/Port/Port.h"
+#include "CADacomb/Scene/SceneGraph/SceneGraph.h"
+#include "CADacomb/Scene/SceneGraph/SceneNode.h"
 #include "Physics/RigidBody/RigidBodyResource.h"
 #include "Core/Database/Database.h"
 

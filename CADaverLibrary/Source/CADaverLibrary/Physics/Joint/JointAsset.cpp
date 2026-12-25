@@ -1,5 +1,7 @@
 ﻿#include "Physics/Joint/JointAsset.h"
 #include <cassert>
+#include "CADacomb/Scene/SceneGraph/SceneNode.h"
+#include "CADacomb/Scene/SceneGraph/PortConnection.h"
 
 #include "CADacomb/Scene/SceneGraph/Port/OriginPort.h"
 #include "CADacomb/Scene/SceneGraph/SceneGraph.h"

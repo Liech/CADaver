@@ -1,8 +1,12 @@
 ﻿#include "Rendering/Asset/SdfAssetRenderer.h"
 
+#include "CADacomb/Geometry/SDF/Sdf.h"
+#include "CADacombRender/SDFRaycast/SdfRaycastRenderer.h"
 #include "Core/BulkView/BulkViewRAII.h"
+#include "Core/Snapshot/AssetDetailQuery.h"
 #include "Core/Snapshot/AssetSnapshot.h"
 #include "Core/Snapshot/ProjectSnapshot.h"
+#include "Vulcant/Toolkit/SceneData.h"
 #include "Geometry/Sdf/SdfAsset.h"
 #include "Workspace/Preferences/SdfPreferences.h"
 #include "Rendering/AdaptiveSdfTarget.h"

@@ -1,6 +1,7 @@
 ﻿#include "Geometry/Cad/CadDetailsCollector.h"
 
 #include "Geometry/Cad/CadAsset.h"
+#include "CADacomb/Geometry/Triangle/Triangulation.h"
 
 #include <unordered_set>
 #include <vector>

@@ -2,6 +2,7 @@
 
 #include "Cad/CadOutline_frag.h"
 #include "Cad/CadOutline_vert.h"
+#include "CADacomb/Geometry/Triangle/Triangulation.h"
 #include "Core/BulkView/BulkViewRAII.h"
 #include "Core/Snapshot/AssetSnapshot.h"
 #include "Core/Snapshot/ProjectSnapshot.h"
