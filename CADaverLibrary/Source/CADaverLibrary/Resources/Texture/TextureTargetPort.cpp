@@ -37,6 +37,11 @@ size_t TextureTargetPort::getMaxLinks() const
     return 1;
 }
 
+bool TextureTargetPort::isRoadblock() const
+{
+    return false;
+}
+
 glm::dmat4 TextureTargetPort::portToMatrix(const std::vector<double>&) const
 {
     return glm::dmat4(1.0);

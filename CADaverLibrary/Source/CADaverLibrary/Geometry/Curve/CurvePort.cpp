@@ -41,6 +41,11 @@ size_t CurvePort::getMaxLinks() const
     return std::numeric_limits<size_t>::max();
 }
 
+bool CurvePort::isRoadblock() const
+{
+    return false;
+}
+
 std::vector<double> CurvePort::getDefaultParameters() const
 {
     return { 0.0, 0.0 };

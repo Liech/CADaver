@@ -39,6 +39,11 @@ size_t JointLimitSourcePort::getMaxLinks() const
     return std::numeric_limits<size_t>::max();
 }
 
+bool JointLimitSourcePort::isRoadblock() const
+{
+    return false;
+}
+
 glm::dmat4 JointLimitSourcePort::portToMatrix(const std::vector<double>&) const
 {
     return glm::dmat4(1.0);

@@ -39,6 +39,11 @@ size_t CurveSourcePort::getMaxLinks() const
     return std::numeric_limits<size_t>::max();
 }
 
+bool CurveSourcePort::isRoadblock() const
+{
+    return false;
+}
+
 glm::dmat4 CurveSourcePort::portToMatrix(const std::vector<double>&) const
 {
     return glm::dmat4(1.0);

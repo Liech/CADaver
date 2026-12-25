@@ -39,6 +39,11 @@ size_t GradientSourcePort::getMaxLinks() const
     return std::numeric_limits<size_t>::max();
 }
 
+bool GradientSourcePort::isRoadblock() const
+{
+    return false;
+}
+
 glm::dmat4 GradientSourcePort::portToMatrix(const std::vector<double>&) const
 {
     return glm::dmat4(1.0);

@@ -37,6 +37,11 @@ size_t PhysicsTargetPort::getMaxLinks() const
     return 1;
 }
 
+bool PhysicsTargetPort::isRoadblock() const
+{
+    return false;
+}
+
 glm::dmat4 PhysicsTargetPort::portToMatrix(const std::vector<double>&) const
 {
     return glm::dmat4(1.0);

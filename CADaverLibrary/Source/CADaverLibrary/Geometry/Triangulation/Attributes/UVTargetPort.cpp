@@ -37,6 +37,11 @@ size_t UVTargetPort::getMaxLinks() const
     return 1;
 }
 
+bool UVTargetPort::isRoadblock() const
+{
+    return false;
+}
+
 glm::dmat4 UVTargetPort::portToMatrix(const std::vector<double>&) const
 {
     return glm::dmat4(1.0);

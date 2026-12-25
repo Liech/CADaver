@@ -37,6 +37,11 @@ size_t SkinningTargetPort::getMaxLinks() const
     return 1;
 }
 
+bool SkinningTargetPort::isRoadblock() const
+{
+    return false;
+}
+
 glm::dmat4 SkinningTargetPort::portToMatrix(const std::vector<double>&) const
 {
     return glm::dmat4(1.0);

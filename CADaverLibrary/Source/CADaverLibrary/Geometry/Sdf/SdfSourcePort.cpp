@@ -37,6 +37,11 @@ size_t SdfSourcePort::getMaxLinks() const
     return 0;
 }
 
+bool SdfSourcePort::isRoadblock() const
+{
+    return false;
+}
+
 glm::dmat4 SdfSourcePort::portToMatrix(const std::vector<double>&) const
 {
     return glm::dmat4(1.0);

@@ -39,6 +39,11 @@ size_t AnimationTargetPort::getMaxLinks() const
     return std::numeric_limits<size_t>::max();
 }
 
+bool AnimationTargetPort::isRoadblock() const
+{
+    return false;
+}
+
 glm::dmat4 AnimationTargetPort::portToMatrix(const std::vector<double>&) const
 {
     return glm::dmat4(1.0);
