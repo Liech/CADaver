@@ -2,6 +2,7 @@
 
 #include "CADacomb/Core/Util/ProgressBar.h"
 #include "Geometry/Conversion/AssetConverter.h"
+#include "Geometry/Sdf/CurveSdfAsset.h"
 #include "Geometry/Sdf/SdfAsset.h"
 #include "Geometry/Voxel/VoxelAsset1Bit.h"
 #include "Core/Database/Database.h"
@@ -43,11 +44,16 @@ std::string ConvertSdfToSvoCommand::getDescription() const
 
 std::vector<CADacomb::GUID> ConvertSdfToSvoCommand::getRequiredAssets(const Database& database) const
 {
-    std::vector<CADacomb::GUID> required = { assetGuid };
-    auto                        sdfAsset = std::dynamic_pointer_cast<const SdfAsset>(database.getProject().getAsset(assetGuid));
-    if (sdfAsset)
+    std::vector<CADacomb::GUID>  required = { assetGuid };
+    std::shared_ptr<const Asset> base     = database.getProject().getAsset(assetGuid);
+    if (auto sdfAsset = std::dynamic_pointer_cast<const SdfAsset>(base))
     {
         std::vector<CADacomb::GUID> linked = sdfAsset->getLinkedInputAssetIds(database.getProject());
+        required.insert(required.end(), linked.begin(), linked.end());
+    }
+    else if (auto curveSdfAsset = std::dynamic_pointer_cast<const CurveSdfAsset>(base))
+    {
+        std::vector<CADacomb::GUID> linked = curveSdfAsset->getLinkedInputAssetIds(database.getProject());
         required.insert(required.end(), linked.begin(), linked.end());
     }
     return required;
@@ -70,8 +76,9 @@ Polyglot::Node ConvertSdfToSvoCommand::execute(Database& database)
         return createErrorResponse("AssetNotFound", "Asset not found: " + assetGuid.toString());
     }
 
-    auto sdfAsset = std::dynamic_pointer_cast<SdfAsset>(baseAsset);
-    if (!sdfAsset || bar.isCanceled())
+    auto sdfAsset      = std::dynamic_pointer_cast<SdfAsset>(baseAsset);
+    auto curveSdfAsset = std::dynamic_pointer_cast<CurveSdfAsset>(baseAsset);
+    if ((!sdfAsset && !curveSdfAsset) || bar.isCanceled())
     {
         return createErrorResponse("NotSdfAsset", "Asset is not an SdfAsset");
     }
@@ -79,8 +86,8 @@ Polyglot::Node ConvertSdfToSvoCommand::execute(Database& database)
     assetTransformation = baseAsset->getWorldTransform();
 
     SdfAsset evalAsset;
-    evalAsset.setName(sdfAsset->getName());
-    evalAsset.setSdf(sdfAsset->resolveSdf(database.getProject(), database.getCurrentTime()));
+    evalAsset.setName(baseAsset->getName());
+    evalAsset.setSdf(sdfAsset ? sdfAsset->resolveSdf(database.getProject(), database.getCurrentTime()) : curveSdfAsset->resolveSdf(database.getProject(), database.getCurrentTime()));
     auto svoAsset = AssetConverter::sdfToSvo(evalAsset, dimension);
     if (!svoAsset || bar.isCanceled())
     {

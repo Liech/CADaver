@@ -1,5 +1,6 @@
 ﻿#include "Geometry/Sdf/Commands/GetSdfBindingsCommand.h"
 
+#include "Geometry/Sdf/CurveSdfAsset.h"
 #include "Geometry/Sdf/SdfAsset.h"
 #include "CADacomb/Scene/SceneGraph/Port/Port.h"
 #include "CADacomb/Geometry/SDF/Sdf.h"
@@ -121,15 +122,16 @@ Polyglot::Node GetSdfBindingsCommand::execute(Database& database)
         return createErrorResponse("AssetNotFound", "Asset not found: " + assetGuid.toString());
     }
 
-    auto sdfAsset = std::dynamic_pointer_cast<SdfAsset>(found);
-    if (!sdfAsset)
+    auto sdfAsset      = std::dynamic_pointer_cast<SdfAsset>(found);
+    auto curveSdfAsset = std::dynamic_pointer_cast<CurveSdfAsset>(found);
+    if (!sdfAsset && !curveSdfAsset)
     {
         return createErrorResponse("InvalidAssetType", "Asset is not an SdfAsset: " + assetGuid.toString());
     }
 
-    CADacomb::Sdf   resolvedSdf     = sdfAsset->resolveSdf(database.getProject(), database.getCurrentTime());
+    CADacomb::Sdf   resolvedSdf     = sdfAsset ? sdfAsset->resolveSdf(database.getProject(), database.getCurrentTime()) : curveSdfAsset->resolveSdf(database.getProject(), database.getCurrentTime());
     CADacomb::AABB3 combinedBounds  = resolvedSdf.getAABB();
-    bool            isAttachedChild = sdfAsset->isAttachedSdfChild(database.getProject());
+    bool            isAttachedChild = sdfAsset ? sdfAsset->isAttachedSdfChild(database.getProject()) : curveSdfAsset->isAttachedSdfChild(database.getProject());
     Polyglot::Node  serialized      = serializeSdfInputs(resolvedSdf);
 
     std::vector<Polyglot::Node> boundsMin = { Polyglot::Node(combinedBounds.getMin().x), Polyglot::Node(combinedBounds.getMin().y), Polyglot::Node(combinedBounds.getMin().z) };

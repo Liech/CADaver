@@ -1,6 +1,7 @@
 ﻿#include "Core/IO/SaveAssetCommand.h"
 
 #include "Core/Database/Asset.h"
+#include "Geometry/Sdf/CurveSdfAsset.h"
 #include "Geometry/Sdf/SdfAsset.h"
 #include "Resources/ColorTable/ColorTableResource.h"
 #include "Resources/Texture/TextureResource.h"
@@ -73,12 +74,21 @@ std::vector<CADacomb::GUID> SaveAssetCommand::getRequiredAssets(const Database& 
             required.push_back(linkedTable->getId());
         }
     }
-    else if (asset->getType() == "Sdf" || asset->getType() == "CurveSdf")
+    else if (asset->getType() == "Sdf")
     {
         auto sdfAsset = std::dynamic_pointer_cast<const SdfAsset>(asset);
         if (sdfAsset)
         {
             std::vector<CADacomb::GUID> linked = sdfAsset->getLinkedInputAssetIds(database.getProject());
+            required.insert(required.end(), linked.begin(), linked.end());
+        }
+    }
+    else if (asset->getType() == "CurveSdf")
+    {
+        auto curveSdfAsset = std::dynamic_pointer_cast<const CurveSdfAsset>(asset);
+        if (curveSdfAsset)
+        {
+            std::vector<CADacomb::GUID> linked = curveSdfAsset->getLinkedInputAssetIds(database.getProject());
             required.insert(required.end(), linked.begin(), linked.end());
         }
     }
@@ -112,10 +122,16 @@ Polyglot::Node SaveAssetCommand::execute(Database& database)
 
     if (assetToSave->getType() == "Sdf" || assetToSave->getType() == "CurveSdf")
     {
-        auto     sdfAsset = std::dynamic_pointer_cast<const SdfAsset>(assetToSave);
         SdfAsset resolvedAsset;
-        resolvedAsset.setName(sdfAsset->getName());
-        resolvedAsset.setSdf(sdfAsset->resolveSdf(database.getProject(), database.getCurrentTime()));
+        resolvedAsset.setName(assetToSave->getName());
+        if (auto sdfAsset = std::dynamic_pointer_cast<const SdfAsset>(assetToSave))
+        {
+            resolvedAsset.setSdf(sdfAsset->resolveSdf(database.getProject(), database.getCurrentTime()));
+        }
+        else if (auto curveSdfAsset = std::dynamic_pointer_cast<const CurveSdfAsset>(assetToSave))
+        {
+            resolvedAsset.setSdf(curveSdfAsset->resolveSdf(database.getProject(), database.getCurrentTime()));
+        }
         SdfAssetSaver sdfSaver;
         if (!sdfSaver.save(resolvedAsset, destination))
         {

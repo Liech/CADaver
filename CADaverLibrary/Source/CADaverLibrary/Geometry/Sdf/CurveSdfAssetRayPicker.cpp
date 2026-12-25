@@ -7,6 +7,8 @@
 #include "Geometry/Sdf/CurveSdfAsset.h"
 
 #include <algorithm>
+#include <cmath>
+#include <limits>
 #include <map>
 #include <memory>
 #include <mutex>
@@ -59,6 +61,53 @@ CurveSdfAssetRayPicker::~CurveSdfAssetRayPicker() {}
 void CurveSdfAssetRayPicker::setProject(const Project* newProject)
 {
     project = newProject;
+}
+
+bool CurveSdfAssetRayPicker::intersectAABBInterval(const CADacomb::Ray& ray, const CADacomb::AABB3& aabb, double& outNear, double& outFar)
+{
+    const glm::dvec3& origin = ray.getOrigin();
+    const glm::dvec3& dir    = ray.getDirection();
+    const glm::dvec3& boxMin = aabb.getMin();
+    const glm::dvec3& boxMax = aabb.getMax();
+
+    double tNear = -std::numeric_limits<double>::infinity();
+    double tFar  = std::numeric_limits<double>::infinity();
+
+    for (int axis = 0; axis < 3; axis++)
+    {
+        if (std::abs(dir[axis]) < 1e-12)
+        {
+            if (origin[axis] < boxMin[axis] || origin[axis] > boxMax[axis])
+            {
+                return false;
+            }
+        }
+        else
+        {
+            double invD = 1.0 / dir[axis];
+            double t0   = (boxMin[axis] - origin[axis]) * invD;
+            double t1   = (boxMax[axis] - origin[axis]) * invD;
+            if (t0 > t1)
+            {
+                std::swap(t0, t1);
+            }
+            tNear = std::max(tNear, t0);
+            tFar  = std::min(tFar, t1);
+            if (tNear > tFar)
+            {
+                return false;
+            }
+        }
+    }
+
+    if (tFar < 0.0)
+    {
+        return false;
+    }
+
+    outNear = std::max(0.0, tNear);
+    outFar  = tFar;
+    return true;
 }
 
 CADacomb::AABB3 CurveSdfAssetRayPicker::getAABB(const Asset& asset) const

@@ -1,14 +1,26 @@
 ﻿#include "Geometry/Sdf/CurveSdfAsset.h"
 
+#include "CADacomb/Core/Util/AABB3.h"
 #include "CADacomb/Geometry/CAD/Curve/SplineSampler.h"
+#include "CADacomb/Math/Formula/Formula.h"
 #include "CADacomb/Scene/SceneGraph/ConnectionMode.h"
+#include "CADacomb/Scene/SceneGraph/Port/BasePort.h"
+#include "CADacomb/Scene/SceneGraph/Port/OriginPort.h"
 #include "CADacomb/Scene/SceneGraph/Port/Port.h"
 #include "CADacomb/Scene/SceneGraph/PortConnection.h"
 #include "CADacomb/Scene/SceneGraph/SceneGraph.h"
-#include "Geometry/Curve/CurveAsset.h"
-#include "Geometry/Curve/SplitCurveAsset.h"
-#include "Geometry/Curve/CurveTargetPort.h"
 #include "Core/Database/Project.h"
+#include "Geometry/Curve/CurveAsset.h"
+#include "Geometry/Curve/CurveTargetPort.h"
+#include "Geometry/Curve/SplitCurveAsset.h"
+#include "Geometry/Sdf/SdfAsset.h"
+#include "Geometry/Sdf/SdfSourcePort.h"
+#include "Geometry/Sdf/SdfTargetPort.h"
+#include "Resources/Gradient/GradientAsset.h"
+#include "Resources/Gradient/GradientTargetPort.h"
+#include "Resources/Number/ConstantNumberAsset.h"
+#include "Resources/Number/NumberTargetPort.h"
+#include "Resources/Number/TimeNumberAsset.h"
 
 #include <algorithm>
 #include <cassert>
@@ -199,14 +211,26 @@ namespace
 
 CurveSdfAsset::CurveSdfAsset()
 {
+    auto origin = std::make_shared<CADacomb::SceneGraph::OriginPort>();
+    origin->setName("Origin");
+    addPort(origin);
+
+    auto children = std::make_shared<CADacomb::SceneGraph::BasePort>();
+    children->setName("Children");
+    addPort(children);
+
+    addPort(std::make_unique<SdfSourcePort>());
+    addPort(std::make_unique<SdfTargetPort>());
+    addPort(std::make_unique<NumberTargetPort>());
+    addPort(std::make_unique<GradientTargetPort>());
     addPort(std::make_unique<CurveTargetPort>());
 
-    CADacomb::Formula formula = getFormula();
+    CADacomb::Formula formula = sdf.getFormula();
     formula.setName("curveSdfFormula");
     formula.setInputCount(3);
     formula.setOutputCount(1);
     formula.setExpression("output[0] = curveDistance - 0.15;");
-    setFormula(formula);
+    sdf.setFormula(formula);
 }
 
 CurveSdfAsset::~CurveSdfAsset() {}
@@ -223,7 +247,41 @@ std::string CurveSdfAsset::getDescription() const
 
 size_t CurveSdfAsset::getSizeInBytes() const
 {
-    return SdfAsset::getSizeInBytes() + sizeof(CurveSdfAsset) - sizeof(SdfAsset);
+    const CADacomb::Formula& formula = sdf.getFormula();
+    return sizeof(CurveSdfAsset) + formula.getName().size() + formula.getExpression().size() + formula.getHelper().size();
+}
+
+const CADacomb::Sdf& CurveSdfAsset::getSdf() const
+{
+    return sdf;
+}
+
+void CurveSdfAsset::setSdf(const CADacomb::Sdf& newSdf)
+{
+    sdf = newSdf;
+    markModified();
+}
+
+const CADacomb::Formula& CurveSdfAsset::getFormula() const
+{
+    return sdf.getFormula();
+}
+
+void CurveSdfAsset::setFormula(const CADacomb::Formula& newFormula)
+{
+    sdf.setFormula(newFormula);
+    markModified();
+}
+
+const CADacomb::AABB3& CurveSdfAsset::getAABB() const
+{
+    return sdf.getAABB();
+}
+
+void CurveSdfAsset::setAABB(const CADacomb::AABB3& newAabb)
+{
+    sdf.setAABB(newAabb);
+    markModified();
 }
 
 size_t CurveSdfAsset::getSamplesPerCurve() const
@@ -274,12 +332,113 @@ CADacomb::Sdf CurveSdfAsset::resolveSdf(const Project& project, double currentTi
 
 CADacomb::Sdf CurveSdfAsset::resolveSdfInternal(const Project& project, double currentTime, std::unordered_set<std::string>& visited) const
 {
-    if (visited.count(getId().toString()) > 0)
+    CADacomb::Sdf resolved(sdf.getFormula(), sdf.getAABB());
+    std::string   myIdStr = getId().toString();
+    if (!visited.insert(myIdStr).second)
     {
-        return getSdf();
+        return resolved;
     }
 
-    CADacomb::Sdf resolved = SdfAsset::resolveSdfInternal(project, currentTime, visited);
+    std::shared_ptr<const CADacomb::SceneGraph::SceneGraph> graph = project.getSceneGraph().lock();
+    if (graph)
+    {
+        std::vector<std::pair<std::string, std::shared_ptr<const Asset>>>    numberSources;
+        std::vector<std::pair<std::string, std::shared_ptr<const Asset>>>    gradientSources;
+        std::vector<std::pair<std::string, std::shared_ptr<const SdfAsset>>> sdfChildren;
+
+        for (const std::weak_ptr<const CADacomb::SceneGraph::PortConnection>& weakConn : graph->getConnections(getId()))
+        {
+            std::shared_ptr<const CADacomb::SceneGraph::PortConnection> conn = weakConn.lock();
+            if (!conn)
+            {
+                continue;
+            }
+
+            if (conn->getMode() == CADacomb::SceneGraph::ConnectionMode::Attach)
+            {
+                if (conn->getParentNodeId() == getId())
+                {
+                    std::shared_ptr<const CADacomb::SceneGraph::Port> parentPort = getPort(conn->getParentPortId()).lock();
+                    if (parentPort && parentPort->getType() == "Sdf")
+                    {
+                        auto childSdf = std::dynamic_pointer_cast<const SdfAsset>(project.getAsset(conn->getChildNodeId()));
+                        if (childSdf)
+                        {
+                            sdfChildren.emplace_back(childSdf->getId().toString(), childSdf);
+                        }
+                    }
+                }
+                continue;
+            }
+
+            if (conn->getMode() != CADacomb::SceneGraph::ConnectionMode::Link)
+            {
+                continue;
+            }
+
+            CADacomb::GUID myPortId    = (conn->getChildNodeId() == getId()) ? conn->getChildPortId() : conn->getParentPortId();
+            CADacomb::GUID otherNodeId = (conn->getChildNodeId() == getId()) ? conn->getParentNodeId() : conn->getChildNodeId();
+
+            std::shared_ptr<const CADacomb::SceneGraph::Port> myPort = getPort(myPortId).lock();
+            if (!myPort)
+            {
+                continue;
+            }
+
+            std::shared_ptr<const Asset> otherAsset = project.getAsset(otherNodeId);
+            if (!otherAsset)
+            {
+                continue;
+            }
+
+            if (myPort->getType() == "Number")
+            {
+                numberSources.emplace_back(otherAsset->getId().toString(), otherAsset);
+            }
+            else if (myPort->getType() == "Gradient")
+            {
+                gradientSources.emplace_back(otherAsset->getId().toString(), otherAsset);
+            }
+        }
+
+        auto sortByGuid = [](const auto& a, const auto& b) { return a.first < b.first; };
+        std::sort(numberSources.begin(), numberSources.end(), sortByGuid);
+        std::sort(gradientSources.begin(), gradientSources.end(), sortByGuid);
+        std::sort(sdfChildren.begin(), sdfChildren.end(), sortByGuid);
+
+        for (const auto& entry : numberSources)
+        {
+            if (auto constNum = std::dynamic_pointer_cast<const ConstantNumberAsset>(entry.second))
+            {
+                resolved.addNumber(constNum->getName(), constNum->getValue());
+            }
+            else if (auto timeNum = std::dynamic_pointer_cast<const TimeNumberAsset>(entry.second))
+            {
+                resolved.addNumber(timeNum->getName(), currentTime);
+            }
+        }
+
+        for (const auto& entry : gradientSources)
+        {
+            if (auto grad = std::dynamic_pointer_cast<const GradientAsset>(entry.second))
+            {
+                resolved.addGradient(grad->getName(), grad->getGradient());
+            }
+        }
+
+        glm::dmat4 myWorld = getWorldTransform();
+        for (const auto& entry : sdfChildren)
+        {
+            const std::shared_ptr<const SdfAsset>& childSdf = entry.second;
+            if (visited.count(childSdf->getId().toString()) > 0)
+            {
+                continue;
+            }
+            glm::dmat4    relInvTransform = glm::inverse(childSdf->getWorldTransform()) * myWorld;
+            CADacomb::Sdf childResolved   = childSdf->resolveSdf(project, currentTime);
+            resolved.addChild(childSdf->getName(), childResolved, relInvTransform);
+        }
+    }
 
     auto       linkedCurves = collectLinkedCurves(*this, project);
     glm::dmat4 invMyWorld   = glm::inverse(getWorldTransform());
@@ -316,18 +475,79 @@ CADacomb::Sdf CurveSdfAsset::resolveSdfInternal(const Project& project, double c
     curveData.setTotalLength(totalLength);
     curveData.setPadding(padding);
     curveData.setSmoothBlend(smoothBlend);
-    curveData.setUserHelper(getFormula().getHelper());
-    curveData.setUserExpression(getFormula().getExpression());
+    curveData.setUserHelper(sdf.getFormula().getHelper());
+    curveData.setUserExpression(sdf.getFormula().getExpression());
     resolved.setCurveData(curveData);
+
+    visited.erase(myIdStr);
     return resolved;
 }
 
 CADacomb::AABB3 CurveSdfAsset::resolveCombinedAABB(const Project& project) const
 {
+    std::unordered_set<std::string> visited;
+    return resolveCombinedAABBInternal(project, visited);
+}
+
+CADacomb::AABB3 CurveSdfAsset::resolveCombinedAABBInternal(const Project& project, std::unordered_set<std::string>& visited) const
+{
+    CADacomb::AABB3 childBounds = sdf.getAABB();
+    std::string     myIdStr     = getId().toString();
+    bool            inserted    = visited.insert(myIdStr).second;
+
+    std::shared_ptr<const CADacomb::SceneGraph::SceneGraph> graph = project.getSceneGraph().lock();
+    bool                                                    hasSdfChildren = false;
+    if (inserted && graph)
+    {
+        glm::dmat4 invMyWorld = glm::inverse(getWorldTransform());
+        for (const std::weak_ptr<const CADacomb::SceneGraph::PortConnection>& weakConn : graph->getConnections(getId()))
+        {
+            std::shared_ptr<const CADacomb::SceneGraph::PortConnection> conn = weakConn.lock();
+            if (!conn || conn->getMode() != CADacomb::SceneGraph::ConnectionMode::Attach || conn->getParentNodeId() != getId())
+            {
+                continue;
+            }
+
+            std::shared_ptr<const CADacomb::SceneGraph::Port> parentPort = getPort(conn->getParentPortId()).lock();
+            if (!parentPort || parentPort->getType() != "Sdf")
+            {
+                continue;
+            }
+
+            auto childSdf = std::dynamic_pointer_cast<const SdfAsset>(project.getAsset(conn->getChildNodeId()));
+            if (!childSdf || visited.count(childSdf->getId().toString()) > 0)
+            {
+                continue;
+            }
+
+            hasSdfChildren          = true;
+            CADacomb::AABB3 cBounds = childSdf->resolveCombinedAABB(project);
+            glm::dmat4      toMe    = invMyWorld * childSdf->getWorldTransform();
+            glm::dvec3      cmin    = cBounds.getMin();
+            glm::dvec3      cmax    = cBounds.getMax();
+            for (int xi = 0; xi < 2; xi++)
+            {
+                for (int yi = 0; yi < 2; yi++)
+                {
+                    for (int zi = 0; zi < 2; zi++)
+                    {
+                        glm::dvec3 corner(xi == 0 ? cmin.x : cmax.x, yi == 0 ? cmin.y : cmax.y, zi == 0 ? cmin.z : cmax.z);
+                        childBounds.expand(glm::dvec3(toMe * glm::dvec4(corner, 1.0)));
+                    }
+                }
+            }
+        }
+    }
+
+    if (inserted)
+    {
+        visited.erase(myIdStr);
+    }
+
     auto linkedCurves = collectLinkedCurves(*this, project);
     if (linkedCurves.empty())
     {
-        return SdfAsset::resolveCombinedAABB(project);
+        return childBounds;
     }
 
     glm::dmat4 invMyWorld = glm::inverse(getWorldTransform());
@@ -355,54 +575,106 @@ CADacomb::AABB3 CurveSdfAsset::resolveCombinedAABB(const Project& project) const
 
     if (!hasPoints)
     {
-        return SdfAsset::resolveCombinedAABB(project);
+        return childBounds;
     }
 
     glm::dvec3      pad(padding);
     CADacomb::AABB3 curveBounds(bMin - pad, bMax + pad);
-    CADacomb::AABB3 childBounds = SdfAsset::resolveCombinedAABB(project);
-
-    // Union with any attached CSG child bounds (without shrinking curveBounds).
-    std::shared_ptr<const CADacomb::SceneGraph::SceneGraph> graph = project.getSceneGraph().lock();
-    if (graph)
+    if (hasSdfChildren)
     {
-        for (const std::weak_ptr<const CADacomb::SceneGraph::PortConnection>& weakConn : graph->getConnections(getId()))
-        {
-            std::shared_ptr<const CADacomb::SceneGraph::PortConnection> conn = weakConn.lock();
-            if (conn && conn->getMode() == CADacomb::SceneGraph::ConnectionMode::Attach && conn->getParentNodeId() == getId())
-            {
-                auto myPort = getPort(conn->getParentPortId()).lock();
-                if (myPort && myPort->getType() == "Sdf")
-                {
-                    curveBounds.expand(childBounds);
-                    break;
-                }
-            }
-        }
+        curveBounds.expand(childBounds);
     }
-
     return curveBounds;
 }
 
-std::vector<CADacomb::GUID> CurveSdfAsset::getLinkedInputAssetIds(const Project& project) const
+bool CurveSdfAsset::isAttachedSdfChild(const Project& project) const
 {
-    std::vector<CADacomb::GUID>     ids = SdfAsset::getLinkedInputAssetIds(project);
-    std::unordered_set<std::string> seen;
-    for (const CADacomb::GUID& id : ids)
-    {
-        seen.insert(id.toString());
-    }
-
     std::shared_ptr<const CADacomb::SceneGraph::SceneGraph> graph = project.getSceneGraph().lock();
     if (!graph)
     {
-        return ids;
+        return false;
     }
 
     for (const std::weak_ptr<const CADacomb::SceneGraph::PortConnection>& weakConn : graph->getConnections(getId()))
     {
         std::shared_ptr<const CADacomb::SceneGraph::PortConnection> conn = weakConn.lock();
-        if (!conn || conn->getMode() != CADacomb::SceneGraph::ConnectionMode::Link)
+        if (!conn || conn->getMode() != CADacomb::SceneGraph::ConnectionMode::Attach || conn->getChildNodeId() != getId())
+        {
+            continue;
+        }
+
+        std::shared_ptr<const CADacomb::SceneGraph::Port> childPort = getPort(conn->getChildPortId()).lock();
+        if (childPort && childPort->getType() == "Sdf")
+        {
+            return true;
+        }
+    }
+
+    return false;
+}
+
+std::vector<CADacomb::GUID> CurveSdfAsset::getLinkedInputAssetIds(const Project& project) const
+{
+    std::unordered_set<std::string> visited;
+    std::vector<CADacomb::GUID>     ids;
+    collectLinkedInputAssetIds(project, visited, ids);
+    return ids;
+}
+
+void CurveSdfAsset::collectLinkedInputAssetIds(const Project& project, std::unordered_set<std::string>& visited, std::vector<CADacomb::GUID>& outIds) const
+{
+    std::string myIdStr = getId().toString();
+    if (!visited.insert(myIdStr).second)
+    {
+        return;
+    }
+
+    std::shared_ptr<const CADacomb::SceneGraph::SceneGraph> graph = project.getSceneGraph().lock();
+    if (!graph)
+    {
+        return;
+    }
+
+    for (const std::weak_ptr<const CADacomb::SceneGraph::PortConnection>& weakConn : graph->getConnections(getId()))
+    {
+        std::shared_ptr<const CADacomb::SceneGraph::PortConnection> conn = weakConn.lock();
+        if (!conn)
+        {
+            continue;
+        }
+
+        if (conn->getMode() == CADacomb::SceneGraph::ConnectionMode::Attach)
+        {
+            if (conn->getParentNodeId() == getId())
+            {
+                std::shared_ptr<const CADacomb::SceneGraph::Port> parentPort = getPort(conn->getParentPortId()).lock();
+                if (parentPort && parentPort->getType() == "Sdf")
+                {
+                    std::shared_ptr<const Asset> childAsset = project.getAsset(conn->getChildNodeId());
+                    if (childAsset && visited.count(childAsset->getId().toString()) == 0)
+                    {
+                        outIds.push_back(childAsset->getId());
+                        if (auto childSdf = std::dynamic_pointer_cast<const SdfAsset>(childAsset))
+                        {
+                            for (const CADacomb::GUID& nested : childSdf->getLinkedInputAssetIds(project))
+                            {
+                                if (visited.insert(nested.toString()).second)
+                                {
+                                    outIds.push_back(nested);
+                                }
+                            }
+                        }
+                        else if (auto childCurveSdf = std::dynamic_pointer_cast<const CurveSdfAsset>(childAsset))
+                        {
+                            childCurveSdf->collectLinkedInputAssetIds(project, visited, outIds);
+                        }
+                    }
+                }
+            }
+            continue;
+        }
+
+        if (conn->getMode() != CADacomb::SceneGraph::ConnectionMode::Link)
         {
             continue;
         }
@@ -410,54 +682,81 @@ std::vector<CADacomb::GUID> CurveSdfAsset::getLinkedInputAssetIds(const Project&
         CADacomb::GUID myPortId    = (conn->getParentNodeId() == getId()) ? conn->getParentPortId() : conn->getChildPortId();
         CADacomb::GUID otherNodeId = (conn->getParentNodeId() == getId()) ? conn->getChildNodeId() : conn->getParentNodeId();
         auto           myPort      = getPort(myPortId).lock();
-        if (!myPort || myPort->getType() != "Curve")
+        if (!myPort)
         {
             continue;
         }
 
-        if (seen.insert(otherNodeId.toString()).second)
+        if (myPort->getType() == "Number" || myPort->getType() == "Gradient")
         {
-            ids.push_back(otherNodeId);
-        }
-
-        std::shared_ptr<const Asset> otherAsset = project.getAsset(otherNodeId);
-        if (auto splitAsset = std::dynamic_pointer_cast<const SplitCurveAsset>(otherAsset))
-        {
-            for (const std::weak_ptr<const CADacomb::SceneGraph::PortConnection>& splitWeak : graph->getConnections(splitAsset->getId()))
+            if (visited.insert(otherNodeId.toString()).second)
             {
-                std::shared_ptr<const CADacomb::SceneGraph::PortConnection> splitConn = splitWeak.lock();
-                if (!splitConn || splitConn->getMode() != CADacomb::SceneGraph::ConnectionMode::Link)
+                outIds.push_back(otherNodeId);
+            }
+        }
+        else if (myPort->getType() == "Curve")
+        {
+            if (visited.insert(otherNodeId.toString()).second)
+            {
+                outIds.push_back(otherNodeId);
+            }
+
+            std::shared_ptr<const Asset> otherAsset = project.getAsset(otherNodeId);
+            if (auto splitAsset = std::dynamic_pointer_cast<const SplitCurveAsset>(otherAsset))
+            {
+                for (const std::weak_ptr<const CADacomb::SceneGraph::PortConnection>& splitWeak : graph->getConnections(splitAsset->getId()))
                 {
-                    continue;
-                }
-                CADacomb::GUID srcId = (splitConn->getParentNodeId() == splitAsset->getId()) ? splitConn->getChildNodeId() : splitConn->getParentNodeId();
-                if (seen.insert(srcId.toString()).second)
-                {
-                    ids.push_back(srcId);
+                    std::shared_ptr<const CADacomb::SceneGraph::PortConnection> splitConn = splitWeak.lock();
+                    if (!splitConn || splitConn->getMode() != CADacomb::SceneGraph::ConnectionMode::Link)
+                    {
+                        continue;
+                    }
+                    CADacomb::GUID srcId = (splitConn->getParentNodeId() == splitAsset->getId()) ? splitConn->getChildNodeId() : splitConn->getParentNodeId();
+                    if (visited.insert(srcId.toString()).second)
+                    {
+                        outIds.push_back(srcId);
+                    }
                 }
             }
         }
     }
-
-    return ids;
 }
 
 nlohmann::json CurveSdfAsset::toJson(CADacomb::ResourceStore& resourceStore) const
 {
-    nlohmann::json json                  = SdfAsset::toJson(resourceStore);
-    json["AssetData"]["SamplesPerCurve"] = samplesPerCurve;
-    json["AssetData"]["SmoothBlend"]     = smoothBlend;
-    json["AssetData"]["Padding"]         = padding;
+    nlohmann::json         json   = Asset::toJson(resourceStore);
+    const CADacomb::AABB3& bounds = sdf.getAABB();
+
+    json["AssetData"] = {
+        {         "Version",                                                           1 },
+        {         "Formula",                                   sdf.getFormula().toJson() },
+        {       "BoundsMin", { bounds.getMin().x, bounds.getMin().y, bounds.getMin().z } },
+        {       "BoundsMax", { bounds.getMax().x, bounds.getMax().y, bounds.getMax().z } },
+        { "SamplesPerCurve",                                             samplesPerCurve },
+        {     "SmoothBlend",                                                 smoothBlend },
+        {         "Padding",                                                     padding }
+    };
     return json;
 }
 
 void CurveSdfAsset::fromJson(const nlohmann::json& json, const CADacomb::ResourceStore& resourceStore)
 {
-    SdfAsset::fromJson(json, resourceStore);
+    Asset::fromJson(json, resourceStore);
+
     const nlohmann::json& assetData = json.at("AssetData");
-    samplesPerCurve                 = std::clamp<size_t>(assetData.at("SamplesPerCurve").get<size_t>(), 2, 64);
-    smoothBlend                     = std::max(assetData.at("SmoothBlend").get<double>(), 0.0);
-    padding                         = std::max(assetData.at("Padding").get<double>(), 0.01);
+    assert(assetData.at("Version").get<int>() == 1);
+
+    sdf.setFormula(CADacomb::Formula::fromJson(assetData.at("Formula")));
+
+    const nlohmann::json& minJson = assetData.at("BoundsMin");
+    const nlohmann::json& maxJson = assetData.at("BoundsMax");
+    sdf.setAABB(CADacomb::AABB3(glm::dvec3(minJson.at(0).get<double>(), minJson.at(1).get<double>(), minJson.at(2).get<double>()),
+                                glm::dvec3(maxJson.at(0).get<double>(), maxJson.at(1).get<double>(), maxJson.at(2).get<double>())));
+
+    samplesPerCurve = std::clamp<size_t>(assetData.at("SamplesPerCurve").get<size_t>(), 2, 64);
+    smoothBlend     = std::max(assetData.at("SmoothBlend").get<double>(), 0.0);
+    padding         = std::max(assetData.at("Padding").get<double>(), 0.01);
+    markModified();
 }
 
 #ifdef ISTESTPROJECT
