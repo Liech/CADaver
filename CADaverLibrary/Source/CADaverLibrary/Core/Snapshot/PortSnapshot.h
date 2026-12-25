@@ -37,6 +37,8 @@ class PortSnapshot
     void                             setMaxAttachments(size_t count);
     size_t                           getMaxLinks() const;
     void                             setMaxLinks(size_t count);
+    bool                             isRoadblock() const;
+    void                             setRoadblock(bool newRoadblock);
 
     bool isCompatibleWith(const PortSnapshot& other) const;
 
@@ -48,4 +50,5 @@ class PortSnapshot
     CADacomb::SceneGraph::PortGender gender         = CADacomb::SceneGraph::PortGender::Neutral;
     size_t                           maxAttachments = 0;
     size_t                           maxLinks       = 0;
+    bool                             roadblock      = false;
 };

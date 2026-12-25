@@ -105,7 +105,7 @@ void Renderer::render(const Vulcant::Toolkit::SceneData& sceneData, const Projec
 
     pruneRenderers(projectSnapshot);
 
-    for (const AssetSnapshot& assetSnapshot : projectSnapshot.getAssets())
+    for (const AssetSnapshot& assetSnapshot : projectSnapshot.getAssets(projectSnapshot.getRootNodeId(), true))
     {
         if (assetSnapshot.isVisible())
         {

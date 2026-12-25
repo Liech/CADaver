@@ -34,8 +34,6 @@ class RemoveAssetCommand : public Command
     virtual size_t getUndoSize() const override;
 
   private:
-    static std::vector<CADacomb::GUID> collectSubtree(const CADacomb::SceneGraph::SceneGraph& graph, const CADacomb::GUID& rootId);
-
     CADacomb::GUID                      assetGuid;
     std::vector<CADacomb::GUID>         removedAssetIds;
     std::vector<std::shared_ptr<Asset>> removedAssets;

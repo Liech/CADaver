@@ -56,7 +56,9 @@ Polyglot::Node RemoveAssetCommand::execute(Database& database)
     CADacomb::Scene::AssetRegistry&                   registry = database.getProject().getAssetRegistry();
     std::shared_ptr<CADacomb::SceneGraph::SceneGraph> graph    = database.getProject().getSceneGraph().lock();
 
-    removedAssetIds = collectSubtree(*graph, assetGuid);
+    removedAssetIds                         = { assetGuid };
+    std::vector<CADacomb::GUID> descendants = graph->getAssets(assetGuid, false);
+    removedAssetIds.insert(removedAssetIds.end(), descendants.begin(), descendants.end());
     removedAssets.clear();
     undoByteSize = 0;
     for (const CADacomb::GUID& id : removedAssetIds)
@@ -116,26 +118,6 @@ void RemoveAssetCommand::redo(Database& database)
 size_t RemoveAssetCommand::getUndoSize() const
 {
     return sizeof(RemoveAssetCommand) + undoByteSize;
-}
-
-std::vector<CADacomb::GUID> RemoveAssetCommand::collectSubtree(const CADacomb::SceneGraph::SceneGraph& graph, const CADacomb::GUID& rootId)
-{
-    std::vector<CADacomb::GUID> result;
-    result.push_back(rootId);
-
-    for (size_t i = 0; i < result.size(); i++)
-    {
-        for (const std::weak_ptr<const CADacomb::SceneGraph::PortConnection>& weakChild : graph.getChildAttachments(result[i]))
-        {
-            std::shared_ptr<const CADacomb::SceneGraph::PortConnection> childConn = weakChild.lock();
-            if (childConn)
-            {
-                result.push_back(childConn->getChildNodeId());
-            }
-        }
-    }
-
-    return result;
 }
 
 #ifdef ISTESTPROJECT

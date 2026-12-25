@@ -31,8 +31,6 @@ class DuplicateAssetCommand : public Command
     virtual size_t getUndoSize() const override;
 
   private:
-    static std::vector<CADacomb::GUID> collectSubtree(const CADacomb::SceneGraph::SceneGraph& graph, const CADacomb::GUID& rootId);
-
     CADacomb::GUID                asset;
     std::vector<CADacomb::GUID>   createdAssets;
     CADacomb::Scene::UndoSnapshot redoSnapshot;

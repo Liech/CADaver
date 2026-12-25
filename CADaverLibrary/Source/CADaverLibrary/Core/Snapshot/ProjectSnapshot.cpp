@@ -1,5 +1,6 @@
 ﻿#include "Core/Snapshot/ProjectSnapshot.h"
 
+#include <unordered_set>
 #include <utility>
 
 ProjectSnapshot::ProjectSnapshot() {}
@@ -108,6 +109,56 @@ void ProjectSnapshot::addRootPort(const PortSnapshot& port)
 const std::vector<AssetSnapshot>& ProjectSnapshot::getAssets() const
 {
     return assets;
+}
+
+std::vector<AssetSnapshot> ProjectSnapshot::getAssets(const CADacomb::GUID& rootId, bool stopOnRoadblocks) const
+{
+    std::vector<AssetSnapshot> result;
+    if (rootId != rootNodeId && !findAsset(rootId).has_value())
+    {
+        return result;
+    }
+
+    std::unordered_set<std::string> visited;
+    visited.insert(rootId.toString());
+
+    std::vector<CADacomb::GUID> queue;
+    queue.push_back(rootId);
+
+    for (size_t i = 0; i < queue.size(); i++)
+    {
+        const CADacomb::GUID currentId = queue[i];
+        for (const ConnectionSnapshot& conn : connections)
+        {
+            if (conn.getMode() != CADacomb::SceneGraph::ConnectionMode::Attach || conn.getParentNodeId() != currentId)
+            {
+                continue;
+            }
+
+            if (stopOnRoadblocks && currentId != rootId)
+            {
+                std::optional<PortSnapshot> parentPort = findPortSnapshot(conn.getParentNodeId(), conn.getParentPortId());
+                std::optional<PortSnapshot> childPort  = findPortSnapshot(conn.getChildNodeId(), conn.getChildPortId());
+                if ((parentPort.has_value() && parentPort->isRoadblock()) || (childPort.has_value() && childPort->isRoadblock()))
+                {
+                    continue;
+                }
+            }
+
+            const CADacomb::GUID& childId = conn.getChildNodeId();
+            if (visited.insert(childId.toString()).second)
+            {
+                std::optional<AssetSnapshot> childAsset = findAsset(childId);
+                if (childAsset.has_value())
+                {
+                    result.push_back(*childAsset);
+                }
+                queue.push_back(childId);
+            }
+        }
+    }
+
+    return result;
 }
 
 void ProjectSnapshot::setAssets(std::vector<AssetSnapshot> newAssets)
@@ -344,6 +395,28 @@ size_t ProjectSnapshot::countPortConnections(const CADacomb::GUID& portId) const
         }
     }
     return count;
+}
+
+std::optional<PortSnapshot> ProjectSnapshot::findPortSnapshot(const CADacomb::GUID& ownerId, const CADacomb::GUID& portId) const
+{
+    if (ownerId == rootNodeId)
+    {
+        for (const PortSnapshot& port : rootPorts)
+        {
+            if (port.getId() == portId)
+            {
+                return port;
+            }
+        }
+        return std::nullopt;
+    }
+
+    std::optional<AssetSnapshot> asset = findAsset(ownerId);
+    if (!asset.has_value())
+    {
+        return std::nullopt;
+    }
+    return asset->findPort(portId);
 }
 
 void ProjectSnapshot::rebuildAssetIndex()

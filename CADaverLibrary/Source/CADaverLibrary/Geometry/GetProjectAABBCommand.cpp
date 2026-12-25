@@ -1,6 +1,7 @@
 ﻿#include "Geometry/GetProjectAABBCommand.h"
 
 #include "CADacomb/Core/Util/AABB3.h"
+#include "CADacomb/Scene/SceneGraph/SceneGraph.h"
 #include "Core/Database/Asset.h"
 #include "Core/Database/Database.h"
 #include "Workspace/Selection/Picking/AssetRayPicker.h"
@@ -43,13 +44,16 @@ std::string GetProjectAABBCommand::getDescription() const
 
 Polyglot::Node GetProjectAABBCommand::execute(Database& database)
 {
-    const auto&           assets = database.getProject().getAssets();
-    CADacomb::AABB3       overallBounds;
-    bool                  foundValidBounds = false;
-    AssetRayPickerFactory pickerFactory;
+    const Project&                                          project = database.getProject();
+    std::shared_ptr<const CADacomb::SceneGraph::SceneGraph> graph   = project.getSceneGraph().lock();
+    std::vector<CADacomb::GUID>                             ids     = graph ? graph->getAssets(project.getRootAssetId(), true) : std::vector<CADacomb::GUID>();
+    CADacomb::AABB3                                         overallBounds;
+    bool                                                    foundValidBounds = false;
+    AssetRayPickerFactory                                   pickerFactory;
 
-    for (const auto& asset : assets)
+    for (const CADacomb::GUID& id : ids)
     {
+        std::shared_ptr<const Asset> asset = project.getAsset(id);
         if (!asset || !asset->getVisible())
         {
             continue;

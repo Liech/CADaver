@@ -41,7 +41,7 @@ size_t SdfTargetPort::getMaxLinks() const
 
 bool SdfTargetPort::isRoadblock() const
 {
-    return false;
+    return true;
 }
 
 glm::dmat4 SdfTargetPort::portToMatrix(const std::vector<double>&) const

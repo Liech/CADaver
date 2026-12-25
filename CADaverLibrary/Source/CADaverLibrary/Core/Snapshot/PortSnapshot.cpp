@@ -28,6 +28,7 @@ PortSnapshot PortSnapshot::fromPort(const CADacomb::SceneGraph::Port& port)
     snapshot.gender         = port.getGender();
     snapshot.maxAttachments = clampToNodeRange(port.getMaxAttachments());
     snapshot.maxLinks       = clampToNodeRange(port.getMaxLinks());
+    snapshot.roadblock      = port.isRoadblock();
     return snapshot;
 }
 
@@ -41,6 +42,7 @@ PortSnapshot PortSnapshot::fromNode(const Polyglot::Node& node)
     snapshot.gender         = CADacomb::SceneGraph::portGenderFromString(node["gender"].asString());
     snapshot.maxAttachments = node["maxAttachments"].asSize();
     snapshot.maxLinks       = node["maxLinks"].asSize();
+    snapshot.roadblock      = node.contains("isRoadblock") && node["isRoadblock"].asBool();
     return snapshot;
 }
 
@@ -53,7 +55,8 @@ Polyglot::Node PortSnapshot::toNode() const
       {           "type",                                   type },
       {         "gender", CADacomb::SceneGraph::toString(gender) },
       { "maxAttachments",       clampToNodeRange(maxAttachments) },
-      {       "maxLinks",             clampToNodeRange(maxLinks) }
+      {       "maxLinks",             clampToNodeRange(maxLinks) },
+      {    "isRoadblock",                              roadblock }
     });
 }
 
@@ -125,6 +128,16 @@ size_t PortSnapshot::getMaxLinks() const
 void PortSnapshot::setMaxLinks(size_t count)
 {
     maxLinks = clampToNodeRange(count);
+}
+
+bool PortSnapshot::isRoadblock() const
+{
+    return roadblock;
+}
+
+void PortSnapshot::setRoadblock(bool newRoadblock)
+{
+    roadblock = newRoadblock;
 }
 
 bool PortSnapshot::isCompatibleWith(const PortSnapshot& other) const

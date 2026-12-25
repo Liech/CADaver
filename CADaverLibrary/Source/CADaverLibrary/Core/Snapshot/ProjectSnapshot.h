@@ -31,6 +31,7 @@ class ProjectSnapshot
     void                                   setRootPorts(std::vector<PortSnapshot> ports);
     void                                   addRootPort(const PortSnapshot& port);
     const std::vector<AssetSnapshot>&      getAssets() const;
+    std::vector<AssetSnapshot>             getAssets(const CADacomb::GUID& rootId, bool stopOnRoadblocks) const;
     void                                   setAssets(std::vector<AssetSnapshot> newAssets);
     void                                   addAsset(const AssetSnapshot& asset);
     const std::vector<ConnectionSnapshot>& getConnections() const;
@@ -60,7 +61,8 @@ class ProjectSnapshot
     size_t                            countPortConnections(const CADacomb::GUID& portId) const;
 
   private:
-    void rebuildAssetIndex();
+    std::optional<PortSnapshot> findPortSnapshot(const CADacomb::GUID& ownerId, const CADacomb::GUID& portId) const;
+    void                        rebuildAssetIndex();
 
     CADacomb::GUID                          rootNodeId;
     std::vector<PortSnapshot>               rootPorts;

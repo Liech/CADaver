@@ -62,7 +62,9 @@ Polyglot::Node DuplicateAssetCommand::execute(Database& database)
         return createErrorResponse("AssetNotFound", "Asset not found: " + asset.toString());
     }
 
-    std::vector<CADacomb::GUID> subtreeIds = collectSubtree(*graph, asset);
+    std::vector<CADacomb::GUID> subtreeIds = { asset };
+    std::vector<CADacomb::GUID> descendants = graph->getAssets(asset, false);
+    subtreeIds.insert(subtreeIds.end(), descendants.begin(), descendants.end());
 
     CADacomb::MemoryResourceStore            resourceStore;
     CadaverAssetFactory::registerAssets();
@@ -198,26 +200,6 @@ void DuplicateAssetCommand::redo(Database& database)
 size_t DuplicateAssetCommand::getUndoSize() const
 {
     return sizeof(DuplicateAssetCommand) + createdAssets.size() * sizeof(CADacomb::GUID);
-}
-
-std::vector<CADacomb::GUID> DuplicateAssetCommand::collectSubtree(const CADacomb::SceneGraph::SceneGraph& graph, const CADacomb::GUID& rootId)
-{
-    std::vector<CADacomb::GUID> result;
-    result.push_back(rootId);
-
-    for (size_t i = 0; i < result.size(); i++)
-    {
-        for (const std::weak_ptr<const CADacomb::SceneGraph::PortConnection>& weakChild : graph.getChildAttachments(result[i]))
-        {
-            std::shared_ptr<const CADacomb::SceneGraph::PortConnection> childConn = weakChild.lock();
-            if (childConn)
-            {
-                result.push_back(childConn->getChildNodeId());
-            }
-        }
-    }
-
-    return result;
 }
 
 #ifdef ISTESTPROJECT

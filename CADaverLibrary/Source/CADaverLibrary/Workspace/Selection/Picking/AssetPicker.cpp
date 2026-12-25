@@ -1,8 +1,9 @@
 ﻿#include "Workspace/Selection/Picking/AssetPicker.h"
 
-#include "Core/Database/Asset.h"
 #include "CADacomb/Core/Util/AABB3.h"
 #include "CADacomb/Core/Util/Ray.h"
+#include "CADacomb/Scene/SceneGraph/SceneGraph.h"
+#include "Core/Database/Asset.h"
 #include "Workspace/Selection/Picking/PickResult.h"
 #include "Core/Database/Project.h"
 #include "Workspace/Selection/SubObjectSelection.h"
@@ -21,11 +22,14 @@ AssetPicker::~AssetPicker() {}
 
 PickResult AssetPicker::pickRay(const CADacomb::Ray& ray, const Project& project) const
 {
-    PickResult bestResult;
-    double     closestDistance = std::numeric_limits<double>::max();
+    PickResult                                              bestResult;
+    double                                                  closestDistance = std::numeric_limits<double>::max();
+    std::shared_ptr<const CADacomb::SceneGraph::SceneGraph> graph           = project.getSceneGraph().lock();
+    std::vector<CADacomb::GUID>                             assetIds        = graph ? graph->getAssets(project.getRootAssetId(), true) : std::vector<CADacomb::GUID>();
 
-    for (const auto& asset : project.getAssets())
+    for (const CADacomb::GUID& assetId : assetIds)
     {
+        std::shared_ptr<const Asset> asset = project.getAsset(assetId);
         if (!asset || !asset->getVisible())
         {
             continue;
@@ -78,12 +82,15 @@ PickResult AssetPicker::pickRay(const CADacomb::Ray& ray, const Project& project
 
 std::vector<SelectionEntry> AssetPicker::pickFrustum(const SelectionFrustum& worldFrustum, const Project& project, RectSelectionContainment containment, RectSelectionVisibility visibility) const
 {
-    std::vector<SelectionEntry> result;
+    std::vector<SelectionEntry>                             result;
+    std::shared_ptr<const CADacomb::SceneGraph::SceneGraph> graph    = project.getSceneGraph().lock();
+    std::vector<CADacomb::GUID>                             assetIds = graph ? graph->getAssets(project.getRootAssetId(), true) : std::vector<CADacomb::GUID>();
 
     if (visibility == RectSelectionVisibility::XRay)
     {
-        for (const auto& asset : project.getAssets())
+        for (const CADacomb::GUID& assetId : assetIds)
         {
+            std::shared_ptr<const Asset> asset = project.getAsset(assetId);
             if (!asset || !asset->getVisible())
             {
                 continue;
@@ -132,8 +139,9 @@ std::vector<SelectionEntry> AssetPicker::pickFrustum(const SelectionFrustum& wor
     std::vector<FrustumContainment>              candidateContainment;
     SelectionVisibilityBuffer                    visibilityBuffer(256);
 
-    for (const auto& asset : project.getAssets())
+    for (const CADacomb::GUID& assetId : assetIds)
     {
+        std::shared_ptr<const Asset> asset = project.getAsset(assetId);
         if (!asset || !asset->getVisible())
         {
             continue;
