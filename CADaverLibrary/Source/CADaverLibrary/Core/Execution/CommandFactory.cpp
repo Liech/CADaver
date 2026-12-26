@@ -6,6 +6,9 @@
 #include "Resources/Material/CreateMaterialCommand.h"
 #include "Resources/Material/GetMaterialCommand.h"
 #include "Resources/Material/UpdateMaterialCommand.h"
+#include "Region/CreateBoxRegionCommand.h"
+#include "Region/GetBoxRegionCommand.h"
+#include "Region/UpdateBoxRegionCommand.h"
 #include "Geometry/Conversion/Commands/ConvertCadToStlCommand.h"
 #include "Geometry/Conversion/Commands/ConvertCadToSvoCommand.h"
 #include "Geometry/Conversion/Commands/ConvertClusteringToCadCommand.h"
@@ -250,6 +253,9 @@ void CommandFactory::registerCommands()
     registerCommand("CreateMaterial", []() { return std::make_unique<CreateMaterialCommand>(); });
     registerCommand("GetMaterial", []() { return std::make_unique<GetMaterialCommand>(); });
     registerCommand("UpdateMaterial", []() { return std::make_unique<UpdateMaterialCommand>(); });
+    registerCommand("CreateBoxRegion", []() { return std::make_unique<CreateBoxRegionCommand>(); });
+    registerCommand("GetBoxRegion", []() { return std::make_unique<GetBoxRegionCommand>(); });
+    registerCommand("UpdateBoxRegion", []() { return std::make_unique<UpdateBoxRegionCommand>(); });
     registerCommand("CreateGradient", []() { return std::make_unique<CreateGradientCommand>(); });
     registerCommand("GetGradient", []() { return std::make_unique<GetGradientCommand>(); });
     registerCommand("UpdateGradient", []() { return std::make_unique<UpdateGradientCommand>(); });
@@ -413,6 +419,9 @@ TEST_CASE("CommandFactory/DefaultRegisteredCommands")
     CHECK(factory.create("CreateMaterial") != nullptr);
     CHECK(factory.create("GetMaterial") != nullptr);
     CHECK(factory.create("UpdateMaterial") != nullptr);
+    CHECK(factory.create("CreateBoxRegion") != nullptr);
+    CHECK(factory.create("GetBoxRegion") != nullptr);
+    CHECK(factory.create("UpdateBoxRegion") != nullptr);
     CHECK(factory.create("CreateGradient") != nullptr);
     CHECK(factory.create("GetGradient") != nullptr);
     CHECK(factory.create("UpdateGradient") != nullptr);
@@ -459,6 +468,6 @@ TEST_CASE("CommandFactory/DefaultRegisteredCommands")
     CHECK(factory.create("GetCurveSdf") != nullptr);
     CHECK(factory.create("UpdateCurveSdf") != nullptr);
     CHECK(factory.create("GetProjectSnapshot") != nullptr);
-    CHECK(factory.getAllCommands().size() == 138);
+    CHECK(factory.getAllCommands().size() == 141);
 }
 #endif

@@ -4,6 +4,7 @@
 #include "CADacomb/Geometry/Triangle/Triangulation.h"
 #include "CADacomb/Scene/Asset/UndoSnapshot.h"
 #include "Geometry/Cad/CadAsset.h"
+#include "Region/BoxRegionAsset.h"
 #include "Geometry/Curve/CurveAsset.h"
 #include "Geometry/Sdf/CurveSdfAsset.h"
 #include "Geometry/Sdf/SdfAsset.h"
@@ -47,6 +48,7 @@ void CadaverAssetFactory::registerAssets()
                    {
                        CADacomb::Scene::AssetFactory& factory = CADacomb::Scene::AssetFactory::instance();
                        factory.registerAsset("AnimationResource", []() { return std::make_unique<AnimationResource>(); });
+                       factory.registerAsset("BoxRegion", []() { return std::make_unique<BoxRegionAsset>(); });
                        factory.registerAsset("Cad", []() { return std::make_unique<CadAsset>(); });
                        factory.registerAsset("ColorGradient", []() { return std::make_unique<ColorGradientAsset>(); });
                        factory.registerAsset("ColorTableResource", []() { return std::make_unique<ColorTableResource>(); });

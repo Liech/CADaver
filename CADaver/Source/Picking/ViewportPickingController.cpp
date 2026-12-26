@@ -11,6 +11,7 @@
 #include "UI/Curve/CurveDrawController.h"
 #include "UI/Curve/DrawCurveMenuEntry.h"
 #include "UI/Gizmo/AssetGizmoController.h"
+#include "UI/Gizmo/BoxRegionGizmoController.h"
 #include "UI/Gizmo/CadExtrudeGizmoController.h"
 #include "UI/Gizmo/CurvePointGizmoController.h"
 #include "UI/Gizmo/CurvePortGizmoController.h"
@@ -26,6 +27,7 @@
 ViewportPickingController::ViewportPickingController()
   : contextMenuRenderer(std::make_unique<AssetContextMenuRenderer>())
   , gizmoController(std::make_unique<AssetGizmoController>())
+  , boxRegionGizmoController(std::make_unique<BoxRegionGizmoController>())
   , extrudeGizmoController(std::make_unique<CadExtrudeGizmoController>())
   , curveDrawController(std::make_unique<CurveDrawController>())
   , curvePointGizmoController(std::make_unique<CurvePointGizmoController>())
@@ -61,7 +63,7 @@ void ViewportPickingController::update(GatedDatabase&                     gatedD
     const ImGuiViewport* viewport      = ImGui::GetMainViewport();
     glm::vec2            mousePos(io.MousePos.x - viewport->Pos.x, io.MousePos.y - viewport->Pos.y);
 
-    bool curveToolActive = curveDrawController->isActive() || curvePointGizmoController->isActive() || curvePortGizmoController->isInteracting();
+    bool curveToolActive = curveDrawController->isActive() || curvePointGizmoController->isActive() || curvePortGizmoController->isInteracting() || boxRegionGizmoController->isInteracting();
     if (!io.WantCaptureMouse && !ImGuizmo::IsOver() && !ImGuizmo::IsUsing() && !curveToolActive)
     {
         if (ImGui::IsMouseClicked(ImGuiMouseButton_Left))
@@ -236,7 +238,11 @@ void ViewportPickingController::update(GatedDatabase&                     gatedD
     {
         gizmoController->requestRefresh();
     }
-    ImGuizmo::Enable(!curvePortGizmoController->isInteracting());
+    if (boxRegionGizmoController->render(gatedDatabase, undoStack, sceneData, activeGizmoAsset))
+    {
+        gizmoController->requestRefresh();
+    }
+    ImGuizmo::Enable(!curvePortGizmoController->isInteracting() && !boxRegionGizmoController->isInteracting());
     gizmoController->render(gatedDatabase, undoStack, sceneData);
     ImGuizmo::Enable(true);
     extrudeGizmoController->render(gatedDatabase, sceneData, cadExtrudePreviewState);

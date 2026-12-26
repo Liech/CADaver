@@ -9,6 +9,7 @@
 #include "Resources/Texture/TextureDetailsCollector.h"
 #include "Resources/VectorGraphics/VectorGraphicsDetailsCollector.h"
 #include "Geometry/Cad/CadDetailsCollector.h"
+#include "Region/BoxRegionDetailsCollector.h"
 #include "Geometry/Curve/CurveDetailsCollector.h"
 #include "Geometry/Sdf/CurveSdfDetailsCollector.h"
 #include "Geometry/Sdf/SdfDetailsCollector.h"
@@ -65,6 +66,7 @@ std::unique_ptr<AssetDetailsCollector> AssetDetailsFactory::create(const std::st
 
 void AssetDetailsFactory::registerBuiltins()
 {
+    registerCollector("BoxRegion", []() { return std::make_unique<BoxRegionDetailsCollector>(); });
     registerCollector("Cad", []() { return std::make_unique<CadDetailsCollector>(); });
     registerCollector("Curve", []() { return std::make_unique<CurveDetailsCollector>(); });
     registerCollector("CurveSdf", []() { return std::make_unique<CurveSdfDetailsCollector>(); });

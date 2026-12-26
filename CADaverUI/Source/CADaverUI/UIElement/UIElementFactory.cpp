@@ -3,6 +3,7 @@
 #include "Core/Execution/GatedDatabase.h"
 #include "UIElement/UIElement.h"
 #include "Core/Execution/UndoStack.h"
+#include "UIElement/Menu/Create/BoxRegionMenuEntry.h"
 #include "UIElement/Menu/Create/FunctionAssetMenuEntry.h"
 #include "UIElement/Menu/Create/LandscapeMenuEntry.h"
 #include "UIElement/Menu/Create/MaterialMenuEntry.h"
@@ -88,6 +89,7 @@ void UIElementFactory::registerDefaults(GatedDatabase& gatedDatabase, UndoStack&
     registerElement("Redo", [&gatedDatabase, &undoStack, &windows]() { return std::make_shared<RedoMenuEntry>(gatedDatabase, undoStack, windows); });
     registerElement("FunctionAsset", [&gatedDatabase, &undoStack, &windows]() { return std::make_shared<FunctionAssetMenuEntry>(gatedDatabase, undoStack, windows); });
     registerElement("Landscape", [&gatedDatabase, &undoStack, &windows]() { return std::make_shared<LandscapeMenuEntry>(gatedDatabase, undoStack, windows); });
+    registerElement("BoxRegion", [&gatedDatabase, &undoStack, &windows]() { return std::make_shared<BoxRegionMenuEntry>(gatedDatabase, undoStack, windows); });
     registerElement("Material", [&gatedDatabase, &undoStack, &windows]() { return std::make_shared<MaterialMenuEntry>(gatedDatabase, undoStack, windows); });
     registerElement("Screenshot", [&gatedDatabase, &undoStack, &windows]() { return std::make_shared<ScreenshotMenuEntry>(gatedDatabase, undoStack, windows); });
     registerElement("About", [&gatedDatabase, &undoStack, &windows]() { return std::make_shared<AboutMenuEntry>(gatedDatabase, undoStack, windows); });
@@ -179,6 +181,7 @@ TEST_CASE("UIElementFactory/Defaults")
     REQUIRE(factory.create("Redo") != nullptr);
     REQUIRE(factory.create("FunctionAsset") != nullptr);
     REQUIRE(factory.create("Landscape") != nullptr);
+    REQUIRE(factory.create("BoxRegion") != nullptr);
     REQUIRE(factory.create("Material") != nullptr);
     REQUIRE(factory.create("Screenshot") != nullptr);
     REQUIRE(factory.create("About") != nullptr);
@@ -194,6 +197,6 @@ TEST_CASE("UIElementFactory/Defaults")
     REQUIRE(factory.create("NewCube") != nullptr);
     REQUIRE(factory.create("NewShapeGenerator") != nullptr);
     REQUIRE(factory.create("Unknown") == nullptr);
-    REQUIRE(factory.getAllElements().size() == 46);
+    REQUIRE(factory.getAllElements().size() == 47);
 }
 #endif

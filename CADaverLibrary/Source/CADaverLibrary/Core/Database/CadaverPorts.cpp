@@ -4,6 +4,8 @@
 #include "CADacomb/Scene/SceneGraph/Port/PortColorRegistry.h"
 #include "CADacomb/Scene/SceneGraph/Port/PortFactory.h"
 #include "Geometry/Curve/CurveTargetPort.h"
+#include "Region/BoxRegionSourcePort.h"
+#include "Region/BoxRegionTargetPort.h"
 #include "Geometry/Curve/CurvePort.h"
 #include "Resources/Gradient/ColorGradientSourcePort.h"
 #include "Resources/Gradient/GradientSourcePort.h"
@@ -87,6 +89,8 @@ void CadaverPorts::registerPorts()
                        factory.registerPort("ColorGradientSourcePort", []() { return std::make_unique<ColorGradientSourcePort>(); });
                        factory.registerPort("CurveSourcePort", []() { return std::make_unique<CurveSourcePort>(); });
                        factory.registerPort("CurveTargetPort", []() { return std::make_unique<CurveTargetPort>(); });
+                       factory.registerPort("BoxRegionSourcePort", []() { return std::make_unique<BoxRegionSourcePort>(); });
+                       factory.registerPort("BoxRegionTargetPort", []() { return std::make_unique<BoxRegionTargetPort>(); });
                        factory.registerPort("NumberSourcePort", []() { return std::make_unique<NumberSourcePort>(); });
                        factory.registerPort("NumberTargetPort", []() { return std::make_unique<NumberTargetPort>(); });
                        factory.registerPort("SdfSourcePort", []() { return std::make_unique<SdfSourcePort>(); });
@@ -115,6 +119,7 @@ CADacomb::SceneGraph::PortColorRegistry CadaverPorts::createPortColorRegistry()
     registry.registerColor("Gradient", glm::u8vec4(150, 120, 255, 255));
     registry.registerColor("ColorGradient", glm::u8vec4(235, 115, 175, 255));
     registry.registerColor("Curve", glm::u8vec4(45, 200, 245, 255));
+    registry.registerColor("BoxRegion", glm::u8vec4(76, 210, 242, 255));
     registry.registerColor("Number", glm::u8vec4(110, 210, 140, 255));
     registry.registerColor("Sdf", glm::u8vec4(240, 140, 65, 255));
     return registry;

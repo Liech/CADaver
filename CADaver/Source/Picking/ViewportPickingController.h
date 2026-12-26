@@ -9,6 +9,7 @@
 
 class AssetContextMenuRenderer;
 class AssetGizmoController;
+class BoxRegionGizmoController;
 class CadExtrudeGizmoController;
 class CadExtrudePreviewState;
 class CameraController;
@@ -41,6 +42,7 @@ class ViewportPickingController
   private:
     std::unique_ptr<AssetContextMenuRenderer>  contextMenuRenderer;
     std::unique_ptr<AssetGizmoController>      gizmoController;
+    std::unique_ptr<BoxRegionGizmoController>  boxRegionGizmoController;
     std::unique_ptr<CadExtrudeGizmoController> extrudeGizmoController;
     std::unique_ptr<CurveDrawController>       curveDrawController;
     std::unique_ptr<CurvePointGizmoController> curvePointGizmoController;

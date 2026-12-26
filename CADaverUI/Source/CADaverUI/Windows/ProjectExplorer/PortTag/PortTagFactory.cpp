@@ -81,6 +81,9 @@ PortTagFactory::PortTagFactory()
     registerTagByType("Material",
                       [](const std::shared_ptr<CADacomb::SceneGraph::Port>& port, GatedDatabase& gatedDatabase, const ProjectSnapshot& snapshot)
                       { return std::make_unique<MaterialPortTag>(port, gatedDatabase, snapshot); });
+    registerTagByType("BoxRegion",
+                      [](const std::shared_ptr<CADacomb::SceneGraph::Port>& port, GatedDatabase& gatedDatabase, const ProjectSnapshot& snapshot)
+                      { return std::make_unique<LinkPortTag>(port, "BoxRegion", "Links an orientable BoxRegion bounding box.", gatedDatabase, snapshot); });
     registerTagByType("Gradient",
                       [](const std::shared_ptr<CADacomb::SceneGraph::Port>& port, GatedDatabase& gatedDatabase, const ProjectSnapshot& snapshot)
                       { return std::make_unique<GradientPortTag>(port, gatedDatabase, snapshot); });

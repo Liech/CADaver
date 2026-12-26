@@ -1,6 +1,7 @@
 ﻿#include "Windows/ProjectExplorer/Cards/AssetCardFactory.h"
 
 #include "Windows/ProjectExplorer/Cards/ColorGradientAssetCard.h"
+#include "Windows/ProjectExplorer/Cards/Geometry/BoxRegionAssetCard.h"
 #include "Windows/ProjectExplorer/Cards/Geometry/CadAssetCard.h"
 #include "Windows/ProjectExplorer/Cards/Geometry/CurveAssetCard.h"
 #include "Windows/ProjectExplorer/Cards/Geometry/CurveSdfAssetCard.h"
@@ -39,6 +40,9 @@ AssetCardFactory::AssetCardFactory()
     registerCard("AnimationResource",
                  [](const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase, const ProjectSnapshot& snapshot)
                  { return std::make_unique<AnimationAssetCard>(assetGuid, gatedDatabase, snapshot); });
+    registerCard("BoxRegion",
+                 [](const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase, const ProjectSnapshot& snapshot)
+                 { return std::make_unique<BoxRegionAssetCard>(assetGuid, gatedDatabase, snapshot); });
     registerCard("Cad",
                  [](const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase, const ProjectSnapshot& snapshot) { return std::make_unique<CadAssetCard>(assetGuid, gatedDatabase, snapshot); });
     registerCard("ColorGradient",
