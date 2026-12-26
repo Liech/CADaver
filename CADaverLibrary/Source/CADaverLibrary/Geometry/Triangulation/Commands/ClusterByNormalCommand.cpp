@@ -1,11 +1,11 @@
 ﻿#include "Geometry/Triangulation/Commands/ClusterByNormalCommand.h"
 
+#include "CADacomb/Core/Util/ProgressBar.h"
 #include "CADacomb/Geometry/Triangle/Clustering.h"
 #include "CADacomb/Geometry/Triangle/Triangulation.h"
-#include "CADacomb/Core/Util/ProgressBar.h"
-#include "Geometry/Triangulation/TriangulationAsset.h"
-#include "Geometry/Triangulation/Attributes/FaceValuesResource.h"
 #include "Core/Database/Database.h"
+#include "Geometry/Triangulation/Attributes/FaceValuesResource.h"
+#include "Geometry/Triangulation/TriangulationAsset.h"
 
 #include <cmath>
 #include <glm/trigonometric.hpp>
@@ -50,6 +50,11 @@ std::string ClusterByNormalCommand::getDescription() const
            "  \"componentGuid\": <string>,\n"
            "  \"clusterCount\": <integer>\n"
            "}";
+}
+
+bool ClusterByNormalCommand::isReadOnly() const
+{
+    return false;
 }
 
 std::vector<CADacomb::GUID> ClusterByNormalCommand::getRequiredAssets(const Database&) const

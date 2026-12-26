@@ -1,11 +1,11 @@
 ﻿#include "Core/Execution/GatedDatabase.h"
 
 #include "CADacomb/Core/Util/ProgressBar.h"
-#include "CADacomb/Scene/SceneGraph/Port/Port.h"
-#include "CADacomb/Scene/SceneGraph/SceneGraph.h"
 #include "CADacomb/Geometry/Volume/MagicaVox/VoxSceneData.h"
 #include "CADacomb/Math/Interpolation/ColorTable.h"
+#include "CADacomb/Scene/SceneGraph/Port/Port.h"
 #include "CADacomb/Scene/SceneGraph/PortConnection.h"
+#include "CADacomb/Scene/SceneGraph/SceneGraph.h"
 #include "Core/BulkView/LocalBulkViewRAII.h"
 #include "Core/BulkView/LocalSelectionViewRAII.h"
 #include "Core/Database/ProgressBarAsset.h"
@@ -148,7 +148,7 @@ Polyglot::Node GatedDatabase::execute(const Polyglot::Node& command)
         std::string resultType = result["type"].asString();
         assert(resultType == cmd->getType() || resultType == "Error");
 
-        if (resultType == cmd->getType() && !isReadOnlyCommand(commandType))
+        if (resultType == cmd->getType() && !cmd->isReadOnly())
         {
             stateRevision++;
         }
@@ -206,16 +206,6 @@ void GatedDatabase::redo(UndoContainer& container)
 size_t GatedDatabase::getStateRevision() const
 {
     return stateRevision;
-}
-
-bool GatedDatabase::isReadOnlyCommand(const std::string& commandType)
-{
-    if (commandType.rfind("Get", 0) == 0 || commandType.rfind("Can", 0) == 0 || commandType.rfind("Pick", 0) == 0 || commandType == "Search" || commandType == "StepTime" ||
-        commandType == "UpdateConnectionParameters")
-    {
-        return true;
-    }
-    return false;
 }
 
 void GatedDatabase::log(const std::string& msg)
@@ -814,5 +804,26 @@ TEST_CASE("GatedDatabase/OnExecuteCommandCallbackCanObserveAndReject")
       { "version",           1 }
     });
     CHECK(assetsRes["assets"].asArray().empty());
+}
+
+TEST_CASE("GatedDatabase/StepTimeIncrementsStateRevision")
+{
+    GatedDatabase gatedDatabase;
+    size_t        revBefore = gatedDatabase.getStateRevision();
+
+    gatedDatabase.execute({
+      {    "type", "GetCurrentTime" },
+      { "version",                1 }
+    });
+    CHECK(gatedDatabase.getStateRevision() == revBefore);
+
+    Polyglot::Node stepRes = gatedDatabase.execute({
+      {      "type", "StepTime" },
+      {   "version",          1 },
+      { "deltaTime", 1.0 / 60.0 },
+      { "mergeGuid",         "" }
+    });
+    REQUIRE(stepRes["type"].asString() == "StepTime");
+    CHECK(gatedDatabase.getStateRevision() == revBefore + 1u);
 }
 #endif

@@ -34,6 +34,11 @@ std::string GetUIPreferencesCommand::getDescription() const
            "}";
 }
 
+bool GetUIPreferencesCommand::isReadOnly() const
+{
+    return true;
+}
+
 Polyglot::Node GetUIPreferencesCommand::execute(Database& database)
 {
     const auto& uiPreferences = database.getPreferences().getUIPreferences();

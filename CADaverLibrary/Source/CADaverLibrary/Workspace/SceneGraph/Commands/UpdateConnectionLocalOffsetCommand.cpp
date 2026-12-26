@@ -1,7 +1,7 @@
 ﻿#include "Workspace/SceneGraph/Commands/UpdateConnectionLocalOffsetCommand.h"
 
-#include "CADacomb/Scene/SceneGraph/SceneGraph.h"
 #include "CADacomb/Scene/SceneGraph/PortConnection.h"
+#include "CADacomb/Scene/SceneGraph/SceneGraph.h"
 #include "Core/Database/Asset.h"
 #include "Core/Database/Database.h"
 #include "Core/Database/Project.h"
@@ -38,6 +38,11 @@ std::string UpdateConnectionLocalOffsetCommand::getDescription() const
            "  \"type\": \"UpdateConnectionLocalOffset\",\n"
            "  \"version\": 1\n"
            "}";
+}
+
+bool UpdateConnectionLocalOffsetCommand::isReadOnly() const
+{
+    return false;
 }
 
 void UpdateConnectionLocalOffsetCommand::setInput(const Polyglot::Node& input)

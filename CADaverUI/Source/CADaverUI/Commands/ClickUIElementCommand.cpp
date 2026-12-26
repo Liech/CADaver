@@ -40,6 +40,11 @@ std::string ClickUIElementCommand::getDescription() const
            "}";
 }
 
+bool ClickUIElementCommand::isReadOnly() const
+{
+    return false;
+}
+
 void ClickUIElementCommand::setInput(const Polyglot::Node& node)
 {
     target = node["target"].asString();

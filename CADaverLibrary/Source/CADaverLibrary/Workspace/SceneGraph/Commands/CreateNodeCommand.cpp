@@ -40,6 +40,11 @@ std::string CreateNodeCommand::getDescription() const
            "}";
 }
 
+bool CreateNodeCommand::isReadOnly() const
+{
+    return false;
+}
+
 void CreateNodeCommand::setInput(const Polyglot::Node& input)
 {
     name   = input["name"].asString();

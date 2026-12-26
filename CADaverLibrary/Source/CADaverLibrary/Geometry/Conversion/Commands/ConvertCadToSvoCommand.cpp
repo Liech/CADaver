@@ -1,10 +1,10 @@
 ﻿#include "Geometry/Conversion/Commands/ConvertCadToSvoCommand.h"
 
 #include "CADacomb/Core/Util/ProgressBar.h"
-#include "Geometry/Conversion/AssetConverter.h"
-#include "Geometry/Cad/CadAsset.h"
-#include "Geometry/Voxel/VoxelAsset1Bit.h"
 #include "Core/Database/Database.h"
+#include "Geometry/Cad/CadAsset.h"
+#include "Geometry/Conversion/AssetConverter.h"
+#include "Geometry/Voxel/VoxelAsset1Bit.h"
 
 ConvertCadToSvoCommand::ConvertCadToSvoCommand() {}
 
@@ -41,6 +41,11 @@ std::string ConvertCadToSvoCommand::getDescription() const
            "  \"status\": \"Success\" | \"AssetNotFound\" | \"NotCadAsset\" | \"ConversionFailed\",\n"
            "  \"assetGuid\": <string>\n"
            "}";
+}
+
+bool ConvertCadToSvoCommand::isReadOnly() const
+{
+    return false;
 }
 
 std::vector<CADacomb::GUID> ConvertCadToSvoCommand::getRequiredAssets(const Database&) const

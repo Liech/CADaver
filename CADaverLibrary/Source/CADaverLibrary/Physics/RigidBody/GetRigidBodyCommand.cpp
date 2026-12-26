@@ -1,7 +1,7 @@
 ﻿#include "Physics/RigidBody/GetRigidBodyCommand.h"
 
-#include "Physics/RigidBody/RigidBodyAsset.h"
 #include "Core/Database/Database.h"
+#include "Physics/RigidBody/RigidBodyAsset.h"
 
 GetRigidBodyCommand::GetRigidBodyCommand() {}
 
@@ -36,6 +36,11 @@ std::string GetRigidBodyCommand::getDescription() const
            "  \"name\": <string>,\n"
            "  \"isStatic\": <bool>\n"
            "}";
+}
+
+bool GetRigidBodyCommand::isReadOnly() const
+{
+    return true;
 }
 
 void GetRigidBodyCommand::setInput(const Polyglot::Node& input)

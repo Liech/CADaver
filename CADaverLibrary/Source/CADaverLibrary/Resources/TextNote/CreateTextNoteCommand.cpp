@@ -43,6 +43,11 @@ std::string CreateTextNoteCommand::getDescription() const
            "}";
 }
 
+bool CreateTextNoteCommand::isReadOnly() const
+{
+    return false;
+}
+
 void CreateTextNoteCommand::setInput(const Polyglot::Node& input)
 {
     name   = input["name"].asString();

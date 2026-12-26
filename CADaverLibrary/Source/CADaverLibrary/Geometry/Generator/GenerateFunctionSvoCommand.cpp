@@ -1,9 +1,9 @@
 ﻿#include "Geometry/Generator/GenerateFunctionSvoCommand.h"
 
 #include "CADacomb/Math/Formula/FormulaLuaEmitter.h"
-#include "Geometry/Voxel/VoxelAsset1Bit.h"
 #include "Core/Database/Database.h"
 #include "Core/Utility/LuaSVOField.h"
+#include "Geometry/Voxel/VoxelAsset1Bit.h"
 
 GenerateFunctionSvoCommand::GenerateFunctionSvoCommand() {}
 
@@ -38,6 +38,11 @@ std::string GenerateFunctionSvoCommand::getDescription() const
            "  \"version\": 1,\n"
            "  \"assetGuid\": <string>\n"
            "}";
+}
+
+bool GenerateFunctionSvoCommand::isReadOnly() const
+{
+    return false;
 }
 
 void GenerateFunctionSvoCommand::setInput(const Polyglot::Node& node)

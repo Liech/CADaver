@@ -34,6 +34,11 @@ std::string GetRenderPreferencesCommand::getDescription() const
            "}";
 }
 
+bool GetRenderPreferencesCommand::isReadOnly() const
+{
+    return true;
+}
+
 Polyglot::Node GetRenderPreferencesCommand::execute(Database& database)
 {
     const auto& renderPreferences = database.getPreferences().getRenderPreferences();

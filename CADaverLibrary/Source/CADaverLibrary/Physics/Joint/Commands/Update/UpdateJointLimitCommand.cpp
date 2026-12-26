@@ -1,7 +1,7 @@
 ﻿#include "Physics/Joint/Commands/Update/UpdateJointLimitCommand.h"
 
-#include "Physics/Joint/JointLimitResource.h"
 #include "Core/Database/Database.h"
+#include "Physics/Joint/JointLimitResource.h"
 
 UpdateJointLimitCommand::UpdateJointLimitCommand() {}
 
@@ -20,6 +20,11 @@ int UpdateJointLimitCommand::getVersion() const
 std::string UpdateJointLimitCommand::getDescription() const
 {
     return "Command: UpdateJointLimit\nVersion: 1\nPurpose: Updates axis, hard/soft limits, and friction of a JointLimitResource.";
+}
+
+bool UpdateJointLimitCommand::isReadOnly() const
+{
+    return false;
 }
 
 void UpdateJointLimitCommand::setInput(const Polyglot::Node& input)

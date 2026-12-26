@@ -1,7 +1,7 @@
 ﻿#include "Resources/Gradient/Commands/CreateGradientCommand.h"
 
-#include "Resources/Gradient/GradientAsset.h"
 #include "Core/Database/Database.h"
+#include "Resources/Gradient/GradientAsset.h"
 
 CreateGradientCommand::CreateGradientCommand() {}
 
@@ -36,6 +36,11 @@ std::string CreateGradientCommand::getDescription() const
            "  \"version\": 1,\n"
            "  \"asset\": <string>\n"
            "}";
+}
+
+bool CreateGradientCommand::isReadOnly() const
+{
+    return false;
 }
 
 void CreateGradientCommand::setInput(const Polyglot::Node& input)

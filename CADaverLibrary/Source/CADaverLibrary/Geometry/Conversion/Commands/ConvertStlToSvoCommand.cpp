@@ -1,10 +1,10 @@
 ﻿#include "Geometry/Conversion/Commands/ConvertStlToSvoCommand.h"
 
 #include "CADacomb/Core/Util/ProgressBar.h"
+#include "Core/Database/Database.h"
 #include "Geometry/Conversion/AssetConverter.h"
 #include "Geometry/Triangulation/TriangulationAsset.h"
 #include "Geometry/Voxel/VoxelAsset1Bit.h"
-#include "Core/Database/Database.h"
 
 ConvertStlToSvoCommand::ConvertStlToSvoCommand() {}
 
@@ -40,6 +40,11 @@ std::string ConvertStlToSvoCommand::getDescription() const
            "  \"status\": \"Success\" | \"AssetNotFound\" | \"NotTriangulationAsset\" | \"ConversionFailed\",\n"
            "  \"assetGuid\": <string>\n"
            "}";
+}
+
+bool ConvertStlToSvoCommand::isReadOnly() const
+{
+    return false;
 }
 
 std::vector<CADacomb::GUID> ConvertStlToSvoCommand::getRequiredAssets(const Database&) const

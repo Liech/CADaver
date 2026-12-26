@@ -1,7 +1,7 @@
 ﻿#include "Resources/ColorTable/GetColorTableCommand.h"
 
-#include "Resources/ColorTable/ColorTableResource.h"
 #include "Core/Database/Database.h"
+#include "Resources/ColorTable/ColorTableResource.h"
 
 GetColorTableCommand::GetColorTableCommand() {}
 
@@ -35,6 +35,11 @@ std::string GetColorTableCommand::getDescription() const
            "  \"assetGuid\": <string>,\n"
            "  \"colors\": [ {\"r\": <float>, \"g\": <float>, \"b\": <float>, \"a\": <float>}, ... ]\n"
            "}";
+}
+
+bool GetColorTableCommand::isReadOnly() const
+{
+    return true;
 }
 
 void GetColorTableCommand::setInput(const Polyglot::Node& input)

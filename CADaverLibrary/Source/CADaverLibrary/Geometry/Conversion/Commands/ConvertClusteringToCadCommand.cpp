@@ -1,14 +1,14 @@
 ﻿#include "Geometry/Conversion/Commands/ConvertClusteringToCadCommand.h"
 
+#include "CADacomb/Core/Util/ProgressBar.h"
 #include "CADacomb/Geometry/CAD/Conversion/ClusterToCadConverter.h"
 #include "CADacomb/Geometry/CAD/Interface/Topology/Shape.h"
 #include "CADacomb/Geometry/CAD/Sm/Kernel/KernelSm.h"
 #include "CADacomb/Geometry/Triangle/Triangulation.h"
-#include "CADacomb/Core/Util/ProgressBar.h"
-#include "Geometry/Cad/CadAsset.h"
-#include "Geometry/Triangulation/TriangulationAsset.h"
-#include "Geometry/Triangulation/Attributes/FaceValuesResource.h"
 #include "Core/Database/Database.h"
+#include "Geometry/Cad/CadAsset.h"
+#include "Geometry/Triangulation/Attributes/FaceValuesResource.h"
+#include "Geometry/Triangulation/TriangulationAsset.h"
 
 #include <map>
 
@@ -50,6 +50,11 @@ std::string ConvertClusteringToCadCommand::getDescription() const
            "  \"componentGuid\": <string>,\n"
            "  \"createdAssetGuid\": <string>\n"
            "}";
+}
+
+bool ConvertClusteringToCadCommand::isReadOnly() const
+{
+    return false;
 }
 
 std::vector<CADacomb::GUID> ConvertClusteringToCadCommand::getRequiredAssets(const Database& database) const

@@ -1,7 +1,7 @@
 ﻿#include "Resources/Number/GetConstantNumberCommand.h"
 
-#include "Resources/Number/ConstantNumberAsset.h"
 #include "Core/Database/Database.h"
+#include "Resources/Number/ConstantNumberAsset.h"
 
 GetConstantNumberCommand::GetConstantNumberCommand() {}
 
@@ -35,6 +35,11 @@ std::string GetConstantNumberCommand::getDescription() const
            "  \"assetGuid\": <string>,\n"
            "  \"value\": <double>\n"
            "}";
+}
+
+bool GetConstantNumberCommand::isReadOnly() const
+{
+    return true;
 }
 
 void GetConstantNumberCommand::setInput(const Polyglot::Node& input)

@@ -1,7 +1,7 @@
 ﻿#include "Geometry/Curve/Commands/CreateSplitCurveCommand.h"
 
-#include "Geometry/Curve/SplitCurveAsset.h"
 #include "Core/Database/Database.h"
+#include "Geometry/Curve/SplitCurveAsset.h"
 
 #include <algorithm>
 
@@ -39,6 +39,11 @@ std::string CreateSplitCurveCommand::getDescription() const
            "  \"version\": 1,\n"
            "  \"asset\": <string>\n"
            "}";
+}
+
+bool CreateSplitCurveCommand::isReadOnly() const
+{
+    return false;
 }
 
 void CreateSplitCurveCommand::setInput(const Polyglot::Node& input)

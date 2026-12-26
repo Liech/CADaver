@@ -1,7 +1,7 @@
 ﻿#include "Resources/ColorTable/CreateColorTableCommand.h"
 
-#include "Resources/ColorTable/ColorTableResource.h"
 #include "Core/Database/Database.h"
+#include "Resources/ColorTable/ColorTableResource.h"
 
 CreateColorTableCommand::CreateColorTableCommand() {}
 
@@ -35,6 +35,11 @@ std::string CreateColorTableCommand::getDescription() const
            "  \"version\": 1,\n"
            "  \"asset\": <string>\n"
            "}";
+}
+
+bool CreateColorTableCommand::isReadOnly() const
+{
+    return false;
 }
 
 void CreateColorTableCommand::setInput(const Polyglot::Node& input)

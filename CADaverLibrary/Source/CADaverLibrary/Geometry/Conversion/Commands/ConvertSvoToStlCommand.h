@@ -18,6 +18,7 @@ class ConvertSvoToStlCommand : public Command
     virtual std::string getType() const override;
     virtual int         getVersion() const override;
     virtual std::string getDescription() const override;
+    virtual bool        isReadOnly() const override;
 
     virtual std::vector<CADacomb::GUID> getRequiredAssets(const Database& database) const override;
 

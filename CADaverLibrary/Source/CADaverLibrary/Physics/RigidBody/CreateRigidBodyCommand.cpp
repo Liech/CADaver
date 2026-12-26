@@ -37,6 +37,11 @@ std::string CreateRigidBodyCommand::getDescription() const
            "}";
 }
 
+bool CreateRigidBodyCommand::isReadOnly() const
+{
+    return false;
+}
+
 void CreateRigidBodyCommand::setInput(const Polyglot::Node& input)
 {
     name     = input["name"].asString();

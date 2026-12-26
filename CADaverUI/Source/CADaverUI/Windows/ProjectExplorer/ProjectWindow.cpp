@@ -61,7 +61,7 @@ void ProjectWindow::render()
         renderToolbar();
         ImGui::Separator();
 
-        viewModel.refresh(*gatedDatabase);
+        viewModel.refresh(windows->getProjectSnapshot());
 
         if (ImGui::BeginChild("ProjectExplorerTree", ImVec2(0.0f, 0.0f), false))
         {

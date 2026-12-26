@@ -42,6 +42,11 @@ std::string GetProjectAABBCommand::getDescription() const
            "}";
 }
 
+bool GetProjectAABBCommand::isReadOnly() const
+{
+    return true;
+}
+
 Polyglot::Node GetProjectAABBCommand::execute(Database& database)
 {
     const Project&                                          project = database.getProject();

@@ -1,8 +1,8 @@
 ﻿#pragma once
 
 #include "CADacomb/Core/Util/GUID.h"
-#include "Workspace/Selection/SelectionEntry.h"
 #include "Core/Execution/Command.h"
+#include "Workspace/Selection/SelectionEntry.h"
 
 #include <memory>
 #include <string>
@@ -20,6 +20,7 @@ class ClusterByNormalCommand : public Command
     std::string getType() const override;
     int         getVersion() const override;
     std::string getDescription() const override;
+    bool        isReadOnly() const override;
 
     std::vector<CADacomb::GUID> getRequiredAssets(const Database& database) const override;
 

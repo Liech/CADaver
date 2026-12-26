@@ -1,7 +1,7 @@
 ﻿#include "Resources/Number/CreateTimeNumberCommand.h"
 
-#include "Resources/Number/TimeNumberAsset.h"
 #include "Core/Database/Database.h"
+#include "Resources/Number/TimeNumberAsset.h"
 
 CreateTimeNumberCommand::CreateTimeNumberCommand() {}
 
@@ -34,6 +34,11 @@ std::string CreateTimeNumberCommand::getDescription() const
            "  \"version\": 1,\n"
            "  \"asset\": <string>\n"
            "}";
+}
+
+bool CreateTimeNumberCommand::isReadOnly() const
+{
+    return false;
 }
 
 void CreateTimeNumberCommand::setInput(const Polyglot::Node& input)

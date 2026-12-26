@@ -45,6 +45,11 @@ std::string GetProjectSnapshotCommand::getDescription() const
            "}";
 }
 
+bool GetProjectSnapshotCommand::isReadOnly() const
+{
+    return true;
+}
+
 void GetProjectSnapshotCommand::setInput(const Polyglot::Node&) {}
 
 Polyglot::Node GetProjectSnapshotCommand::execute(Database& database)
@@ -116,9 +121,9 @@ Polyglot::Node GetProjectSnapshotCommand::execute(Database& database)
 }
 
 #ifdef ISTESTPROJECT
+#include "Core/Execution/GatedDatabase.h"
 #include "Geometry/Triangulation/TriangulationAsset.h"
 #include "Resources/TextNote/TextNoteAsset.h"
-#include "Core/Execution/GatedDatabase.h"
 
 #include <catch2/catch_approx.hpp>
 #include <catch2/catch_test_macros.hpp>

@@ -1,7 +1,7 @@
 ﻿#include "Physics/Joint/Commands/CreateJointMotorCommand.h"
 
-#include "Physics/Joint/JointMotorResource.h"
 #include "Core/Database/Database.h"
+#include "Physics/Joint/JointMotorResource.h"
 
 CreateJointMotorCommand::CreateJointMotorCommand() {}
 
@@ -42,6 +42,11 @@ std::string CreateJointMotorCommand::getDescription() const
            "  \"version\": 1,\n"
            "  \"asset\": <string>\n"
            "}";
+}
+
+bool CreateJointMotorCommand::isReadOnly() const
+{
+    return false;
 }
 
 void CreateJointMotorCommand::setInput(const Polyglot::Node& input)

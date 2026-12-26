@@ -1,7 +1,7 @@
 ﻿#include "Physics/RigidBody/UpdateRigidBodyCommand.h"
 
-#include "Physics/RigidBody/RigidBodyAsset.h"
 #include "Core/Database/Database.h"
+#include "Physics/RigidBody/RigidBodyAsset.h"
 
 UpdateRigidBodyCommand::UpdateRigidBodyCommand() {}
 
@@ -34,6 +34,11 @@ std::string UpdateRigidBodyCommand::getDescription() const
            "  \"type\": \"UpdateRigidBody\",\n"
            "  \"version\": 1\n"
            "}";
+}
+
+bool UpdateRigidBodyCommand::isReadOnly() const
+{
+    return false;
 }
 
 void UpdateRigidBodyCommand::setInput(const Polyglot::Node& input)

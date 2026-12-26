@@ -1,7 +1,7 @@
 ﻿#include "Workspace/Task/CancelTaskCommand.h"
 
-#include "Core/Database/ProgressBarAsset.h"
 #include "Core/Database/Database.h"
+#include "Core/Database/ProgressBarAsset.h"
 
 CancelTaskCommand::CancelTaskCommand() {}
 
@@ -34,6 +34,11 @@ std::string CancelTaskCommand::getDescription() const
            "  \"version\": 1,\n"
            "  \"taskGuid\": <string>\n"
            "}";
+}
+
+bool CancelTaskCommand::isReadOnly() const
+{
+    return false;
 }
 
 void CancelTaskCommand::setInput(const Polyglot::Node& node)

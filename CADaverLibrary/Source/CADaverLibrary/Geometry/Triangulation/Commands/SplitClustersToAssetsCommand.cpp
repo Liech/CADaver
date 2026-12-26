@@ -1,10 +1,10 @@
 ﻿#include "Geometry/Triangulation/Commands/SplitClustersToAssetsCommand.h"
 
-#include "CADacomb/Geometry/Triangle/Triangulation.h"
 #include "CADacomb/Core/Util/ProgressBar.h"
-#include "Geometry/Triangulation/TriangulationAsset.h"
-#include "Geometry/Triangulation/Attributes/FaceValuesResource.h"
+#include "CADacomb/Geometry/Triangle/Triangulation.h"
 #include "Core/Database/Database.h"
+#include "Geometry/Triangulation/Attributes/FaceValuesResource.h"
+#include "Geometry/Triangulation/TriangulationAsset.h"
 
 #include <map>
 #include <unordered_map>
@@ -44,6 +44,11 @@ std::string SplitClustersToAssetsCommand::getDescription() const
            "  \"createdAssetGuids\": [ <string> ],\n"
            "  \"createdCount\": <integer>\n"
            "}";
+}
+
+bool SplitClustersToAssetsCommand::isReadOnly() const
+{
+    return false;
 }
 
 std::vector<CADacomb::GUID> SplitClustersToAssetsCommand::getRequiredAssets(const Database& database) const

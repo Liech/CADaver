@@ -1,7 +1,7 @@
 ﻿#include "Physics/SoftBody/UpdateSoftBodyCommand.h"
 
-#include "Physics/SoftBody/SoftBodyResource.h"
 #include "Core/Database/Database.h"
+#include "Physics/SoftBody/SoftBodyResource.h"
 
 UpdateSoftBodyCommand::UpdateSoftBodyCommand() {}
 
@@ -44,6 +44,11 @@ std::string UpdateSoftBodyCommand::getDescription() const
            "  \"type\": \"UpdateSoftBody\",\n"
            "  \"version\": 1\n"
            "}";
+}
+
+bool UpdateSoftBodyCommand::isReadOnly() const
+{
+    return false;
 }
 
 void UpdateSoftBodyCommand::setInput(const Polyglot::Node& input)

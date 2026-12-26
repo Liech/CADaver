@@ -219,6 +219,8 @@ void Cadaver::renderImGui()
 
     renderer->beginUiFrame();
 
+    windows.getSnapshotCache().refresh(gatedDatabase);
+
     if (topMenu)
     {
         topMenu->render(gatedDatabase, undoStack, defer, windows, quitRequested);
@@ -228,16 +230,8 @@ void Cadaver::renderImGui()
             size_t currentStateRevision = gatedDatabase.getStateRevision();
             if (currentStateRevision != lastCameraPrefsRevision)
             {
-                lastCameraPrefsRevision      = currentStateRevision;
-                Polyglot::Node    camPrefRes = gatedDatabase.execute({
-                  {    "type", "GetCameraPreferences" },
-                  { "version",                      1 }
-                });
-                CameraPreferences cameraPreferences;
-                if (camPrefRes.contains("preferences"))
-                {
-                    cameraPreferences.fromNode(camPrefRes["preferences"]);
-                }
+                lastCameraPrefsRevision                    = currentStateRevision;
+                const CameraPreferences& cameraPreferences = windows.getProjectSnapshot().getPreferences().getCameraPreferences();
 
                 if (cameraPreferences.getCameraMode() != viewController->getMode())
                 {

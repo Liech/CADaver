@@ -1,10 +1,10 @@
 ﻿#include "Geometry/Generator/Shape/Complex/GeneratePlateWithHolesCommand.h"
 
+#include "CADacomb/Core/Util/ProgressBar.h"
 #include "CADacomb/Geometry/Triangle/BaseShapeGenerator.h"
 #include "CADacomb/Geometry/Triangle/Triangulation.h"
-#include "CADacomb/Core/Util/ProgressBar.h"
-#include "Geometry/Triangulation/TriangulationAsset.h"
 #include "Core/Database/Database.h"
+#include "Geometry/Triangulation/TriangulationAsset.h"
 
 #include <algorithm>
 
@@ -44,6 +44,11 @@ std::string GeneratePlateWithHolesCommand::getDescription() const
            "  \"version\": 1,\n"
            "  \"assetGuid\": <string>\n"
            "}";
+}
+
+bool GeneratePlateWithHolesCommand::isReadOnly() const
+{
+    return false;
 }
 
 void GeneratePlateWithHolesCommand::setInput(const Polyglot::Node& node)

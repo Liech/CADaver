@@ -1,7 +1,7 @@
 ﻿#include "Geometry/Sdf/Commands/GetCurveSdfCommand.h"
 
-#include "Geometry/Sdf/CurveSdfAsset.h"
 #include "Core/Database/Database.h"
+#include "Geometry/Sdf/CurveSdfAsset.h"
 
 GetCurveSdfCommand::GetCurveSdfCommand() {}
 
@@ -40,6 +40,11 @@ std::string GetCurveSdfCommand::getDescription() const
            "  \"padding\": <double>,\n"
            "  \"linkedCurveCount\": <size_t>\n"
            "}";
+}
+
+bool GetCurveSdfCommand::isReadOnly() const
+{
+    return true;
 }
 
 void GetCurveSdfCommand::setInput(const Polyglot::Node& input)

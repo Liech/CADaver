@@ -1,16 +1,16 @@
 ﻿#include "Workspace/Time/StepTimeCommand.h"
 
-#include "CADacomb/Scene/SceneGraph/ConnectionMode.h"
-#include "CADacomb/Scene/SceneGraph/SceneGraph.h"
 #include "CADacomb/Geometry/CAD/Interface/Topology/Solid.h"
 #include "CADacomb/Geometry/Triangle/Triangulation.h"
+#include "CADacomb/Scene/SceneGraph/ConnectionMode.h"
 #include "CADacomb/Scene/SceneGraph/Port/BasePort.h"
 #include "CADacomb/Scene/SceneGraph/PortConnection.h"
+#include "CADacomb/Scene/SceneGraph/SceneGraph.h"
 #include "Core/Database/Asset.h"
-#include "Geometry/Triangulation/TriangulationAsset.h"
-#include "Physics/SoftBody/SoftBodyResource.h"
 #include "Core/Database/Database.h"
 #include "Core/Database/Project.h"
+#include "Geometry/Triangulation/TriangulationAsset.h"
+#include "Physics/SoftBody/SoftBodyResource.h"
 
 StepTimeCommand::StepTimeCommand() {}
 
@@ -45,6 +45,11 @@ std::string StepTimeCommand::getDescription() const
            "  \"deltaTime\": <double>,\n"
            "  \"currentTime\": <double>\n"
            "}";
+}
+
+bool StepTimeCommand::isReadOnly() const
+{
+    return false;
 }
 
 void StepTimeCommand::setInput(const Polyglot::Node& node)
@@ -233,17 +238,17 @@ bool StepTimeCommand::hasLinkedSoftBody(const Project& project, const CADacomb::
 #ifdef ISTESTPROJECT
 #include "CADacomb/Geometry/CAD/Sm/Kernel/KernelSm.h"
 #include "CADacomb/Geometry/Triangle/BaseShapeGenerator.h"
-#include "Physics/RigidBody/CreateRigidBodyCommand.h"
-#include "Physics/SoftBody/CreateSoftBodyCommand.h"
-#include "Physics/Joint/Commands/CreateJointCommand.h"
-#include "Geometry/Cad/CadAsset.h"
-#include "Geometry/Voxel/VoxelAsset1Bit.h"
-#include "Physics/Joint/JointAsset.h"
-#include "Physics/CollisionShape/CollisionShapeResource.h"
-#include "Physics/RigidBody/RigidBodyAsset.h"
 #include "Core/Execution/GatedDatabase.h"
 #include "Core/Execution/UndoStack.h"
 #include "Core/Utility/MatrixJson.h"
+#include "Geometry/Cad/CadAsset.h"
+#include "Geometry/Voxel/VoxelAsset1Bit.h"
+#include "Physics/CollisionShape/CollisionShapeResource.h"
+#include "Physics/Joint/Commands/CreateJointCommand.h"
+#include "Physics/Joint/JointAsset.h"
+#include "Physics/RigidBody/CreateRigidBodyCommand.h"
+#include "Physics/RigidBody/RigidBodyAsset.h"
+#include "Physics/SoftBody/CreateSoftBodyCommand.h"
 
 #include <catch2/catch_approx.hpp>
 #include <catch2/catch_test_macros.hpp>
@@ -254,54 +259,54 @@ TEST_CASE("StepTimeCommand/MergedInteractiveRunMatchesSingleHeadlessCommand")
     auto setupScene = [](GatedDatabase& db, std::string& floorGuidOut, std::string& cubeGuidOut)
     {
         std::string shapeGuid = db.execute({
-                                    {        "type", "CreateCollisionShape" },
-                                    {     "version",                      1 },
-                                    {        "name",        "ColliderShape" },
-                                    {    "friction",                    0.2 },
-                                    { "restitution",                    0.0 }
-                                  })["asset"]
+          {        "type", "CreateCollisionShape" },
+          {     "version",                      1 },
+          {        "name",        "ColliderShape" },
+          {    "friction",                    0.2 },
+          { "restitution",                    0.0 }
+        })["asset"]
                                   .asString();
 
         auto attachWithRigidBody = [&](const std::string& geomGuid, const std::string& rbName, bool isStatic, const glm::dmat4& worldTf) -> std::string
         {
             std::string rbGuid = db.execute({
-                                   {     "type", "CreateRigidBody" },
-                                   {  "version",                 1 },
-                                   {     "name",            rbName },
-                                   { "isStatic",          isStatic }
-                                 })["asset"]
+              {     "type", "CreateRigidBody" },
+              {  "version",                 1 },
+              {     "name",            rbName },
+              { "isStatic",          isStatic }
+            })["asset"]
                                    .asString();
 
             nlohmann::json rbConns = db.execute({
                                                   {    "type", "GetNodeConnections" },
                                                   { "version",                    1 },
                                                   {    "node",               rbGuid }
-                                                })
+            })
                                        .toJson();
             db.execute({
-              {        "type",                               "UpdateConnectionLocalOffset" },
-              {     "version",                                                           1 },
+              {        "type",                            "UpdateConnectionLocalOffset" },
+              {     "version",                                                        1 },
               {  "connection", rbConns.at("connections")[0].at("Id").get<std::string>() },
-              { "localOffset",                                  MatrixJson::toJson(worldTf) }
+              { "localOffset",                              MatrixJson::toJson(worldTf) }
             });
 
-            nlohmann::json rbPorts = db.execute({
-                                                  {    "type", "GetNodePorts" },
-                                                  { "version",              1 },
-                                                  {    "node",         rbGuid }
-                                                })
-                                       .toJson();
-            std::string childrenPortId = rbPorts.at("ports")[1].at("Id").get<std::string>();
+            nlohmann::json rbPorts        = db.execute({
+                                                         {    "type", "GetNodePorts" },
+                                                         { "version",              1 },
+                                                         {    "node",         rbGuid }
+            })
+                                              .toJson();
+            std::string    childrenPortId = rbPorts.at("ports")[1].at("Id").get<std::string>();
 
             nlohmann::json geomConns = db.execute({
                                                     {    "type", "GetNodeConnections" },
                                                     { "version",                    1 },
                                                     {    "node",             geomGuid }
-                                                  })
+            })
                                          .toJson();
             db.execute({
-              {       "type",                                  "DisconnectPortConnection" },
-              {    "version",                                                           1 },
+              {       "type",                                 "DisconnectPortConnection" },
+              {    "version",                                                          1 },
               { "connection", geomConns.at("connections")[0].at("Id").get<std::string>() }
             });
             db.execute({
@@ -316,18 +321,18 @@ TEST_CASE("StepTimeCommand/MergedInteractiveRunMatchesSingleHeadlessCommand")
                                                     {    "type", "GetNodePorts" },
                                                     { "version",              1 },
                                                     {    "node",       geomGuid }
-                                                  })
+            })
                                          .toJson();
             for (const nlohmann::json& p : geomPorts.at("ports"))
             {
                 if (p.at("ClassName").get<std::string>() == "CollisionShapeTargetPort")
                 {
                     db.execute({
-                      {    "type",            "ConnectNodeToPort" },
-                      { "version",                              1 },
+                      {    "type",           "ConnectNodeToPort" },
+                      { "version",                             1 },
                       {    "port", p.at("Id").get<std::string>() },
-                      {    "node",                      shapeGuid },
-                      {    "mode",                         "Link" }
+                      {    "node",                     shapeGuid },
+                      {    "mode",                        "Link" }
                     });
                     break;
                 }
@@ -343,14 +348,14 @@ TEST_CASE("StepTimeCommand/MergedInteractiveRunMatchesSingleHeadlessCommand")
           {     "depth",          20.0 },
           {    "height",           1.0 }
         });
-        floorGuidOut = attachWithRigidBody(floorRes["assetGuid"].asString(), "FloorRB", true, glm::translate(glm::dmat4(1.0), glm::dvec3(0.0, -1.0, 0.0)));
+        floorGuidOut            = attachWithRigidBody(floorRes["assetGuid"].asString(), "FloorRB", true, glm::translate(glm::dmat4(1.0), glm::dvec3(0.0, -1.0, 0.0)));
 
         Polyglot::Node cubeRes = db.execute({
           {      "type", "GenerateCube" },
           {   "version",              1 },
           { "assetName",         "cube" }
         });
-        cubeGuidOut = attachWithRigidBody(cubeRes["assetGuid"].asString(), "CubeRB", false, glm::translate(glm::dmat4(1.0), glm::dvec3(0.0, 3.0, 0.0)));
+        cubeGuidOut            = attachWithRigidBody(cubeRes["assetGuid"].asString(), "CubeRB", false, glm::translate(glm::dmat4(1.0), glm::dvec3(0.0, 3.0, 0.0)));
     };
 
     GatedDatabase interactiveDb;

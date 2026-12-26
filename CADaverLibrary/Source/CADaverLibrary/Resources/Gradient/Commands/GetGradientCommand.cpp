@@ -1,7 +1,7 @@
 ﻿#include "Resources/Gradient/Commands/GetGradientCommand.h"
 
-#include "Resources/Gradient/GradientAsset.h"
 #include "Core/Database/Database.h"
+#include "Resources/Gradient/GradientAsset.h"
 
 GetGradientCommand::GetGradientCommand() {}
 
@@ -36,6 +36,11 @@ std::string GetGradientCommand::getDescription() const
            "  \"interpolation\": <int>,\n"
            "  \"stops\": [ {\"position\": <double>, \"value\": <double>}, ... ]\n"
            "}";
+}
+
+bool GetGradientCommand::isReadOnly() const
+{
+    return true;
 }
 
 void GetGradientCommand::setInput(const Polyglot::Node& input)

@@ -1,7 +1,7 @@
 ﻿#pragma once
 
-#include "Workspace/Preferences/CameraPreferences.h"
 #include "Core/Execution/Command.h"
+#include "Workspace/Preferences/CameraPreferences.h"
 
 // Command to update camera preferences (FOV, clip planes, resolution, sensitivity, mode).
 class UpdateCameraPreferencesCommand : public Command
@@ -13,6 +13,7 @@ class UpdateCameraPreferencesCommand : public Command
     virtual std::string getType() const override;
     virtual int         getVersion() const override;
     virtual std::string getDescription() const override;
+    virtual bool        isReadOnly() const override;
 
     virtual void           setInput(const Polyglot::Node& node) override;
     virtual Polyglot::Node execute(Database& database) override;

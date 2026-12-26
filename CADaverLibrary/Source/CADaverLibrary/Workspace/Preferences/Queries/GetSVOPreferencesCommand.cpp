@@ -34,6 +34,11 @@ std::string GetSVOPreferencesCommand::getDescription() const
            "}";
 }
 
+bool GetSVOPreferencesCommand::isReadOnly() const
+{
+    return true;
+}
+
 Polyglot::Node GetSVOPreferencesCommand::execute(Database& database)
 {
     const auto& svoPreferences = database.getPreferences().getSVOPreferences();

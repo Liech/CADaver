@@ -1,10 +1,10 @@
 ﻿#include "Geometry/Generator/Shape/Basic/GenerateFrustumCommand.h"
 
+#include "CADacomb/Core/Util/ProgressBar.h"
 #include "CADacomb/Geometry/Triangle/BaseShapeGenerator.h"
 #include "CADacomb/Geometry/Triangle/Triangulation.h"
-#include "CADacomb/Core/Util/ProgressBar.h"
-#include "Geometry/Triangulation/TriangulationAsset.h"
 #include "Core/Database/Database.h"
+#include "Geometry/Triangulation/TriangulationAsset.h"
 
 #include <algorithm>
 
@@ -43,6 +43,11 @@ std::string GenerateFrustumCommand::getDescription() const
            "  \"version\": 1,\n"
            "  \"assetGuid\": <string>\n"
            "}";
+}
+
+bool GenerateFrustumCommand::isReadOnly() const
+{
+    return false;
 }
 
 void GenerateFrustumCommand::setInput(const Polyglot::Node& node)

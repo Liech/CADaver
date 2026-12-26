@@ -1,19 +1,19 @@
 ﻿#include "Workspace/Search/GetDocumentationCommand.h"
 
-#include "Workspace/Search/Concept/Concept.h"
 #include "CADacomb/Geometry/Triangle/Triangulation.h"
-#include "Workspace/Search/Concept/ConceptFactory.h"
 #include "Core/Database/Asset.h"
+#include "Core/Database/Database.h"
+#include "Core/Database/ProgressBarAsset.h"
+#include "Core/Database/Project.h"
+#include "Core/Execution/Command.h"
+#include "Core/Execution/CommandFactory.h"
 #include "Geometry/Cad/CadAsset.h"
 #include "Geometry/Triangulation/TriangulationAsset.h"
 #include "Geometry/Voxel/VoxelAsset1Bit.h"
 #include "Geometry/Voxel/VoxelAsset8Bit.h"
-#include "Core/Database/ProgressBarAsset.h"
 #include "Resources/TextNote/TextNoteAsset.h"
-#include "Core/Database/Database.h"
-#include "Core/Database/Project.h"
-#include "Core/Execution/Command.h"
-#include "Core/Execution/CommandFactory.h"
+#include "Workspace/Search/Concept/Concept.h"
+#include "Workspace/Search/Concept/ConceptFactory.h"
 
 GetDocumentationCommand::GetDocumentationCommand()
   : category("")
@@ -53,6 +53,11 @@ std::string GetDocumentationCommand::getDescription() const
            "  \"name\": \"<string>\",\n"
            "  \"content\": \"<string>\"\n"
            "}";
+}
+
+bool GetDocumentationCommand::isReadOnly() const
+{
+    return true;
 }
 
 void GetDocumentationCommand::setInput(const Polyglot::Node& node)

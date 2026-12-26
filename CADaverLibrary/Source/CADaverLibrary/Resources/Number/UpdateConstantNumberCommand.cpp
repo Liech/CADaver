@@ -1,7 +1,7 @@
 ﻿#include "Resources/Number/UpdateConstantNumberCommand.h"
 
-#include "Resources/Number/ConstantNumberAsset.h"
 #include "Core/Database/Database.h"
+#include "Resources/Number/ConstantNumberAsset.h"
 
 UpdateConstantNumberCommand::UpdateConstantNumberCommand() {}
 
@@ -34,6 +34,11 @@ std::string UpdateConstantNumberCommand::getDescription() const
            "  \"type\": \"UpdateConstantNumber\",\n"
            "  \"version\": 1\n"
            "}";
+}
+
+bool UpdateConstantNumberCommand::isReadOnly() const
+{
+    return false;
 }
 
 void UpdateConstantNumberCommand::setInput(const Polyglot::Node& input)

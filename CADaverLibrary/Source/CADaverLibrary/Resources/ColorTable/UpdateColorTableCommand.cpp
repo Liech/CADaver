@@ -1,7 +1,7 @@
 ﻿#include "Resources/ColorTable/UpdateColorTableCommand.h"
 
-#include "Resources/ColorTable/ColorTableResource.h"
 #include "Core/Database/Database.h"
+#include "Resources/ColorTable/ColorTableResource.h"
 
 UpdateColorTableCommand::UpdateColorTableCommand() {}
 
@@ -34,6 +34,11 @@ std::string UpdateColorTableCommand::getDescription() const
            "  \"type\": \"UpdateColorTable\",\n"
            "  \"version\": 1\n"
            "}";
+}
+
+bool UpdateColorTableCommand::isReadOnly() const
+{
+    return false;
 }
 
 void UpdateColorTableCommand::setInput(const Polyglot::Node& input)

@@ -34,6 +34,11 @@ std::string ClearProjectCommand::getDescription() const
            "}";
 }
 
+bool ClearProjectCommand::isReadOnly() const
+{
+    return false;
+}
+
 Polyglot::Node ClearProjectCommand::execute(Database& database)
 {
     clearedAssets = database.getProject().getAssets();

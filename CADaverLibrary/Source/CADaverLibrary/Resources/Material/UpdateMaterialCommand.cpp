@@ -39,6 +39,11 @@ std::string UpdateMaterialCommand::getDescription() const
            "}";
 }
 
+bool UpdateMaterialCommand::isReadOnly() const
+{
+    return false;
+}
+
 void UpdateMaterialCommand::setInput(const Polyglot::Node& input)
 {
     assetGuid                              = CADacomb::GUID(input["assetGuid"].asString());
@@ -116,9 +121,9 @@ TEST_CASE("UpdateMaterialCommand/UpdatesAndSupportsUndoRedo")
 
     UpdateMaterialCommand cmd;
     cmd.setInput(Polyglot::Node({
-      { "assetGuid", material->getId().toString() },
+      { "assetGuid",                    material->getId().toString() },
       {     "color", std::vector<Polyglot::Node>{ 0.9f, 0.2f, 0.1f } },
-      {     "index", 17 }
+      {     "index",                                              17 }
     }));
 
     nlohmann::json res = cmd.execute(database).toJson();

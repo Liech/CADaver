@@ -1,7 +1,7 @@
 ﻿#include "Resources/Gradient/Commands/GetColorGradientCommand.h"
 
-#include "Resources/Gradient/ColorGradientAsset.h"
 #include "Core/Database/Database.h"
+#include "Resources/Gradient/ColorGradientAsset.h"
 
 GetColorGradientCommand::GetColorGradientCommand() {}
 
@@ -37,6 +37,11 @@ std::string GetColorGradientCommand::getDescription() const
            "  \"colorSpace\": <int>,\n"
            "  \"stops\": [ {\"position\": <double>, \"color\": {\"r\": <float>, \"g\": <float>, \"b\": <float>, \"a\": <float>}}, ... ]\n"
            "}";
+}
+
+bool GetColorGradientCommand::isReadOnly() const
+{
+    return true;
 }
 
 void GetColorGradientCommand::setInput(const Polyglot::Node& input)

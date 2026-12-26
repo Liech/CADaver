@@ -39,6 +39,11 @@ std::string UpdateRenderPreferencesCommand::getDescription() const
            "}";
 }
 
+bool UpdateRenderPreferencesCommand::isReadOnly() const
+{
+    return false;
+}
+
 void UpdateRenderPreferencesCommand::setInput(const Polyglot::Node& node)
 {
     preferencesData = node["preferences"];

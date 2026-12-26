@@ -1,11 +1,11 @@
 ﻿#include "Geometry/Conversion/Commands/ConvertSdfToStlCommand.h"
 
 #include "CADacomb/Core/Util/ProgressBar.h"
+#include "Core/Database/Database.h"
 #include "Geometry/Conversion/AssetConverter.h"
 #include "Geometry/Sdf/CurveSdfAsset.h"
 #include "Geometry/Sdf/SdfAsset.h"
 #include "Geometry/Triangulation/TriangulationAsset.h"
-#include "Core/Database/Database.h"
 
 ConvertSdfToStlCommand::ConvertSdfToStlCommand() {}
 
@@ -40,6 +40,11 @@ std::string ConvertSdfToStlCommand::getDescription() const
            "  \"version\": 1,\n"
            "  \"assetGuid\": <string>\n"
            "}";
+}
+
+bool ConvertSdfToStlCommand::isReadOnly() const
+{
+    return false;
 }
 
 std::vector<CADacomb::GUID> ConvertSdfToStlCommand::getRequiredAssets(const Database& database) const

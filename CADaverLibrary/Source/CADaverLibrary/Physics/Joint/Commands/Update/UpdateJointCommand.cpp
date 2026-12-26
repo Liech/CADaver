@@ -1,7 +1,7 @@
 ﻿#include "Physics/Joint/Commands/Update/UpdateJointCommand.h"
 
-#include "Physics/Joint/JointAsset.h"
 #include "Core/Database/Database.h"
+#include "Physics/Joint/JointAsset.h"
 
 UpdateJointCommand::UpdateJointCommand() {}
 
@@ -20,6 +20,11 @@ int UpdateJointCommand::getVersion() const
 std::string UpdateJointCommand::getDescription() const
 {
     return "Command: UpdateJoint\nVersion: 1\nPurpose: Updates preset, swingType, and enabled state of a JointAsset.";
+}
+
+bool UpdateJointCommand::isReadOnly() const
+{
+    return false;
 }
 
 void UpdateJointCommand::setInput(const Polyglot::Node& input)

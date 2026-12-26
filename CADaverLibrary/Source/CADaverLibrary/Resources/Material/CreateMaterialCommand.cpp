@@ -40,6 +40,11 @@ std::string CreateMaterialCommand::getDescription() const
            "}";
 }
 
+bool CreateMaterialCommand::isReadOnly() const
+{
+    return false;
+}
+
 void CreateMaterialCommand::setInput(const Polyglot::Node& input)
 {
     name                                   = input["name"].asString();
@@ -97,9 +102,9 @@ TEST_CASE("CreateMaterialCommand/CreatesAndSupportsUndoRedo")
     Database              database;
     CreateMaterialCommand cmd;
     cmd.setInput(Polyglot::Node({
-      {  "name",                                                "Cartilage" },
+      {  "name",                                        "Cartilage" },
       { "color", std::vector<Polyglot::Node>{ 0.85f, 0.80f, 0.72f } },
-      { "index",                                                         5 }
+      { "index",                                                  5 }
     }));
 
     nlohmann::json res = cmd.execute(database).toJson();

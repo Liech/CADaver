@@ -42,6 +42,11 @@ std::string SelectByRectCommand::getDescription() const
            "}";
 }
 
+bool SelectByRectCommand::isReadOnly() const
+{
+    return false;
+}
+
 void SelectByRectCommand::setInput(const Polyglot::Node& node)
 {
     nlohmann::json vpJson = node["viewProjection"].toJson();
@@ -135,8 +140,8 @@ Polyglot::Node SelectByRectCommand::execute(Database& database)
 
 #ifdef ISTESTPROJECT
 #include "CADacomb/Geometry/Triangle/Triangulation.h"
-#include "Geometry/Triangulation/TriangulationAsset.h"
 #include "Geometry/Triangulation/TriangleSubObjectSelection.h"
+#include "Geometry/Triangulation/TriangulationAsset.h"
 #include "Polyglot/Node.h"
 
 #include <catch2/catch_test_macros.hpp>

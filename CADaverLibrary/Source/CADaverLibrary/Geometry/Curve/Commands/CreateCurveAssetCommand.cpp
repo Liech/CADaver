@@ -1,7 +1,7 @@
 ﻿#include "Geometry/Curve/Commands/CreateCurveAssetCommand.h"
 
-#include "Geometry/Curve/CurveAsset.h"
 #include "Core/Database/Database.h"
+#include "Geometry/Curve/CurveAsset.h"
 
 CreateCurveAssetCommand::CreateCurveAssetCommand() {}
 
@@ -38,6 +38,11 @@ std::string CreateCurveAssetCommand::getDescription() const
            "  \"version\": 1,\n"
            "  \"assetGuid\": <string>\n"
            "}";
+}
+
+bool CreateCurveAssetCommand::isReadOnly() const
+{
+    return false;
 }
 
 void CreateCurveAssetCommand::setInput(const Polyglot::Node& node)

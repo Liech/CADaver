@@ -1,8 +1,8 @@
 ﻿#include "Geometry/Sdf/Commands/UpdateSdfAssetCommand.h"
 
 #include "CADacomb/Math/Formula/FormulaLuaEvaluator.h"
-#include "Geometry/Sdf/SdfAsset.h"
 #include "Core/Database/Database.h"
+#include "Geometry/Sdf/SdfAsset.h"
 
 UpdateSdfAssetCommand::UpdateSdfAssetCommand() {}
 
@@ -36,6 +36,11 @@ std::string UpdateSdfAssetCommand::getDescription() const
            "  \"version\": 1,\n"
            "  \"assetGuid\": <string>\n"
            "}";
+}
+
+bool UpdateSdfAssetCommand::isReadOnly() const
+{
+    return false;
 }
 
 std::vector<CADacomb::GUID> UpdateSdfAssetCommand::getRequiredAssets(const Database&) const

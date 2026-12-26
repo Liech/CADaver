@@ -35,6 +35,11 @@ std::string GetAssetSelectionCommand::getDescription() const
            "}";
 }
 
+bool GetAssetSelectionCommand::isReadOnly() const
+{
+    return true;
+}
+
 void GetAssetSelectionCommand::setInput(const Polyglot::Node& node)
 {
     assetGuid = CADacomb::GUID(node["assetGuid"].asString());

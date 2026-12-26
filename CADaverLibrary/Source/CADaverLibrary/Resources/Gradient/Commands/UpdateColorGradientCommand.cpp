@@ -1,8 +1,8 @@
 ﻿#include "Resources/Gradient/Commands/UpdateColorGradientCommand.h"
 
+#include "Core/Database/Database.h"
 #include "Resources/Gradient/ColorGradientAsset.h"
 #include "Resources/Gradient/GradientAsset.h"
-#include "Core/Database/Database.h"
 
 UpdateColorGradientCommand::UpdateColorGradientCommand() {}
 
@@ -37,6 +37,11 @@ std::string UpdateColorGradientCommand::getDescription() const
            "  \"type\": \"UpdateColorGradient\",\n"
            "  \"version\": 1\n"
            "}";
+}
+
+bool UpdateColorGradientCommand::isReadOnly() const
+{
+    return false;
 }
 
 void UpdateColorGradientCommand::setInput(const Polyglot::Node& input)

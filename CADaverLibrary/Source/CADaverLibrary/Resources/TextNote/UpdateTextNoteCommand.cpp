@@ -1,7 +1,7 @@
 ﻿#include "Resources/TextNote/UpdateTextNoteCommand.h"
 
-#include "Resources/TextNote/TextNoteAsset.h"
 #include "Core/Database/Database.h"
+#include "Resources/TextNote/TextNoteAsset.h"
 
 UpdateTextNoteCommand::UpdateTextNoteCommand() {}
 
@@ -34,6 +34,11 @@ std::string UpdateTextNoteCommand::getDescription() const
            "  \"type\": \"UpdateTextNote\",\n"
            "  \"version\": 1\n"
            "}";
+}
+
+bool UpdateTextNoteCommand::isReadOnly() const
+{
+    return false;
 }
 
 std::vector<CADacomb::GUID> UpdateTextNoteCommand::getRequiredAssets(const Database&) const

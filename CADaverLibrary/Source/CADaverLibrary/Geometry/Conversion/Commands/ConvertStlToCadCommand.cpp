@@ -1,13 +1,13 @@
 ﻿#include "Geometry/Conversion/Commands/ConvertStlToCadCommand.h"
 
+#include "CADacomb/Core/Util/ProgressBar.h"
 #include "CADacomb/Geometry/CAD/Conversion/NaiveMeshToCadConverter.h"
 #include "CADacomb/Geometry/CAD/Interface/Topology/Shape.h"
 #include "CADacomb/Geometry/CAD/Sm/Kernel/KernelSm.h"
 #include "CADacomb/Geometry/Triangle/Triangulation.h"
-#include "CADacomb/Core/Util/ProgressBar.h"
+#include "Core/Database/Database.h"
 #include "Geometry/Cad/CadAsset.h"
 #include "Geometry/Triangulation/TriangulationAsset.h"
-#include "Core/Database/Database.h"
 
 ConvertStlToCadCommand::ConvertStlToCadCommand() {}
 
@@ -43,6 +43,11 @@ std::string ConvertStlToCadCommand::getDescription() const
            "  \"assetGuid\": <string>,\n"
            "  \"createdAssetGuid\": <string>\n"
            "}";
+}
+
+bool ConvertStlToCadCommand::isReadOnly() const
+{
+    return false;
 }
 
 std::vector<CADacomb::GUID> ConvertStlToCadCommand::getRequiredAssets(const Database&) const

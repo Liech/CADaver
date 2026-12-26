@@ -1,10 +1,10 @@
 ﻿#include "Geometry/Generator/Shape/Complex/GenerateLBracketCommand.h"
 
+#include "CADacomb/Core/Util/ProgressBar.h"
 #include "CADacomb/Geometry/Triangle/BaseShapeGenerator.h"
 #include "CADacomb/Geometry/Triangle/Triangulation.h"
-#include "CADacomb/Core/Util/ProgressBar.h"
-#include "Geometry/Triangulation/TriangulationAsset.h"
 #include "Core/Database/Database.h"
+#include "Geometry/Triangulation/TriangulationAsset.h"
 
 GenerateLBracketCommand::GenerateLBracketCommand() {}
 
@@ -41,6 +41,11 @@ std::string GenerateLBracketCommand::getDescription() const
            "  \"version\": 1,\n"
            "  \"assetGuid\": <string>\n"
            "}";
+}
+
+bool GenerateLBracketCommand::isReadOnly() const
+{
+    return false;
 }
 
 void GenerateLBracketCommand::setInput(const Polyglot::Node& node)

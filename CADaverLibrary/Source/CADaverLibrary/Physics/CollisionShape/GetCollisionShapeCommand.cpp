@@ -38,6 +38,11 @@ std::string GetCollisionShapeCommand::getDescription() const
            "}";
 }
 
+bool GetCollisionShapeCommand::isReadOnly() const
+{
+    return true;
+}
+
 void GetCollisionShapeCommand::setInput(const Polyglot::Node& input)
 {
     assetGuid = CADacomb::GUID(input["assetGuid"].asString());
@@ -58,8 +63,8 @@ Polyglot::Node GetCollisionShapeCommand::execute(Database& database)
     }
 
     return createResponse({
-      {   "assetGuid", assetGuid.toString() },
-      {    "friction", shape->getFriction() },
+      {   "assetGuid",    assetGuid.toString() },
+      {    "friction",    shape->getFriction() },
       { "restitution", shape->getRestitution() }
     });
 }

@@ -50,8 +50,7 @@ class GatedDatabase
     void setOnExecuteCommandCallback(std::function<bool(const Polyglot::Node&)> callback);
 
   private:
-    static bool isReadOnlyCommand(const std::string& commandType);
-    void        log(const std::string& msg);
+    void log(const std::string& msg);
 
     Database                                                    database;
     CommandFactory                                              commandFactory;

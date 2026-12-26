@@ -40,6 +40,11 @@ std::string CreateCollisionShapeCommand::getDescription() const
            "}";
 }
 
+bool CreateCollisionShapeCommand::isReadOnly() const
+{
+    return false;
+}
+
 void CreateCollisionShapeCommand::setInput(const Polyglot::Node& input)
 {
     name        = input["name"].asString();

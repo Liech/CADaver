@@ -1,7 +1,7 @@
 ﻿#include "Physics/Joint/Commands/Get/GetJointCommand.h"
 
-#include "Physics/Joint/JointAsset.h"
 #include "Core/Database/Database.h"
+#include "Physics/Joint/JointAsset.h"
 
 GetJointCommand::GetJointCommand() {}
 
@@ -20,6 +20,11 @@ int GetJointCommand::getVersion() const
 std::string GetJointCommand::getDescription() const
 {
     return "Command: GetJoint\nVersion: 1\nPurpose: Returns preset, swingType, and enabled state of a JointAsset.";
+}
+
+bool GetJointCommand::isReadOnly() const
+{
+    return true;
 }
 
 void GetJointCommand::setInput(const Polyglot::Node& input)

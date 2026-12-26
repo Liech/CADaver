@@ -1,7 +1,7 @@
 ﻿#include "Resources/Gradient/Commands/UpdateGradientCommand.h"
 
-#include "Resources/Gradient/GradientAsset.h"
 #include "Core/Database/Database.h"
+#include "Resources/Gradient/GradientAsset.h"
 
 UpdateGradientCommand::UpdateGradientCommand() {}
 
@@ -35,6 +35,11 @@ std::string UpdateGradientCommand::getDescription() const
            "  \"type\": \"UpdateGradient\",\n"
            "  \"version\": 1\n"
            "}";
+}
+
+bool UpdateGradientCommand::isReadOnly() const
+{
+    return false;
 }
 
 void UpdateGradientCommand::setInput(const Polyglot::Node& input)

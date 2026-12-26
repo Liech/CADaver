@@ -41,6 +41,11 @@ std::string GetPortOwnerCommand::getDescription() const
            "}";
 }
 
+bool GetPortOwnerCommand::isReadOnly() const
+{
+    return true;
+}
+
 void GetPortOwnerCommand::setInput(const Polyglot::Node& input)
 {
     port = CADacomb::GUID(input["port"].asString());

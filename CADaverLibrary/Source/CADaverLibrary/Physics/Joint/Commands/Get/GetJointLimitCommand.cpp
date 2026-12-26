@@ -1,7 +1,7 @@
 ﻿#include "Physics/Joint/Commands/Get/GetJointLimitCommand.h"
 
-#include "Physics/Joint/JointLimitResource.h"
 #include "Core/Database/Database.h"
+#include "Physics/Joint/JointLimitResource.h"
 
 GetJointLimitCommand::GetJointLimitCommand() {}
 
@@ -20,6 +20,11 @@ int GetJointLimitCommand::getVersion() const
 std::string GetJointLimitCommand::getDescription() const
 {
     return "Command: GetJointLimit\nVersion: 1\nPurpose: Returns axis, hard/soft limits, and friction of a JointLimitResource.";
+}
+
+bool GetJointLimitCommand::isReadOnly() const
+{
+    return true;
 }
 
 void GetJointLimitCommand::setInput(const Polyglot::Node& input)

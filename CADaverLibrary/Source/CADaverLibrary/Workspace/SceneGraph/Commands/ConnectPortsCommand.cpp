@@ -46,6 +46,11 @@ std::string ConnectPortsCommand::getDescription() const
            "}";
 }
 
+bool ConnectPortsCommand::isReadOnly() const
+{
+    return false;
+}
+
 void ConnectPortsCommand::setInput(const Polyglot::Node& input)
 {
     mode                   = CADacomb::SceneGraph::connectionModeFromString(input["mode"].asString());
@@ -218,9 +223,9 @@ TEST_CASE("ConnectPortsCommand/ConnectUndoAndRedo")
       {       "parentParameters",                  nlohmann::json::array() },
       {                  "child",                asset->getId().toString() },
       {              "childPort", asset->getPorts()[0]->getId().toString() },
-      {        "childParameters",                 nlohmann::json::array() },
-      {            "localOffset",         MatrixJson::toJson(translation) },
-      { "preserveWorldTransform",                                   false }
+      {        "childParameters",                  nlohmann::json::array() },
+      {            "localOffset",          MatrixJson::toJson(translation) },
+      { "preserveWorldTransform",                                    false }
     }));
 
     nlohmann::json res = cmd.execute(database).toJson();
@@ -288,9 +293,9 @@ TEST_CASE("ConnectPortsCommand/ReattachReplacesPreviousAndUndoesCleanly")
       {       "parentParameters",                        nlohmann::json::array() },
       {                  "child",                parentAsset->getId().toString() },
       {              "childPort", parentAsset->getPorts()[0]->getId().toString() },
-      {        "childParameters",                       nlohmann::json::array() },
-      {            "localOffset",           MatrixJson::toJson(glm::dmat4(1.0)) },
-      { "preserveWorldTransform",                                         false }
+      {        "childParameters",                        nlohmann::json::array() },
+      {            "localOffset",            MatrixJson::toJson(glm::dmat4(1.0)) },
+      { "preserveWorldTransform",                                          false }
     }));
     nlohmann::json err = invalidCycle.execute(database).toJson();
     CHECK(err.at("type").get<std::string>() == "Error");

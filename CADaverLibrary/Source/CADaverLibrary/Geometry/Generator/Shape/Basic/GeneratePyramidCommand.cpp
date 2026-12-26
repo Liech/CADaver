@@ -1,10 +1,10 @@
 ﻿#include "Geometry/Generator/Shape/Basic/GeneratePyramidCommand.h"
 
+#include "CADacomb/Core/Util/ProgressBar.h"
 #include "CADacomb/Geometry/Triangle/BaseShapeGenerator.h"
 #include "CADacomb/Geometry/Triangle/Triangulation.h"
-#include "CADacomb/Core/Util/ProgressBar.h"
-#include "Geometry/Triangulation/TriangulationAsset.h"
 #include "Core/Database/Database.h"
+#include "Geometry/Triangulation/TriangulationAsset.h"
 
 GeneratePyramidCommand::GeneratePyramidCommand() {}
 
@@ -37,6 +37,11 @@ std::string GeneratePyramidCommand::getDescription() const
            "  \"version\": 1,\n"
            "  \"assetGuid\": <string>\n"
            "}";
+}
+
+bool GeneratePyramidCommand::isReadOnly() const
+{
+    return false;
 }
 
 void GeneratePyramidCommand::setInput(const Polyglot::Node& node)

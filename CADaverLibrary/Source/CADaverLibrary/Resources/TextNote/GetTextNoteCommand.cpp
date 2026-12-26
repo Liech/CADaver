@@ -1,7 +1,7 @@
 ﻿#include "Resources/TextNote/GetTextNoteCommand.h"
 
-#include "Resources/TextNote/TextNoteAsset.h"
 #include "Core/Database/Database.h"
+#include "Resources/TextNote/TextNoteAsset.h"
 
 GetTextNoteCommand::GetTextNoteCommand() {}
 
@@ -36,6 +36,11 @@ std::string GetTextNoteCommand::getDescription() const
            "  \"name\": <string>,\n"
            "  \"text\": <string>\n"
            "}";
+}
+
+bool GetTextNoteCommand::isReadOnly() const
+{
+    return true;
 }
 
 void GetTextNoteCommand::setInput(const Polyglot::Node& input)

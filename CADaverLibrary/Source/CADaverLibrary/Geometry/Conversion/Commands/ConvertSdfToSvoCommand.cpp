@@ -1,11 +1,11 @@
 ﻿#include "Geometry/Conversion/Commands/ConvertSdfToSvoCommand.h"
 
 #include "CADacomb/Core/Util/ProgressBar.h"
+#include "Core/Database/Database.h"
 #include "Geometry/Conversion/AssetConverter.h"
 #include "Geometry/Sdf/CurveSdfAsset.h"
 #include "Geometry/Sdf/SdfAsset.h"
 #include "Geometry/Voxel/VoxelAsset1Bit.h"
-#include "Core/Database/Database.h"
 
 ConvertSdfToSvoCommand::ConvertSdfToSvoCommand() {}
 
@@ -40,6 +40,11 @@ std::string ConvertSdfToSvoCommand::getDescription() const
            "  \"version\": 1,\n"
            "  \"assetGuid\": <string>\n"
            "}";
+}
+
+bool ConvertSdfToSvoCommand::isReadOnly() const
+{
+    return false;
 }
 
 std::vector<CADacomb::GUID> ConvertSdfToSvoCommand::getRequiredAssets(const Database& database) const

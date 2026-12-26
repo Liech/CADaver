@@ -40,6 +40,11 @@ std::string GetBoxRegionCommand::getDescription() const
            "}";
 }
 
+bool GetBoxRegionCommand::isReadOnly() const
+{
+    return true;
+}
+
 void GetBoxRegionCommand::setInput(const Polyglot::Node& input)
 {
     assetGuid = CADacomb::GUID(input["assetGuid"].asString());
@@ -62,7 +67,7 @@ Polyglot::Node GetBoxRegionCommand::execute(Database& database)
     const glm::dvec3& minPt = box->getBounds().getMin();
     const glm::dvec3& maxPt = box->getBounds().getMax();
     return createResponse({
-      { "assetGuid", assetGuid.toString() },
+      { "assetGuid",                                     assetGuid.toString() },
       {       "min", std::vector<Polyglot::Node>{ minPt.x, minPt.y, minPt.z } },
       {       "max", std::vector<Polyglot::Node>{ maxPt.x, maxPt.y, maxPt.z } }
     });

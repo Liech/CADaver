@@ -1,7 +1,7 @@
 ﻿#include "Physics/Joint/Commands/Update/UpdateJointBreakCommand.h"
 
-#include "Physics/Joint/JointBreakResource.h"
 #include "Core/Database/Database.h"
+#include "Physics/Joint/JointBreakResource.h"
 
 UpdateJointBreakCommand::UpdateJointBreakCommand() {}
 
@@ -20,6 +20,11 @@ int UpdateJointBreakCommand::getVersion() const
 std::string UpdateJointBreakCommand::getDescription() const
 {
     return "Command: UpdateJointBreak\nVersion: 1\nPurpose: Updates force and torque break thresholds of a JointBreakResource.";
+}
+
+bool UpdateJointBreakCommand::isReadOnly() const
+{
+    return false;
 }
 
 void UpdateJointBreakCommand::setInput(const Polyglot::Node& input)

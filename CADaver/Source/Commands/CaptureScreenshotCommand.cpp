@@ -1,11 +1,11 @@
 ﻿#include "Commands/CaptureScreenshotCommand.h"
 
 #include "CADacombRender/Texture/TextureImageConverter.h"
-#include "Resources/Texture/TextureResource.h"
-#include "Resources/Texture/TextureAsset.h"
 #include "Core/Database/Database.h"
 #include "Core/Database/Project.h"
 #include "Rendering/Renderer.h"
+#include "Resources/Texture/TextureAsset.h"
+#include "Resources/Texture/TextureResource.h"
 
 CaptureScreenshotCommand::CaptureScreenshotCommand(Renderer& rendererInput)
   : renderer(rendererInput)
@@ -44,6 +44,11 @@ std::string CaptureScreenshotCommand::getDescription() const
            "  \"width\": <int>,\n"
            "  \"height\": <int>\n"
            "}";
+}
+
+bool CaptureScreenshotCommand::isReadOnly() const
+{
+    return false;
 }
 
 void CaptureScreenshotCommand::setInput(const Polyglot::Node& node)

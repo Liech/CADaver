@@ -40,6 +40,11 @@ std::string UpdateSVOPreferencesCommand::getDescription() const
            "}";
 }
 
+bool UpdateSVOPreferencesCommand::isReadOnly() const
+{
+    return false;
+}
+
 void UpdateSVOPreferencesCommand::setInput(const Polyglot::Node& node)
 {
     preferencesData = node["preferences"];

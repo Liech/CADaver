@@ -1,7 +1,7 @@
 ﻿#include "Physics/Joint/Commands/CreateJointBreakCommand.h"
 
-#include "Physics/Joint/JointBreakResource.h"
 #include "Core/Database/Database.h"
+#include "Physics/Joint/JointBreakResource.h"
 
 CreateJointBreakCommand::CreateJointBreakCommand() {}
 
@@ -38,6 +38,11 @@ std::string CreateJointBreakCommand::getDescription() const
            "  \"version\": 1,\n"
            "  \"asset\": <string>\n"
            "}";
+}
+
+bool CreateJointBreakCommand::isReadOnly() const
+{
+    return false;
 }
 
 void CreateJointBreakCommand::setInput(const Polyglot::Node& input)

@@ -1,10 +1,10 @@
 ﻿#include "Geometry/Conversion/Commands/ConvertCadToStlCommand.h"
 
 #include "CADacomb/Core/Util/ProgressBar.h"
-#include "Geometry/Conversion/AssetConverter.h"
-#include "Geometry/Cad/CadAsset.h"
-#include "Geometry/Triangulation/TriangulationAsset.h"
 #include "Core/Database/Database.h"
+#include "Geometry/Cad/CadAsset.h"
+#include "Geometry/Conversion/AssetConverter.h"
+#include "Geometry/Triangulation/TriangulationAsset.h"
 
 ConvertCadToStlCommand::ConvertCadToStlCommand() {}
 
@@ -40,6 +40,11 @@ std::string ConvertCadToStlCommand::getDescription() const
            "  \"status\": \"Success\" | \"AssetNotFound\" | \"NotCadAsset\" | \"ConversionFailed\",\n"
            "  \"assetGuid\": <string>\n"
            "}";
+}
+
+bool ConvertCadToStlCommand::isReadOnly() const
+{
+    return false;
 }
 
 std::vector<CADacomb::GUID> ConvertCadToStlCommand::getRequiredAssets(const Database&) const

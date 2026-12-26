@@ -1,10 +1,10 @@
 ﻿#include "Geometry/Generator/Shape/Basic/GenerateSphereCommand.h"
 
+#include "CADacomb/Core/Util/ProgressBar.h"
 #include "CADacomb/Geometry/Triangle/BaseShapeGenerator.h"
 #include "CADacomb/Geometry/Triangle/Triangulation.h"
-#include "CADacomb/Core/Util/ProgressBar.h"
-#include "Geometry/Triangulation/TriangulationAsset.h"
 #include "Core/Database/Database.h"
+#include "Geometry/Triangulation/TriangulationAsset.h"
 
 #include <algorithm>
 
@@ -42,6 +42,11 @@ std::string GenerateSphereCommand::getDescription() const
            "  \"version\": 1,\n"
            "  \"assetGuid\": <string>\n"
            "}";
+}
+
+bool GenerateSphereCommand::isReadOnly() const
+{
+    return false;
 }
 
 void GenerateSphereCommand::setInput(const Polyglot::Node& node)

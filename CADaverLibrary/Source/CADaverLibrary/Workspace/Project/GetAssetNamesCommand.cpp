@@ -35,6 +35,11 @@ std::string GetAssetNamesCommand::getDescription() const
            "}";
 }
 
+bool GetAssetNamesCommand::isReadOnly() const
+{
+    return true;
+}
+
 Polyglot::Node GetAssetNamesCommand::execute(Database& database)
 {
     std::vector<Polyglot::Node> assetNames;

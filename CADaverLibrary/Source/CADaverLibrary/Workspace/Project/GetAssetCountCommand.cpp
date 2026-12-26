@@ -34,6 +34,11 @@ std::string GetAssetCountCommand::getDescription() const
            "}";
 }
 
+bool GetAssetCountCommand::isReadOnly() const
+{
+    return true;
+}
+
 Polyglot::Node GetAssetCountCommand::execute(Database& database)
 {
     size_t count = database.getProject().getAssetCount();

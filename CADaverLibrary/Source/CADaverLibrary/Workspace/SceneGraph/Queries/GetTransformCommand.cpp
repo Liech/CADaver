@@ -38,6 +38,11 @@ std::string GetTransformCommand::getDescription() const
            "}";
 }
 
+bool GetTransformCommand::isReadOnly() const
+{
+    return true;
+}
+
 void GetTransformCommand::setInput(const Polyglot::Node& input)
 {
     node = CADacomb::GUID(input["node"].asString());

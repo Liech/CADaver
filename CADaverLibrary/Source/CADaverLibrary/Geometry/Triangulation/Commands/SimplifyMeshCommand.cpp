@@ -2,9 +2,9 @@
 
 #include "CADacomb/Core/Util/ProgressBar.h"
 #include "CADacomb/Geometry/Triangle/Triangulation.h"
+#include "Core/Database/Database.h"
 #include "Geometry/Conversion/AssetConverter.h"
 #include "Geometry/Triangulation/TriangulationAsset.h"
-#include "Core/Database/Database.h"
 
 SimplifyMeshCommand::SimplifyMeshCommand() {}
 
@@ -42,6 +42,11 @@ std::string SimplifyMeshCommand::getDescription() const
            "  \"assetGuid\": <string>,\n"
            "  \"triangleCount\": <size_t>\n"
            "}";
+}
+
+bool SimplifyMeshCommand::isReadOnly() const
+{
+    return false;
 }
 
 std::vector<CADacomb::GUID> SimplifyMeshCommand::getRequiredAssets(const Database&) const

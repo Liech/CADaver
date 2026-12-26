@@ -37,13 +37,17 @@ std::string UpdateBoxRegionCommand::getDescription() const
            "}";
 }
 
+bool UpdateBoxRegionCommand::isReadOnly() const
+{
+    return false;
+}
+
 void UpdateBoxRegionCommand::setInput(const Polyglot::Node& input)
 {
     assetGuid                                = CADacomb::GUID(input["assetGuid"].asString());
     const std::vector<Polyglot::Node>& minPt = input["min"].asArray();
     const std::vector<Polyglot::Node>& maxPt = input["max"].asArray();
-    newBounds                                = CADacomb::AABB3(glm::dvec3(minPt[0].asDouble(), minPt[1].asDouble(), minPt[2].asDouble()),
-                                                               glm::dvec3(maxPt[0].asDouble(), maxPt[1].asDouble(), maxPt[2].asDouble()));
+    newBounds = CADacomb::AABB3(glm::dvec3(minPt[0].asDouble(), minPt[1].asDouble(), minPt[2].asDouble()), glm::dvec3(maxPt[0].asDouble(), maxPt[1].asDouble(), maxPt[2].asDouble()));
 }
 
 Polyglot::Node UpdateBoxRegionCommand::execute(Database& database)
@@ -126,9 +130,9 @@ TEST_CASE("UpdateBoxRegionCommand/UpdatesAndSupportsUndoRedo")
 
     UpdateBoxRegionCommand cmd;
     cmd.setInput(Polyglot::Node({
-      { "assetGuid", box->getId().toString() },
+      { "assetGuid",                         box->getId().toString() },
       {       "min", std::vector<Polyglot::Node>{ -5.0, -4.0, -3.0 } },
-      {       "max", std::vector<Polyglot::Node>{ 5.0, 4.0, 3.0 } }
+      {       "max",    std::vector<Polyglot::Node>{ 5.0, 4.0, 3.0 } }
     }));
 
     nlohmann::json res = cmd.execute(database).toJson();

@@ -51,6 +51,11 @@ std::string CreateSoftBodyCommand::getDescription() const
            "}";
 }
 
+bool CreateSoftBodyCommand::isReadOnly() const
+{
+    return false;
+}
+
 void CreateSoftBodyCommand::setInput(const Polyglot::Node& input)
 {
     name               = input["name"].asString();

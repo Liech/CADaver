@@ -34,6 +34,11 @@ std::string GetSdfPreferencesCommand::getDescription() const
            "}";
 }
 
+bool GetSdfPreferencesCommand::isReadOnly() const
+{
+    return true;
+}
+
 Polyglot::Node GetSdfPreferencesCommand::execute(Database& database)
 {
     const auto& sdfPreferences = database.getPreferences().getSdfPreferences();

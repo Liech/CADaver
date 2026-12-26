@@ -1,8 +1,8 @@
 ﻿#include "Resources/Gradient/Commands/CreateColorGradientCommand.h"
 
+#include "Core/Database/Database.h"
 #include "Resources/Gradient/ColorGradientAsset.h"
 #include "Resources/Gradient/GradientAsset.h"
-#include "Core/Database/Database.h"
 
 CreateColorGradientCommand::CreateColorGradientCommand() {}
 
@@ -38,6 +38,11 @@ std::string CreateColorGradientCommand::getDescription() const
            "  \"version\": 1,\n"
            "  \"asset\": <string>\n"
            "}";
+}
+
+bool CreateColorGradientCommand::isReadOnly() const
+{
+    return false;
 }
 
 void CreateColorGradientCommand::setInput(const Polyglot::Node& input)

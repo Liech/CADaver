@@ -1,7 +1,7 @@
 ﻿#include "Resources/Number/CreateConstantNumberCommand.h"
 
-#include "Resources/Number/ConstantNumberAsset.h"
 #include "Core/Database/Database.h"
+#include "Resources/Number/ConstantNumberAsset.h"
 
 CreateConstantNumberCommand::CreateConstantNumberCommand() {}
 
@@ -35,6 +35,11 @@ std::string CreateConstantNumberCommand::getDescription() const
            "  \"version\": 1,\n"
            "  \"asset\": <string>\n"
            "}";
+}
+
+bool CreateConstantNumberCommand::isReadOnly() const
+{
+    return false;
 }
 
 void CreateConstantNumberCommand::setInput(const Polyglot::Node& input)

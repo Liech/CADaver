@@ -1,8 +1,8 @@
 ﻿#include "Workspace/Project/GetAssetsCommand.h"
 
 #include "Core/Database/Asset.h"
-#include "Core/Database/ProgressBarAsset.h"
 #include "Core/Database/Database.h"
+#include "Core/Database/ProgressBarAsset.h"
 
 GetAssetsCommand::GetAssetsCommand() {}
 
@@ -42,6 +42,11 @@ std::string GetAssetsCommand::getDescription() const
            "    }\n"
            "  ]\n"
            "}";
+}
+
+bool GetAssetsCommand::isReadOnly() const
+{
+    return true;
 }
 
 Polyglot::Node GetAssetsCommand::execute(Database& database)

@@ -2,6 +2,7 @@
 
 #include "CADacomb/Scene/SceneGraph/ConnectionMode.h"
 #include "Core/Execution/GatedDatabase.h"
+#include "Core/Snapshot/ProjectSnapshot.h"
 
 #include <nlohmann/json.hpp>
 #include <unordered_set>
@@ -68,6 +69,64 @@ void SceneGraphViewModel::refresh(GatedDatabase& gatedDatabase)
     }
 
     lastDatabase      = &gatedDatabase;
+    lastSnapshot      = nullptr;
+    lastStateRevision = currentRevision;
+}
+
+void SceneGraphViewModel::refresh(const ProjectSnapshot& snapshot)
+{
+    size_t currentRevision = snapshot.getStateRevision();
+    if (lastSnapshot == &snapshot && lastStateRevision == currentRevision)
+    {
+        return;
+    }
+
+    nodes.clear();
+    connections.clear();
+    nodeIndexByGuid.clear();
+
+    rootNode = snapshot.getRootNodeId();
+    if (!rootNode.isEmpty())
+    {
+        std::string rootStr      = rootNode.toString();
+        nodeIndexByGuid[rootStr] = nodes.size();
+        nodes.push_back(rootNode);
+    }
+
+    for (const AssetSnapshot& asset : snapshot.getAssets())
+    {
+        std::string nodeIdStr = asset.getId().toString();
+        if (nodeIndexByGuid.find(nodeIdStr) == nodeIndexByGuid.end())
+        {
+            nodeIndexByGuid[nodeIdStr] = nodes.size();
+            nodes.push_back(asset.getId());
+        }
+    }
+
+    connections.reserve(snapshot.getConnections().size());
+    for (const ConnectionSnapshot& conn : snapshot.getConnections())
+    {
+        std::unordered_map<std::string, size_t>::const_iterator parentIt = nodeIndexByGuid.find(conn.getParentNodeId().toString());
+        std::unordered_map<std::string, size_t>::const_iterator childIt  = nodeIndexByGuid.find(conn.getChildNodeId().toString());
+        if (parentIt == nodeIndexByGuid.end() || childIt == nodeIndexByGuid.end())
+        {
+            continue;
+        }
+
+        SceneGraphConnectionItem connItem;
+        connItem.setConnection(conn.getId());
+        connItem.setMode(conn.getMode());
+        connItem.setParent(conn.getParentNodeId());
+        connItem.setParentPort(conn.getParentPortId());
+        connItem.setChild(conn.getChildNodeId());
+        connItem.setChildPort(conn.getChildPortId());
+        connItem.setParentNodeIndex(parentIt->second);
+        connItem.setChildNodeIndex(childIt->second);
+        connections.push_back(std::move(connItem));
+    }
+
+    lastDatabase      = nullptr;
+    lastSnapshot      = &snapshot;
     lastStateRevision = currentRevision;
 }
 
@@ -235,5 +294,40 @@ TEST_CASE("SceneGraphViewModel/LinkedPhysicsResourceIsNotFree")
 
     REQUIRE(model.hasNode(rbGuid));
     CHECK(model.getFreeRootIndices().empty());
+}
+
+TEST_CASE("SceneGraphViewModel/RefreshesFromProjectSnapshotWithoutCommands")
+{
+    GatedDatabase  gatedDatabase;
+    Polyglot::Node cubeRes = gatedDatabase.execute({
+      {      "type", "GenerateCube" },
+      {   "version",              1 },
+      { "assetName",         "cube" }
+    });
+    CADacomb::GUID cubeGuid(cubeRes["assetGuid"].asString());
+
+    Polyglot::Node  snapRes  = gatedDatabase.execute({
+      {    "type", "GetProjectSnapshot" },
+      { "version",                    1 }
+    });
+    ProjectSnapshot snapshot = ProjectSnapshot::fromNode(snapRes["snapshot"]);
+    snapshot.setStateRevision(gatedDatabase.getStateRevision());
+
+    size_t commandCount = 0;
+    gatedDatabase.setOnExecuteCommandCallback(
+      [&commandCount](const Polyglot::Node&) -> bool
+      {
+          commandCount++;
+          return true;
+      });
+
+    SceneGraphViewModel model;
+    model.refresh(snapshot);
+
+    CHECK(commandCount == 0u);
+    CHECK(model.getRootNode() == snapshot.getRootNodeId());
+    CHECK(model.getNodes().size() == 2u);
+    CHECK(model.getConnections().size() == 1u);
+    REQUIRE(model.hasNode(cubeGuid));
 }
 #endif

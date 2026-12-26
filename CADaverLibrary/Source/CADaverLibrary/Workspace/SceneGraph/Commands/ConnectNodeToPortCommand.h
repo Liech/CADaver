@@ -1,8 +1,8 @@
 ﻿#pragma once
 
+#include "CADacomb/Core/Util/GUID.h"
 #include "CADacomb/Scene/SceneGraph/ConnectionMode.h"
 #include "CADacomb/Scene/SceneGraph/PortConnection.h"
-#include "CADacomb/Core/Util/GUID.h"
 #include "Core/Execution/Command.h"
 
 #include <vector>
@@ -22,6 +22,7 @@ class ConnectNodeToPortCommand : public Command
     virtual std::string getType() const override;
     virtual int         getVersion() const override;
     virtual std::string getDescription() const override;
+    virtual bool        isReadOnly() const override;
 
     virtual void           setInput(const Polyglot::Node& input) override;
     virtual Polyglot::Node execute(Database& database) override;

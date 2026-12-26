@@ -1,7 +1,7 @@
 ﻿#include "Physics/Joint/Commands/Get/GetJointMotorCommand.h"
 
-#include "Physics/Joint/JointMotorResource.h"
 #include "Core/Database/Database.h"
+#include "Physics/Joint/JointMotorResource.h"
 
 GetJointMotorCommand::GetJointMotorCommand() {}
 
@@ -20,6 +20,11 @@ int GetJointMotorCommand::getVersion() const
 std::string GetJointMotorCommand::getDescription() const
 {
     return "Command: GetJointMotor\nVersion: 1\nPurpose: Returns axis and actuator parameters of a JointMotorResource.";
+}
+
+bool GetJointMotorCommand::isReadOnly() const
+{
+    return true;
 }
 
 void GetJointMotorCommand::setInput(const Polyglot::Node& input)

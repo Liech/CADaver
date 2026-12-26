@@ -52,6 +52,11 @@ std::string SearchCommand::getDescription() const
            "}";
 }
 
+bool SearchCommand::isReadOnly() const
+{
+    return true;
+}
+
 void SearchCommand::setInput(const Polyglot::Node& node)
 {
     query      = node["query"].asString();

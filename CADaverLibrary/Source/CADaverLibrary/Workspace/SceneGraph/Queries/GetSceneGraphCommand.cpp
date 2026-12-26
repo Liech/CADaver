@@ -68,6 +68,11 @@ std::string GetSceneGraphCommand::getDescription() const
            "}";
 }
 
+bool GetSceneGraphCommand::isReadOnly() const
+{
+    return true;
+}
+
 Polyglot::Node GetSceneGraphCommand::execute(Database& database)
 {
     std::shared_ptr<const CADacomb::SceneGraph::SceneGraph> graph = database.getProject().getSceneGraph().lock();
@@ -85,9 +90,9 @@ Polyglot::Node GetSceneGraphCommand::execute(Database& database)
         }
 
         nodesJson.push_back({
-          { "Version",                      1 },
+          { "Version",                         1 },
           {      "Id", asset->getId().toString() },
-          {   "Ports",              portsJson }
+          {   "Ports",                 portsJson }
         });
     }
     sceneGraphJson["Nodes"] = nodesJson;

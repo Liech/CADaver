@@ -1,7 +1,7 @@
 ﻿#include "Workspace/Project/SetAssetVisibilityCommand.h"
 
-#include "CADacomb/Scene/SceneGraph/SceneGraph.h"
 #include "CADacomb/Scene/SceneGraph/PortConnection.h"
+#include "CADacomb/Scene/SceneGraph/SceneGraph.h"
 #include "Core/Database/Asset.h"
 #include "Core/Database/Database.h"
 
@@ -41,6 +41,11 @@ std::string SetAssetVisibilityCommand::getDescription() const
            "  \"assetGuid\": <string>,\n"
            "  \"visible\": <bool>\n"
            "}";
+}
+
+bool SetAssetVisibilityCommand::isReadOnly() const
+{
+    return false;
 }
 
 std::vector<CADacomb::GUID> SetAssetVisibilityCommand::getRequiredAssets(const Database& database) const

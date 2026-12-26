@@ -42,6 +42,11 @@ std::string CreateJointCommand::getDescription() const
            "}";
 }
 
+bool CreateJointCommand::isReadOnly() const
+{
+    return false;
+}
+
 void CreateJointCommand::setInput(const Polyglot::Node& input)
 {
     name      = input["name"].asString();

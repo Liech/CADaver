@@ -1,7 +1,7 @@
 ﻿#include "Physics/Joint/Commands/CreateJointLimitCommand.h"
 
-#include "Physics/Joint/JointLimitResource.h"
 #include "Core/Database/Database.h"
+#include "Physics/Joint/JointLimitResource.h"
 
 CreateJointLimitCommand::CreateJointLimitCommand() {}
 
@@ -45,6 +45,11 @@ std::string CreateJointLimitCommand::getDescription() const
            "  \"version\": 1,\n"
            "  \"asset\": <string>\n"
            "}";
+}
+
+bool CreateJointLimitCommand::isReadOnly() const
+{
+    return false;
 }
 
 void CreateJointLimitCommand::setInput(const Polyglot::Node& input)

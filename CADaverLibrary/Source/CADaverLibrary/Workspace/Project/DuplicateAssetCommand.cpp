@@ -8,8 +8,8 @@
 #include "CADacomb/Scene/SceneGraph/SceneGraph.h"
 #include "Core/Database/Asset.h"
 #include "Core/Database/CadaverAssetFactory.h"
-#include "Core/Database/Database.h"
 #include "Core/Database/CadaverPorts.h"
+#include "Core/Database/Database.h"
 #include "Core/Database/Project.h"
 
 #include <limits>
@@ -48,6 +48,11 @@ std::string DuplicateAssetCommand::getDescription() const
            "}";
 }
 
+bool DuplicateAssetCommand::isReadOnly() const
+{
+    return false;
+}
+
 void DuplicateAssetCommand::setInput(const Polyglot::Node& input)
 {
     asset = CADacomb::GUID(input["asset"].asString());
@@ -62,13 +67,13 @@ Polyglot::Node DuplicateAssetCommand::execute(Database& database)
         return createErrorResponse("AssetNotFound", "Asset not found: " + asset.toString());
     }
 
-    std::vector<CADacomb::GUID> subtreeIds = { asset };
+    std::vector<CADacomb::GUID> subtreeIds  = { asset };
     std::vector<CADacomb::GUID> descendants = graph->getAssets(asset, false);
     subtreeIds.insert(subtreeIds.end(), descendants.begin(), descendants.end());
 
-    CADacomb::MemoryResourceStore            resourceStore;
+    CADacomb::MemoryResourceStore resourceStore;
     CadaverAssetFactory::registerAssets();
-    CADacomb::Scene::AssetFactory&           assetFactory = CADacomb::Scene::AssetFactory::instance();
+    CADacomb::Scene::AssetFactory& assetFactory = CADacomb::Scene::AssetFactory::instance();
     CadaverPorts::registerPorts();
     std::map<CADacomb::GUID, CADacomb::GUID> nodeMap;
     std::map<CADacomb::GUID, CADacomb::GUID> portMap;

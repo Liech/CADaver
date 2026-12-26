@@ -1,9 +1,9 @@
 ﻿#include "Resources/Texture/Commands/GetTexturePreviewCommand.h"
 
-#include "Resources/Texture/TextureResource.h"
-#include "Resources/Texture/TextureAsset.h"
 #include "Core/Database/Database.h"
 #include "Core/Database/Project.h"
+#include "Resources/Texture/TextureAsset.h"
+#include "Resources/Texture/TextureResource.h"
 
 #include <algorithm>
 #include <cstdint>
@@ -34,6 +34,11 @@ std::string GetTexturePreviewCommand::getDescription() const
            "  \"assetGuid\": <string>,\n"
            "  \"maxSize\": <uint> (optional, default 16, range 1..32)\n"
            "}";
+}
+
+bool GetTexturePreviewCommand::isReadOnly() const
+{
+    return true;
 }
 
 void GetTexturePreviewCommand::setInput(const Polyglot::Node& node)

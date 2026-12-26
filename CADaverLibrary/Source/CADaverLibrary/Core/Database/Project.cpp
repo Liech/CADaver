@@ -82,7 +82,6 @@ bool Project::setAssetTransformation(const CADacomb::GUID& guid, const glm::dmat
         return false;
     }
 
-    asset->markModified();
     return true;
 }
 
@@ -376,7 +375,7 @@ TEST_CASE("Project/SceneGraphConnectionAndSetAssetTransformation")
     glm::dmat4 updatedTransform = glm::translate(glm::dmat4(1.0), glm::dvec3(7.0, 8.0, 9.0));
     CHECK(project.setAssetTransformation(asset->getId(), updatedTransform));
     CHECK(asset->getWorldTransform() == updatedTransform);
-    CHECK(asset->getRevision() == revBefore + 1);
+    CHECK(asset->getRevision() == revBefore);
 
     project.clear();
     CHECK(project.getAssetCount() == 0);

@@ -12,6 +12,7 @@ class GetCurrentTimeCommand : public Command
     std::string getType() const override;
     int         getVersion() const override;
     std::string getDescription() const override;
+    bool        isReadOnly() const override;
 
     Polyglot::Node execute(Database& database) override;
 };

@@ -35,6 +35,11 @@ std::string SaveProjectCommand::getDescription() const
            "}";
 }
 
+bool SaveProjectCommand::isReadOnly() const
+{
+    return true;
+}
+
 void SaveProjectCommand::setInput(const Polyglot::Node& node)
 {
     destination = node["destination"];

@@ -1,10 +1,10 @@
 ﻿#include "Geometry/Cad/ExtrudeCadFacesCommand.h"
 
-#include "CADacomb/Geometry/CAD/Interface/Topology/Shape.h"
 #include "CADacomb/Core/Util/AABB3.h"
+#include "CADacomb/Geometry/CAD/Interface/Topology/Shape.h"
 #include "CADacomb/Geometry/CAD/Sm/Kernel/KernelSm.h"
-#include "Geometry/Cad/CadAsset.h"
 #include "Core/Database/Database.h"
+#include "Geometry/Cad/CadAsset.h"
 
 #include <cmath>
 #include <exception>
@@ -42,6 +42,11 @@ std::string ExtrudeCadFacesCommand::getDescription() const
            "  \"version\": 1,\n"
            "  \"assetGuid\": <string>\n"
            "}";
+}
+
+bool ExtrudeCadFacesCommand::isReadOnly() const
+{
+    return false;
 }
 
 std::vector<CADacomb::GUID> ExtrudeCadFacesCommand::getRequiredAssets(const Database&) const

@@ -34,6 +34,11 @@ std::string GetCurrentTimeCommand::getDescription() const
            "}";
 }
 
+bool GetCurrentTimeCommand::isReadOnly() const
+{
+    return true;
+}
+
 Polyglot::Node GetCurrentTimeCommand::execute(Database& database)
 {
     return createResponse({

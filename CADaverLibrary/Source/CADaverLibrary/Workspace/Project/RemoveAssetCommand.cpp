@@ -1,12 +1,12 @@
 ﻿#include "Workspace/Project/RemoveAssetCommand.h"
 
-#include "CADacomb/Scene/SceneGraph/SceneGraph.h"
 #include "CADacomb/Scene/SceneGraph/Port/PortFactory.h"
 #include "CADacomb/Scene/SceneGraph/PortConnection.h"
+#include "CADacomb/Scene/SceneGraph/SceneGraph.h"
 #include "Core/Database/Asset.h"
 #include "Core/Database/CadaverAssetFactory.h"
-#include "Core/Database/Database.h"
 #include "Core/Database/CadaverPorts.h"
+#include "Core/Database/Database.h"
 
 RemoveAssetCommand::RemoveAssetCommand() {}
 
@@ -39,6 +39,11 @@ std::string RemoveAssetCommand::getDescription() const
            "  \"version\": 1,\n"
            "  \"assetGuid\": <string>\n"
            "}";
+}
+
+bool RemoveAssetCommand::isReadOnly() const
+{
+    return false;
 }
 
 void RemoveAssetCommand::setInput(const Polyglot::Node& node)

@@ -36,6 +36,11 @@ std::string RenameAssetCommand::getDescription() const
            "}";
 }
 
+bool RenameAssetCommand::isReadOnly() const
+{
+    return false;
+}
+
 std::vector<CADacomb::GUID> RenameAssetCommand::getRequiredAssets(const Database&) const
 {
     return { asset };

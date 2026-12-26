@@ -1,12 +1,12 @@
 ﻿#include "Geometry/Triangulation/Commands/CalculateConnectedComponentsCommand.h"
 
+#include "CADacomb/Core/Util/ProgressBar.h"
 #include "CADacomb/Geometry/Triangle/Clustering.h"
 #include "CADacomb/Geometry/Triangle/Triangulation.h"
-#include "CADacomb/Core/Util/ProgressBar.h"
-#include "Geometry/Triangulation/TriangulationAsset.h"
-#include "Geometry/Triangulation/Attributes/FaceValuesResource.h"
 #include "Core/Database/Database.h"
 #include "Core/Database/Project.h"
+#include "Geometry/Triangulation/Attributes/FaceValuesResource.h"
+#include "Geometry/Triangulation/TriangulationAsset.h"
 #include "Workspace/Selection/SelectionEntry.h"
 
 CalculateConnectedComponentsCommand::CalculateConnectedComponentsCommand() {}
@@ -42,6 +42,11 @@ std::string CalculateConnectedComponentsCommand::getDescription() const
            "  \"componentGuid\": \"<string>\",\n"
            "  \"componentCount\": <int>\n"
            "}";
+}
+
+bool CalculateConnectedComponentsCommand::isReadOnly() const
+{
+    return false;
 }
 
 std::vector<CADacomb::GUID> CalculateConnectedComponentsCommand::getRequiredAssets(const Database&) const

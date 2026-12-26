@@ -1,9 +1,9 @@
 ﻿#include "Geometry/Conversion/Commands/Voxel/ConvertVoxel1BitTo8BitCommand.h"
 
+#include "Core/Database/Database.h"
 #include "Geometry/Conversion/AssetConverter.h"
 #include "Geometry/Voxel/VoxelAsset1Bit.h"
 #include "Geometry/Voxel/VoxelAsset8Bit.h"
-#include "Core/Database/Database.h"
 
 #include <algorithm>
 
@@ -42,6 +42,11 @@ std::string ConvertVoxel1BitTo8BitCommand::getDescription() const
            "  \"assetType\": \"Voxel8Bit\",\n"
            "  \"name\": <string>\n"
            "}";
+}
+
+bool ConvertVoxel1BitTo8BitCommand::isReadOnly() const
+{
+    return false;
 }
 
 std::vector<CADacomb::GUID> ConvertVoxel1BitTo8BitCommand::getRequiredAssets(const Database&) const

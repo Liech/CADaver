@@ -33,6 +33,11 @@ std::string ClearSelectionCommand::getDescription() const
            "}";
 }
 
+bool ClearSelectionCommand::isReadOnly() const
+{
+    return false;
+}
+
 void ClearSelectionCommand::setInput(const Polyglot::Node& node) {}
 
 Polyglot::Node ClearSelectionCommand::execute(Database& database)

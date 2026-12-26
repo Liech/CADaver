@@ -34,6 +34,11 @@ std::string GetCameraPreferencesCommand::getDescription() const
            "}";
 }
 
+bool GetCameraPreferencesCommand::isReadOnly() const
+{
+    return true;
+}
+
 Polyglot::Node GetCameraPreferencesCommand::execute(Database& database)
 {
     const auto& cameraPreferences = database.getPreferences().getCameraPreferences();

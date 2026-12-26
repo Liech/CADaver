@@ -40,6 +40,11 @@ std::string GetPortConnectionCountCommand::getDescription() const
            "}";
 }
 
+bool GetPortConnectionCountCommand::isReadOnly() const
+{
+    return true;
+}
+
 void GetPortConnectionCountCommand::setInput(const Polyglot::Node& input)
 {
     port = CADacomb::GUID(input["port"].asString());

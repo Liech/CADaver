@@ -1,7 +1,7 @@
 ﻿#pragma once
 
-#include "CADacomb/Geometry/SDF/Sdf.h"
 #include "CADacomb/Core/Util/GUID.h"
+#include "CADacomb/Geometry/SDF/Sdf.h"
 #include "Core/Execution/Command.h"
 
 // Updates an existing SdfAsset's Formula and AABB with undo/redo support.
@@ -14,6 +14,7 @@ class UpdateSdfAssetCommand : public Command
     virtual std::string                 getType() const override;
     virtual int                         getVersion() const override;
     virtual std::string                 getDescription() const override;
+    virtual bool                        isReadOnly() const override;
     virtual std::vector<CADacomb::GUID> getRequiredAssets(const Database& database) const override;
 
     virtual void           setInput(const Polyglot::Node& node) override;

@@ -1,7 +1,7 @@
 ﻿#include "Workspace/Task/GetTaskStateCommand.h"
 
-#include "Core/Database/ProgressBarAsset.h"
 #include "Core/Database/Database.h"
+#include "Core/Database/ProgressBarAsset.h"
 
 GetTaskStateCommand::GetTaskStateCommand() {}
 
@@ -39,6 +39,11 @@ std::string GetTaskStateCommand::getDescription() const
            "  \"isReady\": <bool>,\n"
            "  \"tiers\": [ { \"current\": <size_t>, \"max\": <size_t>, \"progress\": <float>, \"message\": <string> } ]\n"
            "}";
+}
+
+bool GetTaskStateCommand::isReadOnly() const
+{
+    return true;
 }
 
 void GetTaskStateCommand::setInput(const Polyglot::Node& node)

@@ -1,7 +1,7 @@
 ﻿#include "Physics/Joint/Commands/Get/GetJointBreakCommand.h"
 
-#include "Physics/Joint/JointBreakResource.h"
 #include "Core/Database/Database.h"
+#include "Physics/Joint/JointBreakResource.h"
 
 GetJointBreakCommand::GetJointBreakCommand() {}
 
@@ -20,6 +20,11 @@ int GetJointBreakCommand::getVersion() const
 std::string GetJointBreakCommand::getDescription() const
 {
     return "Command: GetJointBreak\nVersion: 1\nPurpose: Returns force and torque break thresholds of a JointBreakResource.";
+}
+
+bool GetJointBreakCommand::isReadOnly() const
+{
+    return true;
 }
 
 void GetJointBreakCommand::setInput(const Polyglot::Node& input)

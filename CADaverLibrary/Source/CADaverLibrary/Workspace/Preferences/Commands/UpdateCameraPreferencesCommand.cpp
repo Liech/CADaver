@@ -42,6 +42,11 @@ std::string UpdateCameraPreferencesCommand::getDescription() const
            "}";
 }
 
+bool UpdateCameraPreferencesCommand::isReadOnly() const
+{
+    return false;
+}
+
 void UpdateCameraPreferencesCommand::setInput(const Polyglot::Node& node)
 {
     preferencesData = node["preferences"];

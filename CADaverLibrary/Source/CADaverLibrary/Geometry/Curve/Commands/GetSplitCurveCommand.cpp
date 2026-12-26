@@ -1,7 +1,7 @@
 ﻿#include "Geometry/Curve/Commands/GetSplitCurveCommand.h"
 
-#include "Geometry/Curve/SplitCurveAsset.h"
 #include "Core/Database/Database.h"
+#include "Geometry/Curve/SplitCurveAsset.h"
 
 GetSplitCurveCommand::GetSplitCurveCommand() {}
 
@@ -40,6 +40,11 @@ std::string GetSplitCurveCommand::getDescription() const
            "  \"linkedCurveGuid\": <string>,\n"
            "  \"outputCurveCount\": <size_t>\n"
            "}";
+}
+
+bool GetSplitCurveCommand::isReadOnly() const
+{
+    return true;
 }
 
 void GetSplitCurveCommand::setInput(const Polyglot::Node& input)

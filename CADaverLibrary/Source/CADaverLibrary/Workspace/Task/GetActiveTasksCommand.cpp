@@ -1,7 +1,7 @@
 ﻿#include "Workspace/Task/GetActiveTasksCommand.h"
 
-#include "Core/Database/ProgressBarAsset.h"
 #include "Core/Database/Database.h"
+#include "Core/Database/ProgressBarAsset.h"
 
 GetActiveTasksCommand::GetActiveTasksCommand() {}
 
@@ -41,6 +41,11 @@ std::string GetActiveTasksCommand::getDescription() const
            "    }\n"
            "  ]\n"
            "}";
+}
+
+bool GetActiveTasksCommand::isReadOnly() const
+{
+    return true;
 }
 
 Polyglot::Node GetActiveTasksCommand::execute(Database& database)

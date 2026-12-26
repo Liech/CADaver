@@ -40,6 +40,11 @@ std::string GetMaterialCommand::getDescription() const
            "}";
 }
 
+bool GetMaterialCommand::isReadOnly() const
+{
+    return true;
+}
+
 void GetMaterialCommand::setInput(const Polyglot::Node& input)
 {
     assetGuid = CADacomb::GUID(input["assetGuid"].asString());
@@ -61,8 +66,8 @@ Polyglot::Node GetMaterialCommand::execute(Database& database)
 
     const glm::vec3& color = material->getColor();
     return createResponse({
-      { "assetGuid", assetGuid.toString() },
+      { "assetGuid",                                     assetGuid.toString() },
       {     "color", std::vector<Polyglot::Node>{ color.r, color.g, color.b } },
-      {     "index", static_cast<int>(material->getIndex()) }
+      {     "index",                   static_cast<int>(material->getIndex()) }
     });
 }

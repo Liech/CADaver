@@ -1,7 +1,7 @@
 ﻿#include "Geometry/Sdf/Commands/CreateCurveSdfCommand.h"
 
-#include "Geometry/Sdf/CurveSdfAsset.h"
 #include "Core/Database/Database.h"
+#include "Geometry/Sdf/CurveSdfAsset.h"
 
 CreateCurveSdfCommand::CreateCurveSdfCommand() {}
 
@@ -39,6 +39,11 @@ std::string CreateCurveSdfCommand::getDescription() const
            "  \"version\": 1,\n"
            "  \"asset\": <string>\n"
            "}";
+}
+
+bool CreateCurveSdfCommand::isReadOnly() const
+{
+    return false;
 }
 
 void CreateCurveSdfCommand::setInput(const Polyglot::Node& input)

@@ -34,6 +34,11 @@ std::string GetSelectedAssetsCommand::getDescription() const
            "}";
 }
 
+bool GetSelectedAssetsCommand::isReadOnly() const
+{
+    return true;
+}
+
 void GetSelectedAssetsCommand::setInput(const Polyglot::Node& node) {}
 
 Polyglot::Node GetSelectedAssetsCommand::execute(Database& database)

@@ -2,9 +2,9 @@
 
 #include "CADacomb/Core/Util/Ray.h"
 #include "Core/Database/Database.h"
-#include "Workspace/Selection/SubObjectSelection.h"
 #include "Workspace/Selection/Picking/AssetPicker.h"
 #include "Workspace/Selection/Picking/PickResult.h"
+#include "Workspace/Selection/SubObjectSelection.h"
 
 PickAssetCommand::PickAssetCommand() {}
 
@@ -43,6 +43,11 @@ std::string PickAssetCommand::getDescription() const
            "  \"hitPoint\": [x, y, z],\n"
            "  \"subObject\": <object|null>\n"
            "}";
+}
+
+bool PickAssetCommand::isReadOnly() const
+{
+    return true;
 }
 
 void PickAssetCommand::setInput(const Polyglot::Node& node)

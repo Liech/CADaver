@@ -1,7 +1,7 @@
 ﻿#pragma once
 
-#include "CADacomb/Simulation/Physics/SoftBodyMode.h"
 #include "CADacomb/Core/Util/GUID.h"
+#include "CADacomb/Simulation/Physics/SoftBodyMode.h"
 #include "Core/Execution/Command.h"
 
 #include <memory>
@@ -19,6 +19,7 @@ class CreateSoftBodyCommand : public Command
     virtual std::string getType() const override;
     virtual int         getVersion() const override;
     virtual std::string getDescription() const override;
+    virtual bool        isReadOnly() const override;
 
     virtual void           setInput(const Polyglot::Node& node) override;
     virtual Polyglot::Node execute(Database& database) override;

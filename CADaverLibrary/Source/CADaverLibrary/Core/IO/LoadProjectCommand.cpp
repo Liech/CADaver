@@ -35,6 +35,11 @@ std::string LoadProjectCommand::getDescription() const
            "}";
 }
 
+bool LoadProjectCommand::isReadOnly() const
+{
+    return false;
+}
+
 void LoadProjectCommand::setInput(const Polyglot::Node& node)
 {
     source = node["source"];

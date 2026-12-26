@@ -1,7 +1,7 @@
 ﻿#include "Geometry/Sdf/Commands/UpdateCurveSdfCommand.h"
 
-#include "Geometry/Sdf/CurveSdfAsset.h"
 #include "Core/Database/Database.h"
+#include "Geometry/Sdf/CurveSdfAsset.h"
 
 UpdateCurveSdfCommand::UpdateCurveSdfCommand() {}
 
@@ -39,6 +39,11 @@ std::string UpdateCurveSdfCommand::getDescription() const
            "  \"version\": 1,\n"
            "  \"assetGuid\": <string>\n"
            "}";
+}
+
+bool UpdateCurveSdfCommand::isReadOnly() const
+{
+    return false;
 }
 
 void UpdateCurveSdfCommand::setInput(const Polyglot::Node& input)

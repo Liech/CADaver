@@ -1,15 +1,15 @@
 ﻿#include "Core/IO/LoadAssetCommand.h"
 
-#include "Core/Database/Asset.h"
 #include "Animation/AnimationResource.h"
-#include "Resources/ColorTable/ColorTableResource.h"
-#include "Resources/Texture/TextureResource.h"
-#include "Animation/Skinning/TriangulationSkinningResource.h"
-#include "Geometry/Triangulation/Attributes/UVResource.h"
 #include "Animation/SkeletonAsset.h"
+#include "Animation/Skinning/TriangulationSkinningResource.h"
+#include "Core/Database/Asset.h"
 #include "Core/Database/Database.h"
 #include "Core/IO/AssetLoader.h"
 #include "Core/IO/AssetLoaderFactory.h"
+#include "Geometry/Triangulation/Attributes/UVResource.h"
+#include "Resources/ColorTable/ColorTableResource.h"
+#include "Resources/Texture/TextureResource.h"
 
 LoadAssetCommand::LoadAssetCommand() {}
 
@@ -46,6 +46,11 @@ std::string LoadAssetCommand::getDescription() const
            "  \"assetType\": \"<string>\",\n"
            "  \"name\": \"<string>\"\n"
            "}";
+}
+
+bool LoadAssetCommand::isReadOnly() const
+{
+    return false;
 }
 
 void LoadAssetCommand::setInput(const Polyglot::Node& node)

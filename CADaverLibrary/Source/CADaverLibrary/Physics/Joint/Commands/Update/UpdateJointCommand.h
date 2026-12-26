@@ -1,8 +1,8 @@
 ﻿#pragma once
 
+#include "CADacomb/Core/Util/GUID.h"
 #include "CADacomb/Simulation/Physics/Joint/JointPreset.h"
 #include "CADacomb/Simulation/Physics/Joint/JointSwingType.h"
-#include "CADacomb/Core/Util/GUID.h"
 #include "Core/Execution/Command.h"
 
 #include <string>
@@ -17,6 +17,7 @@ class UpdateJointCommand : public Command
     std::string    getType() const override;
     int            getVersion() const override;
     std::string    getDescription() const override;
+    bool           isReadOnly() const override;
     void           setInput(const Polyglot::Node& input) override;
     Polyglot::Node execute(Database& database) override;
 

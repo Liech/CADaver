@@ -1,7 +1,7 @@
 ﻿#include "Geometry/Sdf/Commands/GetSdfDataCommand.h"
 
-#include "Geometry/Sdf/SdfAsset.h"
 #include "Core/Database/Database.h"
+#include "Geometry/Sdf/SdfAsset.h"
 
 GetSdfDataCommand::GetSdfDataCommand() {}
 
@@ -36,6 +36,11 @@ std::string GetSdfDataCommand::getDescription() const
            "}";
 }
 
+bool GetSdfDataCommand::isReadOnly() const
+{
+    return true;
+}
+
 void GetSdfDataCommand::setInput(const Polyglot::Node& node)
 {
     assetGuid = node["assetGuid"].asString();
@@ -57,6 +62,6 @@ Polyglot::Node GetSdfDataCommand::execute(Database& database)
 
     return createResponse({
       {        "sdf", sdfAsset->getSdf().toJson() },
-      { "smoothness", sdfAsset->getSmoothness()   }
+      { "smoothness",   sdfAsset->getSmoothness() }
     });
 }

@@ -2,8 +2,8 @@
 
 #include "CADacomb/Geometry/Volume/MergeStrategy/MostPrevalentExceptMergeStrategy.h"
 #include "CADacomb/Geometry/Volume/SVO/Generator/SVOLandscapeGenerator.h"
-#include "Geometry/Voxel/VoxelAsset1Bit.h"
 #include "Core/Database/Database.h"
+#include "Geometry/Voxel/VoxelAsset1Bit.h"
 
 GenerateLandscapeCommand::GenerateLandscapeCommand() {}
 
@@ -48,6 +48,11 @@ std::string GenerateLandscapeCommand::getDescription() const
            "  \"version\": 1,\n"
            "  \"assetGuid\": <string>\n"
            "}";
+}
+
+bool GenerateLandscapeCommand::isReadOnly() const
+{
+    return false;
 }
 
 void GenerateLandscapeCommand::setInput(const Polyglot::Node& node)

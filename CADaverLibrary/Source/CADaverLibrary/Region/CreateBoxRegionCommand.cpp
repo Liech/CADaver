@@ -41,13 +41,17 @@ std::string CreateBoxRegionCommand::getDescription() const
            "}";
 }
 
+bool CreateBoxRegionCommand::isReadOnly() const
+{
+    return false;
+}
+
 void CreateBoxRegionCommand::setInput(const Polyglot::Node& input)
 {
     name                                     = input["name"].asString();
     const std::vector<Polyglot::Node>& minPt = input["min"].asArray();
     const std::vector<Polyglot::Node>& maxPt = input["max"].asArray();
-    bounds                                   = CADacomb::AABB3(glm::dvec3(minPt[0].asDouble(), minPt[1].asDouble(), minPt[2].asDouble()),
-                                                               glm::dvec3(maxPt[0].asDouble(), maxPt[1].asDouble(), maxPt[2].asDouble()));
+    bounds = CADacomb::AABB3(glm::dvec3(minPt[0].asDouble(), minPt[1].asDouble(), minPt[2].asDouble()), glm::dvec3(maxPt[0].asDouble(), maxPt[1].asDouble(), maxPt[2].asDouble()));
 }
 
 Polyglot::Node CreateBoxRegionCommand::execute(Database& database)
@@ -97,9 +101,9 @@ TEST_CASE("CreateBoxRegionCommand/CreatesAndSupportsUndoRedo")
     Database               database;
     CreateBoxRegionCommand cmd;
     cmd.setInput(Polyglot::Node({
-      { "name",                                           "BakeRegion" },
+      { "name",                                    "BakeRegion" },
       {  "min", std::vector<Polyglot::Node>{ -1.5, -2.0, -3.0 } },
-      {  "max", std::vector<Polyglot::Node>{ 1.5, 2.0, 3.0 } }
+      {  "max",    std::vector<Polyglot::Node>{ 1.5, 2.0, 3.0 } }
     }));
 
     nlohmann::json res = cmd.execute(database).toJson();

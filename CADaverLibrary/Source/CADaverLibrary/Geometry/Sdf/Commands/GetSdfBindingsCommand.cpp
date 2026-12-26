@@ -1,10 +1,10 @@
 ﻿#include "Geometry/Sdf/Commands/GetSdfBindingsCommand.h"
 
+#include "CADacomb/Geometry/SDF/Sdf.h"
+#include "CADacomb/Scene/SceneGraph/Port/Port.h"
+#include "Core/Database/Database.h"
 #include "Geometry/Sdf/CurveSdfAsset.h"
 #include "Geometry/Sdf/SdfAsset.h"
-#include "CADacomb/Scene/SceneGraph/Port/Port.h"
-#include "CADacomb/Geometry/SDF/Sdf.h"
-#include "Core/Database/Database.h"
 
 GetSdfBindingsCommand::GetSdfBindingsCommand() {}
 
@@ -40,6 +40,11 @@ std::string GetSdfBindingsCommand::getDescription() const
            "  \"numbers\": [ {\"name\": <string>, \"value\": <double>}, ... ],\n"
            "  \"gradients\": [ {\"name\": <string>, \"samples\": [<float>, ...]}, ... ]\n"
            "}";
+}
+
+bool GetSdfBindingsCommand::isReadOnly() const
+{
+    return true;
 }
 
 void GetSdfBindingsCommand::setInput(const Polyglot::Node& input)

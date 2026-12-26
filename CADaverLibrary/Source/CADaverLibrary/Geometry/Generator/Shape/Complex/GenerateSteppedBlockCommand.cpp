@@ -1,10 +1,10 @@
 ﻿#include "Geometry/Generator/Shape/Complex/GenerateSteppedBlockCommand.h"
 
+#include "CADacomb/Core/Util/ProgressBar.h"
 #include "CADacomb/Geometry/Triangle/BaseShapeGenerator.h"
 #include "CADacomb/Geometry/Triangle/Triangulation.h"
-#include "CADacomb/Core/Util/ProgressBar.h"
-#include "Geometry/Triangulation/TriangulationAsset.h"
 #include "Core/Database/Database.h"
+#include "Geometry/Triangulation/TriangulationAsset.h"
 
 GenerateSteppedBlockCommand::GenerateSteppedBlockCommand() {}
 
@@ -40,6 +40,11 @@ std::string GenerateSteppedBlockCommand::getDescription() const
            "  \"version\": 1,\n"
            "  \"assetGuid\": <string>\n"
            "}";
+}
+
+bool GenerateSteppedBlockCommand::isReadOnly() const
+{
+    return false;
 }
 
 void GenerateSteppedBlockCommand::setInput(const Polyglot::Node& node)

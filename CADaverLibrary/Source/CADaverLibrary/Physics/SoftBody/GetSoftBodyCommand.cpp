@@ -1,7 +1,7 @@
 ﻿#include "Physics/SoftBody/GetSoftBodyCommand.h"
 
-#include "Physics/SoftBody/SoftBodyResource.h"
 #include "Core/Database/Database.h"
+#include "Physics/SoftBody/SoftBodyResource.h"
 
 GetSoftBodyCommand::GetSoftBodyCommand() {}
 
@@ -46,6 +46,11 @@ std::string GetSoftBodyCommand::getDescription() const
            "  \"restitution\": <number>,\n"
            "  \"solverIterations\": <int>\n"
            "}";
+}
+
+bool GetSoftBodyCommand::isReadOnly() const
+{
+    return true;
 }
 
 void GetSoftBodyCommand::setInput(const Polyglot::Node& input)

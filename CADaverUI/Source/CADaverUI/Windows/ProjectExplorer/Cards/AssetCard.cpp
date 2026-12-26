@@ -1,12 +1,12 @@
 ﻿#include "Windows/ProjectExplorer/Cards/AssetCard.h"
 
 #include "CADacomb/Scene/SceneGraph/ConnectionMode.h"
-#include "Core/Snapshot/AssetDetailQuery.h"
 #include "CADacomb/Scene/SceneGraph/Port/Port.h"
 #include "CADacomb/Scene/SceneGraph/Port/PortFactory.h"
 #include "CADacomb/Scene/SceneGraph/Port/PortGender.h"
 #include "Core/Database/CadaverPorts.h"
 #include "Core/Execution/GatedDatabase.h"
+#include "Core/Snapshot/AssetDetailQuery.h"
 #include "Core/Snapshot/ProjectSnapshot.h"
 #include "Core/Utility/MatrixJson.h"
 #include "Windows/ProjectExplorer/PortPillRenderer.h"
@@ -48,51 +48,52 @@ std::string AssetCard::getName() const
 
 std::vector<std::unique_ptr<PortTag>> AssetCard::getPortTags() const
 {
-    nlohmann::json res = gatedDatabase
-                           .execute({
-                             {    "type",       "GetNodePorts" },
-                             { "version",                    1 },
-                             {    "node", assetGuid.toString() }
-    })
-                           .toJson();
+    std::vector<std::unique_ptr<PortTag>> tags;
+    std::optional<AssetSnapshot>          assetSnap = snapshot.findAsset(assetGuid);
+    if (!assetSnap.has_value())
+    {
+        return tags;
+    }
 
     CadaverPorts::registerPorts();
-    CADacomb::SceneGraph::PortFactory&    portFactory = CADacomb::SceneGraph::PortFactory::instance();
-    std::vector<std::unique_ptr<PortTag>> tags;
-    for (const nlohmann::json& portJson : res.at("ports"))
+    CADacomb::SceneGraph::PortFactory& portFactory = CADacomb::SceneGraph::PortFactory::instance();
+    tags.reserve(assetSnap->getPorts().size());
+    for (const PortSnapshot& portSnap : assetSnap->getPorts())
     {
-        std::shared_ptr<CADacomb::SceneGraph::Port> port = portFactory.fromJson(portJson);
-        tags.push_back(PortTagFactory::getInstance().getTag(port, gatedDatabase, snapshot));
+        std::shared_ptr<CADacomb::SceneGraph::Port> port = portFactory.create(portSnap.getClassName());
+        if (port)
+        {
+            port->setId(portSnap.getId());
+            port->setName(portSnap.getName());
+            tags.push_back(PortTagFactory::getInstance().getTag(port, gatedDatabase, snapshot));
+        }
     }
     return tags;
 }
 
 void AssetCard::refreshCachedPorts()
 {
-    size_t rev = gatedDatabase.getStateRevision();
+    size_t rev = snapshot.getStateRevision();
     if (rev == lastPortsRevision)
     {
         return;
     }
 
     cachedPorts.clear();
-    nlohmann::json portsRes = gatedDatabase
-                                .execute({
-                                  {    "type",       "GetNodePorts" },
-                                  { "version",                    1 },
-                                  {    "node", assetGuid.toString() }
-    })
-                                .toJson();
-    if (portsRes.value("type", std::string()) == "GetNodePorts")
+    std::optional<AssetSnapshot> assetSnap = snapshot.findAsset(assetGuid);
+    if (assetSnap.has_value())
     {
         CadaverPorts::registerPorts();
         CADacomb::SceneGraph::PortFactory& portFactory = CADacomb::SceneGraph::PortFactory::instance();
-        for (const nlohmann::json& portJson : portsRes.at("ports"))
+        cachedPorts.reserve(assetSnap->getPorts().size());
+        for (const PortSnapshot& portSnap : assetSnap->getPorts())
         {
-            std::shared_ptr<CADacomb::SceneGraph::Port> port = portFactory.fromJson(portJson);
+            std::shared_ptr<CADacomb::SceneGraph::Port> port = portFactory.create(portSnap.getClassName());
             if (port)
             {
-                cachedPorts.push_back(port);
+                port->setId(portSnap.getId());
+                port->setName(portSnap.getName());
+                cachedPorts.push_back(std::move(port));
             }
         }
     }

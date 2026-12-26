@@ -1,7 +1,7 @@
 ﻿#pragma once
 
-#include "Workspace/Preferences/RenderPreferences.h"
 #include "Core/Execution/Command.h"
+#include "Workspace/Preferences/RenderPreferences.h"
 
 // Command to update render preferences (mesh color, wireframe mode, wireframe color, cull mode).
 class UpdateRenderPreferencesCommand : public Command
@@ -13,6 +13,7 @@ class UpdateRenderPreferencesCommand : public Command
     virtual std::string getType() const override;
     virtual int         getVersion() const override;
     virtual std::string getDescription() const override;
+    virtual bool        isReadOnly() const override;
 
     virtual void           setInput(const Polyglot::Node& node) override;
     virtual Polyglot::Node execute(Database& database) override;

@@ -1,16 +1,16 @@
 ﻿#include "Core/IO/SaveAssetCommand.h"
 
 #include "Core/Database/Asset.h"
-#include "Geometry/Sdf/CurveSdfAsset.h"
-#include "Geometry/Sdf/SdfAsset.h"
-#include "Resources/ColorTable/ColorTableResource.h"
-#include "Resources/Texture/TextureResource.h"
 #include "Core/Database/Database.h"
 #include "Core/IO/AssetSaver.h"
 #include "Core/IO/AssetSaverFactory.h"
+#include "Core/Utility/IOValueGrabber.h"
+#include "Geometry/Sdf/CurveSdfAsset.h"
+#include "Geometry/Sdf/SdfAsset.h"
 #include "Geometry/Sdf/SdfAssetSaver.h"
 #include "Geometry/Voxel/VoxAssetSaver.h"
-#include "Core/Utility/IOValueGrabber.h"
+#include "Resources/ColorTable/ColorTableResource.h"
+#include "Resources/Texture/TextureResource.h"
 
 #include <algorithm>
 #include <cctype>
@@ -47,6 +47,11 @@ std::string SaveAssetCommand::getDescription() const
            "  \"type\": \"SaveAsset\",\n"
            "  \"version\": 1\n"
            "}";
+}
+
+bool SaveAssetCommand::isReadOnly() const
+{
+    return true;
 }
 
 std::vector<CADacomb::GUID> SaveAssetCommand::getRequiredAssets(const Database& database) const

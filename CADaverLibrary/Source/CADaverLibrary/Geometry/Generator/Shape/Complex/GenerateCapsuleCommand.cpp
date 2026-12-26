@@ -1,10 +1,10 @@
 ﻿#include "Geometry/Generator/Shape/Complex/GenerateCapsuleCommand.h"
 
+#include "CADacomb/Core/Util/ProgressBar.h"
 #include "CADacomb/Geometry/Triangle/BaseShapeGenerator.h"
 #include "CADacomb/Geometry/Triangle/Triangulation.h"
-#include "CADacomb/Core/Util/ProgressBar.h"
-#include "Geometry/Triangulation/TriangulationAsset.h"
 #include "Core/Database/Database.h"
+#include "Geometry/Triangulation/TriangulationAsset.h"
 
 #include <algorithm>
 
@@ -43,6 +43,11 @@ std::string GenerateCapsuleCommand::getDescription() const
            "  \"version\": 1,\n"
            "  \"assetGuid\": <string>\n"
            "}";
+}
+
+bool GenerateCapsuleCommand::isReadOnly() const
+{
+    return false;
 }
 
 void GenerateCapsuleCommand::setInput(const Polyglot::Node& node)

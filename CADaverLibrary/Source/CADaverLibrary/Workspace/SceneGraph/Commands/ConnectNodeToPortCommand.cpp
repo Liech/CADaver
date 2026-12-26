@@ -42,6 +42,11 @@ std::string ConnectNodeToPortCommand::getDescription() const
            "}";
 }
 
+bool ConnectNodeToPortCommand::isReadOnly() const
+{
+    return false;
+}
+
 void ConnectNodeToPortCommand::setInput(const Polyglot::Node& input)
 {
     port = CADacomb::GUID(input["port"].asString());

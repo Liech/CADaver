@@ -1,7 +1,7 @@
 ﻿#include "Workspace/SceneGraph/Queries/GetNodeConnectionsCommand.h"
 
-#include "CADacomb/Scene/SceneGraph/SceneGraph.h"
 #include "CADacomb/Scene/SceneGraph/PortConnection.h"
+#include "CADacomb/Scene/SceneGraph/SceneGraph.h"
 #include "Core/Database/Database.h"
 #include "Core/Database/Project.h"
 
@@ -49,6 +49,11 @@ std::string GetNodeConnectionsCommand::getDescription() const
            "    }\n"
            "  ]\n"
            "}";
+}
+
+bool GetNodeConnectionsCommand::isReadOnly() const
+{
+    return true;
 }
 
 void GetNodeConnectionsCommand::setInput(const Polyglot::Node& input)
