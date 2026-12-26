@@ -1,8 +1,8 @@
 ﻿#include "Windows/ProjectExplorer/Cards/Geometry/CadAssetCard.h"
 
 #include "Core/Execution/GatedDatabase.h"
-#include "Core/Snapshot/AssetDetailQuery.h"
-#include "Core/Snapshot/ProjectSnapshot.h"
+#include "CADaverClient/Snapshot/AssetDetailQuery.h"
+#include "CADaverClient/Snapshot/ProjectSnapshot.h"
 #include "Windows/Conversion/Cad/CadToStlConversionModal.h"
 #include "Windows/Conversion/Cad/CadToSvoConversionModal.h"
 #include "Windows/IO/SaveAssetWindow.h"

@@ -27,6 +27,7 @@ enable_testing()
 
 add_subdirectory(CADaver)
 add_subdirectory(CADaverLibrary)
+add_subdirectory(CADaverClient)
 add_subdirectory(CADaverUI)
 add_subdirectory(IntegrationTests)
 add_subdirectory(StaticAnalysisTests)

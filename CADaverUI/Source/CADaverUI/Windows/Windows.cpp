@@ -1,5 +1,6 @@
 ﻿#include "Windows/Windows.h"
 
+#include "CADaverClient/Snapshot/ProjectSnapshotCache.h"
 #include "Windows/Window.h"
 #include "Windows/WindowFactory.h"
 
@@ -22,6 +23,11 @@ void Windows::setInput(GatedDatabase& gatedDatabaseInput, Defer& deferInput)
             pair.second->setInput(*gatedDatabase, *defer, *this);
         }
     }
+}
+
+void Windows::setSnapshotCache(ProjectSnapshotCache& snapshotCacheInput)
+{
+    snapshotCache = &snapshotCacheInput;
 }
 
 void Windows::open(const std::string& type)
@@ -71,9 +77,9 @@ std::shared_ptr<Window> Windows::get(const std::string& type) const
 
 void Windows::render()
 {
-    if (gatedDatabase)
+    if (snapshotCache && gatedDatabase)
     {
-        snapshotCache.refresh(*gatedDatabase);
+        snapshotCache->refresh(*gatedDatabase);
     }
 
     std::vector<std::string> keys;
@@ -118,14 +124,9 @@ void Windows::render()
     }
 }
 
-ProjectSnapshotCache& Windows::getSnapshotCache()
-{
-    return snapshotCache;
-}
-
 const ProjectSnapshot& Windows::getProjectSnapshot() const
 {
-    return snapshotCache.getSnapshot();
+    return snapshotCache->getSnapshot();
 }
 
 std::set<std::string> Windows::getOpen() const

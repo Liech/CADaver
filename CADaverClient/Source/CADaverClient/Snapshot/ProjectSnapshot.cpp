@@ -1,4 +1,4 @@
-﻿#include "Core/Snapshot/ProjectSnapshot.h"
+﻿#include "CADaverClient/Snapshot/ProjectSnapshot.h"
 
 #include <unordered_set>
 #include <utility>
@@ -71,13 +71,13 @@ Polyglot::Node ProjectSnapshot::toNode() const
     }
 
     return Polyglot::Node({
-      {        "rootNodeId",                  rootNodeId.toString() },
-      {         "rootPorts",                         rootPortsArray },
-      {            "assets",                            assetsArray },
-      {       "connections",                             connsArray },
-      {       "currentTime",                            currentTime },
+      {        "rootNodeId",                   rootNodeId.toString() },
+      {         "rootPorts",                          rootPortsArray },
+      {            "assets",                             assetsArray },
+      {       "connections",                              connsArray },
+      {       "currentTime",                             currentTime },
       { "selectionRevision", static_cast<int64_t>(selectionRevision) },
-      {       "preferences",                   preferences.toNode() }
+      {       "preferences",                    preferences.toNode() }
     });
 }
 

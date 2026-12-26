@@ -1,8 +1,8 @@
 ﻿#include "Windows/ProjectExplorer/Cards/Resource/AnimationAssetCard.h"
 
 #include "Core/Execution/GatedDatabase.h"
-#include "Core/Snapshot/AssetDetailQuery.h"
-#include "Core/Snapshot/ProjectSnapshot.h"
+#include "CADaverClient/Snapshot/AssetDetailQuery.h"
+#include "CADaverClient/Snapshot/ProjectSnapshot.h"
 
 #include <cstdio>
 

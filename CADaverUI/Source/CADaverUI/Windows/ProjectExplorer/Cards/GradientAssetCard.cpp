@@ -1,9 +1,9 @@
 ﻿#include "Windows/ProjectExplorer/Cards/GradientAssetCard.h"
 
 #include "CADacomb/Math/Interpolation/Gradient.h"
-#include "Core/Snapshot/AssetDetailQuery.h"
+#include "CADaverClient/Snapshot/AssetDetailQuery.h"
 #include "Core/Execution/GatedDatabase.h"
-#include "Core/Snapshot/ProjectSnapshot.h"
+#include "CADaverClient/Snapshot/ProjectSnapshot.h"
 #include "Windows/Asset/GradientEditWindow.h"
 #include "Windows/Windows.h"
 

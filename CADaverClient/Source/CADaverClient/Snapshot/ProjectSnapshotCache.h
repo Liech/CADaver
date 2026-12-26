@@ -1,6 +1,6 @@
 ﻿#pragma once
 
-#include "Core/Snapshot/ProjectSnapshot.h"
+#include "CADaverClient/Snapshot/ProjectSnapshot.h"
 
 #include <cstddef>
 #include <cstdint>

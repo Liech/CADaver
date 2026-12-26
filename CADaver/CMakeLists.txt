@@ -103,6 +103,7 @@ target_link_libraries(CadaverExe
     glm::glm
     nlohmann_json::nlohmann_json
     CADacombRender
+    CadaverClient
     CadaverLibrary
     CadaverUI
     Vulcant::Vulcant

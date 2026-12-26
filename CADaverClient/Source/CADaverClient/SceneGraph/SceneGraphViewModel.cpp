@@ -1,8 +1,8 @@
-﻿#include "Windows/ProjectExplorer/SceneGraph/SceneGraphViewModel.h"
+﻿#include "CADaverClient/SceneGraph/SceneGraphViewModel.h"
 
 #include "CADacomb/Scene/SceneGraph/ConnectionMode.h"
 #include "Core/Execution/GatedDatabase.h"
-#include "Core/Snapshot/ProjectSnapshot.h"
+#include "CADaverClient/Snapshot/ProjectSnapshot.h"
 
 #include <nlohmann/json.hpp>
 #include <unordered_set>

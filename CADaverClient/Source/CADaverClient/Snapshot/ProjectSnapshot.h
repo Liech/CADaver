@@ -1,11 +1,11 @@
 ﻿#pragma once
 
-#include "CADacomb/Scene/SceneGraph/ConnectionMode.h"
 #include "CADacomb/Core/Util/GUID.h"
+#include "CADacomb/Scene/SceneGraph/ConnectionMode.h"
 #include "Polyglot/Node.h"
-#include "Core/Snapshot/AssetSnapshot.h"
-#include "Core/Snapshot/ConnectionSnapshot.h"
-#include "Core/Snapshot/PortSnapshot.h"
+#include "CADaverClient/Snapshot/AssetSnapshot.h"
+#include "CADaverClient/Snapshot/ConnectionSnapshot.h"
+#include "CADaverClient/Snapshot/PortSnapshot.h"
 #include "Workspace/Preferences/Preferences.h"
 
 #include <cstddef>

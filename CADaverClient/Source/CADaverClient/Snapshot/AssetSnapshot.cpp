@@ -1,9 +1,9 @@
-﻿#include "Core/Snapshot/AssetSnapshot.h"
+﻿#include "CADaverClient/Snapshot/AssetSnapshot.h"
 
-#include <utility>
 #include "Core/BulkView/BulkViewRAII.h"
 #include "Core/BulkView/SelectionViewRAII.h"
-#include "Core/Snapshot/AssetDetailQuery.h"
+#include "CADaverClient/Snapshot/AssetDetailQuery.h"
+#include <utility>
 
 AssetSnapshot::AssetSnapshot() {}
 

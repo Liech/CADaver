@@ -1,8 +1,8 @@
 ﻿#pragma once
 
 #include "CADacomb/Core/Util/GUID.h"
-#include "Core/Snapshot/PortSnapshot.h"
 #include "Polyglot/Node.h"
+#include "CADaverClient/Snapshot/PortSnapshot.h"
 
 #include <cstddef>
 #include <functional>
@@ -54,16 +54,16 @@ class AssetSnapshot
     void                               setSelectionViewProvider(std::function<std::unique_ptr<SelectionViewRAII>()> provider);
 
   private:
-    CADacomb::GUID                                    id;
-    std::string                                       name;
-    std::string                                       type;
-    std::string                                       description;
-    size_t                                            revision    = 0;
-    size_t                                            sizeInBytes = 0;
-    bool                                              visible     = true;
-    bool                                              selected    = false;
-    std::vector<PortSnapshot>                         ports;
-    std::function<AssetDetailQuery()>                 detailProvider;
-    std::function<std::unique_ptr<BulkViewRAII>()>    bulkViewProvider;
+    CADacomb::GUID                                      id;
+    std::string                                         name;
+    std::string                                         type;
+    std::string                                         description;
+    size_t                                              revision    = 0;
+    size_t                                              sizeInBytes = 0;
+    bool                                                visible     = true;
+    bool                                                selected    = false;
+    std::vector<PortSnapshot>                           ports;
+    std::function<AssetDetailQuery()>                   detailProvider;
+    std::function<std::unique_ptr<BulkViewRAII>()>      bulkViewProvider;
     std::function<std::unique_ptr<SelectionViewRAII>()> selectionViewProvider;
 };

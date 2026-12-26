@@ -1,4 +1,4 @@
-﻿#include "Windows/ProjectExplorer/SceneGraph/SceneGraphConnectionItem.h"
+﻿#include "CADaverClient/SceneGraph/SceneGraphConnectionItem.h"
 
 SceneGraphConnectionItem::SceneGraphConnectionItem() {}
 

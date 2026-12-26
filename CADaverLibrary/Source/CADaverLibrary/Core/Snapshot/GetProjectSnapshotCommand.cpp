@@ -1,16 +1,18 @@
 ﻿#include "Core/Snapshot/GetProjectSnapshotCommand.h"
 
+#include "CADacomb/Scene/SceneGraph/ConnectionMode.h"
 #include "CADacomb/Scene/SceneGraph/Port/Port.h"
+#include "CADacomb/Scene/SceneGraph/Port/PortGender.h"
 #include "CADacomb/Scene/SceneGraph/PortConnection.h"
 #include "CADacomb/Scene/SceneGraph/SceneGraph.h"
 #include "Core/Database/Asset.h"
 #include "Core/Database/Database.h"
-#include "Core/Snapshot/AssetSnapshot.h"
-#include "Core/Snapshot/ConnectionSnapshot.h"
-#include "Core/Snapshot/PortSnapshot.h"
-#include "Core/Snapshot/ProjectSnapshot.h"
 
+#include <algorithm>
+#include <cstdint>
+#include <limits>
 #include <memory>
+#include <vector>
 
 GetProjectSnapshotCommand::GetProjectSnapshotCommand() {}
 
@@ -54,81 +56,117 @@ void GetProjectSnapshotCommand::setInput(const Polyglot::Node&) {}
 
 Polyglot::Node GetProjectSnapshotCommand::execute(Database& database)
 {
-    ProjectSnapshot snapshot;
-    snapshot.setCurrentTime(database.getCurrentTime());
-    snapshot.setSelectionRevision(database.getSelection().getRevision());
-    snapshot.setPreferences(database.getPreferences());
+    const size_t maxNodeCount  = static_cast<size_t>(std::numeric_limits<int64_t>::max());
+    auto         serializePort = [maxNodeCount](const CADacomb::SceneGraph::Port& port) -> Polyglot::Node
+    {
+        return Polyglot::Node({
+          { "id", port.getId().toString() },
+          { "name", port.getName() },
+          { "className", port.getClassName() },
+          { "type", port.getType() },
+          { "gender", CADacomb::SceneGraph::toString(port.getGender()) },
+          { "maxAttachments", std::min<size_t>(port.getMaxAttachments(), maxNodeCount) },
+          { "maxLinks", std::min<size_t>(port.getMaxLinks(), maxNodeCount) },
+          { "isRoadblock", port.isRoadblock() }
+        });
+    };
 
     const Project&                                          project   = database.getProject();
     const Selection&                                        selection = database.getSelection();
     std::shared_ptr<const CADacomb::SceneGraph::SceneGraph> graph     = project.getSceneGraph().lock();
+
+    CADacomb::GUID              rootNodeId;
+    std::vector<Polyglot::Node> rootPortsArray;
+    std::vector<Polyglot::Node> connsArray;
 
     if (graph)
     {
         std::shared_ptr<const CADacomb::Scene::Asset> rootAsset = graph->getAssets().getAsset(project.getRootAssetId()).lock();
         if (rootAsset)
         {
-            snapshot.setRootNodeId(rootAsset->getId());
+            rootNodeId = rootAsset->getId();
+            rootPortsArray.reserve(rootAsset->getPorts().size());
             for (const std::shared_ptr<CADacomb::SceneGraph::Port>& port : rootAsset->getPorts())
             {
                 if (port)
                 {
-                    snapshot.addRootPort(PortSnapshot::fromPort(*port));
+                    rootPortsArray.push_back(serializePort(*port));
                 }
             }
         }
 
-        for (const std::shared_ptr<CADacomb::SceneGraph::PortConnection>& conn : graph->getConnections())
+        const std::vector<std::shared_ptr<CADacomb::SceneGraph::PortConnection>>& graphConnections = graph->getConnections();
+        connsArray.reserve(graphConnections.size());
+        for (const std::shared_ptr<CADacomb::SceneGraph::PortConnection>& conn : graphConnections)
         {
             if (conn)
             {
-                snapshot.addConnection(ConnectionSnapshot::fromConnection(*conn));
+                connsArray.push_back(Polyglot::Node({
+                  {           "id",                        conn->getId().toString() },
+                  {         "mode", CADacomb::SceneGraph::toString(conn->getMode()) },
+                  { "parentNodeId",              conn->getParentNodeId().toString() },
+                  { "parentPortId",              conn->getParentPortId().toString() },
+                  {  "childNodeId",               conn->getChildNodeId().toString() },
+                  {  "childPortId",               conn->getChildPortId().toString() }
+                }));
             }
         }
     }
 
-    for (const std::shared_ptr<const Asset>& asset : project.getAssets())
+    std::vector<std::shared_ptr<const Asset>> projectAssets = project.getAssets();
+    std::vector<Polyglot::Node>               assetsArray;
+    assetsArray.reserve(projectAssets.size());
+    for (const std::shared_ptr<const Asset>& asset : projectAssets)
     {
         if (!asset)
         {
             continue;
         }
 
-        AssetSnapshot assetSnapshot;
-        assetSnapshot.setId(asset->getId());
-        assetSnapshot.setName(asset->getName());
-        assetSnapshot.setType(asset->getType());
-        assetSnapshot.setDescription(asset->getDescription());
-        assetSnapshot.setRevision(asset->getRevision());
-        assetSnapshot.setSizeInBytes(asset->getSizeInBytes());
-        assetSnapshot.setVisible(asset->getVisible());
-        assetSnapshot.setSelected(selection.isSelected(asset->getId()));
-
+        std::vector<Polyglot::Node> portsArray;
+        portsArray.reserve(asset->getPorts().size());
         for (const std::shared_ptr<CADacomb::SceneGraph::Port>& port : asset->getPorts())
         {
             if (port)
             {
-                assetSnapshot.addPort(PortSnapshot::fromPort(*port));
+                portsArray.push_back(serializePort(*port));
             }
         }
 
-        snapshot.addAsset(assetSnapshot);
+        assetsArray.push_back(Polyglot::Node({
+          {          "id",            asset->getId().toString() },
+          {        "name",                     asset->getName() },
+          {        "type",                     asset->getType() },
+          { "description",              asset->getDescription() },
+          {    "revision",                 asset->getRevision() },
+          { "sizeInBytes",              asset->getSizeInBytes() },
+          {     "visible",                  asset->getVisible() },
+          {    "selected", selection.isSelected(asset->getId()) },
+          {       "ports",                           portsArray }
+        }));
     }
 
+    Polyglot::Node snapshotNode({
+      {        "rootNodeId",                                       rootNodeId.toString() },
+      {         "rootPorts",                                              rootPortsArray },
+      {            "assets",                                                 assetsArray },
+      {       "connections",                                                  connsArray },
+      {       "currentTime",                                   database.getCurrentTime() },
+      { "selectionRevision", static_cast<int64_t>(database.getSelection().getRevision()) },
+      {       "preferences",                          database.getPreferences().toNode() }
+    });
+
     return createResponse({
-      { "snapshot", snapshot.toNode() }
+      { "snapshot", snapshotNode }
     });
 }
 
 #ifdef ISTESTPROJECT
 #include "Core/Execution/GatedDatabase.h"
-#include "Geometry/Triangulation/TriangulationAsset.h"
-#include "Resources/TextNote/TextNoteAsset.h"
 
-#include <catch2/catch_approx.hpp>
 #include <catch2/catch_test_macros.hpp>
 
-TEST_CASE("GetProjectSnapshotCommand/CapturesAndDeserializesFullAssetAgnosticState")
+TEST_CASE("GetProjectSnapshotCommand/CapturesFullAssetAgnosticState")
 {
     GatedDatabase gatedDatabase;
 
@@ -177,32 +215,35 @@ TEST_CASE("GetProjectSnapshotCommand/CapturesAndDeserializesFullAssetAgnosticSta
     REQUIRE(snapRes["type"].asString() == "GetProjectSnapshot");
     CHECK(gatedDatabase.getStateRevision() == revBefore);
 
-    ProjectSnapshot snapshot = ProjectSnapshot::fromNode(snapRes["snapshot"]);
-    CHECK_FALSE(snapshot.getRootNodeId().isEmpty());
-    CHECK_FALSE(snapshot.getRootPorts().empty());
-    CHECK(snapshot.getAssets().size() == 2u);
+    const Polyglot::Node& snapshot = snapRes["snapshot"];
+    CHECK_FALSE(snapshot["rootNodeId"].asString().empty());
+    CHECK_FALSE(snapshot["rootPorts"].asArray().empty());
+    CHECK(snapshot["assets"].asArray().size() == 2u);
+    CHECK(snapshot["connections"].asArray().size() == 1u);
 
-    std::optional<AssetSnapshot> cubeSnap = snapshot.findAsset(cubeId);
-    REQUIRE(cubeSnap.has_value());
-    CHECK(cubeSnap->getName() == "BoxPart");
-    CHECK(cubeSnap->getType() == "Triangulation");
-    CHECK_FALSE(cubeSnap->isVisible());
-    CHECK(cubeSnap->isSelected());
-    CHECK_FALSE(cubeSnap->getPorts().empty());
-
-    std::optional<AssetSnapshot> numSnap = snapshot.findAsset(numId);
-    REQUIRE(numSnap.has_value());
-    CHECK(numSnap->getName() == "RadiusIn");
-    CHECK(numSnap->getType() == "ConstantNumber");
-    CHECK(numSnap->isVisible());
-    CHECK_FALSE(numSnap->isSelected());
-
-    CHECK(snapshot.getAssetsByType("Triangulation").size() == 1u);
-    CHECK(snapshot.getSelectedAssets().size() == 1u);
-
-    std::optional<ConnectionSnapshot> cubeParent = snapshot.findParentAttachment(cubeId);
-    REQUIRE(cubeParent.has_value());
-    CHECK(cubeParent->getParentNodeId() == snapshot.getRootNodeId());
-    CHECK(cubeParent->getMode() == CADacomb::SceneGraph::ConnectionMode::Attach);
+    bool foundCube = false;
+    bool foundNum  = false;
+    for (const Polyglot::Node& asset : snapshot["assets"].asArray())
+    {
+        if (asset["id"].asString() == cubeId.toString())
+        {
+            foundCube = true;
+            CHECK(asset["name"].asString() == "BoxPart");
+            CHECK(asset["type"].asString() == "Triangulation");
+            CHECK_FALSE(asset["visible"].asBool());
+            CHECK(asset["selected"].asBool());
+            CHECK_FALSE(asset["ports"].asArray().empty());
+        }
+        else if (asset["id"].asString() == numId.toString())
+        {
+            foundNum = true;
+            CHECK(asset["name"].asString() == "RadiusIn");
+            CHECK(asset["type"].asString() == "ConstantNumber");
+            CHECK(asset["visible"].asBool());
+            CHECK_FALSE(asset["selected"].asBool());
+        }
+    }
+    CHECK(foundCube);
+    CHECK(foundNum);
 }
 #endif

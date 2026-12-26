@@ -152,7 +152,7 @@ std::unique_ptr<PortTag> PortTagFactory::getTag(const std::shared_ptr<CADacomb::
 #include "Physics/SoftBody/SoftBodyTargetPort.h"
 #include "Resources/Texture/TextureTargetPort.h"
 #include "Core/Execution/GatedDatabase.h"
-#include "Core/Snapshot/ProjectSnapshot.h"
+#include "CADaverClient/Snapshot/ProjectSnapshot.h"
 
 #include <catch2/catch_test_macros.hpp>
 

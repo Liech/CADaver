@@ -1,7 +1,7 @@
 ﻿#pragma once
 
 #include "CADacomb/Core/Util/GUID.h"
-#include "Windows/ProjectExplorer/SceneGraph/SceneGraphConnectionItem.h"
+#include "CADaverClient/SceneGraph/SceneGraphConnectionItem.h"
 
 #include <cstddef>
 #include <limits>

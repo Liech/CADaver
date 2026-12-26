@@ -1,8 +1,8 @@
 ﻿#include "Windows/ProjectExplorer/Cards/TextNoteAssetCard.h"
 
 #include "Core/Execution/GatedDatabase.h"
-#include "Core/Snapshot/AssetDetailQuery.h"
-#include "Core/Snapshot/ProjectSnapshot.h"
+#include "CADaverClient/Snapshot/AssetDetailQuery.h"
+#include "CADaverClient/Snapshot/ProjectSnapshot.h"
 #include "Windows/Asset/TextNoteEditWindow.h"
 #include "Windows/ProjectExplorer/CardTextFormatter.h"
 #include "Windows/Windows.h"

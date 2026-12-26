@@ -1,4 +1,4 @@
-﻿#include "UI/Menu/CommandRateCounter.h"
+﻿#include "CADaverClient/Diagnostics/CommandRateCounter.h"
 
 #include "Core/Execution/GatedDatabase.h"
 

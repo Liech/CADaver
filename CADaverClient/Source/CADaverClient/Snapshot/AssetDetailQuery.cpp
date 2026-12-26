@@ -1,4 +1,4 @@
-﻿#include "Core/Snapshot/AssetDetailQuery.h"
+﻿#include "CADaverClient/Snapshot/AssetDetailQuery.h"
 
 #include <utility>
 

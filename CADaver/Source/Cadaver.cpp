@@ -41,7 +41,6 @@ void Cadaver::run()
 Cadaver::Cadaver(Vulcant::VulcantDevice& deviceInput, const glm::ivec2& res)
   : device(deviceInput)
   , computeDevice(std::make_unique<Vulcant::VulcantV::VulcantVDevice>(std::vector<std::string>{}, false))
-  , undoStack(gatedDatabase)
   , resolution(res)
 {
     CADacomb::SdfToSVOConverter::setInstantiator([this]() -> std::unique_ptr<CADacomb::SdfToSVOConverter> { return std::make_unique<CADacomb::Render::GpuSdfToSVOConverter>(*computeDevice); });
@@ -85,19 +84,14 @@ bool Cadaver::isQuitRequested() const
     return quitRequested;
 }
 
-GatedDatabase& Cadaver::getGatedDatabase()
+CadaverClient& Cadaver::getClient()
 {
-    return gatedDatabase;
-}
-
-Defer& Cadaver::getDefer()
-{
-    return defer;
+    return client;
 }
 
 void Cadaver::onLogic(double delta)
 {
-    defer.process();
+    client.getDefer().process();
 
     if (viewController)
     {
@@ -120,7 +114,7 @@ void Cadaver::onRender()
         sceneData = viewController->getSceneData();
     }
 
-    renderer->render(sceneData, windows.getProjectSnapshot());
+    renderer->render(sceneData, client.getProjectSnapshot());
 }
 
 void Cadaver::onResize(const glm::ivec2& newResolution)
@@ -162,7 +156,11 @@ void Cadaver::onKey(const Vulcant::VulcantInputValue& key)
 
 void Cadaver::prepare()
 {
-    gatedDatabase.setDispatchCallback([this](std::function<void()> task) { defer.defer(std::move(task)); });
+    GatedDatabase& gatedDatabase = client.getGatedDatabase();
+    Defer&         defer         = client.getDefer();
+    UndoStack&     undoStack     = client.getUndoStack();
+
+    gatedDatabase.setDispatchCallback([&defer](std::function<void()> task) { defer.defer(std::move(task)); });
     gatedDatabase.setErrorCallback(
       [this](const std::string& operationName, const std::string& errorMessage)
       {
@@ -178,11 +176,12 @@ void Cadaver::prepare()
       {
           if (operationName == "LoadAsset" && viewController)
           {
-              viewController->resetView(gatedDatabase);
+              viewController->resetView(client.getGatedDatabase());
           }
       });
 
     windows.setInput(gatedDatabase, defer);
+    windows.setSnapshotCache(client.getSnapshotCache());
     windows.open("Project");
 
     renderer = std::make_unique<Renderer>(device, *window, resolution);
@@ -219,11 +218,16 @@ void Cadaver::renderImGui()
 
     renderer->beginUiFrame();
 
-    windows.getSnapshotCache().refresh(gatedDatabase);
+    GatedDatabase& gatedDatabase = client.getGatedDatabase();
+    Defer&         defer         = client.getDefer();
+    UndoStack&     undoStack     = client.getUndoStack();
+
+    client.refreshSnapshot();
+    client.updateCommandRate();
 
     if (topMenu)
     {
-        topMenu->render(gatedDatabase, undoStack, defer, windows, quitRequested);
+        topMenu->render(gatedDatabase, undoStack, defer, windows, client.getCommandsPerSecond(), quitRequested);
 
         if (viewController)
         {
@@ -231,7 +235,7 @@ void Cadaver::renderImGui()
             if (currentStateRevision != lastCameraPrefsRevision)
             {
                 lastCameraPrefsRevision                    = currentStateRevision;
-                const CameraPreferences& cameraPreferences = windows.getProjectSnapshot().getPreferences().getCameraPreferences();
+                const CameraPreferences& cameraPreferences = client.getProjectSnapshot().getPreferences().getCameraPreferences();
 
                 if (cameraPreferences.getCameraMode() != viewController->getMode())
                 {
@@ -256,7 +260,7 @@ void Cadaver::renderImGui()
                                        gatedDatabase,
                                        [this](bool ortho)
                                        {
-                                           Polyglot::Node    camPrefRes = gatedDatabase.execute({
+                                           Polyglot::Node    camPrefRes = client.getGatedDatabase().execute({
                                              {    "type", "GetCameraPreferences" },
                                              { "version",                      1 }
                                            });
@@ -271,7 +275,7 @@ void Cadaver::renderImGui()
                                                {     "version",                         1 },
                                                { "preferences",            prefs.toJson() }
                                            };
-                                           defer.defer([this, command]() { gatedDatabase.execute(command); });
+                                           client.getDefer().defer([this, command]() { client.getGatedDatabase().execute(command); });
                                            if (viewController && viewController->getCamera())
                                            {
                                                viewController->getCamera()->setOrthographic(ortho);

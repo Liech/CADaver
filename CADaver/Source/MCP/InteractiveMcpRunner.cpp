@@ -68,11 +68,11 @@ int InteractiveMcpRunner::run(const CommandLineArgs& args)
               auto     promise = std::make_shared<std::promise<nlohmann::json>>();
               auto     future  = promise->get_future();
 
-              app->getDefer().defer(
+              app->getClient().getDefer().defer(
                 [app, command, promise]()
                 {
                     Polyglot::Node input(command);
-                    Polyglot::Node result = app->getGatedDatabase().execute(input);
+                    Polyglot::Node result = app->getClient().getGatedDatabase().execute(input);
                     promise->set_value(result.toJson());
                 });
 
@@ -95,11 +95,11 @@ int InteractiveMcpRunner::run(const CommandLineArgs& args)
 
             if (args.isVerbose())
             {
-                app.getGatedDatabase().setLogCallback([](const std::string& msg) { std::cerr << msg << std::endl; });
+                app.getClient().getGatedDatabase().setLogCallback([](const std::string& msg) { std::cerr << msg << std::endl; });
             }
             else
             {
-                app.getGatedDatabase().setLogCallback(nullptr);
+                app.getClient().getGatedDatabase().setLogCallback(nullptr);
             }
 
             activeApp.store(&app);

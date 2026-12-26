@@ -1,8 +1,6 @@
 ﻿#pragma once
 
-#include "Core/Execution/Defer.h"
-#include "Core/Execution/GatedDatabase.h"
-#include "Core/Execution/UndoStack.h"
+#include "CADaverClient/CadaverClient.h"
 #include "Windows/Windows.h"
 
 #include <cstdint>
@@ -36,8 +34,7 @@ class Cadaver
     Vulcant::VulcantWindow& getWindow();
     bool                    isQuitRequested() const;
 
-    GatedDatabase& getGatedDatabase();
-    Defer&         getDefer();
+    CadaverClient& getClient();
 
   private:
     void onLogic(double delta);
@@ -51,9 +48,7 @@ class Cadaver
 
     Vulcant::VulcantDevice&                    device;
     std::unique_ptr<Vulcant::VulcantDevice>    computeDevice;
-    Defer                                      defer;
-    GatedDatabase                              gatedDatabase;
-    UndoStack                                  undoStack;
+    CadaverClient                              client;
     Windows                                    windows;
     std::unique_ptr<Vulcant::VulcantWindow>    window;
     std::unique_ptr<Renderer>                  renderer;

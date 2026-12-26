@@ -29,6 +29,7 @@ if(MSVC)
 endif()
 
 target_link_libraries(CadaverUITest PRIVATE
+    CadaverClient
     CadaverLibrary
     Catch2::Catch2
     glm::glm
@@ -38,6 +39,7 @@ target_link_libraries(CadaverUITest PRIVATE
 )
 
 target_link_libraries(CadaverUI PUBLIC
+    CadaverClient
     CadaverLibrary
     glm::glm
     nlohmann_json::nlohmann_json

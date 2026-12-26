@@ -2,7 +2,6 @@
 
 #include "Search/SearchBar.h"
 #include "Time/TimeControls.h"
-#include "UI/Menu/CommandRateCounter.h"
 #include "UIElement/Menu/DynamicMenuRenderer.h"
 #include "UIElement/UIElementFactory.h"
 
@@ -18,7 +17,7 @@ class TopMenu
     TopMenu();
     virtual ~TopMenu();
 
-    void render(GatedDatabase& gatedDatabase, UndoStack& undoStack, Defer& defer, Windows& windows, bool& quitRequested);
+    void render(GatedDatabase& gatedDatabase, UndoStack& undoStack, Defer& defer, Windows& windows, double commandsPerSecond, bool& quitRequested);
     void focusSearchBar();
 
     UIElementFactory&       getUIElementFactory();
@@ -31,6 +30,5 @@ class TopMenu
     DynamicMenuRenderer dynamicMenuRenderer;
     TimeControls        timeControls;
     SearchBar           searchBar;
-    CommandRateCounter  commandRateCounter;
     bool                factoryInitialized;
 };

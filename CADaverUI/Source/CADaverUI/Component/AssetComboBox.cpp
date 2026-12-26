@@ -1,7 +1,7 @@
 ﻿#include "Component/AssetComboBox.h"
 
 #include "Core/Execution/GatedDatabase.h"
-#include "Core/Snapshot/ProjectSnapshot.h"
+#include "CADaverClient/Snapshot/ProjectSnapshot.h"
 
 #include <imgui.h>
 #include <utility>

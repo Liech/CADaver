@@ -1,8 +1,8 @@
 ﻿#include "Windows/ProjectExplorer/Cards/Joint/JointAssetCard.h"
 
 #include "Core/Execution/GatedDatabase.h"
-#include "Core/Snapshot/AssetDetailQuery.h"
-#include "Core/Snapshot/ProjectSnapshot.h"
+#include "CADaverClient/Snapshot/AssetDetailQuery.h"
+#include "CADaverClient/Snapshot/ProjectSnapshot.h"
 #include "Windows/Asset/Joint/JointBreakEditWindow.h"
 #include "Windows/Asset/Joint/JointEditWindow.h"
 #include "Windows/Asset/Joint/JointLimitEditWindow.h"

@@ -2,9 +2,9 @@
 
 #include "Commands/ClickUIElementCommand.h"
 #include "Core/Execution/Defer.h"
-#include "UIElement/UIElement.h"
 #include "Core/Execution/GatedDatabase.h"
 #include "Core/Execution/UndoStack.h"
+#include "UIElement/UIElement.h"
 #include "Windows/Windows.h"
 
 #include <format>
@@ -18,14 +18,13 @@ TopMenu::TopMenu()
 
 TopMenu::~TopMenu() {}
 
-void TopMenu::render(GatedDatabase& gatedDatabase, UndoStack& undoStack, Defer& defer, Windows& windows, bool& quitRequested)
+void TopMenu::render(GatedDatabase& gatedDatabase, UndoStack& undoStack, Defer& defer, Windows& windows, double commandsPerSecond, bool& quitRequested)
 {
     if (!factoryInitialized)
     {
         uiElementFactory.registerDefaults(gatedDatabase, undoStack, windows, quitRequested);
         gatedDatabase.getCommandFactory().registerCommand("ClickUIElement", [this]() { return std::make_unique<ClickUIElementCommand>(uiElementFactory); });
         undoStack.setOnUndoCallback([this]() { timeControls.stop(); });
-        commandRateCounter.attach(gatedDatabase);
         factoryInitialized = true;
     }
 
@@ -50,11 +49,9 @@ void TopMenu::render(GatedDatabase& gatedDatabase, UndoStack& undoStack, Defer& 
 
         searchBar.render(defer);
 
-        commandRateCounter.update();
-
         float       fps      = ImGui::GetIO().Framerate;
         float       frameMs  = (fps > 0.0f) ? (1000.0f / fps) : 0.0f;
-        std::string fpsLabel = std::format("{:.1f} FPS ({:.2f} ms) | {:.0f} cmd/s", fps, frameMs, commandRateCounter.getCommandsPerSecond());
+        std::string fpsLabel = std::format("{:.1f} FPS ({:.2f} ms) | {:.0f} cmd/s", fps, frameMs, commandsPerSecond);
         float       textW    = ImGui::CalcTextSize(fpsLabel.c_str()).x;
         float       rightX   = ImGui::GetWindowWidth() - textW - ImGui::GetStyle().ItemSpacing.x * 2.0f;
         if (rightX > ImGui::GetCursorPosX())
