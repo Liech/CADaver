@@ -6,6 +6,9 @@
 #include "Resources/Material/CreateMaterialCommand.h"
 #include "Resources/Material/GetMaterialCommand.h"
 #include "Resources/Material/UpdateMaterialCommand.h"
+#include "Physics/CollisionShape/CreateCollisionShapeCommand.h"
+#include "Physics/CollisionShape/GetCollisionShapeCommand.h"
+#include "Physics/CollisionShape/UpdateCollisionShapeCommand.h"
 #include "Region/CreateBoxRegionCommand.h"
 #include "Region/GetBoxRegionCommand.h"
 #include "Region/UpdateBoxRegionCommand.h"
@@ -253,6 +256,9 @@ void CommandFactory::registerCommands()
     registerCommand("CreateMaterial", []() { return std::make_unique<CreateMaterialCommand>(); });
     registerCommand("GetMaterial", []() { return std::make_unique<GetMaterialCommand>(); });
     registerCommand("UpdateMaterial", []() { return std::make_unique<UpdateMaterialCommand>(); });
+    registerCommand("CreateCollisionShape", []() { return std::make_unique<CreateCollisionShapeCommand>(); });
+    registerCommand("GetCollisionShape", []() { return std::make_unique<GetCollisionShapeCommand>(); });
+    registerCommand("UpdateCollisionShape", []() { return std::make_unique<UpdateCollisionShapeCommand>(); });
     registerCommand("CreateBoxRegion", []() { return std::make_unique<CreateBoxRegionCommand>(); });
     registerCommand("GetBoxRegion", []() { return std::make_unique<GetBoxRegionCommand>(); });
     registerCommand("UpdateBoxRegion", []() { return std::make_unique<UpdateBoxRegionCommand>(); });
@@ -431,6 +437,9 @@ TEST_CASE("CommandFactory/DefaultRegisteredCommands")
     CHECK(factory.create("CreateSplitCurve") != nullptr);
     CHECK(factory.create("GetSplitCurve") != nullptr);
     CHECK(factory.create("UpdateSplitCurve") != nullptr);
+    CHECK(factory.create("CreateCollisionShape") != nullptr);
+    CHECK(factory.create("GetCollisionShape") != nullptr);
+    CHECK(factory.create("UpdateCollisionShape") != nullptr);
     CHECK(factory.create("CreateRigidBody") != nullptr);
     CHECK(factory.create("GetRigidBody") != nullptr);
     CHECK(factory.create("UpdateRigidBody") != nullptr);
@@ -468,6 +477,6 @@ TEST_CASE("CommandFactory/DefaultRegisteredCommands")
     CHECK(factory.create("GetCurveSdf") != nullptr);
     CHECK(factory.create("UpdateCurveSdf") != nullptr);
     CHECK(factory.create("GetProjectSnapshot") != nullptr);
-    CHECK(factory.getAllCommands().size() == 141);
+    CHECK(factory.getAllCommands().size() == 144);
 }
 #endif

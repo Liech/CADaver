@@ -8,6 +8,7 @@
 #include "Windows/Asset/ColorGradientEditWindow.h"
 #include "Windows/Asset/ColorTableEditWindow.h"
 #include "Windows/Asset/Material/MaterialEditWindow.h"
+#include "Windows/Asset/Physics/CollisionShapeEditWindow.h"
 #include "Windows/Asset/Region/BoxRegionEditWindow.h"
 #include "Windows/Asset/ConstantNumberEditWindow.h"
 #include "Windows/Asset/CurveSdfEditWindow.h"
@@ -127,6 +128,7 @@ void WindowFactory::registerWindows()
     registerWindow("TextNoteEdit", []() { return std::make_shared<TextNoteEditWindow>(); });
     registerWindow("ColorTableEdit", []() { return std::make_shared<ColorTableEditWindow>(); });
     registerWindow("MaterialEdit", []() { return std::make_shared<MaterialEditWindow>(); });
+    registerWindow("CollisionShapeEdit", []() { return std::make_shared<CollisionShapeEditWindow>(); });
     registerWindow("BoxRegionEdit", []() { return std::make_shared<BoxRegionEditWindow>(); });
     registerWindow("GradientEdit", []() { return std::make_shared<GradientEditWindow>(); });
     registerWindow("ColorGradientEdit", []() { return std::make_shared<ColorGradientEditWindow>(); });
@@ -197,6 +199,6 @@ TEST_CASE("WindowFactory/DefaultRegisteredWindows")
     CHECK(factory.create("FunctionAssetGenerator") != nullptr);
     CHECK(factory.create("Console") != nullptr);
     CHECK(factory.create("Project") != nullptr);
-    CHECK(factory.getAllWindows().size() == 46);
+    CHECK(factory.getAllWindows().size() == 47);
 }
 #endif

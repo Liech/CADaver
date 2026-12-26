@@ -25,6 +25,7 @@
 #include "Resources/ColorTable/ColorTableDetailsCollector.h"
 #include "Resources/Material/MaterialDetailsCollector.h"
 #include "Geometry/Triangulation/Attributes/FaceValuesDetailsCollector.h"
+#include "Physics/CollisionShape/CollisionShapeDetailsCollector.h"
 #include "Physics/RigidBody/RigidBodyDetailsCollector.h"
 #include "Physics/SoftBody/SoftBodyDetailsCollector.h"
 #include "Resources/Texture/TextureResourceDetailsCollector.h"
@@ -80,6 +81,7 @@ void AssetDetailsFactory::registerBuiltins()
     registerCollector("ColorTableResource", []() { return std::make_unique<ColorTableDetailsCollector>(); });
     registerCollector("MaterialResource", []() { return std::make_unique<MaterialDetailsCollector>(); });
     registerCollector("FaceValuesResource", []() { return std::make_unique<FaceValuesDetailsCollector>(); });
+    registerCollector("CollisionShapeResource", []() { return std::make_unique<CollisionShapeDetailsCollector>(); });
     registerCollector("RigidBodyResource", []() { return std::make_unique<RigidBodyDetailsCollector>(); });
     registerCollector("SoftBodyResource", []() { return std::make_unique<SoftBodyDetailsCollector>(); });
     registerCollector("TextureResource", []() { return std::make_unique<TextureResourceDetailsCollector>(); });

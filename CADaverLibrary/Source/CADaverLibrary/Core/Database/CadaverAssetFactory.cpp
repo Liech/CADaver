@@ -24,6 +24,7 @@
 #include "Resources/ColorTable/ColorTableResource.h"
 #include "Resources/Material/MaterialResource.h"
 #include "Geometry/Triangulation/Attributes/FaceValuesResource.h"
+#include "Physics/CollisionShape/CollisionShapeResource.h"
 #include "Physics/RigidBody/RigidBodyResource.h"
 #include "Physics/SoftBody/SoftBodyResource.h"
 #include "Resources/Texture/TextureResource.h"
@@ -51,6 +52,7 @@ void CadaverAssetFactory::registerAssets()
                        factory.registerAsset("BoxRegion", []() { return std::make_unique<BoxRegionAsset>(); });
                        factory.registerAsset("Cad", []() { return std::make_unique<CadAsset>(); });
                        factory.registerAsset("ColorGradient", []() { return std::make_unique<ColorGradientAsset>(); });
+                       factory.registerAsset("CollisionShapeResource", []() { return std::make_unique<CollisionShapeResource>(); });
                        factory.registerAsset("ColorTableResource", []() { return std::make_unique<ColorTableResource>(); });
                        factory.registerAsset("ConstantNumber", []() { return std::make_unique<ConstantNumberAsset>(); });
                        factory.registerAsset("Curve", []() { return std::make_unique<CurveAsset>(); });

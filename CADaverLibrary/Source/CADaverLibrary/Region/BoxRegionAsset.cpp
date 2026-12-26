@@ -2,6 +2,7 @@
 
 #include "CADacomb/Scene/SceneGraph/Port/BasePort.h"
 #include "CADacomb/Scene/SceneGraph/Port/OriginPort.h"
+#include "Physics/CollisionShape/CollisionShapeTargetPort.h"
 #include "Region/BoxRegionSourcePort.h"
 
 #include <cassert>
@@ -19,6 +20,7 @@ BoxRegionAsset::BoxRegionAsset()
     addPort(children);
 
     addPort(std::make_unique<BoxRegionSourcePort>());
+    addPort(std::make_unique<CollisionShapeTargetPort>());
 }
 
 BoxRegionAsset::~BoxRegionAsset() {}
@@ -92,7 +94,7 @@ TEST_CASE("BoxRegionAsset/JsonRoundTrip")
     original.setBounds(CADacomb::AABB3(glm::dvec3(-2.0, -3.0, -4.0), glm::dvec3(5.0, 6.0, 7.0)));
 
     CHECK(original.getType() == "BoxRegion");
-    CHECK(original.getPorts().size() == 3);
+    CHECK(original.getPorts().size() == 4);
     CHECK(original.getSizeInBytes() >= sizeof(BoxRegionAsset));
 
     CADacomb::MemoryResourceStore store;

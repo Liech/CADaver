@@ -18,6 +18,7 @@
 #include "Windows/ProjectExplorer/PortTag/Material/MaterialPortTag.h"
 #include "Windows/ProjectExplorer/PortTag/Number/NumberPortTag.h"
 #include "Windows/ProjectExplorer/PortTag/OriginPortTag.h"
+#include "Windows/ProjectExplorer/PortTag/Physics/CollisionShapePortTag.h"
 #include "Windows/ProjectExplorer/PortTag/PhysicsPortTag.h"
 #include "Windows/ProjectExplorer/PortTag/Sdf/SdfPortTag.h"
 
@@ -45,6 +46,9 @@ PortTagFactory::PortTagFactory()
     registerTagByType("Physics",
                       [](const std::shared_ptr<CADacomb::SceneGraph::Port>& port, GatedDatabase& gatedDatabase, const ProjectSnapshot& snapshot)
                       { return std::make_unique<PhysicsPortTag>(port, gatedDatabase, snapshot); });
+    registerTagByType("CollisionShape",
+                      [](const std::shared_ptr<CADacomb::SceneGraph::Port>& port, GatedDatabase& gatedDatabase, const ProjectSnapshot& snapshot)
+                      { return std::make_unique<CollisionShapePortTag>(port, gatedDatabase, snapshot); });
     registerTagByType("FaceValues",
                       [](const std::shared_ptr<CADacomb::SceneGraph::Port>& port, GatedDatabase& gatedDatabase, const ProjectSnapshot& snapshot)
                       { return std::make_unique<FaceValuesPortTag>(port, gatedDatabase, snapshot); });

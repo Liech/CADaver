@@ -28,6 +28,8 @@
 #include "Resources/ColorTable/ColorTableSourcePort.h"
 #include "Resources/Material/MaterialSourcePort.h"
 #include "Geometry/Triangulation/Attributes/FaceValuesSourcePort.h"
+#include "Physics/CollisionShape/CollisionShapeSourcePort.h"
+#include "Physics/CollisionShape/CollisionShapeTargetPort.h"
 #include "Physics/PhysicsSourcePort.h"
 #include "Animation/SkeletonSourcePort.h"
 #include "Animation/Skinning/SkinningSourcePort.h"
@@ -62,6 +64,8 @@ void CadaverPorts::registerPorts()
                        factory.registerPort("TextSourcePort", []() { return std::make_unique<TextSourcePort>(); });
                        factory.registerPort("PhysicsSourcePort", []() { return std::make_unique<PhysicsSourcePort>(); });
                        factory.registerPort("PhysicsTargetPort", []() { return std::make_unique<PhysicsTargetPort>(); });
+                       factory.registerPort("CollisionShapeSourcePort", []() { return std::make_unique<CollisionShapeSourcePort>(); });
+                       factory.registerPort("CollisionShapeTargetPort", []() { return std::make_unique<CollisionShapeTargetPort>(); });
                        factory.registerPort("UVSourcePort", []() { return std::make_unique<UVSourcePort>(); });
                        factory.registerPort("UVTargetPort", []() { return std::make_unique<UVTargetPort>(); });
                        factory.registerPort("FaceValuesSourcePort", []() { return std::make_unique<FaceValuesSourcePort>(); });
@@ -106,6 +110,7 @@ CADacomb::SceneGraph::PortColorRegistry CadaverPorts::createPortColorRegistry()
     registry.registerColor("Texture", glm::u8vec4(199, 199, 41, 255));
     registry.registerColor("Text", glm::u8vec4(112, 178, 255, 255));
     registry.registerColor("Physics", glm::u8vec4(235, 110, 52, 255));
+    registry.registerColor("CollisionShape", glm::u8vec4(235, 130, 62, 255));
     registry.registerColor("UV", glm::u8vec4(99, 99, 199, 255));
     registry.registerColor("FaceValues", glm::u8vec4(214, 112, 180, 255));
     registry.registerColor("ColorTable", glm::u8vec4(230, 145, 56, 255));

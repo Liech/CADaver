@@ -6,6 +6,7 @@
 #include "CADacomb/Scene/SceneGraph/Port/BasePort.h"
 #include "CADacomb/Scene/SceneGraph/Port/OriginPort.h"
 #include "Geometry/Triangulation/Attributes/FaceValuesTargetPort.h"
+#include "Physics/CollisionShape/CollisionShapeTargetPort.h"
 #include "Physics/PhysicsTargetPort.h"
 #include "Animation/Skinning/SkinningTargetPort.h"
 #include "Resources/Material/MaterialTargetPort.h"
@@ -33,6 +34,7 @@ TriangulationAsset::TriangulationAsset()
     addPort(std::make_unique<UVTargetPort>());
     addPort(std::make_unique<FaceValuesTargetPort>());
     addPort(std::make_unique<PhysicsTargetPort>());
+    addPort(std::make_unique<CollisionShapeTargetPort>());
     addPort(std::make_unique<SkinningTargetPort>());
     syncPortMetrics();
 }

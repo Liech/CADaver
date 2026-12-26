@@ -9,6 +9,7 @@
 #include "CADacomb/Geometry/CAD/Sm/Kernel/KernelSm.h"
 #include "CADacomb/Scene/SceneGraph/Port/BasePort.h"
 #include "CADacomb/Scene/SceneGraph/Port/OriginPort.h"
+#include "Physics/CollisionShape/CollisionShapeTargetPort.h"
 #include "Physics/PhysicsTargetPort.h"
 #include "Resources/Material/MaterialTargetPort.h"
 #include <cassert>
@@ -30,6 +31,7 @@ CadAsset::CadAsset()
 
     addPort(std::make_unique<MaterialTargetPort>());
     addPort(std::make_unique<PhysicsTargetPort>());
+    addPort(std::make_unique<CollisionShapeTargetPort>());
 }
 
 CadAsset::~CadAsset() {}

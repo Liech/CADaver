@@ -5,6 +5,7 @@
 #include "CADacomb/Geometry/Volume/SVO/SVOFile.h"
 #include "CADacomb/Scene/SceneGraph/Port/BasePort.h"
 #include "CADacomb/Scene/SceneGraph/Port/OriginPort.h"
+#include "Physics/CollisionShape/CollisionShapeTargetPort.h"
 #include "Physics/PhysicsTargetPort.h"
 #include "Resources/Material/MaterialTargetPort.h"
 #include <cassert>
@@ -25,6 +26,7 @@ VoxelAsset1Bit::VoxelAsset1Bit()
 
     addPort(std::make_unique<MaterialTargetPort>());
     addPort(std::make_unique<PhysicsTargetPort>());
+    addPort(std::make_unique<CollisionShapeTargetPort>());
 }
 
 VoxelAsset1Bit::~VoxelAsset1Bit() {}

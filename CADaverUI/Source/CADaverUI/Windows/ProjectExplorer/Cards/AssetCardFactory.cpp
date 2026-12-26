@@ -21,6 +21,7 @@
 #include "Windows/ProjectExplorer/Cards/ProgressAssetCard.h"
 #include "Windows/ProjectExplorer/Cards/Resource/AnimationAssetCard.h"
 #include "Windows/ProjectExplorer/Cards/Resource/ColorTableAssetCard.h"
+#include "Windows/ProjectExplorer/Cards/Resource/CollisionShapeAssetCard.h"
 #include "Windows/ProjectExplorer/Cards/Resource/MaterialAssetCard.h"
 #include "Windows/ProjectExplorer/Cards/Resource/FaceValuesAssetCard.h"
 #include "Windows/ProjectExplorer/Cards/Resource/RigidBodyAssetCard.h"
@@ -51,6 +52,9 @@ AssetCardFactory::AssetCardFactory()
     registerCard("ColorTableResource",
                  [](const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase, const ProjectSnapshot& snapshot)
                  { return std::make_unique<ColorTableAssetCard>(assetGuid, gatedDatabase, snapshot); });
+    registerCard("CollisionShapeResource",
+                 [](const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase, const ProjectSnapshot& snapshot)
+                 { return std::make_unique<CollisionShapeAssetCard>(assetGuid, gatedDatabase, snapshot); });
     registerCard("ConstantNumber",
                  [](const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase, const ProjectSnapshot& snapshot)
                  { return std::make_unique<ConstantNumberAssetCard>(assetGuid, gatedDatabase, snapshot); });
