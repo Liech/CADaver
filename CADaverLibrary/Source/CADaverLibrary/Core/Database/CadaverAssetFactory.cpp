@@ -21,6 +21,7 @@
 #include "Resources/Number/TimeNumberAsset.h"
 #include "Animation/AnimationResource.h"
 #include "Resources/ColorTable/ColorTableResource.h"
+#include "Resources/Material/MaterialResource.h"
 #include "Geometry/Triangulation/Attributes/FaceValuesResource.h"
 #include "Physics/RigidBody/RigidBodyResource.h"
 #include "Physics/SoftBody/SoftBodyResource.h"
@@ -57,6 +58,7 @@ void CadaverAssetFactory::registerAssets()
                        factory.registerAsset("JointBreakResource", []() { return std::make_unique<JointBreakResource>(); });
                        factory.registerAsset("JointLimitResource", []() { return std::make_unique<JointLimitResource>(); });
                        factory.registerAsset("JointMotorResource", []() { return std::make_unique<JointMotorResource>(); });
+                       factory.registerAsset("MaterialResource", []() { return std::make_unique<MaterialResource>(); });
                        factory.registerAsset("Node", []() { return std::make_unique<NodeAsset>(); });
                        factory.registerAsset("RigidBodyResource", []() { return std::make_unique<RigidBodyResource>(); });
                        factory.registerAsset("Sdf", []() { return std::make_unique<SdfAsset>(); });

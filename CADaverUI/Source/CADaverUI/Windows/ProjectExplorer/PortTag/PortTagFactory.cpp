@@ -77,6 +77,9 @@ PortTagFactory::PortTagFactory()
     registerTagByType("ColorTable",
                       [](const std::shared_ptr<CADacomb::SceneGraph::Port>& port, GatedDatabase& gatedDatabase, const ProjectSnapshot& snapshot)
                       { return std::make_unique<LinkPortTag>(port, "ColorTableResource", "Links a ColorTable resource for indexed voxel coloring.", gatedDatabase, snapshot); });
+    registerTagByType("Material",
+                      [](const std::shared_ptr<CADacomb::SceneGraph::Port>& port, GatedDatabase& gatedDatabase, const ProjectSnapshot& snapshot)
+                      { return std::make_unique<LinkPortTag>(port, "MaterialResource", "Links a Material resource (color and table index).", gatedDatabase, snapshot); });
     registerTagByType("Gradient",
                       [](const std::shared_ptr<CADacomb::SceneGraph::Port>& port, GatedDatabase& gatedDatabase, const ProjectSnapshot& snapshot)
                       { return std::make_unique<GradientPortTag>(port, gatedDatabase, snapshot); });

@@ -7,6 +7,7 @@
 #include "Windows/App/About/WindowsInfoWindow.h"
 #include "Windows/Asset/ColorGradientEditWindow.h"
 #include "Windows/Asset/ColorTableEditWindow.h"
+#include "Windows/Asset/Material/MaterialEditWindow.h"
 #include "Windows/Asset/ConstantNumberEditWindow.h"
 #include "Windows/Asset/CurveSdfEditWindow.h"
 #include "Windows/Asset/GradientEditWindow.h"
@@ -124,6 +125,7 @@ void WindowFactory::registerWindows()
     registerWindow("TaskNotification", []() { return std::make_shared<TaskNotificationModal>(); });
     registerWindow("TextNoteEdit", []() { return std::make_shared<TextNoteEditWindow>(); });
     registerWindow("ColorTableEdit", []() { return std::make_shared<ColorTableEditWindow>(); });
+    registerWindow("MaterialEdit", []() { return std::make_shared<MaterialEditWindow>(); });
     registerWindow("GradientEdit", []() { return std::make_shared<GradientEditWindow>(); });
     registerWindow("ColorGradientEdit", []() { return std::make_shared<ColorGradientEditWindow>(); });
     registerWindow("SplitCurveEdit", []() { return std::make_shared<SplitCurveEditWindow>(); });
@@ -174,6 +176,7 @@ TEST_CASE("WindowFactory/DefaultRegisteredWindows")
     CHECK(factory.create("TaskNotification") != nullptr);
     CHECK(factory.create("TextNoteEdit") != nullptr);
     CHECK(factory.create("ColorTableEdit") != nullptr);
+    CHECK(factory.create("MaterialEdit") != nullptr);
     CHECK(factory.create("GradientEdit") != nullptr);
     CHECK(factory.create("ColorGradientEdit") != nullptr);
     CHECK(factory.create("SplitCurveEdit") != nullptr);
@@ -191,6 +194,6 @@ TEST_CASE("WindowFactory/DefaultRegisteredWindows")
     CHECK(factory.create("FunctionAssetGenerator") != nullptr);
     CHECK(factory.create("Console") != nullptr);
     CHECK(factory.create("Project") != nullptr);
-    CHECK(factory.getAllWindows().size() == 44);
+    CHECK(factory.getAllWindows().size() == 45);
 }
 #endif

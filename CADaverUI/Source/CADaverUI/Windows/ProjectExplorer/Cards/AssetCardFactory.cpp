@@ -20,6 +20,7 @@
 #include "Windows/ProjectExplorer/Cards/ProgressAssetCard.h"
 #include "Windows/ProjectExplorer/Cards/Resource/AnimationAssetCard.h"
 #include "Windows/ProjectExplorer/Cards/Resource/ColorTableAssetCard.h"
+#include "Windows/ProjectExplorer/Cards/Resource/MaterialAssetCard.h"
 #include "Windows/ProjectExplorer/Cards/Resource/FaceValuesAssetCard.h"
 #include "Windows/ProjectExplorer/Cards/Resource/RigidBodyAssetCard.h"
 #include "Windows/ProjectExplorer/Cards/Resource/SoftBodyAssetCard.h"
@@ -68,6 +69,9 @@ AssetCardFactory::AssetCardFactory()
     registerCard("JointMotorResource",
                  [](const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase, const ProjectSnapshot& snapshot)
                  { return std::make_unique<JointMotorAssetCard>(assetGuid, gatedDatabase, snapshot); });
+    registerCard("MaterialResource",
+                 [](const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase, const ProjectSnapshot& snapshot)
+                 { return std::make_unique<MaterialAssetCard>(assetGuid, gatedDatabase, snapshot); });
     registerCard("Node",
                  [](const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase, const ProjectSnapshot& snapshot) { return std::make_unique<NodeAssetCard>(assetGuid, gatedDatabase, snapshot); });
     registerCard("Progress",

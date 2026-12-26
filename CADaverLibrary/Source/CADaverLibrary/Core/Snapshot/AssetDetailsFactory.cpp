@@ -22,6 +22,7 @@
 #include "Physics/Joint/Details/JointMotorDetailsCollector.h"
 #include "Animation/AnimationDetailsCollector.h"
 #include "Resources/ColorTable/ColorTableDetailsCollector.h"
+#include "Resources/Material/MaterialDetailsCollector.h"
 #include "Geometry/Triangulation/Attributes/FaceValuesDetailsCollector.h"
 #include "Physics/RigidBody/RigidBodyDetailsCollector.h"
 #include "Physics/SoftBody/SoftBodyDetailsCollector.h"
@@ -75,6 +76,7 @@ void AssetDetailsFactory::registerBuiltins()
 
     registerCollector("AnimationResource", []() { return std::make_unique<AnimationDetailsCollector>(); });
     registerCollector("ColorTableResource", []() { return std::make_unique<ColorTableDetailsCollector>(); });
+    registerCollector("MaterialResource", []() { return std::make_unique<MaterialDetailsCollector>(); });
     registerCollector("FaceValuesResource", []() { return std::make_unique<FaceValuesDetailsCollector>(); });
     registerCollector("RigidBodyResource", []() { return std::make_unique<RigidBodyDetailsCollector>(); });
     registerCollector("SoftBodyResource", []() { return std::make_unique<SoftBodyDetailsCollector>(); });
