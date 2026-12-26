@@ -2,6 +2,7 @@
 
 #include "CADacomb/Core/Util/GUID.h"
 #include "Windows/ProjectExplorer/Cards/AssetCardFactory.h"
+#include "Windows/ProjectExplorer/SceneGraph/CardInstanceRect.h"
 
 #include <cstddef>
 #include <glm/glm.hpp>
@@ -31,13 +32,6 @@ class SceneTreeRenderer
     void               setFilter(const std::string& filter);
 
   private:
-    struct CardInstanceRect
-    {
-        ImVec2 min;
-        ImVec2 max;
-        bool   hovered = false;
-    };
-
     void       pruneStaleCards(const SceneGraphViewModel& model);
     AssetCard& getOrCreateCard(GatedDatabase& gatedDatabase, const ProjectSnapshot& snapshot, const CADacomb::GUID& nodeId);
     void       renderNodeCard(GatedDatabase&              gatedDatabase,
