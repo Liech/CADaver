@@ -26,7 +26,7 @@ void ConceptsInfoMenuEntry::click()
 
 #ifdef ISTESTPROJECT
 #include "Core/Execution/GatedDatabase.h"
-#include "Core/Execution/UndoStack.h"
+#include "CADaverClient/Execution/UndoStack.h"
 #include "Windows/Windows.h"
 #include <catch2/catch_test_macros.hpp>
 

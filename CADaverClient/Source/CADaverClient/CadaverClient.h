@@ -1,8 +1,8 @@
 ﻿#pragma once
 
-#include "Core/Execution/Defer.h"
+#include "CADaverClient/Execution/Defer.h"
 #include "Core/Execution/GatedDatabase.h"
-#include "Core/Execution/UndoStack.h"
+#include "CADaverClient/Execution/UndoStack.h"
 #include "CADaverClient/Diagnostics/CommandRateCounter.h"
 #include "CADaverClient/Snapshot/ProjectSnapshotCache.h"
 

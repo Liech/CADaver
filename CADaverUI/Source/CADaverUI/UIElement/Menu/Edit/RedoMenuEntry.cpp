@@ -1,6 +1,6 @@
 ﻿#include "UIElement/Menu/Edit/RedoMenuEntry.h"
 
-#include "Core/Execution/UndoStack.h"
+#include "CADaverClient/Execution/UndoStack.h"
 
 RedoMenuEntry::RedoMenuEntry(GatedDatabase& gatedDatabase, UndoStack& undoStack, Windows& windows)
   : MenuEntry("Redo", "Edit/Redo", "Ctrl+Y", gatedDatabase, undoStack, windows)
@@ -33,7 +33,7 @@ void RedoMenuEntry::click()
 
 #ifdef ISTESTPROJECT
 #include "Core/Execution/GatedDatabase.h"
-#include "Core/Execution/UndoStack.h"
+#include "CADaverClient/Execution/UndoStack.h"
 #include "Windows/Windows.h"
 #include <catch2/catch_test_macros.hpp>
 

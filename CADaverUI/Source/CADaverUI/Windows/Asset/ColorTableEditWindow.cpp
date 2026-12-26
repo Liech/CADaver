@@ -1,7 +1,7 @@
 ﻿#include "Windows/Asset/ColorTableEditWindow.h"
 
 #include "CADacomb/Math/Interpolation/ColorInterpolation.h"
-#include "Core/Execution/Defer.h"
+#include "CADaverClient/Execution/Defer.h"
 #include "Core/Execution/GatedDatabase.h"
 
 #include <algorithm>

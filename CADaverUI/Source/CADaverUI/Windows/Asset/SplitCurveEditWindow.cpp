@@ -1,7 +1,7 @@
 ﻿#include "Windows/Asset/SplitCurveEditWindow.h"
 
 #include "Geometry/Curve/SplitCurveAsset.h"
-#include "Core/Execution/Defer.h"
+#include "CADaverClient/Execution/Defer.h"
 #include "Core/Execution/GatedDatabase.h"
 
 #include <algorithm>

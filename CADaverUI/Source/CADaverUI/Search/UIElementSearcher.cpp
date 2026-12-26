@@ -59,7 +59,7 @@ std::vector<SearchResult> UIElementSearcher::search(const std::string& query)
 #include "Workspace/Preferences/RenderPreferences.h"
 #include "Workspace/Preferences/UIPreferences.h"
 #include "Core/Execution/GatedDatabase.h"
-#include "Core/Execution/UndoStack.h"
+#include "CADaverClient/Execution/UndoStack.h"
 #include "Windows/Windows.h"
 #include <catch2/catch_test_macros.hpp>
 

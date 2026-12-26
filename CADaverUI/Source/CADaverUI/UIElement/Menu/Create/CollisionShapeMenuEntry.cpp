@@ -48,7 +48,7 @@ void CollisionShapeMenuEntry::click()
 }
 
 #ifdef ISTESTPROJECT
-#include "Core/Execution/UndoStack.h"
+#include "CADaverClient/Execution/UndoStack.h"
 
 #include <catch2/catch_test_macros.hpp>
 
