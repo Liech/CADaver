@@ -1,6 +1,6 @@
 ﻿#include "Physics/RigidBody/UpdateRigidBodyCommand.h"
 
-#include "Physics/RigidBody/RigidBodyResource.h"
+#include "Physics/RigidBody/RigidBodyAsset.h"
 #include "Core/Database/Database.h"
 
 UpdateRigidBodyCommand::UpdateRigidBodyCommand() {}
@@ -21,7 +21,7 @@ std::string UpdateRigidBodyCommand::getDescription() const
 {
     return "Command: UpdateRigidBody\n"
            "Version: 1\n"
-           "Purpose: Updates properties of an existing RigidBodyResource.\n\n"
+           "Purpose: Updates properties of an existing RigidBodyAsset.\n\n"
            "Input Syntax (JSON):\n"
            "{\n"
            "  \"type\": \"UpdateRigidBody\",\n"
@@ -44,10 +44,10 @@ void UpdateRigidBodyCommand::setInput(const Polyglot::Node& input)
 
 Polyglot::Node UpdateRigidBodyCommand::execute(Database& database)
 {
-    std::shared_ptr<RigidBodyResource> body = std::dynamic_pointer_cast<RigidBodyResource>(database.getProject().getAsset(asset));
+    std::shared_ptr<RigidBodyAsset> body = std::dynamic_pointer_cast<RigidBodyAsset>(database.getProject().getAsset(asset));
     if (!body)
     {
-        return createErrorResponse("AssetNotFound", "RigidBodyResource not found: " + asset.toString());
+        return createErrorResponse("AssetNotFound", "RigidBodyAsset not found: " + asset.toString());
     }
 
     previousIsStatic = body->isStatic();
@@ -64,7 +64,7 @@ bool UpdateRigidBodyCommand::isUndoable() const
 
 void UpdateRigidBodyCommand::undo(Database& database)
 {
-    std::shared_ptr<RigidBodyResource> body = std::dynamic_pointer_cast<RigidBodyResource>(database.getProject().getAsset(asset));
+    std::shared_ptr<RigidBodyAsset> body = std::dynamic_pointer_cast<RigidBodyAsset>(database.getProject().getAsset(asset));
     if (body)
     {
         body->setStatic(previousIsStatic);
@@ -73,7 +73,7 @@ void UpdateRigidBodyCommand::undo(Database& database)
 
 void UpdateRigidBodyCommand::redo(Database& database)
 {
-    std::shared_ptr<RigidBodyResource> body = std::dynamic_pointer_cast<RigidBodyResource>(database.getProject().getAsset(asset));
+    std::shared_ptr<RigidBodyAsset> body = std::dynamic_pointer_cast<RigidBodyAsset>(database.getProject().getAsset(asset));
     if (body)
     {
         body->setStatic(newIsStatic);

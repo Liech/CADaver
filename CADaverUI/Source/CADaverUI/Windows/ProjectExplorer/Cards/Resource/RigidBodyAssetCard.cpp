@@ -43,12 +43,12 @@ void RigidBodyAssetCard::onDoubleClick(GatedDatabase&, Windows& windows) const
 
 std::string RigidBodyAssetCard::getIcon() const
 {
-    return "RigidBodyResource";
+    return "RigidBody";
 }
 
 bool RigidBodyAssetCard::canHide() const
 {
-    return false;
+    return true;
 }
 
 void RigidBodyAssetCard::renderCustomBody()

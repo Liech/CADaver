@@ -7,7 +7,7 @@
 #include "CADacomb/Scene/SceneGraph/Port/OriginPort.h"
 #include "Geometry/Triangulation/Attributes/FaceValuesTargetPort.h"
 #include "Physics/CollisionShape/CollisionShapeTargetPort.h"
-#include "Physics/PhysicsTargetPort.h"
+#include "Physics/SoftBody/SoftBodyTargetPort.h"
 #include "Animation/Skinning/SkinningTargetPort.h"
 #include "Resources/Material/MaterialTargetPort.h"
 #include "Resources/Texture/TextureTargetPort.h"
@@ -33,7 +33,7 @@ TriangulationAsset::TriangulationAsset()
     addPort(std::make_unique<TextureTargetPort>());
     addPort(std::make_unique<UVTargetPort>());
     addPort(std::make_unique<FaceValuesTargetPort>());
-    addPort(std::make_unique<PhysicsTargetPort>());
+    addPort(std::make_unique<SoftBodyTargetPort>());
     addPort(std::make_unique<CollisionShapeTargetPort>());
     addPort(std::make_unique<SkinningTargetPort>());
     syncPortMetrics();
@@ -74,10 +74,6 @@ void TriangulationAsset::syncPortMetrics()
         else if (auto skinPort = std::dynamic_pointer_cast<SkinningTargetPort>(port))
         {
             skinPort->setVertexCount(vertexCount);
-        }
-        else if (auto physPort = std::dynamic_pointer_cast<PhysicsTargetPort>(port))
-        {
-            physPort->setSupportsSoftBody(true);
         }
     }
 }

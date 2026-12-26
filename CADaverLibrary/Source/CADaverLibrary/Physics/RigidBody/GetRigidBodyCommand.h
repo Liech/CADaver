@@ -3,7 +3,7 @@
 #include "CADacomb/Core/Util/GUID.h"
 #include "Core/Execution/Command.h"
 
-// Command to query properties of a RigidBodyResource.
+// Command to query properties of a RigidBodyAsset.
 class GetRigidBodyCommand : public Command
 {
   public:

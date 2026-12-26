@@ -2,7 +2,7 @@
 
 #include "Core/Snapshot/AssetDetailsCollector.h"
 
-// Collects lightweight static flag details for RigidBodyResource.
+// Collects lightweight static flag details for RigidBodyAsset.
 class RigidBodyDetailsCollector : public AssetDetailsCollector
 {
   public:

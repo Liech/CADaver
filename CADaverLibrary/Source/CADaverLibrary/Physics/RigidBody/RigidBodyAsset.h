@@ -4,18 +4,17 @@
 
 #include <string>
 
-// Headless physics resource providing 1:1 rigid body properties via a PhysicsSourcePort.
-class RigidBodyResource : public Asset
+// SceneGraph node representing a physical rigid body that collects CollisionShape-linked assets in its attached subtree.
+class RigidBodyAsset : public Asset
 {
   public:
-    RigidBodyResource();
-    explicit RigidBodyResource(bool isStatic);
-    virtual ~RigidBodyResource();
+    RigidBodyAsset();
+    explicit RigidBodyAsset(bool isStatic);
+    virtual ~RigidBodyAsset();
 
     std::string getType() const override;
     std::string getDescription() const override;
     size_t      getSizeInBytes() const override;
-    bool        hasVisualRepresentation() const override;
 
     bool isStatic() const;
     void setStatic(bool isStatic);
@@ -24,5 +23,7 @@ class RigidBodyResource : public Asset
     void           fromJson(const nlohmann::json& json, const CADacomb::ResourceStore& resourceStore) override;
 
   private:
+    void initializePorts();
+
     bool staticBody = false;
 };

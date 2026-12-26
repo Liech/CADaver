@@ -239,7 +239,8 @@ bool StepTimeCommand::hasLinkedSoftBody(const Project& project, const CADacomb::
 #include "Geometry/Cad/CadAsset.h"
 #include "Geometry/Voxel/VoxelAsset1Bit.h"
 #include "Physics/Joint/JointAsset.h"
-#include "Physics/RigidBody/RigidBodyResource.h"
+#include "Physics/CollisionShape/CollisionShapeResource.h"
+#include "Physics/RigidBody/RigidBodyAsset.h"
 #include "Core/Execution/GatedDatabase.h"
 #include "Core/Execution/UndoStack.h"
 #include "Core/Utility/MatrixJson.h"
@@ -252,6 +253,88 @@ TEST_CASE("StepTimeCommand/MergedInteractiveRunMatchesSingleHeadlessCommand")
 {
     auto setupScene = [](GatedDatabase& db, std::string& floorGuidOut, std::string& cubeGuidOut)
     {
+        std::string shapeGuid = db.execute({
+                                    {        "type", "CreateCollisionShape" },
+                                    {     "version",                      1 },
+                                    {        "name",        "ColliderShape" },
+                                    {    "friction",                    0.2 },
+                                    { "restitution",                    0.0 }
+                                  })["asset"]
+                                  .asString();
+
+        auto attachWithRigidBody = [&](const std::string& geomGuid, const std::string& rbName, bool isStatic, const glm::dmat4& worldTf) -> std::string
+        {
+            std::string rbGuid = db.execute({
+                                   {     "type", "CreateRigidBody" },
+                                   {  "version",                 1 },
+                                   {     "name",            rbName },
+                                   { "isStatic",          isStatic }
+                                 })["asset"]
+                                   .asString();
+
+            nlohmann::json rbConns = db.execute({
+                                                  {    "type", "GetNodeConnections" },
+                                                  { "version",                    1 },
+                                                  {    "node",               rbGuid }
+                                                })
+                                       .toJson();
+            db.execute({
+              {        "type",                               "UpdateConnectionLocalOffset" },
+              {     "version",                                                           1 },
+              {  "connection", rbConns.at("connections")[0].at("Id").get<std::string>() },
+              { "localOffset",                                  MatrixJson::toJson(worldTf) }
+            });
+
+            nlohmann::json rbPorts = db.execute({
+                                                  {    "type", "GetNodePorts" },
+                                                  { "version",              1 },
+                                                  {    "node",         rbGuid }
+                                                })
+                                       .toJson();
+            std::string childrenPortId = rbPorts.at("ports")[1].at("Id").get<std::string>();
+
+            nlohmann::json geomConns = db.execute({
+                                                    {    "type", "GetNodeConnections" },
+                                                    { "version",                    1 },
+                                                    {    "node",             geomGuid }
+                                                  })
+                                         .toJson();
+            db.execute({
+              {       "type",                                  "DisconnectPortConnection" },
+              {    "version",                                                           1 },
+              { "connection", geomConns.at("connections")[0].at("Id").get<std::string>() }
+            });
+            db.execute({
+              {    "type", "ConnectNodeToPort" },
+              { "version",                   1 },
+              {    "port",      childrenPortId },
+              {    "node",            geomGuid },
+              {    "mode",            "Attach" }
+            });
+
+            nlohmann::json geomPorts = db.execute({
+                                                    {    "type", "GetNodePorts" },
+                                                    { "version",              1 },
+                                                    {    "node",       geomGuid }
+                                                  })
+                                         .toJson();
+            for (const nlohmann::json& p : geomPorts.at("ports"))
+            {
+                if (p.at("ClassName").get<std::string>() == "CollisionShapeTargetPort")
+                {
+                    db.execute({
+                      {    "type",            "ConnectNodeToPort" },
+                      { "version",                              1 },
+                      {    "port", p.at("Id").get<std::string>() },
+                      {    "node",                      shapeGuid },
+                      {    "mode",                         "Link" }
+                    });
+                    break;
+                }
+            }
+            return rbGuid;
+        };
+
         Polyglot::Node floorRes = db.execute({
           {      "type", "GenerateBox" },
           {   "version",             1 },
@@ -260,56 +343,14 @@ TEST_CASE("StepTimeCommand/MergedInteractiveRunMatchesSingleHeadlessCommand")
           {     "depth",          20.0 },
           {    "height",           1.0 }
         });
-        floorGuidOut            = floorRes["assetGuid"].asString();
-
-        glm::dmat4     floorTf    = glm::translate(glm::dmat4(1.0), glm::dvec3(0.0, -1.0, 0.0));
-        nlohmann::json floorConns = db.execute({
-                                                 {    "type", "GetNodeConnections" },
-                                                 { "version",                    1 },
-                                                 {    "node",         floorGuidOut }
-        })
-                                      .toJson();
-        db.execute({
-          {        "type",                               "UpdateConnectionLocalOffset" },
-          {     "version",                                                           1 },
-          {  "connection", floorConns.at("connections")[0].at("Id").get<std::string>() },
-          { "localOffset",                                 MatrixJson::toJson(floorTf) }
-        });
-        db.execute({
-          {     "type", "CreateRigidBody" },
-          {  "version",                 1 },
-          {     "name",       "RigidBody" },
-          { "isStatic",              true },
-          {   "target",      floorGuidOut }
-        });
+        floorGuidOut = attachWithRigidBody(floorRes["assetGuid"].asString(), "FloorRB", true, glm::translate(glm::dmat4(1.0), glm::dvec3(0.0, -1.0, 0.0)));
 
         Polyglot::Node cubeRes = db.execute({
           {      "type", "GenerateCube" },
           {   "version",              1 },
           { "assetName",         "cube" }
         });
-        cubeGuidOut            = cubeRes["assetGuid"].asString();
-
-        glm::dmat4     cubeTf    = glm::translate(glm::dmat4(1.0), glm::dvec3(0.0, 3.0, 0.0));
-        nlohmann::json cubeConns = db.execute({
-                                                {    "type", "GetNodeConnections" },
-                                                { "version",                    1 },
-                                                {    "node",          cubeGuidOut }
-        })
-                                     .toJson();
-        db.execute({
-          {        "type",                              "UpdateConnectionLocalOffset" },
-          {     "version",                                                          1 },
-          {  "connection", cubeConns.at("connections")[0].at("Id").get<std::string>() },
-          { "localOffset",                                 MatrixJson::toJson(cubeTf) }
-        });
-        db.execute({
-          {     "type", "CreateRigidBody" },
-          {  "version",                 1 },
-          {     "name",       "RigidBody" },
-          { "isStatic",             false },
-          {   "target",       cubeGuidOut }
-        });
+        cubeGuidOut = attachWithRigidBody(cubeRes["assetGuid"].asString(), "CubeRB", false, glm::translate(glm::dmat4(1.0), glm::dvec3(0.0, 3.0, 0.0)));
     };
 
     GatedDatabase interactiveDb;
@@ -401,6 +442,26 @@ TEST_CASE("StepTimeCommand/MergedInteractiveRunMatchesSingleHeadlessCommand")
 TEST_CASE("StepTimeCommand/CadAssetRigidBodySimulation")
 {
     Database db;
+    auto     graph    = db.getProject().getSceneGraph().lock();
+    auto     shapeRes = std::make_shared<CollisionShapeResource>();
+    db.getProject().addAsset(shapeRes);
+
+    auto wrapRigidBody = [&](const std::shared_ptr<Asset>& geomAsset, bool isStatic, const glm::dmat4& worldTf) -> std::shared_ptr<RigidBodyAsset>
+    {
+        auto rb = std::make_shared<RigidBodyAsset>(isStatic);
+        db.getProject().addAsset(rb);
+        db.getProject().setAssetTransformation(rb->getId(), worldTf);
+        REQUIRE(db.getProject().linkResource(geomAsset->getId(), shapeRes->getId(), "CollisionShape"));
+        graph->disconnect(graph->getParentAttachment(geomAsset->getId()).lock()->getId());
+        CADacomb::SceneGraph::PortConnection attach;
+        attach.setMode(CADacomb::SceneGraph::ConnectionMode::Attach);
+        attach.setParentNodeId(rb->getId());
+        attach.setParentPortId(rb->getPorts()[1]->getId());
+        attach.setChildNodeId(geomAsset->getId());
+        attach.setChildPortId(geomAsset->getPorts()[0]->getId());
+        REQUIRE(graph->connect(attach));
+        return rb;
+    };
 
     CADacomb::CAD::KernelSm kernel;
     auto                    floorSolid = kernel.getShapeBuilder().createBox(glm::dvec3(-10.0, -0.5, -10.0), glm::dvec3(20.0, 1.0, 20.0));
@@ -408,28 +469,14 @@ TEST_CASE("StepTimeCommand/CadAssetRigidBodySimulation")
     floorAsset->setName("CadFloor");
     floorAsset->setCadShape(std::shared_ptr<CADacomb::CAD::Shape>(std::move(floorSolid)));
     db.getProject().addAsset(floorAsset);
-    db.getProject().setAssetTransformation(floorAsset->getId(), glm::translate(glm::dmat4(1.0), glm::dvec3(0.0, -1.0, 0.0)));
-    CreateRigidBodyCommand floorRbCmd;
-    floorRbCmd.setInput({
-      {     "name",                      "FloorRB" },
-      { "isStatic",                           true },
-      {   "target", floorAsset->getId().toString() }
-    });
-    floorRbCmd.execute(db);
+    wrapRigidBody(floorAsset, true, glm::translate(glm::dmat4(1.0), glm::dvec3(0.0, -1.0, 0.0)));
 
     auto boxSolid = kernel.getShapeBuilder().createBox(glm::dvec3(-0.5, -0.5, -0.5), glm::dvec3(1.0, 1.0, 1.0));
     auto boxAsset = std::make_shared<CadAsset>();
     boxAsset->setName("CadBox");
     boxAsset->setCadShape(std::shared_ptr<CADacomb::CAD::Shape>(std::move(boxSolid)));
     db.getProject().addAsset(boxAsset);
-    db.getProject().setAssetTransformation(boxAsset->getId(), glm::translate(glm::dmat4(1.0), glm::dvec3(0.0, 3.0, 0.0)));
-    CreateRigidBodyCommand boxRbCmd;
-    boxRbCmd.setInput({
-      {     "name",                      "BoxRB" },
-      { "isStatic",                        false },
-      {   "target", boxAsset->getId().toString() }
-    });
-    boxRbCmd.execute(db);
+    wrapRigidBody(boxAsset, false, glm::translate(glm::dmat4(1.0), glm::dvec3(0.0, 3.0, 0.0)));
 
     StepTimeCommand stepCmd;
     stepCmd.setInput({
@@ -448,6 +495,26 @@ TEST_CASE("StepTimeCommand/CadAssetRigidBodySimulation")
 TEST_CASE("StepTimeCommand/VoxelAssetSVORigidBodyAndDynamicChange")
 {
     Database db;
+    auto     graph    = db.getProject().getSceneGraph().lock();
+    auto     shapeRes = std::make_shared<CollisionShapeResource>();
+    db.getProject().addAsset(shapeRes);
+
+    auto wrapRigidBody = [&](const std::shared_ptr<Asset>& geomAsset, bool isStatic, const glm::dmat4& worldTf) -> std::shared_ptr<RigidBodyAsset>
+    {
+        auto rb = std::make_shared<RigidBodyAsset>(isStatic);
+        db.getProject().addAsset(rb);
+        db.getProject().setAssetTransformation(rb->getId(), worldTf);
+        REQUIRE(db.getProject().linkResource(geomAsset->getId(), shapeRes->getId(), "CollisionShape"));
+        graph->disconnect(graph->getParentAttachment(geomAsset->getId()).lock()->getId());
+        CADacomb::SceneGraph::PortConnection attach;
+        attach.setMode(CADacomb::SceneGraph::ConnectionMode::Attach);
+        attach.setParentNodeId(rb->getId());
+        attach.setParentPortId(rb->getPorts()[1]->getId());
+        attach.setChildNodeId(geomAsset->getId());
+        attach.setChildPortId(geomAsset->getPorts()[0]->getId());
+        REQUIRE(graph->connect(attach));
+        return rb;
+    };
 
     auto floorSvo = std::make_unique<CADacomb::SVO<bool>>(16, false);
     for (int x = 0; x < 16; x++)
@@ -462,13 +529,7 @@ TEST_CASE("StepTimeCommand/VoxelAssetSVORigidBodyAndDynamicChange")
     floorAsset->setSVO(std::move(floorSvo));
     floorAsset->setAABB(CADacomb::AABB3(glm::dvec3(-8.0, -8.0, -8.0), glm::dvec3(8.0, 8.0, 8.0)));
     db.getProject().addAsset(floorAsset);
-    CreateRigidBodyCommand floorRbCmd;
-    floorRbCmd.setInput({
-      {     "name",                      "FloorRB" },
-      { "isStatic",                           true },
-      {   "target", floorAsset->getId().toString() }
-    });
-    floorRbCmd.execute(db);
+    wrapRigidBody(floorAsset, true, glm::dmat4(1.0));
 
     auto blockSvo   = std::make_unique<CADacomb::SVO<bool>>(4, true);
     auto blockAsset = std::make_shared<VoxelAsset1Bit>();
@@ -476,14 +537,7 @@ TEST_CASE("StepTimeCommand/VoxelAssetSVORigidBodyAndDynamicChange")
     blockAsset->setSVO(std::move(blockSvo));
     blockAsset->setAABB(CADacomb::AABB3(glm::dvec3(-0.5, -0.5, -0.5), glm::dvec3(0.5, 0.5, 0.5)));
     db.getProject().addAsset(blockAsset);
-    db.getProject().setAssetTransformation(blockAsset->getId(), glm::translate(glm::dmat4(1.0), glm::dvec3(0.0, 2.0, 0.0)));
-    CreateRigidBodyCommand blockRbCmd;
-    blockRbCmd.setInput({
-      {     "name",                      "BlockRB" },
-      { "isStatic",                          false },
-      {   "target", blockAsset->getId().toString() }
-    });
-    blockRbCmd.execute(db);
+    wrapRigidBody(blockAsset, false, glm::translate(glm::dmat4(1.0), glm::dvec3(0.0, 2.0, 0.0)));
 
     CADacomb::GUID sessionGuid = CADacomb::GUID::random();
 
@@ -524,6 +578,26 @@ TEST_CASE("StepTimeCommand/VoxelAssetSVORigidBodyAndDynamicChange")
 TEST_CASE("StepTimeCommand/SteppedMultiLeafSVOTerrainCollision")
 {
     Database db;
+    auto     graph    = db.getProject().getSceneGraph().lock();
+    auto     shapeRes = std::make_shared<CollisionShapeResource>();
+    db.getProject().addAsset(shapeRes);
+
+    auto wrapRigidBody = [&](const std::shared_ptr<Asset>& geomAsset, bool isStatic, const glm::dmat4& worldTf) -> std::shared_ptr<RigidBodyAsset>
+    {
+        auto rb = std::make_shared<RigidBodyAsset>(isStatic);
+        db.getProject().addAsset(rb);
+        db.getProject().setAssetTransformation(rb->getId(), worldTf);
+        REQUIRE(db.getProject().linkResource(geomAsset->getId(), shapeRes->getId(), "CollisionShape"));
+        graph->disconnect(graph->getParentAttachment(geomAsset->getId()).lock()->getId());
+        CADacomb::SceneGraph::PortConnection attach;
+        attach.setMode(CADacomb::SceneGraph::ConnectionMode::Attach);
+        attach.setParentNodeId(rb->getId());
+        attach.setParentPortId(rb->getPorts()[1]->getId());
+        attach.setChildNodeId(geomAsset->getId());
+        attach.setChildPortId(geomAsset->getPorts()[0]->getId());
+        REQUIRE(graph->connect(attach));
+        return rb;
+    };
 
     auto terrainSvo = std::make_unique<CADacomb::SVO<bool>>(32, false);
     for (int x = 0; x < 32; x++)
@@ -542,13 +616,7 @@ TEST_CASE("StepTimeCommand/SteppedMultiLeafSVOTerrainCollision")
     terrainAsset->setSVO(std::move(terrainSvo));
     terrainAsset->setAABB(CADacomb::AABB3(glm::dvec3(-16.0, -16.0, -16.0), glm::dvec3(16.0, 16.0, 16.0)));
     db.getProject().addAsset(terrainAsset);
-    CreateRigidBodyCommand terrainRbCmd;
-    terrainRbCmd.setInput({
-      {     "name",                      "TerrainRB" },
-      { "isStatic",                             true },
-      {   "target", terrainAsset->getId().toString() }
-    });
-    terrainRbCmd.execute(db);
+    wrapRigidBody(terrainAsset, true, glm::dmat4(1.0));
 
     auto fallingSvo = std::make_unique<CADacomb::SVO<bool>>(8, false);
     for (int x = 1; x < 7; x++)
@@ -569,14 +637,7 @@ TEST_CASE("StepTimeCommand/SteppedMultiLeafSVOTerrainCollision")
     fallingAsset->setSVO(std::move(fallingSvo));
     fallingAsset->setAABB(CADacomb::AABB3(glm::dvec3(-2.0, -2.0, -2.0), glm::dvec3(2.0, 2.0, 2.0)));
     db.getProject().addAsset(fallingAsset);
-    db.getProject().setAssetTransformation(fallingAsset->getId(), glm::translate(glm::dmat4(1.0), glm::dvec3(0.0, 2.0, 0.0)));
-    CreateRigidBodyCommand fallingRbCmd;
-    fallingRbCmd.setInput({
-      {     "name",                      "FallingRB" },
-      { "isStatic",                            false },
-      {   "target", fallingAsset->getId().toString() }
-    });
-    fallingRbCmd.execute(db);
+    wrapRigidBody(fallingAsset, false, glm::translate(glm::dmat4(1.0), glm::dvec3(0.0, 2.0, 0.0)));
 
     StepTimeCommand stepCmd;
     stepCmd.setInput({
@@ -594,19 +655,27 @@ TEST_CASE("StepTimeCommand/SteppedMultiLeafSVOTerrainCollision")
 TEST_CASE("StepTimeCommand/SoftBodyDeformationUndoRedoAndMerge")
 {
     Database db;
+    auto     graph    = db.getProject().getSceneGraph().lock();
+    auto     shapeRes = std::make_shared<CollisionShapeResource>();
+    db.getProject().addAsset(shapeRes);
+
+    auto floorBody = std::make_shared<RigidBodyAsset>(true);
+    db.getProject().addAsset(floorBody);
+    db.getProject().setAssetTransformation(floorBody->getId(), glm::translate(glm::dmat4(1.0), glm::dvec3(-10.0, -1.0, -10.0)));
 
     auto floorAsset = std::make_shared<TriangulationAsset>();
     floorAsset->setName("Floor");
     floorAsset->setTriangulation(std::make_unique<CADacomb::Triangulation>(CADacomb::BaseShapeGenerator::box(20.0f, 1.0f, 20.0f)));
     db.getProject().addAsset(floorAsset);
-    db.getProject().setAssetTransformation(floorAsset->getId(), glm::translate(glm::dmat4(1.0), glm::dvec3(-10.0, -1.0, -10.0)));
-    CreateRigidBodyCommand floorRbCmd;
-    floorRbCmd.setInput({
-      {     "name",                      "FloorRB" },
-      { "isStatic",                           true },
-      {   "target", floorAsset->getId().toString() }
-    });
-    floorRbCmd.execute(db);
+    REQUIRE(db.getProject().linkResource(floorAsset->getId(), shapeRes->getId(), "CollisionShape"));
+    graph->disconnect(graph->getParentAttachment(floorAsset->getId()).lock()->getId());
+    CADacomb::SceneGraph::PortConnection floorAttach;
+    floorAttach.setMode(CADacomb::SceneGraph::ConnectionMode::Attach);
+    floorAttach.setParentNodeId(floorBody->getId());
+    floorAttach.setParentPortId(floorBody->getPorts()[1]->getId());
+    floorAttach.setChildNodeId(floorAsset->getId());
+    floorAttach.setChildPortId(floorAsset->getPorts()[0]->getId());
+    REQUIRE(graph->connect(floorAttach));
 
     auto       softAsset = std::make_shared<TriangulationAsset>();
     glm::dmat4 initialTf = glm::translate(glm::dmat4(1.0), glm::dvec3(0.0, 1.8, 0.0));
@@ -676,27 +745,35 @@ TEST_CASE("StepTimeCommand/SoftBodyDeformationUndoRedoAndMerge")
 TEST_CASE("StepTimeCommand/AttachedJointChainUndoRedoPreservesTransforms")
 {
     Database db;
+    auto     graph    = db.getProject().getSceneGraph().lock();
+    auto     shapeRes = std::make_shared<CollisionShapeResource>();
+    db.getProject().addAsset(shapeRes);
+
+    auto anchorBody = std::make_shared<RigidBodyAsset>(true);
+    db.getProject().addAsset(anchorBody);
+    glm::dmat4 anchorWorldInitial = glm::translate(glm::dmat4(1.0), glm::dvec3(2.0, 4.0, -1.0));
+    REQUIRE(db.getProject().setAssetTransformation(anchorBody->getId(), anchorWorldInitial));
 
     auto anchor = std::make_shared<TriangulationAsset>();
     anchor->setName("Anchor");
     anchor->setTriangulation(std::make_unique<CADacomb::Triangulation>(CADacomb::BaseShapeGenerator::box(1.0f, 1.0f, 1.0f)));
     db.getProject().addAsset(anchor);
-    glm::dmat4 anchorWorldInitial = glm::translate(glm::dmat4(1.0), glm::dvec3(2.0, 4.0, -1.0));
-    REQUIRE(db.getProject().setAssetTransformation(anchor->getId(), anchorWorldInitial));
-    CreateRigidBodyCommand anchorRbCmd;
-    anchorRbCmd.setInput({
-      {     "name",                 "AnchorRB" },
-      { "isStatic",                       true },
-      {   "target", anchor->getId().toString() }
-    });
-    anchorRbCmd.execute(db);
+    REQUIRE(db.getProject().linkResource(anchor->getId(), shapeRes->getId(), "CollisionShape"));
+    graph->disconnect(graph->getParentAttachment(anchor->getId()).lock()->getId());
+    CADacomb::SceneGraph::PortConnection anchorAttach;
+    anchorAttach.setMode(CADacomb::SceneGraph::ConnectionMode::Attach);
+    anchorAttach.setParentNodeId(anchorBody->getId());
+    anchorAttach.setParentPortId(anchorBody->getPorts()[1]->getId());
+    anchorAttach.setChildNodeId(anchor->getId());
+    anchorAttach.setChildPortId(anchor->getPorts()[0]->getId());
+    REQUIRE(graph->connect(anchorAttach));
 
     CreateJointCommand jointCmd;
     jointCmd.setInput({
-      {      "name",               "HingeJoint" },
-      {    "preset",                    "Hinge" },
-      { "swingType",                     "Cone" },
-      {    "parent", anchor->getId().toString() }
+      {      "name",                   "HingeJoint" },
+      {    "preset",                        "Hinge" },
+      { "swingType",                         "Cone" },
+      {    "parent", anchorBody->getId().toString() }
     });
     nlohmann::json              jointRes   = jointCmd.execute(db).toJson();
     CADacomb::GUID              jointGuid  = CADacomb::GUID(jointRes.at("asset").get<std::string>());
@@ -705,28 +782,32 @@ TEST_CASE("StepTimeCommand/AttachedJointChainUndoRedoPreservesTransforms")
     glm::dmat4 jointLocalInitial = glm::translate(glm::dmat4(1.0), glm::dvec3(0.5, -0.5, 0.0));
     REQUIRE(db.getProject().setAssetTransformation(jointAsset->getId(), jointLocalInitial));
 
-    auto arm = std::make_shared<TriangulationAsset>();
-    arm->setName("Arm");
-    arm->setTriangulation(std::make_unique<CADacomb::Triangulation>(CADacomb::BaseShapeGenerator::box(1.0f, 1.0f, 1.0f)));
-    db.getProject().addAsset(arm);
-    auto graph = db.getProject().getSceneGraph().lock();
-    graph->disconnect(graph->getParentAttachment(arm->getId()).lock()->getId());
+    auto armBody = std::make_shared<RigidBodyAsset>(false);
+    db.getProject().addAsset(armBody);
+    graph->disconnect(graph->getParentAttachment(armBody->getId()).lock()->getId());
     CADacomb::SceneGraph::PortConnection jointToArm;
     jointToArm.setMode(CADacomb::SceneGraph::ConnectionMode::Attach);
     jointToArm.setParentNodeId(jointAsset->getId());
     jointToArm.setParentPortId(jointAsset->getPorts()[1]->getId());
     glm::dmat4 armLocalInitial = glm::translate(glm::dmat4(1.0), glm::dvec3(2.0, 0.0, 0.0));
     jointToArm.setLocalOffset(armLocalInitial);
-    jointToArm.setChildNodeId(arm->getId());
-    jointToArm.setChildPortId(arm->getPorts()[0]->getId());
+    jointToArm.setChildNodeId(armBody->getId());
+    jointToArm.setChildPortId(armBody->getPorts()[0]->getId());
     REQUIRE(graph->connect(jointToArm));
-    CreateRigidBodyCommand armRbCmd;
-    armRbCmd.setInput({
-      {     "name",                 "ArmRB" },
-      { "isStatic",                   false },
-      {   "target", arm->getId().toString() }
-    });
-    armRbCmd.execute(db);
+
+    auto arm = std::make_shared<TriangulationAsset>();
+    arm->setName("Arm");
+    arm->setTriangulation(std::make_unique<CADacomb::Triangulation>(CADacomb::BaseShapeGenerator::box(1.0f, 1.0f, 1.0f)));
+    db.getProject().addAsset(arm);
+    REQUIRE(db.getProject().linkResource(arm->getId(), shapeRes->getId(), "CollisionShape"));
+    graph->disconnect(graph->getParentAttachment(arm->getId()).lock()->getId());
+    CADacomb::SceneGraph::PortConnection armAttach;
+    armAttach.setMode(CADacomb::SceneGraph::ConnectionMode::Attach);
+    armAttach.setParentNodeId(armBody->getId());
+    armAttach.setParentPortId(armBody->getPorts()[1]->getId());
+    armAttach.setChildNodeId(arm->getId());
+    armAttach.setChildPortId(arm->getPorts()[0]->getId());
+    REQUIRE(graph->connect(armAttach));
 
     glm::dmat4 jointWorldInitial = jointAsset->getWorldTransform();
     glm::dmat4 armWorldInitial   = arm->getWorldTransform();

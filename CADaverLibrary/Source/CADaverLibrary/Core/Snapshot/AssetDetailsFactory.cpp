@@ -82,7 +82,7 @@ void AssetDetailsFactory::registerBuiltins()
     registerCollector("MaterialResource", []() { return std::make_unique<MaterialDetailsCollector>(); });
     registerCollector("FaceValuesResource", []() { return std::make_unique<FaceValuesDetailsCollector>(); });
     registerCollector("CollisionShapeResource", []() { return std::make_unique<CollisionShapeDetailsCollector>(); });
-    registerCollector("RigidBodyResource", []() { return std::make_unique<RigidBodyDetailsCollector>(); });
+    registerCollector("RigidBody", []() { return std::make_unique<RigidBodyDetailsCollector>(); });
     registerCollector("SoftBodyResource", []() { return std::make_unique<SoftBodyDetailsCollector>(); });
     registerCollector("TextureResource", []() { return std::make_unique<TextureResourceDetailsCollector>(); });
     registerCollector("TriangulationSkinningResource", []() { return std::make_unique<TriangulationSkinningDetailsCollector>(); });

@@ -30,7 +30,8 @@
 #include "Geometry/Triangulation/Attributes/FaceValuesSourcePort.h"
 #include "Physics/CollisionShape/CollisionShapeSourcePort.h"
 #include "Physics/CollisionShape/CollisionShapeTargetPort.h"
-#include "Physics/PhysicsSourcePort.h"
+#include "Physics/SoftBody/SoftBodySourcePort.h"
+#include "Physics/SoftBody/SoftBodyTargetPort.h"
 #include "Animation/SkeletonSourcePort.h"
 #include "Animation/Skinning/SkinningSourcePort.h"
 #include "Resources/TextNote/TextSourcePort.h"
@@ -40,7 +41,6 @@
 #include "Resources/ColorTable/ColorTableTargetPort.h"
 #include "Resources/Material/MaterialTargetPort.h"
 #include "Geometry/Triangulation/Attributes/FaceValuesTargetPort.h"
-#include "Physics/PhysicsTargetPort.h"
 #include "Animation/SkeletonTargetPort.h"
 #include "Animation/Skinning/SkinningTargetPort.h"
 #include "Resources/Texture/TextureTargetPort.h"
@@ -62,8 +62,8 @@ void CadaverPorts::registerPorts()
                        factory.registerPort("TextureSourcePort", []() { return std::make_unique<TextureSourcePort>(); });
                        factory.registerPort("TextureTargetPort", []() { return std::make_unique<TextureTargetPort>(); });
                        factory.registerPort("TextSourcePort", []() { return std::make_unique<TextSourcePort>(); });
-                       factory.registerPort("PhysicsSourcePort", []() { return std::make_unique<PhysicsSourcePort>(); });
-                       factory.registerPort("PhysicsTargetPort", []() { return std::make_unique<PhysicsTargetPort>(); });
+                       factory.registerPort("SoftBodySourcePort", []() { return std::make_unique<SoftBodySourcePort>(); });
+                       factory.registerPort("SoftBodyTargetPort", []() { return std::make_unique<SoftBodyTargetPort>(); });
                        factory.registerPort("CollisionShapeSourcePort", []() { return std::make_unique<CollisionShapeSourcePort>(); });
                        factory.registerPort("CollisionShapeTargetPort", []() { return std::make_unique<CollisionShapeTargetPort>(); });
                        factory.registerPort("UVSourcePort", []() { return std::make_unique<UVSourcePort>(); });
@@ -109,7 +109,7 @@ CADacomb::SceneGraph::PortColorRegistry CadaverPorts::createPortColorRegistry()
     CADacomb::SceneGraph::PortColorRegistry registry;
     registry.registerColor("Texture", glm::u8vec4(199, 199, 41, 255));
     registry.registerColor("Text", glm::u8vec4(112, 178, 255, 255));
-    registry.registerColor("Physics", glm::u8vec4(235, 110, 52, 255));
+    registry.registerColor("SoftBody", glm::u8vec4(235, 110, 52, 255));
     registry.registerColor("CollisionShape", glm::u8vec4(235, 130, 62, 255));
     registry.registerColor("UV", glm::u8vec4(99, 99, 199, 255));
     registry.registerColor("FaceValues", glm::u8vec4(214, 112, 180, 255));

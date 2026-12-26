@@ -5,7 +5,7 @@
 
 #include <string>
 
-// Small window for configuring a RigidBodyResource in the project.
+// Small window for configuring a RigidBodyAsset in the project.
 class RigidBodyEditWindow : public Window
 {
   public:

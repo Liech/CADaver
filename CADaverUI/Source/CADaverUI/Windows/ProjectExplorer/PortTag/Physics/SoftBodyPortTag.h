@@ -4,17 +4,12 @@
 
 #include <memory>
 
-namespace CADacomb::SceneGraph
-{
-    class Port;
-}
-
-// PortTag specialization for Physics ports providing RigidBody and SoftBody creation actions.
-class PhysicsPortTag : public PortTag
+// PortTag specialization for SoftBody link ports with context menu action to create and link a SoftBodyResource.
+class SoftBodyPortTag : public PortTag
 {
   public:
-    explicit PhysicsPortTag(const std::shared_ptr<CADacomb::SceneGraph::Port>& port, GatedDatabase& gatedDatabase, const ProjectSnapshot& snapshot);
-    virtual ~PhysicsPortTag();
+    explicit SoftBodyPortTag(const std::shared_ptr<CADacomb::SceneGraph::Port>& port, GatedDatabase& gatedDatabase, const ProjectSnapshot& snapshot);
+    virtual ~SoftBodyPortTag();
 
     bool                                 isAttachPort() const override;
     CADacomb::SceneGraph::ConnectionMode getConnectionMode() const override;

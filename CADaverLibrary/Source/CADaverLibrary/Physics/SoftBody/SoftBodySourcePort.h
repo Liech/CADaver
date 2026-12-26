@@ -2,12 +2,12 @@
 
 #include "CADacomb/Scene/SceneGraph/Port/Port.h"
 
-// Female zero-dimensional Physics port accepting a single 1:1 Link connection from a physics resource.
-class PhysicsTargetPort : public CADacomb::SceneGraph::Port
+// Male zero-dimensional SoftBody port providing a 1:1 Link connection from a SoftBodyResource.
+class SoftBodySourcePort : public CADacomb::SceneGraph::Port
 {
   public:
-    PhysicsTargetPort();
-    virtual ~PhysicsTargetPort();
+    SoftBodySourcePort();
+    virtual ~SoftBodySourcePort();
 
     std::string                      getClassName() const override;
     std::string                      getType() const override;
@@ -17,10 +17,4 @@ class PhysicsTargetPort : public CADacomb::SceneGraph::Port
     size_t                           getMaxLinks() const override;
     bool                             isRoadblock() const override;
     glm::dmat4                       portToMatrix(const std::vector<double>& parameters) const override;
-
-    bool getSupportsSoftBody() const;
-    void setSupportsSoftBody(bool supports);
-
-  private:
-    bool supportsSoftBody = false;
 };

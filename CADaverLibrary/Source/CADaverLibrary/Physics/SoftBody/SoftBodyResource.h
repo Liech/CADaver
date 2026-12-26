@@ -5,7 +5,7 @@
 
 #include <string>
 
-// Headless physics resource providing 1:1 soft body properties via a PhysicsSourcePort.
+// Headless physics resource providing 1:1 soft body properties via a SoftBodySourcePort.
 class SoftBodyResource : public Asset
 {
   public:
@@ -59,7 +59,6 @@ class SoftBodyResource : public Asset
 
   private:
     void initializePorts();
-    void syncPortMetrics();
 
     CADacomb::Physics::SoftBodyMode modeValue               = CADacomb::Physics::SoftBodyMode::Volumetric;
     double                          massValue               = 1.0;

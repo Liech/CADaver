@@ -4,6 +4,7 @@
 #include "Asset/CurveAssetRenderer.h"
 #include "Asset/JointAssetRenderer.h"
 #include "Asset/NodeAssetRenderer.h"
+#include "Asset/Physics/RigidBodyAssetRenderer.h"
 #include "Asset/Region/BoxRegionAssetRenderer.h"
 #include "Asset/SdfAssetRenderer.h"
 #include "Asset/StepAssetRenderer.h"
@@ -51,6 +52,7 @@ void AssetRenderFactory::registerRenderers()
     registerRenderer("SplitCurve", []() { return std::make_shared<SplitCurveAssetRenderer>(); });
     registerRenderer("Joint", []() { return std::make_shared<JointAssetRenderer>(); });
     registerRenderer("Node", []() { return std::make_shared<NodeAssetRenderer>(); });
+    registerRenderer("RigidBody", []() { return std::make_shared<RigidBodyAssetRenderer>(); });
     registerRenderer("Sdf", []() { return std::make_shared<SdfAssetRenderer>(); });
     registerRenderer("CurveSdf", []() { return std::make_shared<SdfAssetRenderer>(); });
     registerRenderer("Texture", []() { return std::make_shared<TextureAssetRenderer>(); });

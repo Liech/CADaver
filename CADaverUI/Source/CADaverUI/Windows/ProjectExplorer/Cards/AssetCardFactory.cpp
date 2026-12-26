@@ -85,7 +85,7 @@ AssetCardFactory::AssetCardFactory()
     registerCard("Progress",
                  [](const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase, const ProjectSnapshot& snapshot)
                  { return std::make_unique<ProgressAssetCard>(assetGuid, gatedDatabase, snapshot); });
-    registerCard("RigidBodyResource",
+    registerCard("RigidBody",
                  [](const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase, const ProjectSnapshot& snapshot)
                  { return std::make_unique<RigidBodyAssetCard>(assetGuid, gatedDatabase, snapshot); });
     registerCard("Sdf",

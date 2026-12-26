@@ -1,14 +1,13 @@
 ﻿#pragma once
 
-#include "CADacomb/Core/Util/GUID.h"
 #include "Core/Execution/Command.h"
 
 #include <memory>
 #include <string>
 
-class RigidBodyResource;
+class RigidBodyAsset;
 
-// Command to create a new RigidBodyResource and optionally link it 1:1 to a target geometry asset.
+// Command to create a new RigidBodyAsset SceneGraph node in the project.
 class CreateRigidBodyCommand : public Command
 {
   public:
@@ -28,10 +27,7 @@ class CreateRigidBodyCommand : public Command
     virtual size_t getUndoSize() const override;
 
   private:
-    void linkToTarget(Database& database) const;
-
-    std::string                        name;
-    bool                               isStatic = false;
-    CADacomb::GUID                     target;
-    std::shared_ptr<RigidBodyResource> createdAsset;
+    std::string                     name;
+    bool                            isStatic = false;
+    std::shared_ptr<RigidBodyAsset> createdAsset;
 };

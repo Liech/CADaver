@@ -5,7 +5,6 @@
 #include "Windows/Geometry/SimplifyMeshWindow.h"
 
 #include "Core/Execution/GatedDatabase.h"
-#include "Windows/Asset/RigidBodyEditWindow.h"
 #include "Windows/Asset/SoftBodyEditWindow.h"
 #include "Windows/Conversion/Cad/ConvertClusteringToCadWindow.h"
 #include "Windows/Conversion/Cad/ConvertStlToCadWindow.h"
@@ -96,28 +95,6 @@ void TriangulationAssetContextMenu::render(GatedDatabase& gatedDatabase, Windows
             }
         }
         ImGui::EndMenu();
-    }
-
-    if (ImGui::MenuItem("Add RigidBody..."))
-    {
-        nlohmann::json result = gatedDatabase
-                                  .execute({
-                                    {     "type",    "CreateRigidBody" },
-                                    {  "version",                    1 },
-                                    {     "name",          "RigidBody" },
-                                    { "isStatic",                false },
-                                    {   "target", assetGuid.toString() }
-        })
-                                  .toJson();
-        if (result.at("type").get<std::string>() == "CreateRigidBody")
-        {
-            windows.open("RigidBodyEdit");
-            auto editWindow = std::dynamic_pointer_cast<RigidBodyEditWindow>(windows.get("RigidBodyEdit"));
-            if (editWindow)
-            {
-                editWindow->setTarget(CADacomb::GUID(result.at("asset").get<std::string>()));
-            }
-        }
     }
 
     if (ImGui::MenuItem("Add SoftBody..."))

@@ -1,7 +1,7 @@
 ﻿#include "Physics/SoftBody/SoftBodyResource.h"
 #include <cassert>
 
-#include "Physics/PhysicsSourcePort.h"
+#include "Physics/SoftBody/SoftBodySourcePort.h"
 #include <cassert>
 
 #include <cassert>
@@ -47,24 +47,12 @@ std::string SoftBodyResource::getType() const
 
 std::string SoftBodyResource::getDescription() const
 {
-    return "Asset: SoftBodyResource\nPurpose: Soft body physics properties. Provides soft body properties 1:1 to a linked asset via a PhysicsSourcePort.";
+    return "Asset: SoftBodyResource\nPurpose: Soft body physics properties. Provides soft body properties 1:1 to a linked TriangulationAsset via a SoftBodySourcePort.";
 }
 
 void SoftBodyResource::initializePorts()
 {
-    addPort(std::make_unique<PhysicsSourcePort>());
-    syncPortMetrics();
-}
-
-void SoftBodyResource::syncPortMetrics()
-{
-    for (const std::shared_ptr<CADacomb::SceneGraph::Port>& port : getPorts())
-    {
-        if (auto physPort = std::dynamic_pointer_cast<PhysicsSourcePort>(port))
-        {
-            physPort->setRequiresSoftBodySupport(true);
-        }
-    }
+    addPort(std::make_unique<SoftBodySourcePort>());
 }
 
 size_t SoftBodyResource::getSizeInBytes() const
@@ -262,7 +250,6 @@ void SoftBodyResource::fromJson(const nlohmann::json& json, const CADacomb::Reso
     frictionValue           = assetData.at("friction").get<double>();
     restitutionValue        = assetData.at("restitution").get<double>();
     solverIterationsValue   = assetData.at("solverIterations").get<int>();
-    syncPortMetrics();
     markModified();
 }
 
@@ -282,8 +269,8 @@ TEST_CASE("SoftBodyResource/PortsAndJsonRoundTrip")
 
     const std::vector<std::shared_ptr<CADacomb::SceneGraph::Port>>& ports = original.getPorts();
     REQUIRE(ports.size() == 1);
-    CHECK(ports[0]->getClassName() == "PhysicsSourcePort");
-    CHECK(ports[0]->getType() == "Physics");
+    CHECK(ports[0]->getClassName() == "SoftBodySourcePort");
+    CHECK(ports[0]->getType() == "SoftBody");
     CHECK(ports[0]->getGender() == CADacomb::SceneGraph::PortGender::Male);
     CHECK(ports[0]->getMaxLinks() == 1);
 

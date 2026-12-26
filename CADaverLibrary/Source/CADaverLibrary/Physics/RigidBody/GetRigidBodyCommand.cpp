@@ -1,6 +1,6 @@
 ﻿#include "Physics/RigidBody/GetRigidBodyCommand.h"
 
-#include "Physics/RigidBody/RigidBodyResource.h"
+#include "Physics/RigidBody/RigidBodyAsset.h"
 #include "Core/Database/Database.h"
 
 GetRigidBodyCommand::GetRigidBodyCommand() {}
@@ -21,7 +21,7 @@ std::string GetRigidBodyCommand::getDescription() const
 {
     return "Command: GetRigidBody\n"
            "Version: 1\n"
-           "Purpose: Retrieves properties of a RigidBodyResource.\n\n"
+           "Purpose: Retrieves properties of a RigidBodyAsset.\n\n"
            "Input Syntax (JSON):\n"
            "{\n"
            "  \"type\": \"GetRigidBody\",\n"
@@ -45,10 +45,10 @@ void GetRigidBodyCommand::setInput(const Polyglot::Node& input)
 
 Polyglot::Node GetRigidBodyCommand::execute(Database& database)
 {
-    std::shared_ptr<RigidBodyResource> body = std::dynamic_pointer_cast<RigidBodyResource>(database.getProject().getAsset(asset));
+    std::shared_ptr<RigidBodyAsset> body = std::dynamic_pointer_cast<RigidBodyAsset>(database.getProject().getAsset(asset));
     if (!body)
     {
-        return createErrorResponse("AssetNotFound", "RigidBodyResource not found: " + asset.toString());
+        return createErrorResponse("AssetNotFound", "RigidBodyAsset not found: " + asset.toString());
     }
 
     return createResponse({

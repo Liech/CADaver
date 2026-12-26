@@ -3,7 +3,7 @@
 #include "CADacomb/Core/Util/GUID.h"
 #include "Core/Execution/Command.h"
 
-// Command to update properties of a RigidBodyResource.
+// Command to update properties of a RigidBodyAsset.
 class UpdateRigidBodyCommand : public Command
 {
   public:

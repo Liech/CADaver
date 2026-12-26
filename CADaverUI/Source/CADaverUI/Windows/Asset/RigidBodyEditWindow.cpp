@@ -19,9 +19,9 @@ std::string RigidBodyEditWindow::getDescription() const
 {
     return "Window: RigidBodyEdit\n"
            "Title: RigidBody\n"
-           "Purpose: Small dialog for viewing and editing RigidBodyResource instances, including whether the body is static.\n\n"
+           "Purpose: Small dialog for viewing and editing RigidBodyAsset instances, including whether the body is static.\n\n"
            "Parameters:\n"
-           "  - RigidBody: ComboBox selecting the RigidBodyResource within the project\n"
+           "  - RigidBody: ComboBox selecting the RigidBodyAsset within the project\n"
            "  - Static: Checkbox controlling whether the rigid body is static (immovable) or dynamic\n\n"
            "Dispatched Commands: CreateRigidBody, GetRigidBody, UpdateRigidBody, RemoveAsset";
 }
@@ -59,7 +59,7 @@ void RigidBodyEditWindow::render()
         std::vector<nlohmann::json> bodies;
         for (const nlohmann::json& asset : assetsJson.at("assets"))
         {
-            if (asset.at("type").get<std::string>() == "RigidBodyResource")
+            if (asset.at("type").get<std::string>() == "RigidBody")
             {
                 bodies.push_back(asset);
             }
@@ -68,7 +68,7 @@ void RigidBodyEditWindow::render()
         if (bodies.empty())
         {
             ImGui::Spacing();
-            ImGui::TextDisabled("No RigidBody resources in project.");
+            ImGui::TextDisabled("No RigidBody assets in project.");
             ImGui::Spacing();
 
             if (ImGui::Button("New RigidBody", ImVec2(130.0f, 0.0f)))
@@ -81,8 +81,7 @@ void RigidBodyEditWindow::render()
                                                {     "type", "CreateRigidBody" },
                                                {  "version",                 1 },
                                                {     "name",       "RigidBody" },
-                                               { "isStatic",             false },
-                                               {   "target",                "" }
+                                               { "isStatic",             false }
                       })
                                              .toJson();
                       if (res.at("type").get<std::string>() == "CreateRigidBody")

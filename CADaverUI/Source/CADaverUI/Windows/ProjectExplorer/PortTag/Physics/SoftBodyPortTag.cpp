@@ -1,9 +1,8 @@
-﻿#include "Windows/ProjectExplorer/PortTag/PhysicsPortTag.h"
+﻿#include "Windows/ProjectExplorer/PortTag/Physics/SoftBodyPortTag.h"
 
-#include "CADacomb/Scene/SceneGraph/Port/PortGender.h"
 #include "CADacomb/Scene/SceneGraph/Port/Port.h"
+#include "CADacomb/Scene/SceneGraph/Port/PortGender.h"
 #include "Core/Execution/GatedDatabase.h"
-#include "Windows/Asset/RigidBodyEditWindow.h"
 #include "Windows/Asset/SoftBodyEditWindow.h"
 #include "Windows/ProjectExplorer/PortPillRenderer.h"
 #include "Windows/Windows.h"
@@ -12,49 +11,49 @@
 #include <memory>
 #include <nlohmann/json.hpp>
 
-PhysicsPortTag::PhysicsPortTag(const std::shared_ptr<CADacomb::SceneGraph::Port>& port, GatedDatabase& gatedDatabase, const ProjectSnapshot& snapshot)
+SoftBodyPortTag::SoftBodyPortTag(const std::shared_ptr<CADacomb::SceneGraph::Port>& port, GatedDatabase& gatedDatabase, const ProjectSnapshot& snapshot)
   : PortTag(port, gatedDatabase, snapshot)
   , port(port)
 {
 }
 
-PhysicsPortTag::~PhysicsPortTag() {}
+SoftBodyPortTag::~SoftBodyPortTag() {}
 
-bool PhysicsPortTag::isAttachPort() const
+bool SoftBodyPortTag::isAttachPort() const
 {
     return false;
 }
 
-CADacomb::SceneGraph::ConnectionMode PhysicsPortTag::getConnectionMode() const
+CADacomb::SceneGraph::ConnectionMode SoftBodyPortTag::getConnectionMode() const
 {
     return CADacomb::SceneGraph::ConnectionMode::Link;
 }
 
-std::string PhysicsPortTag::getModeLabel() const
+std::string SoftBodyPortTag::getModeLabel() const
 {
     return "Link";
 }
 
-size_t PhysicsPortTag::getConnectionLimit() const
+size_t SoftBodyPortTag::getConnectionLimit() const
 {
     return 1;
 }
 
-std::string PhysicsPortTag::getIconName() const
+std::string SoftBodyPortTag::getIconName() const
 {
-    return "RigidBodyResource";
+    return "SoftBodyResource";
 }
 
-std::string PhysicsPortTag::getDescription() const
+std::string SoftBodyPortTag::getDescription() const
 {
-    return "Links a RigidBody or SoftBody simulation resource to this asset.";
+    return "Links a SoftBody simulation resource to this triangulation asset.";
 }
 
-void PhysicsPortTag::render() const
+void SoftBodyPortTag::render() const
 {
     CADacomb::SceneGraph::PortGender gender = port->getGender();
     PortPillRenderer                 pillRenderer(ImGui::GetWindowDrawList(), ImGui::GetCursorScreenPos());
-    bool                             hovered = pillRenderer.drawPill(port->getId().toString(), "RigidBodyResource", gender, false, getColor(), IM_COL32(245, 248, 252, 255));
+    bool                             hovered = pillRenderer.drawPill(port->getId().toString(), getIconName(), gender, false, getColor(), IM_COL32(245, 248, 252, 255));
 
     if (hovered)
     {
@@ -67,21 +66,21 @@ void PhysicsPortTag::render() const
             pillRenderer.renderTooltipRow("Port", port->getClassName());
             pillRenderer.endTooltipTable();
         }
-        pillRenderer.endTooltip("Links a RigidBody or SoftBody simulation resource to this asset.");
+        pillRenderer.endTooltip(getDescription());
     }
 }
 
-void PhysicsPortTag::handleDragDrop() const
+void SoftBodyPortTag::handleDragDrop() const
 {
     PortPillRenderer::handleDragDrop(port, "Link", getGatedDatabase());
 }
 
-bool PhysicsPortTag::hasContextMenu() const
+bool SoftBodyPortTag::hasContextMenu() const
 {
-    return true;
+    return port->getGender() != CADacomb::SceneGraph::PortGender::Male;
 }
 
-void PhysicsPortTag::renderContextMenu(Windows& windows) const
+void SoftBodyPortTag::renderContextMenu(Windows& windows) const
 {
     nlohmann::json ownerRes = getGatedDatabase()
                                 .execute({
@@ -95,31 +94,8 @@ void PhysicsPortTag::renderContextMenu(Windows& windows) const
         return;
     }
     CADacomb::GUID nodeId(ownerRes.at("node").get<std::string>());
-    std::string    assetType = ownerRes.at("assetType").get<std::string>();
 
-    if (ImGui::MenuItem("Add RigidBody..."))
-    {
-        nlohmann::json result = getGatedDatabase()
-                                  .execute({
-                                    {     "type", "CreateRigidBody" },
-                                    {  "version",                 1 },
-                                    {     "name",       "RigidBody" },
-                                    { "isStatic",             false },
-                                    {   "target", nodeId.toString() }
-        })
-                                  .toJson();
-        if (result.at("type").get<std::string>() == "CreateRigidBody")
-        {
-            windows.open("RigidBodyEdit");
-            auto editWindow = std::dynamic_pointer_cast<RigidBodyEditWindow>(windows.get("RigidBodyEdit"));
-            if (editWindow)
-            {
-                editWindow->setTarget(CADacomb::GUID(result.at("asset").get<std::string>()));
-            }
-        }
-    }
-
-    if (assetType == "Triangulation" && ImGui::MenuItem("Add SoftBody..."))
+    if (ImGui::MenuItem("Add SoftBody..."))
     {
         nlohmann::json result = getGatedDatabase()
                                   .execute({

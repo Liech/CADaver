@@ -24,7 +24,7 @@ std::string CreateSoftBodyCommand::getDescription() const
 {
     return "Command: CreateSoftBody\n"
            "Version: 1\n"
-           "Purpose: Creates a new SoftBodyResource and optionally links it 1:1 to a target asset's Physics port.\n\n"
+           "Purpose: Creates a new SoftBodyResource and optionally links it 1:1 to a target asset's SoftBody port.\n\n"
            "Input Syntax (JSON):\n"
            "{\n"
            "  \"type\": \"CreateSoftBody\",\n"
@@ -114,5 +114,5 @@ void CreateSoftBodyCommand::linkToTarget(Database& database) const
         return;
     }
 
-    database.getProject().linkResource(target, createdAsset->getId(), "Physics");
+    database.getProject().linkResource(target, createdAsset->getId(), "SoftBody");
 }

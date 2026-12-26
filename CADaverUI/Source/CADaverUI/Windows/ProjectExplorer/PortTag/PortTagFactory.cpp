@@ -19,7 +19,7 @@
 #include "Windows/ProjectExplorer/PortTag/Number/NumberPortTag.h"
 #include "Windows/ProjectExplorer/PortTag/OriginPortTag.h"
 #include "Windows/ProjectExplorer/PortTag/Physics/CollisionShapePortTag.h"
-#include "Windows/ProjectExplorer/PortTag/PhysicsPortTag.h"
+#include "Windows/ProjectExplorer/PortTag/Physics/SoftBodyPortTag.h"
 #include "Windows/ProjectExplorer/PortTag/Sdf/SdfPortTag.h"
 
 PortTagFactory::PortTagFactory()
@@ -43,9 +43,9 @@ PortTagFactory::PortTagFactory()
     registerTagByType("Base",
                       [](const std::shared_ptr<CADacomb::SceneGraph::Port>& port, GatedDatabase& gatedDatabase, const ProjectSnapshot& snapshot)
                       { return std::make_unique<BasePortTag>(std::dynamic_pointer_cast<CADacomb::SceneGraph::BasePort>(port), gatedDatabase, snapshot); });
-    registerTagByType("Physics",
+    registerTagByType("SoftBody",
                       [](const std::shared_ptr<CADacomb::SceneGraph::Port>& port, GatedDatabase& gatedDatabase, const ProjectSnapshot& snapshot)
-                      { return std::make_unique<PhysicsPortTag>(port, gatedDatabase, snapshot); });
+                      { return std::make_unique<SoftBodyPortTag>(port, gatedDatabase, snapshot); });
     registerTagByType("CollisionShape",
                       [](const std::shared_ptr<CADacomb::SceneGraph::Port>& port, GatedDatabase& gatedDatabase, const ProjectSnapshot& snapshot)
                       { return std::make_unique<CollisionShapePortTag>(port, gatedDatabase, snapshot); });
@@ -149,7 +149,7 @@ std::unique_ptr<PortTag> PortTagFactory::getTag(const std::shared_ptr<CADacomb::
 }
 
 #ifdef ISTESTPROJECT
-#include "Physics/PhysicsTargetPort.h"
+#include "Physics/SoftBody/SoftBodyTargetPort.h"
 #include "Resources/Texture/TextureTargetPort.h"
 #include "Core/Execution/GatedDatabase.h"
 #include "Core/Snapshot/ProjectSnapshot.h"
@@ -170,12 +170,12 @@ TEST_CASE("PortTagFactory/ResolvesSpecializedTagsAndBehavior")
     REQUIRE(curveTag->getIconName() == "Children");
     REQUIRE(curveTag->getDescription().find("arc-length") != std::string::npos);
 
-    std::shared_ptr<CADacomb::SceneGraph::Port> physicsPort = std::make_shared<PhysicsTargetPort>();
-    std::unique_ptr<PortTag>                    physicsTag  = factory.getTag(physicsPort, gatedDatabase, snapshot);
-    REQUIRE_FALSE(physicsTag->isAttachPort());
-    REQUIRE(physicsTag->getConnectionMode() == CADacomb::SceneGraph::ConnectionMode::Link);
-    REQUIRE(physicsTag->hasContextMenu());
-    REQUIRE(physicsTag->getIconName() == "RigidBodyResource");
+    std::shared_ptr<CADacomb::SceneGraph::Port> softBodyPort = std::make_shared<SoftBodyTargetPort>();
+    std::unique_ptr<PortTag>                    softBodyTag  = factory.getTag(softBodyPort, gatedDatabase, snapshot);
+    REQUIRE_FALSE(softBodyTag->isAttachPort());
+    REQUIRE(softBodyTag->getConnectionMode() == CADacomb::SceneGraph::ConnectionMode::Link);
+    REQUIRE(softBodyTag->hasContextMenu());
+    REQUIRE(softBodyTag->getIconName() == "SoftBodyResource");
 
     std::shared_ptr<CADacomb::SceneGraph::Port> texturePort = std::make_shared<TextureTargetPort>();
     std::unique_ptr<PortTag>                    textureTag  = factory.getTag(texturePort, gatedDatabase, snapshot);

@@ -4,6 +4,7 @@
 #include "Region/BoxRegionAssetRayPicker.h"
 #include "Geometry/Curve/CurveAssetRayPicker.h"
 #include "Physics/Joint/JointAssetRayPicker.h"
+#include "Physics/RigidBody/RigidBodyAssetRayPicker.h"
 #include "Workspace/SceneGraph/NodeAssetRayPicker.h"
 #include "Geometry/Sdf/CurveSdfAssetRayPicker.h"
 #include "Geometry/Sdf/SdfAssetRayPicker.h"
@@ -42,6 +43,7 @@ void AssetRayPickerFactory::registerPickers()
     registerPicker("Cad", []() { return std::make_unique<CadAssetRayPicker>(); });
     registerPicker("Curve", []() { return std::make_unique<CurveAssetRayPicker>(); });
     registerPicker("Joint", []() { return std::make_unique<JointAssetRayPicker>(); });
+    registerPicker("RigidBody", []() { return std::make_unique<RigidBodyAssetRayPicker>(); });
     registerPicker("Node", []() { return std::make_unique<NodeAssetRayPicker>(); });
     registerPicker("Sdf", []() { return std::make_unique<SdfAssetRayPicker>(); });
     registerPicker("CurveSdf", []() { return std::make_unique<CurveSdfAssetRayPicker>(); });
@@ -62,6 +64,7 @@ TEST_CASE("AssetRayPickerFactory/CreatePickers")
     CHECK(factory.create("Cad") != nullptr);
     CHECK(factory.create("Curve") != nullptr);
     CHECK(factory.create("Joint") != nullptr);
+    CHECK(factory.create("RigidBody") != nullptr);
     CHECK(factory.create("Sdf") != nullptr);
     CHECK(factory.create("Texture") != nullptr);
     CHECK(factory.create("VectorGraphics") != nullptr);
