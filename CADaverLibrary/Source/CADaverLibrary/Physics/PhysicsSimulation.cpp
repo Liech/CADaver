@@ -4,6 +4,7 @@
 #include "CADacomb/Simulation/Physics/Joint/JointAxisFeedback.h"
 #include "CADacomb/Scene/SceneGraph/Port/Port.h"
 #include "CADacomb/Scene/SceneGraph/SceneGraph.h"
+#include "CADacomb/Simulation/Physics/Interface/CollisionShapeFactory.h"
 #include "CADacomb/Simulation/Physics/Interface/RigidBody.h"
 #include "CADacomb/Simulation/Physics/Interface/SoftBody.h"
 #include "CADacomb/Geometry/Triangle/Triangulation.h"
@@ -174,7 +175,8 @@ void PhysicsSimulation::rebuildWorld(Project& project)
 
         if (auto voxelAsset = std::dynamic_pointer_cast<VoxelAsset1Bit>(asset))
         {
-            auto body                      = physics->createRigidBody(voxelAsset->getSVO(), voxelAsset->getAABB(), voxelAsset->getWorldTransform(), isStatic);
+            auto shape                     = physics->getShapeFactory().createSVO(voxelAsset->getSVO(), voxelAsset->getAABB());
+            auto body                      = physics->createRigidBody({ shape }, voxelAsset->getWorldTransform(), isStatic);
             bodies[voxelAsset->getId()]    = body;
             assetRevisions[asset->getId()] = asset->getRevision();
             continue;
@@ -195,7 +197,8 @@ void PhysicsSimulation::rebuildWorld(Project& project)
             continue;
         }
 
-        auto body                      = physics->createRigidBody(*triangulation, asset->getWorldTransform(), isStatic);
+        auto shape                     = physics->getShapeFactory().createMesh(*triangulation, isStatic);
+        auto body                      = physics->createRigidBody({ shape }, asset->getWorldTransform(), isStatic);
         bodies[asset->getId()]         = body;
         assetRevisions[asset->getId()] = asset->getRevision();
     }
