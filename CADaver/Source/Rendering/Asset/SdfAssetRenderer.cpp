@@ -26,9 +26,8 @@ void SdfAssetRenderer::setAsset(const CADacomb::GUID& assetIdInput)
 {
     if (assetIdInput != assetId)
     {
-        assetId               = assetIdInput;
-        lastStateRevision     = std::numeric_limits<size_t>::max();
-        cachedIsAttachedChild = false;
+        assetId           = assetIdInput;
+        lastStateRevision = std::numeric_limits<size_t>::max();
     }
 }
 
@@ -78,9 +77,26 @@ void SdfAssetRenderer::applyInputsFromNode(CADacomb::Sdf& targetSdf, const Polyg
                 }
             }
 
+            std::string opStr = childNode.contains("op") ? childNode["op"].asString() : "Add";
+            double      smoothness = childNode.contains("smoothness") ? childNode["smoothness"].asDouble() : 0.0;
+            bool        enabled    = childNode.contains("enabled") ? childNode["enabled"].asBool() : true;
+
             CADacomb::Sdf childSdf(childFormula, CADacomb::AABB3());
+            childSdf.setSmoothness(smoothness);
+            childSdf.setEnabled(enabled);
             applyInputsFromNode(childSdf, childNode["bindings"]);
-            targetSdf.addChild(childNode["name"].asString(), childSdf, relInvTransform);
+            if (opStr == "Subtract")
+            {
+                targetSdf.subtractChild(childNode["name"].asString(), childSdf, relInvTransform);
+            }
+            else if (opStr == "Intersect")
+            {
+                targetSdf.intersectChild(childNode["name"].asString(), childSdf, relInvTransform);
+            }
+            else
+            {
+                targetSdf.addChild(childNode["name"].asString(), childSdf, relInvTransform);
+            }
         }
     }
 }
@@ -108,58 +124,50 @@ void SdfAssetRenderer::render(Renderer& renderer, const AssetSnapshot& assetSnap
         }
         AssetDetailQuery detailQuery = assetSnapshot.getDetails();
 
-        cachedIsAttachedChild = false;
         if (detailQuery.isSuccess())
         {
             const Polyglot::Node& bindingsRes = detailQuery.getData();
-            cachedIsAttachedChild             = bindingsRes.contains("isAttachedSdfChild") && bindingsRes["isAttachedSdfChild"].asBool();
-            if (!cachedIsAttachedChild)
+            if (bindingsRes.contains("formula"))
             {
-                if (bindingsRes.contains("formula"))
+                const Polyglot::Node& fNode = bindingsRes["formula"];
+                CADacomb::Formula     resolvedFormula;
+                resolvedFormula.setName(fNode["name"].asString());
+                resolvedFormula.setHelper(fNode["helper"].asString());
+                resolvedFormula.setExpression(fNode["expression"].asString());
+                resolvedFormula.setInputCount(static_cast<size_t>(fNode["inputCount"].asInt()));
+                resolvedFormula.setOutputCount(static_cast<size_t>(fNode["outputCount"].asInt()));
+                resolvedSdf.setFormula(resolvedFormula);
+            }
+            applyInputsFromNode(resolvedSdf, bindingsRes);
+            if (bindingsRes.contains("combinedBoundsMin") && bindingsRes.contains("combinedBoundsMax"))
+            {
+                const auto& bmin = bindingsRes["combinedBoundsMin"].asArray();
+                const auto& bmax = bindingsRes["combinedBoundsMax"].asArray();
+                if (bmin.size() == 3 && bmax.size() == 3)
                 {
-                    const Polyglot::Node& fNode = bindingsRes["formula"];
-                    CADacomb::Formula     resolvedFormula;
-                    resolvedFormula.setName(fNode["name"].asString());
-                    resolvedFormula.setHelper(fNode["helper"].asString());
-                    resolvedFormula.setExpression(fNode["expression"].asString());
-                    resolvedFormula.setInputCount(static_cast<size_t>(fNode["inputCount"].asInt()));
-                    resolvedFormula.setOutputCount(static_cast<size_t>(fNode["outputCount"].asInt()));
-                    resolvedSdf.setFormula(resolvedFormula);
-                }
-                applyInputsFromNode(resolvedSdf, bindingsRes);
-                if (bindingsRes.contains("combinedBoundsMin") && bindingsRes.contains("combinedBoundsMax"))
-                {
-                    const auto& bmin = bindingsRes["combinedBoundsMin"].asArray();
-                    const auto& bmax = bindingsRes["combinedBoundsMax"].asArray();
-                    if (bmin.size() == 3 && bmax.size() == 3)
-                    {
-                        resolvedSdf.setAABB(
-                          CADacomb::AABB3(glm::dvec3(bmin[0].asDouble(), bmin[1].asDouble(), bmin[2].asDouble()), glm::dvec3(bmax[0].asDouble(), bmax[1].asDouble(), bmax[2].asDouble())));
-                    }
+                    resolvedSdf.setAABB(
+                      CADacomb::AABB3(glm::dvec3(bmin[0].asDouble(), bmin[1].asDouble(), bmin[2].asDouble()), glm::dvec3(bmax[0].asDouble(), bmax[1].asDouble(), bmax[2].asDouble())));
                 }
             }
         }
 
         cachedBounds = resolvedSdf.getAABB();
 
-        if (!cachedIsAttachedChild)
+        if (!raycastRenderer)
         {
-            if (!raycastRenderer)
-            {
-                raycastRenderer = std::make_unique<CADacomb::Render::SdfRaycastRenderer>(renderer.getDevice());
-            }
+            raycastRenderer = std::make_unique<CADacomb::Render::SdfRaycastRenderer>(renderer.getDevice());
+        }
 
-            std::string error;
-            if (!raycastRenderer->setSdf(resolvedSdf, error) && !error.empty())
-            {
-                std::cerr << "SdfAssetRenderer shader error: " << error << std::endl;
-            }
+        std::string error;
+        if (!raycastRenderer->setSdf(resolvedSdf, error) && !error.empty())
+        {
+            std::cerr << "SdfAssetRenderer shader error: " << error << std::endl;
         }
 
         lastStateRevision = currentRevision;
     }
 
-    if (cachedIsAttachedChild || !raycastRenderer || !raycastRenderer->isReady())
+    if (!raycastRenderer || !raycastRenderer->isReady())
     {
         return;
     }

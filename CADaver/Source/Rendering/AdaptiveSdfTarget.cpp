@@ -459,6 +459,8 @@ void AdaptiveSdfTarget::compositeIfUsed(Vulcant::VulcantImage& mainColor, Vulcan
 
     cmd->wait();
     cmd->startRecord();
+    cmd->addBarrier(*lowColor, Vulcant::VulcantResourceLayout::ShaderReadOnly);
+    cmd->addBarrier(*lowNormal, Vulcant::VulcantResourceLayout::ShaderReadOnly);
     cmd->beginRendering(*compositePipeline);
     cmd->setViewportAndScissor(glm::uvec2(static_cast<uint32_t>(viewportRes.x), static_cast<uint32_t>(viewportRes.y)));
     cmd->drawIndirect(*fullscreenIndirectBuffer, compositeSet.get(), fullscreenVertexBuffer.get());

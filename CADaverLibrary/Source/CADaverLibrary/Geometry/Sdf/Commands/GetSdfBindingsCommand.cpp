@@ -70,37 +70,49 @@ Polyglot::Node GetSdfBindingsCommand::serializeSdfInputs(const CADacomb::Sdf& sd
     }
 
     std::vector<Polyglot::Node> sdfChildrenArray;
-    sdfChildrenArray.reserve(sdf.getChildren().size());
-    for (const auto& [childName, childEntry] : sdf.getChildren())
+    auto                        appendBin = [&](const std::map<std::string, std::pair<std::shared_ptr<CADacomb::Sdf>, glm::dmat4>>& bin, const std::string& opStr)
     {
-        const CADacomb::Sdf&        childSdf     = *childEntry.first;
-        const CADacomb::Formula&    childFormula = childSdf.getFormula();
-        const glm::dmat4&           m            = childEntry.second;
-        std::vector<Polyglot::Node> matNodes;
-        matNodes.reserve(16);
-        for (int col = 0; col < 4; col++)
+        for (const auto& [childName, childEntry] : bin)
         {
-            for (int row = 0; row < 4; row++)
+            if (!childEntry.first)
             {
-                matNodes.push_back(Polyglot::Node(m[col][row]));
+                continue;
             }
+            const CADacomb::Sdf&        childSdf     = *childEntry.first;
+            const CADacomb::Formula&    childFormula = childSdf.getFormula();
+            const glm::dmat4&           m            = childEntry.second;
+            std::vector<Polyglot::Node> matNodes;
+            matNodes.reserve(16);
+            for (int col = 0; col < 4; col++)
+            {
+                for (int row = 0; row < 4; row++)
+                {
+                    matNodes.push_back(Polyglot::Node(m[col][row]));
+                }
+            }
+
+            Polyglot::Node formulaNode({
+              {        "name",                          childFormula.getName() },
+              {      "helper",                        childFormula.getHelper() },
+              {  "expression",                    childFormula.getExpression() },
+              {  "inputCount",  static_cast<int>(childFormula.getInputCount()) },
+              { "outputCount", static_cast<int>(childFormula.getOutputCount()) }
+            });
+
+            sdfChildrenArray.push_back(Polyglot::Node({
+              {            "name",                    childName },
+              {         "formula",                  formulaNode },
+              { "relInvTransform",                     matNodes },
+              {              "op",                        opStr },
+              {      "smoothness",     childSdf.getSmoothness() },
+              {         "enabled",         childSdf.isEnabled() },
+              {        "bindings", serializeSdfInputs(childSdf) }
+            }));
         }
-
-        Polyglot::Node formulaNode({
-          {        "name",                          childFormula.getName() },
-          {      "helper",                        childFormula.getHelper() },
-          {  "expression",                    childFormula.getExpression() },
-          {  "inputCount",  static_cast<int>(childFormula.getInputCount()) },
-          { "outputCount", static_cast<int>(childFormula.getOutputCount()) }
-        });
-
-        sdfChildrenArray.push_back(Polyglot::Node({
-          {            "name",                    childName },
-          {         "formula",                  formulaNode },
-          { "relInvTransform",                     matNodes },
-          {        "bindings", serializeSdfInputs(childSdf) }
-        }));
-    }
+    };
+    appendBin(sdf.getAddChildren(), "Add");
+    appendBin(sdf.getSubtractChildren(), "Subtract");
+    appendBin(sdf.getIntersectChildren(), "Intersect");
 
     Polyglot::Node result({
       {     "numbers",     numbersArray },
@@ -129,10 +141,9 @@ Polyglot::Node GetSdfBindingsCommand::execute(Database& database)
         return createErrorResponse("InvalidAssetType", "Asset is not an SdfAsset: " + assetGuid.toString());
     }
 
-    CADacomb::Sdf   resolvedSdf     = sdfAsset ? sdfAsset->resolveSdf(database.getProject(), database.getCurrentTime()) : curveSdfAsset->resolveSdf(database.getProject(), database.getCurrentTime());
-    CADacomb::AABB3 combinedBounds  = resolvedSdf.getAABB();
-    bool            isAttachedChild = sdfAsset ? sdfAsset->isAttachedSdfChild(database.getProject()) : curveSdfAsset->isAttachedSdfChild(database.getProject());
-    Polyglot::Node  serialized      = serializeSdfInputs(resolvedSdf);
+    CADacomb::Sdf   resolvedSdf    = sdfAsset ? sdfAsset->resolveSdf(database.getProject(), database.getCurrentTime()) : curveSdfAsset->resolveSdf(database.getProject(), database.getCurrentTime());
+    CADacomb::AABB3 combinedBounds = resolvedSdf.getAABB();
+    Polyglot::Node  serialized     = serializeSdfInputs(resolvedSdf);
 
     std::vector<Polyglot::Node> boundsMin = { Polyglot::Node(combinedBounds.getMin().x), Polyglot::Node(combinedBounds.getMin().y), Polyglot::Node(combinedBounds.getMin().z) };
     std::vector<Polyglot::Node> boundsMax = { Polyglot::Node(combinedBounds.getMax().x), Polyglot::Node(combinedBounds.getMax().y), Polyglot::Node(combinedBounds.getMax().z) };
@@ -147,14 +158,13 @@ Polyglot::Node GetSdfBindingsCommand::execute(Database& database)
     });
 
     Polyglot::Node response = createResponse({
-      {          "assetGuid",      assetGuid.toString() },
-      { "isAttachedSdfChild",           isAttachedChild },
-      {            "formula",               formulaNode },
-      {  "combinedBoundsMin",                 boundsMin },
-      {  "combinedBoundsMax",                 boundsMax },
-      {            "numbers",     serialized["numbers"] },
-      {          "gradients",   serialized["gradients"] },
-      {        "sdfChildren", serialized["sdfChildren"] }
+      {         "assetGuid",      assetGuid.toString() },
+      {           "formula",               formulaNode },
+      { "combinedBoundsMin",                 boundsMin },
+      { "combinedBoundsMax",                 boundsMax },
+      {           "numbers",     serialized["numbers"] },
+      {         "gradients",   serialized["gradients"] },
+      {       "sdfChildren", serialized["sdfChildren"] }
     });
     if (serialized.contains("curveData"))
     {
@@ -273,9 +283,9 @@ TEST_CASE("GetSdfBindingsCommand/ResolvesNestedSdfChildrenAndCombinedBounds")
     parentFormula.setInputCount(3);
     parentFormula.setOutputCount(1);
     parentFormula.setExpression("float3 p = float3(input[0], input[1], input[2]);\n"
-                                "output[0] = min(SphereA(p), SphereB(p));");
+                                "output[0] = length(p) - 0.5;");
     parentSdf->setFormula(parentFormula);
-    parentSdf->setAABB(CADacomb::AABB3(glm::dvec3(-1.0), glm::dvec3(1.0)));
+    parentSdf->setAABB(CADacomb::AABB3(glm::dvec3(-0.6), glm::dvec3(0.6)));
     database.getProject().addAsset(parentSdf);
 
     auto sphereA = std::make_shared<SdfAsset>();
@@ -285,9 +295,9 @@ TEST_CASE("GetSdfBindingsCommand/ResolvesNestedSdfChildrenAndCombinedBounds")
     sphereFormula.setInputCount(3);
     sphereFormula.setOutputCount(1);
     sphereFormula.setExpression("float3 p = float3(input[0], input[1], input[2]);\n"
-                                "output[0] = length(p) - 0.5;");
+                                "output[0] = length(p) - 0.25;");
     sphereA->setFormula(sphereFormula);
-    sphereA->setAABB(CADacomb::AABB3(glm::dvec3(-0.6), glm::dvec3(0.6)));
+    sphereA->setAABB(CADacomb::AABB3(glm::dvec3(-0.3), glm::dvec3(0.3)));
     database.getProject().addAsset(sphereA);
 
     auto sphereB = std::make_shared<SdfAsset>();
@@ -296,18 +306,23 @@ TEST_CASE("GetSdfBindingsCommand/ResolvesNestedSdfChildrenAndCombinedBounds")
     sphereB->setAABB(CADacomb::AABB3(glm::dvec3(-0.6), glm::dvec3(0.6)));
     database.getProject().addAsset(sphereB);
 
-    CADacomb::GUID parentSdfTargetPort;
+    CADacomb::GUID parentSdfAddPort;
+    CADacomb::GUID parentSdfSubPort;
     for (const auto& port : parentSdf->getPorts())
     {
-        if (port->getType() == "Sdf" && port->getGender() == CADacomb::SceneGraph::PortGender::Female)
+        if (port->getClassName() == "SdfAddPort")
         {
-            parentSdfTargetPort = port->getId();
+            parentSdfAddPort = port->getId();
+        }
+        else if (port->getClassName() == "SdfSubtractPort")
+        {
+            parentSdfSubPort = port->getId();
         }
     }
     CADacomb::GUID sphereASourcePort;
     for (const auto& port : sphereA->getPorts())
     {
-        if (port->getType() == "Sdf" && port->getGender() == CADacomb::SceneGraph::PortGender::Male)
+        if (port->getClassName() == "SdfSourcePort")
         {
             sphereASourcePort = port->getId();
         }
@@ -315,12 +330,13 @@ TEST_CASE("GetSdfBindingsCommand/ResolvesNestedSdfChildrenAndCombinedBounds")
     CADacomb::GUID sphereBSourcePort;
     for (const auto& port : sphereB->getPorts())
     {
-        if (port->getType() == "Sdf" && port->getGender() == CADacomb::SceneGraph::PortGender::Male)
+        if (port->getClassName() == "SdfSourcePort")
         {
             sphereBSourcePort = port->getId();
         }
     }
-    REQUIRE_FALSE(parentSdfTargetPort.isEmpty());
+    REQUIRE_FALSE(parentSdfAddPort.isEmpty());
+    REQUIRE_FALSE(parentSdfSubPort.isEmpty());
     REQUIRE_FALSE(sphereASourcePort.isEmpty());
     REQUIRE_FALSE(sphereBSourcePort.isEmpty());
 
@@ -339,7 +355,7 @@ TEST_CASE("GetSdfBindingsCommand/ResolvesNestedSdfChildrenAndCombinedBounds")
     connA.setId(CADacomb::GUID::random());
     connA.setMode(CADacomb::SceneGraph::ConnectionMode::Attach);
     connA.setParentNodeId(parentSdf->getId());
-    connA.setParentPortId(parentSdfTargetPort);
+    connA.setParentPortId(parentSdfSubPort);
     connA.setChildNodeId(sphereA->getId());
     connA.setChildPortId(sphereASourcePort);
     REQUIRE(graph->connect(connA));
@@ -348,18 +364,19 @@ TEST_CASE("GetSdfBindingsCommand/ResolvesNestedSdfChildrenAndCombinedBounds")
     connB.setId(CADacomb::GUID::random());
     connB.setMode(CADacomb::SceneGraph::ConnectionMode::Attach);
     connB.setParentNodeId(parentSdf->getId());
-    connB.setParentPortId(parentSdfTargetPort);
+    connB.setParentPortId(parentSdfAddPort);
     connB.setChildNodeId(sphereB->getId());
     connB.setChildPortId(sphereBSourcePort);
     connB.setLocalOffset(glm::translate(glm::dmat4(1.0), glm::dvec3(2.0, 0.0, 0.0)));
     REQUIRE(graph->connect(connB));
 
-    CHECK_FALSE(parentSdf->isAttachedSdfChild(database.getProject()));
-    CHECK(sphereA->isAttachedSdfChild(database.getProject()));
-    CHECK(sphereB->isAttachedSdfChild(database.getProject()));
-
     CADacomb::AABB3 combined = parentSdf->resolveCombinedAABB(database.getProject());
     CHECK(combined.getMax().x == Catch::Approx(2.6));
+
+    std::vector<CADacomb::GUID> reachable = graph->getAssets(database.getProject().getRootAssetId(), true);
+    CHECK(std::find(reachable.begin(), reachable.end(), parentSdf->getId()) != reachable.end());
+    CHECK(std::find(reachable.begin(), reachable.end(), sphereA->getId()) == reachable.end());
+    CHECK(std::find(reachable.begin(), reachable.end(), sphereB->getId()) == reachable.end());
 
     GetSdfBindingsCommand cmd;
     cmd.setInput(Polyglot::Node({
@@ -367,15 +384,23 @@ TEST_CASE("GetSdfBindingsCommand/ResolvesNestedSdfChildrenAndCombinedBounds")
     }));
     nlohmann::json res = cmd.execute(database).toJson();
     REQUIRE(res.at("type").get<std::string>() == "GetSdfBindings");
-    CHECK_FALSE(res.at("isAttachedSdfChild").get<bool>());
     CHECK(res.at("sdfChildren").size() == 2);
 
     CADacomb::Sdf                 resolvedSdf = parentSdf->resolveSdf(database.getProject(), database.getCurrentTime());
     CADacomb::FormulaLuaEvaluator evaluator;
     std::string                   err;
     REQUIRE(evaluator.compile(resolvedSdf.toStandaloneFormula(), err));
+    // Origin is carved out by subtracted SphereA (radius 0.25 => +0.25)
+    CHECK(evaluator.evaluateSingle3D(0.0, 0.0, 0.0) == Catch::Approx(0.25));
+    // SphereB added at x=2 (radius 0.25 => -0.25)
+    CHECK(evaluator.evaluateSingle3D(2.0, 0.0, 0.0) == Catch::Approx(-0.25));
+
+    // Hiding SphereA removes the cutout
+    sphereA->setVisible(false);
+    CADacomb::Sdf resolvedHidden = parentSdf->resolveSdf(database.getProject(), database.getCurrentTime());
+    REQUIRE(evaluator.compile(resolvedHidden.toStandaloneFormula(), err));
     CHECK(evaluator.evaluateSingle3D(0.0, 0.0, 0.0) == Catch::Approx(-0.5));
-    CHECK(evaluator.evaluateSingle3D(2.0, 0.0, 0.0) == Catch::Approx(-0.5));
+    CHECK(evaluator.evaluateSingle3D(2.0, 0.0, 0.0) == Catch::Approx(-0.25));
     CHECK(evaluator.evaluateSingle3D(1.0, 0.0, 0.0) == Catch::Approx(0.5));
 }
 #endif

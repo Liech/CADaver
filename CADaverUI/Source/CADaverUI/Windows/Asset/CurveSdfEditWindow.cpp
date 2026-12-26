@@ -88,6 +88,10 @@ void CurveSdfEditWindow::render()
             {
                 paramsChanged = true;
             }
+            if (ImGui::DragFloat("CSG Smoothness", &smoothness, 0.005f, 0.0f, 5.0f, "%.3f"))
+            {
+                paramsChanged = true;
+            }
             if (paramsChanged)
             {
                 applyUpdate();
@@ -151,6 +155,7 @@ void CurveSdfEditWindow::loadFromAsset()
         samplesPerCurve  = static_cast<int>(res["samplesPerCurve"].asSize());
         smoothBlend      = static_cast<float>(res["smoothBlend"].asDouble());
         padding          = static_cast<float>(res["padding"].asDouble());
+        smoothness       = res.contains("smoothness") ? static_cast<float>(res["smoothness"].asDouble()) : 0.0f;
         linkedCurveCount = res["linkedCurveCount"].asSize();
 
         std::string helper = res["helper"].asString();
@@ -186,7 +191,8 @@ void CurveSdfEditWindow::applyUpdate()
       { "helper", std::string(helperBuffer.data()) },
       { "samplesPerCurve", static_cast<size_t>(std::clamp(samplesPerCurve, 2, 64)) },
       { "smoothBlend", static_cast<double>(std::max(smoothBlend, 0.0f)) },
-      { "padding", static_cast<double>(std::max(padding, 0.01f)) }
+      { "padding", static_cast<double>(std::max(padding, 0.01f)) },
+      { "smoothness", static_cast<double>(std::max(smoothness, 0.0f)) }
     });
 
     if (res.contains("type") && res["type"].asString() == "Error")

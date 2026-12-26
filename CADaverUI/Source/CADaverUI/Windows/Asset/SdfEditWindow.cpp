@@ -80,6 +80,10 @@ void SdfEditWindow::render()
             {
                 boundsChanged = true;
             }
+            if (ImGui::DragFloat("CSG Smoothness", &smoothness, 0.005f, 0.0f, 5.0f, "%.3f"))
+            {
+                boundsChanged = true;
+            }
             if (boundsChanged)
             {
                 applyUpdate();
@@ -143,6 +147,7 @@ void SdfEditWindow::loadFromAsset()
     if (result["type"].asString() == "GetSdfData")
     {
         sdf             = CADacomb::Sdf::fromJson(result["sdf"].toJson());
+        smoothness      = result.contains("smoothness") ? static_cast<float>(result["smoothness"].asDouble()) : 0.0f;
         loadedAssetGuid = selectedGuid;
         hasLoaded       = true;
         errorMessage.clear();
@@ -220,6 +225,7 @@ void SdfEditWindow::syncSdfFromBuffers()
     glm::dvec3 minPt(std::min(boundsMin[0], boundsMax[0]), std::min(boundsMin[1], boundsMax[1]), std::min(boundsMin[2], boundsMax[2]));
     glm::dvec3 maxPt(std::max(boundsMin[0], boundsMax[0]), std::max(boundsMin[1], boundsMax[1]), std::max(boundsMin[2], boundsMax[2]));
     sdf.setAABB(CADacomb::AABB3(minPt, maxPt));
+    sdf.setSmoothness(static_cast<double>(std::max(smoothness, 0.0f)));
 }
 
 #ifdef ISTESTPROJECT

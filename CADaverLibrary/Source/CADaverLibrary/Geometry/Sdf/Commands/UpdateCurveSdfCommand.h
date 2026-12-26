@@ -31,11 +31,13 @@ class UpdateCurveSdfCommand : public Command
     size_t         samplesPerCurve = 8;
     double         smoothBlend     = 0.0;
     double         padding         = 0.5;
+    double         smoothness      = 0.0;
 
     std::string prevExpression;
     std::string prevHelper;
     size_t      prevSamplesPerCurve = 8;
     double      prevSmoothBlend     = 0.0;
     double      prevPadding         = 0.5;
+    double      prevSmoothness      = 0.0;
     bool        executed            = false;
 };

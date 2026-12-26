@@ -10,8 +10,10 @@
 #include "Resources/Gradient/GradientTargetPort.h"
 #include "Resources/Number/NumberSourcePort.h"
 #include "Resources/Number/NumberTargetPort.h"
-#include "Geometry/Sdf/SdfSourcePort.h"
-#include "Geometry/Sdf/SdfTargetPort.h"
+#include "Geometry/Sdf/Ports/SdfAddPort.h"
+#include "Geometry/Sdf/Ports/SdfIntersectPort.h"
+#include "Geometry/Sdf/Ports/SdfSourcePort.h"
+#include "Geometry/Sdf/Ports/SdfSubtractPort.h"
 
 #include "Physics/Joint/Ports/JointBreakSourcePort.h"
 #include "Physics/Joint/Ports/JointBreakTargetPort.h"
@@ -84,7 +86,9 @@ void CadaverPorts::registerPorts()
                        factory.registerPort("NumberSourcePort", []() { return std::make_unique<NumberSourcePort>(); });
                        factory.registerPort("NumberTargetPort", []() { return std::make_unique<NumberTargetPort>(); });
                        factory.registerPort("SdfSourcePort", []() { return std::make_unique<SdfSourcePort>(); });
-                       factory.registerPort("SdfTargetPort", []() { return std::make_unique<SdfTargetPort>(); });
+                       factory.registerPort("SdfAddPort", []() { return std::make_unique<SdfAddPort>(); });
+                       factory.registerPort("SdfSubtractPort", []() { return std::make_unique<SdfSubtractPort>(); });
+                       factory.registerPort("SdfIntersectPort", []() { return std::make_unique<SdfIntersectPort>(); });
                    });
 }
 

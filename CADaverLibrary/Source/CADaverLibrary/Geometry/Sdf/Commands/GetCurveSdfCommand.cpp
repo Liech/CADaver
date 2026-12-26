@@ -63,6 +63,7 @@ Polyglot::Node GetCurveSdfCommand::execute(Database& database)
       {  "samplesPerCurve",                     curveSdf->getSamplesPerCurve() },
       {      "smoothBlend",                         curveSdf->getSmoothBlend() },
       {          "padding",                             curveSdf->getPadding() },
+      {       "smoothness",                          curveSdf->getSmoothness() },
       { "linkedCurveCount", curveSdf->countLinkedCurves(database.getProject()) }
     });
 }

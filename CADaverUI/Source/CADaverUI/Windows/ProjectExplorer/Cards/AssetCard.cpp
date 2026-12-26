@@ -694,17 +694,11 @@ void AssetCard::renderCardContextMenu(Windows& windows)
         if (!rootPorts.empty())
         {
             gatedDatabase.execute({
-              {                   "type",                            "ConnectPorts" },
-              {                "version",                                         1 },
-              {                   "mode",                                  "Attach" },
-              {                 "parent",                     rootNodeId.toString() },
-              {             "parentPort",           rootPorts[0].getId().toString() },
-              {       "parentParameters",                   nlohmann::json::array() },
-              {                  "child",                                 nodeIdStr },
-              {              "childPort", parentAttach->getChildPortId().toString() },
-              {        "childParameters",                   nlohmann::json::array() },
-              {            "localOffset",       MatrixJson::toJson(glm::dmat4(1.0)) },
-              { "preserveWorldTransform",                                      true }
+              {    "type",             "ConnectNodeToPort" },
+              { "version",                               1 },
+              {    "port", rootPorts[0].getId().toString() },
+              {    "node",                       nodeIdStr },
+              {    "mode",                        "Attach" }
             });
         }
     }

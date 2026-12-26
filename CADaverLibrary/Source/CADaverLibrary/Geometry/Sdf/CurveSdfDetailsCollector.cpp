@@ -2,8 +2,10 @@
 
 #include "Core/Database/Database.h"
 #include "Core/Database/Project.h"
+#include "Geometry/Sdf/Commands/GetSdfBindingsCommand.h"
 #include "Geometry/Sdf/CurveSdfAsset.h"
-#include "Geometry/Sdf/SdfDetailsCollector.h"
+
+#include <vector>
 
 CurveSdfDetailsCollector::CurveSdfDetailsCollector() {}
 
@@ -21,5 +23,31 @@ void CurveSdfDetailsCollector::populate(const Asset& asset, const Database& data
 {
     const auto& curveSdf = static_cast<const CurveSdfAsset&>(asset);
     populate(asset, database.getProject(), target);
-    SdfDetailsCollector::populateBindings(curveSdf, database, target);
+
+    CADacomb::Sdf   resolvedSdf    = curveSdf.resolveSdf(database.getProject(), database.getCurrentTime());
+    CADacomb::AABB3 combinedBounds = resolvedSdf.getAABB();
+    Polyglot::Node  serialized     = GetSdfBindingsCommand::serializeSdfInputs(resolvedSdf);
+
+    std::vector<Polyglot::Node> boundsMin = { Polyglot::Node(combinedBounds.getMin().x), Polyglot::Node(combinedBounds.getMin().y), Polyglot::Node(combinedBounds.getMin().z) };
+    std::vector<Polyglot::Node> boundsMax = { Polyglot::Node(combinedBounds.getMax().x), Polyglot::Node(combinedBounds.getMax().y), Polyglot::Node(combinedBounds.getMax().z) };
+
+    const CADacomb::Formula& resolvedFormula = resolvedSdf.getFormula();
+    Polyglot::Node           formulaNode({
+      {        "name",                          resolvedFormula.getName() },
+      {      "helper",                        resolvedFormula.getHelper() },
+      {  "expression",                    resolvedFormula.getExpression() },
+      {  "inputCount",  static_cast<int>(resolvedFormula.getInputCount()) },
+      { "outputCount", static_cast<int>(resolvedFormula.getOutputCount()) }
+    });
+
+    target["formula"]           = formulaNode;
+    target["combinedBoundsMin"] = boundsMin;
+    target["combinedBoundsMax"] = boundsMax;
+    target["numbers"]           = serialized["numbers"];
+    target["gradients"]         = serialized["gradients"];
+    target["sdfChildren"]       = serialized["sdfChildren"];
+    if (serialized.contains("curveData"))
+    {
+        target["curveData"] = serialized["curveData"];
+    }
 }

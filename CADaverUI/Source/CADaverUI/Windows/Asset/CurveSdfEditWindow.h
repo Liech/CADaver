@@ -30,6 +30,7 @@ class CurveSdfEditWindow : public Window
     int               samplesPerCurve  = 8;
     float             smoothBlend      = 0.0f;
     float             padding          = 0.5f;
+    float             smoothness       = 0.0f;
     size_t            linkedCurveCount = 0;
     std::vector<char> helperBuffer;
     std::vector<char> expressionBuffer;

@@ -47,7 +47,6 @@ class SdfAssetRenderer : public AssetRenderer
     CADacomb::GUID                                        assetId;
     glm::dmat4                                            uploadedWorldTransform = glm::dmat4(1.0);
     std::unique_ptr<CADacomb::Render::SdfRaycastRenderer> raycastRenderer;
-    size_t                                                lastStateRevision     = std::numeric_limits<size_t>::max();
-    bool                                                  cachedIsAttachedChild = false;
+    size_t                                                lastStateRevision = std::numeric_limits<size_t>::max();
     CADacomb::AABB3                                       cachedBounds;
 };

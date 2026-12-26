@@ -49,6 +49,7 @@ void UpdateCurveSdfCommand::setInput(const Polyglot::Node& input)
     samplesPerCurve = input["samplesPerCurve"].asSize();
     smoothBlend     = input["smoothBlend"].asDouble();
     padding         = input["padding"].asDouble();
+    smoothness      = input["smoothness"].asDouble();
 }
 
 Polyglot::Node UpdateCurveSdfCommand::execute(Database& database)
@@ -64,6 +65,7 @@ Polyglot::Node UpdateCurveSdfCommand::execute(Database& database)
     prevSamplesPerCurve = curveSdf->getSamplesPerCurve();
     prevSmoothBlend     = curveSdf->getSmoothBlend();
     prevPadding         = curveSdf->getPadding();
+    prevSmoothness      = curveSdf->getSmoothness();
 
     CADacomb::Formula formula = curveSdf->getFormula();
     formula.setExpression(expression);
@@ -72,6 +74,7 @@ Polyglot::Node UpdateCurveSdfCommand::execute(Database& database)
     curveSdf->setSamplesPerCurve(samplesPerCurve);
     curveSdf->setSmoothBlend(smoothBlend);
     curveSdf->setPadding(padding);
+    curveSdf->setSmoothness(smoothness);
     executed = true;
 
     return createResponse({
@@ -96,6 +99,7 @@ void UpdateCurveSdfCommand::undo(Database& database)
         curveSdf->setSamplesPerCurve(prevSamplesPerCurve);
         curveSdf->setSmoothBlend(prevSmoothBlend);
         curveSdf->setPadding(prevPadding);
+        curveSdf->setSmoothness(prevSmoothness);
     }
 }
 
@@ -111,6 +115,7 @@ void UpdateCurveSdfCommand::redo(Database& database)
         curveSdf->setSamplesPerCurve(samplesPerCurve);
         curveSdf->setSmoothBlend(smoothBlend);
         curveSdf->setPadding(padding);
+        curveSdf->setSmoothness(smoothness);
     }
 }
 

@@ -48,9 +48,11 @@ class CurveSdfAsset : public Asset
     double getPadding() const;
     void   setPadding(double value);
 
+    double getSmoothness() const;
+    void   setSmoothness(double smoothness);
+
     CADacomb::Sdf               resolveSdf(const Project& project, double currentTime) const;
     CADacomb::AABB3             resolveCombinedAABB(const Project& project) const;
-    bool                        isAttachedSdfChild(const Project& project) const;
     std::vector<CADacomb::GUID> getLinkedInputAssetIds(const Project& project) const;
 
     size_t countLinkedCurves(const Project& project) const;

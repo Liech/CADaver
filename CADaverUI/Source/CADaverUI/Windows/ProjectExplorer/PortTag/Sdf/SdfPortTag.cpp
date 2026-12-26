@@ -48,9 +48,17 @@ std::string SdfPortTag::getDescription() const
 {
     if (port->getGender() == CADacomb::SceneGraph::PortGender::Male)
     {
-        return "Mounts this SDF as a CSG child callable by name in the parent SDF formula.";
+        return "Mounts this SDF as a CSG child onto a parent SDF Add, Subtract, or Intersect port.";
     }
-    return "Attaches child SDF assets so they can be called by name as float <name>(float3 p) in this SDF formula.";
+    if (port->getClassName() == "SdfSubtractPort")
+    {
+        return "Roadblock port: subtracts attached child SDF assets from this SDF.";
+    }
+    if (port->getClassName() == "SdfIntersectPort")
+    {
+        return "Roadblock port: intersects this SDF with attached child SDF assets.";
+    }
+    return "Roadblock port: adds (unions) attached child SDF assets onto this SDF.";
 }
 
 void SdfPortTag::render() const
@@ -58,8 +66,24 @@ void SdfPortTag::render() const
     CADacomb::SceneGraph::PortGender gender = port->getGender();
     bool                             isMale = gender == CADacomb::SceneGraph::PortGender::Male;
     bool                             active = !isMale || getConnections() > 0;
-    PortPillRenderer                 pillRenderer(ImGui::GetWindowDrawList(), ImGui::GetCursorScreenPos());
-    bool                             hovered = pillRenderer.drawPill(port->getId().toString(), "Sdf", gender, true, getColor(), IM_COL32(20, 22, 26, 255), !active);
+    ImU32                            color  = getColor();
+    if (!isMale)
+    {
+        if (port->getClassName() == "SdfAddPort")
+        {
+            color = IM_COL32(95, 205, 130, 255);
+        }
+        else if (port->getClassName() == "SdfSubtractPort")
+        {
+            color = IM_COL32(225, 85, 85, 255);
+        }
+        else if (port->getClassName() == "SdfIntersectPort")
+        {
+            color = IM_COL32(95, 165, 240, 255);
+        }
+    }
+    PortPillRenderer pillRenderer(ImGui::GetWindowDrawList(), ImGui::GetCursorScreenPos());
+    bool             hovered = pillRenderer.drawPill(port->getId().toString(), "Sdf", gender, true, color, IM_COL32(20, 22, 26, 255), !active);
 
     if (hovered)
     {

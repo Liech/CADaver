@@ -2,12 +2,12 @@
 
 #include "CADacomb/Scene/SceneGraph/Port/Port.h"
 
-// Female zero-dimensional SDF port accepting child SdfAssets via Attach connections for CSG composition.
-class SdfTargetPort : public CADacomb::SceneGraph::Port
+// Female roadblock SDF port combining attached child SDF assets via CSG Subtract.
+class SdfSubtractPort : public CADacomb::SceneGraph::Port
 {
   public:
-    SdfTargetPort();
-    virtual ~SdfTargetPort();
+    SdfSubtractPort();
+    virtual ~SdfSubtractPort();
 
     std::string                      getClassName() const override;
     std::string                      getType() const override;

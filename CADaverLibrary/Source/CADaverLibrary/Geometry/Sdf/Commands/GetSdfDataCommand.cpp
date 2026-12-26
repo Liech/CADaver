@@ -56,6 +56,7 @@ Polyglot::Node GetSdfDataCommand::execute(Database& database)
     }
 
     return createResponse({
-      { "sdf", sdfAsset->getSdf().toJson() }
+      {        "sdf", sdfAsset->getSdf().toJson() },
+      { "smoothness", sdfAsset->getSmoothness()   }
     });
 }

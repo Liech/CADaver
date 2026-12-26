@@ -37,9 +37,11 @@ class SdfAsset : public Asset
     const CADacomb::AABB3& getAABB() const;
     void                   setAABB(const CADacomb::AABB3& aabb);
 
+    double getSmoothness() const;
+    void   setSmoothness(double smoothness);
+
     virtual CADacomb::Sdf               resolveSdf(const Project& project, double currentTime) const;
     virtual CADacomb::AABB3             resolveCombinedAABB(const Project& project) const;
-    bool                                isAttachedSdfChild(const Project& project) const;
     virtual std::vector<CADacomb::GUID> getLinkedInputAssetIds(const Project& project) const;
 
   protected:
