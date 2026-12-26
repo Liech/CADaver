@@ -1,9 +1,9 @@
 ﻿#include "MCP/InteractiveMcpRunner.h"
 
+#include "CADaverClient/CadaverClient.h"
+#include "CADaverClient/Execution/Defer.h"
 #include "Cadaver.h"
 #include "CommandLineArgs.h"
-#include "CADaverClient/Execution/Defer.h"
-#include "Core/Execution/GatedDatabase.h"
 #include "Core/MCP/McpServer.h"
 #include "Polyglot/Node.h"
 #include "Vulcant/Interface/VulcantDevice.h"
@@ -39,7 +39,8 @@ int InteractiveMcpRunner::run(const CommandLineArgs& args)
 {
     SystemConsole::setAvailable(false);
 
-    GatedDatabase startupDatabase;
+    CadaverClient  startupClient;
+    GatedDatabase& startupDatabase = startupClient.getGatedDatabase();
     if (args.isVerbose())
     {
         startupDatabase.setLogCallback([](const std::string& msg) { std::cerr << msg << std::endl; });

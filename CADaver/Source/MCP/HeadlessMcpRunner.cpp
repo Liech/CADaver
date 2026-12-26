@@ -1,7 +1,7 @@
 ﻿#include "MCP/HeadlessMcpRunner.h"
 
+#include "CADaverClient/CadaverClient.h"
 #include "CommandLineArgs.h"
-#include "Core/Execution/GatedDatabase.h"
 #include "Core/MCP/McpPipeStream.h"
 #include "Core/MCP/McpServer.h"
 #include "Core/MCP/McpSocketServer.h"
@@ -28,7 +28,8 @@ int HeadlessMcpRunner::run(const CommandLineArgs& args)
 {
     SystemConsole::setAvailable(false);
 
-    GatedDatabase gatedDatabase;
+    CadaverClient  client;
+    GatedDatabase& gatedDatabase = client.getGatedDatabase();
     if (args.isVerbose())
     {
         gatedDatabase.setLogCallback([](const std::string& msg) { std::cerr << msg << std::endl; });
