@@ -2,7 +2,6 @@
 
 #include "Core/Database/Asset.h"
 
-#include <glm/glm.hpp>
 #include <memory>
 #include <string>
 
@@ -25,9 +24,6 @@ class TriangulationAsset : public Asset
     CADacomb::Triangulation&       getTriangulation();
     void                           setTriangulation(std::unique_ptr<CADacomb::Triangulation> tri);
 
-    const glm::vec3& getMeshColor() const;
-    void             setMeshColor(const glm::vec3& color);
-
     size_t getSizeInBytes() const override;
 
     nlohmann::json toJson(CADacomb::ResourceStore& resourceStore) const override;
@@ -37,5 +33,4 @@ class TriangulationAsset : public Asset
     void syncPortMetrics();
 
     std::unique_ptr<CADacomb::Triangulation> triangulation;
-    glm::vec3                                meshColor = glm::vec3(0.75f, 0.78f, 0.82f);
 };

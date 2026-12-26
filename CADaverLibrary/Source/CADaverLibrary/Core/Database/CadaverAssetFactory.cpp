@@ -105,7 +105,6 @@ TEST_CASE("CadaverAssetFactory/RegistryRoundTripAllAssetTypes")
     auto triAsset = std::make_shared<TriangulationAsset>();
     triAsset->setName("TriPart");
     triAsset->setTriangulation(std::move(tri));
-    triAsset->setMeshColor(glm::vec3(0.2f, 0.4f, 0.6f));
     triAsset->setVisible(false);
     project.addAsset(triAsset);
     glm::dmat4 triTransform = glm::translate(glm::dmat4(1.0), glm::dvec3(1.0, 2.0, 3.0));

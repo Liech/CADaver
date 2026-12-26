@@ -15,6 +15,7 @@
 #include "Geometry/Cad/CadAsset.h"
 #include "Geometry/Cad/CadFaceSubObjectSelection.h"
 #include "Rendering/Renderer.h"
+#include "Resources/Material/MaterialResource.h"
 #include "Workspace/Preferences/RenderPreferences.h"
 #include "Workspace/Selection/SelectionEntry.h"
 #include "Selection/SelectionMask_frag.h"
@@ -238,8 +239,7 @@ void StepAssetRenderer::rebuildGeometry(const CadAsset& cadAsset, const CadFaceS
 
     const auto& triangulation = cadAsset.getTriangulation();
     const auto& faceIndices   = cadAsset.getTriangleFaceIndices();
-    lastColor                 = cadAsset.getMeshColor();
-    glm::vec3 highlightColor  = glm::mix(lastColor, glm::vec3(1.0f, 0.55f, 0.05f), 0.78f);
+    glm::vec3   highlightColor = glm::mix(lastColor, glm::vec3(1.0f, 0.55f, 0.05f), 0.78f);
 
     if (!triangulation.indices.empty())
     {
@@ -322,6 +322,16 @@ void StepAssetRenderer::render(Renderer& renderer, const AssetSnapshot& assetSna
 
     if (needsRebuild || needsTransform)
     {
+        glm::vec3 resolvedColor(0.75f, 0.78f, 0.82f);
+        if (std::optional<AssetSnapshot> materialSnap = projectSnapshot.findLinkedAsset(assetId, "Material"); materialSnap.has_value())
+        {
+            std::unique_ptr<BulkViewRAII> materialView = materialSnap->getBulkView();
+            if (materialView && materialView->isType<MaterialResource>())
+            {
+                resolvedColor = materialView->get<MaterialResource>().getColor();
+            }
+        }
+
         std::unique_ptr<BulkViewRAII> view = assetSnapshot.getBulkView();
         if (!view || !view->isType<CadAsset>())
         {
@@ -331,9 +341,9 @@ void StepAssetRenderer::render(Renderer& renderer, const AssetSnapshot& assetSna
         uploadedWorldTransform   = cadAsset.getWorldTransform();
         lastTransformStateRev    = currentStateRev;
 
-        if (needsRebuild || lastColor != cadAsset.getMeshColor())
+        if (needsRebuild || lastColor != resolvedColor)
         {
-            lastColor             = cadAsset.getMeshColor();
+            lastColor             = resolvedColor;
             lastSelectionRevision = currentSelectionRevision;
 
             std::unique_ptr<SelectionViewRAII> selectionView = assetSnapshot.getSelectionView();

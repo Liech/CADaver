@@ -19,6 +19,7 @@
 #include "Rendering/Triangulation/IndexedFaceColorModule.h"
 #include "Rendering/Triangulation/TexturedSurfaceModule.h"
 #include "Rendering/Triangulation/TriangulationSurfaceModule.h"
+#include "Resources/Material/MaterialResource.h"
 #include "Resources/Texture/TextureResource.h"
 #include "Workspace/Preferences/RenderPreferences.h"
 #include "Workspace/Selection/SelectionEntry.h"
@@ -127,7 +128,6 @@ void TriangulationAssetRenderer::rebuildVerticesAtTime(const TriangulationAsset&
         vertexPositions          = &skinnedPositions;
     }
 
-    lastColor                = triAsset.getMeshColor();
     glm::vec3 highlightColor = glm::mix(lastColor, glm::vec3(1.0f, 0.55f, 0.05f), 0.78f);
     cachedVertices.reserve(triangulation.indices.size());
 
@@ -382,6 +382,16 @@ void TriangulationAssetRenderer::render(Renderer& renderer, const AssetSnapshot&
 
     if (needsRebuild || needsTransform)
     {
+        glm::vec3 resolvedColor(0.75f, 0.78f, 0.82f);
+        if (std::optional<AssetSnapshot> materialSnap = projectSnapshot.findLinkedAsset(assetId, "Material"); materialSnap.has_value())
+        {
+            std::unique_ptr<BulkViewRAII> materialView = materialSnap->getBulkView();
+            if (materialView && materialView->isType<MaterialResource>())
+            {
+                resolvedColor = materialView->get<MaterialResource>().getColor();
+            }
+        }
+
         std::unique_ptr<BulkViewRAII> assetView = assetSnapshot.getBulkView();
         if (!assetView || !assetView->isType<TriangulationAsset>())
         {
@@ -391,9 +401,9 @@ void TriangulationAssetRenderer::render(Renderer& renderer, const AssetSnapshot&
         uploadedWorldTransform             = triAsset.getWorldTransform();
         lastTransformStateRev              = currentStateRev;
 
-        if (needsRebuild || lastColor != triAsset.getMeshColor())
+        if (needsRebuild || lastColor != resolvedColor)
         {
-            lastColor             = triAsset.getMeshColor();
+            lastColor             = resolvedColor;
             lastSelectionRevision = currentSelectionRevision;
             lastAnimationGuid     = activeAnimGuid;
             lastAnimationTime     = currentTime;

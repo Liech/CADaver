@@ -15,6 +15,7 @@
 #include "Geometry/Sdf/Ports/SdfSubtractPort.h"
 #include "Resources/Gradient/GradientAsset.h"
 #include "Resources/Gradient/GradientTargetPort.h"
+#include "Resources/Material/MaterialTargetPort.h"
 #include "Resources/Number/ConstantNumberAsset.h"
 #include "Resources/Number/NumberTargetPort.h"
 #include "Resources/Number/TimeNumberAsset.h"
@@ -35,6 +36,7 @@ SdfAsset::SdfAsset()
     children->setName("Children");
     addPort(children);
 
+    addPort(std::make_unique<MaterialTargetPort>());
     addPort(std::make_unique<SdfSourcePort>());
     addPort(std::make_unique<SdfAddPort>());
     addPort(std::make_unique<SdfSubtractPort>());

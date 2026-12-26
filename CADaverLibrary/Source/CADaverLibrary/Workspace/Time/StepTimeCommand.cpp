@@ -128,7 +128,7 @@ void StepTimeCommand::undo(Database& database)
         if (triAsset)
         {
             triAsset->getTriangulation().vertices = pair.second;
-            triAsset->setMeshColor(triAsset->getMeshColor());
+            triAsset->markModified();
         }
     }
 }
@@ -147,7 +147,7 @@ void StepTimeCommand::redo(Database& database)
         if (triAsset)
         {
             triAsset->getTriangulation().vertices = pair.second;
-            triAsset->setMeshColor(triAsset->getMeshColor());
+            triAsset->markModified();
         }
     }
 }

@@ -11,6 +11,7 @@
 #include "Workspace/Preferences/SdfPreferences.h"
 #include "Rendering/AdaptiveSdfTarget.h"
 #include "Rendering/Renderer.h"
+#include "Resources/Material/MaterialResource.h"
 
 #include <algorithm>
 #include <cmath>
@@ -176,7 +177,15 @@ void SdfAssetRenderer::render(Renderer& renderer, const AssetSnapshot& assetSnap
     AdaptiveSdfTarget&    adaptiveTarget = renderer.getAdaptiveSdfTarget();
     adaptiveTarget.markSdfRendered();
 
-    glm::vec3 baseColor(0.72f, 0.78f, 0.86f);
+    glm::vec3 baseColor(0.75f, 0.78f, 0.82f);
+    if (std::optional<AssetSnapshot> materialSnap = projectSnapshot.findLinkedAsset(assetId, "Material"); materialSnap.has_value())
+    {
+        std::unique_ptr<BulkViewRAII> materialView = materialSnap->getBulkView();
+        if (materialView && materialView->isType<MaterialResource>())
+        {
+            baseColor = materialView->get<MaterialResource>().getColor();
+        }
+    }
     uint32_t  effectiveMaxSteps = std::max(16u, static_cast<uint32_t>(std::lround(static_cast<float>(sdfPrefs.getMaxSteps()) * adaptiveTarget.getStepScaleFactor())));
     float     effectiveHitEps   = static_cast<float>(sdfPrefs.getHitEpsilon()) * adaptiveTarget.getEpsilonFactor();
 

@@ -10,6 +10,7 @@
 #include "CADacomb/Scene/SceneGraph/Port/BasePort.h"
 #include "CADacomb/Scene/SceneGraph/Port/OriginPort.h"
 #include "Physics/PhysicsTargetPort.h"
+#include "Resources/Material/MaterialTargetPort.h"
 #include <cassert>
 
 #include <cassert>
@@ -27,6 +28,7 @@ CadAsset::CadAsset()
     children->setName("Children");
     addPort(children);
 
+    addPort(std::make_unique<MaterialTargetPort>());
     addPort(std::make_unique<PhysicsTargetPort>());
 }
 
@@ -78,17 +80,6 @@ void CadAsset::setTriangulation(std::unique_ptr<CADacomb::Triangulation> tri)
 const std::vector<size_t>& CadAsset::getTriangleFaceIndices() const
 {
     return triangleFaceIndices;
-}
-
-const glm::vec3& CadAsset::getMeshColor() const
-{
-    return meshColor;
-}
-
-void CadAsset::setMeshColor(const glm::vec3& color)
-{
-    meshColor = color;
-    markModified();
 }
 
 size_t CadAsset::getSizeInBytes() const
@@ -144,9 +135,8 @@ nlohmann::json CadAsset::toJson(CADacomb::ResourceStore& resourceStore) const
     }
 
     json["AssetData"] = {
-        {     "Version",                                         1 },
-        { "ResourceKey",                               resourceKey },
-        {   "MeshColor", { meshColor.x, meshColor.y, meshColor.z } }
+        {     "Version",           1 },
+        { "ResourceKey", resourceKey }
     };
     return json;
 }
@@ -157,9 +147,6 @@ void CadAsset::fromJson(const nlohmann::json& json, const CADacomb::ResourceStor
 
     const nlohmann::json& assetData = json.at("AssetData");
     assert(assetData.at("Version").get<int>() == 1);
-
-    const nlohmann::json& colorJson = assetData.at("MeshColor");
-    meshColor                       = glm::vec3(colorJson.at(0).get<float>(), colorJson.at(1).get<float>(), colorJson.at(2).get<float>());
 
     std::string                                        resourceKey = assetData.at("ResourceKey").get<std::string>();
     std::vector<uint8_t>                               bytes       = resourceStore.read(resourceKey);
@@ -193,7 +180,6 @@ TEST_CASE("CadAsset/JsonRoundTripWithResourceStore")
 
     CadAsset original;
     original.setName("BlockCad");
-    original.setMeshColor(glm::vec3(0.4f, 0.5f, 0.6f));
     original.setCadShape(std::shared_ptr<CADacomb::CAD::Shape>(std::move(box)));
 
     CADacomb::MemoryResourceStore store;
@@ -205,8 +191,6 @@ TEST_CASE("CadAsset/JsonRoundTripWithResourceStore")
 
     CHECK(restored.getId() == original.getId());
     CHECK(restored.getName() == "BlockCad");
-    CHECK(restored.getMeshColor().x == Catch::Approx(0.4f));
-    CHECK(restored.getMeshColor().z == Catch::Approx(0.6f));
     CADacomb::AABB3 bounds = restored.getCadShape().getAABB();
     CHECK(bounds.getMax().x == Catch::Approx(2.0).margin(1e-4));
     CHECK(bounds.getMax().y == Catch::Approx(3.0).margin(1e-4));

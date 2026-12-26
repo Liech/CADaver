@@ -8,6 +8,7 @@
 #include "Geometry/Triangulation/Attributes/FaceValuesTargetPort.h"
 #include "Physics/PhysicsTargetPort.h"
 #include "Animation/Skinning/SkinningTargetPort.h"
+#include "Resources/Material/MaterialTargetPort.h"
 #include "Resources/Texture/TextureTargetPort.h"
 #include "Geometry/Triangulation/Attributes/UVTargetPort.h"
 #include <cassert>
@@ -27,6 +28,7 @@ TriangulationAsset::TriangulationAsset()
     children->setName("Children");
     addPort(children);
 
+    addPort(std::make_unique<MaterialTargetPort>());
     addPort(std::make_unique<TextureTargetPort>());
     addPort(std::make_unique<UVTargetPort>());
     addPort(std::make_unique<FaceValuesTargetPort>());
@@ -95,17 +97,6 @@ void TriangulationAsset::setTriangulation(std::unique_ptr<CADacomb::Triangulatio
     markModified();
 }
 
-const glm::vec3& TriangulationAsset::getMeshColor() const
-{
-    return meshColor;
-}
-
-void TriangulationAsset::setMeshColor(const glm::vec3& color)
-{
-    meshColor = color;
-    markModified();
-}
-
 size_t TriangulationAsset::getSizeInBytes() const
 {
     size_t size = sizeof(TriangulationAsset);
@@ -136,9 +127,8 @@ nlohmann::json TriangulationAsset::toJson(CADacomb::ResourceStore& resourceStore
     }
 
     json["AssetData"] = {
-        {     "Version",                                         1 },
-        { "ResourceKey",                               resourceKey },
-        {   "MeshColor", { meshColor.x, meshColor.y, meshColor.z } }
+        {     "Version",           1 },
+        { "ResourceKey", resourceKey }
     };
     return json;
 }
@@ -149,9 +139,6 @@ void TriangulationAsset::fromJson(const nlohmann::json& json, const CADacomb::Re
 
     const nlohmann::json& assetData = json.at("AssetData");
     assert(assetData.at("Version").get<int>() == 1);
-
-    const nlohmann::json& colorJson = assetData.at("MeshColor");
-    meshColor                       = glm::vec3(colorJson.at(0).get<float>(), colorJson.at(1).get<float>(), colorJson.at(2).get<float>());
 
     std::string          resourceKey = assetData.at("ResourceKey").get<std::string>();
     std::vector<uint8_t> bytes       = resourceStore.read(resourceKey);
@@ -187,7 +174,6 @@ TEST_CASE("TriangulationAsset/JsonRoundTripWithResourceStore")
 {
     TriangulationAsset original;
     original.setName("BracketMesh");
-    original.setMeshColor(glm::vec3(0.1f, 0.2f, 0.3f));
 
     auto tri      = std::make_unique<CADacomb::Triangulation>();
     tri->vertices = { glm::dvec3(0.0, 0.0, 0.0), glm::dvec3(2.0, 0.0, 0.0), glm::dvec3(0.0, 3.0, 0.0) };
@@ -203,9 +189,6 @@ TEST_CASE("TriangulationAsset/JsonRoundTripWithResourceStore")
 
     CHECK(restored.getId() == original.getId());
     CHECK(restored.getName() == "BracketMesh");
-    CHECK(restored.getMeshColor().x == Catch::Approx(0.1f));
-    CHECK(restored.getMeshColor().y == Catch::Approx(0.2f));
-    CHECK(restored.getMeshColor().z == Catch::Approx(0.3f));
     REQUIRE(restored.getTriangulation().vertices.size() == 3);
     REQUIRE(restored.getTriangulation().indices.size() == 3);
     std::pair<glm::dvec3, glm::dvec3> aabb = restored.getTriangulation().getAABB();

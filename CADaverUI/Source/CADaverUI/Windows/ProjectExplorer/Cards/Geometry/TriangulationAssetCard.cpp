@@ -103,22 +103,7 @@ void TriangulationAssetCard::renderCustomBody()
     }
 
     const Polyglot::Node& data = details.getData();
-    if (data.contains("meshColor") && data["meshColor"].isArray() && data["meshColor"].asArray().size() >= 3)
-    {
-        const auto& col    = data["meshColor"].asArray();
-        float       swatch = 10.0f;
-        float       lineH  = ImGui::GetTextLineHeight();
-        ImVec2      pos    = ImGui::GetCursorScreenPos();
-        ImVec2      p0(pos.x, pos.y + (lineH - swatch) * 0.5f);
-        ImVec2      p1(p0.x + swatch, p0.y + swatch);
-        ImDrawList* drawList = ImGui::GetWindowDrawList();
-        drawList->AddRectFilled(p0, p1, ImGui::ColorConvertFloat4ToU32(ImVec4(col[0].asFloat(), col[1].asFloat(), col[2].asFloat(), 1.0f)), 2.0f);
-        drawList->AddRect(p0, p1, IM_COL32(180, 185, 195, 160), 2.0f);
-        ImGui::Dummy(ImVec2(swatch, lineH));
-        ImGui::SameLine(0.0f, 5.0f);
-    }
-
-    size_t triCount  = data.contains("triangleCount") ? data["triangleCount"].asSize() : 0;
+    size_t                triCount  = data.contains("triangleCount") ? data["triangleCount"].asSize() : 0;
     size_t vertCount = data.contains("vertexCount") ? data["vertexCount"].asSize() : 0;
     ImGui::TextDisabled("%s tris | %s verts", CardTextFormatter::formatCount(triCount).c_str(), CardTextFormatter::formatCount(vertCount).c_str());
 }

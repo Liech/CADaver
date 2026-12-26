@@ -15,6 +15,7 @@
 #include "Windows/ProjectExplorer/PortTag/Joint/JointLimitPortTag.h"
 #include "Windows/ProjectExplorer/PortTag/Joint/JointMotorPortTag.h"
 #include "Windows/ProjectExplorer/PortTag/LinkPortTag.h"
+#include "Windows/ProjectExplorer/PortTag/Material/MaterialPortTag.h"
 #include "Windows/ProjectExplorer/PortTag/Number/NumberPortTag.h"
 #include "Windows/ProjectExplorer/PortTag/OriginPortTag.h"
 #include "Windows/ProjectExplorer/PortTag/PhysicsPortTag.h"
@@ -79,7 +80,7 @@ PortTagFactory::PortTagFactory()
                       { return std::make_unique<LinkPortTag>(port, "ColorTableResource", "Links a ColorTable resource for indexed voxel coloring.", gatedDatabase, snapshot); });
     registerTagByType("Material",
                       [](const std::shared_ptr<CADacomb::SceneGraph::Port>& port, GatedDatabase& gatedDatabase, const ProjectSnapshot& snapshot)
-                      { return std::make_unique<LinkPortTag>(port, "MaterialResource", "Links a Material resource (color and table index).", gatedDatabase, snapshot); });
+                      { return std::make_unique<MaterialPortTag>(port, gatedDatabase, snapshot); });
     registerTagByType("Gradient",
                       [](const std::shared_ptr<CADacomb::SceneGraph::Port>& port, GatedDatabase& gatedDatabase, const ProjectSnapshot& snapshot)
                       { return std::make_unique<GradientPortTag>(port, gatedDatabase, snapshot); });

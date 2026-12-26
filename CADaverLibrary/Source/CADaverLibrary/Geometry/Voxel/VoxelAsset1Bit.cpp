@@ -6,6 +6,7 @@
 #include "CADacomb/Scene/SceneGraph/Port/BasePort.h"
 #include "CADacomb/Scene/SceneGraph/Port/OriginPort.h"
 #include "Physics/PhysicsTargetPort.h"
+#include "Resources/Material/MaterialTargetPort.h"
 #include <cassert>
 
 #include <cassert>
@@ -22,6 +23,7 @@ VoxelAsset1Bit::VoxelAsset1Bit()
     children->setName("Children");
     addPort(children);
 
+    addPort(std::make_unique<MaterialTargetPort>());
     addPort(std::make_unique<PhysicsTargetPort>());
 }
 

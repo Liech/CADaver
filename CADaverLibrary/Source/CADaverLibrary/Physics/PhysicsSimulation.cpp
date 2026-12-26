@@ -113,7 +113,7 @@ void PhysicsSimulation::step(Project& project, double deltaTime, const CADacomb:
             if (deformedVertices.size() == triAsset->getTriangulation().vertices.size())
             {
                 triAsset->getTriangulation().vertices = std::move(deformedVertices);
-                triAsset->setMeshColor(triAsset->getMeshColor());
+                triAsset->markModified();
             }
             assetRevisions[pair.first] = triAsset->getRevision();
         }

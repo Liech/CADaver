@@ -11,6 +11,7 @@
 #include "Geometry/Voxel/VoxelAsset1Bit.h"
 #include "Geometry/Voxel/VoxelSubObjectSelection.h"
 #include "Rendering/Renderer.h"
+#include "Resources/Material/MaterialResource.h"
 #include "Workspace/Preferences/SVOPreferences.h"
 #include "Workspace/Selection/SelectionEntry.h"
 
@@ -93,7 +94,15 @@ void VoxelAsset1BitRenderer::render(Renderer& renderer, const AssetSnapshot& ass
         }
     }
 
-    const glm::vec3 baseMeshColor(0.6f, 0.75f, 0.9f);
+    glm::vec3 baseMeshColor(0.75f, 0.78f, 0.82f);
+    if (std::optional<AssetSnapshot> materialSnap = projectSnapshot.findLinkedAsset(assetId, "Material"); materialSnap.has_value())
+    {
+        std::unique_ptr<BulkViewRAII> materialView = materialSnap->getBulkView();
+        if (materialView && materialView->isType<MaterialResource>())
+        {
+            baseMeshColor = materialView->get<MaterialResource>().getColor();
+        }
+    }
     uint32_t        maxDepth        = (svoPrefs.getMaxDepth() > 0) ? static_cast<uint32_t>(svoPrefs.getMaxDepth()) : 0u;
     size_t          currentStateRev = projectSnapshot.getStateRevision();
 
