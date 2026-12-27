@@ -27,7 +27,7 @@ std::string BaseShapeGeneratorWindow::getDescription() const
 
 void BaseShapeGeneratorWindow::startGenerate()
 {
-    if (!gatedDatabase || !defer)
+    if (!hasGatedDatabase() || !hasDefer())
     {
         return;
     }
@@ -202,13 +202,13 @@ void BaseShapeGeneratorWindow::startGenerate()
         };
     }
 
-    GatedDatabase* db = gatedDatabase;
-    defer->defer([db, command]() { db->executeAsync(command); });
+    GatedDatabase* db = &getGatedDatabase();
+    getDefer().defer([db, command]() { db->executeAsync(command); });
 }
 
 void BaseShapeGeneratorWindow::render()
 {
-    if (!openState || !gatedDatabase)
+    if (!isOpen() || !hasGatedDatabase())
     {
         return;
     }
@@ -220,7 +220,7 @@ void BaseShapeGeneratorWindow::render()
                                                        "capsule", "prism", "octahedron", "cubeWithHole", "lBracket", "steppedBlock", "plateWithHoles" };
 
     ImGui::SetNextWindowSize(ImVec2(420.0f, 380.0f), ImGuiCond_FirstUseEver);
-    if (ImGui::Begin("Base Shape Generator", &openState))
+    if (beginWindow("Base Shape Generator"))
     {
         handleEscapeClose();
 

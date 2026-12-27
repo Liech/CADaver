@@ -49,17 +49,17 @@ CADacomb::LandscapeConfig LandscapeGeneratorWindow::buildConfig() const
 
 void LandscapeGeneratorWindow::startGenerate()
 {
-    if (!gatedDatabase || !defer)
+    if (!hasGatedDatabase() || !hasDefer())
     {
         return;
     }
 
-    GatedDatabase* db     = gatedDatabase;
+    GatedDatabase* db     = &getGatedDatabase();
     auto           config = buildConfig();
     uint32_t       dim    = static_cast<uint32_t>(resolution);
     std::string    name   = assetName;
 
-    defer->defer(
+    getDefer().defer(
       [db, config, dim, name]()
       {
           Polyglot::Node command = {
@@ -85,13 +85,13 @@ void LandscapeGeneratorWindow::startGenerate()
 
 void LandscapeGeneratorWindow::render()
 {
-    if (!openState || !gatedDatabase)
+    if (!isOpen() || !hasGatedDatabase())
     {
         return;
     }
 
     ImGui::SetNextWindowSize(ImVec2(480.0f, 460.0f), ImGuiCond_FirstUseEver);
-    if (ImGui::Begin("Landscape Generator", &openState))
+    if (beginWindow("Landscape Generator"))
     {
         handleEscapeClose();
         char nameBuffer[128];

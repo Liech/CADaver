@@ -1,8 +1,11 @@
 ﻿#include "Windows/Asset/GradientEditWindow.h"
 
-#include "Resources/Gradient/GradientAsset.h"
 #include "CADaverClient/Execution/Defer.h"
+#include "Core/Database/Asset.h"
+#include "Core/Database/Project.h"
 #include "Core/Execution/GatedDatabase.h"
+#include "Core/Execution/ProjectReadView.h"
+#include "Resources/Gradient/GradientAsset.h"
 
 #include <algorithm>
 #include <cmath>
@@ -44,50 +47,27 @@ void GradientEditWindow::setTarget(const CADacomb::GUID& targetGuid)
 
 void GradientEditWindow::syncFromDatabase()
 {
-    if (!gatedDatabase || currentAssetGuid.isEmpty())
+    const ProjectReadView* readView = getReadView();
+    if (!readView || currentAssetGuid.isEmpty())
     {
         return;
     }
 
-    Polyglot::Node infoRes = gatedDatabase->execute({
-      {      "type",              "GetAssetInfo" },
-      {   "version",                           1 },
-      { "assetGuid", currentAssetGuid.toString() }
-    });
-    if (!infoRes.contains("type") || infoRes["type"].asString() != "GetAssetInfo")
+    const auto* gradAsset = dynamic_cast<const GradientAsset*>(readView->tryGetAsset(currentAssetGuid));
+    if (!gradAsset)
     {
         return;
     }
 
-    size_t currentRevision = infoRes["revision"].asSize();
+    size_t currentRevision = gradAsset->getRevision();
     if (!needsSync && currentRevision == cachedRevision)
     {
         return;
     }
 
-    cachedName     = infoRes["assetName"].asString();
+    cachedName     = gradAsset->getName();
     cachedRevision = currentRevision;
-    cachedGradient = CADacomb::Interpolation::Gradient();
-
-    Polyglot::Node gradRes = gatedDatabase->execute({
-      {      "type",               "GetGradient" },
-      {   "version",                           1 },
-      { "assetGuid", currentAssetGuid.toString() }
-    });
-    if (gradRes.contains("type") && gradRes["type"].asString() == "GetGradient")
-    {
-        if (gradRes.contains("interpolation"))
-        {
-            cachedGradient.setInterpolation(static_cast<CADacomb::Interpolation::InterpolationCurve>(gradRes["interpolation"].asInt()));
-        }
-        if (gradRes.contains("stops") && gradRes["stops"].isArray())
-        {
-            for (const Polyglot::Node& entry : gradRes["stops"].asArray())
-            {
-                cachedGradient.addStop(entry["position"].asDouble(), entry["value"].asDouble());
-            }
-        }
-    }
+    cachedGradient = gradAsset->getGradient();
 
     const std::vector<CADacomb::Interpolation::GradientStop<double>>& stops = cachedGradient.getStops();
     if (stops.empty())
@@ -109,60 +89,46 @@ void GradientEditWindow::syncFromDatabase()
 
 void GradientEditWindow::commitGradient()
 {
-    if (!gatedDatabase || !defer || currentAssetGuid.isEmpty())
+    if (currentAssetGuid.isEmpty())
     {
         return;
     }
 
-    CADacomb::GUID                    guidToUpdate = currentAssetGuid;
-    CADacomb::Interpolation::Gradient gradToSave   = cachedGradient;
-    hasUnsavedChanges                              = false;
+    hasUnsavedChanges = false;
+    std::vector<Polyglot::Node> stopsNode;
+    stopsNode.reserve(cachedGradient.getStops().size());
+    for (const CADacomb::Interpolation::GradientStop<double>& stop : cachedGradient.getStops())
+    {
+        stopsNode.push_back(Polyglot::Node({
+          { "position", stop.getPosition() },
+          {    "value",    stop.getValue() }
+        }));
+    }
 
-    defer->defer(
-      [this, guidToUpdate, gradToSave]()
-      {
-          std::vector<Polyglot::Node> stopsNode;
-          stopsNode.reserve(gradToSave.getStops().size());
-          for (const CADacomb::Interpolation::GradientStop<double>& stop : gradToSave.getStops())
-          {
-              stopsNode.push_back(Polyglot::Node({
-                { "position", stop.getPosition() },
-                {    "value",    stop.getValue() }
-              }));
-          }
-
-          gatedDatabase->execute({
-            {          "type",                                                    "UpdateGradient" },
-            {       "version",                                                                   1 },
-            {     "assetGuid",                                             guidToUpdate.toString() },
-            { "interpolation", GradientAsset::interpolationToString(gradToSave.getInterpolation()) },
-            {         "stops",                                                           stopsNode }
-          });
-      });
+    enqueueCommand({
+      {          "type",                                                        "UpdateGradient" },
+      {       "version",                                                                       1 },
+      {     "assetGuid",                                             currentAssetGuid.toString() },
+      { "interpolation", GradientAsset::interpolationToString(cachedGradient.getInterpolation()) },
+      {         "stops",                                                               stopsNode }
+    });
 }
 
 void GradientEditWindow::createDefaultGradient()
 {
-    if (!gatedDatabase || !defer)
-    {
-        return;
-    }
-
-    defer->defer(
-      [this]()
+    deferCommand(
       {
-          nlohmann::json res = gatedDatabase
-                                 ->execute({
-                                   {          "type",    "CreateGradient"                                                     },
-                                   {       "version",                                                                        1 },
-                                   {          "name",                                                               "Gradient" },
-                                   { "interpolation",                                                          "MonotoneCubic" },
-                                   {         "stops",
-                                    std::vector<Polyglot::Node>{ Polyglot::Node({ { "position", 0.0 }, { "value", 0.25 } }),
-                                    Polyglot::Node({ { "position", 0.5 }, { "value", 0.85 } }),
-                                    Polyglot::Node({ { "position", 1.0 }, { "value", 0.15 } }) }                              }
-          })
-                                 .toJson();
+        {          "type",                                                                                                                            "CreateGradient"                          },
+        {       "version",                                                                                                                                                                     1 },
+        {          "name",                                                                                                                                                            "Gradient" },
+        { "interpolation",                                                                                                                                                       "MonotoneCubic" },
+        {         "stops",
+         std::vector<Polyglot::Node>{
+         Polyglot::Node({ { "position", 0.0 }, { "value", 0.25 } }), Polyglot::Node({ { "position", 0.5 }, { "value", 0.85 } }), Polyglot::Node({ { "position", 1.0 }, { "value", 0.15 } }) }   }
+    },
+      [this](const Polyglot::Node& result)
+      {
+          nlohmann::json res = result.toJson();
           if (res.value("type", std::string()) == "CreateGradient" && res.contains("asset"))
           {
               currentAssetGuid  = CADacomb::GUID(res.at("asset").get<std::string>());
@@ -608,34 +574,27 @@ void GradientEditWindow::renderControls()
 
 void GradientEditWindow::render()
 {
-    if (!openState || !gatedDatabase || !defer)
+    const ProjectReadView* readView = getReadView();
+    if (!isOpen() || !readView)
     {
         return;
     }
 
     ImGui::SetNextWindowSize(ImVec2(540.0f, 470.0f), ImGuiCond_FirstUseEver);
-    if (ImGui::Begin("Edit Gradient", &openState))
+    if (beginWindow("Edit Gradient"))
     {
         handleEscapeClose();
 
-        nlohmann::json assetsJson = gatedDatabase
-                                      ->execute({
-                                        {    "type", "GetAssets" },
-                                        { "version",           1 }
-        })
-                                      .toJson();
-        if (assetsJson.value("type", std::string()) != "GetAssets")
+        std::vector<const GradientAsset*> gradients;
+        for (const std::shared_ptr<const Asset>& asset : readView->getProject().getAssets())
         {
-            ImGui::End();
-            return;
-        }
-
-        std::vector<nlohmann::json> gradients;
-        for (const nlohmann::json& asset : assetsJson.at("assets"))
-        {
-            if (asset.at("type").get<std::string>() == "Gradient")
+            if (!asset)
             {
-                gradients.push_back(asset);
+                continue;
+            }
+            if (const auto* grad = dynamic_cast<const GradientAsset*>(readView->tryGetAsset(asset->getId())))
+            {
+                gradients.push_back(grad);
             }
         }
 
@@ -655,7 +614,7 @@ void GradientEditWindow::render()
         int activeIdx = -1;
         for (size_t i = 0; i < gradients.size(); i++)
         {
-            if (CADacomb::GUID(gradients[i].at("assetGuid").get<std::string>()) == currentAssetGuid)
+            if (gradients[i]->getId() == currentAssetGuid)
             {
                 activeIdx = static_cast<int>(i);
                 break;
@@ -665,24 +624,24 @@ void GradientEditWindow::render()
         if (activeIdx < 0)
         {
             activeIdx        = 0;
-            currentAssetGuid = CADacomb::GUID(gradients[0].at("assetGuid").get<std::string>());
+            currentAssetGuid = gradients[0]->getId();
             cachedRevision   = std::numeric_limits<size_t>::max();
             needsSync        = true;
         }
 
-        const nlohmann::json& activeAsset = gradients[static_cast<size_t>(activeIdx)];
-        std::string           activeName  = activeAsset.at("name").get<std::string>();
-        std::string           previewName = activeName.empty() ? "Untitled Gradient" : activeName;
+        const GradientAsset* activeAsset = gradients[static_cast<size_t>(activeIdx)];
+        const std::string&   activeName  = activeAsset->getName();
+        std::string          previewName = activeName.empty() ? "Untitled Gradient" : activeName;
 
         ImGui::SetNextItemWidth(ImGui::GetContentRegionAvail().x - 115.0f);
         if (ImGui::BeginCombo("##GradientSelect", previewName.c_str()))
         {
-            for (const nlohmann::json& entry : gradients)
+            for (const GradientAsset* entry : gradients)
             {
-                CADacomb::GUID guid       = CADacomb::GUID(entry.at("assetGuid").get<std::string>());
-                std::string    name       = entry.at("name").get<std::string>();
-                bool           isSelected = (guid == currentAssetGuid);
-                std::string    label      = (name.empty() ? "Untitled Gradient" : name) + "##" + guid.toString();
+                const CADacomb::GUID& guid       = entry->getId();
+                const std::string&    name       = entry->getName();
+                bool                  isSelected = (guid == currentAssetGuid);
+                std::string           label      = (name.empty() ? "Untitled Gradient" : name) + "##" + guid.toString();
                 if (ImGui::Selectable(label.c_str(), isSelected))
                 {
                     currentAssetGuid  = guid;

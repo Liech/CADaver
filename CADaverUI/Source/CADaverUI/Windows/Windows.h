@@ -6,7 +6,9 @@
 #include <string>
 
 class Defer;
+class FrameCommandQueue;
 class GatedDatabase;
+class ProjectReadView;
 class ProjectSnapshot;
 class ProjectSnapshotCache;
 class Window;
@@ -19,6 +21,7 @@ class Windows
     virtual ~Windows();
 
     void setInput(GatedDatabase& gatedDatabaseInput, Defer& deferInput);
+    void setCommandQueue(FrameCommandQueue& commandQueueInput);
     void setSnapshotCache(ProjectSnapshotCache& snapshotCacheInput);
 
     void                    open(const std::string& type);
@@ -28,12 +31,16 @@ class Windows
     void render();
 
     const ProjectSnapshot& getProjectSnapshot() const;
+    const ProjectReadView* getReadView() const;
+    FrameCommandQueue*     getCommandQueue() const;
 
     std::set<std::string> getOpen() const;
 
   private:
     std::map<std::string, std::shared_ptr<Window>> windowMap;
-    ProjectSnapshotCache*                          snapshotCache = nullptr;
-    GatedDatabase*                                 gatedDatabase = nullptr;
-    Defer*                                         defer         = nullptr;
+    ProjectSnapshotCache*                          snapshotCache  = nullptr;
+    GatedDatabase*                                 gatedDatabase  = nullptr;
+    Defer*                                         defer          = nullptr;
+    FrameCommandQueue*                             commandQueue   = nullptr;
+    const ProjectReadView*                         activeReadView = nullptr;
 };

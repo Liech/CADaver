@@ -34,17 +34,17 @@ std::string ClusterByNormalWindow::getDescription() const
 
 void ClusterByNormalWindow::render()
 {
-    if (!openState || !gatedDatabase)
+    if (!isOpen() || !hasGatedDatabase())
     {
         return;
     }
 
     ImGui::SetNextWindowSize(ImVec2(440.0f, 240.0f), ImGuiCond_FirstUseEver);
-    if (ImGui::Begin("Cluster by Normal", &openState))
+    if (beginWindow("Cluster by Normal"))
     {
         handleEscapeClose();
 
-        (windows ? assetComboBox.render(windows->getProjectSnapshot()) : assetComboBox.render(*gatedDatabase));
+        (hasWindows() ? assetComboBox.render(getWindows().getProjectSnapshot()) : assetComboBox.render(getGatedDatabase()));
 
         ImGui::Checkbox("Neighbor Threshold", &neighborThresholdActive);
         ImGui::BeginDisabled(!neighborThresholdActive);
@@ -97,18 +97,18 @@ void ClusterByNormalWindow::setTargetAsset(const CADacomb::GUID& assetGuid)
 void ClusterByNormalWindow::executeCluster()
 {
     CADacomb::GUID selectedGuid = assetComboBox.getSelectedGuid();
-    if (!gatedDatabase || !defer || selectedGuid.isEmpty())
+    if (!hasGatedDatabase() || !hasDefer() || selectedGuid.isEmpty())
     {
         return;
     }
 
-    GatedDatabase* db                   = gatedDatabase;
+    GatedDatabase* db                   = &getGatedDatabase();
     bool           neighborActive       = neighborThresholdActive;
     double         neighborAngleDegrees = static_cast<double>(neighborThreshold);
     bool           overallActive        = overallThresholdActive;
     double         overallAngleDegrees  = static_cast<double>(overallThreshold);
     bool           noHoles              = withoutHoles;
-    defer->defer(
+    getDefer().defer(
       [db, selectedGuid, neighborActive, neighborAngleDegrees, overallActive, overallAngleDegrees, noHoles]()
       {
           Polyglot::Node command = {

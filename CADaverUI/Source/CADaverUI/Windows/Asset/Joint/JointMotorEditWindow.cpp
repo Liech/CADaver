@@ -1,7 +1,11 @@
 ﻿#include "Windows/Asset/Joint/JointMotorEditWindow.h"
 
-#include "CADaverClient/Execution/Defer.h"
-#include "Core/Execution/GatedDatabase.h"
+#include "CADacomb/Simulation/Physics/Joint/JointAxis.h"
+#include "CADacomb/Simulation/Physics/Joint/JointMotorMode.h"
+#include "Core/Database/Asset.h"
+#include "Core/Database/Project.h"
+#include "Core/Execution/ProjectReadView.h"
+#include "Physics/Joint/JointMotorResource.h"
 
 #include <array>
 #include <imgui.h>
@@ -30,62 +34,43 @@ void JointMotorEditWindow::setTarget(const CADacomb::GUID& targetGuid)
 
 void JointMotorEditWindow::dispatchUpdate()
 {
-    CADacomb::GUID guid      = currentGuid;
-    std::string    axis      = cachedAxis;
-    std::string    mode      = cachedMode;
-    double         targetPos = static_cast<double>(cachedTargetPosition);
-    double         targetVel = static_cast<double>(cachedTargetVelocity);
-    double         stiffness = static_cast<double>(cachedStiffness);
-    double         damping   = static_cast<double>(cachedDamping);
-    double         maxForce  = static_cast<double>(cachedMaxForce);
-    defer->defer(
-      [this, guid, axis, mode, targetPos, targetVel, stiffness, damping, maxForce]()
-      {
-          gatedDatabase->execute({
-            {           "type", "UpdateJointMotor" },
-            {        "version",                  1 },
-            {          "asset",    guid.toString() },
-            {           "axis",               axis },
-            {           "mode",               mode },
-            { "targetPosition",          targetPos },
-            { "targetVelocity",          targetVel },
-            {      "stiffness",          stiffness },
-            {        "damping",            damping },
-            {       "maxForce",           maxForce }
-          });
-      });
+    enqueueCommand({
+      {           "type",                        "UpdateJointMotor" },
+      {        "version",                                         1 },
+      {          "asset",                    currentGuid.toString() },
+      {           "axis",                                cachedAxis },
+      {           "mode",                                cachedMode },
+      { "targetPosition", static_cast<double>(cachedTargetPosition) },
+      { "targetVelocity", static_cast<double>(cachedTargetVelocity) },
+      {      "stiffness",      static_cast<double>(cachedStiffness) },
+      {        "damping",        static_cast<double>(cachedDamping) },
+      {       "maxForce",       static_cast<double>(cachedMaxForce) }
+    });
 }
 
 void JointMotorEditWindow::render()
 {
-    if (!openState || !gatedDatabase || !defer)
+    const ProjectReadView* readView = getReadView();
+    if (!isOpen() || !readView)
     {
         return;
     }
 
     ImGui::SetNextWindowSize(ImVec2(340.0f, 300.0f), ImGuiCond_FirstUseEver);
-    if (ImGui::Begin("Joint Motor", &openState))
+    if (beginWindow("Joint Motor"))
     {
         handleEscapeClose();
 
-        nlohmann::json assetsJson = gatedDatabase
-                                      ->execute({
-                                        {    "type", "GetAssets" },
-                                        { "version",           1 }
-        })
-                                      .toJson();
-        if (assetsJson.at("type").get<std::string>() != "GetAssets")
+        std::vector<const JointMotorResource*> motors;
+        for (const std::shared_ptr<const Asset>& asset : readView->getProject().getAssets())
         {
-            ImGui::End();
-            return;
-        }
-
-        std::vector<nlohmann::json> motors;
-        for (const nlohmann::json& asset : assetsJson.at("assets"))
-        {
-            if (asset.at("type").get<std::string>() == "JointMotorResource")
+            if (!asset)
             {
-                motors.push_back(asset);
+                continue;
+            }
+            if (const auto* res = dynamic_cast<const JointMotorResource*>(readView->tryGetAsset(asset->getId())))
+            {
+                motors.push_back(res);
             }
         }
 
@@ -99,7 +84,7 @@ void JointMotorEditWindow::render()
         int activeIdx = -1;
         for (size_t i = 0; i < motors.size(); i++)
         {
-            if (CADacomb::GUID(motors[i].at("assetGuid").get<std::string>()) == currentGuid)
+            if (motors[i]->getId() == currentGuid)
             {
                 activeIdx = static_cast<int>(i);
                 break;
@@ -108,22 +93,23 @@ void JointMotorEditWindow::render()
         if (activeIdx < 0)
         {
             activeIdx   = 0;
-            currentGuid = CADacomb::GUID(motors[0].at("assetGuid").get<std::string>());
+            currentGuid = motors[0]->getId();
             needsSync   = true;
         }
 
-        std::string previewName = motors[static_cast<size_t>(activeIdx)].at("name").get<std::string>();
+        const JointMotorResource* activeMotor = motors[static_cast<size_t>(activeIdx)];
+        std::string               previewName = activeMotor->getName();
         if (previewName.empty())
         {
             previewName = "JointMotor";
         }
         if (ImGui::BeginCombo("Resource", previewName.c_str()))
         {
-            for (const nlohmann::json& item : motors)
+            for (const JointMotorResource* item : motors)
             {
-                CADacomb::GUID itemGuid  = CADacomb::GUID(item.at("assetGuid").get<std::string>());
-                std::string    itemName  = item.at("name").get<std::string>();
-                std::string    itemLabel = (itemName.empty() ? "JointMotor" : itemName) + "##" + itemGuid.toString();
+                const CADacomb::GUID& itemGuid  = item->getId();
+                const std::string&    itemName  = item->getName();
+                std::string           itemLabel = (itemName.empty() ? "JointMotor" : itemName) + "##" + itemGuid.toString();
                 if (ImGui::Selectable(itemLabel.c_str(), itemGuid == currentGuid))
                 {
                     currentGuid = itemGuid;
@@ -135,24 +121,15 @@ void JointMotorEditWindow::render()
 
         if (needsSync)
         {
-            nlohmann::json res = gatedDatabase
-                                   ->execute({
-                                     {    "type",        "GetJointMotor" },
-                                     { "version",                      1 },
-                                     {   "asset", currentGuid.toString() }
-            })
-                                   .toJson();
-            if (res.at("type").get<std::string>() == "GetJointMotor")
-            {
-                cachedAxis           = res.at("axis").get<std::string>();
-                cachedMode           = res.at("mode").get<std::string>();
-                cachedTargetPosition = static_cast<float>(res.at("targetPosition").get<double>());
-                cachedTargetVelocity = static_cast<float>(res.at("targetVelocity").get<double>());
-                cachedStiffness      = static_cast<float>(res.at("stiffness").get<double>());
-                cachedDamping        = static_cast<float>(res.at("damping").get<double>());
-                cachedMaxForce       = static_cast<float>(res.at("maxForce").get<double>());
-            }
-            needsSync = false;
+            const CADacomb::Physics::JointMotor& motor = activeMotor->getMotor();
+            cachedAxis                                 = CADacomb::Physics::toString(activeMotor->getAxis());
+            cachedMode                                 = CADacomb::Physics::toString(motor.getMode());
+            cachedTargetPosition                       = static_cast<float>(motor.getTargetPosition());
+            cachedTargetVelocity                       = static_cast<float>(motor.getTargetVelocity());
+            cachedStiffness                            = static_cast<float>(motor.getStiffness());
+            cachedDamping                              = static_cast<float>(motor.getDamping());
+            cachedMaxForce                             = static_cast<float>(motor.getMaxForce());
+            needsSync                                  = false;
         }
 
         bool                       changed = false;
@@ -204,16 +181,11 @@ void JointMotorEditWindow::render()
         ImGui::Separator();
         if (ImGui::Button("Remove", ImVec2(90.0f, 0.0f)))
         {
-            CADacomb::GUID toDelete = currentGuid;
-            defer->defer(
-              [this, toDelete]()
-              {
-                  gatedDatabase->execute({
-                    {      "type",       "RemoveAsset" },
-                    {   "version",                   1 },
-                    { "assetGuid", toDelete.toString() }
-                  });
-              });
+            enqueueCommand({
+              {      "type",          "RemoveAsset" },
+              {   "version",                      1 },
+              { "assetGuid", currentGuid.toString() }
+            });
             currentGuid = CADacomb::GUID();
             needsSync   = true;
         }

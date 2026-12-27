@@ -37,14 +37,14 @@ void StlToSvoConversionModal::setTargetAsset(const CADacomb::GUID& assetGuid)
 
 void StlToSvoConversionModal::render()
 {
-    if (!openState || !gatedDatabase)
+    if (!isOpen() || !hasGatedDatabase())
     {
         return;
     }
 
-    if (ImGui::Begin("Convert to SVO##StlModal", &openState, ImGuiWindowFlags_AlwaysAutoResize))
+    if (beginWindow("Convert to SVO##StlModal", ImGuiWindowFlags_AlwaysAutoResize))
     {
-        (windows ? assetComboBox.render(windows->getProjectSnapshot()) : assetComboBox.render(*gatedDatabase));
+        (hasWindows() ? assetComboBox.render(getWindows().getProjectSnapshot()) : assetComboBox.render(getGatedDatabase()));
         ImGui::Spacing();
 
         resolutionComboBox.render();
@@ -75,17 +75,17 @@ void StlToSvoConversionModal::render()
 
 void StlToSvoConversionModal::executeConversion()
 {
-    if (!gatedDatabase || !defer)
+    if (!hasGatedDatabase() || !hasDefer())
     {
         return;
     }
 
-    GatedDatabase* db        = gatedDatabase;
+    GatedDatabase* db        = &getGatedDatabase();
     CADacomb::GUID guid      = assetComboBox.getSelectedGuid();
     uint32_t       dim       = static_cast<uint32_t>(resolutionComboBox.getResolution());
     bool           delOrigin = deleteOrigin;
 
-    defer->defer(
+    getDefer().defer(
       [db, guid, dim, delOrigin]()
       {
           Polyglot::Node command = {

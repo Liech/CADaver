@@ -310,20 +310,20 @@ void FunctionAssetGeneratorWindow::syncFormulaFromBuffers()
 
 void FunctionAssetGeneratorWindow::startGenerate()
 {
-    if (!gatedDatabase || !defer)
+    if (!hasGatedDatabase() || !hasDefer())
     {
         return;
     }
 
     syncFormulaFromBuffers();
 
-    GatedDatabase*          db          = gatedDatabase;
+    GatedDatabase*          db          = &getGatedDatabase();
     uint32_t                dim         = static_cast<uint32_t>(resolution);
     std::string             name        = assetName;
     nlohmann::json          formulaJson = formula.toJson();
     FunctionAssetTargetType target      = targetType;
 
-    defer->defer(
+    getDefer().defer(
       [db, dim, name, formulaJson, target]()
       {
           if (target == FunctionAssetTargetType::Sdf)
@@ -351,13 +351,13 @@ void FunctionAssetGeneratorWindow::startGenerate()
 
 void FunctionAssetGeneratorWindow::render()
 {
-    if (!openState || !gatedDatabase)
+    if (!isOpen() || !hasGatedDatabase())
     {
         return;
     }
 
     ImGui::SetNextWindowSize(ImVec2(640.0f, 600.0f), ImGuiCond_FirstUseEver);
-    if (ImGui::Begin("Function Asset Generator", &openState))
+    if (beginWindow("Function Asset Generator"))
     {
         handleEscapeClose();
 

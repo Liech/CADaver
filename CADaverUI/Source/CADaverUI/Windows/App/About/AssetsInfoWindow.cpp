@@ -72,7 +72,7 @@ void AssetsInfoWindow::loadData()
 
 void AssetsInfoWindow::render()
 {
-    if (!openState)
+    if (!isOpen())
     {
         return;
     }
@@ -83,7 +83,7 @@ void AssetsInfoWindow::render()
     }
 
     ImGui::SetNextWindowSize(ImVec2(800.0f, 520.0f), ImGuiCond_FirstUseEver);
-    if (ImGui::Begin("Assets", &openState))
+    if (beginWindow("Assets"))
     {
         handleEscapeClose();
         ImGui::BeginChild("IndexPane", ImVec2(240.0f, 0.0f), true);

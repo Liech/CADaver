@@ -1,8 +1,11 @@
 ﻿#include "Windows/Asset/SplitCurveEditWindow.h"
 
-#include "Geometry/Curve/SplitCurveAsset.h"
 #include "CADaverClient/Execution/Defer.h"
+#include "Core/Database/Asset.h"
+#include "Core/Database/Project.h"
 #include "Core/Execution/GatedDatabase.h"
+#include "Core/Execution/ProjectReadView.h"
+#include "Geometry/Curve/SplitCurveAsset.h"
 
 #include <algorithm>
 #include <imgui.h>
@@ -40,93 +43,69 @@ void SplitCurveEditWindow::setTarget(const CADacomb::GUID& targetGuid)
 
 void SplitCurveEditWindow::syncFromDatabase()
 {
-    if (!gatedDatabase || currentAssetGuid.isEmpty())
+    const ProjectReadView* readView = getReadView();
+    if (!readView || currentAssetGuid.isEmpty())
     {
         return;
     }
 
-    Polyglot::Node infoRes = gatedDatabase->execute({
-      {      "type",              "GetAssetInfo" },
-      {   "version",                           1 },
-      { "assetGuid", currentAssetGuid.toString() }
-    });
-    if (!infoRes.contains("type") || infoRes["type"].asString() != "GetAssetInfo")
+    const auto* splitAsset = dynamic_cast<const SplitCurveAsset*>(readView->tryGetAsset(currentAssetGuid));
+    if (!splitAsset)
     {
         return;
     }
 
-    size_t currentSignature = infoRes.contains("inputSignature") ? infoRes["inputSignature"].asSize() : infoRes["revision"].asSize();
+    const Project& project          = readView->getProject();
+    size_t         currentSignature = splitAsset->computeInputSignature(project);
     if (!needsSync && currentSignature == cachedSignature)
     {
         return;
     }
 
-    Polyglot::Node splitRes = gatedDatabase->execute({
-      {      "type",             "GetSplitCurve" },
-      {   "version",                           1 },
-      { "assetGuid", currentAssetGuid.toString() }
-    });
-    if (splitRes.contains("type") && splitRes["type"].asString() == "GetSplitCurve")
-    {
-        cachedName        = infoRes["assetName"].asString();
-        cachedSignature   = currentSignature;
-        linkedCurveGuid   = splitRes["linkedCurveGuid"].asString();
-        outputCurveCount  = splitRes["outputCurveCount"].asSize();
-        cachedMode        = static_cast<CADacomb::CAD::CurveSplitMode>(splitRes["mode"].asInt());
-        cachedCount       = std::max<size_t>(splitRes["count"].asSize(), 1);
-        cachedDistance    = std::max(splitRes["distance"].asDouble(), 1e-4);
-        hasUnsavedChanges = false;
-        needsSync         = false;
-    }
+    cachedName                                = splitAsset->getName();
+    cachedSignature                           = currentSignature;
+    std::shared_ptr<const Asset> linkedSource = splitAsset->findLinkedCurveSource(project);
+    linkedCurveGuid                           = linkedSource ? linkedSource->getId().toString() : std::string();
+    outputCurveCount                          = splitAsset->evaluateCurves(project).size();
+    cachedMode                                = splitAsset->getSplitMode();
+    cachedCount                               = std::max<size_t>(splitAsset->getCount(), 1);
+    cachedDistance                            = std::max(splitAsset->getDistance(), 1e-4);
+    hasUnsavedChanges                         = false;
+    needsSync                                 = false;
 }
 
 void SplitCurveEditWindow::commitSettings()
 {
-    if (!gatedDatabase || !defer || currentAssetGuid.isEmpty())
+    if (currentAssetGuid.isEmpty())
     {
         return;
     }
 
-    CADacomb::GUID                guidToUpdate   = currentAssetGuid;
-    CADacomb::CAD::CurveSplitMode modeToSave     = cachedMode;
-    size_t                        countToSave    = cachedCount;
-    double                        distanceToSave = cachedDistance;
-    hasUnsavedChanges                            = false;
-
-    defer->defer(
-      [this, guidToUpdate, modeToSave, countToSave, distanceToSave]()
-      {
-          gatedDatabase->execute({
-            {      "type",                        "UpdateSplitCurve" },
-            {   "version",                                         1 },
-            { "assetGuid",                   guidToUpdate.toString() },
-            {      "mode", SplitCurveAsset::modeToString(modeToSave) },
-            {     "count",                               countToSave },
-            {  "distance",                            distanceToSave }
-          });
-      });
+    hasUnsavedChanges = false;
+    enqueueCommand({
+      {      "type",                        "UpdateSplitCurve" },
+      {   "version",                                         1 },
+      { "assetGuid",               currentAssetGuid.toString() },
+      {      "mode", SplitCurveAsset::modeToString(cachedMode) },
+      {     "count",                               cachedCount },
+      {  "distance",                            cachedDistance }
+    });
 }
 
 void SplitCurveEditWindow::createDefaultSplitCurve()
 {
-    if (!gatedDatabase || !defer)
-    {
-        return;
-    }
-
-    defer->defer(
-      [this]()
+    deferCommand(
       {
-          nlohmann::json res = gatedDatabase
-                                 ->execute({
-                                   {     "type",     "CreateSplitCurve" },
-                                   {  "version",                      1 },
-                                   {     "name",           "SplitCurve" },
-                                   {     "mode",           "FixedCount" },
-                                   {    "count", static_cast<size_t>(8) },
-                                   { "distance",                    1.0 }
-          })
-                                 .toJson();
+        {     "type",     "CreateSplitCurve" },
+        {  "version",                      1 },
+        {     "name",           "SplitCurve" },
+        {     "mode",           "FixedCount" },
+        {    "count", static_cast<size_t>(8) },
+        { "distance",                    1.0 }
+    },
+      [this](const Polyglot::Node& result)
+      {
+          nlohmann::json res = result.toJson();
           if (res.value("type", std::string()) == "CreateSplitCurve" && res.contains("asset"))
           {
               currentAssetGuid = CADacomb::GUID(res.at("asset").get<std::string>());
@@ -138,34 +117,27 @@ void SplitCurveEditWindow::createDefaultSplitCurve()
 
 void SplitCurveEditWindow::render()
 {
-    if (!openState || !gatedDatabase || !defer)
+    const ProjectReadView* readView = getReadView();
+    if (!isOpen() || !readView)
     {
         return;
     }
 
     ImGui::SetNextWindowSize(ImVec2(430.0f, 300.0f), ImGuiCond_FirstUseEver);
-    if (ImGui::Begin("Edit Split Curve", &openState))
+    if (beginWindow("Edit Split Curve"))
     {
         handleEscapeClose();
 
-        nlohmann::json assetsJson = gatedDatabase
-                                      ->execute({
-                                        {    "type", "GetAssets" },
-                                        { "version",           1 }
-        })
-                                      .toJson();
-        if (assetsJson.value("type", std::string()) != "GetAssets")
+        std::vector<const SplitCurveAsset*> splitCurves;
+        for (const std::shared_ptr<const Asset>& asset : readView->getProject().getAssets())
         {
-            ImGui::End();
-            return;
-        }
-
-        std::vector<nlohmann::json> splitCurves;
-        for (const nlohmann::json& asset : assetsJson.at("assets"))
-        {
-            if (asset.at("type").get<std::string>() == "SplitCurve")
+            if (!asset)
             {
-                splitCurves.push_back(asset);
+                continue;
+            }
+            if (const auto* sc = dynamic_cast<const SplitCurveAsset*>(readView->tryGetAsset(asset->getId())))
+            {
+                splitCurves.push_back(sc);
             }
         }
 
@@ -185,7 +157,7 @@ void SplitCurveEditWindow::render()
         int activeIdx = -1;
         for (size_t i = 0; i < splitCurves.size(); i++)
         {
-            if (CADacomb::GUID(splitCurves[i].at("assetGuid").get<std::string>()) == currentAssetGuid)
+            if (splitCurves[i]->getId() == currentAssetGuid)
             {
                 activeIdx = static_cast<int>(i);
                 break;
@@ -195,24 +167,24 @@ void SplitCurveEditWindow::render()
         if (activeIdx < 0)
         {
             activeIdx        = 0;
-            currentAssetGuid = CADacomb::GUID(splitCurves[0].at("assetGuid").get<std::string>());
+            currentAssetGuid = splitCurves[0]->getId();
             cachedSignature  = std::numeric_limits<size_t>::max();
             needsSync        = true;
         }
 
-        const nlohmann::json& activeAsset = splitCurves[static_cast<size_t>(activeIdx)];
-        std::string           activeName  = activeAsset.at("name").get<std::string>();
-        std::string           previewName = activeName.empty() ? "Untitled Split Curve" : activeName;
+        const SplitCurveAsset* activeAsset = splitCurves[static_cast<size_t>(activeIdx)];
+        const std::string&     activeName  = activeAsset->getName();
+        std::string            previewName = activeName.empty() ? "Untitled Split Curve" : activeName;
 
         ImGui::SetNextItemWidth(ImGui::GetContentRegionAvail().x - 105.0f);
         if (ImGui::BeginCombo("##SplitCurveSelect", previewName.c_str()))
         {
-            for (const nlohmann::json& entry : splitCurves)
+            for (const SplitCurveAsset* entry : splitCurves)
             {
-                CADacomb::GUID guid       = CADacomb::GUID(entry.at("assetGuid").get<std::string>());
-                std::string    name       = entry.at("name").get<std::string>();
-                bool           isSelected = (guid == currentAssetGuid);
-                std::string    label      = (name.empty() ? "Untitled Split Curve" : name) + "##" + guid.toString();
+                const CADacomb::GUID& guid       = entry->getId();
+                const std::string&    name       = entry->getName();
+                bool                  isSelected = (guid == currentAssetGuid);
+                std::string           label      = (name.empty() ? "Untitled Split Curve" : name) + "##" + guid.toString();
                 if (ImGui::Selectable(label.c_str(), isSelected))
                 {
                     currentAssetGuid  = guid;

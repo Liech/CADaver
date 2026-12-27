@@ -2,6 +2,8 @@
 
 #include "CADaverClient/Execution/Defer.h"
 #include "Core/Execution/GatedDatabase.h"
+#include "Core/Execution/ProjectReadView.h"
+#include "Region/BoxRegionAsset.h"
 
 #include <glm/glm.hpp>
 #include <imgui.h>
@@ -38,97 +40,73 @@ void BoxRegionEditWindow::setTarget(const CADacomb::GUID& targetGuid)
 
 void BoxRegionEditWindow::syncFromDatabase()
 {
-    if (!gatedDatabase || currentAssetGuid.isEmpty())
+    const ProjectReadView* readView = getReadView();
+    if (!readView || currentAssetGuid.isEmpty())
     {
         return;
     }
 
-    Polyglot::Node infoRes = gatedDatabase->execute({
-      {      "type",              "GetAssetInfo" },
-      {   "version",                           1 },
-      { "assetGuid", currentAssetGuid.toString() }
-    });
-    if (!infoRes.contains("type") || infoRes["type"].asString() != "GetAssetInfo")
+    const auto* boxAsset = dynamic_cast<const BoxRegionAsset*>(readView->tryGetAsset(currentAssetGuid));
+    if (!boxAsset)
     {
-        currentAssetGuid = CADacomb::GUID();
-        needsSync        = false;
+        if (!readView->isLockedExclusive(currentAssetGuid))
+        {
+            currentAssetGuid = CADacomb::GUID();
+            needsSync        = false;
+        }
         return;
     }
 
-    size_t rev = infoRes["revision"].asSize();
+    size_t rev = boxAsset->getRevision();
     if (!needsSync && rev == cachedRevision)
     {
         return;
     }
 
-    cachedName     = infoRes["assetName"].asString();
-    cachedRevision = rev;
-
-    Polyglot::Node boxRes = gatedDatabase->execute({
-      {      "type",              "GetBoxRegion" },
-      {   "version",                           1 },
-      { "assetGuid", currentAssetGuid.toString() }
-    });
-    if (boxRes.contains("type") && boxRes["type"].asString() == "GetBoxRegion")
-    {
-        const std::vector<Polyglot::Node>& minArr = boxRes["min"].asArray();
-        const std::vector<Polyglot::Node>& maxArr = boxRes["max"].asArray();
-        if (minArr.size() >= 3 && maxArr.size() >= 3)
-        {
-            cachedMin = glm::vec3(static_cast<float>(minArr[0].asDouble()), static_cast<float>(minArr[1].asDouble()), static_cast<float>(minArr[2].asDouble()));
-            cachedMax = glm::vec3(static_cast<float>(maxArr[0].asDouble()), static_cast<float>(maxArr[1].asDouble()), static_cast<float>(maxArr[2].asDouble()));
-        }
-        hasUnsavedChanges = false;
-        needsSync         = false;
-    }
+    cachedName                    = boxAsset->getName();
+    cachedRevision                = rev;
+    const CADacomb::AABB3& bounds = boxAsset->getBounds();
+    cachedMin                     = glm::vec3(bounds.getMin());
+    cachedMax                     = glm::vec3(bounds.getMax());
+    hasUnsavedChanges             = false;
+    needsSync                     = false;
 }
 
 void BoxRegionEditWindow::commitBounds()
 {
-    if (!gatedDatabase || !defer || currentAssetGuid.isEmpty())
+    if (currentAssetGuid.isEmpty())
     {
         return;
     }
 
-    CADacomb::GUID guidToUpdate = currentAssetGuid;
-    glm::vec3      minToSave    = glm::min(cachedMin, cachedMax);
-    glm::vec3      maxToSave    = glm::max(cachedMin, cachedMax);
-    cachedMin                   = minToSave;
-    cachedMax                   = maxToSave;
-    hasUnsavedChanges           = false;
+    glm::vec3 minToSave = glm::min(cachedMin, cachedMax);
+    glm::vec3 maxToSave = glm::max(cachedMin, cachedMax);
+    cachedMin           = minToSave;
+    cachedMax           = maxToSave;
+    hasUnsavedChanges   = false;
 
-    defer->defer(
-      [this, guidToUpdate, minToSave, maxToSave]()
-      {
-          gatedDatabase->execute({
-            {      "type", "UpdateBoxRegion" },
-            {   "version",                 1 },
-            { "assetGuid", guidToUpdate.toString() },
-            {       "min", std::vector<Polyglot::Node>{ static_cast<double>(minToSave.x), static_cast<double>(minToSave.y), static_cast<double>(minToSave.z) } },
-            {       "max", std::vector<Polyglot::Node>{ static_cast<double>(maxToSave.x), static_cast<double>(maxToSave.y), static_cast<double>(maxToSave.z) } }
-          });
-      });
+    enqueueCommand({
+      {      "type",                                                                                                                   "UpdateBoxRegion" },
+      {   "version",                                                                                                                                   1 },
+      { "assetGuid",                                                                                                         currentAssetGuid.toString() },
+      {       "min", std::vector<Polyglot::Node>{ static_cast<double>(minToSave.x), static_cast<double>(minToSave.y), static_cast<double>(minToSave.z) } },
+      {       "max", std::vector<Polyglot::Node>{ static_cast<double>(maxToSave.x), static_cast<double>(maxToSave.y), static_cast<double>(maxToSave.z) } }
+    });
 }
 
 void BoxRegionEditWindow::createDefaultBoxRegion()
 {
-    if (!gatedDatabase || !defer)
-    {
-        return;
-    }
-
-    defer->defer(
-      [this]()
+    deferCommand(
       {
-          nlohmann::json res = gatedDatabase
-                                 ->execute({
-                                   {    "type", "CreateBoxRegion" },
-                                   { "version",                 1 },
-                                   {    "name",      "BoxRegion" },
-                                   {     "min", std::vector<Polyglot::Node>{ -1.0, -1.0, -1.0 } },
-                                   {     "max", std::vector<Polyglot::Node>{ 1.0, 1.0, 1.0 } }
-          })
-                                 .toJson();
+        {    "type",                               "CreateBoxRegion" },
+        { "version",                                               1 },
+        {    "name",                                     "BoxRegion" },
+        {     "min", std::vector<Polyglot::Node>{ -1.0, -1.0, -1.0 } },
+        {     "max",    std::vector<Polyglot::Node>{ 1.0, 1.0, 1.0 } }
+    },
+      [this](const Polyglot::Node& result)
+      {
+          nlohmann::json res = result.toJson();
           if (res.value("type", std::string()) == "CreateBoxRegion" && res.contains("asset"))
           {
               currentAssetGuid = CADacomb::GUID(res.at("asset").get<std::string>());
@@ -140,7 +118,7 @@ void BoxRegionEditWindow::createDefaultBoxRegion()
 
 void BoxRegionEditWindow::render()
 {
-    if (!openState || !gatedDatabase || !defer)
+    if (!isOpen())
     {
         return;
     }
@@ -148,7 +126,7 @@ void BoxRegionEditWindow::render()
     syncFromDatabase();
 
     ImGui::SetNextWindowSize(ImVec2(380.0f, 230.0f), ImGuiCond_FirstUseEver);
-    if (ImGui::Begin("Box Region Editor", &openState))
+    if (beginWindow("Box Region Editor"))
     {
         handleEscapeClose();
 

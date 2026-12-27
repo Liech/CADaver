@@ -49,12 +49,12 @@ void CommandsInfoWindow::loadData()
 {
     entries.clear();
 
-    if (!gatedDatabase)
+    if (!hasGatedDatabase())
     {
         return;
     }
 
-    auto commands = gatedDatabase->getCommandFactory().getAllCommands();
+    auto commands = getGatedDatabase().getCommandFactory().getAllCommands();
 
     for (const auto& command : commands)
     {
@@ -76,7 +76,7 @@ void CommandsInfoWindow::loadData()
 
 void CommandsInfoWindow::render()
 {
-    if (!openState || !gatedDatabase)
+    if (!isOpen() || !hasGatedDatabase())
     {
         return;
     }
@@ -87,7 +87,7 @@ void CommandsInfoWindow::render()
     }
 
     ImGui::SetNextWindowSize(ImVec2(800.0f, 520.0f), ImGuiCond_FirstUseEver);
-    if (ImGui::Begin("Commands", &openState))
+    if (beginWindow("Commands"))
     {
         handleEscapeClose();
         ImGui::BeginChild("IndexPane", ImVec2(240.0f, 0.0f), true);

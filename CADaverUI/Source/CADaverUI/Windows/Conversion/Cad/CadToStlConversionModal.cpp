@@ -37,14 +37,14 @@ void CadToStlConversionModal::setTargetAsset(const CADacomb::GUID& assetGuid)
 
 void CadToStlConversionModal::render()
 {
-    if (!openState || !gatedDatabase)
+    if (!isOpen() || !hasGatedDatabase())
     {
         return;
     }
 
-    if (ImGui::Begin("Convert to STL##CadModal", &openState, ImGuiWindowFlags_AlwaysAutoResize))
+    if (beginWindow("Convert to STL##CadModal", ImGuiWindowFlags_AlwaysAutoResize))
     {
-        (windows ? assetComboBox.render(windows->getProjectSnapshot()) : assetComboBox.render(*gatedDatabase));
+        (hasWindows() ? assetComboBox.render(getWindows().getProjectSnapshot()) : assetComboBox.render(getGatedDatabase()));
         ImGui::Spacing();
 
         float p = static_cast<float>(precision);
@@ -79,17 +79,17 @@ void CadToStlConversionModal::render()
 
 void CadToStlConversionModal::executeConversion()
 {
-    if (!gatedDatabase || !defer)
+    if (!hasGatedDatabase() || !hasDefer())
     {
         return;
     }
 
-    GatedDatabase* db        = gatedDatabase;
+    GatedDatabase* db        = &getGatedDatabase();
     CADacomb::GUID guid      = assetComboBox.getSelectedGuid();
     double         prec      = precision;
     bool           delOrigin = deleteOrigin;
 
-    defer->defer(
+    getDefer().defer(
       [db, guid, prec, delOrigin]()
       {
           Polyglot::Node command = {

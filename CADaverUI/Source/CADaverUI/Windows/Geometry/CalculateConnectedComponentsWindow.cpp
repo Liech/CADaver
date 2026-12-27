@@ -37,12 +37,12 @@ void CalculateConnectedComponentsWindow::render()
     {
         Polyglot::Node result = pendingFuture.get();
         nlohmann::json json   = result.toJson();
-        if (gatedDatabase && defer && json.value("type", "") == "CalculateConnectedComponents" && json.contains("componentGuid"))
+        if (hasGatedDatabase() && hasDefer() && json.value("type", "") == "CalculateConnectedComponents" && json.contains("componentGuid"))
         {
-            GatedDatabase* db            = gatedDatabase;
+            GatedDatabase* db            = &getGatedDatabase();
             CADacomb::GUID targetGuid    = pendingAssetGuid;
             std::string    componentGuid = json.at("componentGuid").get<std::string>();
-            defer->defer(
+            getDefer().defer(
               [db, targetGuid, componentGuid]()
               {
                   Polyglot::Node splitCmd = {
@@ -58,17 +58,17 @@ void CalculateConnectedComponentsWindow::render()
         pendingAssetGuid = CADacomb::GUID();
     }
 
-    if (!openState || !gatedDatabase)
+    if (!isOpen() || !hasGatedDatabase())
     {
         return;
     }
 
     ImGui::SetNextWindowSize(ImVec2(420.0f, 175.0f), ImGuiCond_FirstUseEver);
-    if (ImGui::Begin("Calculate Connected Components", &openState))
+    if (beginWindow("Calculate Connected Components"))
     {
         handleEscapeClose();
 
-        (windows ? assetComboBox.render(windows->getProjectSnapshot()) : assetComboBox.render(*gatedDatabase));
+        (hasWindows() ? assetComboBox.render(getWindows().getProjectSnapshot()) : assetComboBox.render(getGatedDatabase()));
 
         ImGui::Checkbox("Split into separate assets", &splitIntoAssets);
 
@@ -101,14 +101,14 @@ void CalculateConnectedComponentsWindow::setTargetAsset(const CADacomb::GUID& as
 void CalculateConnectedComponentsWindow::executeCalculate()
 {
     CADacomb::GUID selectedGuid = assetComboBox.getSelectedGuid();
-    if (!gatedDatabase || !defer || selectedGuid.isEmpty())
+    if (!hasGatedDatabase() || !hasDefer() || selectedGuid.isEmpty())
     {
         return;
     }
 
-    GatedDatabase* db      = gatedDatabase;
+    GatedDatabase* db      = &getGatedDatabase();
     bool           doSplit = splitIntoAssets;
-    defer->defer(
+    getDefer().defer(
       [this, db, selectedGuid, doSplit]()
       {
           Polyglot::Node command = {

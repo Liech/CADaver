@@ -1,7 +1,13 @@
 ﻿#include "Windows/Asset/Joint/JointEditWindow.h"
 
+#include "CADacomb/Simulation/Physics/Joint/JointPreset.h"
+#include "CADacomb/Simulation/Physics/Joint/JointSwingType.h"
 #include "CADaverClient/Execution/Defer.h"
+#include "Core/Database/Asset.h"
+#include "Core/Database/Project.h"
 #include "Core/Execution/GatedDatabase.h"
+#include "Core/Execution/ProjectReadView.h"
+#include "Physics/Joint/JointAsset.h"
 
 #include <array>
 #include <imgui.h>
@@ -30,54 +36,39 @@ void JointEditWindow::setTarget(const CADacomb::GUID& targetGuid)
 
 void JointEditWindow::dispatchUpdate()
 {
-    CADacomb::GUID guidToUpdate = currentGuid;
-    std::string    preset       = cachedPreset;
-    std::string    swingType    = cachedSwingType;
-    bool           enabled      = cachedEnabled;
-    defer->defer(
-      [this, guidToUpdate, preset, swingType, enabled]()
-      {
-          gatedDatabase->execute({
-            {      "type",           "UpdateJoint" },
-            {   "version",                       1 },
-            {     "asset", guidToUpdate.toString() },
-            {    "preset",                  preset },
-            { "swingType",               swingType },
-            {   "enabled",                 enabled }
-          });
-      });
+    enqueueCommand({
+      {      "type",          "UpdateJoint" },
+      {   "version",                      1 },
+      {     "asset", currentGuid.toString() },
+      {    "preset",           cachedPreset },
+      { "swingType",        cachedSwingType },
+      {   "enabled",          cachedEnabled }
+    });
 }
 
 void JointEditWindow::render()
 {
-    if (!openState || !gatedDatabase || !defer)
+    const ProjectReadView* readView = getReadView();
+    if (!isOpen() || !readView)
     {
         return;
     }
 
     ImGui::SetNextWindowSize(ImVec2(340.0f, 230.0f), ImGuiCond_FirstUseEver);
-    if (ImGui::Begin("Joint", &openState))
+    if (beginWindow("Joint"))
     {
         handleEscapeClose();
 
-        nlohmann::json assetsJson = gatedDatabase
-                                      ->execute({
-                                        {    "type", "GetAssets" },
-                                        { "version",           1 }
-        })
-                                      .toJson();
-        if (assetsJson.at("type").get<std::string>() != "GetAssets")
+        std::vector<const JointAsset*> joints;
+        for (const std::shared_ptr<const Asset>& asset : readView->getProject().getAssets())
         {
-            ImGui::End();
-            return;
-        }
-
-        std::vector<nlohmann::json> joints;
-        for (const nlohmann::json& asset : assetsJson.at("assets"))
-        {
-            if (asset.at("type").get<std::string>() == "Joint")
+            if (!asset)
             {
-                joints.push_back(asset);
+                continue;
+            }
+            if (const auto* joint = dynamic_cast<const JointAsset*>(readView->tryGetAsset(asset->getId())))
+            {
+                joints.push_back(joint);
             }
         }
 
@@ -86,19 +77,18 @@ void JointEditWindow::render()
             ImGui::TextDisabled("No Joint assets in project.");
             if (ImGui::Button("New Joint", ImVec2(120.0f, 0.0f)))
             {
-                defer->defer(
-                  [this]()
+                deferCommand(
                   {
-                      nlohmann::json res = gatedDatabase
-                                             ->execute({
-                                               {      "type", "CreateJoint" },
-                                               {   "version",             1 },
-                                               {      "name",       "Joint" },
-                                               {    "preset",       "Hinge" },
-                                               { "swingType",     "Pyramid" },
-                                               {    "parent",            "" }
-                      })
-                                             .toJson();
+                    {      "type", "CreateJoint" },
+                    {   "version",             1 },
+                    {      "name",       "Joint" },
+                    {    "preset",       "Hinge" },
+                    { "swingType",     "Pyramid" },
+                    {    "parent",            "" }
+                },
+                  [this](const Polyglot::Node& result)
+                  {
+                      nlohmann::json res = result.toJson();
                       if (res.at("type").get<std::string>() == "CreateJoint")
                       {
                           currentGuid = CADacomb::GUID(res.at("asset").get<std::string>());
@@ -113,7 +103,7 @@ void JointEditWindow::render()
         int activeIdx = -1;
         for (size_t i = 0; i < joints.size(); i++)
         {
-            if (CADacomb::GUID(joints[i].at("assetGuid").get<std::string>()) == currentGuid)
+            if (joints[i]->getId() == currentGuid)
             {
                 activeIdx = static_cast<int>(i);
                 break;
@@ -122,22 +112,23 @@ void JointEditWindow::render()
         if (activeIdx < 0)
         {
             activeIdx   = 0;
-            currentGuid = CADacomb::GUID(joints[0].at("assetGuid").get<std::string>());
+            currentGuid = joints[0]->getId();
             needsSync   = true;
         }
 
-        std::string previewName = joints[static_cast<size_t>(activeIdx)].at("name").get<std::string>();
+        const JointAsset* activeJoint = joints[static_cast<size_t>(activeIdx)];
+        std::string       previewName = activeJoint->getName();
         if (previewName.empty())
         {
             previewName = "Joint";
         }
         if (ImGui::BeginCombo("Joint", previewName.c_str()))
         {
-            for (const nlohmann::json& item : joints)
+            for (const JointAsset* item : joints)
             {
-                CADacomb::GUID itemGuid  = CADacomb::GUID(item.at("assetGuid").get<std::string>());
-                std::string    itemName  = item.at("name").get<std::string>();
-                std::string    itemLabel = (itemName.empty() ? "Joint" : itemName) + "##" + itemGuid.toString();
+                const CADacomb::GUID& itemGuid  = item->getId();
+                const std::string&    itemName  = item->getName();
+                std::string           itemLabel = (itemName.empty() ? "Joint" : itemName) + "##" + itemGuid.toString();
                 if (ImGui::Selectable(itemLabel.c_str(), itemGuid == currentGuid))
                 {
                     currentGuid = itemGuid;
@@ -149,20 +140,10 @@ void JointEditWindow::render()
 
         if (needsSync)
         {
-            nlohmann::json res = gatedDatabase
-                                   ->execute({
-                                     {    "type",             "GetJoint" },
-                                     { "version",                      1 },
-                                     {   "asset", currentGuid.toString() }
-            })
-                                   .toJson();
-            if (res.at("type").get<std::string>() == "GetJoint")
-            {
-                cachedPreset    = res.at("preset").get<std::string>();
-                cachedSwingType = res.at("swingType").get<std::string>();
-                cachedEnabled   = res.at("enabled").get<bool>();
-            }
-            needsSync = false;
+            cachedPreset    = CADacomb::Physics::toString(activeJoint->getPreset());
+            cachedSwingType = CADacomb::Physics::toString(activeJoint->getSwingType());
+            cachedEnabled   = activeJoint->isEnabled();
+            needsSync       = false;
         }
 
         std::array<std::string, 6> presets = { "Fixed", "Hinge", "Slider", "BallSocket", "SwingTwistCone", "Free" };
@@ -205,16 +186,11 @@ void JointEditWindow::render()
         ImGui::Separator();
         if (ImGui::Button("Remove", ImVec2(90.0f, 0.0f)))
         {
-            CADacomb::GUID toDelete = currentGuid;
-            defer->defer(
-              [this, toDelete]()
-              {
-                  gatedDatabase->execute({
-                    {      "type",       "RemoveAsset" },
-                    {   "version",                   1 },
-                    { "assetGuid", toDelete.toString() }
-                  });
-              });
+            enqueueCommand({
+              {      "type",          "RemoveAsset" },
+              {   "version",                      1 },
+              { "assetGuid", currentGuid.toString() }
+            });
             currentGuid = CADacomb::GUID();
             needsSync   = true;
         }

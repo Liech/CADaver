@@ -2,6 +2,8 @@
 
 #include "CADaverClient/Execution/Defer.h"
 #include "Core/Execution/GatedDatabase.h"
+#include "Core/Execution/ProjectReadView.h"
+#include "Resources/Material/MaterialResource.h"
 
 #include <algorithm>
 #include <imgui.h>
@@ -38,94 +40,68 @@ void MaterialEditWindow::setTarget(const CADacomb::GUID& targetGuid)
 
 void MaterialEditWindow::syncFromDatabase()
 {
-    if (!gatedDatabase || currentAssetGuid.isEmpty())
+    const ProjectReadView* readView = getReadView();
+    if (!readView || currentAssetGuid.isEmpty())
     {
         return;
     }
 
-    Polyglot::Node infoRes = gatedDatabase->execute({
-      {      "type",              "GetAssetInfo" },
-      {   "version",                           1 },
-      { "assetGuid", currentAssetGuid.toString() }
-    });
-    if (!infoRes.contains("type") || infoRes["type"].asString() != "GetAssetInfo")
+    const auto* matAsset = dynamic_cast<const MaterialResource*>(readView->tryGetAsset(currentAssetGuid));
+    if (!matAsset)
     {
-        currentAssetGuid = CADacomb::GUID();
-        needsSync        = false;
+        if (!readView->isLockedExclusive(currentAssetGuid))
+        {
+            currentAssetGuid = CADacomb::GUID();
+            needsSync        = false;
+        }
         return;
     }
 
-    size_t rev = infoRes["revision"].asSize();
+    size_t rev = matAsset->getRevision();
     if (!needsSync && rev == cachedRevision)
     {
         return;
     }
 
-    cachedName     = infoRes["assetName"].asString();
-    cachedRevision = rev;
-
-    Polyglot::Node matRes = gatedDatabase->execute({
-      {      "type",               "GetMaterial" },
-      {   "version",                           1 },
-      { "assetGuid", currentAssetGuid.toString() }
-    });
-    if (matRes.contains("type") && matRes["type"].asString() == "GetMaterial")
-    {
-        const std::vector<Polyglot::Node>& col = matRes["color"].asArray();
-        if (col.size() >= 3)
-        {
-            cachedColor = glm::vec3(col[0].asFloat(), col[1].asFloat(), col[2].asFloat());
-        }
-        cachedIndex       = std::clamp(matRes["index"].asInt(), 0, 255);
-        hasUnsavedChanges = false;
-        needsSync         = false;
-    }
+    cachedName        = matAsset->getName();
+    cachedRevision    = rev;
+    cachedColor       = matAsset->getColor();
+    cachedIndex       = static_cast<int>(matAsset->getIndex());
+    hasUnsavedChanges = false;
+    needsSync         = false;
 }
 
 void MaterialEditWindow::commitMaterial()
 {
-    if (!gatedDatabase || !defer || currentAssetGuid.isEmpty())
+    if (currentAssetGuid.isEmpty())
     {
         return;
     }
 
-    CADacomb::GUID guidToUpdate = currentAssetGuid;
-    glm::vec3      colorToSave  = cachedColor;
-    int            indexToSave  = std::clamp(cachedIndex, 0, 255);
-    hasUnsavedChanges           = false;
-
-    defer->defer(
-      [this, guidToUpdate, colorToSave, indexToSave]()
-      {
-          gatedDatabase->execute({
-            {      "type", "UpdateMaterial" },
-            {   "version",                1 },
-            { "assetGuid", guidToUpdate.toString() },
-            {     "color", std::vector<Polyglot::Node>{ colorToSave.r, colorToSave.g, colorToSave.b } },
-            {     "index", indexToSave }
-          });
-      });
+    int indexToSave   = std::clamp(cachedIndex, 0, 255);
+    hasUnsavedChanges = false;
+    enqueueCommand({
+      {      "type",                                                           "UpdateMaterial" },
+      {   "version",                                                                          1 },
+      { "assetGuid",                                                currentAssetGuid.toString() },
+      {     "color", std::vector<Polyglot::Node>{ cachedColor.r, cachedColor.g, cachedColor.b } },
+      {     "index",                                                                indexToSave }
+    });
 }
 
 void MaterialEditWindow::createDefaultMaterial()
 {
-    if (!gatedDatabase || !defer)
-    {
-        return;
-    }
-
-    defer->defer(
-      [this]()
+    deferCommand(
       {
-          nlohmann::json res = gatedDatabase
-                                 ->execute({
-                                   {    "type", "CreateMaterial" },
-                                   { "version",                1 },
-                                   {    "name",       "Material" },
-                                   {   "color", std::vector<Polyglot::Node>{ 0.75f, 0.78f, 0.82f } },
-                                   {   "index",                1 }
-          })
-                                 .toJson();
+        {    "type",                                   "CreateMaterial" },
+        { "version",                                                  1 },
+        {    "name",                                         "Material" },
+        {   "color", std::vector<Polyglot::Node>{ 0.75f, 0.78f, 0.82f } },
+        {   "index",                                                  1 }
+    },
+      [this](const Polyglot::Node& result)
+      {
+          nlohmann::json res = result.toJson();
           if (res.value("type", std::string()) == "CreateMaterial" && res.contains("asset"))
           {
               currentAssetGuid = CADacomb::GUID(res.at("asset").get<std::string>());
@@ -137,7 +113,7 @@ void MaterialEditWindow::createDefaultMaterial()
 
 void MaterialEditWindow::render()
 {
-    if (!openState || !gatedDatabase || !defer)
+    if (!isOpen())
     {
         return;
     }
@@ -145,7 +121,7 @@ void MaterialEditWindow::render()
     syncFromDatabase();
 
     ImGui::SetNextWindowSize(ImVec2(360.0f, 200.0f), ImGuiCond_FirstUseEver);
-    if (ImGui::Begin("Material Editor", &openState))
+    if (beginWindow("Material Editor"))
     {
         handleEscapeClose();
 

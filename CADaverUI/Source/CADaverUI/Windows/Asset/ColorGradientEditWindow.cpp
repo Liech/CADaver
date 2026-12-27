@@ -1,9 +1,12 @@
 ﻿#include "Windows/Asset/ColorGradientEditWindow.h"
 
+#include "CADaverClient/Execution/Defer.h"
+#include "Core/Database/Asset.h"
+#include "Core/Database/Project.h"
+#include "Core/Execution/GatedDatabase.h"
+#include "Core/Execution/ProjectReadView.h"
 #include "Resources/Gradient/ColorGradientAsset.h"
 #include "Resources/Gradient/GradientAsset.h"
-#include "CADaverClient/Execution/Defer.h"
-#include "Core/Execution/GatedDatabase.h"
 
 #include <algorithm>
 #include <cmath>
@@ -45,54 +48,27 @@ void ColorGradientEditWindow::setTarget(const CADacomb::GUID& targetGuid)
 
 void ColorGradientEditWindow::syncFromDatabase()
 {
-    if (!gatedDatabase || currentAssetGuid.isEmpty())
+    const ProjectReadView* readView = getReadView();
+    if (!readView || currentAssetGuid.isEmpty())
     {
         return;
     }
 
-    Polyglot::Node infoRes = gatedDatabase->execute({
-      {      "type",              "GetAssetInfo" },
-      {   "version",                           1 },
-      { "assetGuid", currentAssetGuid.toString() }
-    });
-    if (!infoRes.contains("type") || infoRes["type"].asString() != "GetAssetInfo")
+    const auto* gradAsset = dynamic_cast<const ColorGradientAsset*>(readView->tryGetAsset(currentAssetGuid));
+    if (!gradAsset)
     {
         return;
     }
 
-    size_t currentRevision = infoRes["revision"].asSize();
+    size_t currentRevision = gradAsset->getRevision();
     if (!needsSync && currentRevision == cachedRevision)
     {
         return;
     }
 
-    cachedName     = infoRes["assetName"].asString();
+    cachedName     = gradAsset->getName();
     cachedRevision = currentRevision;
-    cachedGradient = CADacomb::Interpolation::ColorGradient();
-
-    Polyglot::Node gradRes = gatedDatabase->execute({
-      {      "type",          "GetColorGradient" },
-      {   "version",                           1 },
-      { "assetGuid", currentAssetGuid.toString() }
-    });
-    if (gradRes.contains("type") && gradRes["type"].asString() == "GetColorGradient")
-    {
-        if (gradRes.contains("interpolation"))
-        {
-            cachedGradient.setInterpolation(static_cast<CADacomb::Interpolation::InterpolationCurve>(gradRes["interpolation"].asInt()));
-        }
-        if (gradRes.contains("colorSpace"))
-        {
-            cachedGradient.setColorSpace(static_cast<CADacomb::Interpolation::ColorInterpolation>(gradRes["colorSpace"].asInt()));
-        }
-        if (gradRes.contains("stops") && gradRes["stops"].isArray())
-        {
-            for (const Polyglot::Node& entry : gradRes["stops"].asArray())
-            {
-                cachedGradient.addStop(entry["position"].asDouble(), CADacomb::Interpolation::Color::fromJson(entry["color"].toJson()));
-            }
-        }
-    }
+    cachedGradient = gradAsset->getColorGradient();
 
     const std::vector<CADacomb::Interpolation::GradientStop<CADacomb::Interpolation::Color>>& stops = cachedGradient.getStops();
     if (stops.empty())
@@ -110,63 +86,49 @@ void ColorGradientEditWindow::syncFromDatabase()
 
 void ColorGradientEditWindow::commitColorGradient()
 {
-    if (!gatedDatabase || !defer || currentAssetGuid.isEmpty())
+    if (currentAssetGuid.isEmpty())
     {
         return;
     }
 
-    CADacomb::GUID                         guidToUpdate = currentAssetGuid;
-    CADacomb::Interpolation::ColorGradient gradToSave   = cachedGradient;
-    hasUnsavedChanges                                   = false;
+    hasUnsavedChanges = false;
+    std::vector<Polyglot::Node> stopsNode;
+    stopsNode.reserve(cachedGradient.getStops().size());
+    for (const CADacomb::Interpolation::GradientStop<CADacomb::Interpolation::Color>& stop : cachedGradient.getStops())
+    {
+        stopsNode.push_back(Polyglot::Node({
+          { "position",                       stop.getPosition() },
+          {    "color", Polyglot::Node(stop.getValue().toJson()) }
+        }));
+    }
 
-    defer->defer(
-      [this, guidToUpdate, gradToSave]()
-      {
-          std::vector<Polyglot::Node> stopsNode;
-          stopsNode.reserve(gradToSave.getStops().size());
-          for (const CADacomb::Interpolation::GradientStop<CADacomb::Interpolation::Color>& stop : gradToSave.getStops())
-          {
-              stopsNode.push_back(Polyglot::Node({
-                { "position",                       stop.getPosition() },
-                {    "color", Polyglot::Node(stop.getValue().toJson()) }
-              }));
-          }
-
-          gatedDatabase->execute({
-            {          "type",                                               "UpdateColorGradient" },
-            {       "version",                                                                   1 },
-            {     "assetGuid",                                             guidToUpdate.toString() },
-            { "interpolation", GradientAsset::interpolationToString(gradToSave.getInterpolation()) },
-            {    "colorSpace",  ColorGradientAsset::colorSpaceToString(gradToSave.getColorSpace()) },
-            {         "stops",                                                           stopsNode }
-          });
-      });
+    enqueueCommand({
+      {          "type",                                                   "UpdateColorGradient" },
+      {       "version",                                                                       1 },
+      {     "assetGuid",                                             currentAssetGuid.toString() },
+      { "interpolation", GradientAsset::interpolationToString(cachedGradient.getInterpolation()) },
+      {    "colorSpace",  ColorGradientAsset::colorSpaceToString(cachedGradient.getColorSpace()) },
+      {         "stops",                                                               stopsNode }
+    });
 }
 
 void ColorGradientEditWindow::createDefaultColorGradient()
 {
-    if (!gatedDatabase || !defer)
-    {
-        return;
-    }
-
-    defer->defer(
-      [this]()
+    deferCommand(
       {
-          nlohmann::json res =
-            gatedDatabase
-              ->execute({
-                {          "type",                                                                                         "CreateColorGradient"                                  },
-                {       "version",                                                                                                                                               1 },
-                {          "name",                                                                                                                                 "ColorGradient" },
-                { "interpolation",                                                                                                                                        "Linear" },
-                {    "colorSpace",                                                                                                                                         "Oklab" },
-                {         "stops",
-                 std::vector<Polyglot::Node>{ Polyglot::Node({ { "position", 0.0 }, { "color", Polyglot::Node(CADacomb::Interpolation::Color::fromHex("#1E3A8A").toJson()) } }),
-                 Polyglot::Node({ { "position", 0.5 }, { "color", Polyglot::Node(CADacomb::Interpolation::Color::fromHex("#10B981").toJson()) } }),
-                 Polyglot::Node({ { "position", 1.0 }, { "color", Polyglot::Node(CADacomb::Interpolation::Color::fromHex("#F59E0B").toJson()) } }) }                              }
-          })
-              .toJson();
+        {          "type",                                                                                                 "CreateColorGradient"                          },
+        {       "version",                                                                                                                                               1 },
+        {          "name",                                                                                                                                 "ColorGradient" },
+        { "interpolation",                                                                                                                                        "Linear" },
+        {    "colorSpace",                                                                                                                                         "Oklab" },
+        {         "stops",
+         std::vector<Polyglot::Node>{ Polyglot::Node({ { "position", 0.0 }, { "color", Polyglot::Node(CADacomb::Interpolation::Color::fromHex("#1E3A8A").toJson()) } }),
+         Polyglot::Node({ { "position", 0.5 }, { "color", Polyglot::Node(CADacomb::Interpolation::Color::fromHex("#10B981").toJson()) } }),
+         Polyglot::Node({ { "position", 1.0 }, { "color", Polyglot::Node(CADacomb::Interpolation::Color::fromHex("#F59E0B").toJson()) } }) }                              }
+    },
+      [this](const Polyglot::Node& result)
+      {
+          nlohmann::json res = result.toJson();
           if (res.value("type", std::string()) == "CreateColorGradient" && res.contains("asset"))
           {
               currentAssetGuid  = CADacomb::GUID(res.at("asset").get<std::string>());
@@ -543,34 +505,27 @@ void ColorGradientEditWindow::renderControls()
 
 void ColorGradientEditWindow::render()
 {
-    if (!openState || !gatedDatabase || !defer)
+    const ProjectReadView* readView = getReadView();
+    if (!isOpen() || !readView)
     {
         return;
     }
 
     ImGui::SetNextWindowSize(ImVec2(540.0f, 560.0f), ImGuiCond_FirstUseEver);
-    if (ImGui::Begin("Edit Color Gradient", &openState))
+    if (beginWindow("Edit Color Gradient"))
     {
         handleEscapeClose();
 
-        nlohmann::json assetsJson = gatedDatabase
-                                      ->execute({
-                                        {    "type", "GetAssets" },
-                                        { "version",           1 }
-        })
-                                      .toJson();
-        if (assetsJson.value("type", std::string()) != "GetAssets")
+        std::vector<const ColorGradientAsset*> gradients;
+        for (const std::shared_ptr<const Asset>& asset : readView->getProject().getAssets())
         {
-            ImGui::End();
-            return;
-        }
-
-        std::vector<nlohmann::json> gradients;
-        for (const nlohmann::json& asset : assetsJson.at("assets"))
-        {
-            if (asset.at("type").get<std::string>() == "ColorGradient")
+            if (!asset)
             {
-                gradients.push_back(asset);
+                continue;
+            }
+            if (const auto* grad = dynamic_cast<const ColorGradientAsset*>(readView->tryGetAsset(asset->getId())))
+            {
+                gradients.push_back(grad);
             }
         }
 
@@ -590,7 +545,7 @@ void ColorGradientEditWindow::render()
         int activeIdx = -1;
         for (size_t i = 0; i < gradients.size(); i++)
         {
-            if (CADacomb::GUID(gradients[i].at("assetGuid").get<std::string>()) == currentAssetGuid)
+            if (gradients[i]->getId() == currentAssetGuid)
             {
                 activeIdx = static_cast<int>(i);
                 break;
@@ -600,24 +555,24 @@ void ColorGradientEditWindow::render()
         if (activeIdx < 0)
         {
             activeIdx        = 0;
-            currentAssetGuid = CADacomb::GUID(gradients[0].at("assetGuid").get<std::string>());
+            currentAssetGuid = gradients[0]->getId();
             cachedRevision   = std::numeric_limits<size_t>::max();
             needsSync        = true;
         }
 
-        const nlohmann::json& activeAsset = gradients[static_cast<size_t>(activeIdx)];
-        std::string           activeName  = activeAsset.at("name").get<std::string>();
-        std::string           previewName = activeName.empty() ? "Untitled Color Gradient" : activeName;
+        const ColorGradientAsset* activeAsset = gradients[static_cast<size_t>(activeIdx)];
+        const std::string&        activeName  = activeAsset->getName();
+        std::string               previewName = activeName.empty() ? "Untitled Color Gradient" : activeName;
 
         ImGui::SetNextItemWidth(ImGui::GetContentRegionAvail().x - 115.0f);
         if (ImGui::BeginCombo("##ColorGradientSelect", previewName.c_str()))
         {
-            for (const nlohmann::json& entry : gradients)
+            for (const ColorGradientAsset* entry : gradients)
             {
-                CADacomb::GUID guid       = CADacomb::GUID(entry.at("assetGuid").get<std::string>());
-                std::string    name       = entry.at("name").get<std::string>();
-                bool           isSelected = (guid == currentAssetGuid);
-                std::string    label      = (name.empty() ? "Untitled Color Gradient" : name) + "##" + guid.toString();
+                const CADacomb::GUID& guid       = entry->getId();
+                const std::string&    name       = entry->getName();
+                bool                  isSelected = (guid == currentAssetGuid);
+                std::string           label      = (name.empty() ? "Untitled Color Gradient" : name) + "##" + guid.toString();
                 if (ImGui::Selectable(label.c_str(), isSelected))
                 {
                     currentAssetGuid  = guid;

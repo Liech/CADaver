@@ -1,7 +1,11 @@
 ﻿#include "Windows/Asset/Joint/JointLimitEditWindow.h"
 
-#include "CADaverClient/Execution/Defer.h"
-#include "Core/Execution/GatedDatabase.h"
+#include "CADacomb/Simulation/Physics/Joint/JointAxis.h"
+#include "CADacomb/Simulation/Physics/Joint/JointDofMode.h"
+#include "Core/Database/Asset.h"
+#include "Core/Database/Project.h"
+#include "Core/Execution/ProjectReadView.h"
+#include "Physics/Joint/JointLimitResource.h"
 
 #include <array>
 #include <imgui.h>
@@ -30,68 +34,46 @@ void JointLimitEditWindow::setTarget(const CADacomb::GUID& targetGuid)
 
 void JointLimitEditWindow::dispatchUpdate()
 {
-    CADacomb::GUID guid      = currentGuid;
-    std::string    axis      = cachedAxis;
-    std::string    hardMode  = cachedHardMode;
-    double         hardMin   = static_cast<double>(cachedHardMin);
-    double         hardMax   = static_cast<double>(cachedHardMax);
-    bool           softEn    = cachedSoftEnabled;
-    double         softMin   = static_cast<double>(cachedSoftMin);
-    double         softMax   = static_cast<double>(cachedSoftMax);
-    double         softStiff = static_cast<double>(cachedSoftStiffness);
-    double         softDamp  = static_cast<double>(cachedSoftDamping);
-    double         friction  = static_cast<double>(cachedFriction);
-    defer->defer(
-      [this, guid, axis, hardMode, hardMin, hardMax, softEn, softMin, softMax, softStiff, softDamp, friction]()
-      {
-          gatedDatabase->execute({
-            {          "type", "UpdateJointLimit" },
-            {       "version",                  1 },
-            {         "asset",    guid.toString() },
-            {          "axis",               axis },
-            {      "hardMode",           hardMode },
-            {       "hardMin",            hardMin },
-            {       "hardMax",            hardMax },
-            {   "softEnabled",             softEn },
-            {       "softMin",            softMin },
-            {       "softMax",            softMax },
-            { "softStiffness",          softStiff },
-            {   "softDamping",           softDamp },
-            {      "friction",           friction }
-          });
-      });
+    enqueueCommand({
+      {          "type",                       "UpdateJointLimit" },
+      {       "version",                                        1 },
+      {         "asset",                   currentGuid.toString() },
+      {          "axis",                               cachedAxis },
+      {      "hardMode",                           cachedHardMode },
+      {       "hardMin",       static_cast<double>(cachedHardMin) },
+      {       "hardMax",       static_cast<double>(cachedHardMax) },
+      {   "softEnabled",                        cachedSoftEnabled },
+      {       "softMin",       static_cast<double>(cachedSoftMin) },
+      {       "softMax",       static_cast<double>(cachedSoftMax) },
+      { "softStiffness", static_cast<double>(cachedSoftStiffness) },
+      {   "softDamping",   static_cast<double>(cachedSoftDamping) },
+      {      "friction",      static_cast<double>(cachedFriction) }
+    });
 }
 
 void JointLimitEditWindow::render()
 {
-    if (!openState || !gatedDatabase || !defer)
+    const ProjectReadView* readView = getReadView();
+    if (!isOpen() || !readView)
     {
         return;
     }
 
     ImGui::SetNextWindowSize(ImVec2(360.0f, 360.0f), ImGuiCond_FirstUseEver);
-    if (ImGui::Begin("Joint Limit", &openState))
+    if (beginWindow("Joint Limit"))
     {
         handleEscapeClose();
 
-        nlohmann::json assetsJson = gatedDatabase
-                                      ->execute({
-                                        {    "type", "GetAssets" },
-                                        { "version",           1 }
-        })
-                                      .toJson();
-        if (assetsJson.at("type").get<std::string>() != "GetAssets")
+        std::vector<const JointLimitResource*> limits;
+        for (const std::shared_ptr<const Asset>& asset : readView->getProject().getAssets())
         {
-            ImGui::End();
-            return;
-        }
-
-        std::vector<nlohmann::json> limits;
-        for (const nlohmann::json& asset : assetsJson.at("assets"))
-        {
-            if (asset.at("type").get<std::string>() == "JointLimitResource")
+            if (!asset)
             {
-                limits.push_back(asset);
+                continue;
+            }
+            if (const auto* res = dynamic_cast<const JointLimitResource*>(readView->tryGetAsset(asset->getId())))
+            {
+                limits.push_back(res);
             }
         }
 
@@ -105,7 +87,7 @@ void JointLimitEditWindow::render()
         int activeIdx = -1;
         for (size_t i = 0; i < limits.size(); i++)
         {
-            if (CADacomb::GUID(limits[i].at("assetGuid").get<std::string>()) == currentGuid)
+            if (limits[i]->getId() == currentGuid)
             {
                 activeIdx = static_cast<int>(i);
                 break;
@@ -114,22 +96,23 @@ void JointLimitEditWindow::render()
         if (activeIdx < 0)
         {
             activeIdx   = 0;
-            currentGuid = CADacomb::GUID(limits[0].at("assetGuid").get<std::string>());
+            currentGuid = limits[0]->getId();
             needsSync   = true;
         }
 
-        std::string previewName = limits[static_cast<size_t>(activeIdx)].at("name").get<std::string>();
+        const JointLimitResource* activeLimit = limits[static_cast<size_t>(activeIdx)];
+        std::string               previewName = activeLimit->getName();
         if (previewName.empty())
         {
             previewName = "JointLimit";
         }
         if (ImGui::BeginCombo("Resource", previewName.c_str()))
         {
-            for (const nlohmann::json& item : limits)
+            for (const JointLimitResource* item : limits)
             {
-                CADacomb::GUID itemGuid  = CADacomb::GUID(item.at("assetGuid").get<std::string>());
-                std::string    itemName  = item.at("name").get<std::string>();
-                std::string    itemLabel = (itemName.empty() ? "JointLimit" : itemName) + "##" + itemGuid.toString();
+                const CADacomb::GUID& itemGuid  = item->getId();
+                const std::string&    itemName  = item->getName();
+                std::string           itemLabel = (itemName.empty() ? "JointLimit" : itemName) + "##" + itemGuid.toString();
                 if (ImGui::Selectable(itemLabel.c_str(), itemGuid == currentGuid))
                 {
                     currentGuid = itemGuid;
@@ -141,27 +124,17 @@ void JointLimitEditWindow::render()
 
         if (needsSync)
         {
-            nlohmann::json res = gatedDatabase
-                                   ->execute({
-                                     {    "type",        "GetJointLimit" },
-                                     { "version",                      1 },
-                                     {   "asset", currentGuid.toString() }
-            })
-                                   .toJson();
-            if (res.at("type").get<std::string>() == "GetJointLimit")
-            {
-                cachedAxis          = res.at("axis").get<std::string>();
-                cachedHardMode      = res.at("hardMode").get<std::string>();
-                cachedHardMin       = static_cast<float>(res.at("hardMin").get<double>());
-                cachedHardMax       = static_cast<float>(res.at("hardMax").get<double>());
-                cachedSoftEnabled   = res.at("softEnabled").get<bool>();
-                cachedSoftMin       = static_cast<float>(res.at("softMin").get<double>());
-                cachedSoftMax       = static_cast<float>(res.at("softMax").get<double>());
-                cachedSoftStiffness = static_cast<float>(res.at("softStiffness").get<double>());
-                cachedSoftDamping   = static_cast<float>(res.at("softDamping").get<double>());
-                cachedFriction      = static_cast<float>(res.at("friction").get<double>());
-            }
-            needsSync = false;
+            cachedAxis          = CADacomb::Physics::toString(activeLimit->getAxis());
+            cachedHardMode      = CADacomb::Physics::toString(activeLimit->getHardLimit().getMode());
+            cachedHardMin       = static_cast<float>(activeLimit->getHardLimit().getMin());
+            cachedHardMax       = static_cast<float>(activeLimit->getHardLimit().getMax());
+            cachedSoftEnabled   = activeLimit->getSoftLimit().isEnabled();
+            cachedSoftMin       = static_cast<float>(activeLimit->getSoftLimit().getMin());
+            cachedSoftMax       = static_cast<float>(activeLimit->getSoftLimit().getMax());
+            cachedSoftStiffness = static_cast<float>(activeLimit->getSoftLimit().getStiffness());
+            cachedSoftDamping   = static_cast<float>(activeLimit->getSoftLimit().getDamping());
+            cachedFriction      = static_cast<float>(activeLimit->getFriction());
+            needsSync           = false;
         }
 
         bool                       changed = false;
@@ -220,16 +193,11 @@ void JointLimitEditWindow::render()
         ImGui::Separator();
         if (ImGui::Button("Remove", ImVec2(90.0f, 0.0f)))
         {
-            CADacomb::GUID toDelete = currentGuid;
-            defer->defer(
-              [this, toDelete]()
-              {
-                  gatedDatabase->execute({
-                    {      "type",       "RemoveAsset" },
-                    {   "version",                   1 },
-                    { "assetGuid", toDelete.toString() }
-                  });
-              });
+            enqueueCommand({
+              {      "type",          "RemoveAsset" },
+              {   "version",                      1 },
+              { "assetGuid", currentGuid.toString() }
+            });
             currentGuid = CADacomb::GUID();
             needsSync   = true;
         }

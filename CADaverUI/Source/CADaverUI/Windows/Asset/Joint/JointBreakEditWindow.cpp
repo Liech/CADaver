@@ -1,7 +1,9 @@
 ﻿#include "Windows/Asset/Joint/JointBreakEditWindow.h"
 
-#include "CADaverClient/Execution/Defer.h"
-#include "Core/Execution/GatedDatabase.h"
+#include "Core/Database/Asset.h"
+#include "Core/Database/Project.h"
+#include "Core/Execution/ProjectReadView.h"
+#include "Physics/Joint/JointBreakResource.h"
 
 #include <imgui.h>
 #include <vector>
@@ -29,54 +31,39 @@ void JointBreakEditWindow::setTarget(const CADacomb::GUID& targetGuid)
 
 void JointBreakEditWindow::dispatchUpdate()
 {
-    CADacomb::GUID guid      = currentGuid;
-    bool           enabled   = cachedEnabled;
-    double         maxForce  = static_cast<double>(cachedMaxForce);
-    double         maxTorque = static_cast<double>(cachedMaxTorque);
-    defer->defer(
-      [this, guid, enabled, maxForce, maxTorque]()
-      {
-          gatedDatabase->execute({
-            {      "type", "UpdateJointBreak" },
-            {   "version",                  1 },
-            {     "asset",    guid.toString() },
-            {   "enabled",            enabled },
-            {  "maxForce",           maxForce },
-            { "maxTorque",          maxTorque }
-          });
-      });
+    enqueueCommand({
+      {      "type",                   "UpdateJointBreak" },
+      {   "version",                                    1 },
+      {     "asset",               currentGuid.toString() },
+      {   "enabled",                        cachedEnabled },
+      {  "maxForce",  static_cast<double>(cachedMaxForce) },
+      { "maxTorque", static_cast<double>(cachedMaxTorque) }
+    });
 }
 
 void JointBreakEditWindow::render()
 {
-    if (!openState || !gatedDatabase || !defer)
+    const ProjectReadView* readView = getReadView();
+    if (!isOpen() || !readView)
     {
         return;
     }
 
     ImGui::SetNextWindowSize(ImVec2(320.0f, 220.0f), ImGuiCond_FirstUseEver);
-    if (ImGui::Begin("Joint Break", &openState))
+    if (beginWindow("Joint Break"))
     {
         handleEscapeClose();
 
-        nlohmann::json assetsJson = gatedDatabase
-                                      ->execute({
-                                        {    "type", "GetAssets" },
-                                        { "version",           1 }
-        })
-                                      .toJson();
-        if (assetsJson.at("type").get<std::string>() != "GetAssets")
+        std::vector<const JointBreakResource*> breaks;
+        for (const std::shared_ptr<const Asset>& asset : readView->getProject().getAssets())
         {
-            ImGui::End();
-            return;
-        }
-
-        std::vector<nlohmann::json> breaks;
-        for (const nlohmann::json& asset : assetsJson.at("assets"))
-        {
-            if (asset.at("type").get<std::string>() == "JointBreakResource")
+            if (!asset)
             {
-                breaks.push_back(asset);
+                continue;
+            }
+            if (const auto* res = dynamic_cast<const JointBreakResource*>(readView->tryGetAsset(asset->getId())))
+            {
+                breaks.push_back(res);
             }
         }
 
@@ -90,7 +77,7 @@ void JointBreakEditWindow::render()
         int activeIdx = -1;
         for (size_t i = 0; i < breaks.size(); i++)
         {
-            if (CADacomb::GUID(breaks[i].at("assetGuid").get<std::string>()) == currentGuid)
+            if (breaks[i]->getId() == currentGuid)
             {
                 activeIdx = static_cast<int>(i);
                 break;
@@ -99,22 +86,23 @@ void JointBreakEditWindow::render()
         if (activeIdx < 0)
         {
             activeIdx   = 0;
-            currentGuid = CADacomb::GUID(breaks[0].at("assetGuid").get<std::string>());
+            currentGuid = breaks[0]->getId();
             needsSync   = true;
         }
 
-        std::string previewName = breaks[static_cast<size_t>(activeIdx)].at("name").get<std::string>();
+        const JointBreakResource* activeBreak = breaks[static_cast<size_t>(activeIdx)];
+        std::string               previewName = activeBreak->getName();
         if (previewName.empty())
         {
             previewName = "JointBreak";
         }
         if (ImGui::BeginCombo("Resource", previewName.c_str()))
         {
-            for (const nlohmann::json& item : breaks)
+            for (const JointBreakResource* item : breaks)
             {
-                CADacomb::GUID itemGuid  = CADacomb::GUID(item.at("assetGuid").get<std::string>());
-                std::string    itemName  = item.at("name").get<std::string>();
-                std::string    itemLabel = (itemName.empty() ? "JointBreak" : itemName) + "##" + itemGuid.toString();
+                const CADacomb::GUID& itemGuid  = item->getId();
+                const std::string&    itemName  = item->getName();
+                std::string           itemLabel = (itemName.empty() ? "JointBreak" : itemName) + "##" + itemGuid.toString();
                 if (ImGui::Selectable(itemLabel.c_str(), itemGuid == currentGuid))
                 {
                     currentGuid = itemGuid;
@@ -126,20 +114,11 @@ void JointBreakEditWindow::render()
 
         if (needsSync)
         {
-            nlohmann::json res = gatedDatabase
-                                   ->execute({
-                                     {    "type",        "GetJointBreak" },
-                                     { "version",                      1 },
-                                     {   "asset", currentGuid.toString() }
-            })
-                                   .toJson();
-            if (res.at("type").get<std::string>() == "GetJointBreak")
-            {
-                cachedEnabled   = res.at("enabled").get<bool>();
-                cachedMaxForce  = static_cast<float>(res.at("maxForce").get<double>());
-                cachedMaxTorque = static_cast<float>(res.at("maxTorque").get<double>());
-            }
-            needsSync = false;
+            const CADacomb::Physics::JointBreakConfig& cfg = activeBreak->getBreakConfig();
+            cachedEnabled                                  = cfg.isEnabled();
+            cachedMaxForce                                 = static_cast<float>(cfg.getMaxForce());
+            cachedMaxTorque                                = static_cast<float>(cfg.getMaxTorque());
+            needsSync                                      = false;
         }
 
         bool changed = false;
@@ -158,16 +137,11 @@ void JointBreakEditWindow::render()
         ImGui::Separator();
         if (ImGui::Button("Remove", ImVec2(90.0f, 0.0f)))
         {
-            CADacomb::GUID toDelete = currentGuid;
-            defer->defer(
-              [this, toDelete]()
-              {
-                  gatedDatabase->execute({
-                    {      "type",       "RemoveAsset" },
-                    {   "version",                   1 },
-                    { "assetGuid", toDelete.toString() }
-                  });
-              });
+            enqueueCommand({
+              {      "type",          "RemoveAsset" },
+              {   "version",                      1 },
+              { "assetGuid", currentGuid.toString() }
+            });
             currentGuid = CADacomb::GUID();
             needsSync   = true;
         }

@@ -32,17 +32,17 @@ std::string ConvertStlToCadWindow::getDescription() const
 
 void ConvertStlToCadWindow::render()
 {
-    if (!openState || !gatedDatabase)
+    if (!isOpen() || !hasGatedDatabase())
     {
         return;
     }
 
     ImGui::SetNextWindowSize(ImVec2(440.0f, 190.0f), ImGuiCond_FirstUseEver);
-    if (ImGui::Begin("Convert STL to CAD (Naive)", &openState))
+    if (beginWindow("Convert STL to CAD (Naive)"))
     {
         handleEscapeClose();
 
-        (windows ? assetComboBox.render(windows->getProjectSnapshot()) : assetComboBox.render(*gatedDatabase));
+        (hasWindows() ? assetComboBox.render(getWindows().getProjectSnapshot()) : assetComboBox.render(getGatedDatabase()));
 
         ImGui::InputFloat("Stitch Tolerance", &stitchTolerance, 0.0001f, 0.01f, "%.6f");
         ImGui::Checkbox("Try Make Solid", &tryMakeSolid);
@@ -76,16 +76,16 @@ void ConvertStlToCadWindow::setTargetAsset(const CADacomb::GUID& assetGuid)
 void ConvertStlToCadWindow::executeConvert()
 {
     CADacomb::GUID selectedGuid = assetComboBox.getSelectedGuid();
-    if (!defer || !gatedDatabase || selectedGuid.isEmpty())
+    if (!hasDefer() || !hasGatedDatabase() || selectedGuid.isEmpty())
     {
         return;
     }
 
-    GatedDatabase* db        = gatedDatabase;
+    GatedDatabase* db        = &getGatedDatabase();
     double         stitchTol = static_cast<double>(stitchTolerance);
     bool           makeSolid = tryMakeSolid;
 
-    defer->defer(
+    getDefer().defer(
       [db, selectedGuid, stitchTol, makeSolid]()
       {
           Polyglot::Node command = {

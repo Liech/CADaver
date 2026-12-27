@@ -39,14 +39,14 @@ void SimplifyMeshWindow::setTargetAsset(const CADacomb::GUID& assetGuid)
 
 void SimplifyMeshWindow::render()
 {
-    if (!openState || !gatedDatabase)
+    if (!isOpen() || !hasGatedDatabase())
     {
         return;
     }
 
-    if (ImGui::Begin("Simplify Mesh##SimplifyMeshModal", &openState, ImGuiWindowFlags_AlwaysAutoResize))
+    if (beginWindow("Simplify Mesh##SimplifyMeshModal", ImGuiWindowFlags_AlwaysAutoResize))
     {
-        (windows ? assetComboBox.render(windows->getProjectSnapshot()) : assetComboBox.render(*gatedDatabase));
+        (hasWindows() ? assetComboBox.render(getWindows().getProjectSnapshot()) : assetComboBox.render(getGatedDatabase()));
         ImGui::Spacing();
 
         ImGui::RadioButton("By Percent", &modeIndex, 0);
@@ -95,19 +95,19 @@ void SimplifyMeshWindow::render()
 
 void SimplifyMeshWindow::executeSimplification()
 {
-    if (!gatedDatabase || !defer)
+    if (!hasGatedDatabase() || !hasDefer())
     {
         return;
     }
 
-    GatedDatabase* db        = gatedDatabase;
+    GatedDatabase* db        = &getGatedDatabase();
     CADacomb::GUID guid      = assetComboBox.getSelectedGuid();
     std::string    mode      = (modeIndex == 0) ? "Percent" : "TriangleCount";
     double         pct       = static_cast<double>(targetPercent);
     int            triCount  = targetTriangleCount;
     bool           delOrigin = deleteOrigin;
 
-    defer->defer(
+    getDefer().defer(
       [db, guid, mode, pct, triCount, delOrigin]()
       {
           Polyglot::Node command = {

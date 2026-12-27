@@ -26,13 +26,13 @@ std::string ProgressWindow::getDescription() const
 
 void ProgressWindow::render()
 {
-    if (!openState || !gatedDatabase)
+    if (!isOpen() || !hasGatedDatabase())
     {
         return;
     }
 
     ImGui::SetNextWindowSize(ImVec2(460.0f, 240.0f), ImGuiCond_FirstUseEver);
-    if (ImGui::Begin("Progress", &openState))
+    if (beginWindow("Progress"))
     {
         handleEscapeClose();
 
@@ -49,8 +49,8 @@ void ProgressWindow::render()
         else
         {
             std::string    resolvedTaskGuid;
-            nlohmann::json activeRes = gatedDatabase
-                                         ->execute({
+            nlohmann::json activeRes = getGatedDatabase()
+                                         .execute({
                                            {    "type", "GetActiveTasks" },
                                            { "version",                1 }
             })
@@ -70,7 +70,7 @@ void ProgressWindow::render()
             nlohmann::json json;
             if (!resolvedTaskGuid.empty())
             {
-                Polyglot::Node response = gatedDatabase->execute({
+                Polyglot::Node response = getGatedDatabase().execute({
                   {     "type",   "GetTaskState" },
                   {  "version",                1 },
                   { "taskGuid", resolvedTaskGuid }
@@ -95,7 +95,7 @@ void ProgressWindow::render()
 
                 if (ImGui::Button("Cancel Task", ImVec2(120.0f, 0.0f)))
                 {
-                    gatedDatabase->execute({
+                    getGatedDatabase().execute({
                       {     "type",     "CancelTask" },
                       {  "version",                1 },
                       { "taskGuid", resolvedTaskGuid }

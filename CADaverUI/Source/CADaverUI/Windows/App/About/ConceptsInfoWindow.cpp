@@ -71,7 +71,7 @@ void ConceptsInfoWindow::loadData()
 
 void ConceptsInfoWindow::render()
 {
-    if (!openState)
+    if (!isOpen())
     {
         return;
     }
@@ -82,7 +82,7 @@ void ConceptsInfoWindow::render()
     }
 
     ImGui::SetNextWindowSize(ImVec2(800.0f, 520.0f), ImGuiCond_FirstUseEver);
-    if (ImGui::Begin("Concepts", &openState))
+    if (beginWindow("Concepts"))
     {
         handleEscapeClose();
         ImGui::BeginChild("IndexPane", ImVec2(260.0f, 0.0f), true);

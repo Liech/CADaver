@@ -1,6 +1,8 @@
 ﻿#include "Windows/Asset/SdfEditWindow.h"
 
 #include "Core/Execution/GatedDatabase.h"
+#include "Core/Execution/ProjectReadView.h"
+#include "Geometry/Sdf/SdfAsset.h"
 #include "Windows/Windows.h"
 
 #include <algorithm>
@@ -44,15 +46,16 @@ void SdfEditWindow::setTargetAsset(const CADacomb::GUID& assetGuid)
 
 void SdfEditWindow::render()
 {
-    if (!openState || !gatedDatabase)
+    const ProjectReadView* readView = getReadView();
+    if (!isOpen() || !readView)
     {
         return;
     }
 
     ImGui::SetNextWindowSize(ImVec2(560.0f, 520.0f), ImGuiCond_FirstUseEver);
-    if (ImGui::Begin("Edit SDF##SdfEditWindow", &openState))
+    if (beginWindow("Edit SDF##SdfEditWindow"))
     {
-        (windows ? assetComboBox.render(windows->getProjectSnapshot()) : assetComboBox.render(*gatedDatabase));
+        assetComboBox.render(*readView);
 
         CADacomb::GUID selectedGuid = assetComboBox.getSelectedGuid();
         if (!selectedGuid.isEmpty() && selectedGuid != loadedAssetGuid)
@@ -125,29 +128,19 @@ void SdfEditWindow::render()
 
 void SdfEditWindow::loadFromAsset()
 {
-    if (!gatedDatabase)
-    {
-        return;
-    }
-
-    CADacomb::GUID selectedGuid = assetComboBox.getSelectedGuid();
-    if (selectedGuid.isEmpty())
+    const ProjectReadView* readView     = getReadView();
+    CADacomb::GUID         selectedGuid = assetComboBox.getSelectedGuid();
+    if (!readView || selectedGuid.isEmpty())
     {
         hasLoaded = false;
         return;
     }
 
-    Polyglot::Node command = {
-        {      "type",            "GetSdfData" },
-        {   "version",                       1 },
-        { "assetGuid", selectedGuid.toString() }
-    };
-
-    Polyglot::Node result = gatedDatabase->execute(command);
-    if (result["type"].asString() == "GetSdfData")
+    const auto* sdfAsset = dynamic_cast<const SdfAsset*>(readView->tryGetAsset(selectedGuid));
+    if (sdfAsset)
     {
-        sdf             = CADacomb::Sdf::fromJson(result["sdf"].toJson());
-        smoothness      = result.contains("smoothness") ? static_cast<float>(result["smoothness"].asDouble()) : 0.0f;
+        sdf             = sdfAsset->getSdf();
+        smoothness      = static_cast<float>(sdfAsset->getSmoothness());
         loadedAssetGuid = selectedGuid;
         hasLoaded       = true;
         errorMessage.clear();
@@ -156,35 +149,26 @@ void SdfEditWindow::loadFromAsset()
     else
     {
         hasLoaded    = false;
-        errorMessage = result["message"].asString();
+        errorMessage = "Failed to load SDF asset.";
     }
 }
 
 void SdfEditWindow::applyUpdate()
 {
-    if (!gatedDatabase || loadedAssetGuid.isEmpty())
+    if (loadedAssetGuid.isEmpty())
     {
         return;
     }
 
     syncSdfFromBuffers();
+    errorMessage.clear();
 
-    Polyglot::Node command = {
-        {      "type",             "UpdateSdfAsset" },
-        {   "version",                            1 },
-        { "assetGuid",   loadedAssetGuid.toString() },
-        {       "sdf", Polyglot::Node(sdf.toJson()) }
-    };
-
-    Polyglot::Node result = gatedDatabase->execute(command);
-    if (result["type"].asString() == "Error")
-    {
-        errorMessage = result["message"].asString();
-    }
-    else
-    {
-        errorMessage.clear();
-    }
+    enqueueCommand({
+      {      "type",             "UpdateSdfAsset" },
+      {   "version",                            1 },
+      { "assetGuid",   loadedAssetGuid.toString() },
+      {       "sdf", Polyglot::Node(sdf.toJson()) }
+    });
 }
 
 void SdfEditWindow::syncBuffersFromSdf()

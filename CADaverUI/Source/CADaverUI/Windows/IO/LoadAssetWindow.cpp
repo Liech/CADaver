@@ -1,7 +1,7 @@
 ﻿#include "Windows/IO/LoadAssetWindow.h"
 
-#include "Component/LoadFileDialog.h"
 #include "CADaverClient/Execution/Defer.h"
+#include "Component/LoadFileDialog.h"
 #include "Core/Execution/GatedDatabase.h"
 
 #include <filesystem>
@@ -30,14 +30,14 @@ std::string LoadAssetWindow::getDescription() const
 
 void LoadAssetWindow::render()
 {
-    if (!openState || !gatedDatabase)
+    if (!isOpen() || !hasGatedDatabase())
     {
         browseOnOpen = true;
         return;
     }
 
     ImGui::SetNextWindowSize(ImVec2(480.0f, 180.0f), ImGuiCond_FirstUseEver);
-    if (ImGui::Begin("Load Asset", &openState))
+    if (beginWindow("Load Asset"))
     {
         handleEscapeClose();
 
@@ -115,16 +115,16 @@ void LoadAssetWindow::browseFile()
 
 void LoadAssetWindow::executeLoad()
 {
-    if (!gatedDatabase || !defer || filePath.empty())
+    if (!hasGatedDatabase() || !hasDefer() || filePath.empty())
     {
         return;
     }
 
-    GatedDatabase* db        = gatedDatabase;
+    GatedDatabase* db        = &getGatedDatabase();
     std::string    source    = filePath;
     std::string    finalName = assetName.empty() ? std::filesystem::path(filePath).stem().string() : assetName;
 
-    defer->defer(
+    getDefer().defer(
       [db, finalName, source]()
       {
           Polyglot::Node command = {

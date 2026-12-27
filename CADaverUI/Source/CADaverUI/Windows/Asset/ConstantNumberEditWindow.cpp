@@ -2,6 +2,8 @@
 
 #include "CADaverClient/Execution/Defer.h"
 #include "Core/Execution/GatedDatabase.h"
+#include "Core/Execution/ProjectReadView.h"
+#include "Resources/Number/ConstantNumberAsset.h"
 
 #include <imgui.h>
 #include <nlohmann/json.hpp>
@@ -36,86 +38,64 @@ void ConstantNumberEditWindow::setTarget(const CADacomb::GUID& targetGuid)
 
 void ConstantNumberEditWindow::syncFromDatabase()
 {
-    if (!gatedDatabase || currentAssetGuid.isEmpty())
+    const ProjectReadView* readView = getReadView();
+    if (!readView || currentAssetGuid.isEmpty())
     {
         return;
     }
 
-    Polyglot::Node infoRes = gatedDatabase->execute({
-      {      "type",              "GetAssetInfo" },
-      {   "version",                           1 },
-      { "assetGuid", currentAssetGuid.toString() }
-    });
-    if (!infoRes.contains("type") || infoRes["type"].asString() != "GetAssetInfo")
+    const auto* numAsset = dynamic_cast<const ConstantNumberAsset*>(readView->tryGetAsset(currentAssetGuid));
+    if (!numAsset)
     {
-        currentAssetGuid = CADacomb::GUID();
-        needsSync        = false;
+        if (!readView->isLockedExclusive(currentAssetGuid))
+        {
+            currentAssetGuid = CADacomb::GUID();
+            needsSync        = false;
+        }
         return;
     }
 
-    size_t rev = infoRes["revision"].asSize();
+    size_t rev = numAsset->getRevision();
     if (!needsSync && rev == cachedRevision)
     {
         return;
     }
 
-    cachedName     = infoRes["assetName"].asString();
-    cachedRevision = rev;
-
-    Polyglot::Node numRes = gatedDatabase->execute({
-      {      "type",         "GetConstantNumber" },
-      {   "version",                           1 },
-      { "assetGuid", currentAssetGuid.toString() }
-    });
-    if (numRes.contains("type") && numRes["type"].asString() == "GetConstantNumber")
-    {
-        cachedValue       = numRes["value"].asDouble();
-        hasUnsavedChanges = false;
-        needsSync         = false;
-    }
+    cachedName        = numAsset->getName();
+    cachedRevision    = rev;
+    cachedValue       = numAsset->getValue();
+    hasUnsavedChanges = false;
+    needsSync         = false;
 }
 
 void ConstantNumberEditWindow::commitValue()
 {
-    if (!gatedDatabase || !defer || currentAssetGuid.isEmpty())
+    if (currentAssetGuid.isEmpty())
     {
         return;
     }
 
-    CADacomb::GUID guidToUpdate = currentAssetGuid;
-    double         valToSave    = cachedValue;
-    hasUnsavedChanges           = false;
-
-    defer->defer(
-      [this, guidToUpdate, valToSave]()
-      {
-          gatedDatabase->execute({
-            {      "type",  "UpdateConstantNumber" },
-            {   "version",                       1 },
-            { "assetGuid", guidToUpdate.toString() },
-            {     "value",               valToSave }
-          });
-      });
+    hasUnsavedChanges = false;
+    enqueueCommand({
+      {      "type",      "UpdateConstantNumber" },
+      {   "version",                           1 },
+      { "assetGuid", currentAssetGuid.toString() },
+      {     "value",                 cachedValue }
+    });
 }
 
 void ConstantNumberEditWindow::createDefaultNumber()
 {
-    if (!gatedDatabase || !defer)
-    {
-        return;
-    }
-
-    defer->defer(
-      [this]()
+    deferCommand(
       {
-          nlohmann::json res = gatedDatabase
-                                 ->execute({
-                                   {    "type", "CreateConstantNumber" },
-                                   { "version",                      1 },
-                                   {    "name",               "number" },
-                                   {   "value",                    1.0 }
-          })
-                                 .toJson();
+        {    "type", "CreateConstantNumber" },
+        { "version",                      1 },
+        {    "name",               "number" },
+        {   "value",                    1.0 }
+    },
+      [this](const Polyglot::Node& result)
+      {
+          nlohmann::json res = result.toJson();
           if (res.value("type", std::string()) == "CreateConstantNumber" && res.contains("asset"))
           {
               currentAssetGuid = CADacomb::GUID(res.at("asset").get<std::string>());
@@ -127,7 +107,7 @@ void ConstantNumberEditWindow::createDefaultNumber()
 
 void ConstantNumberEditWindow::render()
 {
-    if (!openState || !gatedDatabase || !defer)
+    if (!isOpen())
     {
         return;
     }
@@ -135,7 +115,7 @@ void ConstantNumberEditWindow::render()
     syncFromDatabase();
 
     ImGui::SetNextWindowSize(ImVec2(360.0f, 170.0f), ImGuiCond_FirstUseEver);
-    if (ImGui::Begin("Constant Number Editor", &openState))
+    if (beginWindow("Constant Number Editor"))
     {
         handleEscapeClose();
 

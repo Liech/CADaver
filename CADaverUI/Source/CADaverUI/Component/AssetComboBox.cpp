@@ -1,7 +1,11 @@
 ﻿#include "Component/AssetComboBox.h"
 
-#include "Core/Execution/GatedDatabase.h"
 #include "CADaverClient/Snapshot/ProjectSnapshot.h"
+#include "Core/Database/Asset.h"
+#include "Core/Database/Project.h"
+#include "Core/Execution/GatedDatabase.h"
+#include "Core/Execution/LockedAssetMetadata.h"
+#include "Core/Execution/ProjectReadView.h"
 
 #include <imgui.h>
 #include <utility>
@@ -67,6 +71,32 @@ bool AssetComboBox::render(const ProjectSnapshot& snapshot)
         if (matchesFilter(asset.getType()))
         {
             matchingAssets.emplace_back(asset.getId(), asset.getName());
+        }
+    }
+    return renderItems(matchingAssets);
+}
+
+bool AssetComboBox::render(const ProjectReadView& readView)
+{
+    std::vector<std::pair<CADacomb::GUID, std::string>> matchingAssets;
+    for (const std::shared_ptr<const Asset>& asset : readView.getProject().getAssets())
+    {
+        if (!asset)
+        {
+            continue;
+        }
+        const CADacomb::GUID& id = asset->getId();
+        if (const LockedAssetMetadata* locked = readView.findLockedMetadata(id))
+        {
+            if (matchesFilter(locked->getType()))
+            {
+                matchingAssets.emplace_back(id, locked->getName());
+            }
+            continue;
+        }
+        if (matchesFilter(asset->getType()))
+        {
+            matchingAssets.emplace_back(id, asset->getName());
         }
     }
     return renderItems(matchingAssets);

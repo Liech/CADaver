@@ -40,7 +40,7 @@ void ProjectWindow::setWidth(float newWidth)
 
 void ProjectWindow::render()
 {
-    if (!openState)
+    if (!isOpen())
     {
         return;
     }
@@ -61,11 +61,11 @@ void ProjectWindow::render()
         renderToolbar();
         ImGui::Separator();
 
-        viewModel.refresh(windows->getProjectSnapshot());
+        viewModel.refresh(getWindows().getProjectSnapshot());
 
         if (ImGui::BeginChild("ProjectExplorerTree", ImVec2(0.0f, 0.0f), false))
         {
-            treeRenderer.render(*gatedDatabase, *windows, viewModel);
+            treeRenderer.render(getGatedDatabase(), getWindows(), viewModel);
         }
         ImGui::EndChild();
     }

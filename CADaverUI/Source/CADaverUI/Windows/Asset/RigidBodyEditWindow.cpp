@@ -1,7 +1,11 @@
 ﻿#include "Windows/Asset/RigidBodyEditWindow.h"
 
 #include "CADaverClient/Execution/Defer.h"
+#include "Core/Database/Asset.h"
+#include "Core/Database/Project.h"
 #include "Core/Execution/GatedDatabase.h"
+#include "Core/Execution/ProjectReadView.h"
+#include "Physics/RigidBody/RigidBodyAsset.h"
 
 #include <imgui.h>
 #include <vector>
@@ -34,34 +38,27 @@ void RigidBodyEditWindow::setTarget(const CADacomb::GUID& targetBodyGuid)
 
 void RigidBodyEditWindow::render()
 {
-    if (!openState || !gatedDatabase || !defer)
+    const ProjectReadView* readView = getReadView();
+    if (!isOpen() || !readView)
     {
         return;
     }
 
     ImGui::SetNextWindowSize(ImVec2(320.0f, 180.0f), ImGuiCond_FirstUseEver);
-    if (ImGui::Begin("RigidBody", &openState))
+    if (beginWindow("RigidBody"))
     {
         handleEscapeClose();
 
-        nlohmann::json assetsJson = gatedDatabase
-                                      ->execute({
-                                        {    "type", "GetAssets" },
-                                        { "version",           1 }
-        })
-                                      .toJson();
-        if (assetsJson.at("type").get<std::string>() != "GetAssets")
+        std::vector<const RigidBodyAsset*> bodies;
+        for (const std::shared_ptr<const Asset>& asset : readView->getProject().getAssets())
         {
-            ImGui::End();
-            return;
-        }
-
-        std::vector<nlohmann::json> bodies;
-        for (const nlohmann::json& asset : assetsJson.at("assets"))
-        {
-            if (asset.at("type").get<std::string>() == "RigidBody")
+            if (!asset)
             {
-                bodies.push_back(asset);
+                continue;
+            }
+            if (const auto* body = dynamic_cast<const RigidBodyAsset*>(readView->tryGetAsset(asset->getId())))
+            {
+                bodies.push_back(body);
             }
         }
 
@@ -73,17 +70,16 @@ void RigidBodyEditWindow::render()
 
             if (ImGui::Button("New RigidBody", ImVec2(130.0f, 0.0f)))
             {
-                defer->defer(
-                  [this]()
+                deferCommand(
                   {
-                      nlohmann::json res = gatedDatabase
-                                             ->execute({
-                                               {     "type", "CreateRigidBody" },
-                                               {  "version",                 1 },
-                                               {     "name",       "RigidBody" },
-                                               { "isStatic",             false }
-                      })
-                                             .toJson();
+                    {     "type", "CreateRigidBody" },
+                    {  "version",                 1 },
+                    {     "name",       "RigidBody" },
+                    { "isStatic",             false }
+                },
+                  [this](const Polyglot::Node& result)
+                  {
+                      nlohmann::json res = result.toJson();
                       if (res.at("type").get<std::string>() == "CreateRigidBody")
                       {
                           currentBodyGuid = CADacomb::GUID(res.at("asset").get<std::string>());
@@ -99,7 +95,7 @@ void RigidBodyEditWindow::render()
         int activeIdx = -1;
         for (size_t i = 0; i < bodies.size(); i++)
         {
-            if (CADacomb::GUID(bodies[i].at("assetGuid").get<std::string>()) == currentBodyGuid)
+            if (bodies[i]->getId() == currentBodyGuid)
             {
                 activeIdx = static_cast<int>(i);
                 break;
@@ -109,24 +105,24 @@ void RigidBodyEditWindow::render()
         if (activeIdx < 0)
         {
             activeIdx       = 0;
-            currentBodyGuid = CADacomb::GUID(bodies[0].at("assetGuid").get<std::string>());
+            currentBodyGuid = bodies[0]->getId();
             needsSync       = true;
         }
 
-        const nlohmann::json& activeBody  = bodies[static_cast<size_t>(activeIdx)];
-        std::string           previewName = activeBody.at("name").get<std::string>();
+        const RigidBodyAsset* activeBody  = bodies[static_cast<size_t>(activeIdx)];
+        std::string           previewName = activeBody->getName();
         if (previewName.empty())
         {
             previewName = "RigidBody";
         }
         if (ImGui::BeginCombo("RigidBody", previewName.c_str()))
         {
-            for (const nlohmann::json& body : bodies)
+            for (const RigidBodyAsset* body : bodies)
             {
-                CADacomb::GUID bodyGuid   = CADacomb::GUID(body.at("assetGuid").get<std::string>());
-                std::string    bodyName   = body.at("name").get<std::string>();
-                bool           isSelected = (bodyGuid == currentBodyGuid);
-                std::string    itemLabel  = (bodyName.empty() ? "RigidBody" : bodyName) + "##" + bodyGuid.toString();
+                const CADacomb::GUID& bodyGuid   = body->getId();
+                const std::string&    bodyName   = body->getName();
+                bool                  isSelected = (bodyGuid == currentBodyGuid);
+                std::string           itemLabel  = (bodyName.empty() ? "RigidBody" : bodyName) + "##" + bodyGuid.toString();
                 if (ImGui::Selectable(itemLabel.c_str(), isSelected))
                 {
                     currentBodyGuid = bodyGuid;
@@ -138,35 +134,19 @@ void RigidBodyEditWindow::render()
 
         if (needsSync)
         {
-            nlohmann::json bodyRes = gatedDatabase
-                                       ->execute({
-                                         {    "type",             "GetRigidBody" },
-                                         { "version",                          1 },
-                                         {   "asset", currentBodyGuid.toString() }
-            })
-                                       .toJson();
-            if (bodyRes.at("type").get<std::string>() == "GetRigidBody")
-            {
-                cachedStatic = bodyRes.at("isStatic").get<bool>();
-            }
-            needsSync = false;
+            cachedStatic = activeBody->isStatic();
+            needsSync    = false;
         }
 
         ImGui::Spacing();
         if (ImGui::Checkbox("Static", &cachedStatic))
         {
-            CADacomb::GUID bodyToUpdate = currentBodyGuid;
-            bool           updatedStat  = cachedStatic;
-            defer->defer(
-              [this, bodyToUpdate, updatedStat]()
-              {
-                  gatedDatabase->execute({
-                    {     "type",       "UpdateRigidBody" },
-                    {  "version",                       1 },
-                    {    "asset", bodyToUpdate.toString() },
-                    { "isStatic",             updatedStat }
-                  });
-              });
+            enqueueCommand({
+              {     "type",          "UpdateRigidBody" },
+              {  "version",                          1 },
+              {    "asset", currentBodyGuid.toString() },
+              { "isStatic",               cachedStatic }
+            });
         }
 
         ImGui::Spacing();
@@ -175,16 +155,11 @@ void RigidBodyEditWindow::render()
 
         if (ImGui::Button("Remove", ImVec2(90.0f, 0.0f)))
         {
-            CADacomb::GUID bodyToDelete = currentBodyGuid;
-            defer->defer(
-              [this, bodyToDelete]()
-              {
-                  gatedDatabase->execute({
-                    {      "type",           "RemoveAsset" },
-                    {   "version",                       1 },
-                    { "assetGuid", bodyToDelete.toString() }
-                  });
-              });
+            enqueueCommand({
+              {      "type",              "RemoveAsset" },
+              {   "version",                          1 },
+              { "assetGuid", currentBodyGuid.toString() }
+            });
             currentBodyGuid = CADacomb::GUID();
             needsSync       = true;
         }

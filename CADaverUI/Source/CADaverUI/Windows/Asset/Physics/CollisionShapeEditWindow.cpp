@@ -2,6 +2,8 @@
 
 #include "CADaverClient/Execution/Defer.h"
 #include "Core/Execution/GatedDatabase.h"
+#include "Core/Execution/ProjectReadView.h"
+#include "Physics/CollisionShape/CollisionShapeResource.h"
 
 #include <algorithm>
 #include <imgui.h>
@@ -37,90 +39,70 @@ void CollisionShapeEditWindow::setTarget(const CADacomb::GUID& targetGuid)
 
 void CollisionShapeEditWindow::syncFromDatabase()
 {
-    if (!gatedDatabase || currentAssetGuid.isEmpty())
+    const ProjectReadView* readView = getReadView();
+    if (!readView || currentAssetGuid.isEmpty())
     {
         return;
     }
 
-    Polyglot::Node infoRes = gatedDatabase->execute({
-      {      "type",              "GetAssetInfo" },
-      {   "version",                           1 },
-      { "assetGuid", currentAssetGuid.toString() }
-    });
-    if (!infoRes.contains("type") || infoRes["type"].asString() != "GetAssetInfo")
+    const auto* shapeAsset = dynamic_cast<const CollisionShapeResource*>(readView->tryGetAsset(currentAssetGuid));
+    if (!shapeAsset)
     {
-        currentAssetGuid = CADacomb::GUID();
-        needsSync        = false;
+        if (!readView->isLockedExclusive(currentAssetGuid))
+        {
+            currentAssetGuid = CADacomb::GUID();
+            needsSync        = false;
+        }
         return;
     }
 
-    size_t rev = infoRes["revision"].asSize();
+    size_t rev = shapeAsset->getRevision();
     if (!needsSync && rev == cachedRevision)
     {
         return;
     }
 
-    cachedName     = infoRes["assetName"].asString();
-    cachedRevision = rev;
-
-    Polyglot::Node shapeRes = gatedDatabase->execute({
-      {      "type",        "GetCollisionShape" },
-      {   "version",                          1 },
-      { "assetGuid", currentAssetGuid.toString() }
-    });
-    if (shapeRes.contains("type") && shapeRes["type"].asString() == "GetCollisionShape")
-    {
-        cachedFriction    = static_cast<float>(std::max(0.0, shapeRes["friction"].asDouble()));
-        cachedRestitution = static_cast<float>(std::clamp(shapeRes["restitution"].asDouble(), 0.0, 1.0));
-        hasUnsavedChanges = false;
-        needsSync         = false;
-    }
+    cachedName        = shapeAsset->getName();
+    cachedRevision    = rev;
+    cachedFriction    = static_cast<float>(std::max(0.0, shapeAsset->getFriction()));
+    cachedRestitution = static_cast<float>(std::clamp(shapeAsset->getRestitution(), 0.0, 1.0));
+    hasUnsavedChanges = false;
+    needsSync         = false;
 }
 
 void CollisionShapeEditWindow::commitCollisionShape()
 {
-    if (!gatedDatabase || !defer || currentAssetGuid.isEmpty())
+    if (currentAssetGuid.isEmpty())
     {
         return;
     }
 
-    CADacomb::GUID guidToUpdate      = currentAssetGuid;
-    double         frictionToSave    = std::max(0.0, static_cast<double>(cachedFriction));
-    double         restitutionToSave = std::clamp(static_cast<double>(cachedRestitution), 0.0, 1.0);
-    hasUnsavedChanges                = false;
+    double frictionToSave    = std::max(0.0, static_cast<double>(cachedFriction));
+    double restitutionToSave = std::clamp(static_cast<double>(cachedRestitution), 0.0, 1.0);
+    hasUnsavedChanges        = false;
 
-    defer->defer(
-      [this, guidToUpdate, frictionToSave, restitutionToSave]()
-      {
-          gatedDatabase->execute({
-            {        "type", "UpdateCollisionShape" },
-            {     "version",                      1 },
-            {   "assetGuid", guidToUpdate.toString() },
-            {    "friction",         frictionToSave },
-            { "restitution",      restitutionToSave }
-          });
-      });
+    enqueueCommand({
+      {        "type",      "UpdateCollisionShape" },
+      {     "version",                           1 },
+      {   "assetGuid", currentAssetGuid.toString() },
+      {    "friction",              frictionToSave },
+      { "restitution",           restitutionToSave }
+    });
 }
 
 void CollisionShapeEditWindow::createDefaultCollisionShape()
 {
-    if (!gatedDatabase || !defer)
-    {
-        return;
-    }
-
-    defer->defer(
-      [this]()
+    deferCommand(
       {
-          nlohmann::json res = gatedDatabase
-                                 ->execute({
-                                   {        "type", "CreateCollisionShape" },
-                                   {     "version",                      1 },
-                                   {        "name",      "Collision Shape" },
-                                   {    "friction",                    0.2 },
-                                   { "restitution",                    0.0 }
-          })
-                                 .toJson();
+        {        "type", "CreateCollisionShape" },
+        {     "version",                      1 },
+        {        "name",      "Collision Shape" },
+        {    "friction",                    0.2 },
+        { "restitution",                    0.0 }
+    },
+      [this](const Polyglot::Node& result)
+      {
+          nlohmann::json res = result.toJson();
           if (res.value("type", std::string()) == "CreateCollisionShape" && res.contains("asset"))
           {
               currentAssetGuid = CADacomb::GUID(res.at("asset").get<std::string>());
@@ -132,7 +114,7 @@ void CollisionShapeEditWindow::createDefaultCollisionShape()
 
 void CollisionShapeEditWindow::render()
 {
-    if (!openState || !gatedDatabase || !defer)
+    if (!isOpen())
     {
         return;
     }
@@ -140,7 +122,7 @@ void CollisionShapeEditWindow::render()
     syncFromDatabase();
 
     ImGui::SetNextWindowSize(ImVec2(360.0f, 190.0f), ImGuiCond_FirstUseEver);
-    if (ImGui::Begin("Collision Shape Editor", &openState))
+    if (beginWindow("Collision Shape Editor"))
     {
         handleEscapeClose();
 

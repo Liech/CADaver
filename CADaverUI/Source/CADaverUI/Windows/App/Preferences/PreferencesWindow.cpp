@@ -1,11 +1,11 @@
 ﻿#include "Windows/App/Preferences/PreferencesWindow.h"
 
-#include "Core/Database/Database.h"
-#include "Windows/App/Preferences/PreferenceTab.h"
-#include "Workspace/Preferences/Preferences.h"
 #include "CADaverClient/Execution/Defer.h"
+#include "Core/Database/Database.h"
 #include "Core/Execution/GatedDatabase.h"
+#include "Windows/App/Preferences/PreferenceTab.h"
 #include "Windows/App/Preferences/UIPreferencesTab.h"
+#include "Workspace/Preferences/Preferences.h"
 
 #include <fstream>
 #include <imgui.h>
@@ -55,9 +55,9 @@ const PreferenceTabFactory& PreferencesWindow::getTabFactory() const
 
 void PreferencesWindow::load(const std::string& filepath)
 {
-    if (gatedDatabase && defer)
+    if (hasGatedDatabase() && hasDefer())
     {
-        load(*gatedDatabase, *defer, filepath);
+        load(getGatedDatabase(), getDefer(), filepath);
     }
 }
 
@@ -143,7 +143,7 @@ void PreferencesWindow::save(const Preferences& preferences, const std::string& 
 
 void PreferencesWindow::render()
 {
-    if (!openState || !gatedDatabase || !defer)
+    if (!isOpen() || !hasGatedDatabase() || !hasDefer())
     {
         return;
     }
@@ -154,7 +154,7 @@ void PreferencesWindow::render()
     }
 
     ImGui::SetNextWindowSize(ImVec2(480.0f, 420.0f), ImGuiCond_FirstUseEver);
-    if (ImGui::Begin("Preferences", &openState))
+    if (beginWindow("Preferences"))
     {
         handleEscapeClose();
         bool modified = false;
@@ -170,7 +170,7 @@ void PreferencesWindow::render()
                     {
                         selectedTab.clear();
                     }
-                    if (tab->render(*gatedDatabase, *defer))
+                    if (tab->render(getGatedDatabase(), getDefer()))
                     {
                         modified = true;
                     }
@@ -182,23 +182,23 @@ void PreferencesWindow::render()
 
         if (modified)
         {
-            defer->defer(
+            getDefer().defer(
               [this]()
               {
                   Preferences prefs;
-                  prefs.getUIPreferences().fromNode(gatedDatabase->execute({
+                  prefs.getUIPreferences().fromNode(getGatedDatabase().execute({
                     {    "type", "GetUIPreferences" },
                     { "version",                  1 }
                   })["preferences"]);
-                  prefs.getCameraPreferences().fromNode(gatedDatabase->execute({
+                  prefs.getCameraPreferences().fromNode(getGatedDatabase().execute({
                     {    "type", "GetCameraPreferences" },
                     { "version",                      1 }
                   })["preferences"]);
-                  prefs.getRenderPreferences().fromNode(gatedDatabase->execute({
+                  prefs.getRenderPreferences().fromNode(getGatedDatabase().execute({
                     {    "type", "GetRenderPreferences" },
                     { "version",                      1 }
                   })["preferences"]);
-                  prefs.getSVOPreferences().fromNode(gatedDatabase->execute({
+                  prefs.getSVOPreferences().fromNode(getGatedDatabase().execute({
                     {    "type", "GetSVOPreferences" },
                     { "version",                   1 }
                   })["preferences"]);

@@ -36,12 +36,12 @@ void ExtrudeCadFacesWindow::setTarget(const CADacomb::GUID& assetGuid, const std
 
 void ExtrudeCadFacesWindow::render()
 {
-    if (!openState || !gatedDatabase)
+    if (!isOpen() || !hasGatedDatabase())
     {
         return;
     }
 
-    if (ImGui::Begin("Extrude CAD Faces##ExtrudeCadFacesModal", &openState, ImGuiWindowFlags_AlwaysAutoResize))
+    if (beginWindow("Extrude CAD Faces##ExtrudeCadFacesModal", ImGuiWindowFlags_AlwaysAutoResize))
     {
         ImGui::Text("Selected Faces: %zu", targetFaceIndices.size());
         ImGui::Spacing();
@@ -79,17 +79,17 @@ void ExtrudeCadFacesWindow::render()
 
 void ExtrudeCadFacesWindow::executeExtrusion()
 {
-    if (!gatedDatabase || !defer)
+    if (!hasGatedDatabase() || !hasDefer())
     {
         return;
     }
 
-    GatedDatabase*   db      = gatedDatabase;
+    GatedDatabase*   db      = &getGatedDatabase();
     CADacomb::GUID   guid    = targetAssetGuid;
     std::set<size_t> indices = targetFaceIndices;
     double           dist    = distance;
 
-    defer->defer(
+    getDefer().defer(
       [db, guid, indices, dist]()
       {
           nlohmann::json indicesJson = nlohmann::json::array();

@@ -1,7 +1,7 @@
 ﻿#include "Windows/IO/SaveAssetWindow.h"
 
-#include "Component/SaveFileDialog.h"
 #include "CADaverClient/Execution/Defer.h"
+#include "Component/SaveFileDialog.h"
 #include "Core/Execution/GatedDatabase.h"
 #include "Windows/Windows.h"
 
@@ -34,18 +34,18 @@ std::string SaveAssetWindow::getDescription() const
 
 void SaveAssetWindow::render()
 {
-    if (!openState || !gatedDatabase)
+    if (!isOpen() || !hasGatedDatabase())
     {
         browseOnOpen = true;
         return;
     }
 
     ImGui::SetNextWindowSize(ImVec2(480.0f, 180.0f), ImGuiCond_FirstUseEver);
-    if (ImGui::Begin("Save Asset", &openState))
+    if (beginWindow("Save Asset"))
     {
         handleEscapeClose();
 
-        (windows ? assetComboBox.render(windows->getProjectSnapshot()) : assetComboBox.render(*gatedDatabase));
+        (hasWindows() ? assetComboBox.render(getWindows().getProjectSnapshot()) : assetComboBox.render(getGatedDatabase()));
 
         if (browseOnOpen)
         {
@@ -101,14 +101,14 @@ void SaveAssetWindow::browseFile()
 
     std::string defaultName = "model";
     std::string assetType   = "";
-    if (gatedDatabase && !assetComboBox.getSelectedGuid().isEmpty())
+    if (hasGatedDatabase() && !assetComboBox.getSelectedGuid().isEmpty())
     {
         Polyglot::Node infoCmd = {
             {      "type",                             "GetAssetInfo" },
             {   "version",                                          1 },
             { "assetGuid", assetComboBox.getSelectedGuid().toString() }
         };
-        Polyglot::Node infoRes = gatedDatabase->execute(infoCmd);
+        Polyglot::Node infoRes = getGatedDatabase().execute(infoCmd);
         if (infoRes["type"].asString() == "GetAssetInfo")
         {
             defaultName = infoRes["assetName"].asString();
@@ -168,7 +168,7 @@ void SaveAssetWindow::browseFile()
 void SaveAssetWindow::executeSave()
 {
     CADacomb::GUID selectedGuid = assetComboBox.getSelectedGuid();
-    if (!gatedDatabase || !defer || selectedGuid.isEmpty() || filePath.empty())
+    if (!hasGatedDatabase() || !hasDefer() || selectedGuid.isEmpty() || filePath.empty())
     {
         return;
     }
@@ -181,15 +181,15 @@ void SaveAssetWindow::executeSave()
             {   "version",                       1 },
             { "assetGuid", selectedGuid.toString() }
         };
-        Polyglot::Node infoRes = gatedDatabase->execute(infoCmd);
+        Polyglot::Node infoRes = getGatedDatabase().execute(infoCmd);
         if (infoRes["type"].asString() == "GetAssetInfo")
         {
             savePath += getDefaultExtension(infoRes["assetType"].asString());
         }
     }
 
-    GatedDatabase* db = gatedDatabase;
-    defer->defer(
+    GatedDatabase* db = &getGatedDatabase();
+    getDefer().defer(
       [db, selectedGuid, savePath]()
       {
           Polyglot::Node command = {

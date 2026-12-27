@@ -37,14 +37,14 @@ void SvoToStlSurfaceNetsConversionModal::setTargetAsset(const CADacomb::GUID& as
 
 void SvoToStlSurfaceNetsConversionModal::render()
 {
-    if (!openState || !gatedDatabase)
+    if (!isOpen() || !hasGatedDatabase())
     {
         return;
     }
 
-    if (ImGui::Begin("Convert to STL (SurfaceNets)##SvoSurfaceNetsModal", &openState, ImGuiWindowFlags_AlwaysAutoResize))
+    if (beginWindow("Convert to STL (SurfaceNets)##SvoSurfaceNetsModal", ImGuiWindowFlags_AlwaysAutoResize))
     {
-        bool changed = (windows ? assetComboBox.render(windows->getProjectSnapshot()) : assetComboBox.render(*gatedDatabase));
+        bool changed = (hasWindows() ? assetComboBox.render(getWindows().getProjectSnapshot()) : assetComboBox.render(getGatedDatabase()));
         if (changed || assetComboBox.getSelectedGuid() != lastTrackedGuid)
         {
             lastTrackedGuid = assetComboBox.getSelectedGuid();
@@ -84,17 +84,17 @@ void SvoToStlSurfaceNetsConversionModal::render()
 
 void SvoToStlSurfaceNetsConversionModal::executeConversion()
 {
-    if (!gatedDatabase || !defer)
+    if (!hasGatedDatabase() || !hasDefer())
     {
         return;
     }
 
-    GatedDatabase* db        = gatedDatabase;
+    GatedDatabase* db        = &getGatedDatabase();
     CADacomb::GUID guid      = assetComboBox.getSelectedGuid();
     int            depth     = targetDepth;
     bool           delOrigin = deleteOrigin;
 
-    defer->defer(
+    getDefer().defer(
       [db, guid, depth, delOrigin]()
       {
           Polyglot::Node command = {
@@ -110,12 +110,12 @@ void SvoToStlSurfaceNetsConversionModal::executeConversion()
 
 void SvoToStlSurfaceNetsConversionModal::updateMaxDepthFromSelectedAsset(bool resetTargetToMax)
 {
-    if (!gatedDatabase || assetComboBox.getSelectedGuid().isEmpty())
+    if (!hasGatedDatabase() || assetComboBox.getSelectedGuid().isEmpty())
     {
         return;
     }
 
-    Polyglot::Node response = gatedDatabase->execute({
+    Polyglot::Node response = getGatedDatabase().execute({
       {      "type",                             "GetAssetInfo" },
       {   "version",                                          1 },
       { "assetGuid", assetComboBox.getSelectedGuid().toString() }

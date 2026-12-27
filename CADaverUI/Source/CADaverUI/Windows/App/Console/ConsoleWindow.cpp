@@ -137,13 +137,13 @@ void ConsoleWindow::renderLogs()
 
 void ConsoleWindow::render()
 {
-    if (!openState)
+    if (!isOpen())
     {
         return;
     }
 
     ImGui::SetNextWindowSize(ImVec2(600.0f, 400.0f), ImGuiCond_FirstUseEver);
-    if (ImGui::Begin("Console", &openState))
+    if (beginWindow("Console"))
     {
         handleEscapeClose();
         renderControls();

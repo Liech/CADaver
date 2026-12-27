@@ -35,17 +35,17 @@ std::string ConvertClusteringToCadWindow::getDescription() const
 
 void ConvertClusteringToCadWindow::render()
 {
-    if (!openState || !gatedDatabase)
+    if (!isOpen() || !hasGatedDatabase())
     {
         return;
     }
 
     ImGui::SetNextWindowSize(ImVec2(460.0f, 250.0f), ImGuiCond_FirstUseEver);
-    if (ImGui::Begin("Convert Clustering to CAD", &openState))
+    if (beginWindow("Convert Clustering to CAD"))
     {
         handleEscapeClose();
 
-        (windows ? assetComboBox.render(windows->getProjectSnapshot()) : assetComboBox.render(*gatedDatabase));
+        (hasWindows() ? assetComboBox.render(getWindows().getProjectSnapshot()) : assetComboBox.render(getGatedDatabase()));
         renderComponentComboBox();
 
         ImGui::InputFloat("Planarity Tolerance", &planarityTolerance, 0.0001f, 0.01f, "%.6f");
@@ -83,19 +83,19 @@ void ConvertClusteringToCadWindow::setTargetAsset(const CADacomb::GUID& assetGui
 
 void ConvertClusteringToCadWindow::startDefault(const CADacomb::GUID& assetGuid)
 {
-    DefaultCadConversion::start(*gatedDatabase, *defer, assetGuid);
+    DefaultCadConversion::start(getGatedDatabase(), getDefer(), assetGuid);
 }
 
 void ConvertClusteringToCadWindow::createDefaultClustering()
 {
     CADacomb::GUID selectedGuid = assetComboBox.getSelectedGuid();
-    if (!gatedDatabase || !defer || selectedGuid.isEmpty())
+    if (!hasGatedDatabase() || !hasDefer() || selectedGuid.isEmpty())
     {
         return;
     }
 
-    GatedDatabase* db = gatedDatabase;
-    defer->defer(
+    GatedDatabase* db = &getGatedDatabase();
+    getDefer().defer(
       [db, selectedGuid]()
       {
           Polyglot::Node command = {
@@ -116,7 +116,7 @@ void ConvertClusteringToCadWindow::createDefaultClustering()
 void ConvertClusteringToCadWindow::renderComponentComboBox()
 {
     CADacomb::GUID selectedAssetGuid = assetComboBox.getSelectedGuid();
-    if (!gatedDatabase || selectedAssetGuid.isEmpty())
+    if (!hasGatedDatabase() || selectedAssetGuid.isEmpty())
     {
         selectedComponentGuid = CADacomb::GUID();
         useDefaultClustering  = false;
@@ -129,7 +129,7 @@ void ConvertClusteringToCadWindow::renderComponentComboBox()
         return;
     }
 
-    Polyglot::Node response   = gatedDatabase->execute({
+    Polyglot::Node response   = getGatedDatabase().execute({
       {    "type", "GetAssets" },
       { "version",           1 }
     });
@@ -243,7 +243,7 @@ void ConvertClusteringToCadWindow::renderComponentComboBox()
 void ConvertClusteringToCadWindow::executeConvert()
 {
     CADacomb::GUID selectedGuid = assetComboBox.getSelectedGuid();
-    if (!gatedDatabase || !defer || selectedGuid.isEmpty())
+    if (!hasGatedDatabase() || !hasDefer() || selectedGuid.isEmpty())
     {
         return;
     }
@@ -254,14 +254,14 @@ void ConvertClusteringToCadWindow::executeConvert()
         return;
     }
 
-    GatedDatabase* db           = gatedDatabase;
+    GatedDatabase* db           = &getGatedDatabase();
     CADacomb::GUID compGuid     = selectedComponentGuid;
     double         planarityTol = static_cast<double>(planarityTolerance);
     double         simplifyTol  = static_cast<double>(boundarySimplifyTolerance);
     double         stitchTol    = static_cast<double>(stitchTolerance);
     bool           makeSolid    = tryMakeSolid;
 
-    defer->defer(
+    getDefer().defer(
       [db, selectedGuid, compGuid, planarityTol, simplifyTol, stitchTol, makeSolid]()
       {
           Polyglot::Node command = {

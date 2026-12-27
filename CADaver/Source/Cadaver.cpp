@@ -182,6 +182,7 @@ void Cadaver::prepare()
       });
 
     windows.setInput(gatedDatabase, defer);
+    windows.setCommandQueue(client.getCommandQueue());
     windows.setSnapshotCache(client.getSnapshotCache());
     windows.open("Project");
 

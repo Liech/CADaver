@@ -77,12 +77,12 @@ void ScriptWindow::runScript()
     scriptText = std::string(scriptBuffer.data());
 
     std::shared_ptr<ConsoleWindow> console;
-    if (windows)
+    if (hasWindows())
     {
-        console = std::dynamic_pointer_cast<ConsoleWindow>(windows->get("Console"));
+        console = std::dynamic_pointer_cast<ConsoleWindow>(getWindows().get("Console"));
     }
 
-    if (!gatedDatabase)
+    if (!hasGatedDatabase())
     {
         outputMessage = "Error: Database not available.";
         hasError      = true;
@@ -104,12 +104,12 @@ void ScriptWindow::runScript()
         if (selectedLanguage == 0)
         {
             Polyglot::Python::PythonEngine engine;
-            bridge.execute(engine, *gatedDatabase, scriptText);
+            bridge.execute(engine, getGatedDatabase(), scriptText);
         }
         else
         {
             Polyglot::Lua::LuaEngine engine;
-            bridge.execute(engine, *gatedDatabase, scriptText);
+            bridge.execute(engine, getGatedDatabase(), scriptText);
         }
 
         outputMessage = "Execution completed successfully.";
@@ -144,9 +144,9 @@ void ScriptWindow::renderControls()
     ImGui::SameLine();
     if (ImGui::Button("Console", ImVec2(80.0f, 0.0f)))
     {
-        if (windows)
+        if (hasWindows())
         {
-            windows->open("Console");
+            getWindows().open("Console");
         }
     }
 }
@@ -177,9 +177,9 @@ void ScriptWindow::renderOutput()
         ImGui::SameLine();
         if (ImGui::SmallButton("View Details in Console"))
         {
-            if (windows)
+            if (hasWindows())
             {
-                windows->open("Console");
+                getWindows().open("Console");
             }
         }
     }
@@ -191,13 +191,13 @@ void ScriptWindow::renderOutput()
 
 void ScriptWindow::render()
 {
-    if (!openState)
+    if (!isOpen())
     {
         return;
     }
 
     ImGui::SetNextWindowSize(ImVec2(600.0f, 400.0f), ImGuiCond_FirstUseEver);
-    if (ImGui::Begin("Script Runner", &openState))
+    if (beginWindow("Script Runner"))
     {
         handleEscapeClose();
         renderControls();

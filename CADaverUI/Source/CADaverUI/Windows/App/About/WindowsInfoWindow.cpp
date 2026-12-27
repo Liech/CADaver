@@ -54,7 +54,7 @@ void WindowsInfoWindow::loadData()
 
 void WindowsInfoWindow::render()
 {
-    if (!openState)
+    if (!isOpen())
     {
         return;
     }
@@ -65,7 +65,7 @@ void WindowsInfoWindow::render()
     }
 
     ImGui::SetNextWindowSize(ImVec2(800.0f, 520.0f), ImGuiCond_FirstUseEver);
-    if (ImGui::Begin("Windows", &openState))
+    if (beginWindow("Windows"))
     {
         handleEscapeClose();
         ImGui::BeginChild("IndexPane", ImVec2(240.0f, 0.0f), true);
@@ -84,9 +84,9 @@ void WindowsInfoWindow::render()
         ImGui::BeginChild("ContentPane", ImVec2(0.0f, 0.0f), true);
         if (selectedIndex >= 0 && selectedIndex < static_cast<int>(entries.size()))
         {
-            if (windows && ImGui::Button("Open", ImVec2(120.0f, 0.0f)))
+            if (hasWindows() && ImGui::Button("Open", ImVec2(120.0f, 0.0f)))
             {
-                windows->open(entries[selectedIndex].first);
+                getWindows().open(entries[selectedIndex].first);
             }
             ImGui::Spacing();
             ImGui::Separator();

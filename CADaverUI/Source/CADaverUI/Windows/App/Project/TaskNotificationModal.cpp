@@ -33,13 +33,13 @@ void TaskNotificationModal::setMessage(const std::string& messageInput)
 
 void TaskNotificationModal::render()
 {
-    if (!openState)
+    if (!isOpen())
     {
         return;
     }
 
     ImGui::SetNextWindowSizeConstraints(ImVec2(360.0f, 0.0f), ImVec2(760.0f, 400.0f));
-    if (ImGui::Begin("Task Notification##TaskNotificationWindow", &openState, ImGuiWindowFlags_AlwaysAutoResize))
+    if (beginWindow("Task Notification##TaskNotificationWindow", ImGuiWindowFlags_AlwaysAutoResize))
     {
         const std::string displayMessage = message.empty() ? "An unknown error occurred." : message;
         ImGui::TextWrapped("%s", displayMessage.c_str());

@@ -1,6 +1,8 @@
 ﻿#include "Windows/Asset/CurveSdfEditWindow.h"
 
 #include "Core/Execution/GatedDatabase.h"
+#include "Core/Execution/ProjectReadView.h"
+#include "Geometry/Sdf/CurveSdfAsset.h"
 #include "Windows/Windows.h"
 
 #include <algorithm>
@@ -46,15 +48,16 @@ void CurveSdfEditWindow::setTargetAsset(const CADacomb::GUID& assetGuid)
 
 void CurveSdfEditWindow::render()
 {
-    if (!openState || !gatedDatabase)
+    const ProjectReadView* readView = getReadView();
+    if (!isOpen() || !readView)
     {
         return;
     }
 
     ImGui::SetNextWindowSize(ImVec2(580.0f, 580.0f), ImGuiCond_FirstUseEver);
-    if (ImGui::Begin("Edit Curve SDF##CurveSdfEditWindow", &openState))
+    if (beginWindow("Edit Curve SDF##CurveSdfEditWindow"))
     {
-        (windows ? assetComboBox.render(windows->getProjectSnapshot()) : assetComboBox.render(*gatedDatabase));
+        assetComboBox.render(*readView);
 
         CADacomb::GUID selectedGuid = assetComboBox.getSelectedGuid();
         if (!selectedGuid.isEmpty() && selectedGuid != loadedAssetGuid)
@@ -138,28 +141,24 @@ void CurveSdfEditWindow::render()
 
 void CurveSdfEditWindow::loadFromAsset()
 {
-    CADacomb::GUID selectedGuid = assetComboBox.getSelectedGuid();
-    if (!gatedDatabase || selectedGuid.isEmpty())
+    const ProjectReadView* readView     = getReadView();
+    CADacomb::GUID         selectedGuid = assetComboBox.getSelectedGuid();
+    if (!readView || selectedGuid.isEmpty())
     {
         return;
     }
 
-    Polyglot::Node res = gatedDatabase->execute({
-      {      "type",           "GetCurveSdf" },
-      {   "version",                       1 },
-      { "assetGuid", selectedGuid.toString() }
-    });
-
-    if (res.contains("type") && res["type"].asString() == "GetCurveSdf")
+    const auto* curveSdfAsset = dynamic_cast<const CurveSdfAsset*>(readView->tryGetAsset(selectedGuid));
+    if (curveSdfAsset)
     {
-        samplesPerCurve  = static_cast<int>(res["samplesPerCurve"].asSize());
-        smoothBlend      = static_cast<float>(res["smoothBlend"].asDouble());
-        padding          = static_cast<float>(res["padding"].asDouble());
-        smoothness       = res.contains("smoothness") ? static_cast<float>(res["smoothness"].asDouble()) : 0.0f;
-        linkedCurveCount = res["linkedCurveCount"].asSize();
+        samplesPerCurve  = static_cast<int>(curveSdfAsset->getSamplesPerCurve());
+        smoothBlend      = static_cast<float>(curveSdfAsset->getSmoothBlend());
+        padding          = static_cast<float>(curveSdfAsset->getPadding());
+        smoothness       = static_cast<float>(curveSdfAsset->getSmoothness());
+        linkedCurveCount = curveSdfAsset->countLinkedCurves(readView->getProject());
 
-        std::string helper = res["helper"].asString();
-        std::string expr   = res["expression"].asString();
+        const std::string& helper = curveSdfAsset->getFormula().getHelper();
+        const std::string& expr   = curveSdfAsset->getFormula().getExpression();
         std::fill(helperBuffer.begin(), helperBuffer.end(), '\0');
         std::fill(expressionBuffer.begin(), expressionBuffer.end(), '\0');
         std::memcpy(helperBuffer.data(), helper.c_str(), std::min(helper.size(), helperBuffer.size() - 1));
@@ -172,18 +171,19 @@ void CurveSdfEditWindow::loadFromAsset()
     else
     {
         hasLoaded    = false;
-        errorMessage = res.contains("message") ? res["message"].asString() : "Failed to load Curve SDF asset.";
+        errorMessage = "Failed to load Curve SDF asset.";
     }
 }
 
 void CurveSdfEditWindow::applyUpdate()
 {
-    if (!gatedDatabase || loadedAssetGuid.isEmpty())
+    if (loadedAssetGuid.isEmpty())
     {
         return;
     }
 
-    Polyglot::Node res = gatedDatabase->execute({
+    errorMessage.clear();
+    enqueueCommand({
       { "type", "UpdateCurveSdf" },
       { "version", 1 },
       { "assetGuid", loadedAssetGuid.toString() },
@@ -194,13 +194,4 @@ void CurveSdfEditWindow::applyUpdate()
       { "padding", static_cast<double>(std::max(padding, 0.01f)) },
       { "smoothness", static_cast<double>(std::max(smoothness, 0.0f)) }
     });
-
-    if (res.contains("type") && res["type"].asString() == "Error")
-    {
-        errorMessage = res.contains("message") ? res["message"].asString() : "Failed to update Curve SDF asset.";
-    }
-    else
-    {
-        errorMessage.clear();
-    }
 }

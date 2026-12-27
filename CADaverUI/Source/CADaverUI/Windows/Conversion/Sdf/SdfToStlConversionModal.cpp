@@ -37,14 +37,14 @@ void SdfToStlConversionModal::setTargetAsset(const CADacomb::GUID& assetGuid)
 
 void SdfToStlConversionModal::render()
 {
-    if (!openState || !gatedDatabase)
+    if (!isOpen() || !hasGatedDatabase())
     {
         return;
     }
 
-    if (ImGui::Begin("Convert SDF to STL##SdfToStlModal", &openState, ImGuiWindowFlags_AlwaysAutoResize))
+    if (beginWindow("Convert SDF to STL##SdfToStlModal", ImGuiWindowFlags_AlwaysAutoResize))
     {
-        (windows ? assetComboBox.render(windows->getProjectSnapshot()) : assetComboBox.render(*gatedDatabase));
+        (hasWindows() ? assetComboBox.render(getWindows().getProjectSnapshot()) : assetComboBox.render(getGatedDatabase()));
         ImGui::Spacing();
 
         resolutionComboBox.render();
@@ -75,17 +75,17 @@ void SdfToStlConversionModal::render()
 
 void SdfToStlConversionModal::executeConversion()
 {
-    if (!gatedDatabase || !defer)
+    if (!hasGatedDatabase() || !hasDefer())
     {
         return;
     }
 
-    GatedDatabase* db         = gatedDatabase;
+    GatedDatabase* db         = &getGatedDatabase();
     CADacomb::GUID guid       = assetComboBox.getSelectedGuid();
     uint32_t       resolution = static_cast<uint32_t>(resolutionComboBox.getResolution());
     bool           delOrigin  = deleteOrigin;
 
-    defer->defer(
+    getDefer().defer(
       [db, guid, resolution, delOrigin]()
       {
           Polyglot::Node command = {

@@ -79,7 +79,7 @@ void AboutWindow::loadData()
 
 void AboutWindow::render()
 {
-    if (!openState)
+    if (!isOpen())
     {
         return;
     }
@@ -90,7 +90,7 @@ void AboutWindow::render()
     }
 
     ImGui::SetNextWindowSize(ImVec2(800.0f, 520.0f), ImGuiCond_FirstUseEver);
-    if (ImGui::Begin("About CADaver", &openState))
+    if (beginWindow("About CADaver"))
     {
         handleEscapeClose();
         ImGui::BeginChild("IndexPane", ImVec2(240.0f, 0.0f), true);

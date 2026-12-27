@@ -1,7 +1,11 @@
 ﻿#include "Windows/Asset/SoftBodyEditWindow.h"
 
 #include "CADaverClient/Execution/Defer.h"
+#include "Core/Database/Asset.h"
+#include "Core/Database/Project.h"
 #include "Core/Execution/GatedDatabase.h"
+#include "Core/Execution/ProjectReadView.h"
+#include "Physics/SoftBody/SoftBodyResource.h"
 
 #include <algorithm>
 #include <array>
@@ -46,34 +50,27 @@ void SoftBodyEditWindow::setTarget(const CADacomb::GUID& targetBodyGuid)
 
 void SoftBodyEditWindow::render()
 {
-    if (!openState || !gatedDatabase || !defer)
+    const ProjectReadView* readView = getReadView();
+    if (!isOpen() || !readView)
     {
         return;
     }
 
     ImGui::SetNextWindowSize(ImVec2(400.0f, 410.0f), ImGuiCond_FirstUseEver);
-    if (ImGui::Begin("SoftBody", &openState))
+    if (beginWindow("SoftBody"))
     {
         handleEscapeClose();
 
-        nlohmann::json assetsJson = gatedDatabase
-                                      ->execute({
-                                        {    "type", "GetAssets" },
-                                        { "version",           1 }
-        })
-                                      .toJson();
-        if (assetsJson.at("type").get<std::string>() != "GetAssets")
+        std::vector<const SoftBodyResource*> bodies;
+        for (const std::shared_ptr<const Asset>& asset : readView->getProject().getAssets())
         {
-            ImGui::End();
-            return;
-        }
-
-        std::vector<nlohmann::json> bodies;
-        for (const nlohmann::json& asset : assetsJson.at("assets"))
-        {
-            if (asset.at("type").get<std::string>() == "SoftBodyResource")
+            if (!asset)
             {
-                bodies.push_back(asset);
+                continue;
+            }
+            if (const auto* body = dynamic_cast<const SoftBodyResource*>(readView->tryGetAsset(asset->getId())))
+            {
+                bodies.push_back(body);
             }
         }
 
@@ -85,28 +82,27 @@ void SoftBodyEditWindow::render()
 
             if (ImGui::Button("New SoftBody", ImVec2(130.0f, 0.0f)))
             {
-                defer->defer(
-                  [this]()
+                deferCommand(
                   {
-                      nlohmann::json res = gatedDatabase
-                                             ->execute({
-                                               {               "type", "CreateSoftBody" },
-                                               {            "version",                1 },
-                                               {               "name",       "SoftBody" },
-                                               {               "mode",     "Volumetric" },
-                                               {               "mass",              1.0 },
-                                               {           "pressure",           2000.0 },
-                                               {     "edgeCompliance",           0.0001 },
-                                               {     "bendCompliance",            0.001 },
-                                               {   "volumeCompliance",           0.0002 },
-                                               { "internalResolution",                5 },
-                                               {            "damping",             0.25 },
-                                               {           "friction",              0.4 },
-                                               {        "restitution",              0.0 },
-                                               {   "solverIterations",               12 },
-                                               {             "target",               "" }
-                      })
-                                             .toJson();
+                    {               "type", "CreateSoftBody" },
+                    {            "version",                1 },
+                    {               "name",       "SoftBody" },
+                    {               "mode",     "Volumetric" },
+                    {               "mass",              1.0 },
+                    {           "pressure",           2000.0 },
+                    {     "edgeCompliance",           0.0001 },
+                    {     "bendCompliance",            0.001 },
+                    {   "volumeCompliance",           0.0002 },
+                    { "internalResolution",                5 },
+                    {            "damping",             0.25 },
+                    {           "friction",              0.4 },
+                    {        "restitution",              0.0 },
+                    {   "solverIterations",               12 },
+                    {             "target",               "" }
+                },
+                  [this](const Polyglot::Node& result)
+                  {
+                      nlohmann::json res = result.toJson();
                       if (res.at("type").get<std::string>() == "CreateSoftBody")
                       {
                           currentBodyGuid = CADacomb::GUID(res.at("asset").get<std::string>());
@@ -122,7 +118,7 @@ void SoftBodyEditWindow::render()
         int activeIdx = -1;
         for (size_t i = 0; i < bodies.size(); i++)
         {
-            if (CADacomb::GUID(bodies[i].at("assetGuid").get<std::string>()) == currentBodyGuid)
+            if (bodies[i]->getId() == currentBodyGuid)
             {
                 activeIdx = static_cast<int>(i);
                 break;
@@ -132,24 +128,24 @@ void SoftBodyEditWindow::render()
         if (activeIdx < 0)
         {
             activeIdx       = 0;
-            currentBodyGuid = CADacomb::GUID(bodies[0].at("assetGuid").get<std::string>());
+            currentBodyGuid = bodies[0]->getId();
             needsSync       = true;
         }
 
-        const nlohmann::json& activeBody  = bodies[static_cast<size_t>(activeIdx)];
-        std::string           previewName = activeBody.at("name").get<std::string>();
+        const SoftBodyResource* activeBody  = bodies[static_cast<size_t>(activeIdx)];
+        std::string             previewName = activeBody->getName();
         if (previewName.empty())
         {
             previewName = "SoftBody";
         }
         if (ImGui::BeginCombo("SoftBody", previewName.c_str()))
         {
-            for (const nlohmann::json& body : bodies)
+            for (const SoftBodyResource* body : bodies)
             {
-                CADacomb::GUID bodyGuid   = CADacomb::GUID(body.at("assetGuid").get<std::string>());
-                std::string    bodyName   = body.at("name").get<std::string>();
-                bool           isSelected = (bodyGuid == currentBodyGuid);
-                std::string    itemLabel  = (bodyName.empty() ? "SoftBody" : bodyName) + "##" + bodyGuid.toString();
+                const CADacomb::GUID& bodyGuid   = body->getId();
+                const std::string&    bodyName   = body->getName();
+                bool                  isSelected = (bodyGuid == currentBodyGuid);
+                std::string           itemLabel  = (bodyName.empty() ? "SoftBody" : bodyName) + "##" + bodyGuid.toString();
                 if (ImGui::Selectable(itemLabel.c_str(), isSelected))
                 {
                     currentBodyGuid = bodyGuid;
@@ -161,28 +157,18 @@ void SoftBodyEditWindow::render()
 
         if (needsSync)
         {
-            nlohmann::json bodyRes = gatedDatabase
-                                       ->execute({
-                                         {    "type",              "GetSoftBody" },
-                                         { "version",                          1 },
-                                         {   "asset", currentBodyGuid.toString() }
-            })
-                                       .toJson();
-            if (bodyRes.at("type").get<std::string>() == "GetSoftBody")
-            {
-                cachedMode               = bodyRes.at("mode").get<std::string>();
-                cachedMass               = static_cast<float>(bodyRes.at("mass").get<double>());
-                cachedPressure           = static_cast<float>(bodyRes.at("pressure").get<double>());
-                cachedEdgeCompliance     = static_cast<float>(bodyRes.at("edgeCompliance").get<double>());
-                cachedBendCompliance     = static_cast<float>(bodyRes.at("bendCompliance").get<double>());
-                cachedVolumeCompliance   = static_cast<float>(bodyRes.at("volumeCompliance").get<double>());
-                cachedInternalResolution = bodyRes.at("internalResolution").get<int>();
-                cachedDamping            = static_cast<float>(bodyRes.at("damping").get<double>());
-                cachedFriction           = static_cast<float>(bodyRes.at("friction").get<double>());
-                cachedRestitution        = static_cast<float>(bodyRes.at("restitution").get<double>());
-                cachedSolverIterations   = bodyRes.at("solverIterations").get<int>();
-            }
-            needsSync = false;
+            cachedMode               = SoftBodyResource::modeToString(activeBody->getMode());
+            cachedMass               = static_cast<float>(activeBody->getMass());
+            cachedPressure           = static_cast<float>(activeBody->getPressure());
+            cachedEdgeCompliance     = static_cast<float>(activeBody->getEdgeCompliance());
+            cachedBendCompliance     = static_cast<float>(activeBody->getBendCompliance());
+            cachedVolumeCompliance   = static_cast<float>(activeBody->getVolumeCompliance());
+            cachedInternalResolution = activeBody->getInternalResolution();
+            cachedDamping            = static_cast<float>(activeBody->getDamping());
+            cachedFriction           = static_cast<float>(activeBody->getFriction());
+            cachedRestitution        = static_cast<float>(activeBody->getRestitution());
+            cachedSolverIterations   = activeBody->getSolverIterations();
+            needsSync                = false;
         }
 
         ImGui::Spacing();
@@ -338,16 +324,11 @@ void SoftBodyEditWindow::render()
 
         if (ImGui::Button("Remove", ImVec2(90.0f, 0.0f)))
         {
-            CADacomb::GUID bodyToDelete = currentBodyGuid;
-            defer->defer(
-              [this, bodyToDelete]()
-              {
-                  gatedDatabase->execute({
-                    {      "type",           "RemoveAsset" },
-                    {   "version",                       1 },
-                    { "assetGuid", bodyToDelete.toString() }
-                  });
-              });
+            enqueueCommand({
+              {      "type",              "RemoveAsset" },
+              {   "version",                          1 },
+              { "assetGuid", currentBodyGuid.toString() }
+            });
             currentBodyGuid = CADacomb::GUID();
             needsSync       = true;
         }
@@ -363,51 +344,22 @@ void SoftBodyEditWindow::render()
 
 void SoftBodyEditWindow::dispatchUpdate()
 {
-    CADacomb::GUID bodyToUpdate      = currentBodyGuid;
-    std::string    updatedMode       = cachedMode;
-    double         updatedMass       = static_cast<double>(cachedMass);
-    double         updatedPressure   = static_cast<double>(cachedPressure);
-    double         updatedEdgeComp   = static_cast<double>(cachedEdgeCompliance);
-    double         updatedBendComp   = static_cast<double>(cachedBendCompliance);
-    double         updatedVolComp    = static_cast<double>(cachedVolumeCompliance);
-    int            updatedIntRes     = cachedInternalResolution;
-    double         updatedDamping    = static_cast<double>(cachedDamping);
-    double         updatedFriction   = static_cast<double>(cachedFriction);
-    double         updatedRest       = static_cast<double>(cachedRestitution);
-    int            updatedIterations = cachedSolverIterations;
-
-    defer->defer(
-      [this,
-       bodyToUpdate,
-       updatedMode,
-       updatedMass,
-       updatedPressure,
-       updatedEdgeComp,
-       updatedBendComp,
-       updatedVolComp,
-       updatedIntRes,
-       updatedDamping,
-       updatedFriction,
-       updatedRest,
-       updatedIterations]()
-      {
-          gatedDatabase->execute({
-            {               "type",        "UpdateSoftBody" },
-            {            "version",                       1 },
-            {              "asset", bodyToUpdate.toString() },
-            {               "mode",             updatedMode },
-            {               "mass",             updatedMass },
-            {           "pressure",         updatedPressure },
-            {     "edgeCompliance",         updatedEdgeComp },
-            {     "bendCompliance",         updatedBendComp },
-            {   "volumeCompliance",          updatedVolComp },
-            { "internalResolution",           updatedIntRes },
-            {            "damping",          updatedDamping },
-            {           "friction",         updatedFriction },
-            {        "restitution",             updatedRest },
-            {   "solverIterations",       updatedIterations }
-          });
-      });
+    enqueueCommand({
+      {               "type",                            "UpdateSoftBody" },
+      {            "version",                                           1 },
+      {              "asset",                  currentBodyGuid.toString() },
+      {               "mode",                                  cachedMode },
+      {               "mass",             static_cast<double>(cachedMass) },
+      {           "pressure",         static_cast<double>(cachedPressure) },
+      {     "edgeCompliance",   static_cast<double>(cachedEdgeCompliance) },
+      {     "bendCompliance",   static_cast<double>(cachedBendCompliance) },
+      {   "volumeCompliance", static_cast<double>(cachedVolumeCompliance) },
+      { "internalResolution",                    cachedInternalResolution },
+      {            "damping",          static_cast<double>(cachedDamping) },
+      {           "friction",         static_cast<double>(cachedFriction) },
+      {        "restitution",      static_cast<double>(cachedRestitution) },
+      {   "solverIterations",                      cachedSolverIterations }
+    });
 }
 
 #ifdef ISTESTPROJECT

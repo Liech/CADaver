@@ -2,7 +2,11 @@
 
 #include "CADacomb/Math/Interpolation/ColorInterpolation.h"
 #include "CADaverClient/Execution/Defer.h"
+#include "Core/Database/Asset.h"
+#include "Core/Database/Project.h"
 #include "Core/Execution/GatedDatabase.h"
+#include "Core/Execution/ProjectReadView.h"
+#include "Resources/ColorTable/ColorTableResource.h"
 
 #include <algorithm>
 #include <cmath>
@@ -43,45 +47,27 @@ void ColorTableEditWindow::setTarget(const CADacomb::GUID& targetTableGuid)
 
 void ColorTableEditWindow::syncFromDatabase()
 {
-    if (!gatedDatabase || currentTableGuid.isEmpty())
+    const ProjectReadView* readView = getReadView();
+    if (!readView || currentTableGuid.isEmpty())
     {
         return;
     }
 
-    Polyglot::Node infoRes = gatedDatabase->execute({
-      {      "type",              "GetAssetInfo" },
-      {   "version",                           1 },
-      { "assetGuid", currentTableGuid.toString() }
-    });
-    if (!infoRes.contains("type") || infoRes["type"].asString() != "GetAssetInfo")
+    const auto* tableAsset = dynamic_cast<const ColorTableResource*>(readView->tryGetAsset(currentTableGuid));
+    if (!tableAsset)
     {
         return;
     }
 
-    size_t currentRevision = infoRes["revision"].asSize();
+    size_t currentRevision = tableAsset->getRevision();
     if (!needsSync && currentRevision == cachedRevision)
     {
         return;
     }
 
-    cachedName     = infoRes["assetName"].asString();
+    cachedName     = tableAsset->getName();
     cachedRevision = currentRevision;
-    cachedColors.clear();
-
-    Polyglot::Node tableRes = gatedDatabase->execute({
-      {      "type",             "GetColorTable" },
-      {   "version",                           1 },
-      { "assetGuid", currentTableGuid.toString() }
-    });
-    if (tableRes.contains("type") && tableRes["type"].asString() == "GetColorTable" && tableRes.contains("colors") && tableRes["colors"].isArray())
-    {
-        const std::vector<Polyglot::Node>& colorsArr = tableRes["colors"].asArray();
-        cachedColors.reserve(colorsArr.size());
-        for (const Polyglot::Node& entry : colorsArr)
-        {
-            cachedColors.push_back(CADacomb::Interpolation::Color::fromJson(entry.toJson()));
-        }
-    }
+    cachedColors   = tableAsset->getColorTable().getColors();
 
     if (cachedColors.empty())
     {
@@ -98,62 +84,49 @@ void ColorTableEditWindow::syncFromDatabase()
 
 void ColorTableEditWindow::commitColors()
 {
-    if (!gatedDatabase || !defer || currentTableGuid.isEmpty())
+    if (currentTableGuid.isEmpty())
     {
         return;
     }
 
-    CADacomb::GUID                              tableToUpdate = currentTableGuid;
-    std::vector<CADacomb::Interpolation::Color> colorsToSave  = cachedColors;
-    hasUnsavedChanges                                         = false;
+    hasUnsavedChanges = false;
+    std::vector<Polyglot::Node> colorsNode;
+    colorsNode.reserve(cachedColors.size());
+    for (const CADacomb::Interpolation::Color& c : cachedColors)
+    {
+        colorsNode.push_back(Polyglot::Node(c.toJson()));
+    }
 
-    defer->defer(
-      [this, tableToUpdate, colorsToSave]()
-      {
-          std::vector<Polyglot::Node> colorsNode;
-          colorsNode.reserve(colorsToSave.size());
-          for (const CADacomb::Interpolation::Color& c : colorsToSave)
-          {
-              colorsNode.push_back(Polyglot::Node(c.toJson()));
-          }
-
-          gatedDatabase->execute({
-            {      "type",       "UpdateColorTable" },
-            {   "version",                        1 },
-            { "assetGuid", tableToUpdate.toString() },
-            {    "colors",               colorsNode }
-          });
-      });
+    enqueueCommand({
+      {      "type",          "UpdateColorTable" },
+      {   "version",                           1 },
+      { "assetGuid", currentTableGuid.toString() },
+      {    "colors",                  colorsNode }
+    });
 }
 
 void ColorTableEditWindow::createDefaultPalette()
 {
-    if (!gatedDatabase || !defer)
+    std::vector<Polyglot::Node> defaultColors;
+    defaultColors.reserve(16);
+    defaultColors.push_back(Polyglot::Node(CADacomb::Interpolation::Color(0.0f, 0.0f, 0.0f, 0.0f).toJson()));
+    for (int i = 1; i < 16; i++)
     {
-        return;
+        double                         t = static_cast<double>(i - 1) / 14.0;
+        CADacomb::Interpolation::Color c = CADacomb::Interpolation::Color::fromSpace(glm::dvec4(t * 330.0, 0.75, 0.9, 1.0), CADacomb::Interpolation::ColorInterpolation::HSV);
+        defaultColors.push_back(Polyglot::Node(c.toJson()));
     }
 
-    defer->defer(
-      [this]()
+    deferCommand(
       {
-          std::vector<Polyglot::Node> defaultColors;
-          defaultColors.reserve(16);
-          defaultColors.push_back(Polyglot::Node(CADacomb::Interpolation::Color(0.0f, 0.0f, 0.0f, 0.0f).toJson()));
-          for (int i = 1; i < 16; i++)
-          {
-              double                         t = static_cast<double>(i - 1) / 14.0;
-              CADacomb::Interpolation::Color c = CADacomb::Interpolation::Color::fromSpace(glm::dvec4(t * 330.0, 0.75, 0.9, 1.0), CADacomb::Interpolation::ColorInterpolation::HSV);
-              defaultColors.push_back(Polyglot::Node(c.toJson()));
-          }
-
-          nlohmann::json res = gatedDatabase
-                                 ->execute({
-                                   {    "type", "CreateColorTable" },
-                                   { "version",                  1 },
-                                   {    "name",    "Color Palette" },
-                                   {  "colors",      defaultColors }
-          })
-                                 .toJson();
+        {    "type", "CreateColorTable" },
+        { "version",                  1 },
+        {    "name",    "Color Palette" },
+        {  "colors",      defaultColors }
+    },
+      [this](const Polyglot::Node& result)
+      {
+          nlohmann::json res = result.toJson();
           if (res.value("type", std::string()) == "CreateColorTable" && res.contains("asset"))
           {
               currentTableGuid = CADacomb::GUID(res.at("asset").get<std::string>());
@@ -166,34 +139,27 @@ void ColorTableEditWindow::createDefaultPalette()
 
 void ColorTableEditWindow::render()
 {
-    if (!openState || !gatedDatabase || !defer)
+    const ProjectReadView* readView = getReadView();
+    if (!isOpen() || !readView)
     {
         return;
     }
 
     ImGui::SetNextWindowSize(ImVec2(560.0f, 640.0f), ImGuiCond_FirstUseEver);
-    if (ImGui::Begin("Edit Color Palette", &openState))
+    if (beginWindow("Edit Color Palette"))
     {
         handleEscapeClose();
 
-        nlohmann::json assetsJson = gatedDatabase
-                                      ->execute({
-                                        {    "type", "GetAssets" },
-                                        { "version",           1 }
-        })
-                                      .toJson();
-        if (assetsJson.value("type", std::string()) != "GetAssets")
+        std::vector<const ColorTableResource*> tables;
+        for (const std::shared_ptr<const Asset>& asset : readView->getProject().getAssets())
         {
-            ImGui::End();
-            return;
-        }
-
-        std::vector<nlohmann::json> tables;
-        for (const nlohmann::json& asset : assetsJson.at("assets"))
-        {
-            if (asset.at("type").get<std::string>() == "ColorTableResource")
+            if (!asset)
             {
-                tables.push_back(asset);
+                continue;
+            }
+            if (const auto* table = dynamic_cast<const ColorTableResource*>(readView->tryGetAsset(asset->getId())))
+            {
+                tables.push_back(table);
             }
         }
 
@@ -213,7 +179,7 @@ void ColorTableEditWindow::render()
         int activeIdx = -1;
         for (size_t i = 0; i < tables.size(); i++)
         {
-            if (CADacomb::GUID(tables[i].at("assetGuid").get<std::string>()) == currentTableGuid)
+            if (tables[i]->getId() == currentTableGuid)
             {
                 activeIdx = static_cast<int>(i);
                 break;
@@ -223,24 +189,24 @@ void ColorTableEditWindow::render()
         if (activeIdx < 0)
         {
             activeIdx        = 0;
-            currentTableGuid = CADacomb::GUID(tables[0].at("assetGuid").get<std::string>());
+            currentTableGuid = tables[0]->getId();
             cachedRevision   = std::numeric_limits<size_t>::max();
             needsSync        = true;
         }
 
-        const nlohmann::json& activeTable = tables[static_cast<size_t>(activeIdx)];
-        std::string           activeName  = activeTable.at("name").get<std::string>();
-        std::string           previewName = activeName.empty() ? "Untitled Palette" : activeName;
+        const ColorTableResource* activeTable = tables[static_cast<size_t>(activeIdx)];
+        const std::string&        activeName  = activeTable->getName();
+        std::string               previewName = activeName.empty() ? "Untitled Palette" : activeName;
 
         ImGui::SetNextItemWidth(ImGui::GetContentRegionAvail().x - 165.0f);
         if (ImGui::BeginCombo("##PaletteSelect", previewName.c_str()))
         {
-            for (const nlohmann::json& table : tables)
+            for (const ColorTableResource* table : tables)
             {
-                CADacomb::GUID guid       = CADacomb::GUID(table.at("assetGuid").get<std::string>());
-                std::string    name       = table.at("name").get<std::string>();
-                bool           isSelected = (guid == currentTableGuid);
-                std::string    label      = (name.empty() ? "Untitled Palette" : name) + "##" + guid.toString();
+                const CADacomb::GUID& guid       = table->getId();
+                const std::string&    name       = table->getName();
+                bool                  isSelected = (guid == currentTableGuid);
+                std::string           label      = (name.empty() ? "Untitled Palette" : name) + "##" + guid.toString();
                 if (ImGui::Selectable(label.c_str(), isSelected))
                 {
                     currentTableGuid  = guid;
@@ -259,16 +225,11 @@ void ColorTableEditWindow::render()
         ImGui::SameLine();
         if (ImGui::Button("Delete", ImVec2(72.0f, 0.0f)))
         {
-            CADacomb::GUID toDelete = currentTableGuid;
-            defer->defer(
-              [this, toDelete]()
-              {
-                  gatedDatabase->execute({
-                    {      "type",       "RemoveAsset" },
-                    {   "version",                   1 },
-                    { "assetGuid", toDelete.toString() }
-                  });
-              });
+            enqueueCommand({
+              {      "type",               "RemoveAsset" },
+              {   "version",                           1 },
+              { "assetGuid", currentTableGuid.toString() }
+            });
             currentTableGuid = CADacomb::GUID();
             cachedRevision   = std::numeric_limits<size_t>::max();
             needsSync        = true;
@@ -287,18 +248,12 @@ void ColorTableEditWindow::render()
         ImGui::SameLine();
         if (ImGui::Button("Rename", ImVec2(80.0f, 0.0f)))
         {
-            CADacomb::GUID toRename = currentTableGuid;
-            std::string    newName  = cachedName;
-            defer->defer(
-              [this, toRename, newName]()
-              {
-                  gatedDatabase->execute({
-                    {    "type",       "RenameAsset" },
-                    { "version",                   1 },
-                    {   "asset", toRename.toString() },
-                    {    "name",             newName }
-                  });
-              });
+            enqueueCommand({
+              {    "type",               "RenameAsset" },
+              { "version",                           1 },
+              {   "asset", currentTableGuid.toString() },
+              {    "name",                  cachedName }
+            });
         }
 
         ImGui::Spacing();
