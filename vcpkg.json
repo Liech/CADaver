@@ -12,7 +12,12 @@
     "nlohmann-json",
     "glm",
     "smlib",
-    "joltphysics",
+    {
+      "name": "joltphysics",
+      "features": [
+        "rtti"
+      ]
+    },
     "catch2",
     "nativefiledialog-extended",
     "glfw3",
