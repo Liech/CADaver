@@ -3,11 +3,13 @@
 #include "CADacomb/Core/Util/GUID.h"
 #include "Core/Database/Database.h"
 #include "Core/Execution/CommandFactory.h"
+#include "Core/Execution/LockedAssetMetadata.h"
 #include "Polyglot/Node.h"
 
 #include <condition_variable>
 #include <functional>
 #include <future>
+#include <map>
 #include <memory>
 #include <mutex>
 #include <nlohmann/json.hpp>
@@ -15,6 +17,7 @@
 #include <vector>
 
 class BulkViewRAII;
+class ProjectReadView;
 class SelectionViewRAII;
 class UndoContainer;
 
@@ -30,6 +33,7 @@ class GatedDatabase
 
     virtual std::unique_ptr<BulkViewRAII>      getBulkView(const CADacomb::GUID& assetGuid) const;
     virtual std::unique_ptr<SelectionViewRAII> getSelectionView(const CADacomb::GUID& assetGuid) const;
+    std::unique_ptr<ProjectReadView>           getReadView() const;
 
     Polyglot::Node              execute(const Polyglot::Node& command);
     std::future<Polyglot::Node> executeAsync(const Polyglot::Node& command);
@@ -63,6 +67,7 @@ class GatedDatabase
     mutable std::mutex                                          tasksMutex;
     std::condition_variable                                     workerCv;
     std::vector<CADacomb::GUID>                                 activeTaskGuids;
+    std::map<CADacomb::GUID, LockedAssetMetadata>               exclusiveLockedAssets;
     size_t                                                      activeWorkerCount = 0;
     size_t                                                      stateRevision     = 0;
     bool                                                        recursionLock     = false;

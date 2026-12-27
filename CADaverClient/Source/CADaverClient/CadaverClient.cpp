@@ -33,6 +33,16 @@ const Defer& CadaverClient::getDefer() const
     return defer;
 }
 
+FrameCommandQueue& CadaverClient::getCommandQueue()
+{
+    return commandQueue;
+}
+
+const FrameCommandQueue& CadaverClient::getCommandQueue() const
+{
+    return commandQueue;
+}
+
 GatedDatabase& CadaverClient::getGatedDatabase()
 {
     return gatedDatabase;
@@ -69,6 +79,7 @@ const ProjectSnapshot& CadaverClient::getProjectSnapshot() const
 }
 
 #ifdef ISTESTPROJECT
+#include "Core/Execution/ProjectReadView.h"
 #include <catch2/catch_test_macros.hpp>
 
 TEST_CASE("CadaverClient/OwnsCoreStateAndRefreshesSnapshot")
@@ -90,5 +101,23 @@ TEST_CASE("CadaverClient/OwnsCoreStateAndRefreshesSnapshot")
     client.refreshSnapshot();
     REQUIRE(client.getProjectSnapshot().getAssets().size() == 1u);
     CHECK(client.getProjectSnapshot().getAssets()[0].getName() == "ClientCube");
+}
+
+TEST_CASE("CadaverClient/EnqueuesAndProcessesCommandsWithReadView")
+{
+    CadaverClient client;
+    client.getCommandQueue().enqueue({
+      {      "type", "GenerateCube" },
+      {   "version",              1 },
+      { "assetName",   "QueuedCube" }
+    });
+    CHECK(client.getCommandQueue().getPendingCount() == 1u);
+
+    CHECK(client.getCommandQueue().process(client.getGatedDatabase()) == 1u);
+    CHECK(client.getCommandQueue().isEmpty());
+
+    std::unique_ptr<ProjectReadView> view = client.getGatedDatabase().getReadView();
+    REQUIRE(view != nullptr);
+    CHECK(view->getProject().getAssetCount() == 1u);
 }
 #endif

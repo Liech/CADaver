@@ -1,10 +1,11 @@
 ﻿#pragma once
 
-#include "CADaverClient/Execution/Defer.h"
-#include "Core/Execution/GatedDatabase.h"
-#include "CADaverClient/Execution/UndoStack.h"
 #include "CADaverClient/Diagnostics/CommandRateCounter.h"
+#include "CADaverClient/Execution/Defer.h"
+#include "CADaverClient/Execution/FrameCommandQueue.h"
+#include "CADaverClient/Execution/UndoStack.h"
 #include "CADaverClient/Snapshot/ProjectSnapshotCache.h"
+#include "Core/Execution/GatedDatabase.h"
 
 class ProjectSnapshot;
 
@@ -22,6 +23,9 @@ class CadaverClient
     Defer&       getDefer();
     const Defer& getDefer() const;
 
+    FrameCommandQueue&       getCommandQueue();
+    const FrameCommandQueue& getCommandQueue() const;
+
     GatedDatabase&       getGatedDatabase();
     const GatedDatabase& getGatedDatabase() const;
 
@@ -35,6 +39,7 @@ class CadaverClient
 
   private:
     Defer                defer;
+    FrameCommandQueue    commandQueue;
     GatedDatabase        gatedDatabase;
     UndoStack            undoStack;
     ProjectSnapshotCache snapshotCache;

@@ -11,6 +11,7 @@
 #include "Core/Database/ProgressBarAsset.h"
 #include "Core/Execution/Command.h"
 #include "Core/Execution/ErrorResult.h"
+#include "Core/Execution/ProjectReadView.h"
 #include "Core/Execution/UndoContainer.h"
 
 #include <algorithm>
@@ -48,6 +49,19 @@ std::unique_ptr<SelectionViewRAII> GatedDatabase::getSelectionView(const CADacom
         return nullptr;
     }
     return std::make_unique<LocalSelectionViewRAII>(assetGuid, *entry);
+}
+
+std::unique_ptr<ProjectReadView> GatedDatabase::getReadView() const
+{
+    size_t                                                  topologyRevision  = 0;
+    size_t                                                  transformRevision = 0;
+    std::shared_ptr<const CADacomb::SceneGraph::SceneGraph> graph             = database.getProject().getSceneGraph().lock();
+    if (graph)
+    {
+        topologyRevision  = graph->getTopologyRevision();
+        transformRevision = graph->getTransformRevision();
+    }
+    return std::make_unique<ProjectReadView>(database.getProject(), exclusiveLockedAssets, database.getCurrentTime(), stateRevision, topologyRevision, transformRevision);
 }
 
 CommandFactory& GatedDatabase::getCommandFactory()
@@ -825,5 +839,34 @@ TEST_CASE("GatedDatabase/StepTimeIncrementsStateRevision")
     });
     REQUIRE(stepRes["type"].asString() == "StepTime");
     CHECK(gatedDatabase.getStateRevision() == revBefore + 1u);
+}
+
+TEST_CASE("GatedDatabase/GetReadViewExposesProjectAndRevisions")
+{
+    GatedDatabase gatedDatabase;
+    CHECK_FALSE(ProjectReadView::isInUse());
+
+    Polyglot::Node cubeRes = gatedDatabase.execute({
+      {      "type", "GenerateCube" },
+      {   "version",              1 },
+      { "assetName", "ReadViewCube" }
+    });
+    REQUIRE(cubeRes["type"].asString() == "GenerateCube");
+    CADacomb::GUID cubeId(cubeRes["assetGuid"].asString());
+
+    {
+        std::unique_ptr<ProjectReadView> view = gatedDatabase.getReadView();
+        REQUIRE(view != nullptr);
+        CHECK(ProjectReadView::isInUse());
+        CHECK(view->getStateRevision() == gatedDatabase.getStateRevision());
+        CHECK(view->getTopologyRevision() > 0u);
+        CHECK(view->getTransformRevision() > 0u);
+        const Asset* asset = view->tryGetAsset(cubeId);
+        REQUIRE(asset != nullptr);
+        CHECK(asset->getName() == "ReadViewCube");
+        CHECK_FALSE(view->isLockedExclusive(cubeId));
+    }
+
+    CHECK_FALSE(ProjectReadView::isInUse());
 }
 #endif
