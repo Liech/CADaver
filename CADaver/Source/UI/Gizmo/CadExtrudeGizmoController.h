@@ -8,7 +8,7 @@
 #include <set>
 
 class CadExtrudePreviewState;
-class GatedDatabase;
+class FrameCommandQueue;
 
 // Drives a 1-axis ImGuizmo arrow handle and live preview for interactive CAD B-Rep face extrusion.
 class CadExtrudeGizmoController
@@ -22,13 +22,13 @@ class CadExtrudeGizmoController
     void deactivate();
     bool isActive() const;
 
-    void render(GatedDatabase& gatedDatabase, const Vulcant::Toolkit::SceneData& sceneData, CadExtrudePreviewState& previewState);
+    void render(FrameCommandQueue& commandQueue, const Vulcant::Toolkit::SceneData& sceneData, CadExtrudePreviewState& previewState);
 
     static glm::dmat4 BuildExtrudeGizmoMatrix(const glm::dvec3& originWorld, const glm::dvec3& normalWorld, double distance);
     static double     ComputeDistanceFromGizmo(const glm::dmat4& gizmoMatrix, const glm::dvec3& originWorld, const glm::dvec3& normalWorld);
 
   private:
-    void commitExtrusion(GatedDatabase& gatedDatabase);
+    void commitExtrusion(FrameCommandQueue& commandQueue);
 
     CadExtrudeGizmoOverlay overlay;
     CADacomb::GUID         assetGuid;

@@ -1,8 +1,16 @@
 ﻿#include "UI/Gizmo/AssetGizmoController.h"
 
-#include "Core/Execution/GatedDatabase.h"
+#include "CADacomb/Core/Util/AABB3.h"
+#include "CADacomb/Scene/SceneGraph/PortConnection.h"
+#include "CADacomb/Scene/SceneGraph/SceneGraph.h"
+#include "CADaverClient/Execution/FrameCommandQueue.h"
 #include "CADaverClient/Execution/UndoStack.h"
+#include "Core/Database/Asset.h"
+#include "Core/Database/Project.h"
+#include "Core/Execution/ProjectReadView.h"
 #include "Core/Utility/MatrixJson.h"
+#include "Workspace/Selection/Picking/AssetRayPicker.h"
+#include "Workspace/Selection/Picking/AssetRayPickerFactory.h"
 
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtc/type_ptr.hpp>
@@ -48,7 +56,7 @@ const CADacomb::GUID& AssetGizmoController::getActiveAssetGuid() const
     return assetGuid;
 }
 
-void AssetGizmoController::render(GatedDatabase& gatedDatabase, UndoStack& undoStack, const Vulcant::Toolkit::SceneData& sceneData)
+void AssetGizmoController::render(const ProjectReadView& readView, FrameCommandQueue& commandQueue, UndoStack& undoStack, const Vulcant::Toolkit::SceneData& sceneData)
 {
     if (!active)
     {
@@ -61,9 +69,9 @@ void AssetGizmoController::render(GatedDatabase& gatedDatabase, UndoStack& undoS
         return;
     }
 
-    if (!dragging && (needsRefresh || gatedDatabase.getStateRevision() != lastStateRevision || undoStack.getUndoHistory().size() != undoCount || undoStack.getRedoHistory().size() != redoCount))
+    if (!dragging && (needsRefresh || readView.getStateRevision() != lastStateRevision || undoStack.getUndoHistory().size() != undoCount || undoStack.getRedoHistory().size() != redoCount))
     {
-        refresh(gatedDatabase, undoStack);
+        refresh(readView, undoStack);
         if (!active)
         {
             return;
@@ -129,15 +137,13 @@ void AssetGizmoController::render(GatedDatabase& gatedDatabase, UndoStack& undoS
         gizmoCurrent             = current;
         glm::dmat4 desiredWorld  = ComposeAssetTransform(gizmoCurrent, gizmoStart, assetStart);
         glm::dmat4 desiredOffset = glm::inverse(parentPortWorldTransform) * desiredWorld;
-        gatedDatabase.execute({
+        commandQueue.enqueue({
           {        "type",     "UpdateConnectionLocalOffset" },
           {     "version",                                 1 },
           {  "connection",   parentAttachmentGuid.toString() },
           { "localOffset", MatrixJson::toJson(desiredOffset) },
           {   "mergeGuid",          dragMergeGuid.toString() }
         });
-        lastStateRevision = gatedDatabase.getStateRevision();
-        recordUndoSizes(undoStack);
     }
     else if (!isUsing && dragging)
     {
@@ -164,66 +170,53 @@ glm::dmat4 AssetGizmoController::ComposeAssetTransform(const glm::dmat4& gizmoCu
     return gizmoCurrent * glm::inverse(gizmoStart) * assetStart;
 }
 
-void AssetGizmoController::refresh(GatedDatabase& gatedDatabase, UndoStack& undoStack)
+void AssetGizmoController::refresh(const ProjectReadView& readView, UndoStack& undoStack)
 {
-    Polyglot::Node transformResult = gatedDatabase.execute({
-      {    "type",       "GetTransform" },
-      { "version",                    1 },
-      {    "node", assetGuid.toString() }
-    });
-    if (transformResult["type"].asString() != "GetTransform")
+    const Asset* asset = readView.tryGetAsset(assetGuid);
+    if (!asset)
     {
-        active = false;
-        return;
-    }
-    assetTransform = MatrixJson::fromJson(transformResult["transform"].toJson());
-
-    nlohmann::json connectionsRes = gatedDatabase
-                                      .execute({
-                                        {    "type", "GetNodeConnections" },
-                                        { "version",                    1 },
-                                        {    "node", assetGuid.toString() }
-    })
-                                      .toJson();
-    if (connectionsRes.at("type").get<std::string>() != "GetNodeConnections")
-    {
-        active = false;
-        return;
-    }
-
-    parentAttachmentGuid  = CADacomb::GUID();
-    connectionLocalOffset = glm::dmat4(1.0);
-
-    for (const nlohmann::json& conn : connectionsRes.at("connections"))
-    {
-        if (conn.at("Mode").get<std::string>() == "Attach" && conn.at("ChildNodeId").get<std::string>() == assetGuid.toString())
+        if (!readView.isLockedExclusive(assetGuid))
         {
-            parentAttachmentGuid  = CADacomb::GUID(conn.at("Id").get<std::string>());
-            connectionLocalOffset = MatrixJson::fromJson(conn.at("LocalOffset"));
-            break;
+            active = false;
+        }
+        return;
+    }
+
+    std::shared_ptr<const CADacomb::SceneGraph::SceneGraph> graph = readView.getProject().getSceneGraph().lock();
+    if (!graph)
+    {
+        active = false;
+        return;
+    }
+
+    std::shared_ptr<const CADacomb::SceneGraph::PortConnection> parentAttachment = graph->getParentAttachment(assetGuid).lock();
+    if (!parentAttachment)
+    {
+        active = false;
+        return;
+    }
+
+    assetTransform           = asset->getWorldTransform();
+    parentAttachmentGuid     = parentAttachment->getId();
+    connectionLocalOffset    = parentAttachment->getLocalOffset();
+    parentPortWorldTransform = assetTransform * glm::inverse(connectionLocalOffset);
+
+    CADacomb::AABB3       worldBounds;
+    AssetRayPickerFactory pickerFactory;
+    auto                  picker = pickerFactory.create(asset->getType());
+    if (picker)
+    {
+        picker->setProject(&readView.getProject());
+        CADacomb::AABB3 localBounds = picker->getAABB(*asset);
+        if (localBounds.getMin().x <= localBounds.getMax().x)
+        {
+            worldBounds = localBounds.transformed(assetTransform);
         }
     }
 
-    if (parentAttachmentGuid.isEmpty())
-    {
-        active = false;
-        return;
-    }
-
-    parentPortWorldTransform = assetTransform * glm::inverse(connectionLocalOffset);
-
-    nlohmann::json aabb = gatedDatabase
-                            .execute({
-                              {      "type",       "GetAssetAABB" },
-                              {   "version",                    1 },
-                              { "assetGuid", assetGuid.toString() }
-    })
-                            .toJson();
-    glm::dvec3     minCorner(aabb.at("min").at(0).get<double>(), aabb.at("min").at(1).get<double>(), aabb.at("min").at(2).get<double>());
-    glm::dvec3     maxCorner(aabb.at("max").at(0).get<double>(), aabb.at("max").at(1).get<double>(), aabb.at("max").at(2).get<double>());
-    aabbCenter        = (minCorner + maxCorner) * 0.5;
+    aabbCenter        = (worldBounds.getMin() + worldBounds.getMax()) * 0.5;
     needsRefresh      = false;
-    lastStateRevision = gatedDatabase.getStateRevision();
+    lastStateRevision = readView.getStateRevision();
     recordUndoSizes(undoStack);
 }
 

@@ -9,6 +9,7 @@
 
 class AssetContextMenuRenderer;
 class AssetGizmoController;
+class AssetPicker;
 class BoxRegionGizmoController;
 class CadExtrudeGizmoController;
 class CadExtrudePreviewState;
@@ -16,6 +17,8 @@ class CameraController;
 class CurveDrawController;
 class CurvePointGizmoController;
 class CurvePortGizmoController;
+class Defer;
+class FrameCommandQueue;
 class GatedDatabase;
 class SelectionRectOverlay;
 class UIElementFactory;
@@ -33,6 +36,8 @@ class ViewportPickingController
     void registerUIElements(UIElementFactory& factory, GatedDatabase& gatedDatabase, UndoStack& undoStack, Windows& windows);
 
     void update(GatedDatabase&                     gatedDatabase,
+                FrameCommandQueue&                 commandQueue,
+                Defer&                             defer,
                 UndoStack&                         undoStack,
                 Windows&                           windows,
                 CameraController&                  cameraController,
@@ -41,6 +46,7 @@ class ViewportPickingController
 
   private:
     std::unique_ptr<AssetContextMenuRenderer>  contextMenuRenderer;
+    std::unique_ptr<AssetPicker>               assetPicker;
     std::unique_ptr<AssetGizmoController>      gizmoController;
     std::unique_ptr<BoxRegionGizmoController>  boxRegionGizmoController;
     std::unique_ptr<CadExtrudeGizmoController> extrudeGizmoController;

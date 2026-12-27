@@ -9,6 +9,7 @@
 #include <glm/glm.hpp>
 #include <vector>
 
+class Defer;
 class GatedDatabase;
 
 // Interactive viewport controller for drawing 3D lines, polylines, rectangles, circles, and splines on work planes or CAD faces.
@@ -23,14 +24,14 @@ class CurveDrawController
     void deactivate();
     bool isActive() const;
 
-    void render(GatedDatabase& gatedDatabase, const Vulcant::Toolkit::SceneData& sceneData);
+    void render(GatedDatabase& gatedDatabase, Defer& defer, const Vulcant::Toolkit::SceneData& sceneData);
 
   private:
     void getActivePlane(glm::dvec3& outOrigin, glm::dvec3& outNormal, glm::dvec3& outXAxis, glm::dvec3& outYAxis) const;
     bool intersectWorkPlane(const glm::vec2& mousePos, const Vulcant::Toolkit::SceneData& sceneData, glm::dvec3& outPoint) const;
     bool projectToScreen(const glm::dvec3& worldPt, const Vulcant::Toolkit::SceneData& sceneData, const glm::vec2& viewportOrigin, glm::vec2& outScreen) const;
     void drawPreview(const Vulcant::Toolkit::SceneData& sceneData, bool hasHover, const glm::dvec3& hoverPoint) const;
-    void commitCurve(GatedDatabase& gatedDatabase, const std::vector<glm::dvec3>& controlPoints, bool commitClosed);
+    void commitCurve(GatedDatabase& gatedDatabase, Defer& defer, const std::vector<glm::dvec3>& controlPoints, bool commitClosed);
 
     CurveDrawOverlay        overlay;
     CurveKind               curveKind    = CurveKind::Spline;

@@ -1,6 +1,6 @@
 ﻿#include "UI/Gizmo/CadExtrudeGizmoController.h"
 
-#include "Core/Execution/GatedDatabase.h"
+#include "CADaverClient/Execution/FrameCommandQueue.h"
 #include "Rendering/Overlay/CadExtrudePreviewState.h"
 
 #include <glm/gtc/type_ptr.hpp>
@@ -47,7 +47,7 @@ bool CadExtrudeGizmoController::isActive() const
     return active;
 }
 
-void CadExtrudeGizmoController::render(GatedDatabase& gatedDatabase, const Vulcant::Toolkit::SceneData& sceneData, CadExtrudePreviewState& previewState)
+void CadExtrudeGizmoController::render(FrameCommandQueue& commandQueue, const Vulcant::Toolkit::SceneData& sceneData, CadExtrudePreviewState& previewState)
 {
     if (!active)
     {
@@ -71,7 +71,7 @@ void CadExtrudeGizmoController::render(GatedDatabase& gatedDatabase, const Vulca
     }
     if (action == CadExtrudeOverlayAction::Apply)
     {
-        commitExtrusion(gatedDatabase);
+        commitExtrusion(commandQueue);
         deactivate(previewState);
         return;
     }
@@ -107,7 +107,7 @@ void CadExtrudeGizmoController::render(GatedDatabase& gatedDatabase, const Vulca
     previewState.setDistance(distance);
 }
 
-void CadExtrudeGizmoController::commitExtrusion(GatedDatabase& gatedDatabase)
+void CadExtrudeGizmoController::commitExtrusion(FrameCommandQueue& commandQueue)
 {
     if (std::abs(distance) <= 1e-6 || assetGuid.isEmpty() || faceIndices.empty())
     {
@@ -120,7 +120,7 @@ void CadExtrudeGizmoController::commitExtrusion(GatedDatabase& gatedDatabase)
         indicesJson.push_back(idx);
     }
 
-    gatedDatabase.execute({
+    commandQueue.enqueue({
       {        "type",    "ExtrudeCadFaces" },
       {     "version",                    1 },
       {   "assetGuid", assetGuid.toString() },

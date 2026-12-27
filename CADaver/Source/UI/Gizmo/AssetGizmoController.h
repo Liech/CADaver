@@ -7,7 +7,8 @@
 
 #include <glm/glm.hpp>
 
-class GatedDatabase;
+class FrameCommandQueue;
+class ProjectReadView;
 class UndoStack;
 
 // Drives an ImGuizmo transform handle for a single asset with drag-merged undo steps.
@@ -22,13 +23,13 @@ class AssetGizmoController
     void                  requestRefresh();
     bool                  isActive() const;
     const CADacomb::GUID& getActiveAssetGuid() const;
-    void                  render(GatedDatabase& gatedDatabase, UndoStack& undoStack, const Vulcant::Toolkit::SceneData& sceneData);
+    void                  render(const ProjectReadView& readView, FrameCommandQueue& commandQueue, UndoStack& undoStack, const Vulcant::Toolkit::SceneData& sceneData);
 
     static glm::dmat4 BuildGizmoMatrix(const glm::dvec3& pivot, const glm::dmat4& assetTransform, bool localSpace);
     static glm::dmat4 ComposeAssetTransform(const glm::dmat4& gizmoCurrent, const glm::dmat4& gizmoStart, const glm::dmat4& assetStart);
 
   private:
-    void refresh(GatedDatabase& gatedDatabase, UndoStack& undoStack);
+    void refresh(const ProjectReadView& readView, UndoStack& undoStack);
     void recordUndoSizes(UndoStack& undoStack);
 
     GizmoOverlay   overlay;

@@ -1,13 +1,14 @@
 ﻿#pragma once
 
-#include "CADacomb/Geometry/CAD/Curve/SplineSampler.h"
 #include "CADacomb/Core/Util/GUID.h"
+#include "CADacomb/Geometry/CAD/Curve/SplineSampler.h"
 #include "Vulcant/Toolkit/SceneData.h"
 
 #include <glm/glm.hpp>
 #include <vector>
 
-class GatedDatabase;
+class FrameCommandQueue;
+class ProjectReadView;
 class UndoStack;
 
 // Pure 3D viewport gizmo for assets attached to a CurvePort, shown in Move mode with a draggable curve-slide handle and 3D tangent twist ring.
@@ -18,12 +19,12 @@ class CurvePortGizmoController
     virtual ~CurvePortGizmoController();
 
     bool isInteracting() const;
-    bool render(GatedDatabase& gatedDatabase, UndoStack& undoStack, const Vulcant::Toolkit::SceneData& sceneData, const CADacomb::GUID& focusAssetGuid);
+    bool render(const ProjectReadView& readView, FrameCommandQueue& commandQueue, UndoStack& undoStack, const Vulcant::Toolkit::SceneData& sceneData, const CADacomb::GUID& focusAssetGuid);
 
   private:
-    void   refreshTarget(GatedDatabase& gatedDatabase, UndoStack& undoStack, const CADacomb::GUID& focusAssetGuid);
+    void   refreshTarget(const ProjectReadView& readView, UndoStack& undoStack, const CADacomb::GUID& focusAssetGuid);
     void   rebuildWorldCurveSamples();
-    void   commitCurveParameters(GatedDatabase& gatedDatabase, UndoStack& undoStack, double progress, double twistRadians);
+    void   commitCurveParameters(FrameCommandQueue& commandQueue, double progress, double twistRadians);
     bool   projectToScreen(const glm::dvec3& worldPt, const Vulcant::Toolkit::SceneData& sceneData, const glm::vec2& viewportOrigin, glm::vec2& outScreen) const;
     double findClosestScreenCurveProgress(const glm::vec2& mousePos, const Vulcant::Toolkit::SceneData& sceneData, const glm::vec2& viewportOrigin) const;
     bool   computeTwistAngleFromMouse(const glm::vec2& mouseLocal, const Vulcant::Toolkit::SceneData& sceneData, double& outAngle) const;

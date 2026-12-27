@@ -1,9 +1,14 @@
 ﻿#include "UI/Gizmo/CurvePortGizmoController.h"
 
 #include "CADacomb/Core/Util/Ray.h"
-#include "Core/Execution/GatedDatabase.h"
+#include "CADacomb/Scene/SceneGraph/PortConnection.h"
+#include "CADacomb/Scene/SceneGraph/SceneGraph.h"
+#include "CADaverClient/Execution/FrameCommandQueue.h"
 #include "CADaverClient/Execution/UndoStack.h"
-#include "Core/Utility/MatrixJson.h"
+#include "Core/Database/Asset.h"
+#include "Core/Database/Project.h"
+#include "Core/Execution/ProjectReadView.h"
+#include "Geometry/Curve/CurvePort.h"
 
 #include <imgui.h>
 
@@ -21,7 +26,11 @@ bool CurvePortGizmoController::isInteracting() const
     return draggingSlide || draggingTwist || hoveringHandle;
 }
 
-bool CurvePortGizmoController::render(GatedDatabase& gatedDatabase, UndoStack& undoStack, const Vulcant::Toolkit::SceneData& sceneData, const CADacomb::GUID& focusAssetGuid)
+bool CurvePortGizmoController::render(const ProjectReadView&             readView,
+                                      FrameCommandQueue&                 commandQueue,
+                                      UndoStack&                         undoStack,
+                                      const Vulcant::Toolkit::SceneData& sceneData,
+                                      const CADacomb::GUID&              focusAssetGuid)
 {
     hoveringHandle = false;
     bool modified  = false;
@@ -35,9 +44,9 @@ bool CurvePortGizmoController::render(GatedDatabase& gatedDatabase, UndoStack& u
         return false;
     }
 
-    if (!draggingSlide && !draggingTwist && (focusAssetGuid != targetAssetGuid || gatedDatabase.getStateRevision() != lastStateRevision))
+    if (!draggingSlide && !draggingTwist && (focusAssetGuid != targetAssetGuid || readView.getStateRevision() != lastStateRevision))
     {
-        refreshTarget(gatedDatabase, undoStack, focusAssetGuid);
+        refreshTarget(readView, undoStack, focusAssetGuid);
     }
 
     if (!relevant)
@@ -114,7 +123,7 @@ bool CurvePortGizmoController::render(GatedDatabase& gatedDatabase, UndoStack& u
             if (std::abs(newProgress - curveProgress) > 1e-5)
             {
                 curveProgress = newProgress;
-                commitCurveParameters(gatedDatabase, undoStack, curveProgress, curveTwistRadians);
+                commitCurveParameters(commandQueue, curveProgress, curveTwistRadians);
                 modified           = true;
                 portWorldTransform = parentWorldTransform * sampler.getTransform(curveProgress, curveTwistRadians);
                 portOrigin         = glm::dvec3(portWorldTransform[3]);
@@ -148,7 +157,7 @@ bool CurvePortGizmoController::render(GatedDatabase& gatedDatabase, UndoStack& u
                 if (std::abs(newTwist - curveTwistRadians) > 1e-5)
                 {
                     curveTwistRadians = newTwist;
-                    commitCurveParameters(gatedDatabase, undoStack, curveProgress, curveTwistRadians);
+                    commitCurveParameters(commandQueue, curveProgress, curveTwistRadians);
                     modified           = true;
                     portWorldTransform = parentWorldTransform * sampler.getTransform(curveProgress, curveTwistRadians);
                     portNormal         = glm::normalize(glm::dvec3(portWorldTransform[0]));
@@ -188,91 +197,44 @@ bool CurvePortGizmoController::render(GatedDatabase& gatedDatabase, UndoStack& u
     return modified;
 }
 
-void CurvePortGizmoController::refreshTarget(GatedDatabase& gatedDatabase, UndoStack& undoStack, const CADacomb::GUID& focusAssetGuid)
+void CurvePortGizmoController::refreshTarget(const ProjectReadView& readView, UndoStack& undoStack, const CADacomb::GUID& focusAssetGuid)
 {
     targetAssetGuid   = focusAssetGuid;
-    lastStateRevision = gatedDatabase.getStateRevision();
+    lastStateRevision = readView.getStateRevision();
+    relevant          = false;
 
-    nlohmann::json connectionsRes = gatedDatabase
-                                      .execute({
-                                        {    "type",       "GetNodeConnections" },
-                                        { "version",                          1 },
-                                        {    "node", targetAssetGuid.toString() }
-    })
-                                      .toJson();
-    if (connectionsRes.at("type").get<std::string>() != "GetNodeConnections")
+    std::shared_ptr<const CADacomb::SceneGraph::SceneGraph> graph = readView.getProject().getSceneGraph().lock();
+    if (!graph)
     {
-        relevant = false;
         return;
     }
 
-    attachmentGuid = CADacomb::GUID();
-    CADacomb::GUID      parentNodeGuid;
-    CADacomb::GUID      parentPortGuid;
-    std::vector<double> parentParams;
-
-    for (const nlohmann::json& conn : connectionsRes.at("connections"))
+    std::shared_ptr<const CADacomb::SceneGraph::PortConnection> attachment = graph->getParentAttachment(targetAssetGuid).lock();
+    if (!attachment || attachment->getParentParameters().size() != 2)
     {
-        if (conn.at("Mode").get<std::string>() == "Attach" && conn.at("ChildNodeId").get<std::string>() == targetAssetGuid.toString())
-        {
-            attachmentGuid = CADacomb::GUID(conn.at("Id").get<std::string>());
-            parentNodeGuid = CADacomb::GUID(conn.at("ParentNodeId").get<std::string>());
-            parentPortGuid = CADacomb::GUID(conn.at("ParentPortId").get<std::string>());
-            parentParams   = conn.at("ParentParameters").get<std::vector<double>>();
-            break;
-        }
-    }
-
-    if (attachmentGuid.isEmpty() || parentParams.size() != 2)
-    {
-        relevant = false;
         return;
     }
 
-    nlohmann::json portsRes = gatedDatabase
-                                .execute({
-                                  {    "type",            "GetNodePorts" },
-                                  { "version",                         1 },
-                                  {    "node", parentNodeGuid.toString() }
-    })
-                                .toJson();
-    if (portsRes.at("type").get<std::string>() != "GetNodePorts")
+    attachmentGuid                       = attachment->getId();
+    const CADacomb::GUID& parentNodeGuid = attachment->getParentNodeId();
+    const CADacomb::GUID& parentPortGuid = attachment->getParentPortId();
+    const Asset*          parentAsset    = readView.tryGetAsset(parentNodeGuid);
+    if (!parentAsset)
     {
-        relevant = false;
         return;
     }
 
-    bool foundCurvePort = false;
-    for (const nlohmann::json& portJson : portsRes.at("ports"))
+    std::shared_ptr<const CADacomb::SceneGraph::Port> port      = parentAsset->getPort(parentPortGuid).lock();
+    const CurvePort*                                  curvePort = dynamic_cast<const CurvePort*>(port.get());
+    if (!curvePort)
     {
-        if (portJson.at("Id").get<std::string>() == parentPortGuid.toString() && portJson.at("ClassName").get<std::string>() == "CurvePort")
-        {
-            sampler.fromJson(portJson.at("Sampler"));
-            foundCurvePort = true;
-            break;
-        }
-    }
-
-    if (!foundCurvePort)
-    {
-        relevant = false;
         return;
     }
 
-    Polyglot::Node parentTransformRes = gatedDatabase.execute({
-      {    "type",            "GetTransform" },
-      { "version",                         1 },
-      {    "node", parentNodeGuid.toString() }
-    });
-    if (parentTransformRes["type"].asString() != "GetTransform")
-    {
-        relevant = false;
-        return;
-    }
-
-    parentWorldTransform = MatrixJson::fromJson(parentTransformRes["transform"].toJson());
-    curveProgress        = parentParams[0];
-    curveTwistRadians    = parentParams[1];
+    sampler              = curvePort->getSampler();
+    parentWorldTransform = parentAsset->getWorldTransform();
+    curveProgress        = attachment->getParentParameters()[0];
+    curveTwistRadians    = attachment->getParentParameters()[1];
     portWorldTransform   = parentWorldTransform * sampler.getTransform(curveProgress, curveTwistRadians);
     rebuildWorldCurveSamples();
     recordUndoSizes(undoStack);
@@ -303,9 +265,9 @@ void CurvePortGizmoController::rebuildWorldCurveSamples()
     }
 }
 
-void CurvePortGizmoController::commitCurveParameters(GatedDatabase& gatedDatabase, UndoStack& undoStack, double progress, double twistRadians)
+void CurvePortGizmoController::commitCurveParameters(FrameCommandQueue& commandQueue, double progress, double twistRadians)
 {
-    gatedDatabase.execute({
+    commandQueue.enqueue({
       {             "type",                      "UpdateConnectionParameters" },
       {          "version",                                                 1 },
       {       "connection",                         attachmentGuid.toString() },
@@ -313,8 +275,6 @@ void CurvePortGizmoController::commitCurveParameters(GatedDatabase& gatedDatabas
       {  "childParameters",                           nlohmann::json::array() },
       {        "mergeGuid",                          dragMergeGuid.toString() }
     });
-    lastStateRevision = gatedDatabase.getStateRevision();
-    recordUndoSizes(undoStack);
 }
 
 bool CurvePortGizmoController::projectToScreen(const glm::dvec3& worldPt, const Vulcant::Toolkit::SceneData& sceneData, const glm::vec2& viewportOrigin, glm::vec2& outScreen) const

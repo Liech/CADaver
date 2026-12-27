@@ -1,9 +1,10 @@
 ﻿#include "UI/Gizmo/BoxRegionGizmoController.h"
 
 #include "CADacomb/Core/Util/Ray.h"
-#include "Core/Execution/GatedDatabase.h"
+#include "CADaverClient/Execution/FrameCommandQueue.h"
 #include "CADaverClient/Execution/UndoStack.h"
-#include "Core/Utility/MatrixJson.h"
+#include "Core/Execution/ProjectReadView.h"
+#include "Region/BoxRegionAsset.h"
 
 #include <algorithm>
 #include <array>
@@ -29,64 +30,38 @@ void BoxRegionGizmoController::recordUndoSizes(UndoStack& undoStack)
     redoCount = undoStack.getRedoHistory().size();
 }
 
-void BoxRegionGizmoController::refreshTarget(GatedDatabase& gatedDatabase, UndoStack& undoStack, const CADacomb::GUID& focusAssetGuid)
+void BoxRegionGizmoController::refreshTarget(const ProjectReadView& readView, UndoStack& undoStack, const CADacomb::GUID& focusAssetGuid)
 {
     targetAssetGuid   = focusAssetGuid;
-    lastStateRevision = gatedDatabase.getStateRevision();
+    lastStateRevision = readView.getStateRevision();
     relevant          = false;
 
-    nlohmann::json boxRes = gatedDatabase
-                              .execute({
-                                {      "type",            "GetBoxRegion" },
-                                {   "version",                         1 },
-                                { "assetGuid", focusAssetGuid.toString() }
-    })
-                              .toJson();
-
-    if (boxRes.value("type", "") != "GetBoxRegion")
+    const auto* boxAsset = dynamic_cast<const BoxRegionAsset*>(readView.tryGetAsset(focusAssetGuid));
+    if (!boxAsset)
     {
         return;
     }
 
-    const nlohmann::json& minJson = boxRes.at("min");
-    const nlohmann::json& maxJson = boxRes.at("max");
-    bounds                        = CADacomb::AABB3(glm::dvec3(minJson.at(0).get<double>(), minJson.at(1).get<double>(), minJson.at(2).get<double>()),
-                                                    glm::dvec3(maxJson.at(0).get<double>(), maxJson.at(1).get<double>(), maxJson.at(2).get<double>()));
-
-    Polyglot::Node transformRes = gatedDatabase.execute({
-      {    "type",            "GetTransform" },
-      { "version",                         1 },
-      {    "node", focusAssetGuid.toString() }
-    });
-    if (transformRes["type"].asString() == "GetTransform")
-    {
-        assetTransform = MatrixJson::fromJson(transformRes["transform"].toJson());
-    }
-    else
-    {
-        assetTransform = glm::dmat4(1.0);
-    }
-
-    relevant = true;
+    bounds         = boxAsset->getBounds();
+    assetTransform = boxAsset->getWorldTransform();
+    relevant       = true;
     recordUndoSizes(undoStack);
 }
 
-void BoxRegionGizmoController::commitBounds(GatedDatabase& gatedDatabase, UndoStack& undoStack)
+void BoxRegionGizmoController::commitBounds(FrameCommandQueue& commandQueue)
 {
     const glm::dvec3& minPt   = bounds.getMin();
     const glm::dvec3& maxPt   = bounds.getMax();
     nlohmann::json    cmdJson = {
-        {      "type",          "UpdateBoxRegion" },
-        {   "version",                          1 },
-        { "assetGuid", targetAssetGuid.toString() },
+        {      "type",             "UpdateBoxRegion" },
+        {   "version",                             1 },
+        { "assetGuid",    targetAssetGuid.toString() },
         {       "min", { minPt.x, minPt.y, minPt.z } },
         {       "max", { maxPt.x, maxPt.y, maxPt.z } },
-        { "mergeGuid",   dragMergeGuid.toString() }
+        { "mergeGuid",      dragMergeGuid.toString() }
     };
 
-    gatedDatabase.execute(Polyglot::Node(cmdJson));
-    lastStateRevision = gatedDatabase.getStateRevision();
-    recordUndoSizes(undoStack);
+    commandQueue.enqueue(Polyglot::Node(cmdJson));
 }
 
 glm::dvec3 BoxRegionGizmoController::getFaceHandleLocal(size_t faceIndex) const
@@ -148,7 +123,11 @@ bool BoxRegionGizmoController::computeAxisParamFromMouse(const glm::vec2& mouseL
     return true;
 }
 
-bool BoxRegionGizmoController::render(GatedDatabase& gatedDatabase, UndoStack& undoStack, const Vulcant::Toolkit::SceneData& sceneData, const CADacomb::GUID& focusAssetGuid)
+bool BoxRegionGizmoController::render(const ProjectReadView&             readView,
+                                      FrameCommandQueue&                 commandQueue,
+                                      UndoStack&                         undoStack,
+                                      const Vulcant::Toolkit::SceneData& sceneData,
+                                      const CADacomb::GUID&              focusAssetGuid)
 {
     hoveringHandle = false;
     bool modified  = false;
@@ -161,10 +140,10 @@ bool BoxRegionGizmoController::render(GatedDatabase& gatedDatabase, UndoStack& u
         return false;
     }
 
-    if (!dragging && (focusAssetGuid != targetAssetGuid || gatedDatabase.getStateRevision() != lastStateRevision || undoStack.getUndoHistory().size() != undoCount
-                      || undoStack.getRedoHistory().size() != redoCount))
+    if (!dragging &&
+        (focusAssetGuid != targetAssetGuid || readView.getStateRevision() != lastStateRevision || undoStack.getUndoHistory().size() != undoCount || undoStack.getRedoHistory().size() != redoCount))
     {
-        refreshTarget(gatedDatabase, undoStack, focusAssetGuid);
+        refreshTarget(readView, undoStack, focusAssetGuid);
     }
 
     if (!relevant)
@@ -211,11 +190,11 @@ bool BoxRegionGizmoController::render(GatedDatabase& gatedDatabase, UndoStack& u
 
     if (hoveredFace >= 0 && ImGui::IsMouseClicked(ImGuiMouseButton_Left))
     {
-        activeFace               = static_cast<size_t>(hoveredFace);
-        int        axisIdx       = static_cast<int>(activeFace / 2);
-        glm::dvec3 localHandle   = getFaceHandleLocal(activeFace);
-        glm::dvec3 localAxisVec  = glm::dvec3(0.0);
-        localAxisVec[axisIdx]    = 1.0;
+        activeFace              = static_cast<size_t>(hoveredFace);
+        int        axisIdx      = static_cast<int>(activeFace / 2);
+        glm::dvec3 localHandle  = getFaceHandleLocal(activeFace);
+        glm::dvec3 localAxisVec = glm::dvec3(0.0);
+        localAxisVec[axisIdx]   = 1.0;
 
         dragAxisOrigin = glm::dvec3(assetTransform * glm::dvec4(localHandle, 1.0));
         dragAxisDir    = glm::dvec3(assetTransform * glm::dvec4(localAxisVec, 0.0));
@@ -261,7 +240,7 @@ bool BoxRegionGizmoController::render(GatedDatabase& gatedDatabase, UndoStack& u
                 if (glm::length(minPt - bounds.getMin()) > 1e-6 || glm::length(maxPt - bounds.getMax()) > 1e-6)
                 {
                     bounds = CADacomb::AABB3(minPt, maxPt);
-                    commitBounds(gatedDatabase, undoStack);
+                    commitBounds(commandQueue);
                     modified = true;
 
                     for (size_t i = 0; i < 6; i++)

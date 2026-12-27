@@ -1,10 +1,11 @@
 ﻿#include "UI/Curve/CurveDrawController.h"
 
+#include "CADacomb/Core/Util/Ray.h"
 #include "CADacomb/Geometry/CAD/Interface/Topology/Edge.h"
 #include "CADacomb/Geometry/CAD/Sm/Kernel/KernelSm.h"
-#include "CADacomb/Core/Util/Ray.h"
-#include "Geometry/Curve/CurveAsset.h"
+#include "CADaverClient/Execution/Defer.h"
 #include "Core/Execution/GatedDatabase.h"
+#include "Geometry/Curve/CurveAsset.h"
 
 #include <imgui.h>
 
@@ -285,7 +286,7 @@ void CurveDrawController::drawPreview(const Vulcant::Toolkit::SceneData& sceneDa
     }
 }
 
-void CurveDrawController::commitCurve(GatedDatabase& gatedDatabase, const std::vector<glm::dvec3>& controlPoints, bool commitClosed)
+void CurveDrawController::commitCurve(GatedDatabase& gatedDatabase, Defer& defer, const std::vector<glm::dvec3>& controlPoints, bool commitClosed)
 {
     nlohmann::json ptsJson = nlohmann::json::array();
     for (const glm::dvec3& pt : controlPoints)
@@ -293,32 +294,37 @@ void CurveDrawController::commitCurve(GatedDatabase& gatedDatabase, const std::v
         ptsJson.push_back({ pt.x, pt.y, pt.z });
     }
 
-    Polyglot::Node res = gatedDatabase.execute({
-      {          "type",                  "CreateCurveAsset" },
-      {       "version",                                   1 },
-      {          "name", CurveAsset::KindToString(curveKind) },
-      {     "curveKind", CurveAsset::KindToString(curveKind) },
-      { "controlPoints",                             ptsJson },
-      {        "closed",                        commitClosed },
-      {   "interpolate",                         interpolate }
-    });
+    Polyglot::Node createCmd = {
+        {          "type",                  "CreateCurveAsset" },
+        {       "version",                                   1 },
+        {          "name", CurveAsset::KindToString(curveKind) },
+        {     "curveKind", CurveAsset::KindToString(curveKind) },
+        { "controlPoints",                             ptsJson },
+        {        "closed",                        commitClosed },
+        {   "interpolate",                         interpolate }
+    };
 
-    nlohmann::json resJson = res.toJson();
-    if (resJson.value("type", "") == "CreateCurveAsset")
-    {
-        gatedDatabase.execute({
-          {       "type",                              "SelectAsset" },
-          {    "version",                                          1 },
-          {  "assetGuid", resJson.at("assetGuid").get<std::string>() },
-          {       "mode",                                  "Replace" },
-          { "subObjects",                    nlohmann::json::array() }
-        });
-    }
+    GatedDatabase* db = &gatedDatabase;
+    defer.defer(
+      [db, createCmd]()
+      {
+          nlohmann::json resJson = db->execute(createCmd).toJson();
+          if (resJson.value("type", "") == "CreateCurveAsset")
+          {
+              db->execute({
+                {       "type",                              "SelectAsset" },
+                {    "version",                                          1 },
+                {  "assetGuid", resJson.at("assetGuid").get<std::string>() },
+                {       "mode",                                  "Replace" },
+                { "subObjects",                    nlohmann::json::array() }
+              });
+          }
+      });
 
     placedPoints.clear();
 }
 
-void CurveDrawController::render(GatedDatabase& gatedDatabase, const Vulcant::Toolkit::SceneData& sceneData)
+void CurveDrawController::render(GatedDatabase& gatedDatabase, Defer& defer, const Vulcant::Toolkit::SceneData& sceneData)
 {
     if (!active)
     {
@@ -345,7 +351,7 @@ void CurveDrawController::render(GatedDatabase& gatedDatabase, const Vulcant::To
     {
         if ((curveKind == CurveKind::Polyline || curveKind == CurveKind::Spline) && placedPoints.size() >= (closed ? 3 : 2))
         {
-            commitCurve(gatedDatabase, placedPoints, closed);
+            commitCurve(gatedDatabase, defer, placedPoints, closed);
             return;
         }
     }
@@ -367,7 +373,7 @@ void CurveDrawController::render(GatedDatabase& gatedDatabase, const Vulcant::To
             }
             else if (glm::length(hoverPoint - placedPoints[0]) > 1e-6)
             {
-                commitCurve(gatedDatabase, { placedPoints[0], hoverPoint }, false);
+                commitCurve(gatedDatabase, defer, { placedPoints[0], hoverPoint }, false);
                 return;
             }
         }
@@ -393,7 +399,7 @@ void CurveDrawController::render(GatedDatabase& gatedDatabase, const Vulcant::To
                 {
                     glm::dvec3 pX = p0 + xAxis * w;
                     glm::dvec3 pY = p0 + yAxis * h;
-                    commitCurve(gatedDatabase, { p0, pX, pY }, true);
+                    commitCurve(gatedDatabase, defer, { p0, pX, pY }, true);
                     return;
                 }
             }
@@ -411,7 +417,7 @@ void CurveDrawController::render(GatedDatabase& gatedDatabase, const Vulcant::To
                 glm::dvec3 xAxis;
                 glm::dvec3 yAxis;
                 getActivePlane(origin, normal, xAxis, yAxis);
-                commitCurve(gatedDatabase, { placedPoints[0], hoverPoint, placedPoints[0] + normal }, true);
+                commitCurve(gatedDatabase, defer, { placedPoints[0], hoverPoint, placedPoints[0] + normal }, true);
                 return;
             }
         }

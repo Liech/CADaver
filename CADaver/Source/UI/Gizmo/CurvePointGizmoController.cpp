@@ -1,9 +1,9 @@
 ﻿#include "UI/Gizmo/CurvePointGizmoController.h"
 
-#include "Geometry/Curve/CurveAsset.h"
-#include "Core/Execution/GatedDatabase.h"
+#include "CADaverClient/Execution/FrameCommandQueue.h"
 #include "CADaverClient/Execution/UndoStack.h"
-#include "Core/Utility/MatrixJson.h"
+#include "Core/Execution/ProjectReadView.h"
+#include "Geometry/Curve/CurveAsset.h"
 
 #include <glm/gtc/type_ptr.hpp>
 #include <imgui.h>
@@ -50,30 +50,22 @@ void CurvePointGizmoController::recordUndoSizes(UndoStack& undoStack)
     redoCount = undoStack.getRedoHistory().size();
 }
 
-void CurvePointGizmoController::refresh(GatedDatabase& gatedDatabase, UndoStack& undoStack)
+void CurvePointGizmoController::refresh(const ProjectReadView& readView, UndoStack& undoStack)
 {
-    nlohmann::json curveRes = gatedDatabase
-                                .execute({
-                                  {      "type",      "GetCurveAsset" },
-                                  {   "version",                    1 },
-                                  { "assetGuid", assetGuid.toString() }
-    })
-                                .toJson();
-
-    if (curveRes.value("type", "") != "GetCurveAsset")
+    const auto* curveAsset = dynamic_cast<const CurveAsset*>(readView.tryGetAsset(assetGuid));
+    if (!curveAsset)
     {
-        deactivate();
+        if (!readView.isLockedExclusive(assetGuid))
+        {
+            deactivate();
+        }
         return;
     }
 
-    curveKind   = CurveAsset::KindFromString(curveRes.at("curveKind").get<std::string>());
-    closed      = curveRes.at("closed").get<bool>();
-    interpolate = curveRes.at("interpolate").get<bool>();
-    controlPoints.clear();
-    for (const auto& ptJson : curveRes.at("controlPoints"))
-    {
-        controlPoints.emplace_back(ptJson.at(0).get<double>(), ptJson.at(1).get<double>(), ptJson.at(2).get<double>());
-    }
+    curveKind     = curveAsset->getCurveKind();
+    closed        = curveAsset->isClosed();
+    interpolate   = curveAsset->isInterpolating();
+    controlPoints = curveAsset->getControlPoints();
 
     if (controlPoints.empty())
     {
@@ -86,25 +78,13 @@ void CurvePointGizmoController::refresh(GatedDatabase& gatedDatabase, UndoStack&
         selectedIndex = controlPoints.size() - 1;
     }
 
-    Polyglot::Node transformRes = gatedDatabase.execute({
-      {    "type",       "GetTransform" },
-      { "version",                    1 },
-      {    "node", assetGuid.toString() }
-    });
-    if (transformRes["type"].asString() == "GetTransform")
-    {
-        assetTransform = MatrixJson::fromJson(transformRes["transform"].toJson());
-    }
-    else
-    {
-        assetTransform = glm::dmat4(1.0);
-    }
-
-    needsRefresh = false;
+    assetTransform    = curveAsset->getWorldTransform();
+    needsRefresh      = false;
+    lastStateRevision = readView.getStateRevision();
     recordUndoSizes(undoStack);
 }
 
-void CurvePointGizmoController::commitPoints(GatedDatabase& gatedDatabase, UndoStack& undoStack, bool)
+void CurvePointGizmoController::commitPoints(FrameCommandQueue& commandQueue)
 {
     nlohmann::json ptsJson = nlohmann::json::array();
     for (const glm::dvec3& pt : controlPoints)
@@ -122,8 +102,7 @@ void CurvePointGizmoController::commitPoints(GatedDatabase& gatedDatabase, UndoS
         {   "interpolate",              interpolate }
     };
 
-    gatedDatabase.execute(Polyglot::Node(cmdJson));
-    recordUndoSizes(undoStack);
+    commandQueue.enqueue(Polyglot::Node(cmdJson));
 }
 
 bool CurvePointGizmoController::projectToScreen(const glm::dvec3& worldPt, const Vulcant::Toolkit::SceneData& sceneData, const glm::vec2& viewportOrigin, glm::vec2& outScreen) const
@@ -139,16 +118,16 @@ bool CurvePointGizmoController::projectToScreen(const glm::dvec3& worldPt, const
     return true;
 }
 
-void CurvePointGizmoController::render(GatedDatabase& gatedDatabase, UndoStack& undoStack, const Vulcant::Toolkit::SceneData& sceneData)
+void CurvePointGizmoController::render(const ProjectReadView& readView, FrameCommandQueue& commandQueue, UndoStack& undoStack, const Vulcant::Toolkit::SceneData& sceneData)
 {
     if (!active)
     {
         return;
     }
 
-    if (!dragging && (needsRefresh || undoStack.getUndoHistory().size() != undoCount || undoStack.getRedoHistory().size() != redoCount))
+    if (!dragging && (needsRefresh || readView.getStateRevision() != lastStateRevision || undoStack.getUndoHistory().size() != undoCount || undoStack.getRedoHistory().size() != redoCount))
     {
-        refresh(gatedDatabase, undoStack);
+        refresh(readView, undoStack);
         if (!active)
         {
             return;
@@ -191,7 +170,7 @@ void CurvePointGizmoController::render(GatedDatabase& gatedDatabase, UndoStack& 
                 controlPoints.push_back(nextPt);
                 selectedIndex = controlPoints.size() - 1;
                 dragMergeGuid = CADacomb::GUID::random();
-                commitPoints(gatedDatabase, undoStack, false);
+                commitPoints(commandQueue);
             }
 
             ImGui::SameLine();
@@ -205,7 +184,7 @@ void CurvePointGizmoController::render(GatedDatabase& gatedDatabase, UndoStack& 
                     selectedIndex = controlPoints.size() - 1;
                 }
                 dragMergeGuid = CADacomb::GUID::random();
-                commitPoints(gatedDatabase, undoStack, false);
+                commitPoints(commandQueue);
             }
             ImGui::EndDisabled();
 
@@ -229,12 +208,12 @@ void CurvePointGizmoController::render(GatedDatabase& gatedDatabase, UndoStack& 
 
     if (ptEdited)
     {
-        commitPoints(gatedDatabase, undoStack, false);
+        commitPoints(commandQueue);
     }
     if (flagsChanged)
     {
         dragMergeGuid = CADacomb::GUID::random();
-        commitPoints(gatedDatabase, undoStack, true);
+        commitPoints(commandQueue);
     }
 
     if (done || (!ImGui::GetIO().WantTextInput && ImGui::IsKeyPressed(ImGuiKey_Escape)))
@@ -336,7 +315,11 @@ void CurvePointGizmoController::render(GatedDatabase& gatedDatabase, UndoStack& 
         glm::dvec3 newWorld(gizmoMatrix[3].x, gizmoMatrix[3].y, gizmoMatrix[3].z);
         glm::dvec3 newLocal          = glm::dvec3(glm::inverse(assetTransform) * glm::dvec4(newWorld, 1.0));
         controlPoints[selectedIndex] = newLocal;
-        commitPoints(gatedDatabase, undoStack, false);
+        commitPoints(commandQueue);
+    }
+    else if (!isUsing && dragging)
+    {
+        needsRefresh = true;
     }
     dragging = isUsing;
 }
