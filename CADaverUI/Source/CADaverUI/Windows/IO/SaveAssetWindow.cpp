@@ -45,7 +45,7 @@ void SaveAssetWindow::render()
     {
         handleEscapeClose();
 
-        (hasWindows() ? assetComboBox.render(getWindows().getProjectSnapshot()) : assetComboBox.render(getGatedDatabase()));
+        (getReadView() ? assetComboBox.render(*getReadView()) : assetComboBox.render(getGatedDatabase()));
 
         if (browseOnOpen)
         {

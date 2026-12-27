@@ -44,7 +44,7 @@ void SvoToStlMarchingCubesConversionModal::render()
 
     if (beginWindow("Convert to STL (Marching Cubes)##SvoMarchingCubesModal", ImGuiWindowFlags_AlwaysAutoResize))
     {
-        bool changed = (hasWindows() ? assetComboBox.render(getWindows().getProjectSnapshot()) : assetComboBox.render(getGatedDatabase()));
+        bool changed = (getReadView() ? assetComboBox.render(*getReadView()) : assetComboBox.render(getGatedDatabase()));
         if (changed || assetComboBox.getSelectedGuid() != lastTrackedGuid)
         {
             lastTrackedGuid = assetComboBox.getSelectedGuid();

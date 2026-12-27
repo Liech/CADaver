@@ -8,11 +8,6 @@ CadaverClient::CadaverClient()
 
 CadaverClient::~CadaverClient() {}
 
-void CadaverClient::refreshSnapshot()
-{
-    snapshotCache.refresh(gatedDatabase);
-}
-
 void CadaverClient::updateCommandRate()
 {
     commandRateCounter.update();
@@ -63,45 +58,9 @@ const UndoStack& CadaverClient::getUndoStack() const
     return undoStack;
 }
 
-ProjectSnapshotCache& CadaverClient::getSnapshotCache()
-{
-    return snapshotCache;
-}
-
-const ProjectSnapshotCache& CadaverClient::getSnapshotCache() const
-{
-    return snapshotCache;
-}
-
-const ProjectSnapshot& CadaverClient::getProjectSnapshot() const
-{
-    return snapshotCache.getSnapshot();
-}
-
 #ifdef ISTESTPROJECT
 #include "Core/Execution/ProjectReadView.h"
 #include <catch2/catch_test_macros.hpp>
-
-TEST_CASE("CadaverClient/OwnsCoreStateAndRefreshesSnapshot")
-{
-    CadaverClient client;
-    CHECK_FALSE(client.getSnapshotCache().isValid());
-
-    client.refreshSnapshot();
-    CHECK(client.getSnapshotCache().isValid());
-    CHECK(client.getProjectSnapshot().getAssets().empty());
-
-    Polyglot::Node res = client.getGatedDatabase().execute({
-      {      "type", "GenerateCube" },
-      {   "version",              1 },
-      { "assetName",   "ClientCube" }
-    });
-    REQUIRE(res["type"].asString() == "GenerateCube");
-
-    client.refreshSnapshot();
-    REQUIRE(client.getProjectSnapshot().getAssets().size() == 1u);
-    CHECK(client.getProjectSnapshot().getAssets()[0].getName() == "ClientCube");
-}
 
 TEST_CASE("CadaverClient/EnqueuesAndProcessesCommandsWithReadView")
 {

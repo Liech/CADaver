@@ -6,7 +6,6 @@
 #include "CADacomb/Scene/SceneGraph/PortConnection.h"
 #include "CADacomb/Scene/SceneGraph/SceneGraph.h"
 #include "CADaverClient/Execution/FrameCommandQueue.h"
-#include "CADaverClient/Snapshot/ProjectSnapshot.h"
 #include "Core/Database/Asset.h"
 #include "Core/Database/Project.h"
 #include "Core/Execution/GatedDatabase.h"
@@ -91,7 +90,7 @@ std::vector<std::unique_ptr<PortTag>> AssetCard::getPortTags(const ProjectReadVi
 void AssetCard::render(const ProjectReadView& readView, Windows& windows)
 {
     std::string nodeIdStr  = assetGuid.toString();
-    bool        isSelected = windows.getProjectSnapshot().isAssetSelected(assetGuid);
+    bool        isSelected = gatedDatabase.getSelection().isSelected(assetGuid);
 
     ImU32 cardBg     = isSelected ? IM_COL32(36, 52, 74, 240) : IM_COL32(18, 20, 24, 235);
     ImU32 cardBorder = isSelected ? IM_COL32(110, 175, 255, 255) : IM_COL32(60, 65, 75, 220);
@@ -293,7 +292,7 @@ void AssetCard::renderTooltip(const ProjectReadView& readView, Windows& windows)
         return;
     }
 
-    bool isSelected = windows.getProjectSnapshot().isAssetSelected(assetGuid);
+    bool isSelected = gatedDatabase.getSelection().isSelected(assetGuid);
 
     ImGui::BeginTooltip();
     ImGui::PushTextWrapPos(ImGui::GetFontSize() * 32.0f);

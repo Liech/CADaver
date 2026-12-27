@@ -1,6 +1,5 @@
 ﻿#include "Component/AssetComboBox.h"
 
-#include "CADaverClient/Snapshot/ProjectSnapshot.h"
 #include "Core/Database/Asset.h"
 #include "Core/Database/Project.h"
 #include "Core/Execution/GatedDatabase.h"
@@ -60,19 +59,6 @@ bool AssetComboBox::render(GatedDatabase& gatedDatabase)
         }
     }
 
-    return renderItems(matchingAssets);
-}
-
-bool AssetComboBox::render(const ProjectSnapshot& snapshot)
-{
-    std::vector<std::pair<CADacomb::GUID, std::string>> matchingAssets;
-    for (const AssetSnapshot& asset : snapshot.getAssets())
-    {
-        if (matchesFilter(asset.getType()))
-        {
-            matchingAssets.emplace_back(asset.getId(), asset.getName());
-        }
-    }
     return renderItems(matchingAssets);
 }
 

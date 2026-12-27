@@ -7,7 +7,6 @@
 
 class GatedDatabase;
 class ProjectReadView;
-class ProjectSnapshot;
 
 // Combo box component for selecting an asset from the project, optionally filtered by one or more types.
 class AssetComboBox
@@ -19,7 +18,6 @@ class AssetComboBox
     virtual ~AssetComboBox();
 
     bool render(GatedDatabase& gatedDatabase);
-    bool render(const ProjectSnapshot& snapshot);
     bool render(const ProjectReadView& readView);
 
     const CADacomb::GUID& getSelectedGuid() const;

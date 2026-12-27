@@ -45,7 +45,7 @@ void CadToSvoConversionModal::render()
 
     if (beginWindow("Convert to SVO##CadModal", ImGuiWindowFlags_AlwaysAutoResize))
     {
-        (hasWindows() ? assetComboBox.render(getWindows().getProjectSnapshot()) : assetComboBox.render(getGatedDatabase()));
+        (getReadView() ? assetComboBox.render(*getReadView()) : assetComboBox.render(getGatedDatabase()));
         ImGui::Spacing();
 
         resolutionComboBox.render();

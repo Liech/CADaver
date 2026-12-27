@@ -6,8 +6,6 @@
 #include "CADacomb/Scene/SceneGraph/Port/Port.h"
 #include "CADacomb/Scene/SceneGraph/PortConnection.h"
 #include "CADacomb/Scene/SceneGraph/SceneGraph.h"
-#include "Core/BulkView/LocalBulkViewRAII.h"
-#include "Core/BulkView/LocalSelectionViewRAII.h"
 #include "Core/Database/ProgressBarAsset.h"
 #include "Core/Execution/Command.h"
 #include "Core/Execution/ErrorResult.h"
@@ -29,26 +27,6 @@ GatedDatabase::~GatedDatabase()
     cancelAllTasks();
     std::unique_lock<std::mutex> lock(tasksMutex);
     workerCv.wait(lock, [this]() { return activeWorkerCount == 0; });
-}
-
-std::unique_ptr<BulkViewRAII> GatedDatabase::getBulkView(const CADacomb::GUID& assetGuid) const
-{
-    std::shared_ptr<const Asset> asset = database.getProject().getAsset(assetGuid);
-    if (!asset)
-    {
-        return nullptr;
-    }
-    return std::make_unique<LocalBulkViewRAII>(assetGuid, std::move(asset));
-}
-
-std::unique_ptr<SelectionViewRAII> GatedDatabase::getSelectionView(const CADacomb::GUID& assetGuid) const
-{
-    const SelectionEntry* entry = database.getSelection().findEntry(assetGuid);
-    if (!entry)
-    {
-        return nullptr;
-    }
-    return std::make_unique<LocalSelectionViewRAII>(assetGuid, *entry);
 }
 
 std::unique_ptr<ProjectReadView> GatedDatabase::getReadView() const

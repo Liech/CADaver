@@ -44,7 +44,7 @@ void CadToStlConversionModal::render()
 
     if (beginWindow("Convert to STL##CadModal", ImGuiWindowFlags_AlwaysAutoResize))
     {
-        (hasWindows() ? assetComboBox.render(getWindows().getProjectSnapshot()) : assetComboBox.render(getGatedDatabase()));
+        (getReadView() ? assetComboBox.render(*getReadView()) : assetComboBox.render(getGatedDatabase()));
         ImGui::Spacing();
 
         float p = static_cast<float>(precision);

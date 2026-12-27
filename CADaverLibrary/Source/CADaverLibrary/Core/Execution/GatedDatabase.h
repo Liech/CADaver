@@ -16,9 +16,7 @@
 #include <string>
 #include <vector>
 
-class BulkViewRAII;
 class ProjectReadView;
-class SelectionViewRAII;
 class UndoContainer;
 
 // Guards access to the Database with a Polyglot::Node-based command boundary.
@@ -31,11 +29,9 @@ class GatedDatabase
     CommandFactory&       getCommandFactory();
     const CommandFactory& getCommandFactory() const;
 
-    virtual std::unique_ptr<BulkViewRAII>      getBulkView(const CADacomb::GUID& assetGuid) const;
-    virtual std::unique_ptr<SelectionViewRAII> getSelectionView(const CADacomb::GUID& assetGuid) const;
-    std::unique_ptr<ProjectReadView>           getReadView() const;
-    const Selection&                           getSelection() const;
-    const Preferences&                         getPreferences() const;
+    std::unique_ptr<ProjectReadView> getReadView() const;
+    const Selection&                 getSelection() const;
+    const Preferences&               getPreferences() const;
 
     Polyglot::Node              execute(const Polyglot::Node& command);
     std::future<Polyglot::Node> executeAsync(const Polyglot::Node& command);

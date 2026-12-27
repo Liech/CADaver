@@ -4,10 +4,7 @@
 #include "CADaverClient/Execution/Defer.h"
 #include "CADaverClient/Execution/FrameCommandQueue.h"
 #include "CADaverClient/Execution/UndoStack.h"
-#include "CADaverClient/Snapshot/ProjectSnapshotCache.h"
 #include "Core/Execution/GatedDatabase.h"
-
-class ProjectSnapshot;
 
 // Owns the headless frontend client session state shared across UI and rendering modules.
 class CadaverClient
@@ -16,7 +13,6 @@ class CadaverClient
     CadaverClient();
     virtual ~CadaverClient();
 
-    void   refreshSnapshot();
     void   updateCommandRate();
     double getCommandsPerSecond() const;
 
@@ -32,16 +28,10 @@ class CadaverClient
     UndoStack&       getUndoStack();
     const UndoStack& getUndoStack() const;
 
-    ProjectSnapshotCache&       getSnapshotCache();
-    const ProjectSnapshotCache& getSnapshotCache() const;
-
-    const ProjectSnapshot& getProjectSnapshot() const;
-
   private:
-    Defer                defer;
-    FrameCommandQueue    commandQueue;
-    GatedDatabase        gatedDatabase;
-    UndoStack            undoStack;
-    ProjectSnapshotCache snapshotCache;
-    CommandRateCounter   commandRateCounter;
+    Defer              defer;
+    FrameCommandQueue  commandQueue;
+    GatedDatabase      gatedDatabase;
+    UndoStack          undoStack;
+    CommandRateCounter commandRateCounter;
 };

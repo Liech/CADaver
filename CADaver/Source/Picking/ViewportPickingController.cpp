@@ -4,7 +4,6 @@
 #include "CADaverClient/Execution/Defer.h"
 #include "CADaverClient/Execution/FrameCommandQueue.h"
 #include "CADaverClient/Execution/UndoStack.h"
-#include "CADaverClient/Snapshot/ProjectSnapshot.h"
 #include "Camera/CameraController.h"
 #include "Core/Execution/GatedDatabase.h"
 #include "Core/Execution/ProjectReadView.h"
@@ -110,7 +109,7 @@ void ViewportPickingController::update(GatedDatabase&                     gatedD
                         contextMenuType     = pick.getAssetType();
                         contextMenuHitPoint = pick.getHitPoint();
 
-                        if (!windows.getProjectSnapshot().isAssetSelected(contextMenuGuid))
+                        if (!gatedDatabase.getSelection().isSelected(contextMenuGuid))
                         {
                             nlohmann::json subObjectJson = pick.hasSubObject() ? pick.getSubObject()->toJson() : nlohmann::json(nullptr);
                             commandQueue.enqueue({

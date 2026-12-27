@@ -44,7 +44,7 @@ void SdfToSvoConversionModal::render()
 
     if (beginWindow("Convert SDF to SVO##SdfToSvoModal", ImGuiWindowFlags_AlwaysAutoResize))
     {
-        (hasWindows() ? assetComboBox.render(getWindows().getProjectSnapshot()) : assetComboBox.render(getGatedDatabase()));
+        (getReadView() ? assetComboBox.render(*getReadView()) : assetComboBox.render(getGatedDatabase()));
         ImGui::Spacing();
 
         resolutionComboBox.render();

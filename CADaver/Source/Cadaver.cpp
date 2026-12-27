@@ -186,7 +186,6 @@ void Cadaver::prepare()
 
     windows.setInput(gatedDatabase, defer);
     windows.setCommandQueue(client.getCommandQueue());
-    windows.setSnapshotCache(client.getSnapshotCache());
     windows.open("Project");
 
     renderer = std::make_unique<Renderer>(device, *window, resolution);
@@ -227,7 +226,6 @@ void Cadaver::renderImGui()
     Defer&         defer         = client.getDefer();
     UndoStack&     undoStack     = client.getUndoStack();
 
-    client.refreshSnapshot();
     client.updateCommandRate();
 
     if (topMenu)
@@ -240,7 +238,7 @@ void Cadaver::renderImGui()
             if (currentStateRevision != lastCameraPrefsRevision)
             {
                 lastCameraPrefsRevision                    = currentStateRevision;
-                const CameraPreferences& cameraPreferences = client.getProjectSnapshot().getPreferences().getCameraPreferences();
+                const CameraPreferences& cameraPreferences = gatedDatabase.getPreferences().getCameraPreferences();
 
                 if (cameraPreferences.getCameraMode() != viewController->getMode())
                 {

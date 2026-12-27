@@ -1,7 +1,6 @@
 ﻿#include "Windows/Windows.h"
 
 #include "CADaverClient/Execution/FrameCommandQueue.h"
-#include "CADaverClient/Snapshot/ProjectSnapshotCache.h"
 #include "Core/Execution/GatedDatabase.h"
 #include "Core/Execution/ProjectReadView.h"
 #include "Windows/Window.h"
@@ -31,11 +30,6 @@ void Windows::setInput(GatedDatabase& gatedDatabaseInput, Defer& deferInput)
 void Windows::setCommandQueue(FrameCommandQueue& commandQueueInput)
 {
     commandQueue = &commandQueueInput;
-}
-
-void Windows::setSnapshotCache(ProjectSnapshotCache& snapshotCacheInput)
-{
-    snapshotCache = &snapshotCacheInput;
 }
 
 void Windows::open(const std::string& type)
@@ -85,11 +79,6 @@ std::shared_ptr<Window> Windows::get(const std::string& type) const
 
 void Windows::render()
 {
-    if (snapshotCache && gatedDatabase)
-    {
-        snapshotCache->refresh(*gatedDatabase);
-    }
-
     std::unique_ptr<ProjectReadView> frameReadView = gatedDatabase ? gatedDatabase->getReadView() : nullptr;
     activeReadView                                 = frameReadView.get();
 
@@ -135,11 +124,6 @@ void Windows::render()
     }
 
     activeReadView = nullptr;
-}
-
-const ProjectSnapshot& Windows::getProjectSnapshot() const
-{
-    return snapshotCache->getSnapshot();
 }
 
 const ProjectReadView* Windows::getReadView() const

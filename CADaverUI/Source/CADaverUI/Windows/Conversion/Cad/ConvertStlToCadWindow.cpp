@@ -42,7 +42,7 @@ void ConvertStlToCadWindow::render()
     {
         handleEscapeClose();
 
-        (hasWindows() ? assetComboBox.render(getWindows().getProjectSnapshot()) : assetComboBox.render(getGatedDatabase()));
+        (getReadView() ? assetComboBox.render(*getReadView()) : assetComboBox.render(getGatedDatabase()));
 
         ImGui::InputFloat("Stitch Tolerance", &stitchTolerance, 0.0001f, 0.01f, "%.6f");
         ImGui::Checkbox("Try Make Solid", &tryMakeSolid);
