@@ -6,6 +6,7 @@
 #include "CADacombRender/SDFCompute/GpuSdfToTriangulationConverter.h"
 #include "Camera/ViewController.h"
 #include "Commands/CaptureScreenshotCommand.h"
+#include "Core/Execution/ProjectReadView.h"
 #include "Picking/ViewportPickingController.h"
 #include "Rendering/Renderer.h"
 #include "UI/Menu/TopMenu.h"
@@ -115,7 +116,9 @@ void Cadaver::onRender()
         sceneData = viewController->getSceneData();
     }
 
-    renderer->render(sceneData, client.getProjectSnapshot());
+    GatedDatabase&                   gatedDatabase = client.getGatedDatabase();
+    std::unique_ptr<ProjectReadView> readView      = gatedDatabase.getReadView();
+    renderer->render(sceneData, *readView, gatedDatabase.getSelection(), gatedDatabase.getPreferences());
 }
 
 void Cadaver::onResize(const glm::ivec2& newResolution)

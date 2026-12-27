@@ -23,15 +23,9 @@ namespace Vulcant::Toolkit
     struct SceneData;
 }
 
-namespace Polyglot
-{
-    class Node;
-}
-
 class Renderer;
-class SdfAsset;
 
-// Renders SdfAsset instances using GPU sphere-tracing via CADacomb::Render::SdfRaycastRenderer.
+// Renders SdfAsset and CurveSdfAsset instances using GPU sphere-tracing via CADacomb::Render::SdfRaycastRenderer.
 class SdfAssetRenderer : public AssetRenderer
 {
   public:
@@ -39,11 +33,9 @@ class SdfAssetRenderer : public AssetRenderer
     virtual ~SdfAssetRenderer();
 
     virtual void setAsset(const CADacomb::GUID& assetId) override;
-    virtual void render(Renderer& renderer, const AssetSnapshot& assetSnapshot, const ProjectSnapshot& projectSnapshot, const Vulcant::Toolkit::SceneData& sceneData) override;
+    virtual void render(Renderer& renderer, const ProjectReadView& readView, const Selection& selection, const Preferences& preferences, const Vulcant::Toolkit::SceneData& sceneData) override;
 
   private:
-    static void applyInputsFromNode(CADacomb::Sdf& targetSdf, const Polyglot::Node& node);
-
     CADacomb::GUID                                        assetId;
     glm::dmat4                                            uploadedWorldTransform = glm::dmat4(1.0);
     std::unique_ptr<CADacomb::Render::SdfRaycastRenderer> raycastRenderer;

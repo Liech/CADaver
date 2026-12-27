@@ -2,9 +2,7 @@
 
 #include "Cad/CadOutline_frag.h"
 #include "Cad/CadOutline_vert.h"
-#include "Core/BulkView/BulkViewRAII.h"
-#include "CADaverClient/Snapshot/AssetSnapshot.h"
-#include "CADaverClient/Snapshot/ProjectSnapshot.h"
+#include "Core/Execution/ProjectReadView.h"
 #include "Region/BoxRegionAsset.h"
 #include "Rendering/Renderer.h"
 #include "Vulcant/Interface/Graphic/VulcantCullMode.h"
@@ -17,6 +15,7 @@
 #include "Vulcant/Interface/Resource/VulcantSet.h"
 #include "Vulcant/Interface/VulcantDevice.h"
 #include "Vulcant/Interface/VulcantShader.h"
+#include "Workspace/Selection/Selection.h"
 
 #include <array>
 
@@ -106,10 +105,8 @@ void BoxRegionAssetRenderer::buildGeometry(const CADacomb::AABB3& bounds)
     glm::vec3 mn(bounds.getMin());
     glm::vec3 mx(bounds.getMax());
 
-    const std::array<glm::vec3, 8> corners = {
-        glm::vec3(mn.x, mn.y, mn.z), glm::vec3(mx.x, mn.y, mn.z), glm::vec3(mx.x, mx.y, mn.z), glm::vec3(mn.x, mx.y, mn.z),
-        glm::vec3(mn.x, mn.y, mx.z), glm::vec3(mx.x, mn.y, mx.z), glm::vec3(mx.x, mx.y, mx.z), glm::vec3(mn.x, mx.y, mx.z)
-    };
+    const std::array<glm::vec3, 8> corners = { glm::vec3(mn.x, mn.y, mn.z), glm::vec3(mx.x, mn.y, mn.z), glm::vec3(mx.x, mx.y, mn.z), glm::vec3(mn.x, mx.y, mn.z),
+                                               glm::vec3(mn.x, mn.y, mx.z), glm::vec3(mx.x, mn.y, mx.z), glm::vec3(mx.x, mx.y, mx.z), glm::vec3(mn.x, mx.y, mx.z) };
 
     const std::array<std::pair<size_t, size_t>, 12> edges = {
         { { 0, 1 }, { 1, 2 }, { 2, 3 }, { 3, 0 }, { 4, 5 }, { 5, 6 }, { 6, 7 }, { 7, 4 }, { 0, 4 }, { 1, 5 }, { 2, 6 }, { 3, 7 } }
@@ -123,7 +120,7 @@ void BoxRegionAssetRenderer::buildGeometry(const CADacomb::AABB3& bounds)
     vertexCount = static_cast<uint32_t>(cachedVertices.size());
 }
 
-void BoxRegionAssetRenderer::render(Renderer& renderer, const AssetSnapshot& assetSnapshot, const ProjectSnapshot& projectSnapshot, const Vulcant::Toolkit::SceneData& sceneData)
+void BoxRegionAssetRenderer::render(Renderer& renderer, const ProjectReadView& readView, const Selection& selection, const Preferences&, const Vulcant::Toolkit::SceneData& sceneData)
 {
     if (assetId.isEmpty())
     {
@@ -147,32 +144,29 @@ void BoxRegionAssetRenderer::render(Renderer& renderer, const AssetSnapshot& ass
         lastResolution = targetRes;
     }
 
-    size_t currentStateRev = projectSnapshot.getStateRevision();
-    bool   needsRebuild    = !vertexBuffer || assetSnapshot.getRevision() != lastRevision;
-    bool   needsTransform  = currentStateRev != lastTransformStateRev;
-
-    if (needsRebuild || needsTransform)
+    if (const auto* boxAsset = dynamic_cast<const BoxRegionAsset*>(readView.tryGetAsset(assetId)))
     {
-        std::unique_ptr<BulkViewRAII> view = assetSnapshot.getBulkView();
-        if (!view || !view->isType<BoxRegionAsset>())
-        {
-            return;
-        }
-        const BoxRegionAsset& boxAsset = view->get<BoxRegionAsset>();
-        uploadedWorldTransform         = boxAsset.getWorldTransform();
-        lastTransformStateRev          = currentStateRev;
+        size_t currentTransformRev = readView.getTransformRevision();
+        bool   needsRebuild        = !vertexBuffer || boxAsset->getRevision() != lastRevision;
+        bool   needsTransform      = currentTransformRev != lastTransformStateRev;
 
-        if (needsRebuild)
+        if (needsRebuild || needsTransform)
         {
-            buildGeometry(boxAsset.getBounds());
-            if (vertexCount > 0)
+            uploadedWorldTransform = boxAsset->getWorldTransform();
+            lastTransformStateRev  = currentTransformRev;
+
+            if (needsRebuild)
             {
-                vertexBuffer = renderer.getDevice().createVertexBuffer(vertexCount, sizeof(Vulcant::Toolkit::MeshVertex), false);
-                vertexBuffer->uploadToGPU(cachedVertices.data(), vertexCount, 0);
-                uint32_t indirectCmd[4] = { vertexCount, 1u, 0u, 0u };
-                indirectBuffer->uploadToGPU(indirectCmd, 1);
+                buildGeometry(boxAsset->getBounds());
+                if (vertexCount > 0)
+                {
+                    vertexBuffer = renderer.getDevice().createVertexBuffer(vertexCount, sizeof(Vulcant::Toolkit::MeshVertex), false);
+                    vertexBuffer->uploadToGPU(cachedVertices.data(), vertexCount, 0);
+                    uint32_t indirectCmd[4] = { vertexCount, 1u, 0u, 0u };
+                    indirectBuffer->uploadToGPU(indirectCmd, 1);
+                }
+                lastRevision = boxAsset->getRevision();
             }
-            lastRevision = assetSnapshot.getRevision();
         }
     }
 
@@ -181,7 +175,7 @@ void BoxRegionAssetRenderer::render(Renderer& renderer, const AssetSnapshot& ass
         return;
     }
 
-    bool               isSelected = assetSnapshot.isSelected();
+    bool               isSelected = selection.isSelected(assetId);
     glm::vec3          color      = isSelected ? glm::vec3(1.0f, 0.58f, 0.08f) : glm::vec3(0.30f, 0.82f, 0.95f);
     AssetOutlineParams outlineParams;
     outlineParams.lineColor    = glm::vec4(color, 1.0f);

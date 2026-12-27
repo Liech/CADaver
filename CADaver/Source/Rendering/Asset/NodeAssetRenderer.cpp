@@ -2,10 +2,7 @@
 
 #include "Cad/CadOutline_frag.h"
 #include "Cad/CadOutline_vert.h"
-#include "Core/BulkView/BulkViewRAII.h"
-#include "CADaverClient/Snapshot/AssetSnapshot.h"
-#include "CADaverClient/Snapshot/ProjectSnapshot.h"
-#include "Workspace/SceneGraph/NodeAsset.h"
+#include "Core/Execution/ProjectReadView.h"
 #include "Rendering/Renderer.h"
 #include "Vulcant/Interface/Graphic/VulcantCullMode.h"
 #include "Vulcant/Interface/Graphic/VulcantGraphicCommand.h"
@@ -17,6 +14,8 @@
 #include "Vulcant/Interface/Resource/VulcantSet.h"
 #include "Vulcant/Interface/VulcantDevice.h"
 #include "Vulcant/Interface/VulcantShader.h"
+#include "Workspace/SceneGraph/NodeAsset.h"
+#include "Workspace/Selection/Selection.h"
 
 NodeAssetRenderer::NodeAssetRenderer() {}
 
@@ -120,7 +119,7 @@ void NodeAssetRenderer::buildGeometry()
     vertexCount = static_cast<uint32_t>(cachedVertices.size());
 }
 
-void NodeAssetRenderer::render(Renderer& renderer, const AssetSnapshot& assetSnapshot, const ProjectSnapshot& projectSnapshot, const Vulcant::Toolkit::SceneData& sceneData)
+void NodeAssetRenderer::render(Renderer& renderer, const ProjectReadView& readView, const Selection& selection, const Preferences&, const Vulcant::Toolkit::SceneData& sceneData)
 {
     if (assetId.isEmpty())
     {
@@ -149,19 +148,17 @@ void NodeAssetRenderer::render(Renderer& renderer, const AssetSnapshot& assetSna
         return;
     }
 
-    size_t currentStateRev = projectSnapshot.getStateRevision();
-    if (currentStateRev != lastTransformStateRev)
+    size_t currentTransformRev = readView.getTransformRevision();
+    if (currentTransformRev != lastTransformStateRev)
     {
-        std::unique_ptr<BulkViewRAII> view = assetSnapshot.getBulkView();
-        if (!view || !view->isType<NodeAsset>())
+        if (const auto* nodeAsset = dynamic_cast<const NodeAsset*>(readView.tryGetAsset(assetId)))
         {
-            return;
+            uploadedWorldTransform = nodeAsset->getWorldTransform();
+            lastTransformStateRev  = currentTransformRev;
         }
-        uploadedWorldTransform = view->get<NodeAsset>().getWorldTransform();
-        lastTransformStateRev  = currentStateRev;
     }
 
-    bool               isSelected = assetSnapshot.isSelected();
+    bool               isSelected = selection.isSelected(assetId);
     glm::vec3          color      = isSelected ? glm::vec3(1.0f, 0.58f, 0.08f) : glm::vec3(0.85f, 0.90f, 0.95f);
     AssetOutlineParams outlineParams;
     outlineParams.lineColor    = glm::vec4(color, 1.0f);

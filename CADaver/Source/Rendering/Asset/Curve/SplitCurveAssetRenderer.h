@@ -30,13 +30,13 @@ class SplitCurveAssetRenderer : public AssetRenderer
     virtual ~SplitCurveAssetRenderer();
 
     void setAsset(const CADacomb::GUID& assetId) override;
-    void render(Renderer& renderer, const AssetSnapshot& assetSnapshot, const ProjectSnapshot& projectSnapshot, const Vulcant::Toolkit::SceneData& sceneData) override;
+    void render(Renderer& renderer, const ProjectReadView& readView, const Selection& selection, const Preferences& preferences, const Vulcant::Toolkit::SceneData& sceneData) override;
 
   private:
     void initializeResources(Renderer& renderer);
     void ensurePipeline(Renderer& renderer);
     void invalidatePipeline();
-    void rebuildGeometry(const ProjectSnapshot& projectSnapshot);
+    void rebuildGeometry(const ProjectReadView& readView, const SplitCurveAsset& splitAsset);
     void appendOutlineQuad(std::vector<Vulcant::Toolkit::MeshVertex>& target, const glm::vec3& p0, const glm::vec3& p1);
 
     CADacomb::GUID                                   assetId;

@@ -16,10 +16,11 @@ namespace Vulcant::Toolkit
 
 class AdaptiveSdfTarget;
 class AssetRenderer;
-class AssetSnapshot;
 class CadExtrudePreviewRenderer;
 class CadExtrudePreviewState;
-class ProjectSnapshot;
+class Preferences;
+class ProjectReadView;
+class Selection;
 class SelectionOutlineRenderer;
 
 namespace Vulcant
@@ -40,24 +41,29 @@ class Renderer
 
     void setResolution(const glm::ivec2& resolution);
 
-    void render(const Vulcant::Toolkit::SceneData& sceneData, const ProjectSnapshot& projectSnapshot);
+    void render(const Vulcant::Toolkit::SceneData& sceneData, const ProjectReadView& readView, const Selection& selection, const Preferences& preferences);
     void beginUiFrame();
 
-    Vulcant::VulcantDevice&  getDevice() const;
-    Vulcant::VulcantImage&   getColor() const;
-    Vulcant::VulcantImage&   getDepth() const;
-    Vulcant::VulcantImage&   getNormal() const;
+    Vulcant::VulcantDevice& getDevice() const;
+    Vulcant::VulcantImage&  getColor() const;
+    Vulcant::VulcantImage&  getDepth() const;
+    Vulcant::VulcantImage&  getNormal() const;
     Vulcant::VulcantImage&  getResult() const;
     AdaptiveSdfTarget&      getAdaptiveSdfTarget();
     CadExtrudePreviewState& getCadExtrudePreviewState();
 
   private:
-    void clear(const ProjectSnapshot& projectSnapshot);
-    void renderAsset(const AssetSnapshot& assetSnapshot, const ProjectSnapshot& projectSnapshot, const Vulcant::Toolkit::SceneData& sceneData);
-    void renderSelectionOutlines(const ProjectSnapshot& projectSnapshot, const Vulcant::Toolkit::SceneData& sceneData);
-    void pruneRenderers(const ProjectSnapshot& projectSnapshot);
+    void clear(const Preferences& preferences);
+    void renderAsset(const CADacomb::GUID&              assetId,
+                     const std::string&                 assetType,
+                     const ProjectReadView&             readView,
+                     const Selection&                   selection,
+                     const Preferences&                 preferences,
+                     const Vulcant::Toolkit::SceneData& sceneData);
+    void renderSelectionOutlines(const ProjectReadView& readView, const Selection& selection, const Vulcant::Toolkit::SceneData& sceneData);
+    void pruneRenderers(const ProjectReadView& readView);
     void renderUi();
-    void recordClearPass(const ProjectSnapshot& projectSnapshot);
+    void recordClearPass(const Preferences& preferences);
     void recordUiCommand();
 
     Vulcant::VulcantDevice&                                  device;

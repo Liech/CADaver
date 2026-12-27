@@ -5,8 +5,8 @@
 #include "../AssetRenderer.h"
 #include "Vulcant/Interface/Graphic/VulcantCullMode.h"
 #include "Vulcant/Toolkit/Renderer/MeshRenderer.h"
-#include "Vulcant/Toolkit/Shader/MeshShaderParams.h"
 #include "Vulcant/Toolkit/SceneData.h"
+#include "Vulcant/Toolkit/Shader/MeshShaderParams.h"
 
 #include <glm/glm.hpp>
 #include <limits>
@@ -41,7 +41,7 @@ class StepAssetRenderer : public AssetRenderer
     virtual ~StepAssetRenderer();
 
     void setAsset(const CADacomb::GUID& assetId) override;
-    void render(Renderer& renderer, const AssetSnapshot& assetSnapshot, const ProjectSnapshot& projectSnapshot, const Vulcant::Toolkit::SceneData& sceneData) override;
+    void render(Renderer& renderer, const ProjectReadView& readView, const Selection& selection, const Preferences& preferences, const Vulcant::Toolkit::SceneData& sceneData) override;
     void renderSelectionMask(Renderer& renderer, Vulcant::VulcantImage& maskImage, const Vulcant::Toolkit::SceneData& sceneData) override;
 
     void rebuildGeometry(const CadAsset& cadAsset, const CadFaceSubObjectSelection* faceSelection = nullptr);

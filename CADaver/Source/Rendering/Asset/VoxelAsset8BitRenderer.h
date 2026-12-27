@@ -20,7 +20,6 @@ namespace Vulcant::Toolkit
     struct SceneData;
 }
 
-class AssetSnapshot;
 class Renderer;
 class VoxelAsset8Bit;
 
@@ -32,12 +31,12 @@ class VoxelAsset8BitRenderer : public AssetRenderer
     virtual ~VoxelAsset8BitRenderer();
 
     virtual void setAsset(const CADacomb::GUID& assetId) override;
-    virtual void render(Renderer& renderer, const AssetSnapshot& assetSnapshot, const ProjectSnapshot& projectSnapshot, const Vulcant::Toolkit::SceneData& sceneData) override;
+    virtual void render(Renderer& renderer, const ProjectReadView& readView, const Selection& selection, const Preferences& preferences, const Vulcant::Toolkit::SceneData& sceneData) override;
     virtual void renderSelectionMask(Renderer& renderer, Vulcant::VulcantImage& maskImage, const Vulcant::Toolkit::SceneData& sceneData) override;
 
   private:
-    void updateSelectionRaycast(Renderer& renderer, const AssetSnapshot& assetSnapshot, const ProjectSnapshot& projectSnapshot);
-    void syncColorTable(const ProjectSnapshot& projectSnapshot, bool forceUpload);
+    void updateSelectionRaycast(Renderer& renderer, const Selection& selection);
+    void syncColorTable(const ProjectReadView& readView, bool forceUpload);
 
     CADacomb::GUID                                             assetId;
     CADacomb::AABB3                                            uploadedAABB;
@@ -50,10 +49,10 @@ class VoxelAsset8BitRenderer : public AssetRenderer
     std::chrono::steady_clock::time_point                      wobbleStartTime = std::chrono::steady_clock::now();
 
     CADacomb::GUID lastColorTableGuid;
-    int            lastRenderMode         = -1;
-    size_t         lastRevision           = 0;
-    size_t         lastRebuildCounter     = 0;
-    size_t         lastSelectionRevision  = std::numeric_limits<size_t>::max();
+    int            lastRenderMode          = -1;
+    size_t         lastRevision            = 0;
+    size_t         lastRebuildCounter      = 0;
+    size_t         lastSelectionRevision   = std::numeric_limits<size_t>::max();
     size_t         lastColorTableRevision  = std::numeric_limits<size_t>::max();
     bool           lastColorTableActive    = false;
     bool           hasSelectionRaycastData = false;

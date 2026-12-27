@@ -1,23 +1,19 @@
 ﻿#include "StepAssetRenderer.h"
 
-#include "Cad/CadOutline_frag.h"
-#include "Cad/CadOutline_vert.h"
 #include "CADacomb/Geometry/CAD/Interface/Topology/Edge.h"
-#include "CADacomb/Geometry/Triangle/Triangulation.h"
 #include "CADacomb/Geometry/CAD/Interface/Topology/Face.h"
 #include "CADacomb/Geometry/CAD/Interface/Topology/Shape.h"
 #include "CADacomb/Geometry/CAD/Interface/Topology/Wire.h"
 #include "CADacomb/Geometry/CAD/Interface/Types/CurveType.h"
-#include "Core/BulkView/BulkViewRAII.h"
-#include "Core/BulkView/SelectionViewRAII.h"
-#include "CADaverClient/Snapshot/AssetSnapshot.h"
-#include "CADaverClient/Snapshot/ProjectSnapshot.h"
+#include "CADacomb/Geometry/Triangle/Triangulation.h"
+#include "Cad/CadOutline_frag.h"
+#include "Cad/CadOutline_vert.h"
+#include "Core/Database/Project.h"
+#include "Core/Execution/ProjectReadView.h"
 #include "Geometry/Cad/CadAsset.h"
 #include "Geometry/Cad/CadFaceSubObjectSelection.h"
 #include "Rendering/Renderer.h"
 #include "Resources/Material/MaterialResource.h"
-#include "Workspace/Preferences/RenderPreferences.h"
-#include "Workspace/Selection/SelectionEntry.h"
 #include "Selection/SelectionMask_frag.h"
 #include "Triangulation/Triangulation_Default_frag.h"
 #include "Triangulation/Triangulation_vert.h"
@@ -30,6 +26,10 @@
 #include "Vulcant/Interface/Resource/VulcantSet.h"
 #include "Vulcant/Interface/VulcantDevice.h"
 #include "Vulcant/Interface/VulcantShader.h"
+#include "Workspace/Preferences/Preferences.h"
+#include "Workspace/Preferences/RenderPreferences.h"
+#include "Workspace/Selection/Selection.h"
+#include "Workspace/Selection/SelectionEntry.h"
 
 #include <array>
 
@@ -237,8 +237,8 @@ void StepAssetRenderer::rebuildGeometry(const CadAsset& cadAsset, const CadFaceS
     surfaceVertexCount = 0;
     outlineVertexCount = 0;
 
-    const auto& triangulation = cadAsset.getTriangulation();
-    const auto& faceIndices   = cadAsset.getTriangleFaceIndices();
+    const auto& triangulation  = cadAsset.getTriangulation();
+    const auto& faceIndices    = cadAsset.getTriangleFaceIndices();
     glm::vec3   highlightColor = glm::mix(lastColor, glm::vec3(1.0f, 0.55f, 0.05f), 0.78f);
 
     if (!triangulation.indices.empty())
@@ -287,7 +287,7 @@ void StepAssetRenderer::rebuildGeometry(const CadAsset& cadAsset, const CadFaceS
     outlineVertexCount = static_cast<uint32_t>(cachedOutlineVertices.size());
 }
 
-void StepAssetRenderer::render(Renderer& renderer, const AssetSnapshot& assetSnapshot, const ProjectSnapshot& projectSnapshot, const Vulcant::Toolkit::SceneData& sceneData)
+void StepAssetRenderer::render(Renderer& renderer, const ProjectReadView& readView, const Selection& selection, const Preferences& preferences, const Vulcant::Toolkit::SceneData& sceneData)
 {
     if (assetId.isEmpty())
     {
@@ -300,7 +300,7 @@ void StepAssetRenderer::render(Renderer& renderer, const AssetSnapshot& assetSna
         dirty = true;
     }
 
-    const RenderPreferences& renderPreferences = projectSnapshot.getPreferences().getRenderPreferences();
+    const RenderPreferences& renderPreferences = preferences.getRenderPreferences();
 
     glm::ivec2               targetRes      = renderer.getColor().getResolution();
     Vulcant::VulcantCullMode targetCullMode = static_cast<Vulcant::VulcantCullMode>(renderPreferences.getCullMode());
@@ -315,79 +315,74 @@ void StepAssetRenderer::render(Renderer& renderer, const AssetSnapshot& assetSna
         }
     }
 
-    size_t currentStateRev          = projectSnapshot.getStateRevision();
-    size_t currentSelectionRevision = projectSnapshot.getSelectionRevision();
-    bool   needsRebuild             = dirty || assetSnapshot.getRevision() != lastRevision || currentSelectionRevision != lastSelectionRevision;
-    bool   needsTransform           = currentStateRev != lastTransformStateRev;
-
-    if (needsRebuild || needsTransform)
+    if (const auto* cadAsset = dynamic_cast<const CadAsset*>(readView.tryGetAsset(assetId)))
     {
         glm::vec3 resolvedColor(0.75f, 0.78f, 0.82f);
-        if (std::optional<AssetSnapshot> materialSnap = projectSnapshot.findLinkedAsset(assetId, "Material"); materialSnap.has_value())
+        if (std::shared_ptr<const Asset> linkedMat = readView.getProject().getLinkedAsset(assetId, "Material"))
         {
-            std::unique_ptr<BulkViewRAII> materialView = materialSnap->getBulkView();
-            if (materialView && materialView->isType<MaterialResource>())
+            if (const auto* material = dynamic_cast<const MaterialResource*>(readView.tryGetAsset(linkedMat->getId())))
             {
-                resolvedColor = materialView->get<MaterialResource>().getColor();
+                resolvedColor = material->getColor();
             }
         }
 
-        std::unique_ptr<BulkViewRAII> view = assetSnapshot.getBulkView();
-        if (!view || !view->isType<CadAsset>())
-        {
-            return;
-        }
-        const CadAsset& cadAsset = view->get<CadAsset>();
-        uploadedWorldTransform   = cadAsset.getWorldTransform();
-        lastTransformStateRev    = currentStateRev;
+        size_t currentTransformRev      = readView.getTransformRevision();
+        size_t currentSelectionRevision = selection.getRevision();
+        bool   needsRebuild             = dirty || cadAsset->getRevision() != lastRevision || currentSelectionRevision != lastSelectionRevision || lastColor != resolvedColor;
+        bool   needsTransform           = currentTransformRev != lastTransformStateRev;
 
-        if (needsRebuild || lastColor != resolvedColor)
+        if (needsRebuild || needsTransform)
         {
-            lastColor             = resolvedColor;
-            lastSelectionRevision = currentSelectionRevision;
+            uploadedWorldTransform = cadAsset->getWorldTransform();
+            lastTransformStateRev  = currentTransformRev;
 
-            std::unique_ptr<SelectionViewRAII> selectionView = assetSnapshot.getSelectionView();
-            const CadFaceSubObjectSelection*   faceSelection = nullptr;
-            if (selectionView)
+            if (needsRebuild)
             {
-                for (const auto& subObj : selectionView->get().getSubObjects())
+                lastColor             = resolvedColor;
+                lastSelectionRevision = currentSelectionRevision;
+
+                const CadFaceSubObjectSelection* faceSelection = nullptr;
+                if (const SelectionEntry* entry = selection.findEntry(assetId))
                 {
-                    if (auto cadFaceSub = dynamic_cast<const CadFaceSubObjectSelection*>(subObj.get()))
+                    for (const auto& subObj : entry->getSubObjects())
                     {
-                        faceSelection = cadFaceSub;
-                        break;
+                        if (auto cadFaceSub = dynamic_cast<const CadFaceSubObjectSelection*>(subObj.get()))
+                        {
+                            faceSelection = cadFaceSub;
+                            break;
+                        }
                     }
                 }
-            }
 
-            rebuildGeometry(cadAsset, faceSelection);
+                rebuildGeometry(*cadAsset, faceSelection);
 
-            if (surfaceVertexCount > 0)
-            {
-                surfaceVertexBuffer = renderer.getDevice().createVertexBuffer(surfaceVertexCount, sizeof(Vulcant::Toolkit::MeshVertex), false);
-                surfaceVertexBuffer->uploadToGPU(cachedSurfaceVertices.data(), surfaceVertexCount, 0);
-                uint32_t indirectCmd[4] = { surfaceVertexCount, 1u, 0u, 0u };
-                surfaceIndirectBuffer->uploadToGPU(indirectCmd, 1);
-            }
-            else
-            {
-                surfaceVertexBuffer.reset();
-            }
+                if (surfaceVertexCount > 0)
+                {
+                    surfaceVertexBuffer = renderer.getDevice().createVertexBuffer(surfaceVertexCount, sizeof(Vulcant::Toolkit::MeshVertex), false);
+                    surfaceVertexBuffer->uploadToGPU(cachedSurfaceVertices.data(), surfaceVertexCount, 0);
+                    uint32_t indirectCmd[4] = { surfaceVertexCount, 1u, 0u, 0u };
+                    surfaceIndirectBuffer->uploadToGPU(indirectCmd, 1);
+                }
+                else
+                {
+                    surfaceVertexBuffer.reset();
+                }
 
-            if (outlineVertexCount > 0)
-            {
-                outlineVertexBuffer = renderer.getDevice().createVertexBuffer(outlineVertexCount, sizeof(Vulcant::Toolkit::MeshVertex), false);
-                outlineVertexBuffer->uploadToGPU(cachedOutlineVertices.data(), outlineVertexCount, 0);
-                uint32_t indirectCmd[4] = { outlineVertexCount, 1u, 0u, 0u };
-                outlineIndirectBuffer->uploadToGPU(indirectCmd, 1);
-            }
-            else
-            {
-                outlineVertexBuffer.reset();
-            }
+                if (outlineVertexCount > 0)
+                {
+                    outlineVertexBuffer = renderer.getDevice().createVertexBuffer(outlineVertexCount, sizeof(Vulcant::Toolkit::MeshVertex), false);
+                    outlineVertexBuffer->uploadToGPU(cachedOutlineVertices.data(), outlineVertexCount, 0);
+                    uint32_t indirectCmd[4] = { outlineVertexCount, 1u, 0u, 0u };
+                    outlineIndirectBuffer->uploadToGPU(indirectCmd, 1);
+                }
+                else
+                {
+                    outlineVertexBuffer.reset();
+                }
 
-            dirty        = false;
-            lastRevision = assetSnapshot.getRevision();
+                dirty        = false;
+                lastRevision = cadAsset->getRevision();
+            }
         }
     }
 

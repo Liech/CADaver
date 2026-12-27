@@ -45,7 +45,7 @@ class TriangulationAssetRenderer : public AssetRenderer
     virtual ~TriangulationAssetRenderer();
 
     void setAsset(const CADacomb::GUID& assetId) override;
-    void render(Renderer& renderer, const AssetSnapshot& assetSnapshot, const ProjectSnapshot& projectSnapshot, const Vulcant::Toolkit::SceneData& sceneData) override;
+    void render(Renderer& renderer, const ProjectReadView& readView, const Selection& selection, const Preferences& preferences, const Vulcant::Toolkit::SceneData& sceneData) override;
     void renderSelectionMask(Renderer& renderer, Vulcant::VulcantImage& maskImage, const Vulcant::Toolkit::SceneData& sceneData) override;
 
   private:
@@ -53,15 +53,15 @@ class TriangulationAssetRenderer : public AssetRenderer
     void                        ensureModulePipeline(Renderer& renderer, TriangulationSurfaceModule& module);
     void                        ensureSelectionMaskPipeline(Renderer& renderer, Vulcant::VulcantImage& maskImage);
     void                        invalidatePipelines();
-    TriangulationSurfaceModule* resolveAndUpdateActiveModule(Renderer& renderer, const AssetSnapshot& assetSnapshot, const ProjectSnapshot& projectSnapshot);
-    CADacomb::GUID              resolveActiveAnimationGuid(const ProjectSnapshot& projectSnapshot) const;
-    void                        rebuildVerticesAtTime(const TriangulationAsset&          triAsset,
+    TriangulationSurfaceModule* resolveAndUpdateActiveModule(Renderer& renderer, const ProjectReadView& readView);
+    CADacomb::GUID              resolveActiveAnimationGuid(const ProjectReadView& readView) const;
+    void                        rebuildVerticesAtTime(const TriangulationAsset&            triAsset,
                                                       const TriangulationSkinningResource* skinning,
-                                                      const SkeletonAsset*               skeleton,
-                                                      const AnimationResource*           activeAnimation,
-                                                      double                             animationTime,
-                                                      const TriangleSubObjectSelection*  triangleSelection);
-    void renderSkeletonOverlay(Renderer& renderer, const ProjectSnapshot& projectSnapshot, const Vulcant::Toolkit::SceneData& sceneData, const CADacomb::GUID& activeAnimGuid, double currentTime);
+                                                      const SkeletonAsset*                 skeleton,
+                                                      const AnimationResource*             activeAnimation,
+                                                      double                               animationTime,
+                                                      const TriangleSubObjectSelection*    triangleSelection);
+    void renderSkeletonOverlay(Renderer& renderer, const ProjectReadView& readView, const Vulcant::Toolkit::SceneData& sceneData, const CADacomb::GUID& activeAnimGuid, double currentTime);
 
     CADacomb::GUID                                                          assetId;
     glm::dmat4                                                              uploadedWorldTransform = glm::dmat4(1.0);

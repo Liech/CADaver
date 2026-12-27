@@ -64,6 +64,16 @@ std::unique_ptr<ProjectReadView> GatedDatabase::getReadView() const
     return std::make_unique<ProjectReadView>(database.getProject(), exclusiveLockedAssets, database.getCurrentTime(), stateRevision, topologyRevision, transformRevision);
 }
 
+const Selection& GatedDatabase::getSelection() const
+{
+    return database.getSelection();
+}
+
+const Preferences& GatedDatabase::getPreferences() const
+{
+    return database.getPreferences();
+}
+
 CommandFactory& GatedDatabase::getCommandFactory()
 {
     return commandFactory;

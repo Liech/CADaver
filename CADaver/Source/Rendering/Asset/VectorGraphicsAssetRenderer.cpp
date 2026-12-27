@@ -1,13 +1,11 @@
 ﻿#include "Rendering/Asset/VectorGraphicsAssetRenderer.h"
 
-#include "CADacomb/Texture/Texture.h"
 #include "CADacomb/Geometry/VectorGraphics/Rasterizer/VectorGraphicsRasterizer.h"
+#include "CADacomb/Texture/Texture.h"
 #include "CADacombRender/Texture/TextureImageConverter.h"
-#include "Resources/VectorGraphics/VectorGraphicsAsset.h"
-#include "Core/BulkView/BulkViewRAII.h"
-#include "CADaverClient/Snapshot/AssetSnapshot.h"
-#include "CADaverClient/Snapshot/ProjectSnapshot.h"
+#include "Core/Execution/ProjectReadView.h"
 #include "Rendering/Renderer.h"
+#include "Resources/VectorGraphics/VectorGraphicsAsset.h"
 #include "Texture/TextureQuad_frag.h"
 #include "Texture/TextureQuad_vert.h"
 #include "Vulcant/Interface/Graphic/VulcantCullMode.h"
@@ -21,6 +19,7 @@
 #include "Vulcant/Interface/Resource/VulcantSet.h"
 #include "Vulcant/Interface/VulcantDevice.h"
 #include "Vulcant/Interface/VulcantShader.h"
+#include "Workspace/Selection/Selection.h"
 
 #include <algorithm>
 #include <cmath>
@@ -49,7 +48,7 @@ void VectorGraphicsAssetRenderer::setAsset(const CADacomb::GUID& newAssetId)
     dirty                 = true;
 }
 
-void VectorGraphicsAssetRenderer::render(Renderer& renderer, const AssetSnapshot& assetSnapshot, const ProjectSnapshot& projectSnapshot, const Vulcant::Toolkit::SceneData& sceneData)
+void VectorGraphicsAssetRenderer::render(Renderer& renderer, const ProjectReadView& readView, const Selection& selection, const Preferences&, const Vulcant::Toolkit::SceneData& sceneData)
 {
     if (assetId.isEmpty())
     {
@@ -61,30 +60,27 @@ void VectorGraphicsAssetRenderer::render(Renderer& renderer, const AssetSnapshot
         initializeResources(renderer);
     }
 
-    size_t currentStateRev = projectSnapshot.getStateRevision();
-    bool   needsUpload     = dirty || assetSnapshot.getRevision() != lastRevision;
-    bool   needsTransform  = currentStateRev != lastTransformStateRev;
-    if (needsUpload || needsTransform)
+    if (const auto* vectorAsset = dynamic_cast<const VectorGraphicsAsset*>(readView.tryGetAsset(assetId)))
     {
-        std::unique_ptr<BulkViewRAII> view = assetSnapshot.getBulkView();
-        if (!view || !view->isType<VectorGraphicsAsset>())
+        size_t currentTransformRev = readView.getTransformRevision();
+        bool   needsUpload         = dirty || vectorAsset->getRevision() != lastRevision;
+        bool   needsTransform      = currentTransformRev != lastTransformStateRev;
+        if (needsUpload || needsTransform)
         {
-            return;
-        }
-        const VectorGraphicsAsset& vectorAsset = view->get<VectorGraphicsAsset>();
-        uploadedWorldTransform                 = vectorAsset.getWorldTransform();
-        lastTransformStateRev                  = currentStateRev;
-        hasRenderableContent                   = !vectorAsset.getVectorGraphics().isEmpty() || vectorAsset.getVectorGraphics().hasViewBox();
+            uploadedWorldTransform = vectorAsset->getWorldTransform();
+            lastTransformStateRev  = currentTransformRev;
+            hasRenderableContent   = !vectorAsset->getVectorGraphics().isEmpty() || vectorAsset->getVectorGraphics().hasViewBox();
 
-        if (needsUpload)
-        {
-            if (hasRenderableContent)
+            if (needsUpload)
             {
-                uploadQuadVertices(vectorAsset);
-                uploadRasterizedImage(renderer, vectorAsset);
+                if (hasRenderableContent)
+                {
+                    uploadQuadVertices(*vectorAsset);
+                    uploadRasterizedImage(renderer, *vectorAsset);
+                }
+                lastRevision = vectorAsset->getRevision();
+                dirty        = false;
             }
-            lastRevision = assetSnapshot.getRevision();
-            dirty        = false;
         }
     }
 
@@ -108,7 +104,7 @@ void VectorGraphicsAssetRenderer::render(Renderer& renderer, const AssetSnapshot
     sceneDataUbo->uploadToGPU(&sceneData, 1);
 
     quadParams.params.wireframeColor = glm::vec4(1.0f, 0.65f, 0.1f, 1.0f);
-    quadParams.params.wireframeMode  = assetSnapshot.isSelected() ? 1 : 0;
+    quadParams.params.wireframeMode  = selection.isSelected(assetId) ? 1 : 0;
     quadParams.setTransformation(uploadedWorldTransform);
     quadParamsUbo->uploadToGPU(&quadParams, 1);
 

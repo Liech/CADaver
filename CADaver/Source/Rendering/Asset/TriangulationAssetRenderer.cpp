@@ -5,10 +5,8 @@
 #include "Animation/Skinning/TriangulationSkinningResource.h"
 #include "CADacomb/Geometry/Triangle/Triangulation.h"
 #include "CADacomb/Simulation/Animation/Skeleton/SkeletonPose.h"
-#include "Core/BulkView/BulkViewRAII.h"
-#include "Core/BulkView/SelectionViewRAII.h"
-#include "CADaverClient/Snapshot/AssetSnapshot.h"
-#include "CADaverClient/Snapshot/ProjectSnapshot.h"
+#include "Core/Database/Project.h"
+#include "Core/Execution/ProjectReadView.h"
 #include "Geometry/Triangulation/Attributes/FaceValuesResource.h"
 #include "Geometry/Triangulation/Attributes/UVResource.h"
 #include "Geometry/Triangulation/TriangleSubObjectSelection.h"
@@ -21,8 +19,6 @@
 #include "Rendering/Triangulation/TriangulationSurfaceModule.h"
 #include "Resources/Material/MaterialResource.h"
 #include "Resources/Texture/TextureResource.h"
-#include "Workspace/Preferences/RenderPreferences.h"
-#include "Workspace/Selection/SelectionEntry.h"
 #include "Selection/SelectionMask_frag.h"
 #include "Triangulation/Triangulation_vert.h"
 #include "Vulcant/Interface/Graphic/VulcantGraphicCommand.h"
@@ -34,6 +30,10 @@
 #include "Vulcant/Interface/Resource/VulcantSet.h"
 #include "Vulcant/Interface/VulcantDevice.h"
 #include "Vulcant/Interface/VulcantShader.h"
+#include "Workspace/Preferences/Preferences.h"
+#include "Workspace/Preferences/RenderPreferences.h"
+#include "Workspace/Selection/Selection.h"
+#include "Workspace/Selection/SelectionEntry.h"
 
 TriangulationAssetRenderer::TriangulationAssetRenderer()
 {
@@ -69,30 +69,31 @@ void TriangulationAssetRenderer::setAsset(const CADacomb::GUID& newAssetId)
     dirty                 = true;
 }
 
-CADacomb::GUID TriangulationAssetRenderer::resolveActiveAnimationGuid(const ProjectSnapshot& projectSnapshot) const
+CADacomb::GUID TriangulationAssetRenderer::resolveActiveAnimationGuid(const ProjectReadView& readView) const
 {
     if (assetId.isEmpty())
     {
         return CADacomb::GUID();
     }
 
-    std::optional<AssetSnapshot> skinningSnap = projectSnapshot.findLinkedAsset(assetId, "Skinning");
-    if (!skinningSnap.has_value())
+    const Project&               project      = readView.getProject();
+    std::shared_ptr<const Asset> skinningLink = project.getLinkedAsset(assetId, "Skinning");
+    if (!skinningLink)
     {
         return CADacomb::GUID();
     }
 
-    std::optional<AssetSnapshot> skeletonSnap = projectSnapshot.findLinkedAsset(skinningSnap->getId(), "Skeleton");
-    if (!skeletonSnap.has_value())
+    std::shared_ptr<const Asset> skeletonLink = project.getLinkedAsset(skinningLink->getId(), "Skeleton");
+    if (!skeletonLink)
     {
         return CADacomb::GUID();
     }
 
-    for (const AssetSnapshot& animSnap : projectSnapshot.findLinkedAssets(skeletonSnap->getId(), "Animation"))
+    for (const std::shared_ptr<const Asset>& animLink : project.getLinkedAssets(skeletonLink->getId(), "Animation"))
     {
-        if (animSnap.isVisible())
+        if (animLink && animLink->getVisible())
         {
-            return animSnap.getId();
+            return animLink->getId();
         }
     }
 
@@ -271,36 +272,32 @@ void TriangulationAssetRenderer::ensureModulePipeline(Renderer& renderer, Triang
     }
 }
 
-TriangulationSurfaceModule* TriangulationAssetRenderer::resolveAndUpdateActiveModule(Renderer& renderer, const AssetSnapshot& assetSnapshot, const ProjectSnapshot& projectSnapshot)
+TriangulationSurfaceModule* TriangulationAssetRenderer::resolveAndUpdateActiveModule(Renderer& renderer, const ProjectReadView& readView)
 {
-    size_t currentStateRev = projectSnapshot.getStateRevision();
+    size_t currentStateRev = readView.getStateRevision();
     if (lastActiveModule && currentStateRev == lastModuleStateRev)
     {
         return lastActiveModule;
     }
 
-    lastModuleStateRev = currentStateRev;
-
-    std::unique_ptr<BulkViewRAII> assetView = assetSnapshot.getBulkView();
-    if (!assetView || !assetView->isType<TriangulationAsset>())
+    const auto* triAsset = dynamic_cast<const TriangulationAsset*>(readView.tryGetAsset(assetId));
+    if (!triAsset)
     {
-        lastActiveModule = surfaceModules.front().get();
-        return lastActiveModule;
+        return lastActiveModule ? lastActiveModule : surfaceModules.front().get();
     }
-    const TriangulationAsset& triAsset = assetView->get<TriangulationAsset>();
 
-    std::optional<AssetSnapshot> faceValuesSnap = projectSnapshot.findLinkedAsset(assetId, "FaceValues");
-    if (faceValuesSnap.has_value() && faceValuesSnap->isVisible())
+    lastModuleStateRev     = currentStateRev;
+    const Project& project = readView.getProject();
+
+    if (std::shared_ptr<const Asset> faceValuesLink = project.getLinkedAsset(assetId, "FaceValues"))
     {
-        std::unique_ptr<BulkViewRAII> faceValuesView = faceValuesSnap->getBulkView();
-        if (faceValuesView && faceValuesView->isType<FaceValuesResource>())
+        if (const auto* faceValues = dynamic_cast<const FaceValuesResource*>(readView.tryGetAsset(faceValuesLink->getId())); faceValues && faceValues->getVisible())
         {
-            const FaceValuesResource& faceValues = faceValuesView->get<FaceValuesResource>();
             for (const auto& module : surfaceModules)
             {
-                if (module->isCompatible(faceValues.getType()))
+                if (module->isCompatible(faceValues->getType()))
                 {
-                    module->update(renderer.getDevice(), triAsset, &faceValues);
+                    module->update(renderer.getDevice(), *triAsset, faceValues);
                     lastActiveModule = module.get();
                     return lastActiveModule;
                 }
@@ -308,38 +305,33 @@ TriangulationSurfaceModule* TriangulationAssetRenderer::resolveAndUpdateActiveMo
         }
     }
 
-    std::optional<AssetSnapshot> uvSnap  = projectSnapshot.findLinkedAsset(assetId, "UV");
-    std::optional<AssetSnapshot> texSnap = projectSnapshot.findLinkedAsset(assetId, "Texture");
-    if (uvSnap.has_value() && uvSnap->isVisible() && texSnap.has_value() && texSnap->isVisible())
+    std::shared_ptr<const Asset> uvLink  = project.getLinkedAsset(assetId, "UV");
+    std::shared_ptr<const Asset> texLink = project.getLinkedAsset(assetId, "Texture");
+    if (uvLink && texLink)
     {
-        std::unique_ptr<BulkViewRAII> uvView  = uvSnap->getBulkView();
-        std::unique_ptr<BulkViewRAII> texView = texSnap->getBulkView();
-        if (uvView && uvView->isType<UVResource>() && texView && texView->isType<TextureResource>())
+        const auto* uvRes  = dynamic_cast<const UVResource*>(readView.tryGetAsset(uvLink->getId()));
+        const auto* texRes = dynamic_cast<const TextureResource*>(readView.tryGetAsset(texLink->getId()));
+        if (uvRes && uvRes->getVisible() && texRes && texRes->getVisible() && uvRes->getUVs().getCornerCount() > 0 && !texRes->getTexture().isEmpty())
         {
-            const UVResource&      uvRes  = uvView->get<UVResource>();
-            const TextureResource& texRes = texView->get<TextureResource>();
-            if (uvRes.getUVs().getCornerCount() > 0 && !texRes.getTexture().isEmpty())
+            for (const auto& module : surfaceModules)
             {
-                for (const auto& module : surfaceModules)
+                auto* texturedModule = dynamic_cast<TexturedSurfaceModule*>(module.get());
+                if (texturedModule)
                 {
-                    auto* texturedModule = dynamic_cast<TexturedSurfaceModule*>(module.get());
-                    if (texturedModule)
-                    {
-                        texturedModule->updateTextured(renderer.getDevice(), triAsset, uvRes, texRes);
-                        lastActiveModule = texturedModule;
-                        return lastActiveModule;
-                    }
+                    texturedModule->updateTextured(renderer.getDevice(), *triAsset, *uvRes, *texRes);
+                    lastActiveModule = texturedModule;
+                    return lastActiveModule;
                 }
             }
         }
     }
 
-    surfaceModules.front()->update(renderer.getDevice(), triAsset, nullptr);
+    surfaceModules.front()->update(renderer.getDevice(), *triAsset, nullptr);
     lastActiveModule = surfaceModules.front().get();
     return lastActiveModule;
 }
 
-void TriangulationAssetRenderer::render(Renderer& renderer, const AssetSnapshot& assetSnapshot, const ProjectSnapshot& projectSnapshot, const Vulcant::Toolkit::SceneData& sceneData)
+void TriangulationAssetRenderer::render(Renderer& renderer, const ProjectReadView& readView, const Selection& selection, const Preferences& preferences, const Vulcant::Toolkit::SceneData& sceneData)
 {
     if (assetId.isEmpty())
     {
@@ -352,7 +344,7 @@ void TriangulationAssetRenderer::render(Renderer& renderer, const AssetSnapshot&
         dirty = true;
     }
 
-    const RenderPreferences& renderPreferences = projectSnapshot.getPreferences().getRenderPreferences();
+    const RenderPreferences& renderPreferences = preferences.getRenderPreferences();
 
     const Vulcant::VulcantImage* targetColor = &renderer.getColor();
     glm::ivec2                   targetRes   = targetColor->getResolution();
@@ -371,120 +363,95 @@ void TriangulationAssetRenderer::render(Renderer& renderer, const AssetSnapshot&
         drawCmd = renderer.getDevice().createGraphicCommand();
     }
 
-    size_t         currentStateRev          = projectSnapshot.getStateRevision();
-    size_t         currentSelectionRevision = projectSnapshot.getSelectionRevision();
-    CADacomb::GUID activeAnimGuid           = resolveActiveAnimationGuid(projectSnapshot);
-    bool           hasActiveAnimation       = !activeAnimGuid.isEmpty();
-    double         currentTime              = hasActiveAnimation ? projectSnapshot.getCurrentTime() : 0.0;
-    bool           animationChanged         = (activeAnimGuid != lastAnimationGuid) || (hasActiveAnimation && currentTime != lastAnimationTime);
-    bool           needsRebuild             = dirty || assetSnapshot.getRevision() != lastRevision || currentSelectionRevision != lastSelectionRevision || animationChanged || !vertexBuffer;
-    bool           needsTransform           = currentStateRev != lastTransformStateRev;
+    CADacomb::GUID activeAnimGuid     = resolveActiveAnimationGuid(readView);
+    bool           hasActiveAnimation = !activeAnimGuid.isEmpty();
+    double         currentTime        = hasActiveAnimation ? readView.getCurrentTime() : 0.0;
 
-    if (needsRebuild || needsTransform)
+    if (const auto* triAsset = dynamic_cast<const TriangulationAsset*>(readView.tryGetAsset(assetId)))
     {
-        glm::vec3 resolvedColor(0.75f, 0.78f, 0.82f);
-        if (std::optional<AssetSnapshot> materialSnap = projectSnapshot.findLinkedAsset(assetId, "Material"); materialSnap.has_value())
+        const Project& project = readView.getProject();
+        glm::vec3      resolvedColor(0.75f, 0.78f, 0.82f);
+        if (std::shared_ptr<const Asset> linkedMat = project.getLinkedAsset(assetId, "Material"))
         {
-            std::unique_ptr<BulkViewRAII> materialView = materialSnap->getBulkView();
-            if (materialView && materialView->isType<MaterialResource>())
+            if (const auto* material = dynamic_cast<const MaterialResource*>(readView.tryGetAsset(linkedMat->getId())))
             {
-                resolvedColor = materialView->get<MaterialResource>().getColor();
+                resolvedColor = material->getColor();
             }
         }
 
-        std::unique_ptr<BulkViewRAII> assetView = assetSnapshot.getBulkView();
-        if (!assetView || !assetView->isType<TriangulationAsset>())
+        size_t currentTransformRev      = readView.getTransformRevision();
+        size_t currentSelectionRevision = selection.getRevision();
+        bool   animationChanged         = (activeAnimGuid != lastAnimationGuid) || (hasActiveAnimation && currentTime != lastAnimationTime);
+        bool   needsRebuild = dirty || triAsset->getRevision() != lastRevision || currentSelectionRevision != lastSelectionRevision || animationChanged || !vertexBuffer || lastColor != resolvedColor;
+        bool   needsTransform = currentTransformRev != lastTransformStateRev;
+
+        if (needsRebuild || needsTransform)
         {
-            return;
-        }
-        const TriangulationAsset& triAsset = assetView->get<TriangulationAsset>();
-        uploadedWorldTransform             = triAsset.getWorldTransform();
-        lastTransformStateRev              = currentStateRev;
+            uploadedWorldTransform = triAsset->getWorldTransform();
+            lastTransformStateRev  = currentTransformRev;
 
-        if (needsRebuild || lastColor != resolvedColor)
-        {
-            lastColor             = resolvedColor;
-            lastSelectionRevision = currentSelectionRevision;
-            lastAnimationGuid     = activeAnimGuid;
-            lastAnimationTime     = currentTime;
-
-            std::unique_ptr<BulkViewRAII> skinningView;
-            std::unique_ptr<BulkViewRAII> skeletonView;
-            std::unique_ptr<BulkViewRAII> animationView;
-
-            const TriangulationSkinningResource* skinningPtr = nullptr;
-            const SkeletonAsset*                 skeletonPtr = nullptr;
-            const AnimationResource*             animPtr     = nullptr;
-
-            std::optional<AssetSnapshot> skinningSnap = projectSnapshot.findLinkedAsset(assetId, "Skinning");
-            if (skinningSnap.has_value())
+            if (needsRebuild)
             {
-                skinningView = skinningSnap->getBulkView();
-                if (skinningView && skinningView->isType<TriangulationSkinningResource>())
+                lastColor             = resolvedColor;
+                lastSelectionRevision = currentSelectionRevision;
+                lastAnimationGuid     = activeAnimGuid;
+                lastAnimationTime     = currentTime;
+
+                const TriangulationSkinningResource* skinningPtr = nullptr;
+                const SkeletonAsset*                 skeletonPtr = nullptr;
+                const AnimationResource*             animPtr     = nullptr;
+
+                if (std::shared_ptr<const Asset> skinningLink = project.getLinkedAsset(assetId, "Skinning"))
                 {
-                    skinningPtr = &skinningView->get<TriangulationSkinningResource>();
-                }
-                std::optional<AssetSnapshot> skeletonSnap = projectSnapshot.findLinkedAsset(skinningSnap->getId(), "Skeleton");
-                if (skeletonSnap.has_value())
-                {
-                    skeletonView = skeletonSnap->getBulkView();
-                    if (skeletonView && skeletonView->isType<SkeletonAsset>())
+                    skinningPtr = dynamic_cast<const TriangulationSkinningResource*>(readView.tryGetAsset(skinningLink->getId()));
+                    if (std::shared_ptr<const Asset> skeletonLink = project.getLinkedAsset(skinningLink->getId(), "Skeleton"))
                     {
-                        skeletonPtr = &skeletonView->get<SkeletonAsset>();
+                        skeletonPtr = dynamic_cast<const SkeletonAsset*>(readView.tryGetAsset(skeletonLink->getId()));
                     }
                 }
-            }
 
-            if (hasActiveAnimation)
-            {
-                std::optional<AssetSnapshot> animSnap = projectSnapshot.findAsset(activeAnimGuid);
-                if (animSnap.has_value())
+                if (hasActiveAnimation)
                 {
-                    animationView = animSnap->getBulkView();
-                    if (animationView && animationView->isType<AnimationResource>())
+                    animPtr = dynamic_cast<const AnimationResource*>(readView.tryGetAsset(activeAnimGuid));
+                }
+
+                const TriangleSubObjectSelection* triangleSelection = nullptr;
+                if (const SelectionEntry* entry = selection.findEntry(assetId))
+                {
+                    for (const auto& subObj : entry->getSubObjects())
                     {
-                        animPtr = &animationView->get<AnimationResource>();
+                        if (auto triSub = dynamic_cast<const TriangleSubObjectSelection*>(subObj.get()))
+                        {
+                            triangleSelection = triSub;
+                            break;
+                        }
                     }
                 }
-            }
 
-            std::unique_ptr<SelectionViewRAII> selectionView     = assetSnapshot.getSelectionView();
-            const TriangleSubObjectSelection*  triangleSelection = nullptr;
-            if (selectionView)
-            {
-                for (const auto& subObj : selectionView->get().getSubObjects())
+                rebuildVerticesAtTime(*triAsset, skinningPtr, skeletonPtr, animPtr, currentTime, triangleSelection);
+                if (vertexCount > 0)
                 {
-                    if (auto triSub = dynamic_cast<const TriangleSubObjectSelection*>(subObj.get()))
+                    if (drawCmd)
                     {
-                        triangleSelection = triSub;
-                        break;
+                        drawCmd->wait();
                     }
+                    if (!vertexBuffer || vertexCount > vertexBufferCapacity)
+                    {
+                        vertexBufferCapacity = vertexCount;
+                        vertexBuffer         = renderer.getDevice().createVertexBuffer(vertexBufferCapacity, sizeof(Vulcant::Toolkit::MeshVertex), false);
+                    }
+                    vertexBuffer->uploadToGPU(cachedVertices.data(), vertexCount, 0);
+                    uint32_t indirectCmd[4] = { vertexCount, 1u, 0u, 0u };
+                    indirectBuffer->uploadToGPU(indirectCmd, 1);
                 }
-            }
-
-            rebuildVerticesAtTime(triAsset, skinningPtr, skeletonPtr, animPtr, currentTime, triangleSelection);
-            if (vertexCount > 0)
-            {
-                if (drawCmd)
+                else
                 {
-                    drawCmd->wait();
+                    vertexBuffer.reset();
+                    vertexBufferCapacity = 0;
                 }
-                if (!vertexBuffer || vertexCount > vertexBufferCapacity)
-                {
-                    vertexBufferCapacity = vertexCount;
-                    vertexBuffer         = renderer.getDevice().createVertexBuffer(vertexBufferCapacity, sizeof(Vulcant::Toolkit::MeshVertex), false);
-                }
-                vertexBuffer->uploadToGPU(cachedVertices.data(), vertexCount, 0);
-                uint32_t indirectCmd[4] = { vertexCount, 1u, 0u, 0u };
-                indirectBuffer->uploadToGPU(indirectCmd, 1);
+                dirty        = false;
+                lastRevision = triAsset->getRevision();
             }
-            else
-            {
-                vertexBuffer.reset();
-                vertexBufferCapacity = 0;
-            }
-            dirty        = false;
-            lastRevision = assetSnapshot.getRevision();
         }
     }
 
@@ -500,7 +467,7 @@ void TriangulationAssetRenderer::render(Renderer& renderer, const AssetSnapshot&
         return;
     }
 
-    TriangulationSurfaceModule* activeModule = resolveAndUpdateActiveModule(renderer, assetSnapshot, projectSnapshot);
+    TriangulationSurfaceModule* activeModule = resolveAndUpdateActiveModule(renderer, readView);
     if (auto* texturedModule = dynamic_cast<TexturedSurfaceModule*>(activeModule))
     {
         if (texturedModule->consumeResourcesChanged())
@@ -525,7 +492,7 @@ void TriangulationAssetRenderer::render(Renderer& renderer, const AssetSnapshot&
     drawCmd->runAsync();
     drawCmd->wait();
 
-    renderSkeletonOverlay(renderer, projectSnapshot, sceneData, activeAnimGuid, currentTime);
+    renderSkeletonOverlay(renderer, readView, sceneData, activeAnimGuid, currentTime);
 }
 
 void TriangulationAssetRenderer::renderSelectionMask(Renderer& renderer, Vulcant::VulcantImage& maskImage, const Vulcant::Toolkit::SceneData& sceneData)
@@ -559,43 +526,38 @@ void TriangulationAssetRenderer::renderSelectionMask(Renderer& renderer, Vulcant
 }
 
 void TriangulationAssetRenderer::renderSkeletonOverlay(Renderer&                          renderer,
-                                                       const ProjectSnapshot&             projectSnapshot,
+                                                       const ProjectReadView&             readView,
                                                        const Vulcant::Toolkit::SceneData& sceneData,
                                                        const CADacomb::GUID&              activeAnimGuid,
                                                        double                             currentTime)
 {
-    std::optional<AssetSnapshot> skinningSnap = projectSnapshot.findLinkedAsset(assetId, "Skinning");
-    if (!skinningSnap.has_value())
+    const Project&               project      = readView.getProject();
+    std::shared_ptr<const Asset> skinningLink = project.getLinkedAsset(assetId, "Skinning");
+    if (!skinningLink)
     {
         return;
     }
 
-    std::optional<AssetSnapshot> skeletonSnap = projectSnapshot.findLinkedAsset(skinningSnap->getId(), "Skeleton");
-    if (!skeletonSnap.has_value() || !skeletonSnap->isVisible())
+    std::shared_ptr<const Asset> skeletonLink = project.getLinkedAsset(skinningLink->getId(), "Skeleton");
+    if (!skeletonLink)
     {
         return;
     }
 
-    std::unique_ptr<BulkViewRAII> skeletonView = skeletonSnap->getBulkView();
-    if (!skeletonView || !skeletonView->isType<SkeletonAsset>())
+    const auto* skeletonAsset = dynamic_cast<const SkeletonAsset*>(readView.tryGetAsset(skeletonLink->getId()));
+    if (!skeletonAsset || !skeletonAsset->getVisible())
     {
         return;
     }
 
-    const auto& skeleton = skeletonView->get<SkeletonAsset>().getSkeleton();
+    const auto& skeleton = skeletonAsset->getSkeleton();
     auto        pose     = skeleton.createRestPose();
 
     if (!activeAnimGuid.isEmpty())
     {
-        std::optional<AssetSnapshot> animSnap = projectSnapshot.findAsset(activeAnimGuid);
-        if (animSnap.has_value())
+        if (const auto* anim = dynamic_cast<const AnimationResource*>(readView.tryGetAsset(activeAnimGuid)))
         {
-            std::unique_ptr<BulkViewRAII> animView = animSnap->getBulkView();
-            if (animView && animView->isType<AnimationResource>())
-            {
-                const AnimationResource& anim = animView->get<AnimationResource>();
-                pose                          = anim.getClip().evaluate(skeleton, currentTime, anim.isLooping());
-            }
+            pose = anim->getClip().evaluate(skeleton, currentTime, anim->isLooping());
         }
     }
 

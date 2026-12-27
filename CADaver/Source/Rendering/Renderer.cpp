@@ -3,12 +3,11 @@
 #include "AdaptiveSdfTarget.h"
 #include "AssetRenderFactory.h"
 #include "AssetRenderer.h"
-#include "Vulcant/Toolkit/Renderer/MeshRenderer.h"
-#include "Vulcant/Toolkit/SceneData.h"
-#include "Core/BulkView/BulkViewRAII.h"
-#include "Core/BulkView/SelectionViewRAII.h"
-#include "CADaverClient/Snapshot/AssetSnapshot.h"
-#include "CADaverClient/Snapshot/ProjectSnapshot.h"
+#include "CADacomb/Scene/SceneGraph/SceneGraph.h"
+#include "Core/Database/Asset.h"
+#include "Core/Database/Project.h"
+#include "Core/Execution/LockedAssetMetadata.h"
+#include "Core/Execution/ProjectReadView.h"
 #include "Rendering/Overlay/CadExtrudePreviewRenderer.h"
 #include "Rendering/Overlay/CadExtrudePreviewState.h"
 #include "Rendering/Overlay/SelectionOutlineRenderer.h"
@@ -17,9 +16,14 @@
 #include "Vulcant/Interface/VulcantDevice.h"
 #include "Vulcant/Interface/VulcantUi.h"
 #include "Vulcant/Interface/VulcantWindow.h"
+#include "Vulcant/Toolkit/Renderer/MeshRenderer.h"
+#include "Vulcant/Toolkit/SceneData.h"
+#include "Workspace/Preferences/Preferences.h"
+#include "Workspace/Selection/Selection.h"
 
 #include <cassert>
 #include <imgui.h>
+
 #include <ImGuizmo.h>
 
 Renderer::Renderer(Vulcant::VulcantDevice& device, Vulcant::VulcantWindow& window, const glm::ivec2& resolution)
@@ -94,22 +98,37 @@ void Renderer::setResolution(const glm::ivec2& newResolution)
     recordUiCommand();
 }
 
-void Renderer::render(const Vulcant::Toolkit::SceneData& sceneData, const ProjectSnapshot& projectSnapshot)
+void Renderer::render(const Vulcant::Toolkit::SceneData& sceneData, const ProjectReadView& readView, const Selection& selection, const Preferences& preferences)
 {
     if (adaptiveSdfTarget)
     {
-        adaptiveSdfTarget->beginFrame(sceneData, projectSnapshot.getStateRevision(), resolution);
+        adaptiveSdfTarget->beginFrame(sceneData, readView.getStateRevision(), resolution);
     }
 
-    clear(projectSnapshot);
+    clear(preferences);
 
-    pruneRenderers(projectSnapshot);
+    pruneRenderers(readView);
 
-    for (const AssetSnapshot& assetSnapshot : projectSnapshot.getAssets(projectSnapshot.getRootNodeId(), true))
+    const Project&                                          project = readView.getProject();
+    std::shared_ptr<const CADacomb::SceneGraph::SceneGraph> graph   = project.getSceneGraph().lock();
+    if (graph)
     {
-        if (assetSnapshot.isVisible())
+        for (const CADacomb::GUID& assetId : graph->getAssets(project.getRootAssetId(), true))
         {
-            renderAsset(assetSnapshot, projectSnapshot, sceneData);
+            if (const Asset* asset = readView.tryGetAsset(assetId))
+            {
+                if (asset->getVisible())
+                {
+                    renderAsset(assetId, asset->getType(), readView, selection, preferences, sceneData);
+                }
+            }
+            else if (const LockedAssetMetadata* meta = readView.findLockedMetadata(assetId))
+            {
+                if (meta->isVisible())
+                {
+                    renderAsset(assetId, meta->getType(), readView, selection, preferences, sceneData);
+                }
+            }
         }
     }
 
@@ -118,40 +137,47 @@ void Renderer::render(const Vulcant::Toolkit::SceneData& sceneData, const Projec
         adaptiveSdfTarget->compositeIfUsed(*colorImage, *normalImage, *depthImage);
     }
 
-    renderSelectionOutlines(projectSnapshot, sceneData);
+    renderSelectionOutlines(readView, selection, sceneData);
 
     if (cadExtrudePreviewRenderer && cadExtrudePreviewState)
     {
-        cadExtrudePreviewRenderer->render(*this, projectSnapshot, *cadExtrudePreviewState, sceneData);
+        cadExtrudePreviewRenderer->render(*this, readView, *cadExtrudePreviewState, sceneData);
     }
 
     renderUi();
-
-    assert(!BulkViewRAII::isInUse());
-    assert(!SelectionViewRAII::isInUse());
 }
 
-void Renderer::renderSelectionOutlines(const ProjectSnapshot& projectSnapshot, const Vulcant::Toolkit::SceneData& sceneData)
+void Renderer::renderSelectionOutlines(const ProjectReadView& readView, const Selection& selection, const Vulcant::Toolkit::SceneData& sceneData)
 {
     if (!selectionOutlineRenderer || !colorImage || resolution.x <= 0 || resolution.y <= 0)
     {
         return;
     }
 
-    const std::vector<AssetSnapshot> selectedAssets = projectSnapshot.getSelectedAssets();
-    if (selectedAssets.empty())
+    const std::vector<SelectionEntry> selectedEntries = selection.getEntries();
+    if (selectedEntries.empty())
     {
         return;
     }
 
     std::vector<std::shared_ptr<AssetRenderer>> selectedRenderers;
-    for (const AssetSnapshot& assetSnapshot : selectedAssets)
+    for (const SelectionEntry& entry : selectedEntries)
     {
-        if (!assetSnapshot.isVisible())
+        const CADacomb::GUID& assetId = entry.getTargetGuid();
+        const Asset*          asset   = readView.tryGetAsset(assetId);
+        bool                  visible = asset ? asset->getVisible() : false;
+        if (!asset)
+        {
+            if (const LockedAssetMetadata* meta = readView.findLockedMetadata(assetId))
+            {
+                visible = meta->isVisible();
+            }
+        }
+        if (!visible)
         {
             continue;
         }
-        auto it = renderers.find(assetSnapshot.getId());
+        auto it = renderers.find(assetId);
         if (it != renderers.end() && it->second)
         {
             selectedRenderers.push_back(it->second);
@@ -175,39 +201,52 @@ void Renderer::renderSelectionOutlines(const ProjectSnapshot& projectSnapshot, c
     selectionOutlineRenderer->applyOutline(*colorImage);
 }
 
-void Renderer::clear(const ProjectSnapshot& projectSnapshot)
+void Renderer::clear(const Preferences& preferences)
 {
-    recordClearPass(projectSnapshot);
+    recordClearPass(preferences);
 }
 
-void Renderer::renderAsset(const AssetSnapshot& assetSnapshot, const ProjectSnapshot& projectSnapshot, const Vulcant::Toolkit::SceneData& sceneData)
+void Renderer::renderAsset(const CADacomb::GUID&              assetId,
+                           const std::string&                 assetType,
+                           const ProjectReadView&             readView,
+                           const Selection&                   selection,
+                           const Preferences&                 preferences,
+                           const Vulcant::Toolkit::SceneData& sceneData)
 {
-    const CADacomb::GUID& assetId = assetSnapshot.getId();
-    auto                  it      = renderers.find(assetId);
+    auto it = renderers.find(assetId);
     if (it == renderers.end())
     {
-        auto newRenderer = AssetRenderFactory::getInstance().create(assetSnapshot.getType());
+        auto newRenderer = AssetRenderFactory::getInstance().create(assetType);
         if (newRenderer)
         {
             newRenderer->setAsset(assetId);
             it                     = renderers.emplace(assetId, std::move(newRenderer)).first;
-            rendererTypes[assetId] = assetSnapshot.getType();
+            rendererTypes[assetId] = assetType;
         }
     }
 
     if (it != renderers.end() && it->second)
     {
-        it->second->render(*this, assetSnapshot, projectSnapshot, sceneData);
+        it->second->render(*this, readView, selection, preferences, sceneData);
     }
 }
 
-void Renderer::pruneRenderers(const ProjectSnapshot& projectSnapshot)
+void Renderer::pruneRenderers(const ProjectReadView& readView)
 {
     for (auto it = renderers.begin(); it != renderers.end();)
     {
-        std::optional<AssetSnapshot> activeAsset = projectSnapshot.findAsset(it->first);
-        auto                         cachedIt    = rendererTypes.find(it->first);
-        bool                         sameAsset   = activeAsset.has_value() && cachedIt != rendererTypes.end() && cachedIt->second == activeAsset->getType();
+        std::string activeType;
+        if (const Asset* asset = readView.tryGetAsset(it->first))
+        {
+            activeType = asset->getType();
+        }
+        else if (const LockedAssetMetadata* meta = readView.findLockedMetadata(it->first))
+        {
+            activeType = meta->getType();
+        }
+
+        auto cachedIt  = rendererTypes.find(it->first);
+        bool sameAsset = !activeType.empty() && cachedIt != rendererTypes.end() && cachedIt->second == activeType;
         if (!sameAsset)
         {
             rendererTypes.erase(it->first);
@@ -284,7 +323,7 @@ CadExtrudePreviewState& Renderer::getCadExtrudePreviewState()
     return *cadExtrudePreviewState;
 }
 
-void Renderer::recordClearPass(const ProjectSnapshot& projectSnapshot)
+void Renderer::recordClearPass(const Preferences& preferences)
 {
     if (!colorImage || !depthImage || !normalImage)
     {
@@ -314,7 +353,7 @@ void Renderer::recordClearPass(const ProjectSnapshot& projectSnapshot)
     }
 
     drawCmd->startRecord();
-    drawCmd->setClearColor(projectSnapshot.getPreferences().getUIPreferences().getBackgroundColor());
+    drawCmd->setClearColor(preferences.getUIPreferences().getBackgroundColor());
     clearRenderer->record(*drawCmd);
     drawCmd->endRecord();
     drawCmd->runAsync();

@@ -22,7 +22,7 @@ namespace Vulcant
 
 class CadAsset;
 class CadExtrudePreviewState;
-class ProjectSnapshot;
+class ProjectReadView;
 class Renderer;
 
 // Renders a real-time 3D mesh and wireframe preview for interactive CAD face extrusion.
@@ -32,7 +32,7 @@ class CadExtrudePreviewRenderer
     CadExtrudePreviewRenderer();
     virtual ~CadExtrudePreviewRenderer();
 
-    void render(Renderer& renderer, const ProjectSnapshot& projectSnapshot, CadExtrudePreviewState& state, const Vulcant::Toolkit::SceneData& sceneData);
+    void render(Renderer& renderer, const ProjectReadView& readView, CadExtrudePreviewState& state, const Vulcant::Toolkit::SceneData& sceneData);
     void invalidatePipelines();
 
   private:
@@ -65,9 +65,9 @@ class CadExtrudePreviewRenderer
     AssetMeshParams                                  meshParams{};
     glm::dmat4                                       uploadedWorldTransform = glm::dmat4(1.0);
     glm::ivec2                                       lastResolution         = glm::ivec2(0, 0);
-    size_t                                           lastTargetRevision  = std::numeric_limits<size_t>::max();
-    size_t                                           lastAssetRevision   = std::numeric_limits<size_t>::max();
-    size_t                                           lastPreviewRevision = std::numeric_limits<size_t>::max();
-    uint32_t                                         surfaceVertexCount  = 0;
-    uint32_t                                         outlineVertexCount  = 0;
+    size_t                                           lastTargetRevision     = std::numeric_limits<size_t>::max();
+    size_t                                           lastAssetRevision      = std::numeric_limits<size_t>::max();
+    size_t                                           lastPreviewRevision    = std::numeric_limits<size_t>::max();
+    uint32_t                                         surfaceVertexCount     = 0;
+    uint32_t                                         outlineVertexCount     = 0;
 };

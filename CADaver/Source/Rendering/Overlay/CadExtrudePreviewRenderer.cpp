@@ -1,25 +1,23 @@
 ﻿#include "Rendering/Overlay/CadExtrudePreviewRenderer.h"
 
+#include "CADacomb/Geometry/Triangle/Triangulation.h"
 #include "Cad/CadOutline_frag.h"
 #include "Cad/CadOutline_vert.h"
-#include "CADacomb/Geometry/Triangle/Triangulation.h"
-#include "Core/BulkView/BulkViewRAII.h"
-#include "CADaverClient/Snapshot/AssetSnapshot.h"
-#include "CADaverClient/Snapshot/ProjectSnapshot.h"
+#include "Core/Execution/ProjectReadView.h"
 #include "Geometry/Cad/CadAsset.h"
 #include "Rendering/Overlay/CadExtrudePreviewState.h"
 #include "Rendering/Renderer.h"
 #include "Triangulation/Triangulation_Default_frag.h"
 #include "Triangulation/Triangulation_vert.h"
-#include "Vulcant/Interface/Resource/VulcantBuffer.h"
 #include "Vulcant/Interface/Graphic/VulcantCullMode.h"
-#include "Vulcant/Interface/VulcantDevice.h"
 #include "Vulcant/Interface/Graphic/VulcantGraphicCommand.h"
 #include "Vulcant/Interface/Graphic/VulcantGraphicPipeline.h"
-#include "Vulcant/Interface/Resource/VulcantImage.h"
 #include "Vulcant/Interface/Graphic/VulcantRasterizationConfig.h"
+#include "Vulcant/Interface/Resource/VulcantBuffer.h"
+#include "Vulcant/Interface/Resource/VulcantImage.h"
 #include "Vulcant/Interface/Resource/VulcantResource.h"
 #include "Vulcant/Interface/Resource/VulcantSet.h"
+#include "Vulcant/Interface/VulcantDevice.h"
 #include "Vulcant/Interface/VulcantShader.h"
 
 #include <algorithm>
@@ -334,34 +332,30 @@ void CadExtrudePreviewRenderer::rebuildExtrudedGeometry(float distance)
     outlineVertexCount = static_cast<uint32_t>(cachedOutlineVertices.size());
 }
 
-void CadExtrudePreviewRenderer::render(Renderer& renderer, const ProjectSnapshot& projectSnapshot, CadExtrudePreviewState& state, const Vulcant::Toolkit::SceneData& sceneData)
+void CadExtrudePreviewRenderer::render(Renderer& renderer, const ProjectReadView& readView, CadExtrudePreviewState& state, const Vulcant::Toolkit::SceneData& sceneData)
 {
     if (!state.isActive())
     {
         return;
     }
 
-    const CADacomb::GUID&        assetGuid = state.getAssetGuid();
-    std::optional<AssetSnapshot> assetSnap = projectSnapshot.findAsset(assetGuid);
-    if (!assetSnap.has_value() || !assetSnap->isVisible())
+    const CADacomb::GUID& assetGuid = state.getAssetGuid();
+    const auto*           cadAsset  = dynamic_cast<const CadAsset*>(readView.tryGetAsset(assetGuid));
+    if (!cadAsset || !cadAsset->getVisible())
     {
-        state.clear();
+        if (!readView.isLockedExclusive(assetGuid))
+        {
+            state.clear();
+        }
         return;
     }
 
-    if (state.getTargetRevision() != lastTargetRevision || assetSnap->getRevision() != lastAssetRevision)
+    if (state.getTargetRevision() != lastTargetRevision || cadAsset->getRevision() != lastAssetRevision)
     {
-        std::unique_ptr<BulkViewRAII> view = assetSnap->getBulkView();
-        if (!view || !view->isType<CadAsset>())
-        {
-            state.clear();
-            return;
-        }
-        const CadAsset& cadAsset = view->get<CadAsset>();
-        uploadedWorldTransform   = cadAsset.getWorldTransform();
-        rebuildFaceCaches(cadAsset, state);
+        uploadedWorldTransform = cadAsset->getWorldTransform();
+        rebuildFaceCaches(*cadAsset, state);
         lastTargetRevision  = state.getTargetRevision();
-        lastAssetRevision   = assetSnap->getRevision();
+        lastAssetRevision   = cadAsset->getRevision();
         lastPreviewRevision = std::numeric_limits<size_t>::max();
     }
 

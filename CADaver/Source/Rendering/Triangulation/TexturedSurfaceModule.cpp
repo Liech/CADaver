@@ -2,15 +2,15 @@
 
 #include "CADacomb/Geometry/Triangle/Triangulation.h"
 #include "CADacombRender/Texture/TextureImageConverter.h"
-#include "Resources/Texture/TextureResource.h"
-#include "Geometry/Triangulation/TriangulationAsset.h"
 #include "Geometry/Triangulation/Attributes/UVResource.h"
+#include "Geometry/Triangulation/TriangulationAsset.h"
+#include "Resources/Texture/TextureResource.h"
 #include "Triangulation/Triangulation_Textured_frag.h"
 #include "Vulcant/Interface/Resource/VulcantBuffer.h"
-#include "Vulcant/Interface/VulcantDevice.h"
 #include "Vulcant/Interface/Resource/VulcantImage.h"
 #include "Vulcant/Interface/Resource/VulcantImageUsage.h"
 #include "Vulcant/Interface/Resource/VulcantResource.h"
+#include "Vulcant/Interface/VulcantDevice.h"
 
 #include <algorithm>
 #include <glm/glm.hpp>

@@ -28,11 +28,7 @@ namespace
     };
 
     const std::array<AdaptiveSdfTier, 5> kTiers = {
-        { { 1.00f, 1.00f, 1.00f },
-          { 0.70f, 0.85f, 1.50f },
-          { 0.50f, 0.70f, 2.20f },
-          { 0.35f, 0.55f, 3.00f },
-          { 0.25f, 0.45f, 4.00f } }
+        { { 1.00f, 1.00f, 1.00f }, { 0.70f, 0.85f, 1.50f }, { 0.50f, 0.70f, 2.20f }, { 0.35f, 0.55f, 3.00f }, { 0.25f, 0.45f, 4.00f } }
     };
 }
 
@@ -259,9 +255,8 @@ void AdaptiveSdfTarget::prepareLowResPass()
         return;
     }
 
-    float      scale     = getResolutionScale();
-    glm::ivec2 targetRes(std::max(1, static_cast<int>(std::lround(static_cast<float>(viewportRes.x) * scale))),
-                         std::max(1, static_cast<int>(std::lround(static_cast<float>(viewportRes.y) * scale))));
+    float      scale = getResolutionScale();
+    glm::ivec2 targetRes(std::max(1, static_cast<int>(std::lround(static_cast<float>(viewportRes.x) * scale))), std::max(1, static_cast<int>(std::lround(static_cast<float>(viewportRes.y) * scale))));
     ensureLowResTargets(targetRes);
 
     if (lowResClearedThisFrm)
@@ -306,12 +301,8 @@ void AdaptiveSdfTarget::ensureCompositePipeline(Vulcant::VulcantImage& mainColor
 {
     if (!fullscreenVertexBuffer)
     {
-        const std::array<glm::vec3, 3> tri = {
-            glm::vec3(-1.0f, -1.0f, 0.0f),
-            glm::vec3(3.0f, -1.0f, 0.0f),
-            glm::vec3(-1.0f, 3.0f, 0.0f)
-        };
-        fullscreenVertexBuffer = device.createVertexBuffer(tri.size(), sizeof(glm::vec3), false);
+        const std::array<glm::vec3, 3> tri = { glm::vec3(-1.0f, -1.0f, 0.0f), glm::vec3(3.0f, -1.0f, 0.0f), glm::vec3(-1.0f, 3.0f, 0.0f) };
+        fullscreenVertexBuffer             = device.createVertexBuffer(tri.size(), sizeof(glm::vec3), false);
         fullscreenVertexBuffer->uploadToGPU(tri.data(), tri.size(), 0);
     }
     if (!fullscreenIndirectBuffer)

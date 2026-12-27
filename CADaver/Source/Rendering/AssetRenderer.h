@@ -8,9 +8,10 @@ namespace Vulcant
     class VulcantImage;
 }
 
-class AssetSnapshot;
-class ProjectSnapshot;
+class Preferences;
+class ProjectReadView;
 class Renderer;
+class Selection;
 
 // Abstract base class for rendering project assets into a Renderer.
 class AssetRenderer
@@ -20,6 +21,6 @@ class AssetRenderer
     virtual ~AssetRenderer();
 
     virtual void setAsset(const CADacomb::GUID& assetId);
-    virtual void render(Renderer& renderer, const AssetSnapshot& assetSnapshot, const ProjectSnapshot& projectSnapshot, const Vulcant::Toolkit::SceneData& sceneData) = 0;
+    virtual void render(Renderer& renderer, const ProjectReadView& readView, const Selection& selection, const Preferences& preferences, const Vulcant::Toolkit::SceneData& sceneData) = 0;
     virtual void renderSelectionMask(Renderer& renderer, Vulcant::VulcantImage& maskImage, const Vulcant::Toolkit::SceneData& sceneData);
 };

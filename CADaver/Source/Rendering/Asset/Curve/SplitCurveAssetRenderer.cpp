@@ -1,16 +1,11 @@
 ﻿#include "Rendering/Asset/Curve/SplitCurveAssetRenderer.h"
 
+#include "CADacomb/Geometry/CAD/Curve/SplineSampler.h"
 #include "Cad/CadOutline_frag.h"
 #include "Cad/CadOutline_vert.h"
-#include "CADacomb/Geometry/CAD/Curve/CurveSplitter.h"
-#include "CADacomb/Geometry/CAD/Curve/SplineSampler.h"
-#include "Core/BulkView/BulkViewRAII.h"
-#include "CADaverClient/Snapshot/AssetSnapshot.h"
-#include "CADaverClient/Snapshot/ProjectSnapshot.h"
-#include "Geometry/Curve/CurveAsset.h"
+#include "Core/Execution/ProjectReadView.h"
 #include "Geometry/Curve/SplitCurveAsset.h"
 #include "Rendering/Renderer.h"
-#include "Resources/Gradient/GradientAsset.h"
 #include "Vulcant/Interface/Graphic/VulcantCullMode.h"
 #include "Vulcant/Interface/Graphic/VulcantGraphicCommand.h"
 #include "Vulcant/Interface/Graphic/VulcantGraphicPipeline.h"
@@ -21,235 +16,9 @@
 #include "Vulcant/Interface/Resource/VulcantSet.h"
 #include "Vulcant/Interface/VulcantDevice.h"
 #include "Vulcant/Interface/VulcantShader.h"
+#include "Workspace/Selection/Selection.h"
 
 #include <algorithm>
-#include <unordered_set>
-
-namespace
-{
-    CADacomb::GUID findLinkedCurveSourceId(const ProjectSnapshot& snapshot, const CADacomb::GUID& nodeId)
-    {
-        std::optional<AssetSnapshot> nodeSnap = snapshot.findAsset(nodeId);
-        if (!nodeSnap.has_value())
-        {
-            return CADacomb::GUID();
-        }
-        for (const ConnectionSnapshot& conn : snapshot.getConnections())
-        {
-            if (conn.getMode() != CADacomb::SceneGraph::ConnectionMode::Link)
-            {
-                continue;
-            }
-            CADacomb::GUID myPortId;
-            CADacomb::GUID otherNodeId;
-            if (conn.getParentNodeId() == nodeId)
-            {
-                myPortId    = conn.getParentPortId();
-                otherNodeId = conn.getChildNodeId();
-            }
-            else if (conn.getChildNodeId() == nodeId)
-            {
-                myPortId    = conn.getChildPortId();
-                otherNodeId = conn.getParentNodeId();
-            }
-            else
-            {
-                continue;
-            }
-            std::optional<PortSnapshot> myPort = nodeSnap->findPort(myPortId);
-            if (myPort.has_value() && myPort->getType() == "Curve" && myPort->getGender() == CADacomb::SceneGraph::PortGender::Female)
-            {
-                return otherNodeId;
-            }
-        }
-        return CADacomb::GUID();
-    }
-
-    CADacomb::GUID findLinkedGradientId(const ProjectSnapshot& snapshot, const CADacomb::GUID& nodeId)
-    {
-        std::optional<AssetSnapshot> nodeSnap = snapshot.findAsset(nodeId);
-        if (!nodeSnap.has_value())
-        {
-            return CADacomb::GUID();
-        }
-        for (const ConnectionSnapshot& conn : snapshot.getConnections())
-        {
-            if (conn.getMode() != CADacomb::SceneGraph::ConnectionMode::Link)
-            {
-                continue;
-            }
-            CADacomb::GUID myPortId;
-            CADacomb::GUID otherNodeId;
-            if (conn.getParentNodeId() == nodeId)
-            {
-                myPortId    = conn.getParentPortId();
-                otherNodeId = conn.getChildNodeId();
-            }
-            else if (conn.getChildNodeId() == nodeId)
-            {
-                myPortId    = conn.getChildPortId();
-                otherNodeId = conn.getParentNodeId();
-            }
-            else
-            {
-                continue;
-            }
-            std::optional<PortSnapshot> myPort = nodeSnap->findPort(myPortId);
-            if (myPort.has_value() && myPort->getType() == "Gradient")
-            {
-                return otherNodeId;
-            }
-        }
-        return CADacomb::GUID();
-    }
-
-    std::vector<CADacomb::CAD::SplineSampler> evaluateSplitCurves(const ProjectSnapshot&           snapshot,
-                                                                  const CADacomb::GUID&            nodeId,
-                                                                  std::unordered_set<std::string>& visited)
-    {
-        if (!visited.insert(nodeId.toString()).second)
-        {
-            return {};
-        }
-
-        CADacomb::GUID sourceId = findLinkedCurveSourceId(snapshot, nodeId);
-        if (sourceId.isEmpty())
-        {
-            return {};
-        }
-
-        std::vector<CADacomb::CAD::SplineSampler> inputCurves;
-        std::optional<AssetSnapshot>              sourceSnap = snapshot.findAsset(sourceId);
-        if (!sourceSnap.has_value())
-        {
-            return {};
-        }
-
-        if (sourceSnap->getType() == "SplitCurve")
-        {
-            inputCurves = evaluateSplitCurves(snapshot, sourceId, visited);
-        }
-        else
-        {
-            std::unique_ptr<BulkViewRAII> sourceView = sourceSnap->getBulkView();
-            if (sourceView && sourceView->isType<CurveAsset>())
-            {
-                const CurveAsset& curveAsset = sourceView->get<CurveAsset>();
-                if (curveAsset.getSampler().getLength() > 1e-12)
-                {
-                    inputCurves.push_back(curveAsset.getSampler());
-                }
-            }
-        }
-
-        if (inputCurves.empty())
-        {
-            return {};
-        }
-
-        std::optional<AssetSnapshot> splitSnap = snapshot.findAsset(nodeId);
-        if (!splitSnap.has_value())
-        {
-            return {};
-        }
-        std::unique_ptr<BulkViewRAII> splitView = splitSnap->getBulkView();
-        if (!splitView || !splitView->isType<SplitCurveAsset>())
-        {
-            return {};
-        }
-        const SplitCurveAsset& splitAsset = splitView->get<SplitCurveAsset>();
-
-        CADacomb::GUID                gradId = findLinkedGradientId(snapshot, nodeId);
-        std::unique_ptr<BulkViewRAII> gradView;
-        if (!gradId.isEmpty())
-        {
-            std::optional<AssetSnapshot> gradSnap = snapshot.findAsset(gradId);
-            if (gradSnap.has_value())
-            {
-                gradView = gradSnap->getBulkView();
-                if (gradView && !gradView->isType<GradientAsset>())
-                {
-                    gradView.reset();
-                }
-            }
-        }
-
-        std::vector<CADacomb::CAD::SplineSampler> outputCurves;
-        for (const CADacomb::CAD::SplineSampler& sampler : inputCurves)
-        {
-            std::vector<CADacomb::CAD::SplineSampler> split;
-            if (splitAsset.getSplitMode() == CADacomb::CAD::CurveSplitMode::FixedCount)
-            {
-                if (gradView)
-                {
-                    split = CADacomb::CAD::CurveSplitter::splitByCount(sampler, splitAsset.getCount(), gradView->get<GradientAsset>().getGradient());
-                }
-                else
-                {
-                    split = CADacomb::CAD::CurveSplitter::splitByCount(sampler, splitAsset.getCount());
-                }
-            }
-            else
-            {
-                if (gradView)
-                {
-                    split = CADacomb::CAD::CurveSplitter::splitByDistance(sampler, splitAsset.getDistance(), gradView->get<GradientAsset>().getGradient());
-                }
-                else
-                {
-                    split = CADacomb::CAD::CurveSplitter::splitByDistance(sampler, splitAsset.getDistance());
-                }
-            }
-            for (CADacomb::CAD::SplineSampler& sub : split)
-            {
-                outputCurves.push_back(std::move(sub));
-            }
-        }
-        return outputCurves;
-    }
-
-    glm::dmat4 resolveSplitCurveWorldTransform(const ProjectSnapshot& snapshot, const CADacomb::GUID& nodeId)
-    {
-        std::unordered_set<std::string> visited;
-        CADacomb::GUID                  current = nodeId;
-        while (!current.isEmpty() && visited.insert(current.toString()).second)
-        {
-            CADacomb::GUID next = findLinkedCurveSourceId(snapshot, current);
-            if (next.isEmpty())
-            {
-                break;
-            }
-            std::optional<AssetSnapshot> nextSnap = snapshot.findAsset(next);
-            if (!nextSnap.has_value())
-            {
-                break;
-            }
-            if (nextSnap->getType() == "SplitCurve")
-            {
-                current = next;
-            }
-            else
-            {
-                std::unique_ptr<BulkViewRAII> view = nextSnap->getBulkView();
-                if (view)
-                {
-                    return view->get().getWorldTransform();
-                }
-                break;
-            }
-        }
-        std::optional<AssetSnapshot> selfSnap = snapshot.findAsset(nodeId);
-        if (selfSnap.has_value())
-        {
-            std::unique_ptr<BulkViewRAII> selfView = selfSnap->getBulkView();
-            if (selfView)
-            {
-                return selfView->get().getWorldTransform();
-            }
-        }
-        return glm::dmat4(1.0);
-    }
-}
 
 SplitCurveAssetRenderer::SplitCurveAssetRenderer() {}
 
@@ -343,20 +112,14 @@ void SplitCurveAssetRenderer::appendOutlineQuad(std::vector<Vulcant::Toolkit::Me
     target.push_back(v10);
 }
 
-void SplitCurveAssetRenderer::rebuildGeometry(const ProjectSnapshot& projectSnapshot)
+void SplitCurveAssetRenderer::rebuildGeometry(const ProjectReadView& readView, const SplitCurveAsset& splitAsset)
 {
     evenVertices.clear();
     oddVertices.clear();
     evenCount = 0;
     oddCount  = 0;
 
-    if (assetId.isEmpty())
-    {
-        return;
-    }
-
-    std::unordered_set<std::string>           visited;
-    std::vector<CADacomb::CAD::SplineSampler> curves = evaluateSplitCurves(projectSnapshot, assetId, visited);
+    std::vector<CADacomb::CAD::SplineSampler> curves = splitAsset.evaluateCurves(readView.getProject());
     for (size_t c = 0; c < curves.size(); c++)
     {
         std::vector<Vulcant::Toolkit::MeshVertex>& target = (c % 2 == 0) ? evenVertices : oddVertices;
@@ -381,7 +144,7 @@ void SplitCurveAssetRenderer::rebuildGeometry(const ProjectSnapshot& projectSnap
     oddCount  = static_cast<uint32_t>(oddVertices.size());
 }
 
-void SplitCurveAssetRenderer::render(Renderer& renderer, const AssetSnapshot& assetSnapshot, const ProjectSnapshot& projectSnapshot, const Vulcant::Toolkit::SceneData& sceneData)
+void SplitCurveAssetRenderer::render(Renderer& renderer, const ProjectReadView& readView, const Selection& selection, const Preferences&, const Vulcant::Toolkit::SceneData& sceneData)
 {
     if (assetId.isEmpty())
     {
@@ -406,43 +169,45 @@ void SplitCurveAssetRenderer::render(Renderer& renderer, const AssetSnapshot& as
         lastResolution = targetRes;
     }
 
-    size_t signature = projectSnapshot.getStateRevision();
-
-    if (dirty || signature != lastSignature)
+    if (const auto* splitAsset = dynamic_cast<const SplitCurveAsset*>(readView.tryGetAsset(assetId)))
     {
-        if (drawCmd)
+        size_t signature = splitAsset->computeInputSignature(readView.getProject()) ^ (readView.getTransformRevision() * 0x9e3779b97f4a7c15ULL);
+        if (dirty || signature != lastSignature)
         {
-            drawCmd->wait();
-        }
+            if (drawCmd)
+            {
+                drawCmd->wait();
+            }
 
-        rebuildGeometry(projectSnapshot);
-        uploadedWorldTransform = resolveSplitCurveWorldTransform(projectSnapshot, assetId);
-        if (evenCount > 0)
-        {
-            evenVertexBuffer = renderer.getDevice().createVertexBuffer(evenCount, sizeof(Vulcant::Toolkit::MeshVertex), false);
-            evenVertexBuffer->uploadToGPU(evenVertices.data(), evenCount, 0);
-            uint32_t indirectCmd[4] = { evenCount, 1u, 0u, 0u };
-            evenIndirectBuffer->uploadToGPU(indirectCmd, 1);
-        }
-        else
-        {
-            evenVertexBuffer.reset();
-        }
+            rebuildGeometry(readView, *splitAsset);
+            uploadedWorldTransform = splitAsset->resolveSourceWorldTransform(readView.getProject());
+            if (evenCount > 0)
+            {
+                evenVertexBuffer = renderer.getDevice().createVertexBuffer(evenCount, sizeof(Vulcant::Toolkit::MeshVertex), false);
+                evenVertexBuffer->uploadToGPU(evenVertices.data(), evenCount, 0);
+                uint32_t indirectCmd[4] = { evenCount, 1u, 0u, 0u };
+                evenIndirectBuffer->uploadToGPU(indirectCmd, 1);
+            }
+            else
+            {
+                evenVertexBuffer.reset();
+            }
 
-        if (oddCount > 0)
-        {
-            oddVertexBuffer = renderer.getDevice().createVertexBuffer(oddCount, sizeof(Vulcant::Toolkit::MeshVertex), false);
-            oddVertexBuffer->uploadToGPU(oddVertices.data(), oddCount, 0);
-            uint32_t indirectCmd[4] = { oddCount, 1u, 0u, 0u };
-            oddIndirectBuffer->uploadToGPU(indirectCmd, 1);
-        }
-        else
-        {
-            oddVertexBuffer.reset();
-        }
+            if (oddCount > 0)
+            {
+                oddVertexBuffer = renderer.getDevice().createVertexBuffer(oddCount, sizeof(Vulcant::Toolkit::MeshVertex), false);
+                oddVertexBuffer->uploadToGPU(oddVertices.data(), oddCount, 0);
+                uint32_t indirectCmd[4] = { oddCount, 1u, 0u, 0u };
+                oddIndirectBuffer->uploadToGPU(indirectCmd, 1);
+            }
+            else
+            {
+                oddVertexBuffer.reset();
+            }
 
-        dirty         = false;
-        lastSignature = signature;
+            dirty         = false;
+            lastSignature = signature;
+        }
     }
 
     if ((evenCount == 0 && oddCount == 0) || !drawCmd)
@@ -450,7 +215,7 @@ void SplitCurveAssetRenderer::render(Renderer& renderer, const AssetSnapshot& as
         return;
     }
 
-    bool      isSelected = assetSnapshot.isSelected();
+    bool      isSelected = selection.isSelected(assetId);
     glm::vec3 evenColor  = isSelected ? glm::vec3(1.0f, 0.85f, 0.25f) : glm::vec3(0.20f, 0.85f, 1.0f);
     glm::vec3 oddColor   = isSelected ? glm::vec3(1.0f, 0.45f, 0.12f) : glm::vec3(1.0f, 0.65f, 0.15f);
 

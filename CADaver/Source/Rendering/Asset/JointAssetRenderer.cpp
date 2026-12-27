@@ -1,22 +1,21 @@
 ﻿#include "Rendering/Asset/JointAssetRenderer.h"
 
-#include "Cad/CadOutline_frag.h"
-#include "Cad/CadOutline_vert.h"
+#include "CADacomb/Scene/SceneGraph/ConnectionMode.h"
+#include "CADacomb/Scene/SceneGraph/PortConnection.h"
+#include "CADacomb/Scene/SceneGraph/SceneGraph.h"
 #include "CADacomb/Simulation/Physics/Joint/JointAxis.h"
 #include "CADacomb/Simulation/Physics/Joint/JointDofMode.h"
 #include "CADacomb/Simulation/Physics/Joint/JointMotorMode.h"
 #include "CADacomb/Simulation/Physics/Joint/JointPreset.h"
 #include "CADacomb/Simulation/Physics/Joint/JointSwingType.h"
-#include "CADacomb/Scene/SceneGraph/ConnectionMode.h"
-#include "CADacomb/Scene/SceneGraph/PortConnection.h"
-#include "CADacomb/Scene/SceneGraph/SceneGraph.h"
+#include "Cad/CadOutline_frag.h"
+#include "Cad/CadOutline_vert.h"
+#include "Core/Database/Project.h"
+#include "Core/Execution/ProjectReadView.h"
 #include "Physics/Joint/JointAsset.h"
 #include "Physics/Joint/JointBreakResource.h"
 #include "Physics/Joint/JointLimitResource.h"
 #include "Physics/Joint/JointMotorResource.h"
-#include "Core/BulkView/BulkViewRAII.h"
-#include "CADaverClient/Snapshot/AssetSnapshot.h"
-#include "CADaverClient/Snapshot/ProjectSnapshot.h"
 #include "Rendering/Renderer.h"
 #include "Vulcant/Interface/Graphic/VulcantCullMode.h"
 #include "Vulcant/Interface/Graphic/VulcantGraphicCommand.h"
@@ -28,6 +27,7 @@
 #include "Vulcant/Interface/Resource/VulcantSet.h"
 #include "Vulcant/Interface/VulcantDevice.h"
 #include "Vulcant/Interface/VulcantShader.h"
+#include "Workspace/Selection/Selection.h"
 
 #include <algorithm>
 #include <cmath>
@@ -95,7 +95,7 @@ void JointAssetRenderer::invalidatePipeline()
     outlinePipeline.reset();
 }
 
-void JointAssetRenderer::resolveJointState(const ProjectSnapshot& projectSnapshot, const JointAsset& jointAsset)
+void JointAssetRenderer::resolveJointState(const ProjectReadView& readView, const JointAsset& jointAsset)
 {
     for (size_t i = 0; i < 6; i++)
     {
@@ -134,38 +134,43 @@ void JointAssetRenderer::resolveJointState(const ProjectSnapshot& projectSnapsho
         }
     }
 
-    for (const ConnectionSnapshot& conn : projectSnapshot.getOutgoingConnections(assetId, CADacomb::SceneGraph::ConnectionMode::Link))
+    std::shared_ptr<const CADacomb::SceneGraph::SceneGraph> graph = readView.getProject().getSceneGraph().lock();
+    if (!graph)
     {
-        std::optional<AssetSnapshot> linkedSnap = projectSnapshot.findAsset(conn.getChildNodeId());
-        if (!linkedSnap.has_value())
-        {
-            continue;
-        }
-        std::unique_ptr<BulkViewRAII> linkedView = linkedSnap->getBulkView();
-        if (!linkedView)
+        return;
+    }
+
+    for (const std::weak_ptr<const CADacomb::SceneGraph::PortConnection>& weakConn : graph->getConnections(assetId))
+    {
+        std::shared_ptr<const CADacomb::SceneGraph::PortConnection> conn = weakConn.lock();
+        if (!conn || conn->getMode() != CADacomb::SceneGraph::ConnectionMode::Link || conn->getParentNodeId() != assetId)
         {
             continue;
         }
 
-        if (linkedView->isType<JointLimitResource>())
+        const Asset* linkedAsset = readView.tryGetAsset(conn->getChildNodeId());
+        if (!linkedAsset)
         {
-            const JointLimitResource& limitRes = linkedView->get<JointLimitResource>();
-            size_t                    idx      = CADacomb::Physics::jointAxisIndex(limitRes.getAxis());
-            hardLimits[idx]                    = limitRes.getHardLimit();
-            if (limitRes.getSoftLimit().isEnabled())
+            continue;
+        }
+
+        if (const auto* limitRes = dynamic_cast<const JointLimitResource*>(linkedAsset))
+        {
+            size_t idx      = CADacomb::Physics::jointAxisIndex(limitRes->getAxis());
+            hardLimits[idx] = limitRes->getHardLimit();
+            if (limitRes->getSoftLimit().isEnabled())
             {
-                softLimits[idx] = limitRes.getSoftLimit();
+                softLimits[idx] = limitRes->getSoftLimit();
             }
         }
-        else if (linkedView->isType<JointMotorResource>())
+        else if (const auto* motorRes = dynamic_cast<const JointMotorResource*>(linkedAsset))
         {
-            const JointMotorResource& motorRes = linkedView->get<JointMotorResource>();
-            size_t                    idx      = CADacomb::Physics::jointAxisIndex(motorRes.getAxis());
-            motors[idx]                        = motorRes.getMotor();
+            size_t idx  = CADacomb::Physics::jointAxisIndex(motorRes->getAxis());
+            motors[idx] = motorRes->getMotor();
         }
-        else if (linkedView->isType<JointBreakResource>())
+        else if (const auto* breakRes = dynamic_cast<const JointBreakResource*>(linkedAsset))
         {
-            const CADacomb::Physics::JointBreakConfig& cfg = linkedView->get<JointBreakResource>().getBreakConfig();
+            const CADacomb::Physics::JointBreakConfig& cfg = breakRes->getBreakConfig();
             if (cfg.isEnabled() && (cfg.getMaxForce() > 0.0 || cfg.getMaxTorque() > 0.0))
             {
                 breakable = true;
@@ -522,7 +527,7 @@ void JointAssetRenderer::rebuildGeometry(const JointAsset& jointAsset)
     vertexCount = static_cast<uint32_t>(cachedVertices.size());
 }
 
-void JointAssetRenderer::render(Renderer& renderer, const AssetSnapshot& assetSnapshot, const ProjectSnapshot& projectSnapshot, const Vulcant::Toolkit::SceneData& sceneData)
+void JointAssetRenderer::render(Renderer& renderer, const ProjectReadView& readView, const Selection& selection, const Preferences&, const Vulcant::Toolkit::SceneData& sceneData)
 {
     if (assetId.isEmpty())
     {
@@ -547,37 +552,34 @@ void JointAssetRenderer::render(Renderer& renderer, const AssetSnapshot& assetSn
         lastResolution = targetRes;
     }
 
-    size_t currentStateRev = projectSnapshot.getStateRevision();
+    size_t currentStateRev = readView.getStateRevision();
     if (dirty || currentStateRev != lastStateRevision)
     {
-        std::unique_ptr<BulkViewRAII> view = assetSnapshot.getBulkView();
-        if (!view || !view->isType<JointAsset>())
+        if (const auto* jointAsset = dynamic_cast<const JointAsset*>(readView.tryGetAsset(assetId)))
         {
-            return;
-        }
-        const JointAsset& jointAsset = view->get<JointAsset>();
-        uploadedWorldTransform       = jointAsset.getWorldTransform();
-        uploadedEnabled              = jointAsset.isEnabled();
-        lastStateRevision            = currentStateRev;
+            uploadedWorldTransform = jointAsset->getWorldTransform();
+            uploadedEnabled        = jointAsset->isEnabled();
+            lastStateRevision      = currentStateRev;
 
-        resolveJointState(projectSnapshot, jointAsset);
-        std::string signature = buildStateSignature(jointAsset);
-        if (dirty || signature != lastSignature)
-        {
-            rebuildGeometry(jointAsset);
-            if (vertexCount > 0)
+            resolveJointState(readView, *jointAsset);
+            std::string signature = buildStateSignature(*jointAsset);
+            if (dirty || signature != lastSignature)
             {
-                vertexBuffer = renderer.getDevice().createVertexBuffer(vertexCount, sizeof(Vulcant::Toolkit::MeshVertex), false);
-                vertexBuffer->uploadToGPU(cachedVertices.data(), vertexCount, 0);
-                uint32_t indirectCmd[4] = { vertexCount, 1u, 0u, 0u };
-                indirectBuffer->uploadToGPU(indirectCmd, 1);
+                rebuildGeometry(*jointAsset);
+                if (vertexCount > 0)
+                {
+                    vertexBuffer = renderer.getDevice().createVertexBuffer(vertexCount, sizeof(Vulcant::Toolkit::MeshVertex), false);
+                    vertexBuffer->uploadToGPU(cachedVertices.data(), vertexCount, 0);
+                    uint32_t indirectCmd[4] = { vertexCount, 1u, 0u, 0u };
+                    indirectBuffer->uploadToGPU(indirectCmd, 1);
+                }
+                else
+                {
+                    vertexBuffer.reset();
+                }
+                dirty         = false;
+                lastSignature = signature;
             }
-            else
-            {
-                vertexBuffer.reset();
-            }
-            dirty         = false;
-            lastSignature = signature;
         }
     }
 
@@ -586,7 +588,7 @@ void JointAssetRenderer::render(Renderer& renderer, const AssetSnapshot& assetSn
         return;
     }
 
-    bool               isSelected = assetSnapshot.isSelected();
+    bool               isSelected = selection.isSelected(assetId);
     glm::vec3          baseColor  = uploadedEnabled ? glm::vec3(0.20f, 0.85f, 0.85f) : glm::vec3(0.45f, 0.45f, 0.45f);
     glm::vec3          color      = isSelected ? glm::vec3(1.0f, 0.58f, 0.08f) : baseColor;
     AssetOutlineParams outlineParams;
