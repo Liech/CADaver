@@ -96,7 +96,6 @@ Polyglot::Node ExtrudeCadFacesCommand::execute(Database& database)
         previousShape = std::shared_ptr<CADacomb::CAD::Shape>(kernel.getOperations().extrudeFaces(cadAsset->getCadShape(), {}, 0.0));
         extrudedShape = std::shared_ptr<CADacomb::CAD::Shape>(kernel.getOperations().extrudeFaces(cadAsset->getCadShape(), faceIndices, distance));
         cadAsset->setCadShape(extrudedShape);
-        database.getSelection().clear();
     }
     catch (const std::exception& ex)
     {
@@ -124,7 +123,6 @@ void ExtrudeCadFacesCommand::undo(Database& database)
     if (cadAsset)
     {
         cadAsset->setCadShape(previousShape);
-        database.getSelection().clear();
     }
 }
 
@@ -139,7 +137,6 @@ void ExtrudeCadFacesCommand::redo(Database& database)
     if (cadAsset)
     {
         cadAsset->setCadShape(extrudedShape);
-        database.getSelection().clear();
     }
 }
 

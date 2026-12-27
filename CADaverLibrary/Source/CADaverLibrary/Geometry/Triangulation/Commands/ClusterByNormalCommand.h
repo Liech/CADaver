@@ -2,7 +2,6 @@
 
 #include "CADacomb/Core/Util/GUID.h"
 #include "Core/Execution/Command.h"
-#include "Workspace/Selection/SelectionEntry.h"
 
 #include <memory>
 #include <string>
@@ -43,5 +42,4 @@ class ClusterByNormalCommand : public Command
     std::string                         componentName           = "Normal Clusters";
     std::shared_ptr<FaceValuesResource> addedResource;
     CADacomb::GUID                      addedResourceGuid;
-    std::vector<SelectionEntry>         previousSelection;
 };

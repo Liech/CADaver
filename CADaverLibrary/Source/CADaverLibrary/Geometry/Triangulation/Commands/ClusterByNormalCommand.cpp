@@ -199,13 +199,9 @@ Polyglot::Node ClusterByNormalCommand::execute(Database& database)
     addedResource->setLuaScript(FaceValuesResource::getDefaultLuaScript());
 
     addedResourceGuid = addedResource->getId();
-    previousSelection = database.getSelection().getEntries();
 
     project.addAsset(addedResource);
     project.linkResource(assetGuid, addedResourceGuid, "FaceValues");
-    SelectionEntry entry;
-    entry.setTargetGuid(addedResourceGuid);
-    database.getSelection().select(entry);
 
     return createResponse({
       {     "assetGuid",              assetGuid.toString() },
@@ -222,11 +218,6 @@ bool ClusterByNormalCommand::isUndoable() const
 void ClusterByNormalCommand::undo(Database& database)
 {
     database.getProject().removeAsset(addedResourceGuid);
-    database.getSelection().clear();
-    for (const SelectionEntry& entry : previousSelection)
-    {
-        database.getSelection().addSelection(entry);
-    }
 }
 
 void ClusterByNormalCommand::redo(Database& database)
@@ -236,9 +227,6 @@ void ClusterByNormalCommand::redo(Database& database)
     {
         project.addAsset(addedResource);
         project.linkResource(assetGuid, addedResourceGuid, "FaceValues");
-        SelectionEntry entry;
-        entry.setTargetGuid(addedResourceGuid);
-        database.getSelection().select(entry);
     }
 }
 
@@ -285,7 +273,6 @@ TEST_CASE("ClusterByNormalCommand/SplitsPerpendicularFaces")
     CHECK(result["type"] == "ClusterByNormal");
     CHECK(result["clusterCount"] == 2);
     CHECK(db.getProject().getLinkedAsset(triAsset->getId(), "FaceValues") != nullptr);
-    CHECK(db.getSelection().isSelected(CADacomb::GUID(result["componentGuid"].get<std::string>())));
 
     cmd.undo(db);
     CHECK(db.getProject().getLinkedAsset(triAsset->getId(), "FaceValues") == nullptr);

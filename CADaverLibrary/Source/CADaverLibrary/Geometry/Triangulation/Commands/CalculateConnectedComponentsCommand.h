@@ -2,7 +2,6 @@
 
 #include "CADacomb/Core/Util/GUID.h"
 #include "Core/Execution/Command.h"
-#include "Workspace/Selection/Selection.h"
 
 #include <memory>
 #include <string>
@@ -36,5 +35,4 @@ class CalculateConnectedComponentsCommand : public Command
     CADacomb::GUID                      resultAssetGuid;
     std::string                         name;
     std::shared_ptr<FaceValuesResource> addedResource;
-    Selection                           previousSelection;
 };

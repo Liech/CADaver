@@ -92,7 +92,6 @@ void CreateCurveAssetCommand::undo(Database& database)
     if (!createdGuid.isEmpty() && database.getProject().hasAsset(createdGuid))
     {
         database.getProject().removeAsset(createdGuid);
-        database.getSelection().clear();
     }
 }
 

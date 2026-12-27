@@ -7,7 +7,6 @@
 #include "Core/Database/Project.h"
 #include "Geometry/Triangulation/Attributes/FaceValuesResource.h"
 #include "Geometry/Triangulation/TriangulationAsset.h"
-#include "Workspace/Selection/SelectionEntry.h"
 
 CalculateConnectedComponentsCommand::CalculateConnectedComponentsCommand() {}
 
@@ -27,7 +26,7 @@ std::string CalculateConnectedComponentsCommand::getDescription() const
 {
     return "Command: CalculateConnectedComponents\n"
            "Version: 1\n"
-           "Purpose: Computes connected components of a TriangulationAsset, attaches a FaceValuesComponent, and selects it for display.\n\n"
+           "Purpose: Computes connected components of a TriangulationAsset and attaches a FaceValuesComponent.\n\n"
            "Input Syntax (JSON):\n"
            "{\n"
            "  \"type\": \"CalculateConnectedComponents\",\n"
@@ -132,11 +131,6 @@ Polyglot::Node CalculateConnectedComponentsCommand::execute(Database& database)
 
     CADacomb::GUID compGuid = addedResource->getId();
 
-    previousSelection = database.getSelection();
-    SelectionEntry entry;
-    entry.setTargetGuid(compGuid);
-    database.getSelection().select(entry);
-
     return createResponse({
       {  "componentGuid", compGuid.toString() },
       { "componentCount",      patches.size() }
@@ -153,7 +147,6 @@ void CalculateConnectedComponentsCommand::undo(Database& database)
     if (addedResource)
     {
         database.getProject().removeAsset(addedResource->getId());
-        database.getSelection() = previousSelection;
     }
 }
 
@@ -166,9 +159,6 @@ void CalculateConnectedComponentsCommand::redo(Database& database)
         {
             project.addAsset(addedResource);
             project.linkResource(assetGuid, addedResource->getId(), "FaceValues");
-            SelectionEntry entry;
-            entry.setTargetGuid(addedResource->getId());
-            database.getSelection().select(entry);
         }
     }
 }
@@ -219,17 +209,14 @@ TEST_CASE("CalculateConnectedComponentsCommand/FindsDisconnectedTrianglesAndSele
     CHECK(comp->getId() == compGuid);
     CHECK(comp->getValues().size() == 2);
     CHECK(comp->getFaceValueIndices() == std::vector<uint32_t>{ 0, 0, 1 });
-    CHECK(database.getSelection().isSelected(compGuid) == true);
 
     cmd.undo(database);
     CHECK(database.getProject().getAsset(compGuid) == nullptr);
     CHECK(database.getProject().getLinkedAsset(triAsset->getId(), "FaceValues") == nullptr);
-    CHECK(database.getSelection().isSelected(compGuid) == false);
 
     cmd.redo(database);
     CHECK(database.getProject().getAsset(compGuid) != nullptr);
     CHECK(database.getProject().getLinkedAsset(triAsset->getId(), "FaceValues") != nullptr);
-    CHECK(database.getSelection().isSelected(compGuid) == true);
 }
 
 TEST_CASE("CalculateConnectedComponentsCommand/RejectsNonTriangulationAsset")

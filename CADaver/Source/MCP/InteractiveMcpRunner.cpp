@@ -56,7 +56,7 @@ int InteractiveMcpRunner::run(const CommandLineArgs& args)
     std::atomic<bool>     startupInProgress{ true };
 
     mcpServer.setCommandExecutor(
-      [&activeApp, &startupInProgress, &startupDatabase](const nlohmann::json& command) -> nlohmann::json
+      [&activeApp, &startupInProgress, &startupClient](const nlohmann::json& command) -> nlohmann::json
       {
           while (startupInProgress.load() && activeApp.load() == nullptr)
           {
@@ -73,7 +73,7 @@ int InteractiveMcpRunner::run(const CommandLineArgs& args)
                 [app, command, promise]()
                 {
                     Polyglot::Node input(command);
-                    Polyglot::Node result = app->getClient().getGatedDatabase().execute(input);
+                    Polyglot::Node result = app->getClient().getCommandRouter().execute(input);
                     promise->set_value(result.toJson());
                 });
 
@@ -81,7 +81,7 @@ int InteractiveMcpRunner::run(const CommandLineArgs& args)
           }
 
           Polyglot::Node input(command);
-          Polyglot::Node result = startupDatabase.execute(input);
+          Polyglot::Node result = startupClient.getCommandRouter().execute(input);
           return result.toJson();
       });
 

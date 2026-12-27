@@ -33,7 +33,6 @@ std::vector<uint8_t> ProjectArchive::saveToBytes(const Database& database) const
     projectJson["Format"]      = "CADaverProject";
     projectJson["Version"]     = 1;
     projectJson["CurrentTime"] = database.getCurrentTime();
-    projectJson["Selection"]   = database.getSelection().toJson();
     projectJson["Assets"]      = database.getProject().getAssetRegistry().toJson(store);
     projectJson["SceneGraph"]  = database.getProject().getSceneGraph().lock()->toJson();
     projectJson["RootAssetId"] = database.getProject().getRootAssetId().toString();
@@ -73,7 +72,6 @@ void ProjectArchive::loadFromBytes(const std::vector<uint8_t>& bytes, Database& 
     database.getProject().getSceneGraph().lock()->fromJson(projectJson.at("SceneGraph"));
     database.getProject().setRootAssetId(CADacomb::GUID(projectJson.at("RootAssetId").get<std::string>()));
     database.getProject().bindSceneGraphToAssets();
-    database.getSelection().fromJson(projectJson.at("Selection"));
     database.setCurrentTime(projectJson.at("CurrentTime").get<double>());
 }
 
@@ -140,7 +138,7 @@ TEST_CASE("ProjectArchive/FullDatabaseRoundTrip")
 
     CHECK(restoredDb.getProject().getAssetCount() == 2);
     CHECK(restoredDb.getCurrentTime() == Catch::Approx(4.25));
-    CHECK(restoredDb.getSelection().isSelected(triAsset->getId()));
+    CHECK_FALSE(restoredDb.getSelection().isSelected(triAsset->getId()));
 
     auto restoredTri = std::dynamic_pointer_cast<TriangulationAsset>(restoredDb.getProject().getAsset(triAsset->getId()));
     REQUIRE(restoredTri != nullptr);
