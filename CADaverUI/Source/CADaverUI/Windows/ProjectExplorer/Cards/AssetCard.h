@@ -2,68 +2,53 @@
 
 #include "CADacomb/Core/Util/GUID.h"
 
-#include "Polyglot/Node.h"
-
 #include <imgui.h>
-#include <limits>
 #include <memory>
 #include <string>
 #include <vector>
 
-namespace CADacomb::SceneGraph
-{
-    class Port;
-}
-
 class GatedDatabase;
 class PortTag;
-class ProjectSnapshot;
+class ProjectReadView;
 class Windows;
 
 // Base UI widget rendering a single SceneGraph asset card with icon and flow-layout port tags.
 class AssetCard
 {
   public:
-    AssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase, const ProjectSnapshot& snapshot);
+    AssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase);
     virtual ~AssetCard();
 
     const CADacomb::GUID&                 getId() const;
-    std::string                           getName() const;
-    std::vector<std::unique_ptr<PortTag>> getPortTags() const;
+    std::string                           getName(const ProjectReadView& readView) const;
+    std::vector<std::unique_ptr<PortTag>> getPortTags(const ProjectReadView& readView) const;
 
-    void render(Windows& windows);
+    void render(const ProjectReadView& readView, Windows& windows);
 
     virtual bool renderContextMenu(GatedDatabase& gatedDatabase, Windows& windows) const;
     virtual void renderContextMenuItems(GatedDatabase& gatedDatabase, Windows& windows) const;
     virtual bool canHide() const;
 
   protected:
-    virtual void           onDoubleClick(GatedDatabase& gatedDatabase, Windows& windows) const = 0;
-    virtual std::string    getIcon() const                                                     = 0;
-    virtual void           renderCustomBody();
-    // Appends live, asset-specific rows to the icon tooltip; receives the asset's detail data (only called when details are available).
-    virtual void           renderTooltipDetailRows(const Polyglot::Node& details) const;
-    GatedDatabase&         getGatedDatabase() const;
-    const ProjectSnapshot& getSnapshot() const;
+    virtual void        onDoubleClick(GatedDatabase& gatedDatabase, Windows& windows) const = 0;
+    virtual std::string getIcon() const                                                     = 0;
+    virtual void        renderCustomBody(const ProjectReadView& readView);
+    virtual void        renderTooltipDetailRows(const ProjectReadView& readView) const;
+    GatedDatabase&      getGatedDatabase() const;
 
   private:
-    void  refreshCachedPorts();
-    float renderTitle();
-    bool  handleCardInteractions() const;
-    void  handleDropOnNode(const CADacomb::GUID& draggedNodeId) const;
-    void  handlePortDropOnNode(const CADacomb::GUID& draggedNodeId, const CADacomb::GUID& draggedPortId) const;
-    bool  renderMaleAttachPorts() const;
-    void  renderPortTags(Windows& windows) const;
-    void  renderCardContextMenu(Windows& windows);
-    void  renderTooltip() const;
-    void  renderTooltipDetails() const;
+    float renderTitle(const ProjectReadView& readView, Windows& windows);
+    bool  handleCardInteractions(const ProjectReadView& readView, Windows& windows) const;
+    void  handleDropOnNode(const ProjectReadView& readView, Windows& windows, const CADacomb::GUID& draggedNodeId) const;
+    void  handlePortDropOnNode(const ProjectReadView& readView, Windows& windows, const CADacomb::GUID& draggedNodeId, const CADacomb::GUID& draggedPortId) const;
+    bool  renderMaleAttachPorts(const ProjectReadView& readView) const;
+    void  renderPortTags(const ProjectReadView& readView, Windows& windows) const;
+    void  renderCardContextMenu(const ProjectReadView& readView, Windows& windows);
+    void  renderTooltip(const ProjectReadView& readView, Windows& windows) const;
 
-    CADacomb::GUID                                           assetGuid;
-    GatedDatabase&                                           gatedDatabase;
-    const ProjectSnapshot&                                   snapshot;
-    bool                                                     isRenaming       = false;
-    bool                                                     focusRenameInput = false;
-    std::string                                              renameBuffer;
-    size_t                                                   lastPortsRevision = std::numeric_limits<size_t>::max();
-    std::vector<std::shared_ptr<CADacomb::SceneGraph::Port>> cachedPorts;
+    CADacomb::GUID assetGuid;
+    GatedDatabase& gatedDatabase;
+    bool           isRenaming       = false;
+    bool           focusRenameInput = false;
+    std::string    renameBuffer;
 };

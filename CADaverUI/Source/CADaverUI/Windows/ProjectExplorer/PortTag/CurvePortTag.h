@@ -10,7 +10,7 @@ class CurvePort;
 class CurvePortTag : public PortTag
 {
   public:
-    explicit CurvePortTag(const std::shared_ptr<CurvePort>& port, GatedDatabase& gatedDatabase, const ProjectSnapshot& snapshot);
+    explicit CurvePortTag(const std::shared_ptr<CurvePort>& port, GatedDatabase& gatedDatabase, const ProjectReadView& readView);
     virtual ~CurvePortTag();
 
     bool                                 isAttachPort() const override;

@@ -8,7 +8,7 @@
 class ProgressAssetCard : public AssetCard
 {
   public:
-    ProgressAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase, const ProjectSnapshot& snapshot);
+    ProgressAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase);
     virtual ~ProgressAssetCard();
 
     bool renderContextMenu(GatedDatabase& gatedDatabase, Windows& windows) const override;
@@ -17,7 +17,7 @@ class ProgressAssetCard : public AssetCard
   protected:
     void        onDoubleClick(GatedDatabase& gatedDatabase, Windows& windows) const override;
     std::string getIcon() const override;
-    void        renderCustomBody() override;
+    void        renderCustomBody(const ProjectReadView& readView) override;
 
   private:
     float                                 cachedProgress = 0.0f;

@@ -1,16 +1,17 @@
 ﻿#include "Windows/ProjectExplorer/Cards/Resource/TextureResourceAssetCard.h"
 
 #include "Core/Execution/GatedDatabase.h"
-#include "CADaverClient/Snapshot/AssetDetailQuery.h"
-#include "CADaverClient/Snapshot/ProjectSnapshot.h"
+#include "Core/Execution/ProjectReadView.h"
+#include "Resources/Texture/TexturePreviewHelper.h"
+#include "Resources/Texture/TextureResource.h"
 #include "Windows/IO/SaveAssetWindow.h"
 #include "Windows/Windows.h"
 
 #include <imgui.h>
 #include <memory>
 
-TextureResourceAssetCard::TextureResourceAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase, const ProjectSnapshot& snapshot)
-  : AssetCard(assetGuid, gatedDatabase, snapshot)
+TextureResourceAssetCard::TextureResourceAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase)
+  : AssetCard(assetGuid, gatedDatabase)
 {
 }
 
@@ -38,26 +39,22 @@ std::string TextureResourceAssetCard::getIcon() const
     return "TextureResource";
 }
 
-void TextureResourceAssetCard::renderCustomBody()
+void TextureResourceAssetCard::renderCustomBody(const ProjectReadView& readView)
 {
-    std::optional<AssetSnapshot> assetSnap = getSnapshot().findAsset(getId());
-    if (!assetSnap.has_value())
+    const auto* texResource = dynamic_cast<const TextureResource*>(readView.tryGetAsset(getId()));
+    if (!texResource)
     {
         return;
     }
 
-    AssetDetailQuery details = assetSnap->getDetails();
-    if (!details.isSuccess())
-    {
-        return;
-    }
+    Polyglot::Node data;
+    TexturePreviewHelper::populate(texResource, data);
 
-    const Polyglot::Node& data          = details.getData();
-    bool                  hasTexture    = data.contains("hasTexture") && data["hasTexture"].asBool();
-    uint32_t              textureWidth  = data.contains("width") ? static_cast<uint32_t>(data["width"].asInt()) : 0u;
-    uint32_t              textureHeight = data.contains("height") ? static_cast<uint32_t>(data["height"].asInt()) : 0u;
-    uint32_t              previewWidth  = data.contains("previewWidth") ? static_cast<uint32_t>(data["previewWidth"].asInt()) : 0u;
-    uint32_t              previewHeight = data.contains("previewHeight") ? static_cast<uint32_t>(data["previewHeight"].asInt()) : 0u;
+    bool     hasTexture    = data.contains("hasTexture") && data["hasTexture"].asBool();
+    uint32_t textureWidth  = data.contains("width") ? static_cast<uint32_t>(data["width"].asInt()) : 0u;
+    uint32_t textureHeight = data.contains("height") ? static_cast<uint32_t>(data["height"].asInt()) : 0u;
+    uint32_t previewWidth  = data.contains("previewWidth") ? static_cast<uint32_t>(data["previewWidth"].asInt()) : 0u;
+    uint32_t previewHeight = data.contains("previewHeight") ? static_cast<uint32_t>(data["previewHeight"].asInt()) : 0u;
 
     if (hasTexture && previewWidth > 0 && previewHeight > 0 && data.contains("pixels") && data["pixels"].isBinary())
     {

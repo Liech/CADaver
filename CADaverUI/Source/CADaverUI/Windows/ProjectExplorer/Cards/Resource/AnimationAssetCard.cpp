@@ -1,16 +1,16 @@
 ﻿#include "Windows/ProjectExplorer/Cards/Resource/AnimationAssetCard.h"
 
+#include "Animation/AnimationResource.h"
 #include "Core/Execution/GatedDatabase.h"
-#include "CADaverClient/Snapshot/AssetDetailQuery.h"
-#include "CADaverClient/Snapshot/ProjectSnapshot.h"
+#include "Core/Execution/ProjectReadView.h"
 
 #include <cstdio>
 
 #include <imgui.h>
 #include <nlohmann/json.hpp>
 
-AnimationAssetCard::AnimationAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase, const ProjectSnapshot& snapshot)
-  : AssetCard(assetGuid, gatedDatabase, snapshot)
+AnimationAssetCard::AnimationAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase)
+  : AssetCard(assetGuid, gatedDatabase)
 {
 }
 
@@ -23,22 +23,15 @@ std::string AnimationAssetCard::getIcon() const
     return "AnimationResource";
 }
 
-void AnimationAssetCard::renderCustomBody()
+void AnimationAssetCard::renderCustomBody(const ProjectReadView& readView)
 {
-    std::optional<AssetSnapshot> assetSnap = getSnapshot().findAsset(getId());
-    if (!assetSnap.has_value())
+    const auto* animResource = dynamic_cast<const AnimationResource*>(readView.tryGetAsset(getId()));
+    if (!animResource)
     {
         return;
     }
 
-    AssetDetailQuery details = assetSnap->getDetails();
-    if (!details.isSuccess())
-    {
-        return;
-    }
-
-    const Polyglot::Node& data       = details.getData();
-    size_t                trackCount = data.contains("trackCount") ? data["trackCount"].asSize() : 0;
-    double                duration   = data.contains("duration") ? data["duration"].asDouble() : 0.0;
+    size_t trackCount = animResource->getClip().getTracks().size();
+    double duration   = animResource->getClip().getDuration();
     ImGui::TextDisabled("for %zu %s | %.2g s", trackCount, trackCount == 1 ? "bone" : "bones", duration);
 }

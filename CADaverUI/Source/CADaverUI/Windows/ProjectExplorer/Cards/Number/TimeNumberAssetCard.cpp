@@ -1,13 +1,13 @@
 ﻿#include "Windows/ProjectExplorer/Cards/Number/TimeNumberAssetCard.h"
 
 #include "Core/Execution/GatedDatabase.h"
-#include "CADaverClient/Snapshot/ProjectSnapshot.h"
+#include "Core/Execution/ProjectReadView.h"
 
 #include <cstdio>
 #include <imgui.h>
 
-TimeNumberAssetCard::TimeNumberAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase, const ProjectSnapshot& snapshot)
-  : AssetCard(assetGuid, gatedDatabase, snapshot)
+TimeNumberAssetCard::TimeNumberAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase)
+  : AssetCard(assetGuid, gatedDatabase)
 {
 }
 
@@ -20,9 +20,9 @@ std::string TimeNumberAssetCard::getIcon() const
     return "Animation";
 }
 
-void TimeNumberAssetCard::renderCustomBody()
+void TimeNumberAssetCard::renderCustomBody(const ProjectReadView& readView)
 {
     char buf[64];
-    std::snprintf(buf, sizeof(buf), "Time: %.2fs", getSnapshot().getCurrentTime());
+    std::snprintf(buf, sizeof(buf), "Time: %.2fs", readView.getCurrentTime());
     ImGui::TextDisabled("%s", buf);
 }

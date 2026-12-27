@@ -1,20 +1,23 @@
 ﻿#include "Windows/ProjectExplorer/Cards/Geometry/CadAssetCard.h"
 
+#include "CADacomb/Geometry/Triangle/Triangulation.h"
 #include "Core/Execution/GatedDatabase.h"
-#include "CADaverClient/Snapshot/AssetDetailQuery.h"
-#include "CADaverClient/Snapshot/ProjectSnapshot.h"
+#include "Core/Execution/ProjectReadView.h"
+#include "Geometry/Cad/CadAsset.h"
+
 #include "Windows/Conversion/Cad/CadToStlConversionModal.h"
 #include "Windows/Conversion/Cad/CadToSvoConversionModal.h"
 #include "Windows/IO/SaveAssetWindow.h"
 #include "Windows/ProjectExplorer/CardTextFormatter.h"
 #include "Windows/Windows.h"
+#include <unordered_set>
 
 #include <imgui.h>
 #include <memory>
 #include <nlohmann/json.hpp>
 
-CadAssetCard::CadAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase, const ProjectSnapshot& snapshot)
-  : AssetCard(assetGuid, gatedDatabase, snapshot)
+CadAssetCard::CadAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase)
+  : AssetCard(assetGuid, gatedDatabase)
 {
 }
 
@@ -67,23 +70,18 @@ std::string CadAssetCard::getIcon() const
     return "Cad";
 }
 
-void CadAssetCard::renderCustomBody()
+void CadAssetCard::renderCustomBody(const ProjectReadView& readView)
 {
-    std::optional<AssetSnapshot> assetSnap = getSnapshot().findAsset(getId());
-    if (!assetSnap.has_value())
+    const auto* cadAsset = dynamic_cast<const CadAsset*>(readView.tryGetAsset(getId()));
+    if (!cadAsset)
     {
         return;
     }
 
-    AssetDetailQuery details = assetSnap->getDetails();
-    if (!details.isSuccess())
-    {
-        return;
-    }
-
-    const Polyglot::Node& data = details.getData();
-    size_t                faceCount     = data.contains("faceCount") ? data["faceCount"].asSize() : 0;
-    size_t triangleCount = data.contains("triangleCount") ? data["triangleCount"].asSize() : 0;
+    const std::vector<size_t>& faceIndices = cadAsset->getTriangleFaceIndices();
+    std::unordered_set<size_t> uniqueFaces(faceIndices.begin(), faceIndices.end());
+    size_t                     faceCount     = uniqueFaces.size();
+    size_t                     triangleCount = faceIndices.empty() ? (cadAsset->getTriangulation().indices.size() / 3) : faceIndices.size();
     if (faceCount > 0)
     {
         ImGui::TextDisabled("%s faces | %s tris", CardTextFormatter::formatCount(faceCount).c_str(), CardTextFormatter::formatCount(triangleCount).c_str());

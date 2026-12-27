@@ -1,7 +1,7 @@
 ﻿#include "Windows/ProjectExplorer/PortTag/Sdf/SdfPortTag.h"
 
-#include "CADacomb/Scene/SceneGraph/Port/PortGender.h"
 #include "CADacomb/Scene/SceneGraph/Port/Port.h"
+#include "CADacomb/Scene/SceneGraph/Port/PortGender.h"
 #include "Core/Execution/GatedDatabase.h"
 #include "Windows/Asset/CurveSdfEditWindow.h"
 #include "Windows/Asset/SdfEditWindow.h"
@@ -11,8 +11,8 @@
 #include <imgui.h>
 #include <nlohmann/json.hpp>
 
-SdfPortTag::SdfPortTag(const std::shared_ptr<CADacomb::SceneGraph::Port>& port, GatedDatabase& gatedDatabase, const ProjectSnapshot& snapshot)
-  : PortTag(port, gatedDatabase, snapshot)
+SdfPortTag::SdfPortTag(const std::shared_ptr<CADacomb::SceneGraph::Port>& port, GatedDatabase& gatedDatabase, const ProjectReadView& readView)
+  : PortTag(port, gatedDatabase, readView)
   , port(port)
 {
 }

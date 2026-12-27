@@ -1,8 +1,9 @@
 ﻿#include "Windows/ProjectExplorer/Cards/Geometry/TriangulationAssetCard.h"
 
+#include "CADacomb/Geometry/Triangle/Triangulation.h"
 #include "Core/Execution/GatedDatabase.h"
-#include "CADaverClient/Snapshot/AssetDetailQuery.h"
-#include "CADaverClient/Snapshot/ProjectSnapshot.h"
+#include "Core/Execution/ProjectReadView.h"
+#include "Geometry/Triangulation/TriangulationAsset.h"
 #include "Windows/Conversion/Cad/ConvertClusteringToCadWindow.h"
 #include "Windows/Conversion/Cad/ConvertStlToCadWindow.h"
 #include "Windows/Conversion/Svo/StlToSvoConversionModal.h"
@@ -15,8 +16,8 @@
 #include <memory>
 #include <nlohmann/json.hpp>
 
-TriangulationAssetCard::TriangulationAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase, const ProjectSnapshot& snapshot)
-  : AssetCard(assetGuid, gatedDatabase, snapshot)
+TriangulationAssetCard::TriangulationAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase)
+  : AssetCard(assetGuid, gatedDatabase)
 {
 }
 
@@ -88,22 +89,16 @@ std::string TriangulationAssetCard::getIcon() const
     return "Triangulation";
 }
 
-void TriangulationAssetCard::renderCustomBody()
+void TriangulationAssetCard::renderCustomBody(const ProjectReadView& readView)
 {
-    std::optional<AssetSnapshot> assetSnap = getSnapshot().findAsset(getId());
-    if (!assetSnap.has_value())
+    const auto* triAsset = dynamic_cast<const TriangulationAsset*>(readView.tryGetAsset(getId()));
+    if (!triAsset)
     {
         return;
     }
 
-    AssetDetailQuery details = assetSnap->getDetails();
-    if (!details.isSuccess())
-    {
-        return;
-    }
-
-    const Polyglot::Node& data = details.getData();
-    size_t                triCount  = data.contains("triangleCount") ? data["triangleCount"].asSize() : 0;
-    size_t vertCount = data.contains("vertexCount") ? data["vertexCount"].asSize() : 0;
+    const CADacomb::Triangulation& tri       = triAsset->getTriangulation();
+    size_t                         triCount  = tri.indices.size() / 3;
+    size_t                         vertCount = tri.vertices.size();
     ImGui::TextDisabled("%s tris | %s verts", CardTextFormatter::formatCount(triCount).c_str(), CardTextFormatter::formatCount(vertCount).c_str());
 }

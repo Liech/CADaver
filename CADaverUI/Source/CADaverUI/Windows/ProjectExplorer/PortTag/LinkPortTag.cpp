@@ -1,7 +1,7 @@
 ﻿#include "Windows/ProjectExplorer/PortTag/LinkPortTag.h"
 
-#include "CADacomb/Scene/SceneGraph/Port/PortGender.h"
 #include "CADacomb/Scene/SceneGraph/Port/Port.h"
+#include "CADacomb/Scene/SceneGraph/Port/PortGender.h"
 #include "Core/Execution/GatedDatabase.h"
 #include "Windows/ProjectExplorer/PortPillRenderer.h"
 
@@ -12,8 +12,8 @@ LinkPortTag::LinkPortTag(const std::shared_ptr<CADacomb::SceneGraph::Port>& port
                          const std::string&                                 iconName,
                          const std::string&                                 description,
                          GatedDatabase&                                     gatedDatabase,
-                         const ProjectSnapshot&                             snapshot)
-  : PortTag(port, gatedDatabase, snapshot)
+                         const ProjectReadView&                             readView)
+  : PortTag(port, gatedDatabase, readView)
   , port(port)
   , iconName(iconName)
   , description(description)

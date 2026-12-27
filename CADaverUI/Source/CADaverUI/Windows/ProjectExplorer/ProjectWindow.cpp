@@ -1,6 +1,7 @@
 ﻿#include "Windows/ProjectExplorer/ProjectWindow.h"
 
 #include "Core/Execution/GatedDatabase.h"
+#include "Core/Execution/ProjectReadView.h"
 #include "Windows/Windows.h"
 
 #include <cstring>
@@ -40,7 +41,8 @@ void ProjectWindow::setWidth(float newWidth)
 
 void ProjectWindow::render()
 {
-    if (!isOpen())
+    const ProjectReadView* readView = getReadView();
+    if (!isOpen() || !readView)
     {
         return;
     }
@@ -61,11 +63,11 @@ void ProjectWindow::render()
         renderToolbar();
         ImGui::Separator();
 
-        viewModel.refresh(getWindows().getProjectSnapshot());
+        viewModel.refresh(*readView);
 
         if (ImGui::BeginChild("ProjectExplorerTree", ImVec2(0.0f, 0.0f), false))
         {
-            treeRenderer.render(getGatedDatabase(), getWindows(), viewModel);
+            treeRenderer.render(*readView, getGatedDatabase(), getWindows(), viewModel);
         }
         ImGui::EndChild();
     }

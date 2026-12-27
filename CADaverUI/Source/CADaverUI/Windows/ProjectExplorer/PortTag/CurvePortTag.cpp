@@ -1,8 +1,8 @@
 ﻿#include "Windows/ProjectExplorer/PortTag/CurvePortTag.h"
 
 #include "CADacomb/Scene/SceneGraph/Port/PortGender.h"
-#include "Geometry/Curve/CurvePort.h"
 #include "Core/Execution/GatedDatabase.h"
+#include "Geometry/Curve/CurvePort.h"
 #include "Windows/Asset/Joint/JointEditWindow.h"
 #include "Windows/Asset/TextNoteEditWindow.h"
 #include "Windows/ProjectExplorer/PortPillRenderer.h"
@@ -13,8 +13,8 @@
 #include <memory>
 #include <nlohmann/json.hpp>
 
-CurvePortTag::CurvePortTag(const std::shared_ptr<CurvePort>& port, GatedDatabase& gatedDatabase, const ProjectSnapshot& snapshot)
-  : PortTag(port, gatedDatabase, snapshot)
+CurvePortTag::CurvePortTag(const std::shared_ptr<CurvePort>& port, GatedDatabase& gatedDatabase, const ProjectReadView& readView)
+  : PortTag(port, gatedDatabase, readView)
   , port(port)
 {
 }

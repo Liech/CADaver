@@ -8,7 +8,7 @@
 class SoftBodyPortTag : public PortTag
 {
   public:
-    explicit SoftBodyPortTag(const std::shared_ptr<CADacomb::SceneGraph::Port>& port, GatedDatabase& gatedDatabase, const ProjectSnapshot& snapshot);
+    explicit SoftBodyPortTag(const std::shared_ptr<CADacomb::SceneGraph::Port>& port, GatedDatabase& gatedDatabase, const ProjectReadView& readView);
     virtual ~SoftBodyPortTag();
 
     bool                                 isAttachPort() const override;

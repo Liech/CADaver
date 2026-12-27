@@ -13,7 +13,7 @@ namespace CADacomb::SceneGraph
 class JointMotorPortTag : public PortTag
 {
   public:
-    explicit JointMotorPortTag(const std::shared_ptr<CADacomb::SceneGraph::Port>& port, GatedDatabase& gatedDatabase, const ProjectSnapshot& snapshot);
+    explicit JointMotorPortTag(const std::shared_ptr<CADacomb::SceneGraph::Port>& port, GatedDatabase& gatedDatabase, const ProjectReadView& readView);
     virtual ~JointMotorPortTag();
 
     bool                                 isAttachPort() const override;

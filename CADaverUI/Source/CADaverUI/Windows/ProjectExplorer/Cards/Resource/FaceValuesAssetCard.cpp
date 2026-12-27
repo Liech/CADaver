@@ -1,8 +1,8 @@
 ﻿#include "Windows/ProjectExplorer/Cards/Resource/FaceValuesAssetCard.h"
 
 #include "Core/Execution/GatedDatabase.h"
-#include "CADaverClient/Snapshot/AssetDetailQuery.h"
-#include "CADaverClient/Snapshot/ProjectSnapshot.h"
+#include "Core/Execution/ProjectReadView.h"
+#include "Geometry/Triangulation/Attributes/FaceValuesResource.h"
 
 #include "Windows/Conversion/Cad/ConvertClusteringToCadWindow.h"
 #include "Windows/ProjectExplorer/CardTextFormatter.h"
@@ -13,8 +13,8 @@
 #include <memory>
 #include <nlohmann/json.hpp>
 
-FaceValuesAssetCard::FaceValuesAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase, const ProjectSnapshot& snapshot)
-  : AssetCard(assetGuid, gatedDatabase, snapshot)
+FaceValuesAssetCard::FaceValuesAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase)
+  : AssetCard(assetGuid, gatedDatabase)
 {
 }
 
@@ -77,22 +77,15 @@ std::string FaceValuesAssetCard::getIcon() const
     return "FaceValuesResource";
 }
 
-void FaceValuesAssetCard::renderCustomBody()
+void FaceValuesAssetCard::renderCustomBody(const ProjectReadView& readView)
 {
-    std::optional<AssetSnapshot> assetSnap = getSnapshot().findAsset(getId());
-    if (!assetSnap.has_value())
+    const auto* faceValues = dynamic_cast<const FaceValuesResource*>(readView.tryGetAsset(getId()));
+    if (!faceValues)
     {
         return;
     }
 
-    AssetDetailQuery details = assetSnap->getDetails();
-    if (!details.isSuccess())
-    {
-        return;
-    }
-
-    const Polyglot::Node& data       = details.getData();
-    size_t                faceCount  = data.contains("faceCount") ? data["faceCount"].asSize() : 0;
-    size_t                valueCount = data.contains("valueCount") ? data["valueCount"].asSize() : 0;
+    size_t faceCount  = faceValues->getFaceValueIndices().size();
+    size_t valueCount = faceValues->getValues().size();
     ImGui::TextDisabled("for %s faces | %s values", CardTextFormatter::formatCount(faceCount).c_str(), CardTextFormatter::formatCount(valueCount).c_str());
 }

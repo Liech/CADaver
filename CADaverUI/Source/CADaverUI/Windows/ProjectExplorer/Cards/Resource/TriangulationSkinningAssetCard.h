@@ -6,7 +6,7 @@
 class TriangulationSkinningAssetCard : public AssetCard
 {
   public:
-    TriangulationSkinningAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase, const ProjectSnapshot& snapshot);
+    TriangulationSkinningAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase);
     virtual ~TriangulationSkinningAssetCard();
 
     bool canHide() const override;
@@ -14,5 +14,5 @@ class TriangulationSkinningAssetCard : public AssetCard
   protected:
     void        onDoubleClick(GatedDatabase& gatedDatabase, Windows& windows) const override;
     std::string getIcon() const override;
-    void        renderCustomBody() override;
+    void        renderCustomBody(const ProjectReadView& readView) override;
 };

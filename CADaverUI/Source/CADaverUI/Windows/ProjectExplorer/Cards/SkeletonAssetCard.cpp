@@ -1,16 +1,16 @@
 ﻿#include "Windows/ProjectExplorer/Cards/SkeletonAssetCard.h"
 
+#include "Animation/SkeletonAsset.h"
 #include "Core/Execution/GatedDatabase.h"
-#include "CADaverClient/Snapshot/AssetDetailQuery.h"
-#include "CADaverClient/Snapshot/ProjectSnapshot.h"
+#include "Core/Execution/ProjectReadView.h"
 
 #include <cstdio>
 
 #include <imgui.h>
 #include <nlohmann/json.hpp>
 
-SkeletonAssetCard::SkeletonAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase, const ProjectSnapshot& snapshot)
-  : AssetCard(assetGuid, gatedDatabase, snapshot)
+SkeletonAssetCard::SkeletonAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase)
+  : AssetCard(assetGuid, gatedDatabase)
 {
 }
 
@@ -23,21 +23,14 @@ std::string SkeletonAssetCard::getIcon() const
     return "Skeleton";
 }
 
-void SkeletonAssetCard::renderCustomBody()
+void SkeletonAssetCard::renderCustomBody(const ProjectReadView& readView)
 {
-    std::optional<AssetSnapshot> assetSnap = getSnapshot().findAsset(getId());
-    if (!assetSnap.has_value())
+    const auto* skeletonAsset = dynamic_cast<const SkeletonAsset*>(readView.tryGetAsset(getId()));
+    if (!skeletonAsset)
     {
         return;
     }
 
-    AssetDetailQuery details = assetSnap->getDetails();
-    if (!details.isSuccess())
-    {
-        return;
-    }
-
-    const Polyglot::Node& data      = details.getData();
-    size_t                boneCount = data.contains("boneCount") ? data["boneCount"].asSize() : 0;
+    size_t boneCount = skeletonAsset->getSkeleton().getJointCount();
     ImGui::TextDisabled("%zu %s", boneCount, boneCount == 1 ? "bone" : "bones");
 }

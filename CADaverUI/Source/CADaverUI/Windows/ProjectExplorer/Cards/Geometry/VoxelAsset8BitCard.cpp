@@ -1,8 +1,8 @@
 ﻿#include "Windows/ProjectExplorer/Cards/Geometry/VoxelAsset8BitCard.h"
 
 #include "Core/Execution/GatedDatabase.h"
-#include "CADaverClient/Snapshot/AssetDetailQuery.h"
-#include "CADaverClient/Snapshot/ProjectSnapshot.h"
+#include "Core/Execution/ProjectReadView.h"
+#include "Geometry/Voxel/VoxelAsset8Bit.h"
 #include "Windows/IO/SaveAssetWindow.h"
 #include "Windows/Windows.h"
 
@@ -10,8 +10,8 @@
 #include <memory>
 #include <nlohmann/json.hpp>
 
-VoxelAsset8BitCard::VoxelAsset8BitCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase, const ProjectSnapshot& snapshot)
-  : AssetCard(assetGuid, gatedDatabase, snapshot)
+VoxelAsset8BitCard::VoxelAsset8BitCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase)
+  : AssetCard(assetGuid, gatedDatabase)
 {
 }
 
@@ -55,22 +55,15 @@ std::string VoxelAsset8BitCard::getIcon() const
     return "Voxel8Bit";
 }
 
-void VoxelAsset8BitCard::renderCustomBody()
+void VoxelAsset8BitCard::renderCustomBody(const ProjectReadView& readView)
 {
-    std::optional<AssetSnapshot> assetSnap = getSnapshot().findAsset(getId());
-    if (!assetSnap.has_value())
+    const auto* voxel = dynamic_cast<const VoxelAsset8Bit*>(readView.tryGetAsset(getId()));
+    if (!voxel)
     {
         return;
     }
 
-    AssetDetailQuery details = assetSnap->getDetails();
-    if (!details.isSuccess())
-    {
-        return;
-    }
-
-    const Polyglot::Node& data = details.getData();
-    uint32_t              dim  = data.contains("dimension") ? static_cast<uint32_t>(data["dimension"].asSize()) : 0u;
+    uint32_t dim = voxel->getDimension();
     if (dim > 0)
     {
         ImGui::TextDisabled("%u^3 (8-Bit)", dim);

@@ -1,8 +1,8 @@
 ﻿#include "Windows/ProjectExplorer/Cards/Joint/JointAssetCard.h"
 
 #include "Core/Execution/GatedDatabase.h"
-#include "CADaverClient/Snapshot/AssetDetailQuery.h"
-#include "CADaverClient/Snapshot/ProjectSnapshot.h"
+#include "Core/Execution/ProjectReadView.h"
+#include "Physics/Joint/JointAsset.h"
 #include "Windows/Asset/Joint/JointBreakEditWindow.h"
 #include "Windows/Asset/Joint/JointEditWindow.h"
 #include "Windows/Asset/Joint/JointLimitEditWindow.h"
@@ -13,8 +13,8 @@
 #include <memory>
 #include <nlohmann/json.hpp>
 
-JointAssetCard::JointAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase, const ProjectSnapshot& snapshot)
-  : AssetCard(assetGuid, gatedDatabase, snapshot)
+JointAssetCard::JointAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase)
+  : AssetCard(assetGuid, gatedDatabase)
 {
 }
 
@@ -129,24 +129,17 @@ std::string JointAssetCard::getIcon() const
     return "Default";
 }
 
-void JointAssetCard::renderCustomBody()
+void JointAssetCard::renderCustomBody(const ProjectReadView& readView)
 {
-    std::optional<AssetSnapshot> assetSnapshot = getSnapshot().findAsset(getId());
-    if (!assetSnapshot.has_value())
+    const auto* joint = dynamic_cast<const JointAsset*>(readView.tryGetAsset(getId()));
+    if (!joint)
     {
         return;
     }
 
-    AssetDetailQuery details = assetSnapshot->getDetails();
-    if (!details.isSuccess())
-    {
-        return;
-    }
-
-    const Polyglot::Node& data      = details.getData();
-    bool                  enabled   = data.contains("enabled") ? data["enabled"].asBool() : true;
-    std::string           preset    = data.contains("preset") ? data["preset"].asString() : std::string();
-    std::string           swingType = data.contains("swingType") ? data["swingType"].asString() : std::string();
+    bool        enabled   = joint->isEnabled();
+    std::string preset    = CADacomb::Physics::toString(joint->getPreset());
+    std::string swingType = CADacomb::Physics::toString(joint->getSwingType());
 
     ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(2.0f, 1.0f));
     std::string checkboxLabel = "Enabled##JointEnabled_" + getId().toString();

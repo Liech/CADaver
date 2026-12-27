@@ -2,30 +2,48 @@
 
 #include "CADacomb/Scene/SceneGraph/ConnectionMode.h"
 #include "CADacomb/Scene/SceneGraph/Port/Port.h"
-#include "CADacomb/Scene/SceneGraph/Port/PortFactory.h"
 #include "CADacomb/Scene/SceneGraph/Port/PortGender.h"
-#include "Core/Database/CadaverPorts.h"
-#include "Core/Execution/GatedDatabase.h"
-#include "CADaverClient/Snapshot/AssetDetailQuery.h"
+#include "CADacomb/Scene/SceneGraph/PortConnection.h"
+#include "CADacomb/Scene/SceneGraph/SceneGraph.h"
+#include "CADaverClient/Execution/FrameCommandQueue.h"
 #include "CADaverClient/Snapshot/ProjectSnapshot.h"
+#include "Core/Database/Asset.h"
+#include "Core/Database/Project.h"
+#include "Core/Execution/GatedDatabase.h"
+#include "Core/Execution/LockedAssetMetadata.h"
+#include "Core/Execution/ProjectReadView.h"
 #include "Core/Utility/MatrixJson.h"
 #include "Windows/ProjectExplorer/PortPillRenderer.h"
 #include "Windows/ProjectExplorer/PortTag/PortTag.h"
 #include "Windows/ProjectExplorer/PortTag/PortTagFactory.h"
 #include "Windows/ProjectExplorer/SvgIconRenderer.h"
+#include "Windows/Windows.h"
 
 #include <cstring>
 #include <limits>
 #include <memory>
 #include <nlohmann/json.hpp>
 #include <string>
-#include <unordered_map>
 #include <vector>
 
-AssetCard::AssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase, const ProjectSnapshot& snapshot)
+namespace
+{
+    void dispatchCardCommand(GatedDatabase& gatedDatabase, Windows& windows, const Polyglot::Node& command)
+    {
+        if (windows.getCommandQueue())
+        {
+            windows.getCommandQueue()->enqueue(command);
+        }
+        else
+        {
+            gatedDatabase.execute(command);
+        }
+    }
+}
+
+AssetCard::AssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase)
   : assetGuid(assetGuid)
   , gatedDatabase(gatedDatabase)
-  , snapshot(snapshot)
 {
 }
 
@@ -36,75 +54,44 @@ const CADacomb::GUID& AssetCard::getId() const
     return assetGuid;
 }
 
-std::string AssetCard::getName() const
+std::string AssetCard::getName(const ProjectReadView& readView) const
 {
-    std::optional<AssetSnapshot> assetSnap = snapshot.findAsset(assetGuid);
-    if (assetSnap.has_value())
+    if (const Asset* asset = readView.tryGetAsset(assetGuid))
     {
-        return assetSnap->getName();
+        return asset->getName();
+    }
+    if (const LockedAssetMetadata* meta = readView.findLockedMetadata(assetGuid))
+    {
+        return meta->getName();
     }
     return assetGuid.toString();
 }
 
-std::vector<std::unique_ptr<PortTag>> AssetCard::getPortTags() const
+std::vector<std::unique_ptr<PortTag>> AssetCard::getPortTags(const ProjectReadView& readView) const
 {
     std::vector<std::unique_ptr<PortTag>> tags;
-    std::optional<AssetSnapshot>          assetSnap = snapshot.findAsset(assetGuid);
-    if (!assetSnap.has_value())
+    const Asset*                          asset = readView.tryGetAsset(assetGuid);
+    if (!asset)
     {
         return tags;
     }
 
-    CadaverPorts::registerPorts();
-    CADacomb::SceneGraph::PortFactory& portFactory = CADacomb::SceneGraph::PortFactory::instance();
-    tags.reserve(assetSnap->getPorts().size());
-    for (const PortSnapshot& portSnap : assetSnap->getPorts())
+    const std::vector<std::shared_ptr<CADacomb::SceneGraph::Port>>& ports = asset->getPorts();
+    tags.reserve(ports.size());
+    for (const std::shared_ptr<CADacomb::SceneGraph::Port>& port : ports)
     {
-        std::shared_ptr<CADacomb::SceneGraph::Port> port = portFactory.create(portSnap.getClassName());
         if (port)
         {
-            port->setId(portSnap.getId());
-            port->setName(portSnap.getName());
-            tags.push_back(PortTagFactory::getInstance().getTag(port, gatedDatabase, snapshot));
+            tags.push_back(PortTagFactory::getInstance().getTag(port, gatedDatabase, readView));
         }
     }
     return tags;
 }
 
-void AssetCard::refreshCachedPorts()
+void AssetCard::render(const ProjectReadView& readView, Windows& windows)
 {
-    size_t rev = snapshot.getStateRevision();
-    if (rev == lastPortsRevision)
-    {
-        return;
-    }
-
-    cachedPorts.clear();
-    std::optional<AssetSnapshot> assetSnap = snapshot.findAsset(assetGuid);
-    if (assetSnap.has_value())
-    {
-        CadaverPorts::registerPorts();
-        CADacomb::SceneGraph::PortFactory& portFactory = CADacomb::SceneGraph::PortFactory::instance();
-        cachedPorts.reserve(assetSnap->getPorts().size());
-        for (const PortSnapshot& portSnap : assetSnap->getPorts())
-        {
-            std::shared_ptr<CADacomb::SceneGraph::Port> port = portFactory.create(portSnap.getClassName());
-            if (port)
-            {
-                port->setId(portSnap.getId());
-                port->setName(portSnap.getName());
-                cachedPorts.push_back(std::move(port));
-            }
-        }
-    }
-    lastPortsRevision = rev;
-}
-
-void AssetCard::render(Windows& windows)
-{
-    std::string                  nodeIdStr  = assetGuid.toString();
-    std::optional<AssetSnapshot> assetSnap  = snapshot.findAsset(assetGuid);
-    bool                         isSelected = assetSnap.has_value() && assetSnap->isSelected();
+    std::string nodeIdStr  = assetGuid.toString();
+    bool        isSelected = windows.getProjectSnapshot().isAssetSelected(assetGuid);
 
     ImU32 cardBg     = isSelected ? IM_COL32(36, 52, 74, 240) : IM_COL32(18, 20, 24, 235);
     ImU32 cardBorder = isSelected ? IM_COL32(110, 175, 255, 255) : IM_COL32(60, 65, 75, 220);
@@ -120,9 +107,8 @@ void AssetCard::render(Windows& windows)
     ImGuiChildFlags childFlags = ImGuiChildFlags_AutoResizeY | ImGuiChildFlags_Borders;
     if (ImGui::BeginChild(cardId.c_str(), ImVec2(0.0f, 0.0f), childFlags, ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoScrollWithMouse))
     {
-        refreshCachedPorts();
-        bool cardDoubleClicked = handleCardInteractions();
-        bool hasLeftPorts      = renderMaleAttachPorts();
+        bool cardDoubleClicked = handleCardInteractions(readView, windows);
+        bool hasLeftPorts      = renderMaleAttachPorts(readView);
         if (hasLeftPorts)
         {
             ImGui::SameLine(0.0f, 6.0f);
@@ -130,7 +116,7 @@ void AssetCard::render(Windows& windows)
 
         ImGui::BeginGroup();
         float groupStartX = ImGui::GetCursorPosX();
-        float nameStartX  = renderTitle();
+        float nameStartX  = renderTitle(readView, windows);
         if (cardDoubleClicked && !isRenaming)
         {
             onDoubleClick(gatedDatabase, windows);
@@ -140,15 +126,15 @@ void AssetCard::render(Windows& windows)
         {
             ImGui::Indent(contentIndent);
         }
-        renderCustomBody();
-        renderPortTags(windows);
+        renderCustomBody(readView);
+        renderPortTags(readView, windows);
         if (contentIndent > 0.0f)
         {
             ImGui::Unindent(contentIndent);
         }
         ImGui::EndGroup();
 
-        renderCardContextMenu(windows);
+        renderCardContextMenu(readView, windows);
     }
     ImGui::EndChild();
 
@@ -168,54 +154,35 @@ bool AssetCard::canHide() const
     return true;
 }
 
-void AssetCard::renderCustomBody() {}
+void AssetCard::renderCustomBody(const ProjectReadView&) {}
 
-void AssetCard::renderTooltipDetails() const
-{
-    std::optional<AssetSnapshot> assetSnap = snapshot.findAsset(assetGuid);
-    if (!assetSnap.has_value())
-    {
-        return;
-    }
-    AssetDetailQuery details = assetSnap->getDetails();
-    if (!details.isSuccess())
-    {
-        return;
-    }
-    ImGui::Separator();
-    ImGui::TextDisabled("Live details");
-    renderTooltipDetailRows(details.getData());
-}
-
-void AssetCard::renderTooltipDetailRows(const Polyglot::Node&) const {}
+void AssetCard::renderTooltipDetailRows(const ProjectReadView&) const {}
 
 GatedDatabase& AssetCard::getGatedDatabase() const
 {
     return gatedDatabase;
 }
 
-const ProjectSnapshot& AssetCard::getSnapshot() const
+float AssetCard::renderTitle(const ProjectReadView& readView, Windows& windows)
 {
-    return snapshot;
-}
+    std::string                nodeIdStr = assetGuid.toString();
+    const Asset*               asset     = readView.tryGetAsset(assetGuid);
+    const LockedAssetMetadata* meta      = asset ? nullptr : readView.findLockedMetadata(assetGuid);
 
-float AssetCard::renderTitle()
-{
-    std::string                  nodeIdStr = assetGuid.toString();
-    std::optional<AssetSnapshot> assetSnap = snapshot.findAsset(assetGuid);
-
-    bool visible = assetSnap.has_value() ? assetSnap->isVisible() : true;
+    bool visible = asset ? asset->getVisible() : (meta ? meta->isVisible() : true);
     if (canHide())
     {
         if (SvgIconRenderer::getInstance().renderVisibilityButton("##Vis_" + nodeIdStr, visible))
         {
             bool recursive = ImGui::GetIO().KeyShift;
-            gatedDatabase.execute({
-              {      "type", "SetAssetVisibility" },
-              {   "version",                    1 },
-              { "assetGuid",            nodeIdStr },
-              {   "visible",             !visible },
-              { "recursive",            recursive }
+            dispatchCardCommand(gatedDatabase,
+                                windows,
+                                {
+                                  {      "type", "SetAssetVisibility" },
+                                  {   "version",                    1 },
+                                  { "assetGuid",            nodeIdStr },
+                                  {   "visible",             !visible },
+                                  { "recursive",            recursive }
             });
         }
         ImGui::SameLine(0.0f, 5.0f);
@@ -234,7 +201,7 @@ float AssetCard::renderTitle()
         }
         if (!isRenaming && !ImGui::IsMouseDragging(ImGuiMouseButton_Left) && ImGui::IsMouseHoveringRect(iconMin, iconMax) && ImGui::IsWindowHovered(ImGuiHoveredFlags_ChildWindows))
         {
-            renderTooltip();
+            renderTooltip(readView, windows);
         }
     }
     ImGui::SameLine(0.0f, 6.0f);
@@ -266,11 +233,13 @@ float AssetCard::renderTitle()
         {
             if (!renameBuffer.empty())
             {
-                gatedDatabase.execute({
-                  {    "type", "RenameAsset" },
-                  { "version",             1 },
-                  {   "asset",     nodeIdStr },
-                  {    "name",  renameBuffer }
+                dispatchCardCommand(gatedDatabase,
+                                    windows,
+                                    {
+                                      {    "type", "RenameAsset" },
+                                      { "version",             1 },
+                                      {   "asset",     nodeIdStr },
+                                      {    "name",  renameBuffer }
                 });
             }
             isRenaming = false;
@@ -287,7 +256,7 @@ float AssetCard::renderTitle()
             ImGui::PushStyleColor(ImGuiCol_Text, ImGui::GetStyleColorVec4(ImGuiCol_TextDisabled));
         }
 
-        std::string currentName = getName();
+        std::string currentName = getName(readView);
         ImGui::TextUnformatted(currentName.c_str());
 
         if (ImGui::IsMouseHoveringRect(ImGui::GetItemRectMin(), ImGui::GetItemRectMax()) && ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left))
@@ -306,32 +275,45 @@ float AssetCard::renderTitle()
     return nameStartX;
 }
 
-void AssetCard::renderTooltip() const
+void AssetCard::renderTooltip(const ProjectReadView& readView, Windows& windows) const
 {
-    std::optional<AssetSnapshot> assetSnap = snapshot.findAsset(assetGuid);
-    if (!assetSnap.has_value())
+    const Asset* asset = readView.tryGetAsset(assetGuid);
+    if (!asset)
     {
+        if (const LockedAssetMetadata* meta = readView.findLockedMetadata(assetGuid))
+        {
+            ImGui::BeginTooltip();
+            ImGui::TextUnformatted(meta->getName().c_str());
+            ImGui::SameLine();
+            ImGui::TextDisabled("(%s)", meta->getType().c_str());
+            ImGui::Separator();
+            ImGui::TextDisabled("Updating in background (%.0f%%)", meta->getProgress() * 100.0f);
+            ImGui::EndTooltip();
+        }
         return;
     }
+
+    bool isSelected = windows.getProjectSnapshot().isAssetSelected(assetGuid);
 
     ImGui::BeginTooltip();
     ImGui::PushTextWrapPos(ImGui::GetFontSize() * 32.0f);
 
-    ImGui::TextUnformatted(assetSnap->getName().c_str());
+    ImGui::TextUnformatted(asset->getName().c_str());
     ImGui::SameLine();
-    ImGui::TextDisabled("(%s)", assetSnap->getType().c_str());
+    ImGui::TextDisabled("(%s)", asset->getType().c_str());
 
-    if (!assetSnap->getDescription().empty())
+    std::string description = asset->getDescription();
+    if (!description.empty())
     {
         ImGui::Separator();
-        ImGui::TextWrapped("%s", assetSnap->getDescription().c_str());
+        ImGui::TextWrapped("%s", description.c_str());
     }
 
     ImGui::Separator();
     ImGui::TextDisabled("ID: %s", assetGuid.toString().c_str());
-    ImGui::Text("Revision: %zu", assetSnap->getRevision());
+    ImGui::Text("Revision: %zu", asset->getRevision());
 
-    double sizeBytes = static_cast<double>(assetSnap->getSizeInBytes());
+    double sizeBytes = static_cast<double>(asset->getSizeInBytes());
     if (sizeBytes >= 1024.0 * 1024.0)
     {
         ImGui::Text("Memory: %.2f MiB", sizeBytes / (1024.0 * 1024.0));
@@ -345,25 +327,28 @@ void AssetCard::renderTooltip() const
         ImGui::Text("Memory: %.0f B", sizeBytes);
     }
 
-    ImGui::Text("Visible: %s | Selected: %s", assetSnap->isVisible() ? "yes" : "no", assetSnap->isSelected() ? "yes" : "no");
+    ImGui::Text("Visible: %s | Selected: %s", asset->getVisible() ? "yes" : "no", isSelected ? "yes" : "no");
 
-    const std::vector<PortSnapshot>& ports = assetSnap->getPorts();
+    const std::vector<std::shared_ptr<CADacomb::SceneGraph::Port>>& ports = asset->getPorts();
     if (!ports.empty())
     {
         ImGui::Text("Ports: %zu", ports.size());
-        for (const PortSnapshot& port : ports)
+        for (const std::shared_ptr<CADacomb::SceneGraph::Port>& port : ports)
         {
-            ImGui::BulletText("%s [%s]", port.getName().c_str(), port.getType().c_str());
+            if (port)
+            {
+                ImGui::BulletText("%s [%s]", port->getName().c_str(), port->getType().c_str());
+            }
         }
     }
 
-    renderTooltipDetails();
+    renderTooltipDetailRows(readView);
 
     ImGui::PopTextWrapPos();
     ImGui::EndTooltip();
 }
 
-bool AssetCard::handleCardInteractions() const
+bool AssetCard::handleCardInteractions(const ProjectReadView& readView, Windows& windows) const
 {
     std::string nodeIdStr   = assetGuid.toString();
     ImVec2      startCursor = ImGui::GetCursorScreenPos();
@@ -377,12 +362,15 @@ bool AssetCard::handleCardInteractions() const
     if (ImGui::IsItemClicked(ImGuiMouseButton_Left))
     {
         const ImGuiIO& io = ImGui::GetIO();
-        gatedDatabase.execute({
-          {       "type",                                             "SelectAsset" },
-          {    "version",                                                         1 },
-          {  "assetGuid",                                                 nodeIdStr },
-          {       "mode", io.KeyCtrl ? "Remove" : (io.KeyShift ? "Add" : "Replace") },
-          { "subObjects",                                                   nullptr }
+        dispatchCardCommand(
+          gatedDatabase,
+          windows,
+          {
+            {       "type",                                             "SelectAsset" },
+            {    "version",                                                         1 },
+            {  "assetGuid",                                                 nodeIdStr },
+            {       "mode", io.KeyCtrl ? "Remove" : (io.KeyShift ? "Add" : "Replace") },
+            { "subObjects",                                                   nullptr }
         });
     }
 
@@ -396,7 +384,7 @@ bool AssetCard::handleCardInteractions() const
     if (ImGui::BeginDragDropSource())
     {
         ImGui::SetDragDropPayload("SCENEGRAPH_NODE", nodeIdStr.c_str(), nodeIdStr.size() + 1);
-        ImGui::TextUnformatted(getName().c_str());
+        ImGui::TextUnformatted(getName(readView).c_str());
         ImGui::EndDragDropSource();
     }
 
@@ -407,7 +395,7 @@ bool AssetCard::handleCardInteractions() const
             CADacomb::GUID draggedId(std::string(static_cast<const char*>(payload->Data)));
             if (draggedId != assetGuid)
             {
-                handleDropOnNode(draggedId);
+                handleDropOnNode(readView, windows, draggedId);
             }
         }
         if (const ImGuiPayload* portPayload = ImGui::AcceptDragDropPayload("SCENEGRAPH_PORT"))
@@ -420,7 +408,7 @@ bool AssetCard::handleCardInteractions() const
                 CADacomb::GUID draggedPortId(raw.substr(sep + 1));
                 if (draggedNodeId != assetGuid)
                 {
-                    handlePortDropOnNode(draggedNodeId, draggedPortId);
+                    handlePortDropOnNode(readView, windows, draggedNodeId, draggedPortId);
                 }
             }
         }
@@ -431,57 +419,35 @@ bool AssetCard::handleCardInteractions() const
     return doubleClicked;
 }
 
-void AssetCard::handleDropOnNode(const CADacomb::GUID& draggedNodeId) const
+void AssetCard::handleDropOnNode(const ProjectReadView& readView, Windows& windows, const CADacomb::GUID& draggedNodeId) const
 {
-    nlohmann::json targetPortsRes  = gatedDatabase
-                                       .execute({
-                                         {    "type",       "GetNodePorts" },
-                                         { "version",                    1 },
-                                         {    "node", assetGuid.toString() }
-    })
-                                       .toJson();
-    nlohmann::json draggedPortsRes = gatedDatabase
-                                       .execute({
-                                         {    "type",           "GetNodePorts" },
-                                         { "version",                        1 },
-                                         {    "node", draggedNodeId.toString() }
-    })
-                                       .toJson();
-    if (targetPortsRes.at("type").get<std::string>() != "GetNodePorts" || draggedPortsRes.at("type").get<std::string>() != "GetNodePorts")
+    const Asset* targetAsset  = readView.tryGetAsset(assetGuid);
+    const Asset* draggedAsset = readView.tryGetAsset(draggedNodeId);
+    if (!targetAsset || !draggedAsset)
     {
         return;
     }
 
-    CadaverPorts::registerPorts();
-    CADacomb::SceneGraph::PortFactory&                       portFactory = CADacomb::SceneGraph::PortFactory::instance();
-    std::vector<std::shared_ptr<CADacomb::SceneGraph::Port>> targetPorts;
-    std::vector<std::shared_ptr<CADacomb::SceneGraph::Port>> draggedPorts;
-    for (const nlohmann::json& portJson : targetPortsRes.at("ports"))
+    for (const std::shared_ptr<CADacomb::SceneGraph::Port>& targetPort : targetAsset->getPorts())
     {
-        targetPorts.push_back(portFactory.fromJson(portJson));
-    }
-    for (const nlohmann::json& portJson : draggedPortsRes.at("ports"))
-    {
-        draggedPorts.push_back(portFactory.fromJson(portJson));
-    }
-
-    for (const std::shared_ptr<CADacomb::SceneGraph::Port>& targetPort : targetPorts)
-    {
-        if (targetPort->getGender() == CADacomb::SceneGraph::PortGender::Male)
+        if (!targetPort || targetPort->getGender() == CADacomb::SceneGraph::PortGender::Male)
         {
             continue;
         }
-        for (const std::shared_ptr<CADacomb::SceneGraph::Port>& draggedPort : draggedPorts)
+        for (const std::shared_ptr<CADacomb::SceneGraph::Port>& draggedPort : draggedAsset->getPorts())
         {
-            if (targetPort->isCompatibleWith(*draggedPort))
+            if (draggedPort && targetPort->isCompatibleWith(*draggedPort))
             {
-                std::unique_ptr<PortTag> tag = PortTagFactory::getInstance().getTag(targetPort, gatedDatabase, snapshot);
-                gatedDatabase.execute({
-                  {    "type",            "ConnectNodeToPort" },
-                  { "version",                              1 },
-                  {    "port", targetPort->getId().toString() },
-                  {    "node",       draggedNodeId.toString() },
-                  {    "mode",            tag->getModeLabel() }
+                std::unique_ptr<PortTag> tag = PortTagFactory::getInstance().getTag(targetPort, gatedDatabase, readView);
+                dispatchCardCommand(
+                  gatedDatabase,
+                  windows,
+                  {
+                    {    "type",            "ConnectNodeToPort" },
+                    { "version",                              1 },
+                    {    "port", targetPort->getId().toString() },
+                    {    "node",       draggedNodeId.toString() },
+                    {    "mode",            tag->getModeLabel() }
                 });
                 return;
             }
@@ -489,83 +455,67 @@ void AssetCard::handleDropOnNode(const CADacomb::GUID& draggedNodeId) const
     }
 }
 
-void AssetCard::handlePortDropOnNode(const CADacomb::GUID& draggedNodeId, const CADacomb::GUID& draggedPortId) const
+void AssetCard::handlePortDropOnNode(const ProjectReadView& readView, Windows& windows, const CADacomb::GUID& draggedNodeId, const CADacomb::GUID& draggedPortId) const
 {
-    nlohmann::json targetPortsRes  = gatedDatabase
-                                       .execute({
-                                         {    "type",       "GetNodePorts" },
-                                         { "version",                    1 },
-                                         {    "node", assetGuid.toString() }
-    })
-                                       .toJson();
-    nlohmann::json draggedPortsRes = gatedDatabase
-                                       .execute({
-                                         {    "type",           "GetNodePorts" },
-                                         { "version",                        1 },
-                                         {    "node", draggedNodeId.toString() }
-    })
-                                       .toJson();
-    if (targetPortsRes.at("type").get<std::string>() != "GetNodePorts" || draggedPortsRes.at("type").get<std::string>() != "GetNodePorts")
+    const Asset* targetAsset  = readView.tryGetAsset(assetGuid);
+    const Asset* draggedAsset = readView.tryGetAsset(draggedNodeId);
+    if (!targetAsset || !draggedAsset)
     {
         return;
     }
 
-    CadaverPorts::registerPorts();
-    CADacomb::SceneGraph::PortFactory&          portFactory = CADacomb::SceneGraph::PortFactory::instance();
-    std::shared_ptr<CADacomb::SceneGraph::Port> draggedPort;
-    for (const nlohmann::json& portJson : draggedPortsRes.at("ports"))
-    {
-        std::shared_ptr<CADacomb::SceneGraph::Port> p = portFactory.fromJson(portJson);
-        if (p && p->getId() == draggedPortId)
-        {
-            draggedPort = p;
-            break;
-        }
-    }
+    std::shared_ptr<const CADacomb::SceneGraph::Port> draggedPort = draggedAsset->getPort(draggedPortId).lock();
     if (!draggedPort)
     {
         return;
     }
 
-    for (const nlohmann::json& portJson : targetPortsRes.at("ports"))
+    for (const std::shared_ptr<CADacomb::SceneGraph::Port>& targetPort : targetAsset->getPorts())
     {
-        std::shared_ptr<CADacomb::SceneGraph::Port> targetPort = portFactory.fromJson(portJson);
         if (!targetPort || targetPort->getGender() == CADacomb::SceneGraph::PortGender::Male)
         {
             continue;
         }
         if (targetPort->isCompatibleWith(*draggedPort))
         {
-            std::unique_ptr<PortTag> tag = PortTagFactory::getInstance().getTag(targetPort, gatedDatabase, snapshot);
-            gatedDatabase.execute({
-              {                   "type",                      "ConnectPorts" },
-              {                "version",                                   1 },
-              {                   "mode",                 tag->getModeLabel() },
-              {                 "parent",                assetGuid.toString() },
-              {             "parentPort",      targetPort->getId().toString() },
-              {       "parentParameters",             nlohmann::json::array() },
-              {                  "child",            draggedNodeId.toString() },
-              {              "childPort",            draggedPortId.toString() },
-              {        "childParameters",             nlohmann::json::array() },
-              {            "localOffset", MatrixJson::toJson(glm::dmat4(1.0)) },
-              { "preserveWorldTransform",                                true }
+            std::unique_ptr<PortTag> tag = PortTagFactory::getInstance().getTag(targetPort, gatedDatabase, readView);
+            dispatchCardCommand(gatedDatabase,
+                                windows,
+                                {
+                                  {                   "type",                      "ConnectPorts" },
+                                  {                "version",                                   1 },
+                                  {                   "mode",                 tag->getModeLabel() },
+                                  {                 "parent",                assetGuid.toString() },
+                                  {             "parentPort",      targetPort->getId().toString() },
+                                  {       "parentParameters",             nlohmann::json::array() },
+                                  {                  "child",            draggedNodeId.toString() },
+                                  {              "childPort",            draggedPortId.toString() },
+                                  {        "childParameters",             nlohmann::json::array() },
+                                  {            "localOffset", MatrixJson::toJson(glm::dmat4(1.0)) },
+                                  { "preserveWorldTransform",                                true }
             });
             return;
         }
     }
 }
 
-bool AssetCard::renderMaleAttachPorts() const
+bool AssetCard::renderMaleAttachPorts(const ProjectReadView& readView) const
 {
+    const Asset* asset = readView.tryGetAsset(assetGuid);
+    if (!asset)
+    {
+        return false;
+    }
+
     std::string                                              nodeIdStr = assetGuid.toString();
     std::vector<std::shared_ptr<CADacomb::SceneGraph::Port>> maleAttachPorts;
-    for (const std::shared_ptr<CADacomb::SceneGraph::Port>& port : cachedPorts)
+    for (const std::shared_ptr<CADacomb::SceneGraph::Port>& port : asset->getPorts())
     {
         if (!port || port->getGender() != CADacomb::SceneGraph::PortGender::Male)
         {
             continue;
         }
-        std::unique_ptr<PortTag> tag = PortTagFactory::getInstance().getTag(port, gatedDatabase, snapshot);
+        std::unique_ptr<PortTag> tag = PortTagFactory::getInstance().getTag(port, gatedDatabase, readView);
         if (tag && tag->isAttachPort())
         {
             maleAttachPorts.push_back(port);
@@ -581,13 +531,13 @@ bool AssetCard::renderMaleAttachPorts() const
     for (size_t i = 0; i < maleAttachPorts.size(); i++)
     {
         const std::shared_ptr<CADacomb::SceneGraph::Port>& port = maleAttachPorts[i];
-        std::unique_ptr<PortTag>                           tag  = PortTagFactory::getInstance().getTag(port, gatedDatabase, snapshot);
+        std::unique_ptr<PortTag>                           tag  = PortTagFactory::getInstance().getTag(port, gatedDatabase, readView);
         tag->render();
         if (ImGui::BeginDragDropSource())
         {
             std::string payload = nodeIdStr + "|" + port->getId().toString();
             ImGui::SetDragDropPayload("SCENEGRAPH_PORT", payload.c_str(), payload.size() + 1);
-            ImGui::Text("%s (%s)", getName().c_str(), port->getName().c_str());
+            ImGui::Text("%s (%s)", getName(readView).c_str(), port->getName().c_str());
             ImGui::EndDragDropSource();
         }
     }
@@ -595,15 +545,25 @@ bool AssetCard::renderMaleAttachPorts() const
     return true;
 }
 
-void AssetCard::renderPortTags(Windows& windows) const
+void AssetCard::renderPortTags(const ProjectReadView& readView, Windows& windows) const
 {
+    const Asset* asset = readView.tryGetAsset(assetGuid);
+    if (!asset)
+    {
+        return;
+    }
+
     float spacingX     = ImGui::GetTextLineHeight() * 0.25f;
     float windowRightX = ImGui::GetWindowPos().x + ImGui::GetWindowContentRegionMax().x;
     float lastEndX     = 0.0f;
 
-    for (const std::shared_ptr<CADacomb::SceneGraph::Port>& port : cachedPorts)
+    for (const std::shared_ptr<CADacomb::SceneGraph::Port>& port : asset->getPorts())
     {
-        std::unique_ptr<PortTag> tag      = PortTagFactory::getInstance().getTag(port, gatedDatabase, snapshot);
+        if (!port)
+        {
+            continue;
+        }
+        std::unique_ptr<PortTag> tag      = PortTagFactory::getInstance().getTag(port, gatedDatabase, readView);
         bool                     isOutput = port->getGender() != CADacomb::SceneGraph::PortGender::Male;
         size_t                   limit    = tag->getConnectionLimit();
         if ((!isOutput && tag->isAttachPort()) || (limit != std::numeric_limits<size_t>::max() && tag->getConnections() >= limit))
@@ -637,7 +597,7 @@ void AssetCard::renderPortTags(Windows& windows) const
     }
 }
 
-void AssetCard::renderCardContextMenu(Windows& windows)
+void AssetCard::renderCardContextMenu(const ProjectReadView& readView, Windows& windows)
 {
     std::string nodeIdStr = assetGuid.toString();
     if (!ImGui::BeginPopup(("##AssetCardMenu_" + nodeIdStr).c_str()))
@@ -656,50 +616,61 @@ void AssetCard::renderCardContextMenu(Windows& windows)
     if (ImGui::MenuItem("Rename..."))
     {
         isRenaming       = true;
-        renameBuffer     = getName();
+        renameBuffer     = getName(readView);
         focusRenameInput = true;
     }
 
     if (ImGui::MenuItem("Duplicate"))
     {
-        gatedDatabase.execute({
-          {    "type", "DuplicateAsset" },
-          { "version",                1 },
-          {   "asset",        nodeIdStr }
+        dispatchCardCommand(gatedDatabase,
+                            windows,
+                            {
+                              {    "type", "DuplicateAsset" },
+                              { "version",                1 },
+                              {   "asset",        nodeIdStr }
         });
     }
 
-    std::optional<AssetSnapshot> assetSnap = snapshot.findAsset(assetGuid);
-    if (canHide() && assetSnap.has_value())
+    const Asset* asset = readView.tryGetAsset(assetGuid);
+    if (canHide() && asset)
     {
-        bool visible = assetSnap->isVisible();
+        bool visible = asset->getVisible();
         if (ImGui::MenuItem(visible ? "Hide Subtree" : "Show Subtree"))
         {
-            gatedDatabase.execute({
-              {      "type", "SetAssetVisibility" },
-              {   "version",                    1 },
-              { "assetGuid",            nodeIdStr },
-              {   "visible",             !visible },
-              { "recursive",                 true }
+            dispatchCardCommand(gatedDatabase,
+                                windows,
+                                {
+                                  {      "type", "SetAssetVisibility" },
+                                  {   "version",                    1 },
+                                  { "assetGuid",            nodeIdStr },
+                                  {   "visible",             !visible },
+                                  { "recursive",                 true }
             });
         }
     }
 
-    const CADacomb::GUID&             rootNodeId   = snapshot.getRootNodeId();
-    std::optional<ConnectionSnapshot> parentAttach = snapshot.findParentAttachment(assetGuid);
-    bool                              canDetach    = parentAttach.has_value() && parentAttach->getParentNodeId() != rootNodeId;
+    const CADacomb::GUID&                                       rootNodeId = readView.getProject().getRootAssetId();
+    std::shared_ptr<const CADacomb::SceneGraph::SceneGraph>     graph      = readView.getProject().getSceneGraph().lock();
+    std::shared_ptr<const CADacomb::SceneGraph::PortConnection> parentAttach;
+    if (graph)
+    {
+        parentAttach = graph->getParentAttachment(assetGuid).lock();
+    }
+    bool canDetach = parentAttach && parentAttach->getParentNodeId() != rootNodeId;
 
     if (canDetach && ImGui::MenuItem("Detach"))
     {
-        const std::vector<PortSnapshot>& rootPorts = snapshot.getRootPorts();
-        if (!rootPorts.empty())
+        const Asset* rootAsset = readView.tryGetAsset(rootNodeId);
+        if (rootAsset && !rootAsset->getPorts().empty() && rootAsset->getPorts()[0])
         {
-            gatedDatabase.execute({
-              {    "type",             "ConnectNodeToPort" },
-              { "version",                               1 },
-              {    "port", rootPorts[0].getId().toString() },
-              {    "node",                       nodeIdStr },
-              {    "mode",                        "Attach" }
+            dispatchCardCommand(gatedDatabase,
+                                windows,
+                                {
+                                  {    "type",                          "ConnectNodeToPort" },
+                                  { "version",                                            1 },
+                                  {    "port", rootAsset->getPorts()[0]->getId().toString() },
+                                  {    "node",                                    nodeIdStr },
+                                  {    "mode",                                     "Attach" }
             });
         }
     }
@@ -708,10 +679,12 @@ void AssetCard::renderCardContextMenu(Windows& windows)
 
     if (ImGui::MenuItem("Remove"))
     {
-        gatedDatabase.execute({
-          {      "type", "RemoveAsset" },
-          {   "version",             1 },
-          { "assetGuid",     nodeIdStr }
+        dispatchCardCommand(gatedDatabase,
+                            windows,
+                            {
+                              {      "type", "RemoveAsset" },
+                              {   "version",             1 },
+                              { "assetGuid",     nodeIdStr }
         });
     }
 

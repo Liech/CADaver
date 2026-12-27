@@ -6,7 +6,7 @@
 class TextureAssetCard : public AssetCard
 {
   public:
-    TextureAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase, const ProjectSnapshot& snapshot);
+    TextureAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase);
     virtual ~TextureAssetCard();
 
     void renderContextMenuItems(GatedDatabase& gatedDatabase, Windows& windows) const override;
@@ -14,5 +14,5 @@ class TextureAssetCard : public AssetCard
   protected:
     void        onDoubleClick(GatedDatabase& gatedDatabase, Windows& windows) const override;
     std::string getIcon() const override;
-    void        renderCustomBody() override;
+    void        renderCustomBody(const ProjectReadView& readView) override;
 };

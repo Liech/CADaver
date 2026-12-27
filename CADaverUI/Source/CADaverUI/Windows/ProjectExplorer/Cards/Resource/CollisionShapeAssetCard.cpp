@@ -1,15 +1,15 @@
 ﻿#include "Windows/ProjectExplorer/Cards/Resource/CollisionShapeAssetCard.h"
 
 #include "Core/Execution/GatedDatabase.h"
-#include "CADaverClient/Snapshot/AssetDetailQuery.h"
-#include "CADaverClient/Snapshot/ProjectSnapshot.h"
+#include "Core/Execution/ProjectReadView.h"
+#include "Physics/CollisionShape/CollisionShapeResource.h"
 #include "Windows/Asset/Physics/CollisionShapeEditWindow.h"
 #include "Windows/Windows.h"
 
 #include <imgui.h>
 
-CollisionShapeAssetCard::CollisionShapeAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase, const ProjectSnapshot& snapshot)
-  : AssetCard(assetGuid, gatedDatabase, snapshot)
+CollisionShapeAssetCard::CollisionShapeAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase)
+  : AssetCard(assetGuid, gatedDatabase)
 {
 }
 
@@ -44,23 +44,13 @@ std::string CollisionShapeAssetCard::getIcon() const
     return "CollisionShapeResource";
 }
 
-void CollisionShapeAssetCard::renderCustomBody()
+void CollisionShapeAssetCard::renderCustomBody(const ProjectReadView& readView)
 {
-    std::optional<AssetSnapshot> assetSnap = getSnapshot().findAsset(getId());
-    if (!assetSnap.has_value())
+    const auto* shape = dynamic_cast<const CollisionShapeResource*>(readView.tryGetAsset(getId()));
+    if (!shape)
     {
         return;
     }
 
-    AssetDetailQuery details = assetSnap->getDetails();
-    if (!details.isSuccess())
-    {
-        return;
-    }
-
-    const Polyglot::Node& data        = details.getData();
-    double                friction    = data.contains("friction") ? data["friction"].asDouble() : 0.2;
-    double                restitution = data.contains("restitution") ? data["restitution"].asDouble() : 0.0;
-
-    ImGui::TextDisabled("Friction %.2f | Restitution %.2f", friction, restitution);
+    ImGui::TextDisabled("Friction %.2f | Restitution %.2f", shape->getFriction(), shape->getRestitution());
 }

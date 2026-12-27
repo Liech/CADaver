@@ -1,15 +1,15 @@
 ﻿#include "Windows/ProjectExplorer/Cards/Geometry/BoxRegionAssetCard.h"
 
 #include "Core/Execution/GatedDatabase.h"
-#include "CADaverClient/Snapshot/AssetDetailQuery.h"
-#include "CADaverClient/Snapshot/ProjectSnapshot.h"
+#include "Core/Execution/ProjectReadView.h"
+#include "Region/BoxRegionAsset.h"
 #include "Windows/Asset/Region/BoxRegionEditWindow.h"
 #include "Windows/Windows.h"
 
 #include <imgui.h>
 
-BoxRegionAssetCard::BoxRegionAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase, const ProjectSnapshot& snapshot)
-  : AssetCard(assetGuid, gatedDatabase, snapshot)
+BoxRegionAssetCard::BoxRegionAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase)
+  : AssetCard(assetGuid, gatedDatabase)
 {
 }
 
@@ -44,27 +44,14 @@ std::string BoxRegionAssetCard::getIcon() const
     return "BoxRegion";
 }
 
-void BoxRegionAssetCard::renderCustomBody()
+void BoxRegionAssetCard::renderCustomBody(const ProjectReadView& readView)
 {
-    std::optional<AssetSnapshot> assetSnap = getSnapshot().findAsset(getId());
-    if (!assetSnap.has_value())
+    const auto* boxAsset = dynamic_cast<const BoxRegionAsset*>(readView.tryGetAsset(getId()));
+    if (!boxAsset)
     {
         return;
     }
 
-    AssetDetailQuery details = assetSnap->getDetails();
-    if (!details.isSuccess())
-    {
-        return;
-    }
-
-    const Polyglot::Node& data = details.getData();
-    if (data.contains("size") && data["size"].isArray())
-    {
-        const std::vector<Polyglot::Node>& size = data["size"].asArray();
-        if (size.size() >= 3)
-        {
-            ImGui::TextDisabled("%.2f x %.2f x %.2f", size[0].asDouble(), size[1].asDouble(), size[2].asDouble());
-        }
-    }
+    glm::dvec3 size = boxAsset->getBounds().getSize();
+    ImGui::TextDisabled("%.2f x %.2f x %.2f", size.x, size.y, size.z);
 }

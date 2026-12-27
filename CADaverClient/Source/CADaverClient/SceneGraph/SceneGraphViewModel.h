@@ -10,9 +10,11 @@
 #include <vector>
 
 class GatedDatabase;
+class Project;
+class ProjectReadView;
 class ProjectSnapshot;
 
-// Queries the SceneGraph via GatedDatabase and exposes node GUIDs and connections.
+// Queries the SceneGraph via ProjectReadView and exposes node GUIDs and connections.
 class SceneGraphViewModel
 {
   public:
@@ -21,6 +23,7 @@ class SceneGraphViewModel
 
     void refresh(GatedDatabase& gatedDatabase);
     void refresh(const ProjectSnapshot& snapshot);
+    void refresh(const ProjectReadView& readView);
 
     const CADacomb::GUID&                        getRootNode() const;
     const std::vector<CADacomb::GUID>&           getNodes() const;
@@ -36,7 +39,9 @@ class SceneGraphViewModel
     std::vector<CADacomb::GUID>             nodes;
     std::vector<SceneGraphConnectionItem>   connections;
     std::unordered_map<std::string, size_t> nodeIndexByGuid;
-    const GatedDatabase*                    lastDatabase      = nullptr;
-    const ProjectSnapshot*                  lastSnapshot      = nullptr;
-    size_t                                  lastStateRevision = std::numeric_limits<size_t>::max();
+    const GatedDatabase*                    lastDatabase         = nullptr;
+    const ProjectSnapshot*                  lastSnapshot         = nullptr;
+    const Project*                          lastProject          = nullptr;
+    size_t                                  lastStateRevision    = std::numeric_limits<size_t>::max();
+    size_t                                  lastTopologyRevision = std::numeric_limits<size_t>::max();
 };

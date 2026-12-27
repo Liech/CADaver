@@ -1,7 +1,7 @@
 ﻿#include "Windows/ProjectExplorer/PortTag/Gradient/GradientPortTag.h"
 
-#include "CADacomb/Scene/SceneGraph/Port/PortGender.h"
 #include "CADacomb/Scene/SceneGraph/Port/Port.h"
+#include "CADacomb/Scene/SceneGraph/Port/PortGender.h"
 #include "Core/Execution/GatedDatabase.h"
 #include "Windows/Asset/GradientEditWindow.h"
 #include "Windows/ProjectExplorer/PortPillRenderer.h"
@@ -11,8 +11,8 @@
 #include <limits>
 #include <nlohmann/json.hpp>
 
-GradientPortTag::GradientPortTag(const std::shared_ptr<CADacomb::SceneGraph::Port>& port, GatedDatabase& gatedDatabase, const ProjectSnapshot& snapshot)
-  : PortTag(port, gatedDatabase, snapshot)
+GradientPortTag::GradientPortTag(const std::shared_ptr<CADacomb::SceneGraph::Port>& port, GatedDatabase& gatedDatabase, const ProjectReadView& readView)
+  : PortTag(port, gatedDatabase, readView)
   , port(port)
 {
 }

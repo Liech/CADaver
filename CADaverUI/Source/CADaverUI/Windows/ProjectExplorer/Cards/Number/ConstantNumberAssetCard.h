@@ -6,11 +6,11 @@
 class ConstantNumberAssetCard : public AssetCard
 {
   public:
-    ConstantNumberAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase, const ProjectSnapshot& snapshot);
+    ConstantNumberAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase);
     virtual ~ConstantNumberAssetCard();
 
     void        renderContextMenuItems(GatedDatabase& gatedDatabase, Windows& windows) const override;
     void        onDoubleClick(GatedDatabase& gatedDatabase, Windows& windows) const override;
     std::string getIcon() const override;
-    void        renderCustomBody() override;
+    void        renderCustomBody(const ProjectReadView& readView) override;
 };

@@ -6,11 +6,11 @@
 class AnimationAssetCard : public AssetCard
 {
   public:
-    AnimationAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase, const ProjectSnapshot& snapshot);
+    AnimationAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase);
     virtual ~AnimationAssetCard();
 
   protected:
     void        onDoubleClick(GatedDatabase& gatedDatabase, Windows& windows) const override;
     std::string getIcon() const override;
-    void        renderCustomBody() override;
+    void        renderCustomBody(const ProjectReadView& readView) override;
 };

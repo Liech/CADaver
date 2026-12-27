@@ -13,7 +13,7 @@ namespace CADacomb::SceneGraph
 class JointBreakPortTag : public PortTag
 {
   public:
-    explicit JointBreakPortTag(const std::shared_ptr<CADacomb::SceneGraph::Port>& port, GatedDatabase& gatedDatabase, const ProjectSnapshot& snapshot);
+    explicit JointBreakPortTag(const std::shared_ptr<CADacomb::SceneGraph::Port>& port, GatedDatabase& gatedDatabase, const ProjectReadView& readView);
     virtual ~JointBreakPortTag();
 
     bool                                 isAttachPort() const override;

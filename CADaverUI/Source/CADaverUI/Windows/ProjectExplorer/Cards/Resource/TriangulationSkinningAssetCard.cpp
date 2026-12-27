@@ -1,8 +1,8 @@
 ﻿#include "Windows/ProjectExplorer/Cards/Resource/TriangulationSkinningAssetCard.h"
 
+#include "Animation/Skinning/TriangulationSkinningResource.h"
 #include "Core/Execution/GatedDatabase.h"
-#include "CADaverClient/Snapshot/AssetDetailQuery.h"
-#include "CADaverClient/Snapshot/ProjectSnapshot.h"
+#include "Core/Execution/ProjectReadView.h"
 
 #include "Windows/ProjectExplorer/CardTextFormatter.h"
 #include <cstdio>
@@ -10,8 +10,8 @@
 #include <imgui.h>
 #include <nlohmann/json.hpp>
 
-TriangulationSkinningAssetCard::TriangulationSkinningAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase, const ProjectSnapshot& snapshot)
-  : AssetCard(assetGuid, gatedDatabase, snapshot)
+TriangulationSkinningAssetCard::TriangulationSkinningAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase)
+  : AssetCard(assetGuid, gatedDatabase)
 {
 }
 
@@ -29,22 +29,35 @@ bool TriangulationSkinningAssetCard::canHide() const
     return false;
 }
 
-void TriangulationSkinningAssetCard::renderCustomBody()
+void TriangulationSkinningAssetCard::renderCustomBody(const ProjectReadView& readView)
 {
-    std::optional<AssetSnapshot> assetSnap = getSnapshot().findAsset(getId());
-    if (!assetSnap.has_value())
+    const auto* skinResource = dynamic_cast<const TriangulationSkinningResource*>(readView.tryGetAsset(getId()));
+    if (!skinResource)
     {
         return;
     }
 
-    AssetDetailQuery details = assetSnap->getDetails();
-    if (!details.isSuccess())
+    const CADacomb::Animation::TriangulationSkinning& skinning = skinResource->getSkinning();
+    size_t                                            maxBone  = 0;
+    bool                                              hasBone  = false;
+    for (const CADacomb::Animation::VertexSkinWeights& vw : skinning.getAllVertexWeights())
     {
-        return;
+        const glm::uvec4& indices = vw.getJointIndices();
+        const glm::dvec4& weights = vw.getWeights();
+        for (int k = 0; k < 4; k++)
+        {
+            if (weights[k] > 0.0)
+            {
+                if (!hasBone || indices[k] > maxBone)
+                {
+                    maxBone = indices[k];
+                    hasBone = true;
+                }
+            }
+        }
     }
 
-    const Polyglot::Node& data      = details.getData();
-    size_t                vertCount = data.contains("vertexCount") ? data["vertexCount"].asSize() : 0;
-    size_t                boneCount = data.contains("boneCount") ? data["boneCount"].asSize() : 0;
+    size_t vertCount = skinning.getVertexCount();
+    size_t boneCount = hasBone ? (maxBone + 1) : 0;
     ImGui::TextDisabled("for %s verts | %zu %s", CardTextFormatter::formatCount(vertCount).c_str(), boneCount, boneCount == 1 ? "bone" : "bones");
 }

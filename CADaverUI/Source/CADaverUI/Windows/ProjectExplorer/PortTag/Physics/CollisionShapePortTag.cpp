@@ -10,8 +10,8 @@
 #include <imgui.h>
 #include <nlohmann/json.hpp>
 
-CollisionShapePortTag::CollisionShapePortTag(const std::shared_ptr<CADacomb::SceneGraph::Port>& port, GatedDatabase& gatedDatabase, const ProjectSnapshot& snapshot)
-  : PortTag(port, gatedDatabase, snapshot)
+CollisionShapePortTag::CollisionShapePortTag(const std::shared_ptr<CADacomb::SceneGraph::Port>& port, GatedDatabase& gatedDatabase, const ProjectReadView& readView)
+  : PortTag(port, gatedDatabase, readView)
   , port(port)
 {
 }

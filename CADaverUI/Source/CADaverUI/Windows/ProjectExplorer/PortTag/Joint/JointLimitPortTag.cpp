@@ -1,7 +1,7 @@
 ﻿#include "Windows/ProjectExplorer/PortTag/Joint/JointLimitPortTag.h"
 
-#include "CADacomb/Scene/SceneGraph/Port/PortGender.h"
 #include "CADacomb/Scene/SceneGraph/Port/Port.h"
+#include "CADacomb/Scene/SceneGraph/Port/PortGender.h"
 #include "Core/Execution/GatedDatabase.h"
 #include "Windows/Asset/Joint/JointLimitEditWindow.h"
 #include "Windows/ProjectExplorer/PortPillRenderer.h"
@@ -12,8 +12,8 @@
 #include <memory>
 #include <nlohmann/json.hpp>
 
-JointLimitPortTag::JointLimitPortTag(const std::shared_ptr<CADacomb::SceneGraph::Port>& port, GatedDatabase& gatedDatabase, const ProjectSnapshot& snapshot)
-  : PortTag(port, gatedDatabase, snapshot)
+JointLimitPortTag::JointLimitPortTag(const std::shared_ptr<CADacomb::SceneGraph::Port>& port, GatedDatabase& gatedDatabase, const ProjectReadView& readView)
+  : PortTag(port, gatedDatabase, readView)
   , port(port)
 {
 }

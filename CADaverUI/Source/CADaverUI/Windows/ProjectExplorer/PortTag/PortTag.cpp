@@ -1,16 +1,18 @@
 ﻿#include "Windows/ProjectExplorer/PortTag/PortTag.h"
 
-#include "Core/Database/CadaverPorts.h"
 #include "CADacomb/Scene/SceneGraph/Port/Port.h"
+#include "CADacomb/Scene/SceneGraph/SceneGraph.h"
+#include "Core/Database/CadaverPorts.h"
+#include "Core/Database/Project.h"
 #include "Core/Execution/GatedDatabase.h"
-#include "CADaverClient/Snapshot/ProjectSnapshot.h"
+#include "Core/Execution/ProjectReadView.h"
 
 #include <glm/glm.hpp>
 
-PortTag::PortTag(const std::shared_ptr<CADacomb::SceneGraph::Port>& port, GatedDatabase& gatedDatabase, const ProjectSnapshot& snapshot)
+PortTag::PortTag(const std::shared_ptr<CADacomb::SceneGraph::Port>& port, GatedDatabase& gatedDatabase, const ProjectReadView& readView)
   : basePort(port)
   , gatedDatabase(gatedDatabase)
-  , snapshot(snapshot)
+  , readView(readView)
 {
 }
 
@@ -23,7 +25,19 @@ ImU32 PortTag::getColor() const
 
 size_t PortTag::getConnections() const
 {
-    return snapshot.countPortConnections(basePort->getId());
+    std::shared_ptr<const CADacomb::SceneGraph::SceneGraph> graph = readView.getProject().getSceneGraph().lock();
+    if (!graph)
+    {
+        return 0;
+    }
+
+    CADacomb::GUID ownerId = graph->getPortOwner(basePort->getId());
+    if (ownerId.isEmpty())
+    {
+        return 0;
+    }
+
+    return graph->getConnections(ownerId, basePort->getId()).size();
 }
 
 GatedDatabase& PortTag::getGatedDatabase() const
@@ -31,9 +45,9 @@ GatedDatabase& PortTag::getGatedDatabase() const
     return gatedDatabase;
 }
 
-const ProjectSnapshot& PortTag::getSnapshot() const
+const ProjectReadView& PortTag::getReadView() const
 {
-    return snapshot;
+    return readView;
 }
 
 ImU32 PortTag::getColorFromRegistry(const std::string& portType)

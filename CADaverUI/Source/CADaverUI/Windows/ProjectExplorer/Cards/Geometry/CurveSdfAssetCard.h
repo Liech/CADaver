@@ -5,7 +5,7 @@
 class CurveSdfAssetCard : public AssetCard
 {
   public:
-    CurveSdfAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase, const ProjectSnapshot& snapshot);
+    CurveSdfAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase);
     virtual ~CurveSdfAssetCard();
 
     void        renderContextMenuItems(GatedDatabase& gatedDatabase, Windows& windows) const override;
@@ -13,6 +13,6 @@ class CurveSdfAssetCard : public AssetCard
     std::string getIcon() const override;
 
   protected:
-    void renderCustomBody() override;
-    void renderTooltipDetailRows(const Polyglot::Node& details) const override;
+    void renderCustomBody(const ProjectReadView& readView) override;
+    void renderTooltipDetailRows(const ProjectReadView& readView) const override;
 };

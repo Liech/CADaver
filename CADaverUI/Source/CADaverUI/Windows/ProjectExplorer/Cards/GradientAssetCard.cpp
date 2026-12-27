@@ -1,17 +1,17 @@
 ﻿#include "Windows/ProjectExplorer/Cards/GradientAssetCard.h"
 
 #include "CADacomb/Math/Interpolation/Gradient.h"
-#include "CADaverClient/Snapshot/AssetDetailQuery.h"
 #include "Core/Execution/GatedDatabase.h"
-#include "CADaverClient/Snapshot/ProjectSnapshot.h"
+#include "Core/Execution/ProjectReadView.h"
+#include "Resources/Gradient/GradientAsset.h"
 #include "Windows/Asset/GradientEditWindow.h"
 #include "Windows/Windows.h"
 
 #include <algorithm>
 #include <imgui.h>
 
-GradientAssetCard::GradientAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase, const ProjectSnapshot& snapshot)
-  : AssetCard(assetGuid, gatedDatabase, snapshot)
+GradientAssetCard::GradientAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase)
+  : AssetCard(assetGuid, gatedDatabase)
 {
 }
 
@@ -46,35 +46,41 @@ std::string GradientAssetCard::getIcon() const
     return "Gradient";
 }
 
-void GradientAssetCard::renderCustomBody()
+void GradientAssetCard::renderCustomBody(const ProjectReadView& readView)
 {
-    std::optional<AssetSnapshot> assetSnap = getSnapshot().findAsset(getId());
-    if (!assetSnap.has_value())
+    const auto* gradAsset = dynamic_cast<const GradientAsset*>(readView.tryGetAsset(getId()));
+    if (!gradAsset)
     {
         return;
     }
 
-    AssetDetailQuery details = assetSnap->getDetails();
-    if (!details.isSuccess())
-    {
-        return;
-    }
-
-    const Polyglot::Node& data      = details.getData();
-    size_t                stopCount = data.contains("stopCount") ? data["stopCount"].asSize() : 0;
+    const CADacomb::Interpolation::Gradient& grad      = gradAsset->getGradient();
+    size_t                                   stopCount = grad.getStops().size();
     ImGui::TextDisabled("%zu stops", stopCount);
 
-    if (!data.contains("previewSamples") || !data["previewSamples"].isArray())
+    const size_t        count  = 48;
+    double              minVal = 0.0;
+    double              maxVal = 0.0;
+    std::vector<double> raw;
+    raw.reserve(count);
+    for (size_t i = 0; i < count; i++)
     {
-        return;
+        double t   = static_cast<double>(i) / static_cast<double>(count - 1);
+        double val = grad.evaluate(t);
+        raw.push_back(val);
+        if (i == 0)
+        {
+            minVal = val;
+            maxVal = val;
+        }
+        else
+        {
+            minVal = std::min(minVal, val);
+            maxVal = std::max(maxVal, val);
+        }
     }
 
-    const std::vector<Polyglot::Node>& samples = data["previewSamples"].asArray();
-    if (samples.size() < 2)
-    {
-        return;
-    }
-
+    double      span     = maxVal - minVal;
     ImDrawList* drawList = ImGui::GetWindowDrawList();
     ImVec2      origin   = ImGui::GetCursorScreenPos();
     float       width    = std::max(ImGui::GetContentRegionAvail().x - 8.0f, 80.0f);
@@ -85,12 +91,13 @@ void GradientAssetCard::renderCustomBody()
     drawList->AddRectFilled(pMin, pMax, IM_COL32(20, 22, 28, 255), 3.0f);
 
     std::vector<ImVec2> points;
-    points.reserve(samples.size());
-    for (size_t i = 0; i < samples.size(); i++)
+    points.reserve(raw.size());
+    for (size_t i = 0; i < raw.size(); i++)
     {
-        float f  = static_cast<float>(i) / static_cast<float>(samples.size() - 1);
-        float px = pMin.x + 2.0f + f * (width - 4.0f);
-        float py = pMax.y - 2.0f - samples[i].asFloat() * (height - 4.0f);
+        float f    = static_cast<float>(i) / static_cast<float>(raw.size() - 1);
+        float norm = static_cast<float>(std::clamp((span > 1e-6) ? ((raw[i] - minVal) / span) : 0.5, 0.0, 1.0));
+        float px   = pMin.x + 2.0f + f * (width - 4.0f);
+        float py   = pMax.y - 2.0f - norm * (height - 4.0f);
         points.push_back(ImVec2(px, py));
     }
 

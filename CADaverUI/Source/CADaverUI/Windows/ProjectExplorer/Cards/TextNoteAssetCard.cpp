@@ -1,8 +1,8 @@
 ﻿#include "Windows/ProjectExplorer/Cards/TextNoteAssetCard.h"
 
 #include "Core/Execution/GatedDatabase.h"
-#include "CADaverClient/Snapshot/AssetDetailQuery.h"
-#include "CADaverClient/Snapshot/ProjectSnapshot.h"
+#include "Core/Execution/ProjectReadView.h"
+#include "Resources/TextNote/TextNoteAsset.h"
 #include "Windows/Asset/TextNoteEditWindow.h"
 #include "Windows/ProjectExplorer/CardTextFormatter.h"
 #include "Windows/Windows.h"
@@ -11,8 +11,8 @@
 #include <memory>
 #include <nlohmann/json.hpp>
 
-TextNoteAssetCard::TextNoteAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase, const ProjectSnapshot& snapshot)
-  : AssetCard(assetGuid, gatedDatabase, snapshot)
+TextNoteAssetCard::TextNoteAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase)
+  : AssetCard(assetGuid, gatedDatabase)
 {
 }
 
@@ -48,27 +48,17 @@ std::string TextNoteAssetCard::getIcon() const
     return "TextNote";
 }
 
-void TextNoteAssetCard::renderCustomBody()
+void TextNoteAssetCard::renderCustomBody(const ProjectReadView& readView)
 {
-    std::optional<AssetSnapshot> assetSnap = getSnapshot().findAsset(getId());
-    if (!assetSnap.has_value())
+    const auto* noteAsset = dynamic_cast<const TextNoteAsset*>(readView.tryGetAsset(getId()));
+    if (!noteAsset)
     {
         return;
     }
 
-    AssetDetailQuery details = assetSnap->getDetails();
-    if (!details.isSuccess())
+    std::string preview = CardTextFormatter::formatSingleLinePreview(noteAsset->getText(), 48);
+    if (!preview.empty())
     {
-        return;
-    }
-
-    const Polyglot::Node& data = details.getData();
-    if (data.contains("text"))
-    {
-        std::string preview = CardTextFormatter::formatSingleLinePreview(data["text"].asString(), 48);
-        if (!preview.empty())
-        {
-            ImGui::TextDisabled("%s", preview.c_str());
-        }
+        ImGui::TextDisabled("%s", preview.c_str());
     }
 }

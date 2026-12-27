@@ -1,16 +1,16 @@
 ﻿#include "Windows/ProjectExplorer/Cards/Number/ConstantNumberAssetCard.h"
 
 #include "Core/Execution/GatedDatabase.h"
-#include "CADaverClient/Snapshot/AssetDetailQuery.h"
-#include "CADaverClient/Snapshot/ProjectSnapshot.h"
+#include "Core/Execution/ProjectReadView.h"
+#include "Resources/Number/ConstantNumberAsset.h"
 #include "Windows/Asset/ConstantNumberEditWindow.h"
 #include "Windows/Windows.h"
 
 #include <cstdio>
 #include <imgui.h>
 
-ConstantNumberAssetCard::ConstantNumberAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase, const ProjectSnapshot& snapshot)
-  : AssetCard(assetGuid, gatedDatabase, snapshot)
+ConstantNumberAssetCard::ConstantNumberAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase)
+  : AssetCard(assetGuid, gatedDatabase)
 {
 }
 
@@ -45,21 +45,13 @@ std::string ConstantNumberAssetCard::getIcon() const
     return "Note";
 }
 
-void ConstantNumberAssetCard::renderCustomBody()
+void ConstantNumberAssetCard::renderCustomBody(const ProjectReadView& readView)
 {
-    std::optional<AssetSnapshot> assetSnap = getSnapshot().findAsset(getId());
-    if (!assetSnap.has_value())
+    const auto* numAsset = dynamic_cast<const ConstantNumberAsset*>(readView.tryGetAsset(getId()));
+    if (!numAsset)
     {
         return;
     }
 
-    AssetDetailQuery details = assetSnap->getDetails();
-    if (!details.isSuccess())
-    {
-        return;
-    }
-
-    const Polyglot::Node& data = details.getData();
-    double                val  = data.contains("value") ? data["value"].asDouble() : 0.0;
-    ImGui::TextDisabled("Value: %.4f", val);
+    ImGui::TextDisabled("Value: %.4f", numAsset->getValue());
 }

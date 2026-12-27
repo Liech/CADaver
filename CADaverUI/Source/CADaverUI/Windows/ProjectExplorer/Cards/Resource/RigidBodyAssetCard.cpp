@@ -1,16 +1,16 @@
 ﻿#include "Windows/ProjectExplorer/Cards/Resource/RigidBodyAssetCard.h"
 
 #include "Core/Execution/GatedDatabase.h"
-#include "CADaverClient/Snapshot/AssetDetailQuery.h"
-#include "CADaverClient/Snapshot/ProjectSnapshot.h"
+#include "Core/Execution/ProjectReadView.h"
+#include "Physics/RigidBody/RigidBodyAsset.h"
 #include "Windows/Asset/RigidBodyEditWindow.h"
 #include "Windows/Windows.h"
 
 #include <imgui.h>
 #include <memory>
 
-RigidBodyAssetCard::RigidBodyAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase, const ProjectSnapshot& snapshot)
-  : AssetCard(assetGuid, gatedDatabase, snapshot)
+RigidBodyAssetCard::RigidBodyAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase)
+  : AssetCard(assetGuid, gatedDatabase)
 {
 }
 
@@ -51,22 +51,15 @@ bool RigidBodyAssetCard::canHide() const
     return true;
 }
 
-void RigidBodyAssetCard::renderCustomBody()
+void RigidBodyAssetCard::renderCustomBody(const ProjectReadView& readView)
 {
-    std::optional<AssetSnapshot> assetSnapshot = getSnapshot().findAsset(getId());
-    if (!assetSnapshot.has_value())
+    const auto* body = dynamic_cast<const RigidBodyAsset*>(readView.tryGetAsset(getId()));
+    if (!body)
     {
         return;
     }
 
-    AssetDetailQuery details = assetSnapshot->getDetails();
-    if (!details.isSuccess())
-    {
-        return;
-    }
-
-    const Polyglot::Node& data     = details.getData();
-    bool                  isStatic = data.contains("isStatic") ? data["isStatic"].asBool() : false;
+    bool isStatic = body->isStatic();
     ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(2.0f, 1.0f));
     std::string checkboxLabel = "Static##RigidBodyStatic_" + getId().toString();
     if (ImGui::Checkbox(checkboxLabel.c_str(), &isStatic))

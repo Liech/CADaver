@@ -1,8 +1,8 @@
 ﻿#include "Windows/ProjectExplorer/Cards/Geometry/SdfAssetCard.h"
 
 #include "Core/Execution/GatedDatabase.h"
-#include "CADaverClient/Snapshot/AssetDetailQuery.h"
-#include "CADaverClient/Snapshot/ProjectSnapshot.h"
+#include "Core/Execution/ProjectReadView.h"
+#include "Geometry/Sdf/SdfAsset.h"
 #include "Windows/Asset/SdfEditWindow.h"
 #include "Windows/Conversion/Sdf/SdfToStlConversionModal.h"
 #include "Windows/Conversion/Sdf/SdfToSvoConversionModal.h"
@@ -14,8 +14,8 @@
 #include <memory>
 #include <nlohmann/json.hpp>
 
-SdfAssetCard::SdfAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase, const ProjectSnapshot& snapshot)
-  : AssetCard(assetGuid, gatedDatabase, snapshot)
+SdfAssetCard::SdfAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase)
+  : AssetCard(assetGuid, gatedDatabase)
 {
 }
 
@@ -86,27 +86,17 @@ std::string SdfAssetCard::getIcon() const
     return "Sdf";
 }
 
-void SdfAssetCard::renderCustomBody()
+void SdfAssetCard::renderCustomBody(const ProjectReadView& readView)
 {
-    std::optional<AssetSnapshot> assetSnap = getSnapshot().findAsset(getId());
-    if (!assetSnap.has_value())
+    const auto* sdfAsset = dynamic_cast<const SdfAsset*>(readView.tryGetAsset(getId()));
+    if (!sdfAsset)
     {
         return;
     }
 
-    AssetDetailQuery details = assetSnap->getDetails();
-    if (!details.isSuccess())
+    std::string preview = CardTextFormatter::formatSingleLinePreview(sdfAsset->getSdf().getFormula().getExpression(), 48);
+    if (!preview.empty())
     {
-        return;
-    }
-
-    const Polyglot::Node& data = details.getData();
-    if (data.contains("expression"))
-    {
-        std::string preview = CardTextFormatter::formatSingleLinePreview(data["expression"].asString(), 48);
-        if (!preview.empty())
-        {
-            ImGui::TextDisabled("%s", preview.c_str());
-        }
+        ImGui::TextDisabled("%s", preview.c_str());
     }
 }

@@ -12,8 +12,8 @@
 #include <nlohmann/json.hpp>
 #include <vector>
 
-MaterialPortTag::MaterialPortTag(const std::shared_ptr<CADacomb::SceneGraph::Port>& port, GatedDatabase& gatedDatabase, const ProjectSnapshot& snapshot)
-  : PortTag(port, gatedDatabase, snapshot)
+MaterialPortTag::MaterialPortTag(const std::shared_ptr<CADacomb::SceneGraph::Port>& port, GatedDatabase& gatedDatabase, const ProjectReadView& readView)
+  : PortTag(port, gatedDatabase, readView)
   , port(port)
 {
 }
@@ -87,11 +87,11 @@ void MaterialPortTag::renderContextMenu(Windows& windows) const
     {
         nlohmann::json result = getGatedDatabase()
                                   .execute({
-                                    {    "type", "CreateMaterial" },
-                                    { "version", 1 },
-                                    {    "name", "Material" },
+                                    {    "type",                                   "CreateMaterial" },
+                                    { "version",                                                  1 },
+                                    {    "name",                                         "Material" },
                                     {   "color", std::vector<Polyglot::Node>{ 0.75f, 0.78f, 0.82f } },
-                                    {   "index", 1 }
+                                    {   "index",                                                  1 }
         })
                                   .toJson();
         if (result.value("type", std::string()) == "CreateMaterial")

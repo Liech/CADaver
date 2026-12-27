@@ -8,7 +8,7 @@
 class MaterialPortTag : public PortTag
 {
   public:
-    explicit MaterialPortTag(const std::shared_ptr<CADacomb::SceneGraph::Port>& port, GatedDatabase& gatedDatabase, const ProjectSnapshot& snapshot);
+    explicit MaterialPortTag(const std::shared_ptr<CADacomb::SceneGraph::Port>& port, GatedDatabase& gatedDatabase, const ProjectReadView& readView);
     virtual ~MaterialPortTag();
 
     bool                                 isAttachPort() const override;

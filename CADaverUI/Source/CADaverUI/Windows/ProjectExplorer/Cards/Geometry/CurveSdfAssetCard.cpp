@@ -1,8 +1,8 @@
 ﻿#include "Windows/ProjectExplorer/Cards/Geometry/CurveSdfAssetCard.h"
 
 #include "Core/Execution/GatedDatabase.h"
-#include "CADaverClient/Snapshot/AssetDetailQuery.h"
-#include "CADaverClient/Snapshot/ProjectSnapshot.h"
+#include "Core/Execution/ProjectReadView.h"
+#include "Geometry/Sdf/CurveSdfAsset.h"
 #include "Windows/Asset/CurveSdfEditWindow.h"
 #include "Windows/Conversion/Sdf/SdfToStlConversionModal.h"
 #include "Windows/Conversion/Sdf/SdfToSvoConversionModal.h"
@@ -13,8 +13,8 @@
 #include <imgui.h>
 #include <memory>
 
-CurveSdfAssetCard::CurveSdfAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase, const ProjectSnapshot& snapshot)
-  : AssetCard(assetGuid, gatedDatabase, snapshot)
+CurveSdfAssetCard::CurveSdfAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase)
+  : AssetCard(assetGuid, gatedDatabase)
 {
 }
 
@@ -85,39 +85,35 @@ std::string CurveSdfAssetCard::getIcon() const
     return "Sdf";
 }
 
-void CurveSdfAssetCard::renderCustomBody()
+void CurveSdfAssetCard::renderCustomBody(const ProjectReadView& readView)
 {
-    std::optional<AssetSnapshot> assetSnap = getSnapshot().findAsset(getId());
-    if (!assetSnap.has_value())
+    const auto* curveSdf = dynamic_cast<const CurveSdfAsset*>(readView.tryGetAsset(getId()));
+    if (!curveSdf)
     {
         return;
     }
 
-    AssetDetailQuery details = assetSnap->getDetails();
-    if (!details.isSuccess())
-    {
-        return;
-    }
-
-    const Polyglot::Node& data             = details.getData();
-    size_t                linkedCurveCount = data.contains("linkedCurveCount") ? data["linkedCurveCount"].asSize() : 0;
-    size_t                samplesPerCurve  = data.contains("samplesPerCurve") ? data["samplesPerCurve"].asSize() : 0;
+    size_t linkedCurveCount = curveSdf->countLinkedCurves(readView.getProject());
+    size_t samplesPerCurve  = curveSdf->getSamplesPerCurve();
     ImGui::TextDisabled("%zu curves | %zu samples", linkedCurveCount, samplesPerCurve);
 }
 
-void CurveSdfAssetCard::renderTooltipDetailRows(const Polyglot::Node& data) const
+void CurveSdfAssetCard::renderTooltipDetailRows(const ProjectReadView& readView) const
 {
-    if (data.contains("linkedCurveCount"))
+    const auto* curveSdf = dynamic_cast<const CurveSdfAsset*>(readView.tryGetAsset(getId()));
+    if (!curveSdf)
     {
-        ImGui::Text("Linked curves: %zu", data["linkedCurveCount"].asSize());
+        return;
     }
-    if (data.contains("samplesPerCurve"))
-    {
-        ImGui::Text("Samples per curve: %zu", data["samplesPerCurve"].asSize());
-    }
-    if (data.contains("expression"))
+
+    ImGui::Separator();
+    ImGui::TextDisabled("Live details");
+    ImGui::Text("Linked curves: %zu", curveSdf->countLinkedCurves(readView.getProject()));
+    ImGui::Text("Samples per curve: %zu", curveSdf->getSamplesPerCurve());
+    const std::string& expr = curveSdf->getFormula().getExpression();
+    if (!expr.empty())
     {
         ImGui::TextDisabled("Expression:");
-        ImGui::TextWrapped("%s", data["expression"].asString().c_str());
+        ImGui::TextWrapped("%s", expr.c_str());
     }
 }

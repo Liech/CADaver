@@ -1,16 +1,16 @@
 ﻿#include "Windows/ProjectExplorer/Cards/Resource/SoftBodyAssetCard.h"
 
 #include "Core/Execution/GatedDatabase.h"
-#include "CADaverClient/Snapshot/AssetDetailQuery.h"
-#include "CADaverClient/Snapshot/ProjectSnapshot.h"
+#include "Core/Execution/ProjectReadView.h"
+#include "Physics/SoftBody/SoftBodyResource.h"
 #include "Windows/Asset/SoftBodyEditWindow.h"
 #include "Windows/Windows.h"
 
 #include <imgui.h>
 #include <memory>
 
-SoftBodyAssetCard::SoftBodyAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase, const ProjectSnapshot& snapshot)
-  : AssetCard(assetGuid, gatedDatabase, snapshot)
+SoftBodyAssetCard::SoftBodyAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase)
+  : AssetCard(assetGuid, gatedDatabase)
 {
 }
 
@@ -51,22 +51,14 @@ bool SoftBodyAssetCard::canHide() const
     return false;
 }
 
-void SoftBodyAssetCard::renderCustomBody()
+void SoftBodyAssetCard::renderCustomBody(const ProjectReadView& readView)
 {
-    std::optional<AssetSnapshot> assetSnapshot = getSnapshot().findAsset(getId());
-    if (!assetSnapshot.has_value())
+    const auto* body = dynamic_cast<const SoftBodyResource*>(readView.tryGetAsset(getId()));
+    if (!body)
     {
         return;
     }
 
-    AssetDetailQuery details = assetSnapshot->getDetails();
-    if (!details.isSuccess())
-    {
-        return;
-    }
-
-    const Polyglot::Node& data = details.getData();
-    std::string           mode = data.contains("mode") ? data["mode"].asString() : std::string();
-    double                mass = data.contains("mass") ? data["mass"].asDouble() : 0.0;
-    ImGui::TextDisabled("%s | %.3g kg", mode.c_str(), mass);
+    std::string mode = SoftBodyResource::modeToString(body->getMode());
+    ImGui::TextDisabled("%s | %.3g kg", mode.c_str(), body->getMass());
 }

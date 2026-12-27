@@ -6,7 +6,7 @@
 class VoxelAsset8BitCard : public AssetCard
 {
   public:
-    VoxelAsset8BitCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase, const ProjectSnapshot& snapshot);
+    VoxelAsset8BitCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase);
     virtual ~VoxelAsset8BitCard();
 
     virtual void        renderContextMenuItems(GatedDatabase& gatedDatabase, Windows& windows) const override;
@@ -14,5 +14,5 @@ class VoxelAsset8BitCard : public AssetCard
     virtual std::string getIcon() const override;
 
   protected:
-    virtual void renderCustomBody() override;
+    virtual void renderCustomBody(const ProjectReadView& readView) override;
 };

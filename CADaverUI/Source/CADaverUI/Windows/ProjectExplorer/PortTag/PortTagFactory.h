@@ -1,6 +1,5 @@
 ﻿#pragma once
 
-
 #include <functional>
 #include <memory>
 #include <string>
@@ -8,7 +7,7 @@
 
 class GatedDatabase;
 class PortTag;
-class ProjectSnapshot;
+class ProjectReadView;
 
 namespace CADacomb::SceneGraph
 {
@@ -25,12 +24,12 @@ class PortTagFactory
     static PortTagFactory& getInstance();
 
     void registerTagByClass(const std::string&                                                                                                                  portClassName,
-                            std::function<std::unique_ptr<PortTag>(const std::shared_ptr<CADacomb::SceneGraph::Port>&, GatedDatabase&, const ProjectSnapshot&)> creator);
-    void registerTagByType(const std::string& portType, std::function<std::unique_ptr<PortTag>(const std::shared_ptr<CADacomb::SceneGraph::Port>&, GatedDatabase&, const ProjectSnapshot&)> creator);
+                            std::function<std::unique_ptr<PortTag>(const std::shared_ptr<CADacomb::SceneGraph::Port>&, GatedDatabase&, const ProjectReadView&)> creator);
+    void registerTagByType(const std::string& portType, std::function<std::unique_ptr<PortTag>(const std::shared_ptr<CADacomb::SceneGraph::Port>&, GatedDatabase&, const ProjectReadView&)> creator);
 
-    std::unique_ptr<PortTag> getTag(const std::shared_ptr<CADacomb::SceneGraph::Port>& port, GatedDatabase& gatedDatabase, const ProjectSnapshot& snapshot) const;
+    std::unique_ptr<PortTag> getTag(const std::shared_ptr<CADacomb::SceneGraph::Port>& port, GatedDatabase& gatedDatabase, const ProjectReadView& readView) const;
 
   private:
-    std::unordered_map<std::string, std::function<std::unique_ptr<PortTag>(const std::shared_ptr<CADacomb::SceneGraph::Port>&, GatedDatabase&, const ProjectSnapshot&)>> classCreators;
-    std::unordered_map<std::string, std::function<std::unique_ptr<PortTag>(const std::shared_ptr<CADacomb::SceneGraph::Port>&, GatedDatabase&, const ProjectSnapshot&)>> typeCreators;
+    std::unordered_map<std::string, std::function<std::unique_ptr<PortTag>(const std::shared_ptr<CADacomb::SceneGraph::Port>&, GatedDatabase&, const ProjectReadView&)>> classCreators;
+    std::unordered_map<std::string, std::function<std::unique_ptr<PortTag>(const std::shared_ptr<CADacomb::SceneGraph::Port>&, GatedDatabase&, const ProjectReadView&)>> typeCreators;
 };

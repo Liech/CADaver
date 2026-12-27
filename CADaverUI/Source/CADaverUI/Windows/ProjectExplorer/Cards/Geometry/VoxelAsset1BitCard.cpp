@@ -1,8 +1,8 @@
 ﻿#include "Windows/ProjectExplorer/Cards/Geometry/VoxelAsset1BitCard.h"
 
 #include "Core/Execution/GatedDatabase.h"
-#include "CADaverClient/Snapshot/AssetDetailQuery.h"
-#include "CADaverClient/Snapshot/ProjectSnapshot.h"
+#include "Core/Execution/ProjectReadView.h"
+#include "Geometry/Voxel/VoxelAsset1Bit.h"
 #include "Windows/Conversion/Svo/SvoToStlConversionModal.h"
 #include "Windows/Conversion/Svo/SvoToStlMarchingCubesConversionModal.h"
 #include "Windows/Conversion/Svo/SvoToStlSurfaceNetsConversionModal.h"
@@ -13,8 +13,8 @@
 #include <memory>
 #include <nlohmann/json.hpp>
 
-VoxelAsset1BitCard::VoxelAsset1BitCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase, const ProjectSnapshot& snapshot)
-  : AssetCard(assetGuid, gatedDatabase, snapshot)
+VoxelAsset1BitCard::VoxelAsset1BitCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase)
+  : AssetCard(assetGuid, gatedDatabase)
 {
 }
 
@@ -86,22 +86,15 @@ std::string VoxelAsset1BitCard::getIcon() const
     return "Voxel1Bit";
 }
 
-void VoxelAsset1BitCard::renderCustomBody()
+void VoxelAsset1BitCard::renderCustomBody(const ProjectReadView& readView)
 {
-    std::optional<AssetSnapshot> assetSnap = getSnapshot().findAsset(getId());
-    if (!assetSnap.has_value())
+    const auto* voxel = dynamic_cast<const VoxelAsset1Bit*>(readView.tryGetAsset(getId()));
+    if (!voxel)
     {
         return;
     }
 
-    AssetDetailQuery details = assetSnap->getDetails();
-    if (!details.isSuccess())
-    {
-        return;
-    }
-
-    const Polyglot::Node& data = details.getData();
-    uint32_t              dim  = data.contains("dimension") ? static_cast<uint32_t>(data["dimension"].asSize()) : 0u;
+    uint32_t dim = voxel->getDimension();
     if (dim > 0)
     {
         ImGui::TextDisabled("%u^3 (1-Bit)", dim);

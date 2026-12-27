@@ -1,8 +1,8 @@
 ﻿#include "Windows/ProjectExplorer/Cards/Resource/UVAssetCard.h"
 
 #include "Core/Execution/GatedDatabase.h"
-#include "CADaverClient/Snapshot/AssetDetailQuery.h"
-#include "CADaverClient/Snapshot/ProjectSnapshot.h"
+#include "Core/Execution/ProjectReadView.h"
+#include "Geometry/Triangulation/Attributes/UVResource.h"
 
 #include "Windows/ProjectExplorer/CardTextFormatter.h"
 #include <cstdio>
@@ -10,8 +10,8 @@
 #include <imgui.h>
 #include <nlohmann/json.hpp>
 
-UVAssetCard::UVAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase, const ProjectSnapshot& snapshot)
-  : AssetCard(assetGuid, gatedDatabase, snapshot)
+UVAssetCard::UVAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase)
+  : AssetCard(assetGuid, gatedDatabase)
 {
 }
 
@@ -24,21 +24,14 @@ std::string UVAssetCard::getIcon() const
     return "UVResource";
 }
 
-void UVAssetCard::renderCustomBody()
+void UVAssetCard::renderCustomBody(const ProjectReadView& readView)
 {
-    std::optional<AssetSnapshot> assetSnap = getSnapshot().findAsset(getId());
-    if (!assetSnap.has_value())
+    const auto* uvResource = dynamic_cast<const UVResource*>(readView.tryGetAsset(getId()));
+    if (!uvResource)
     {
         return;
     }
 
-    AssetDetailQuery details = assetSnap->getDetails();
-    if (!details.isSuccess())
-    {
-        return;
-    }
-
-    const Polyglot::Node& data     = details.getData();
-    size_t                triCount = data.contains("triangleCount") ? data["triangleCount"].asSize() : 0;
+    size_t triCount = uvResource->getUVs().getCornerCount() / 3;
     ImGui::TextDisabled("for %s tris", CardTextFormatter::formatCount(triCount).c_str());
 }

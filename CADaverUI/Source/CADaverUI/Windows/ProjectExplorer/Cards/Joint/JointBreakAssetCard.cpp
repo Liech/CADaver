@@ -1,16 +1,16 @@
 ﻿#include "Windows/ProjectExplorer/Cards/Joint/JointBreakAssetCard.h"
 
 #include "Core/Execution/GatedDatabase.h"
-#include "CADaverClient/Snapshot/AssetDetailQuery.h"
-#include "CADaverClient/Snapshot/ProjectSnapshot.h"
+#include "Core/Execution/ProjectReadView.h"
+#include "Physics/Joint/JointBreakResource.h"
 #include "Windows/Asset/Joint/JointBreakEditWindow.h"
 #include "Windows/Windows.h"
 
 #include <imgui.h>
 #include <memory>
 
-JointBreakAssetCard::JointBreakAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase, const ProjectSnapshot& snapshot)
-  : AssetCard(assetGuid, gatedDatabase, snapshot)
+JointBreakAssetCard::JointBreakAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase)
+  : AssetCard(assetGuid, gatedDatabase)
 {
 }
 
@@ -48,24 +48,17 @@ bool JointBreakAssetCard::canHide() const
     return false;
 }
 
-void JointBreakAssetCard::renderCustomBody()
+void JointBreakAssetCard::renderCustomBody(const ProjectReadView& readView)
 {
-    std::optional<AssetSnapshot> assetSnapshot = getSnapshot().findAsset(getId());
-    if (!assetSnapshot.has_value())
+    const auto* res = dynamic_cast<const JointBreakResource*>(readView.tryGetAsset(getId()));
+    if (!res)
     {
         return;
     }
 
-    AssetDetailQuery details = assetSnapshot->getDetails();
-    if (!details.isSuccess())
-    {
-        return;
-    }
-
-    const Polyglot::Node& data      = details.getData();
-    bool                  enabled   = data.contains("enabled") ? data["enabled"].asBool() : true;
-    double                maxForce  = data.contains("maxForce") ? data["maxForce"].asDouble() : 0.0;
-    double                maxTorque = data.contains("maxTorque") ? data["maxTorque"].asDouble() : 0.0;
+    bool   enabled   = res->getBreakConfig().isEnabled();
+    double maxForce  = res->getBreakConfig().getMaxForce();
+    double maxTorque = res->getBreakConfig().getMaxTorque();
 
     ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(2.0f, 1.0f));
     std::string checkboxLabel = "Enabled##JointBreakEnabled_" + getId().toString();

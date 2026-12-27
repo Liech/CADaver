@@ -1,8 +1,13 @@
 ﻿#include "CADaverClient/SceneGraph/SceneGraphViewModel.h"
 
 #include "CADacomb/Scene/SceneGraph/ConnectionMode.h"
-#include "Core/Execution/GatedDatabase.h"
+#include "CADacomb/Scene/SceneGraph/PortConnection.h"
+#include "CADacomb/Scene/SceneGraph/SceneGraph.h"
 #include "CADaverClient/Snapshot/ProjectSnapshot.h"
+#include "Core/Database/Asset.h"
+#include "Core/Database/Project.h"
+#include "Core/Execution/GatedDatabase.h"
+#include "Core/Execution/ProjectReadView.h"
 
 #include <nlohmann/json.hpp>
 #include <unordered_set>
@@ -68,9 +73,11 @@ void SceneGraphViewModel::refresh(GatedDatabase& gatedDatabase)
         connections.push_back(std::move(connItem));
     }
 
-    lastDatabase      = &gatedDatabase;
-    lastSnapshot      = nullptr;
-    lastStateRevision = currentRevision;
+    lastDatabase         = &gatedDatabase;
+    lastSnapshot         = nullptr;
+    lastProject          = nullptr;
+    lastStateRevision    = currentRevision;
+    lastTopologyRevision = std::numeric_limits<size_t>::max();
 }
 
 void SceneGraphViewModel::refresh(const ProjectSnapshot& snapshot)
@@ -125,9 +132,85 @@ void SceneGraphViewModel::refresh(const ProjectSnapshot& snapshot)
         connections.push_back(std::move(connItem));
     }
 
-    lastDatabase      = nullptr;
-    lastSnapshot      = &snapshot;
-    lastStateRevision = currentRevision;
+    lastDatabase         = nullptr;
+    lastSnapshot         = &snapshot;
+    lastProject          = nullptr;
+    lastStateRevision    = currentRevision;
+    lastTopologyRevision = std::numeric_limits<size_t>::max();
+}
+
+void SceneGraphViewModel::refresh(const ProjectReadView& readView)
+{
+    const Project& project         = readView.getProject();
+    size_t         topologyRev     = readView.getTopologyRevision();
+    size_t         currentStateRev = readView.getStateRevision();
+    if (lastProject == &project && lastTopologyRevision == topologyRev && lastStateRevision == currentStateRev)
+    {
+        return;
+    }
+
+    nodes.clear();
+    connections.clear();
+    nodeIndexByGuid.clear();
+
+    rootNode = project.getRootAssetId();
+    if (!rootNode.isEmpty())
+    {
+        std::string rootStr      = rootNode.toString();
+        nodeIndexByGuid[rootStr] = nodes.size();
+        nodes.push_back(rootNode);
+    }
+
+    for (const std::shared_ptr<const Asset>& asset : project.getAssets())
+    {
+        if (!asset)
+        {
+            continue;
+        }
+        std::string nodeIdStr = asset->getId().toString();
+        if (nodeIndexByGuid.find(nodeIdStr) == nodeIndexByGuid.end())
+        {
+            nodeIndexByGuid[nodeIdStr] = nodes.size();
+            nodes.push_back(asset->getId());
+        }
+    }
+
+    std::shared_ptr<const CADacomb::SceneGraph::SceneGraph> graph = project.getSceneGraph().lock();
+    if (graph)
+    {
+        const std::vector<std::shared_ptr<CADacomb::SceneGraph::PortConnection>>& graphConns = graph->getConnections();
+        connections.reserve(graphConns.size());
+        for (const std::shared_ptr<CADacomb::SceneGraph::PortConnection>& conn : graphConns)
+        {
+            if (!conn)
+            {
+                continue;
+            }
+            std::unordered_map<std::string, size_t>::const_iterator parentIt = nodeIndexByGuid.find(conn->getParentNodeId().toString());
+            std::unordered_map<std::string, size_t>::const_iterator childIt  = nodeIndexByGuid.find(conn->getChildNodeId().toString());
+            if (parentIt == nodeIndexByGuid.end() || childIt == nodeIndexByGuid.end())
+            {
+                continue;
+            }
+
+            SceneGraphConnectionItem connItem;
+            connItem.setConnection(conn->getId());
+            connItem.setMode(conn->getMode());
+            connItem.setParent(conn->getParentNodeId());
+            connItem.setParentPort(conn->getParentPortId());
+            connItem.setChild(conn->getChildNodeId());
+            connItem.setChildPort(conn->getChildPortId());
+            connItem.setParentNodeIndex(parentIt->second);
+            connItem.setChildNodeIndex(childIt->second);
+            connections.push_back(std::move(connItem));
+        }
+    }
+
+    lastDatabase         = nullptr;
+    lastSnapshot         = nullptr;
+    lastProject          = &project;
+    lastStateRevision    = currentStateRev;
+    lastTopologyRevision = topologyRev;
 }
 
 const CADacomb::GUID& SceneGraphViewModel::getRootNode() const
@@ -326,6 +409,35 @@ TEST_CASE("SceneGraphViewModel/RefreshesFromProjectSnapshotWithoutCommands")
 
     CHECK(commandCount == 0u);
     CHECK(model.getRootNode() == snapshot.getRootNodeId());
+    CHECK(model.getNodes().size() == 2u);
+    CHECK(model.getConnections().size() == 1u);
+    REQUIRE(model.hasNode(cubeGuid));
+}
+
+TEST_CASE("SceneGraphViewModel/RefreshesFromProjectReadViewWithoutCommands")
+{
+    GatedDatabase  gatedDatabase;
+    Polyglot::Node cubeRes = gatedDatabase.execute({
+      {      "type", "GenerateCube" },
+      {   "version",              1 },
+      { "assetName",         "cube" }
+    });
+    CADacomb::GUID cubeGuid(cubeRes["assetGuid"].asString());
+
+    size_t commandCount = 0;
+    gatedDatabase.setOnExecuteCommandCallback(
+      [&commandCount](const Polyglot::Node&) -> bool
+      {
+          commandCount++;
+          return true;
+      });
+
+    std::unique_ptr<ProjectReadView> readView = gatedDatabase.getReadView();
+    SceneGraphViewModel              model;
+    model.refresh(*readView);
+
+    CHECK(commandCount == 0u);
+    CHECK(model.getRootNode() == readView->getProject().getRootAssetId());
     CHECK(model.getNodes().size() == 2u);
     CHECK(model.getConnections().size() == 1u);
     REQUIRE(model.hasNode(cubeGuid));

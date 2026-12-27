@@ -1,16 +1,16 @@
 ﻿#include "Windows/ProjectExplorer/Cards/Joint/JointMotorAssetCard.h"
 
 #include "Core/Execution/GatedDatabase.h"
-#include "CADaverClient/Snapshot/AssetDetailQuery.h"
-#include "CADaverClient/Snapshot/ProjectSnapshot.h"
+#include "Core/Execution/ProjectReadView.h"
+#include "Physics/Joint/JointMotorResource.h"
 #include "Windows/Asset/Joint/JointMotorEditWindow.h"
 #include "Windows/Windows.h"
 
 #include <imgui.h>
 #include <memory>
 
-JointMotorAssetCard::JointMotorAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase, const ProjectSnapshot& snapshot)
-  : AssetCard(assetGuid, gatedDatabase, snapshot)
+JointMotorAssetCard::JointMotorAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase)
+  : AssetCard(assetGuid, gatedDatabase)
 {
 }
 
@@ -48,32 +48,23 @@ bool JointMotorAssetCard::canHide() const
     return false;
 }
 
-void JointMotorAssetCard::renderCustomBody()
+void JointMotorAssetCard::renderCustomBody(const ProjectReadView& readView)
 {
-    std::optional<AssetSnapshot> assetSnapshot = getSnapshot().findAsset(getId());
-    if (!assetSnapshot.has_value())
+    const auto* res = dynamic_cast<const JointMotorResource*>(readView.tryGetAsset(getId()));
+    if (!res)
     {
         return;
     }
 
-    AssetDetailQuery details = assetSnapshot->getDetails();
-    if (!details.isSuccess())
-    {
-        return;
-    }
-
-    const Polyglot::Node& data = details.getData();
-    std::string           axis = data.contains("axis") ? data["axis"].asString() : std::string();
-    std::string           mode = data.contains("mode") ? data["mode"].asString() : std::string();
+    std::string axis = CADacomb::Physics::toString(res->getAxis());
+    std::string mode = CADacomb::Physics::toString(res->getMotor().getMode());
     if (mode == "Position")
     {
-        double target = data.contains("targetPosition") ? data["targetPosition"].asDouble() : 0.0;
-        ImGui::TextDisabled("%s | %s | %.3g", axis.c_str(), mode.c_str(), target);
+        ImGui::TextDisabled("%s | %s | %.3g", axis.c_str(), mode.c_str(), res->getMotor().getTargetPosition());
     }
     else if (mode == "Velocity")
     {
-        double target = data.contains("targetVelocity") ? data["targetVelocity"].asDouble() : 0.0;
-        ImGui::TextDisabled("%s | %s | %.3g", axis.c_str(), mode.c_str(), target);
+        ImGui::TextDisabled("%s | %s | %.3g", axis.c_str(), mode.c_str(), res->getMotor().getTargetVelocity());
     }
     else
     {

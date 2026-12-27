@@ -8,7 +8,7 @@
 class CollisionShapePortTag : public PortTag
 {
   public:
-    explicit CollisionShapePortTag(const std::shared_ptr<CADacomb::SceneGraph::Port>& port, GatedDatabase& gatedDatabase, const ProjectSnapshot& snapshot);
+    explicit CollisionShapePortTag(const std::shared_ptr<CADacomb::SceneGraph::Port>& port, GatedDatabase& gatedDatabase, const ProjectReadView& readView);
     virtual ~CollisionShapePortTag();
 
     bool                                 isAttachPort() const override;

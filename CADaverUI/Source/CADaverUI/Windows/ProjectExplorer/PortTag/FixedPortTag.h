@@ -13,7 +13,7 @@ namespace CADacomb::SceneGraph
 class FixedPortTag : public PortTag
 {
   public:
-    explicit FixedPortTag(const std::shared_ptr<CADacomb::SceneGraph::FixedPort>& port, GatedDatabase& gatedDatabase, const ProjectSnapshot& snapshot);
+    explicit FixedPortTag(const std::shared_ptr<CADacomb::SceneGraph::FixedPort>& port, GatedDatabase& gatedDatabase, const ProjectReadView& readView);
     virtual ~FixedPortTag();
 
     bool                                 isAttachPort() const override;

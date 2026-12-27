@@ -1,15 +1,15 @@
 ﻿#include "Windows/ProjectExplorer/Cards/Geometry/CurveAssetCard.h"
 
 #include "Core/Execution/GatedDatabase.h"
-#include "CADaverClient/Snapshot/AssetDetailQuery.h"
-#include "CADaverClient/Snapshot/ProjectSnapshot.h"
+#include "Core/Execution/ProjectReadView.h"
+#include "Geometry/Curve/CurveAsset.h"
 
 #include <cstdio>
 #include <imgui.h>
 #include <nlohmann/json.hpp>
 
-CurveAssetCard::CurveAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase, const ProjectSnapshot& snapshot)
-  : AssetCard(assetGuid, gatedDatabase, snapshot)
+CurveAssetCard::CurveAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase)
+  : AssetCard(assetGuid, gatedDatabase)
 {
 }
 
@@ -22,24 +22,17 @@ std::string CurveAssetCard::getIcon() const
     return "Default";
 }
 
-void CurveAssetCard::renderCustomBody()
+void CurveAssetCard::renderCustomBody(const ProjectReadView& readView)
 {
-    std::optional<AssetSnapshot> assetSnap = getSnapshot().findAsset(getId());
-    if (!assetSnap.has_value())
+    const auto* curveAsset = dynamic_cast<const CurveAsset*>(readView.tryGetAsset(getId()));
+    if (!curveAsset)
     {
         return;
     }
 
-    AssetDetailQuery details = assetSnap->getDetails();
-    if (!details.isSuccess())
-    {
-        return;
-    }
-
-    const Polyglot::Node& data   = details.getData();
-    std::string           kind   = data.contains("curveKind") ? data["curveKind"].asString() : std::string("Curve");
-    size_t                pts    = data.contains("controlPointCount") ? data["controlPointCount"].asSize() : 0;
-    bool                  closed = data.contains("closed") ? data["closed"].asBool() : false;
+    std::string kind   = CurveAsset::KindToString(curveAsset->getCurveKind());
+    size_t      pts    = curveAsset->getControlPoints().size();
+    bool        closed = curveAsset->isClosed();
     if (closed)
     {
         ImGui::TextDisabled("%s | %zu pts | closed", kind.c_str(), pts);

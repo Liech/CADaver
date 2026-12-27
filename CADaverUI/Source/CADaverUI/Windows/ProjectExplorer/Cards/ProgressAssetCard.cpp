@@ -1,5 +1,7 @@
 ﻿#include "Windows/ProjectExplorer/Cards/ProgressAssetCard.h"
 
+#include "Core/Execution/ProjectReadView.h"
+
 #include "Core/Execution/GatedDatabase.h"
 #include "Windows/App/Project/ProgressWindow.h"
 #include "Windows/App/Project/TaskNotificationModal.h"
@@ -8,8 +10,8 @@
 #include <imgui.h>
 #include <memory>
 
-ProgressAssetCard::ProgressAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase, const ProjectSnapshot& snapshot)
-  : AssetCard(assetGuid, gatedDatabase, snapshot)
+ProgressAssetCard::ProgressAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase)
+  : AssetCard(assetGuid, gatedDatabase)
 {
 }
 
@@ -32,7 +34,7 @@ bool ProgressAssetCard::renderContextMenu(GatedDatabase& gatedDatabase, Windows&
     if (ImGui::MenuItem("Cancel"))
     {
         std::string    resolvedTaskGuid;
-        std::string    operationName = getName();
+        std::string    operationName = windows.getReadView() ? getName(*windows.getReadView()) : assetGuid.toString();
         Polyglot::Node activeRes     = gatedDatabase.execute({
           {    "type", "GetActiveTasks" },
           { "version",                1 }
@@ -96,7 +98,7 @@ bool ProgressAssetCard::canHide() const
     return false;
 }
 
-void ProgressAssetCard::renderCustomBody()
+void ProgressAssetCard::renderCustomBody(const ProjectReadView&)
 {
     auto now = std::chrono::steady_clock::now();
     if (!hasPolled || std::chrono::duration_cast<std::chrono::milliseconds>(now - lastPollTime).count() >= 100)

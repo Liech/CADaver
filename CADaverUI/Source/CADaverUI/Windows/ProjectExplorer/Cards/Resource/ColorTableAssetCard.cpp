@@ -1,18 +1,20 @@
 ﻿#include "Windows/ProjectExplorer/Cards/Resource/ColorTableAssetCard.h"
 
 #include "CADacomb/Math/Interpolation/Color.h"
-#include "CADaverClient/Snapshot/AssetDetailQuery.h"
 #include "Core/Execution/GatedDatabase.h"
-#include "CADaverClient/Snapshot/ProjectSnapshot.h"
+#include "Core/Execution/ProjectReadView.h"
+#include "Resources/ColorTable/ColorTableResource.h"
+
 #include "Windows/Asset/ColorTableEditWindow.h"
 #include "Windows/Windows.h"
+#include <algorithm>
 
 #include <algorithm>
 #include <imgui.h>
 #include <nlohmann/json.hpp>
 
-ColorTableAssetCard::ColorTableAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase, const ProjectSnapshot& snapshot)
-  : AssetCard(assetGuid, gatedDatabase, snapshot)
+ColorTableAssetCard::ColorTableAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase)
+  : AssetCard(assetGuid, gatedDatabase)
 {
 }
 
@@ -47,31 +49,20 @@ std::string ColorTableAssetCard::getIcon() const
     return "ColorTableResource";
 }
 
-void ColorTableAssetCard::renderCustomBody()
+void ColorTableAssetCard::renderCustomBody(const ProjectReadView& readView)
 {
-    std::optional<AssetSnapshot> assetSnap = getSnapshot().findAsset(getId());
-    if (!assetSnap.has_value())
+    const auto* tableAsset = dynamic_cast<const ColorTableResource*>(readView.tryGetAsset(getId()));
+    if (!tableAsset)
     {
         return;
     }
 
-    AssetDetailQuery details = assetSnap->getDetails();
-    if (!details.isSuccess())
-    {
-        return;
-    }
-
-    const Polyglot::Node& data       = details.getData();
-    size_t                colorCount = data.contains("colorCount") ? data["colorCount"].asSize() : 0;
+    const auto& colorTable = tableAsset->getColorTable();
+    size_t      colorCount = colorTable.getSize();
     ImGui::TextDisabled("%zu colors", colorCount);
 
-    if (!data.contains("previewSwatches") || !data["previewSwatches"].isArray())
-    {
-        return;
-    }
-
-    const std::vector<Polyglot::Node>& swatches = data["previewSwatches"].asArray();
-    if (swatches.empty())
+    size_t previewCount = std::min<size_t>(colorCount, 16);
+    if (previewCount == 0)
     {
         return;
     }
@@ -81,14 +72,14 @@ void ColorTableAssetCard::renderCustomBody()
     float       swatch   = 10.0f;
     float       spacing  = 2.0f;
 
-    for (size_t i = 0; i < swatches.size(); i++)
+    for (size_t i = 0; i < previewCount; i++)
     {
-        const auto& col = swatches[i].asArray();
-        ImU32       u32 = ImGui::ColorConvertFloat4ToU32(ImVec4(col[0].asFloat(), col[1].asFloat(), col[2].asFloat(), 1.0f));
-        ImVec2      pMin(origin.x + static_cast<float>(i) * (swatch + spacing), origin.y);
-        ImVec2      pMax(pMin.x + swatch, pMin.y + swatch);
+        glm::vec4 srgb = colorTable.getColor(i).toSRGB();
+        ImU32     u32  = ImGui::ColorConvertFloat4ToU32(ImVec4(srgb.r, srgb.g, srgb.b, 1.0f));
+        ImVec2    pMin(origin.x + static_cast<float>(i) * (swatch + spacing), origin.y);
+        ImVec2    pMax(pMin.x + swatch, pMin.y + swatch);
         drawList->AddRectFilled(pMin, pMax, u32, 2.0f);
     }
 
-    ImGui::Dummy(ImVec2(static_cast<float>(swatches.size()) * (swatch + spacing), swatch + 2.0f));
+    ImGui::Dummy(ImVec2(static_cast<float>(previewCount) * (swatch + spacing), swatch + 2.0f));
 }
