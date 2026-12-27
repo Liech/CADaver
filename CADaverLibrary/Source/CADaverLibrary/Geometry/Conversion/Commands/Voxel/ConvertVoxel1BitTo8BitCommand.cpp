@@ -31,6 +31,7 @@ std::string ConvertVoxel1BitTo8BitCommand::getDescription() const
            "  \"type\": \"ConvertVoxel1BitTo8Bit\",\n"
            "  \"version\": 1,\n"
            "  \"assetGuid\": <string>,\n"
+           "  \"resultAssetGuid\": <string>,\n"
            "  \"fillIndex\": <integer (optional, 1..255, default: 1)>,\n"
            "  \"deleteOrigin\": <boolean (optional, default: false)>\n"
            "}\n\n"
@@ -56,9 +57,10 @@ std::vector<CADacomb::GUID> ConvertVoxel1BitTo8BitCommand::getRequiredAssets(con
 
 void ConvertVoxel1BitTo8BitCommand::setInput(const Polyglot::Node& node)
 {
-    assetGuid    = node["assetGuid"].asString();
-    fillIndex    = static_cast<uint8_t>(std::clamp(node["fillIndex"].asInt(), 1, 255));
-    deleteOrigin = node["deleteOrigin"].asBool();
+    assetGuid       = node["assetGuid"].asString();
+    resultAssetGuid = CADacomb::GUID(node["resultAssetGuid"].asString());
+    fillIndex       = static_cast<uint8_t>(std::clamp(node["fillIndex"].asInt(), 1, 255));
+    deleteOrigin    = node["deleteOrigin"].asBool();
 }
 
 Polyglot::Node ConvertVoxel1BitTo8BitCommand::execute(Database& database)
@@ -81,6 +83,7 @@ Polyglot::Node ConvertVoxel1BitTo8BitCommand::execute(Database& database)
         return createErrorResponse("ConversionFailed", "Failed to convert VoxelAsset1Bit to VoxelAsset8Bit: " + voxelAsset->getName());
     }
 
+    resultAsset->setId(resultAssetGuid);
     assetTransformation = voxelAsset->getWorldTransform();
     createdAsset        = resultAsset;
     originAsset         = voxelAsset;
@@ -160,9 +163,10 @@ TEST_CASE("ConvertVoxel1BitTo8BitCommand/ConvertsAndSupportsUndoRedo")
 
     ConvertVoxel1BitTo8BitCommand cmd;
     cmd.setInput(Polyglot::Node({
-      {    "assetGuid", voxel1->getId().toString() },
-      {    "fillIndex",                          7 },
-      { "deleteOrigin",                      false }
+      {       "assetGuid",          voxel1->getId().toString() },
+      { "resultAssetGuid", CADacomb::GUID::random().toString() },
+      {       "fillIndex",                                   7 },
+      {    "deleteOrigin",                               false }
     }));
 
     Polyglot::Node res = cmd.execute(database);

@@ -1,6 +1,7 @@
 ﻿#pragma once
 
 #include "CADacomb/Core/Util/GUID.h"
+#include "Polyglot/Node.h"
 
 #include <imgui.h>
 #include <memory>
@@ -35,6 +36,7 @@ class AssetCard
     virtual void        renderCustomBody(const ProjectReadView& readView);
     virtual void        renderTooltipDetailRows(const ProjectReadView& readView) const;
     GatedDatabase&      getGatedDatabase() const;
+    void                enqueueCardCommand(const Polyglot::Node& command) const;
 
   private:
     float renderTitle(const ProjectReadView& readView, Windows& windows);
@@ -48,6 +50,7 @@ class AssetCard
 
     CADacomb::GUID assetGuid;
     GatedDatabase& gatedDatabase;
+    Windows*       activeWindows    = nullptr;
     bool           isRenaming       = false;
     bool           focusRenameInput = false;
     std::string    renameBuffer;

@@ -31,6 +31,7 @@ class GenerateFunctionSdfCommand : public Command
 
   private:
     std::shared_ptr<Asset> createdAsset;
+    CADacomb::GUID         assetGuid;
     CADacomb::Formula      formula;
     CADacomb::AABB3        bounds{ glm::dvec3(-1.0), glm::dvec3(1.0) };
     std::string            assetName = "FunctionSDF";

@@ -36,6 +36,7 @@ std::string ConvertClusteringToCadCommand::getDescription() const
            "  \"type\": \"ConvertClusteringToCad\",\n"
            "  \"version\": 1,\n"
            "  \"assetGuid\": <string>,\n"
+           "  \"resultAssetGuid\": <string>,\n"
            "  \"componentGuid\": <string> (optional, defaults to first FaceValuesComponent on the asset),\n"
            "  \"planarityTolerance\": <number> (optional, default 1e-3),\n"
            "  \"boundarySimplifyTolerance\": <number> (optional, default 1e-4),\n"
@@ -74,6 +75,7 @@ std::vector<CADacomb::GUID> ConvertClusteringToCadCommand::getRequiredAssets(con
 void ConvertClusteringToCadCommand::setInput(const Polyglot::Node& node)
 {
     assetGuid                 = CADacomb::GUID(node["assetGuid"].asString());
+    resultAssetGuid           = CADacomb::GUID(node["resultAssetGuid"].asString());
     componentGuid             = CADacomb::GUID(node["componentGuid"].asString());
     planarityTolerance        = node["planarityTolerance"].asDouble();
     boundarySimplifyTolerance = node["boundarySimplifyTolerance"].asDouble();
@@ -152,6 +154,7 @@ Polyglot::Node ConvertClusteringToCadCommand::execute(Database& database)
     assetTransformation = triAsset->getWorldTransform();
 
     createdAsset = std::make_shared<CadAsset>();
+    createdAsset->setId(resultAssetGuid);
     createdAsset->setName(triAsset->getName() + "_CAD");
     createdAsset->setCadShape(std::shared_ptr<CADacomb::CAD::Shape>(std::move(shape)));
     project.addAsset(createdAsset);
@@ -227,14 +230,15 @@ TEST_CASE("ConvertClusteringToCadCommand/BoxToCadAsset")
 
     ConvertClusteringToCadCommand cmd;
     cmd.setInput(Polyglot::Node(nlohmann::json{
-      {                      "type",     "ConvertClusteringToCad" },
-      {                   "version",                            1 },
-      {                 "assetGuid", triAsset->getId().toString() },
-      {             "componentGuid",     comp->getId().toString() },
-      {        "planarityTolerance",                         1e-3 },
-      { "boundarySimplifyTolerance",                         1e-4 },
-      {           "stitchTolerance",                         1e-3 },
-      {              "tryMakeSolid",                         true }
+      {                      "type",            "ConvertClusteringToCad" },
+      {                   "version",                                   1 },
+      {                 "assetGuid",        triAsset->getId().toString() },
+      {           "resultAssetGuid", CADacomb::GUID::random().toString() },
+      {             "componentGuid",            comp->getId().toString() },
+      {        "planarityTolerance",                                1e-3 },
+      { "boundarySimplifyTolerance",                                1e-4 },
+      {           "stitchTolerance",                                1e-3 },
+      {              "tryMakeSolid",                                true }
     }));
 
     nlohmann::json res = cmd.execute(db).toJson();
@@ -295,14 +299,15 @@ TEST_CASE("ConvertClusteringToCadCommand/CylinderToCadAsset")
 
     ConvertClusteringToCadCommand cmd;
     cmd.setInput(Polyglot::Node(nlohmann::json{
-      {                      "type",     "ConvertClusteringToCad" },
-      {                   "version",                            1 },
-      {                 "assetGuid", triAsset->getId().toString() },
-      {             "componentGuid",     comp->getId().toString() },
-      {        "planarityTolerance",                         1e-3 },
-      { "boundarySimplifyTolerance",                         1e-4 },
-      {           "stitchTolerance",                         1e-3 },
-      {              "tryMakeSolid",                         true }
+      {                      "type",            "ConvertClusteringToCad" },
+      {                   "version",                                   1 },
+      {                 "assetGuid",        triAsset->getId().toString() },
+      {           "resultAssetGuid", CADacomb::GUID::random().toString() },
+      {             "componentGuid",            comp->getId().toString() },
+      {        "planarityTolerance",                                1e-3 },
+      { "boundarySimplifyTolerance",                                1e-4 },
+      {           "stitchTolerance",                                1e-3 },
+      {              "tryMakeSolid",                                true }
     }));
 
     nlohmann::json res = cmd.execute(db).toJson();

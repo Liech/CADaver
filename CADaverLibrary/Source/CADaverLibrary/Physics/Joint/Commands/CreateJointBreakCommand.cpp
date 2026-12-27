@@ -26,6 +26,7 @@ std::string CreateJointBreakCommand::getDescription() const
            "{\n"
            "  \"type\": \"CreateJointBreak\",\n"
            "  \"version\": 1,\n"
+           "  \"assetGuid\": <string>,\n"
            "  \"name\": <string>,\n"
            "  \"enabled\": <bool>,\n"
            "  \"maxForce\": <double>,\n"
@@ -47,7 +48,8 @@ bool CreateJointBreakCommand::isReadOnly() const
 
 void CreateJointBreakCommand::setInput(const Polyglot::Node& input)
 {
-    name = input["name"].asString();
+    assetGuid = CADacomb::GUID(input["assetGuid"].asString());
+    name      = input["name"].asString();
     breakConfig.setEnabled(input["enabled"].asBool());
     breakConfig.setMaxForce(input["maxForce"].asDouble());
     breakConfig.setMaxTorque(input["maxTorque"].asDouble());
@@ -57,6 +59,7 @@ void CreateJointBreakCommand::setInput(const Polyglot::Node& input)
 Polyglot::Node CreateJointBreakCommand::execute(Database& database)
 {
     createdAsset = std::make_shared<JointBreakResource>(breakConfig);
+    createdAsset->setId(assetGuid);
     createdAsset->setName(name);
     database.getProject().addAsset(createdAsset);
 

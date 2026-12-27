@@ -1,5 +1,6 @@
 ﻿#include "Windows/Windows.h"
 
+#include "CADaverClient/Execution/Defer.h"
 #include "CADaverClient/Execution/FrameCommandQueue.h"
 #include "Core/Execution/GatedDatabase.h"
 #include "Core/Execution/ProjectReadView.h"
@@ -134,6 +135,11 @@ const ProjectReadView* Windows::getReadView() const
 FrameCommandQueue* Windows::getCommandQueue() const
 {
     return commandQueue;
+}
+
+void Windows::enqueue(const Polyglot::Node& command) const
+{
+    commandQueue->enqueue(command);
 }
 
 std::set<std::string> Windows::getOpen() const

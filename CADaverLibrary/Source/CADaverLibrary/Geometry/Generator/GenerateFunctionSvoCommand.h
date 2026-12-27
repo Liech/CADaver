@@ -31,6 +31,7 @@ class GenerateFunctionSvoCommand : public Command
     virtual size_t getUndoSize() const override;
 
   private:
+    CADacomb::GUID         assetGuid;
     std::shared_ptr<Asset> createdAsset;
     CADacomb::Formula      formula;
     std::string            assetName = "FunctionSVO";

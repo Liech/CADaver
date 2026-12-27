@@ -30,6 +30,7 @@ class CreateMaterialCommand : public Command
     virtual size_t getUndoSize() const override;
 
   private:
+    CADacomb::GUID                    assetGuid;
     std::string                       name;
     glm::vec3                         color = glm::vec3(0.75f, 0.78f, 0.82f);
     uint8_t                           index = 1u;

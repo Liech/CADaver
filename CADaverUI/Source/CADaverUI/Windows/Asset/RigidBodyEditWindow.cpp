@@ -70,22 +70,16 @@ void RigidBodyEditWindow::render()
 
             if (ImGui::Button("New RigidBody", ImVec2(130.0f, 0.0f)))
             {
-                deferCommand(
-                  {
-                    {     "type", "CreateRigidBody" },
-                    {  "version",                 1 },
-                    {     "name",       "RigidBody" },
-                    { "isStatic",             false }
-                },
-                  [this](const Polyglot::Node& result)
-                  {
-                      nlohmann::json res = result.toJson();
-                      if (res.at("type").get<std::string>() == "CreateRigidBody")
-                      {
-                          currentBodyGuid = CADacomb::GUID(res.at("asset").get<std::string>());
-                          needsSync       = true;
-                      }
-                  });
+                CADacomb::GUID newGuid = CADacomb::GUID::random();
+                enqueueCommand({
+                  {      "type",  "CreateRigidBody" },
+                  {   "version",                  1 },
+                  { "assetGuid", newGuid.toString() },
+                  {      "name",        "RigidBody" },
+                  {  "isStatic",              false }
+                });
+                currentBodyGuid = newGuid;
+                needsSync       = true;
             }
 
             ImGui::End();

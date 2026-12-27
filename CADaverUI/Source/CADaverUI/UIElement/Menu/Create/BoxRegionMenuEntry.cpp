@@ -29,11 +29,12 @@ void BoxRegionMenuEntry::click()
 {
     nlohmann::json res = gatedDatabase
                            .execute({
-                             {    "type", "CreateBoxRegion" },
-                             { "version",                 1 },
-                             {    "name",      "BoxRegion" },
-                             {     "min", std::vector<Polyglot::Node>{ -1.0, -1.0, -1.0 } },
-                             {     "max", std::vector<Polyglot::Node>{ 1.0, 1.0, 1.0 } }
+                             {      "type",                               "CreateBoxRegion" },
+                             {   "version",                                               1 },
+                             { "assetGuid",             CADacomb::GUID::random().toString() },
+                             {      "name",                                     "BoxRegion" },
+                             {       "min", std::vector<Polyglot::Node>{ -1.0, -1.0, -1.0 } },
+                             {       "max",    std::vector<Polyglot::Node>{ 1.0, 1.0, 1.0 } }
     })
                            .toJson();
 
@@ -68,8 +69,8 @@ TEST_CASE("BoxRegionMenuEntry/TypeAndClick")
     REQUIRE(windows.getOpen().count("BoxRegionEdit") == 1);
 
     nlohmann::json countRes = db.execute({
-                                  {    "type", "GetAssetCount" },
-                                  { "version",               1 }
+                                           {    "type", "GetAssetCount" },
+                                           { "version",               1 }
     })
                                 .toJson();
     REQUIRE(countRes.at("count").get<size_t>() == 1);

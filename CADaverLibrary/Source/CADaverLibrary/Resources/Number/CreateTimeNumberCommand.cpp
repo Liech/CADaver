@@ -26,6 +26,7 @@ std::string CreateTimeNumberCommand::getDescription() const
            "{\n"
            "  \"type\": \"CreateTimeNumber\",\n"
            "  \"version\": 1,\n"
+           "  \"assetGuid\": <string>,\n"
            "  \"name\": <string>\n"
            "}\n\n"
            "Output Syntax (JSON):\n"
@@ -43,12 +44,14 @@ bool CreateTimeNumberCommand::isReadOnly() const
 
 void CreateTimeNumberCommand::setInput(const Polyglot::Node& input)
 {
-    name = input["name"].asString();
+    assetGuid = CADacomb::GUID(input["assetGuid"].asString());
+    name      = input["name"].asString();
 }
 
 Polyglot::Node CreateTimeNumberCommand::execute(Database& database)
 {
     createdAsset = std::make_shared<TimeNumberAsset>();
+    createdAsset->setId(assetGuid);
     createdAsset->setName(name);
     database.getProject().addAsset(createdAsset);
 
@@ -91,7 +94,8 @@ TEST_CASE("CreateTimeNumberCommand/CreatesAndSupportsUndoRedo")
     Database                database;
     CreateTimeNumberCommand cmd;
     cmd.setInput(Polyglot::Node({
-      { "name", "time" }
+      { "assetGuid", CADacomb::GUID::random().toString() },
+      {      "name",                              "time" }
     }));
 
     nlohmann::json res = cmd.execute(database).toJson();

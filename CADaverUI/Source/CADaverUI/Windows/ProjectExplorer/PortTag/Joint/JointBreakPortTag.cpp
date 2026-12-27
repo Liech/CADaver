@@ -3,7 +3,6 @@
 #include "CADacomb/Scene/SceneGraph/Port/Port.h"
 #include "CADacomb/Scene/SceneGraph/Port/PortGender.h"
 #include "Core/Execution/GatedDatabase.h"
-#include "Windows/Asset/Joint/JointBreakEditWindow.h"
 #include "Windows/ProjectExplorer/PortPillRenderer.h"
 #include "Windows/Windows.h"
 
@@ -70,9 +69,9 @@ void JointBreakPortTag::render() const
     }
 }
 
-void JointBreakPortTag::handleDragDrop() const
+void JointBreakPortTag::handleDragDrop(Windows& windows) const
 {
-    PortPillRenderer::handleDragDrop(port, "Link", getGatedDatabase());
+    PortPillRenderer::handleDragDrop(port, "Link", getGatedDatabase(), windows);
 }
 
 bool JointBreakPortTag::hasContextMenu() const
@@ -95,28 +94,17 @@ void JointBreakPortTag::renderContextMenu(Windows& windows) const
     }
     std::string nodeIdStr = ownerRes.at("node").get<std::string>();
 
-    if (ImGui::MenuItem("Add Joint Break..."))
+    if (ImGui::MenuItem("Add Joint Break"))
     {
-        nlohmann::json result =
-          getGatedDatabase()
-            .execute({
-              {      "type", "CreateJointBreak" },
-              {   "version",                  1 },
-              {      "name",       "JointBreak" },
-              {   "enabled",               true },
-              {  "maxForce",              500.0 },
-              { "maxTorque",              100.0 },
-              {    "target",          nodeIdStr }
-        })
-            .toJson();
-        if (result.at("type").get<std::string>() == "CreateJointBreak")
-        {
-            windows.open("JointBreakEdit");
-            auto editWindow = std::dynamic_pointer_cast<JointBreakEditWindow>(windows.get("JointBreakEdit"));
-            if (editWindow)
-            {
-                editWindow->setTarget(CADacomb::GUID(result.at("asset").get<std::string>()));
-            }
-        }
+        windows.enqueue({
+          {      "type",                  "CreateJointBreak" },
+          {   "version",                                   1 },
+          { "assetGuid", CADacomb::GUID::random().toString() },
+          {      "name",                        "JointBreak" },
+          {   "enabled",                                true },
+          {  "maxForce",                               500.0 },
+          { "maxTorque",                               100.0 },
+          {    "target",                           nodeIdStr }
+        });
     }
 }

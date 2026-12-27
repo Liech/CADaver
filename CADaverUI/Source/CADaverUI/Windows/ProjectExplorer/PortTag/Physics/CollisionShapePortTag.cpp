@@ -3,12 +3,10 @@
 #include "CADacomb/Scene/SceneGraph/Port/Port.h"
 #include "CADacomb/Scene/SceneGraph/Port/PortGender.h"
 #include "Core/Execution/GatedDatabase.h"
-#include "Windows/Asset/Physics/CollisionShapeEditWindow.h"
 #include "Windows/ProjectExplorer/PortPillRenderer.h"
 #include "Windows/Windows.h"
 
 #include <imgui.h>
-#include <nlohmann/json.hpp>
 
 CollisionShapePortTag::CollisionShapePortTag(const std::shared_ptr<CADacomb::SceneGraph::Port>& port, GatedDatabase& gatedDatabase, const ProjectReadView& readView)
   : PortTag(port, gatedDatabase, readView)
@@ -69,9 +67,9 @@ void CollisionShapePortTag::render() const
     }
 }
 
-void CollisionShapePortTag::handleDragDrop() const
+void CollisionShapePortTag::handleDragDrop(Windows& windows) const
 {
-    PortPillRenderer::handleDragDrop(port, "Link", getGatedDatabase());
+    PortPillRenderer::handleDragDrop(port, "Link", getGatedDatabase(), windows);
 }
 
 bool CollisionShapePortTag::hasContextMenu() const
@@ -81,33 +79,23 @@ bool CollisionShapePortTag::hasContextMenu() const
 
 void CollisionShapePortTag::renderContextMenu(Windows& windows) const
 {
-    if (ImGui::MenuItem("Add Collision Shape..."))
+    if (ImGui::MenuItem("Add Collision Shape"))
     {
-        nlohmann::json result = getGatedDatabase()
-                                  .execute({
-                                    {        "type", "CreateCollisionShape" },
-                                    {     "version",                      1 },
-                                    {        "name",      "Collision Shape" },
-                                    {    "friction",                    0.2 },
-                                    { "restitution",                    0.0 }
-        })
-                                  .toJson();
-        if (result.value("type", std::string()) == "CreateCollisionShape")
-        {
-            std::string newAssetId = result.at("asset").get<std::string>();
-            getGatedDatabase().execute({
-              {    "type",      "ConnectNodeToPort" },
-              { "version",                        1 },
-              {    "port", port->getId().toString() },
-              {    "node",               newAssetId },
-              {    "mode",                   "Link" }
-            });
-            windows.open("CollisionShapeEdit");
-            auto editWindow = std::dynamic_pointer_cast<CollisionShapeEditWindow>(windows.get("CollisionShapeEdit"));
-            if (editWindow)
-            {
-                editWindow->setTarget(CADacomb::GUID(newAssetId));
-            }
-        }
+        std::string newAssetId = CADacomb::GUID::random().toString();
+        windows.enqueue({
+          {        "type", "CreateCollisionShape" },
+          {     "version",                      1 },
+          {   "assetGuid",             newAssetId },
+          {        "name",      "Collision Shape" },
+          {    "friction",                    0.2 },
+          { "restitution",                    0.0 }
+        });
+        windows.enqueue({
+          {    "type",      "ConnectNodeToPort" },
+          { "version",                        1 },
+          {    "port", port->getId().toString() },
+          {    "node",               newAssetId },
+          {    "mode",                   "Link" }
+        });
     }
 }

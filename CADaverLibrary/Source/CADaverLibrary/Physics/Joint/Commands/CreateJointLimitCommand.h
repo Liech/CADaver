@@ -31,6 +31,7 @@ class CreateJointLimitCommand : public Command
     size_t getUndoSize() const override;
 
   private:
+    CADacomb::GUID                      assetGuid;
     std::string                         name = "JointLimit";
     CADacomb::Physics::JointAxis        axis = CADacomb::Physics::JointAxis::AngularZ;
     CADacomb::Physics::HardLimit        hardLimit;

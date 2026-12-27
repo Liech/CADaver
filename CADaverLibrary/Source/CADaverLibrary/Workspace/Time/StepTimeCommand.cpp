@@ -499,19 +499,20 @@ TEST_CASE("StepTimeCommand/SoftBodyDeformationUndoRedoAndMerge")
     db.getProject().setAssetTransformation(softAsset->getId(), initialTf);
     CreateSoftBodyCommand softSbCmd;
     softSbCmd.setInput({
-      {               "name",                      "SoftSB" },
-      {               "mode",                  "Volumetric" },
-      {               "mass",                           1.0 },
-      {           "pressure",                           0.0 },
-      {     "edgeCompliance",                        0.0001 },
-      {     "bendCompliance",                         0.001 },
-      {   "volumeCompliance",                        0.0002 },
-      { "internalResolution",                             4 },
-      {            "damping",                          0.25 },
-      {           "friction",                           0.4 },
-      {        "restitution",                           0.0 },
-      {   "solverIterations",                            12 },
-      {             "target", softAsset->getId().toString() }
+      {          "assetGuid", CADacomb::GUID::random().toString() },
+      {               "name",                            "SoftSB" },
+      {               "mode",                        "Volumetric" },
+      {               "mass",                                 1.0 },
+      {           "pressure",                                 0.0 },
+      {     "edgeCompliance",                              0.0001 },
+      {     "bendCompliance",                               0.001 },
+      {   "volumeCompliance",                              0.0002 },
+      { "internalResolution",                                   4 },
+      {            "damping",                                0.25 },
+      {           "friction",                                 0.4 },
+      {        "restitution",                                 0.0 },
+      {   "solverIterations",                                  12 },
+      {             "target",       softAsset->getId().toString() }
     });
     softSbCmd.execute(db);
 
@@ -584,10 +585,11 @@ TEST_CASE("StepTimeCommand/AttachedJointChainUndoRedoPreservesTransforms")
 
     CreateJointCommand jointCmd;
     jointCmd.setInput({
-      {      "name",                   "HingeJoint" },
-      {    "preset",                        "Hinge" },
-      { "swingType",                         "Cone" },
-      {    "parent", anchorBody->getId().toString() }
+      { "assetGuid", CADacomb::GUID::random().toString() },
+      {      "name",                        "HingeJoint" },
+      {    "preset",                             "Hinge" },
+      { "swingType",                              "Cone" },
+      {    "parent",      anchorBody->getId().toString() }
     });
     nlohmann::json              jointRes   = jointCmd.execute(db).toJson();
     CADacomb::GUID              jointGuid  = CADacomb::GUID(jointRes.at("asset").get<std::string>());

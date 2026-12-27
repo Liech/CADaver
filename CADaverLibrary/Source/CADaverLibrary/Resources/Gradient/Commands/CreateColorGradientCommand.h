@@ -1,5 +1,6 @@
 ﻿#pragma once
 
+#include "CADacomb/Core/Util/GUID.h"
 #include "CADacomb/Math/Interpolation/ColorGradient.h"
 #include "Core/Execution/Command.h"
 
@@ -29,6 +30,7 @@ class CreateColorGradientCommand : public Command
     virtual size_t getUndoSize() const override;
 
   private:
+    CADacomb::GUID                         assetGuid;
     std::string                            name;
     CADacomb::Interpolation::ColorGradient colorGradient;
     std::shared_ptr<ColorGradientAsset>    createdAsset;

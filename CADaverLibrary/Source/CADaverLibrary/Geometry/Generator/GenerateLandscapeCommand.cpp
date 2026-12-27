@@ -28,6 +28,7 @@ std::string GenerateLandscapeCommand::getDescription() const
            "{\n"
            "  \"type\": \"GenerateLandscape\",\n"
            "  \"version\": 1,\n"
+           "  \"assetGuid\": <string>,\n"
            "  \"assetName\": <string>,\n"
            "  \"dimension\": <uint>,\n"
            "  \"seed\": <uint>,\n"
@@ -57,6 +58,7 @@ bool GenerateLandscapeCommand::isReadOnly() const
 
 void GenerateLandscapeCommand::setInput(const Polyglot::Node& node)
 {
+    assetGuid              = CADacomb::GUID(node["assetGuid"].asString());
     dimension              = static_cast<uint32_t>(node["dimension"].asInt());
     assetName              = node["assetName"].asString();
     config.seed            = static_cast<uint32_t>(node["seed"].asInt());
@@ -82,6 +84,7 @@ Polyglot::Node GenerateLandscapeCommand::execute(Database& database)
     }
 
     auto voxelAsset = std::make_shared<VoxelAsset1Bit>();
+    voxelAsset->setId(assetGuid);
     voxelAsset->setName(assetName);
     voxelAsset->setSVO(std::move(svo));
     voxelAsset->setAABB(CADacomb::AABB3(glm::dvec3(0.0), glm::dvec3(static_cast<double>(dimension))));
@@ -136,21 +139,22 @@ TEST_CASE("GenerateLandscapeCommand/ExecuteSuccess")
     Database                 database;
     GenerateLandscapeCommand cmd;
     cmd.setInput({
-      {            "type", "GenerateLandscape" },
-      {         "version",                   1 },
-      {       "assetName",       "TestTerrain" },
-      {       "dimension",                  16 },
-      {            "seed",                  42 },
-      {         "octaves",                   4 },
-      {       "frequency",                0.05 },
-      {     "persistence",                 0.5 },
-      {      "lacunarity",                 2.0 },
-      { "baseHeightRatio",                 0.4 },
-      {     "heightScale",                 1.2 },
-      {     "enableCaves",               false },
-      {   "caveFrequency",                0.04 },
-      {   "caveThreshold",                0.12 },
-      {  "solidThreshold",                 0.0 }
+      {            "type",                 "GenerateLandscape" },
+      {         "version",                                   1 },
+      {       "assetGuid", CADacomb::GUID::random().toString() },
+      {       "assetName",                       "TestTerrain" },
+      {       "dimension",                                  16 },
+      {            "seed",                                  42 },
+      {         "octaves",                                   4 },
+      {       "frequency",                                0.05 },
+      {     "persistence",                                 0.5 },
+      {      "lacunarity",                                 2.0 },
+      { "baseHeightRatio",                                 0.4 },
+      {     "heightScale",                                 1.2 },
+      {     "enableCaves",                               false },
+      {   "caveFrequency",                                0.04 },
+      {   "caveThreshold",                                0.12 },
+      {  "solidThreshold",                                 0.0 }
     });
     nlohmann::json result = cmd.execute(database).toJson();
 
@@ -170,21 +174,22 @@ TEST_CASE("GenerateLandscapeCommand/UndoRedo")
     Database                 database;
     GenerateLandscapeCommand cmd;
     cmd.setInput({
-      {            "type", "GenerateLandscape" },
-      {         "version",                   1 },
-      {       "assetName",       "UndoTerrain" },
-      {       "dimension",                  16 },
-      {            "seed",                  42 },
-      {         "octaves",                   4 },
-      {       "frequency",                0.05 },
-      {     "persistence",                 0.5 },
-      {      "lacunarity",                 2.0 },
-      { "baseHeightRatio",                 0.4 },
-      {     "heightScale",                 1.2 },
-      {     "enableCaves",               false },
-      {   "caveFrequency",                0.04 },
-      {   "caveThreshold",                0.12 },
-      {  "solidThreshold",                 0.0 }
+      {            "type",                 "GenerateLandscape" },
+      {         "version",                                   1 },
+      {       "assetGuid", CADacomb::GUID::random().toString() },
+      {       "assetName",                       "UndoTerrain" },
+      {       "dimension",                                  16 },
+      {            "seed",                                  42 },
+      {         "octaves",                                   4 },
+      {       "frequency",                                0.05 },
+      {     "persistence",                                 0.5 },
+      {      "lacunarity",                                 2.0 },
+      { "baseHeightRatio",                                 0.4 },
+      {     "heightScale",                                 1.2 },
+      {     "enableCaves",                               false },
+      {   "caveFrequency",                                0.04 },
+      {   "caveThreshold",                                0.12 },
+      {  "solidThreshold",                                 0.0 }
     });
     nlohmann::json result  = cmd.execute(database).toJson();
     std::string    guidStr = result.at("assetGuid").get<std::string>();

@@ -177,9 +177,10 @@ TEST_CASE("UndoStack/MergesTransformCommandsWithSameMergeGuid")
     UndoStack     stack(gatedDatabase);
 
     Polyglot::Node genRes         = gatedDatabase.execute({
-      {      "type", "GenerateCube" },
-      {   "version",              1 },
-      { "assetName",         "cube" }
+      {      "type",                      "GenerateCube" },
+      {   "version",                                   1 },
+      { "assetGuid", CADacomb::GUID::random().toString() },
+      { "assetName",                              "cube" }
     });
     std::string    assetGuid      = genRes["assetGuid"].asString();
     nlohmann::json connsRes       = gatedDatabase
@@ -236,9 +237,10 @@ TEST_CASE("UndoStack/DoesNotMergeWithZeroOrDifferentMergeGuid")
     UndoStack     stack(gatedDatabase);
 
     Polyglot::Node genRes         = gatedDatabase.execute({
-      {      "type", "GenerateCube" },
-      {   "version",              1 },
-      { "assetName",         "cube" }
+      {      "type",                      "GenerateCube" },
+      {   "version",                                   1 },
+      { "assetGuid", CADacomb::GUID::random().toString() },
+      { "assetName",                              "cube" }
     });
     std::string    assetGuid      = genRes["assetGuid"].asString();
     nlohmann::json connsRes       = gatedDatabase
@@ -292,9 +294,10 @@ TEST_CASE("UndoStack/OnUndoCallback")
     CHECK(callbackCount == 0);
 
     gatedDatabase.execute({
-      {      "type", "GenerateCube" },
-      {   "version",              1 },
-      { "assetName",         "cube" }
+      {      "type",                      "GenerateCube" },
+      {   "version",                                   1 },
+      { "assetGuid", CADacomb::GUID::random().toString() },
+      { "assetName",                              "cube" }
     });
     stack.undo();
     CHECK(callbackCount == 1);
@@ -305,21 +308,23 @@ TEST_CASE("UndoStack/MergedStepTimeMatchesSingleHeadlessCommand")
     auto setupScene = [](GatedDatabase& db, std::string& floorGuidOut, std::string& cubeGuidOut)
     {
         std::string shapeGuid = db.execute({
-          {        "type", "CreateCollisionShape" },
-          {     "version",                      1 },
-          {        "name",        "ColliderShape" },
-          {    "friction",                    0.2 },
-          { "restitution",                    0.0 }
+          {        "type",              "CreateCollisionShape" },
+          {     "version",                                   1 },
+          {   "assetGuid", CADacomb::GUID::random().toString() },
+          {        "name",                     "ColliderShape" },
+          {    "friction",                                 0.2 },
+          { "restitution",                                 0.0 }
         })["asset"]
                                   .asString();
 
         auto attachWithRigidBody = [&](const std::string& geomGuid, const std::string& rbName, bool isStatic, const glm::dmat4& worldTf) -> std::string
         {
             std::string rbGuid = db.execute({
-              {     "type", "CreateRigidBody" },
-              {  "version",                 1 },
-              {     "name",            rbName },
-              { "isStatic",          isStatic }
+              {      "type",                   "CreateRigidBody" },
+              {   "version",                                   1 },
+              { "assetGuid", CADacomb::GUID::random().toString() },
+              {      "name",                              rbName },
+              {  "isStatic",                            isStatic }
             })["asset"]
                                    .asString();
 
@@ -387,19 +392,21 @@ TEST_CASE("UndoStack/MergedStepTimeMatchesSingleHeadlessCommand")
         };
 
         Polyglot::Node floorRes = db.execute({
-          {      "type", "GenerateBox" },
-          {   "version",             1 },
-          { "assetName",       "floor" },
-          {     "width",          20.0 },
-          {     "depth",          20.0 },
-          {    "height",           1.0 }
+          {      "type",                       "GenerateBox" },
+          {   "version",                                   1 },
+          { "assetGuid", CADacomb::GUID::random().toString() },
+          { "assetName",                             "floor" },
+          {     "width",                                20.0 },
+          {     "depth",                                20.0 },
+          {    "height",                                 1.0 }
         });
         floorGuidOut            = attachWithRigidBody(floorRes["assetGuid"].asString(), "FloorRB", true, glm::translate(glm::dmat4(1.0), glm::dvec3(0.0, -1.0, 0.0)));
 
         Polyglot::Node cubeRes = db.execute({
-          {      "type", "GenerateCube" },
-          {   "version",              1 },
-          { "assetName",         "cube" }
+          {      "type",                      "GenerateCube" },
+          {   "version",                                   1 },
+          { "assetGuid", CADacomb::GUID::random().toString() },
+          { "assetName",                              "cube" }
         });
         cubeGuidOut            = attachWithRigidBody(cubeRes["assetGuid"].asString(), "CubeRB", false, glm::translate(glm::dmat4(1.0), glm::dvec3(0.0, 3.0, 0.0)));
     };

@@ -31,6 +31,7 @@ std::string CreateTextNoteCommand::getDescription() const
            "{\n"
            "  \"type\": \"CreateTextNote\",\n"
            "  \"version\": 1,\n"
+           "  \"assetGuid\": <string>,\n"
            "  \"name\": <string>,\n"
            "  \"text\": <string>,\n"
            "  \"parent\": <string> (empty string for Root, or parent asset GUID)\n"
@@ -50,14 +51,16 @@ bool CreateTextNoteCommand::isReadOnly() const
 
 void CreateTextNoteCommand::setInput(const Polyglot::Node& input)
 {
-    name   = input["name"].asString();
-    text   = input["text"].asString();
-    parent = CADacomb::GUID(input["parent"].asString());
+    assetGuid = CADacomb::GUID(input["assetGuid"].asString());
+    name      = input["name"].asString();
+    text      = input["text"].asString();
+    parent    = CADacomb::GUID(input["parent"].asString());
 }
 
 Polyglot::Node CreateTextNoteCommand::execute(Database& database)
 {
     createdAsset = std::make_shared<TextNoteAsset>(text);
+    createdAsset->setId(assetGuid);
     createdAsset->setName(name);
     database.getProject().addAsset(createdAsset);
     attachToParent(database);
@@ -165,9 +168,10 @@ TEST_CASE("CreateTextNoteCommand/CreatesAttachedToParentAndSupportsUndoRedo")
 
     CreateTextNoteCommand cmd;
     cmd.setInput(Polyglot::Node({
-      {   "name",                      "Note1" },
-      {   "text",                 "Check edge" },
-      { "parent", triAsset->getId().toString() }
+      { "assetGuid", CADacomb::GUID::random().toString() },
+      {      "name",                             "Note1" },
+      {      "text",                        "Check edge" },
+      {    "parent",        triAsset->getId().toString() }
     }));
 
     nlohmann::json res = cmd.execute(database).toJson();

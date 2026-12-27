@@ -28,6 +28,7 @@ std::string GenerateFunctionSdfCommand::getDescription() const
            "{\n"
            "  \"type\": \"GenerateFunctionSdf\",\n"
            "  \"version\": 1,\n"
+           "  \"assetGuid\": <string>,\n"
            "  \"assetName\": <string>,\n"
            "  \"formula\": <Formula JSON object>\n"
            "}\n\n"
@@ -46,6 +47,7 @@ bool GenerateFunctionSdfCommand::isReadOnly() const
 
 void GenerateFunctionSdfCommand::setInput(const Polyglot::Node& node)
 {
+    assetGuid = CADacomb::GUID(node["assetGuid"].asString());
     assetName = node["assetName"].asString();
     formula   = CADacomb::Formula::fromJson(node["formula"].toJson());
 }
@@ -74,6 +76,7 @@ Polyglot::Node GenerateFunctionSdfCommand::execute(Database& database)
     }
 
     auto sdfAsset = std::make_shared<SdfAsset>();
+    sdfAsset->setId(assetGuid);
     sdfAsset->setName(assetName);
     sdfAsset->setFormula(formula);
     sdfAsset->setAABB(bounds);
@@ -134,10 +137,11 @@ TEST_CASE("GenerateFunctionSdfCommand/ExecuteFormulaAndUndoRedo")
     Database                   database;
     GenerateFunctionSdfCommand cmd;
     cmd.setInput({
-      {      "type",            "GenerateFunctionSdf" },
-      {   "version",                                1 },
-      { "assetName",                     "FormulaSdf" },
-      {   "formula", Polyglot::Node(formula.toJson()) }
+      {      "type",               "GenerateFunctionSdf" },
+      {   "version",                                   1 },
+      { "assetGuid", CADacomb::GUID::random().toString() },
+      { "assetName",                        "FormulaSdf" },
+      {   "formula",    Polyglot::Node(formula.toJson()) }
     });
     nlohmann::json result = cmd.execute(database).toJson();
 

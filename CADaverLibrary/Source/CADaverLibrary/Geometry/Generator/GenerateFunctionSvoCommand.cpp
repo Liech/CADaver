@@ -28,6 +28,7 @@ std::string GenerateFunctionSvoCommand::getDescription() const
            "{\n"
            "  \"type\": \"GenerateFunctionSvo\",\n"
            "  \"version\": 1,\n"
+           "  \"assetGuid\": <string>,\n"
            "  \"assetName\": <string>,\n"
            "  \"dimension\": <uint>,\n"
            "  \"formula\": <Formula JSON object>\n"
@@ -47,6 +48,7 @@ bool GenerateFunctionSvoCommand::isReadOnly() const
 
 void GenerateFunctionSvoCommand::setInput(const Polyglot::Node& node)
 {
+    assetGuid = CADacomb::GUID(node["assetGuid"].asString());
     dimension = static_cast<uint32_t>(node["dimension"].asInt());
     assetName = node["assetName"].asString();
     formula   = CADacomb::Formula::fromJson(node["formula"].toJson());
@@ -68,6 +70,7 @@ Polyglot::Node GenerateFunctionSvoCommand::execute(Database& database)
     }
 
     auto voxelAsset = std::make_shared<VoxelAsset1Bit>();
+    voxelAsset->setId(assetGuid);
     voxelAsset->setName(assetName);
     voxelAsset->setSVO(std::move(svo));
     voxelAsset->setAABB(CADacomb::AABB3(glm::dvec3(0.0), glm::dvec3(static_cast<double>(dimension))));
@@ -128,11 +131,12 @@ TEST_CASE("GenerateFunctionSvoCommand/ExecuteFormulaAndUndoRedo")
     Database                   database;
     GenerateFunctionSvoCommand cmd;
     cmd.setInput({
-      {      "type",            "GenerateFunctionSvo" },
-      {   "version",                                1 },
-      { "assetName",                  "FormulaSphere" },
-      { "dimension",                               16 },
-      {   "formula", Polyglot::Node(formula.toJson()) }
+      {      "type",               "GenerateFunctionSvo" },
+      {   "version",                                   1 },
+      { "assetGuid", CADacomb::GUID::random().toString() },
+      { "assetName",                     "FormulaSphere" },
+      { "dimension",                                  16 },
+      {   "formula",    Polyglot::Node(formula.toJson()) }
     });
     nlohmann::json result = cmd.execute(database).toJson();
 

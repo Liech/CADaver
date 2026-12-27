@@ -49,6 +49,7 @@ bool GenerateSteppedBlockCommand::isReadOnly() const
 
 void GenerateSteppedBlockCommand::setInput(const Polyglot::Node& node)
 {
+    assetGuid = CADacomb::GUID(node["assetGuid"].asString());
     assetName = node["assetName"].asString();
     length    = static_cast<float>(node["length"].asDouble());
     width     = static_cast<float>(node["width"].asDouble());
@@ -62,6 +63,7 @@ Polyglot::Node GenerateSteppedBlockCommand::execute(Database& database)
     bar.addProgress(1);
 
     auto triAsset = std::make_shared<TriangulationAsset>();
+    triAsset->setId(assetGuid);
     triAsset->setName(assetName);
     triAsset->setTriangulation(std::move(tri));
 

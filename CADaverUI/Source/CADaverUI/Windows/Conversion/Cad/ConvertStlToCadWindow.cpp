@@ -89,11 +89,12 @@ void ConvertStlToCadWindow::executeConvert()
       [db, selectedGuid, stitchTol, makeSolid]()
       {
           Polyglot::Node command = {
-              {            "type",       "ConvertStlToCad" },
-              {         "version",                       1 },
-              {       "assetGuid", selectedGuid.toString() },
-              { "stitchTolerance",               stitchTol },
-              {    "tryMakeSolid",               makeSolid }
+              {            "type",                   "ConvertStlToCad" },
+              {         "version",                                   1 },
+              { "resultAssetGuid", CADacomb::GUID::random().toString() },
+              {       "assetGuid",             selectedGuid.toString() },
+              { "stitchTolerance",                           stitchTol },
+              {    "tryMakeSolid",                           makeSolid }
           };
           db->executeAsync(command);
       });

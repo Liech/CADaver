@@ -94,25 +94,19 @@ void SplitCurveEditWindow::commitSettings()
 
 void SplitCurveEditWindow::createDefaultSplitCurve()
 {
-    deferCommand(
-      {
-        {     "type",     "CreateSplitCurve" },
-        {  "version",                      1 },
-        {     "name",           "SplitCurve" },
-        {     "mode",           "FixedCount" },
-        {    "count", static_cast<size_t>(8) },
-        { "distance",                    1.0 }
-    },
-      [this](const Polyglot::Node& result)
-      {
-          nlohmann::json res = result.toJson();
-          if (res.value("type", std::string()) == "CreateSplitCurve" && res.contains("asset"))
-          {
-              currentAssetGuid = CADacomb::GUID(res.at("asset").get<std::string>());
-              cachedSignature  = std::numeric_limits<size_t>::max();
-              needsSync        = true;
-          }
-      });
+    CADacomb::GUID newGuid = CADacomb::GUID::random();
+    enqueueCommand({
+      {      "type",     "CreateSplitCurve" },
+      {   "version",                      1 },
+      { "assetGuid",     newGuid.toString() },
+      {      "name",           "SplitCurve" },
+      {      "mode",           "FixedCount" },
+      {     "count", static_cast<size_t>(8) },
+      {  "distance",                    1.0 }
+    });
+    currentAssetGuid = newGuid;
+    cachedSignature  = std::numeric_limits<size_t>::max();
+    needsSync        = true;
 }
 
 void SplitCurveEditWindow::render()

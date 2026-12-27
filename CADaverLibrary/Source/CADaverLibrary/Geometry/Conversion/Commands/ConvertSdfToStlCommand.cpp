@@ -31,6 +31,7 @@ std::string ConvertSdfToStlCommand::getDescription() const
            "  \"type\": \"ConvertSdfToStl\",\n"
            "  \"version\": 1,\n"
            "  \"assetGuid\": <string>,\n"
+           "  \"resultAssetGuid\": <string>,\n"
            "  \"resolution\": <uint>,\n"
            "  \"deleteOrigin\": <bool>\n"
            "}\n\n"
@@ -66,9 +67,10 @@ std::vector<CADacomb::GUID> ConvertSdfToStlCommand::getRequiredAssets(const Data
 
 void ConvertSdfToStlCommand::setInput(const Polyglot::Node& node)
 {
-    assetGuid    = node["assetGuid"].asString();
-    resolution   = static_cast<uint32_t>(node["resolution"].asInt());
-    deleteOrigin = node["deleteOrigin"].asBool();
+    assetGuid       = node["assetGuid"].asString();
+    resultAssetGuid = CADacomb::GUID(node["resultAssetGuid"].asString());
+    resolution      = static_cast<uint32_t>(node["resolution"].asInt());
+    deleteOrigin    = node["deleteOrigin"].asBool();
 }
 
 Polyglot::Node ConvertSdfToStlCommand::execute(Database& database)
@@ -101,6 +103,7 @@ Polyglot::Node ConvertSdfToStlCommand::execute(Database& database)
 
     bar.addProgress(1);
 
+    stlAsset->setId(resultAssetGuid);
     database.getProject().addAsset(stlAsset);
     database.getProject().setAssetTransformation(stlAsset->getId(), assetTransformation);
     createdAsset = stlAsset;
@@ -164,11 +167,12 @@ TEST_CASE("ConvertSdfToStlCommand/ConvertAndUndoRedo")
 
     ConvertSdfToStlCommand cmd;
     cmd.setInput({
-      {         "type",            "ConvertSdfToStl" },
-      {      "version",                            1 },
-      {    "assetGuid", sdfAsset->getId().toString() },
-      {   "resolution",                           16 },
-      { "deleteOrigin",                        false }
+      {            "type",                   "ConvertSdfToStl" },
+      {         "version",                                   1 },
+      {       "assetGuid",        sdfAsset->getId().toString() },
+      { "resultAssetGuid", CADacomb::GUID::random().toString() },
+      {      "resolution",                                  16 },
+      {    "deleteOrigin",                               false }
     });
     nlohmann::json result = cmd.execute(database).toJson();
     CHECK(result.at("type").get<std::string>() == "ConvertSdfToStl");

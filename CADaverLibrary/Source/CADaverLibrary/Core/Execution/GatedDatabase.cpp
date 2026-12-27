@@ -143,6 +143,11 @@ Polyglot::Node GatedDatabase::execute(const Polyglot::Node& command)
         }
         cmd->setInput(commandNode);
 
+        if (!cmd->isReadOnly())
+        {
+            assert(!ProjectReadView::isInUse());
+        }
+
         recursionLock         = true;
         Polyglot::Node result = cmd->execute(database);
         recursionLock         = false;
@@ -179,6 +184,7 @@ Polyglot::Node GatedDatabase::execute(const Polyglot::Node& command)
 
 void GatedDatabase::undo(UndoContainer& container)
 {
+    assert(!ProjectReadView::isInUse());
     log("UNDO: " + container.getType());
     if (hasActiveTasks())
     {
@@ -193,6 +199,7 @@ void GatedDatabase::undo(UndoContainer& container)
 
 void GatedDatabase::redo(UndoContainer& container)
 {
+    assert(!ProjectReadView::isInUse());
     log("REDO: " + container.getType());
     if (hasActiveTasks())
     {
@@ -739,11 +746,12 @@ TEST_CASE("GatedDatabase/ExecuteAsyncSaveVoxPreservesLinkedColorTable")
 
     GatedDatabase  gatedDatabase;
     Polyglot::Node loadRes = gatedDatabase.execute({
-      {      "type", "LoadAsset" },
-      {   "version",           1 },
-      {      "name", "TestColor" },
-      { "assetType",       "Vox" },
-      {    "source",  inputBytes }
+      {      "type",                         "LoadAsset" },
+      {   "version",                                   1 },
+      { "assetGuid", CADacomb::GUID::random().toString() },
+      {      "name",                         "TestColor" },
+      { "assetType",                               "Vox" },
+      {    "source",                          inputBytes }
     });
     REQUIRE(loadRes["type"].asString() == "LoadAsset");
     std::string voxelGuid = loadRes["assetGuid"].asString();
@@ -794,9 +802,10 @@ TEST_CASE("GatedDatabase/OnExecuteCommandCallbackCanObserveAndReject")
     CHECK(observedCount == 1u);
 
     Polyglot::Node rejectedRes = gatedDatabase.execute({
-      {      "type", "GenerateCube" },
-      {   "version",              1 },
-      { "assetName",      "Blocked" }
+      {      "type",                      "GenerateCube" },
+      {   "version",                                   1 },
+      { "assetGuid", CADacomb::GUID::random().toString() },
+      { "assetName",                           "Blocked" }
     });
     CHECK(rejectedRes["type"].asString() == "Error");
     CHECK(rejectedRes["errorType"].asString() == "Rejected");
@@ -835,9 +844,10 @@ TEST_CASE("GatedDatabase/GetReadViewExposesProjectAndRevisions")
     CHECK_FALSE(ProjectReadView::isInUse());
 
     Polyglot::Node cubeRes = gatedDatabase.execute({
-      {      "type", "GenerateCube" },
-      {   "version",              1 },
-      { "assetName", "ReadViewCube" }
+      {      "type",                      "GenerateCube" },
+      {   "version",                                   1 },
+      { "assetGuid", CADacomb::GUID::random().toString() },
+      { "assetName",                      "ReadViewCube" }
     });
     REQUIRE(cubeRes["type"].asString() == "GenerateCube");
     CADacomb::GUID cubeId(cubeRes["assetGuid"].asString());
@@ -853,6 +863,12 @@ TEST_CASE("GatedDatabase/GetReadViewExposesProjectAndRevisions")
         REQUIRE(asset != nullptr);
         CHECK(asset->getName() == "ReadViewCube");
         CHECK_FALSE(view->isLockedExclusive(cubeId));
+
+        Polyglot::Node readOnlyRes = gatedDatabase.execute({
+          {    "type", "GetAssets" },
+          { "version",           1 }
+        });
+        CHECK(readOnlyRes["type"].asString() == "GetAssets");
     }
 
     CHECK_FALSE(ProjectReadView::isInUse());

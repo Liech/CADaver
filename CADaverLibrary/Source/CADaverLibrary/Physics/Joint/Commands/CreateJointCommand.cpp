@@ -29,6 +29,7 @@ std::string CreateJointCommand::getDescription() const
            "{\n"
            "  \"type\": \"CreateJoint\",\n"
            "  \"version\": 1,\n"
+           "  \"assetGuid\": <string>,\n"
            "  \"name\": <string>,\n"
            "  \"preset\": \"Fixed\" | \"Hinge\" | \"Slider\" | \"BallSocket\" | \"SwingTwistCone\" | \"Free\",\n"
            "  \"swingType\": \"Pyramid\" | \"Cone\",\n"
@@ -49,6 +50,7 @@ bool CreateJointCommand::isReadOnly() const
 
 void CreateJointCommand::setInput(const Polyglot::Node& input)
 {
+    assetGuid = CADacomb::GUID(input["assetGuid"].asString());
     name      = input["name"].asString();
     preset    = CADacomb::Physics::jointPresetFromString(input["preset"].asString());
     swingType = CADacomb::Physics::jointSwingTypeFromString(input["swingType"].asString());
@@ -58,6 +60,7 @@ void CreateJointCommand::setInput(const Polyglot::Node& input)
 Polyglot::Node CreateJointCommand::execute(Database& database)
 {
     createdAsset = std::make_shared<JointAsset>(preset);
+    createdAsset->setId(assetGuid);
     createdAsset->setName(name);
     createdAsset->setSwingType(swingType);
     database.getProject().addAsset(createdAsset);

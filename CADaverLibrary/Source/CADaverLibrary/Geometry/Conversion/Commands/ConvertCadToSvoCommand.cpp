@@ -30,6 +30,7 @@ std::string ConvertCadToSvoCommand::getDescription() const
            "  \"type\": \"ConvertCadToSvo\",\n"
            "  \"version\": 1,\n"
            "  \"assetGuid\": <string>,\n"
+           "  \"resultAssetGuid\": <string>,\n"
            "  \"precision\": <double> (optional, default: 0.1),\n"
            "  \"dimension\": <uint> (optional, default: 64),\n"
            "  \"deleteOrigin\": <bool> (optional, default: false)\n"
@@ -55,10 +56,11 @@ std::vector<CADacomb::GUID> ConvertCadToSvoCommand::getRequiredAssets(const Data
 
 void ConvertCadToSvoCommand::setInput(const Polyglot::Node& node)
 {
-    assetGuid    = node["assetGuid"].asString();
-    precision    = node["precision"].asDouble();
-    dimension    = static_cast<uint32_t>(node["dimension"].asInt());
-    deleteOrigin = node["deleteOrigin"].asBool();
+    assetGuid       = node["assetGuid"].asString();
+    resultAssetGuid = CADacomb::GUID(node["resultAssetGuid"].asString());
+    precision       = node["precision"].asDouble();
+    dimension       = static_cast<uint32_t>(node["dimension"].asInt());
+    deleteOrigin    = node["deleteOrigin"].asBool();
 }
 
 Polyglot::Node ConvertCadToSvoCommand::execute(Database& database)
@@ -87,6 +89,7 @@ Polyglot::Node ConvertCadToSvoCommand::execute(Database& database)
 
     bar.addProgress(1);
 
+    svoAsset->setId(resultAssetGuid);
     database.getProject().addAsset(svoAsset);
     database.getProject().setAssetTransformation(svoAsset->getId(), assetTransformation);
     createdAsset = svoAsset;

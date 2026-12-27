@@ -28,10 +28,11 @@ void RigidBodyMenuEntry::click()
 {
     nlohmann::json res = gatedDatabase
                            .execute({
-                             {     "type", "CreateRigidBody" },
-                             {  "version",                 1 },
-                             {     "name",       "RigidBody" },
-                             { "isStatic",             false }
+                             {      "type",                   "CreateRigidBody" },
+                             {   "version",                                   1 },
+                             { "assetGuid", CADacomb::GUID::random().toString() },
+                             {      "name",                         "RigidBody" },
+                             {  "isStatic",                               false }
     })
                            .toJson();
 
@@ -66,8 +67,8 @@ TEST_CASE("RigidBodyMenuEntry/TypeAndClick")
     REQUIRE(windows.getOpen().count("RigidBodyEdit") == 1);
 
     nlohmann::json countRes = db.execute({
-                                  {    "type", "GetAssetCount" },
-                                  { "version",               1 }
+                                           {    "type", "GetAssetCount" },
+                                           { "version",               1 }
     })
                                 .toJson();
     REQUIRE(countRes.at("count").get<size_t>() == 1);

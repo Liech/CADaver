@@ -1,5 +1,6 @@
 ﻿#pragma once
 
+#include "CADacomb/Core/Util/GUID.h"
 #include "Core/Execution/Command.h"
 #include "Polyglot/Node.h"
 
@@ -31,6 +32,7 @@ class LoadAssetCommand : public Command
   private:
     void linkBundle(Database& database) const;
 
+    CADacomb::GUID                      assetGuid;
     std::string                         name;
     std::string                         assetType;
     Polyglot::Node                      source;

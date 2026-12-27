@@ -91,14 +91,16 @@ TEST_CASE("FrameCommandQueue/EnqueueAndProcessExecutesInOrder")
 
     CHECK(queue.isEmpty());
     queue.enqueue({
-      {      "type", "GenerateCube" },
-      {   "version",              1 },
-      { "assetName",       "Cube_1" }
+      {      "type",                      "GenerateCube" },
+      {   "version",                                   1 },
+      { "assetGuid", CADacomb::GUID::random().toString() },
+      { "assetName",                            "Cube_1" }
     });
     queue.enqueue({
-      {      "type", "GenerateCube" },
-      {   "version",              1 },
-      { "assetName",       "Cube_2" }
+      {      "type",                      "GenerateCube" },
+      {   "version",                                   1 },
+      { "assetGuid", CADacomb::GUID::random().toString() },
+      { "assetName",                            "Cube_2" }
     });
     CHECK(queue.getPendingCount() == 2u);
 
@@ -117,10 +119,11 @@ TEST_CASE("FrameCommandQueue/MergesConsecutiveCommandsWithSameMergeGuid")
     std::string       mergeGuid = CADacomb::GUID::random().toString();
 
     Polyglot::Node numRes = gatedDatabase.execute({
-      {    "type", "CreateConstantNumber" },
-      { "version",                      1 },
-      {    "name",              "SliderX" },
-      {   "value",                    1.0 }
+      {      "type",              "CreateConstantNumber" },
+      {   "version",                                   1 },
+      { "assetGuid", CADacomb::GUID::random().toString() },
+      {      "name",                           "SliderX" },
+      {     "value",                                 1.0 }
     });
     REQUIRE(numRes["type"].asString() == "CreateConstantNumber");
     std::string numGuid = numRes["asset"].asString();

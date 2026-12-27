@@ -42,163 +42,178 @@ void BaseShapeGeneratorWindow::startGenerate()
     if (shapeId == "cube")
     {
         command = {
-            {      "type", "GenerateCube" },
-            {   "version",              1 },
-            { "assetName",        nameOut }
+            {      "type",                      "GenerateCube" },
+            {   "version",                                   1 },
+            { "assetGuid", CADacomb::GUID::random().toString() },
+            { "assetName",                             nameOut }
         };
     }
     else if (shapeId == "box")
     {
         command = {
-            {      "type", "GenerateBox" },
-            {   "version",             1 },
-            { "assetName",       nameOut },
-            {     "width",         width },
-            {     "depth",         depth },
-            {    "height",        height }
+            {      "type",                       "GenerateBox" },
+            {   "version",                                   1 },
+            { "assetGuid", CADacomb::GUID::random().toString() },
+            { "assetName",                             nameOut },
+            {     "width",                               width },
+            {     "depth",                               depth },
+            {    "height",                              height }
         };
     }
     else if (shapeId == "pyramid")
     {
         command = {
-            {      "type", "GeneratePyramid" },
-            {   "version",                 1 },
-            { "assetName",           nameOut }
+            {      "type",                   "GeneratePyramid" },
+            {   "version",                                   1 },
+            { "assetGuid", CADacomb::GUID::random().toString() },
+            { "assetName",                             nameOut }
         };
     }
     else if (shapeId == "cylinder")
     {
         command = {
-            {      "type", "GenerateCylinder" },
-            {   "version",                  1 },
-            { "assetName",            nameOut },
-            {  "segments",           segments },
-            {    "radius",             radius },
-            {    "height",             height }
+            {      "type",                  "GenerateCylinder" },
+            {   "version",                                   1 },
+            { "assetGuid", CADacomb::GUID::random().toString() },
+            { "assetName",                             nameOut },
+            {  "segments",                            segments },
+            {    "radius",                              radius },
+            {    "height",                              height }
         };
     }
     else if (shapeId == "cone")
     {
         command = {
-            {      "type", "GenerateCone" },
-            {   "version",              1 },
-            { "assetName",        nameOut },
-            {  "segments",       segments },
-            {    "radius",         radius },
-            {    "height",         height }
+            {      "type",                      "GenerateCone" },
+            {   "version",                                   1 },
+            { "assetGuid", CADacomb::GUID::random().toString() },
+            { "assetName",                             nameOut },
+            {  "segments",                            segments },
+            {    "radius",                              radius },
+            {    "height",                              height }
         };
     }
     else if (shapeId == "frustum")
     {
         command = {
-            {         "type", "GenerateFrustum" },
-            {      "version",                 1 },
-            {    "assetName",           nameOut },
-            {     "segments",          segments },
-            { "bottomRadius",      bottomRadius },
-            {    "topRadius",         topRadius },
-            {       "height",            height }
+            {         "type",                   "GenerateFrustum" },
+            {      "version",                                   1 },
+            {    "assetGuid", CADacomb::GUID::random().toString() },
+            {    "assetName",                             nameOut },
+            {     "segments",                            segments },
+            { "bottomRadius",                        bottomRadius },
+            {    "topRadius",                           topRadius },
+            {       "height",                              height }
         };
     }
     else if (shapeId == "sphere")
     {
         command = {
-            {      "type", "GenerateSphere" },
-            {   "version",                1 },
-            { "assetName",          nameOut },
-            {  "segments",         segments },
-            {     "rings",            rings },
-            {    "radius",           radius }
+            {      "type",                    "GenerateSphere" },
+            {   "version",                                   1 },
+            { "assetGuid", CADacomb::GUID::random().toString() },
+            { "assetName",                             nameOut },
+            {  "segments",                            segments },
+            {     "rings",                               rings },
+            {    "radius",                              radius }
         };
     }
     else if (shapeId == "torus")
     {
         command = {
-            {          "type", "GenerateTorus" },
-            {       "version",               1 },
-            {     "assetName",         nameOut },
-            { "majorSegments",   majorSegments },
-            { "minorSegments",   minorSegments },
-            {   "majorRadius",     majorRadius },
-            {   "minorRadius",     minorRadius }
+            {          "type",                     "GenerateTorus" },
+            {       "version",                                   1 },
+            {     "assetGuid", CADacomb::GUID::random().toString() },
+            {     "assetName",                             nameOut },
+            { "majorSegments",                       majorSegments },
+            { "minorSegments",                       minorSegments },
+            {   "majorRadius",                         majorRadius },
+            {   "minorRadius",                         minorRadius }
         };
     }
     else if (shapeId == "capsule")
     {
         command = {
-            {      "type", "GenerateCapsule" },
-            {   "version",                 1 },
-            { "assetName",           nameOut },
-            {  "segments",          segments },
-            {     "rings",             rings },
-            {    "radius",            radius },
-            {    "height",            height }
+            {      "type",                   "GenerateCapsule" },
+            {   "version",                                   1 },
+            { "assetGuid", CADacomb::GUID::random().toString() },
+            { "assetName",                             nameOut },
+            {  "segments",                            segments },
+            {     "rings",                               rings },
+            {    "radius",                              radius },
+            {    "height",                              height }
         };
     }
     else if (shapeId == "prism")
     {
         command = {
-            {      "type", "GeneratePrism" },
-            {   "version",               1 },
-            { "assetName",         nameOut },
-            {     "sides",           sides },
-            {    "radius",          radius },
-            {    "height",          height }
+            {      "type",                     "GeneratePrism" },
+            {   "version",                                   1 },
+            { "assetGuid", CADacomb::GUID::random().toString() },
+            { "assetName",                             nameOut },
+            {     "sides",                               sides },
+            {    "radius",                              radius },
+            {    "height",                              height }
         };
     }
     else if (shapeId == "octahedron")
     {
         command = {
-            {      "type", "GenerateOctahedron" },
-            {   "version",                    1 },
-            { "assetName",              nameOut },
-            {    "radius",               radius }
+            {      "type",                "GenerateOctahedron" },
+            {   "version",                                   1 },
+            { "assetGuid", CADacomb::GUID::random().toString() },
+            { "assetName",                             nameOut },
+            {    "radius",                              radius }
         };
     }
     else if (shapeId == "cubeWithHole")
     {
         command = {
-            {       "type", "GenerateCubeWithHole" },
-            {    "version",                      1 },
-            {  "assetName",                nameOut },
-            {   "segments",               segments },
-            { "holeRadius",             holeRadius }
+            {       "type",              "GenerateCubeWithHole" },
+            {    "version",                                   1 },
+            {  "assetGuid", CADacomb::GUID::random().toString() },
+            {  "assetName",                             nameOut },
+            {   "segments",                            segments },
+            { "holeRadius",                          holeRadius }
         };
     }
     else if (shapeId == "lBracket")
     {
         command = {
-            {      "type", "GenerateLBracket" },
-            {   "version",                  1 },
-            { "assetName",            nameOut },
-            {    "length",             length },
-            {     "width",              width },
-            {    "height",             height },
-            { "thickness",          thickness }
+            {      "type",                  "GenerateLBracket" },
+            {   "version",                                   1 },
+            { "assetGuid", CADacomb::GUID::random().toString() },
+            { "assetName",                             nameOut },
+            {    "length",                              length },
+            {     "width",                               width },
+            {    "height",                              height },
+            { "thickness",                           thickness }
         };
     }
     else if (shapeId == "steppedBlock")
     {
         command = {
-            {      "type", "GenerateSteppedBlock" },
-            {   "version",                      1 },
-            { "assetName",                nameOut },
-            {    "length",                 length },
-            {     "width",                  width },
-            {    "height",                 height }
+            {      "type",              "GenerateSteppedBlock" },
+            {   "version",                                   1 },
+            { "assetGuid", CADacomb::GUID::random().toString() },
+            { "assetName",                             nameOut },
+            {    "length",                              length },
+            {     "width",                               width },
+            {    "height",                              height }
         };
     }
     else
     {
         command = {
-            {       "type", "GeneratePlateWithHoles" },
-            {    "version",                        1 },
-            {  "assetName",                  nameOut },
-            {   "segments",                 segments },
-            {     "length",                   length },
-            {      "width",                    width },
-            {  "thickness",                thickness },
-            { "holeRadius",               holeRadius }
+            {       "type",            "GeneratePlateWithHoles" },
+            {    "version",                                   1 },
+            {  "assetGuid", CADacomb::GUID::random().toString() },
+            {  "assetName",                             nameOut },
+            {   "segments",                            segments },
+            {     "length",                              length },
+            {      "width",                               width },
+            {  "thickness",                           thickness },
+            { "holeRadius",                          holeRadius }
         };
     }
 

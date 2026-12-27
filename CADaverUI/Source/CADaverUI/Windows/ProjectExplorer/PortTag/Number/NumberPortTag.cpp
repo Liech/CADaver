@@ -3,13 +3,11 @@
 #include "CADacomb/Scene/SceneGraph/Port/Port.h"
 #include "CADacomb/Scene/SceneGraph/Port/PortGender.h"
 #include "Core/Execution/GatedDatabase.h"
-#include "Windows/Asset/ConstantNumberEditWindow.h"
 #include "Windows/ProjectExplorer/PortPillRenderer.h"
 #include "Windows/Windows.h"
 
 #include <imgui.h>
 #include <limits>
-#include <nlohmann/json.hpp>
 
 NumberPortTag::NumberPortTag(const std::shared_ptr<CADacomb::SceneGraph::Port>& port, GatedDatabase& gatedDatabase, const ProjectReadView& readView)
   : PortTag(port, gatedDatabase, readView)
@@ -70,9 +68,9 @@ void NumberPortTag::render() const
     }
 }
 
-void NumberPortTag::handleDragDrop() const
+void NumberPortTag::handleDragDrop(Windows& windows) const
 {
-    PortPillRenderer::handleDragDrop(port, "Link", getGatedDatabase());
+    PortPillRenderer::handleDragDrop(port, "Link", getGatedDatabase(), windows);
 }
 
 bool NumberPortTag::hasContextMenu() const
@@ -82,54 +80,40 @@ bool NumberPortTag::hasContextMenu() const
 
 void NumberPortTag::renderContextMenu(Windows& windows) const
 {
-    if (ImGui::MenuItem("Add Constant Number..."))
+    if (ImGui::MenuItem("Add Constant Number"))
     {
-        nlohmann::json result = getGatedDatabase()
-                                  .execute({
-                                    {    "type", "CreateConstantNumber" },
-                                    { "version",                      1 },
-                                    {    "name",               "Number" },
-                                    {   "value",                    1.0 }
-        })
-                                  .toJson();
-        if (result.value("type", std::string()) == "CreateConstantNumber")
-        {
-            std::string newAssetId = result.at("asset").get<std::string>();
-            getGatedDatabase().execute({
-              {    "type",      "ConnectNodeToPort" },
-              { "version",                        1 },
-              {    "port", port->getId().toString() },
-              {    "node",               newAssetId },
-              {    "mode",                   "Link" }
-            });
-            windows.open("ConstantNumberEdit");
-            auto editWindow = std::dynamic_pointer_cast<ConstantNumberEditWindow>(windows.get("ConstantNumberEdit"));
-            if (editWindow)
-            {
-                editWindow->setTarget(CADacomb::GUID(newAssetId));
-            }
-        }
+        std::string newAssetId = CADacomb::GUID::random().toString();
+        windows.enqueue({
+          {      "type", "CreateConstantNumber" },
+          {   "version",                      1 },
+          { "assetGuid",             newAssetId },
+          {      "name",               "Number" },
+          {     "value",                    1.0 }
+        });
+        windows.enqueue({
+          {    "type",      "ConnectNodeToPort" },
+          { "version",                        1 },
+          {    "port", port->getId().toString() },
+          {    "node",               newAssetId },
+          {    "mode",                   "Link" }
+        });
     }
 
     if (ImGui::MenuItem("Add Time Number"))
     {
-        nlohmann::json result = getGatedDatabase()
-                                  .execute({
-                                    {    "type", "CreateTimeNumber" },
-                                    { "version",                  1 },
-                                    {    "name",             "Time" }
-        })
-                                  .toJson();
-        if (result.value("type", std::string()) == "CreateTimeNumber")
-        {
-            std::string newAssetId = result.at("asset").get<std::string>();
-            getGatedDatabase().execute({
-              {    "type",      "ConnectNodeToPort" },
-              { "version",                        1 },
-              {    "port", port->getId().toString() },
-              {    "node",               newAssetId },
-              {    "mode",                   "Link" }
-            });
-        }
+        std::string newAssetId = CADacomb::GUID::random().toString();
+        windows.enqueue({
+          {      "type", "CreateTimeNumber" },
+          {   "version",                  1 },
+          { "assetGuid",         newAssetId },
+          {      "name",             "Time" }
+        });
+        windows.enqueue({
+          {    "type",      "ConnectNodeToPort" },
+          { "version",                        1 },
+          {    "port", port->getId().toString() },
+          {    "node",               newAssetId },
+          {    "mode",                   "Link" }
+        });
     }
 }

@@ -4,6 +4,7 @@ assert(clearRes.type == "ClearProject", "ClearProject failed in Lua")
 local genRes = cadaver({
     type = "GenerateLandscape",
     version = 1,
+    assetGuid = "11111111-1111-4111-8111-111111111111",
     assetName = "LuaLandscape",
     dimension = 16,
     seed = 1337,

@@ -25,21 +25,6 @@
 #include <string>
 #include <vector>
 
-namespace
-{
-    void dispatchCardCommand(GatedDatabase& gatedDatabase, Windows& windows, const Polyglot::Node& command)
-    {
-        if (windows.getCommandQueue())
-        {
-            windows.getCommandQueue()->enqueue(command);
-        }
-        else
-        {
-            gatedDatabase.execute(command);
-        }
-    }
-}
-
 AssetCard::AssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase)
   : assetGuid(assetGuid)
   , gatedDatabase(gatedDatabase)
@@ -89,6 +74,7 @@ std::vector<std::unique_ptr<PortTag>> AssetCard::getPortTags(const ProjectReadVi
 
 void AssetCard::render(const ProjectReadView& readView, Windows& windows)
 {
+    activeWindows          = &windows;
     std::string nodeIdStr  = assetGuid.toString();
     bool        isSelected = gatedDatabase.getSelection().isSelected(assetGuid);
 
@@ -139,6 +125,7 @@ void AssetCard::render(const ProjectReadView& readView, Windows& windows)
 
     ImGui::PopStyleVar(3);
     ImGui::PopStyleColor(2);
+    activeWindows = nullptr;
 }
 
 bool AssetCard::renderContextMenu(GatedDatabase&, Windows&) const
@@ -162,6 +149,11 @@ GatedDatabase& AssetCard::getGatedDatabase() const
     return gatedDatabase;
 }
 
+void AssetCard::enqueueCardCommand(const Polyglot::Node& command) const
+{
+    activeWindows->enqueue(command);
+}
+
 float AssetCard::renderTitle(const ProjectReadView& readView, Windows& windows)
 {
     std::string                nodeIdStr = assetGuid.toString();
@@ -174,14 +166,12 @@ float AssetCard::renderTitle(const ProjectReadView& readView, Windows& windows)
         if (SvgIconRenderer::getInstance().renderVisibilityButton("##Vis_" + nodeIdStr, visible))
         {
             bool recursive = ImGui::GetIO().KeyShift;
-            dispatchCardCommand(gatedDatabase,
-                                windows,
-                                {
-                                  {      "type", "SetAssetVisibility" },
-                                  {   "version",                    1 },
-                                  { "assetGuid",            nodeIdStr },
-                                  {   "visible",             !visible },
-                                  { "recursive",            recursive }
+            windows.enqueue({
+              {      "type", "SetAssetVisibility" },
+              {   "version",                    1 },
+              { "assetGuid",            nodeIdStr },
+              {   "visible",             !visible },
+              { "recursive",            recursive }
             });
         }
         ImGui::SameLine(0.0f, 5.0f);
@@ -232,13 +222,11 @@ float AssetCard::renderTitle(const ProjectReadView& readView, Windows& windows)
         {
             if (!renameBuffer.empty())
             {
-                dispatchCardCommand(gatedDatabase,
-                                    windows,
-                                    {
-                                      {    "type", "RenameAsset" },
-                                      { "version",             1 },
-                                      {   "asset",     nodeIdStr },
-                                      {    "name",  renameBuffer }
+                windows.enqueue({
+                  {    "type", "RenameAsset" },
+                  { "version",             1 },
+                  {   "asset",     nodeIdStr },
+                  {    "name",  renameBuffer }
                 });
             }
             isRenaming = false;
@@ -361,15 +349,12 @@ bool AssetCard::handleCardInteractions(const ProjectReadView& readView, Windows&
     if (ImGui::IsItemClicked(ImGuiMouseButton_Left))
     {
         const ImGuiIO& io = ImGui::GetIO();
-        dispatchCardCommand(
-          gatedDatabase,
-          windows,
-          {
-            {       "type",                                             "SelectAsset" },
-            {    "version",                                                         1 },
-            {  "assetGuid",                                                 nodeIdStr },
-            {       "mode", io.KeyCtrl ? "Remove" : (io.KeyShift ? "Add" : "Replace") },
-            { "subObjects",                                                   nullptr }
+        windows.enqueue({
+          {       "type",                                             "SelectAsset" },
+          {    "version",                                                         1 },
+          {  "assetGuid",                                                 nodeIdStr },
+          {       "mode", io.KeyCtrl ? "Remove" : (io.KeyShift ? "Add" : "Replace") },
+          { "subObjects",                                                   nullptr }
         });
     }
 
@@ -438,15 +423,12 @@ void AssetCard::handleDropOnNode(const ProjectReadView& readView, Windows& windo
             if (draggedPort && targetPort->isCompatibleWith(*draggedPort))
             {
                 std::unique_ptr<PortTag> tag = PortTagFactory::getInstance().getTag(targetPort, gatedDatabase, readView);
-                dispatchCardCommand(
-                  gatedDatabase,
-                  windows,
-                  {
-                    {    "type",            "ConnectNodeToPort" },
-                    { "version",                              1 },
-                    {    "port", targetPort->getId().toString() },
-                    {    "node",       draggedNodeId.toString() },
-                    {    "mode",            tag->getModeLabel() }
+                windows.enqueue({
+                  {    "type",            "ConnectNodeToPort" },
+                  { "version",                              1 },
+                  {    "port", targetPort->getId().toString() },
+                  {    "node",       draggedNodeId.toString() },
+                  {    "mode",            tag->getModeLabel() }
                 });
                 return;
             }
@@ -478,20 +460,18 @@ void AssetCard::handlePortDropOnNode(const ProjectReadView& readView, Windows& w
         if (targetPort->isCompatibleWith(*draggedPort))
         {
             std::unique_ptr<PortTag> tag = PortTagFactory::getInstance().getTag(targetPort, gatedDatabase, readView);
-            dispatchCardCommand(gatedDatabase,
-                                windows,
-                                {
-                                  {                   "type",                      "ConnectPorts" },
-                                  {                "version",                                   1 },
-                                  {                   "mode",                 tag->getModeLabel() },
-                                  {                 "parent",                assetGuid.toString() },
-                                  {             "parentPort",      targetPort->getId().toString() },
-                                  {       "parentParameters",             nlohmann::json::array() },
-                                  {                  "child",            draggedNodeId.toString() },
-                                  {              "childPort",            draggedPortId.toString() },
-                                  {        "childParameters",             nlohmann::json::array() },
-                                  {            "localOffset", MatrixJson::toJson(glm::dmat4(1.0)) },
-                                  { "preserveWorldTransform",                                true }
+            windows.enqueue({
+              {                   "type",                      "ConnectPorts" },
+              {                "version",                                   1 },
+              {                   "mode",                 tag->getModeLabel() },
+              {                 "parent",                assetGuid.toString() },
+              {             "parentPort",      targetPort->getId().toString() },
+              {       "parentParameters",             nlohmann::json::array() },
+              {                  "child",            draggedNodeId.toString() },
+              {              "childPort",            draggedPortId.toString() },
+              {        "childParameters",             nlohmann::json::array() },
+              {            "localOffset", MatrixJson::toJson(glm::dmat4(1.0)) },
+              { "preserveWorldTransform",                                true }
             });
             return;
         }
@@ -578,7 +558,7 @@ void AssetCard::renderPortTags(const ProjectReadView& readView, Windows& windows
         tag->render();
         lastEndX     = ImGui::GetItemRectMax().x;
         bool clicked = ImGui::IsItemClicked(ImGuiMouseButton_Left) || ImGui::IsItemClicked(ImGuiMouseButton_Right);
-        tag->handleDragDrop();
+        tag->handleDragDrop(windows);
 
         if (isOutput && tag->hasContextMenu())
         {
@@ -621,12 +601,11 @@ void AssetCard::renderCardContextMenu(const ProjectReadView& readView, Windows& 
 
     if (ImGui::MenuItem("Duplicate"))
     {
-        dispatchCardCommand(gatedDatabase,
-                            windows,
-                            {
-                              {    "type", "DuplicateAsset" },
-                              { "version",                1 },
-                              {   "asset",        nodeIdStr }
+        windows.enqueue({
+          {      "type",                    "DuplicateAsset" },
+          {   "version",                                   1 },
+          { "assetGuid", CADacomb::GUID::random().toString() },
+          {     "asset",                           nodeIdStr }
         });
     }
 
@@ -636,14 +615,12 @@ void AssetCard::renderCardContextMenu(const ProjectReadView& readView, Windows& 
         bool visible = asset->getVisible();
         if (ImGui::MenuItem(visible ? "Hide Subtree" : "Show Subtree"))
         {
-            dispatchCardCommand(gatedDatabase,
-                                windows,
-                                {
-                                  {      "type", "SetAssetVisibility" },
-                                  {   "version",                    1 },
-                                  { "assetGuid",            nodeIdStr },
-                                  {   "visible",             !visible },
-                                  { "recursive",                 true }
+            windows.enqueue({
+              {      "type", "SetAssetVisibility" },
+              {   "version",                    1 },
+              { "assetGuid",            nodeIdStr },
+              {   "visible",             !visible },
+              { "recursive",                 true }
             });
         }
     }
@@ -662,14 +639,12 @@ void AssetCard::renderCardContextMenu(const ProjectReadView& readView, Windows& 
         const Asset* rootAsset = readView.tryGetAsset(rootNodeId);
         if (rootAsset && !rootAsset->getPorts().empty() && rootAsset->getPorts()[0])
         {
-            dispatchCardCommand(gatedDatabase,
-                                windows,
-                                {
-                                  {    "type",                          "ConnectNodeToPort" },
-                                  { "version",                                            1 },
-                                  {    "port", rootAsset->getPorts()[0]->getId().toString() },
-                                  {    "node",                                    nodeIdStr },
-                                  {    "mode",                                     "Attach" }
+            windows.enqueue({
+              {    "type",                          "ConnectNodeToPort" },
+              { "version",                                            1 },
+              {    "port", rootAsset->getPorts()[0]->getId().toString() },
+              {    "node",                                    nodeIdStr },
+              {    "mode",                                     "Attach" }
             });
         }
     }
@@ -678,12 +653,10 @@ void AssetCard::renderCardContextMenu(const ProjectReadView& readView, Windows& 
 
     if (ImGui::MenuItem("Remove"))
     {
-        dispatchCardCommand(gatedDatabase,
-                            windows,
-                            {
-                              {      "type", "RemoveAsset" },
-                              {   "version",             1 },
-                              { "assetGuid",     nodeIdStr }
+        windows.enqueue({
+          {      "type", "RemoveAsset" },
+          {   "version",             1 },
+          { "assetGuid",     nodeIdStr }
         });
     }
 

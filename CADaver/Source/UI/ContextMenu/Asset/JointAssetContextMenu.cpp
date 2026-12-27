@@ -29,20 +29,21 @@ void JointAssetContextMenu::render(GatedDatabase& gatedDatabase, Windows& window
     {
         nlohmann::json res = gatedDatabase
                                .execute({
-                                 {          "type",   "CreateJointLimit" },
-                                 {       "version",                    1 },
-                                 {          "name",         "JointLimit" },
-                                 {          "axis",           "AngularZ" },
-                                 {      "hardMode",            "Limited" },
-                                 {       "hardMin",                 -1.0 },
-                                 {       "hardMax",                  1.0 },
-                                 {   "softEnabled",                false },
-                                 {       "softMin",                 -0.5 },
-                                 {       "softMax",                  0.5 },
-                                 { "softStiffness",                 20.0 },
-                                 {   "softDamping",                  2.0 },
-                                 {      "friction",                  0.0 },
-                                 {        "target", assetGuid.toString() }
+                                 {          "type",                  "CreateJointLimit" },
+                                 {       "version",                                   1 },
+                                 {     "assetGuid", CADacomb::GUID::random().toString() },
+                                 {          "name",                        "JointLimit" },
+                                 {          "axis",                          "AngularZ" },
+                                 {      "hardMode",                           "Limited" },
+                                 {       "hardMin",                                -1.0 },
+                                 {       "hardMax",                                 1.0 },
+                                 {   "softEnabled",                               false },
+                                 {       "softMin",                                -0.5 },
+                                 {       "softMax",                                 0.5 },
+                                 { "softStiffness",                                20.0 },
+                                 {   "softDamping",                                 2.0 },
+                                 {      "friction",                                 0.0 },
+                                 {        "target",                assetGuid.toString() }
         })
                                .toJson();
         if (res.at("type").get<std::string>() == "CreateJointLimit")
@@ -59,17 +60,18 @@ void JointAssetContextMenu::render(GatedDatabase& gatedDatabase, Windows& window
     {
         nlohmann::json res = gatedDatabase
                                .execute({
-                                 {           "type",   "CreateJointMotor" },
-                                 {        "version",                    1 },
-                                 {           "name",         "JointMotor" },
-                                 {           "axis",           "AngularZ" },
-                                 {           "mode",           "Position" },
-                                 { "targetPosition",                  0.0 },
-                                 { "targetVelocity",                  0.0 },
-                                 {      "stiffness",                100.0 },
-                                 {        "damping",                 10.0 },
-                                 {       "maxForce",               1000.0 },
-                                 {         "target", assetGuid.toString() }
+                                 {           "type",                  "CreateJointMotor" },
+                                 {        "version",                                   1 },
+                                 {      "assetGuid", CADacomb::GUID::random().toString() },
+                                 {           "name",                        "JointMotor" },
+                                 {           "axis",                          "AngularZ" },
+                                 {           "mode",                          "Position" },
+                                 { "targetPosition",                                 0.0 },
+                                 { "targetVelocity",                                 0.0 },
+                                 {      "stiffness",                               100.0 },
+                                 {        "damping",                                10.0 },
+                                 {       "maxForce",                              1000.0 },
+                                 {         "target",                assetGuid.toString() }
         })
                                .toJson();
         if (res.at("type").get<std::string>() == "CreateJointMotor")
@@ -84,18 +86,18 @@ void JointAssetContextMenu::render(GatedDatabase& gatedDatabase, Windows& window
 
     if (ImGui::MenuItem("Add Joint Break..."))
     {
-        nlohmann::json res =
-          gatedDatabase
-            .execute({
-              {      "type",   "CreateJointBreak" },
-              {   "version",                    1 },
-              {      "name",         "JointBreak" },
-              {   "enabled",                 true },
-              {  "maxForce",                500.0 },
-              { "maxTorque",                100.0 },
-              {    "target", assetGuid.toString() }
+        nlohmann::json res = gatedDatabase
+                               .execute({
+                                 {      "type",                  "CreateJointBreak" },
+                                 {   "version",                                   1 },
+                                 { "assetGuid", CADacomb::GUID::random().toString() },
+                                 {      "name",                        "JointBreak" },
+                                 {   "enabled",                                true },
+                                 {  "maxForce",                               500.0 },
+                                 { "maxTorque",                               100.0 },
+                                 {    "target",                assetGuid.toString() }
         })
-            .toJson();
+                               .toJson();
         if (res.at("type").get<std::string>() == "CreateJointBreak")
         {
             windows.open("JointBreakEdit");

@@ -31,6 +31,7 @@ class GenerateLandscapeCommand : public Command
     virtual size_t getUndoSize() const override;
 
   private:
+    CADacomb::GUID            assetGuid;
     CADacomb::LandscapeConfig config;
     std::shared_ptr<Asset>    createdAsset;
     uint32_t                  dimension = 64;

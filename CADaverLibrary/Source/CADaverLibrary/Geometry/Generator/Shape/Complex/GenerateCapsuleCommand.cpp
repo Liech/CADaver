@@ -52,6 +52,7 @@ bool GenerateCapsuleCommand::isReadOnly() const
 
 void GenerateCapsuleCommand::setInput(const Polyglot::Node& node)
 {
+    assetGuid = CADacomb::GUID(node["assetGuid"].asString());
     assetName = node["assetName"].asString();
     segments  = static_cast<size_t>(std::max(3, node["segments"].asInt()));
     rings     = static_cast<size_t>(std::max(2, node["rings"].asInt()));
@@ -66,6 +67,7 @@ Polyglot::Node GenerateCapsuleCommand::execute(Database& database)
     bar.addProgress(1);
 
     auto triAsset = std::make_shared<TriangulationAsset>();
+    triAsset->setId(assetGuid);
     triAsset->setName(assetName);
     triAsset->setTriangulation(std::move(tri));
 

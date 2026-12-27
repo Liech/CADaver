@@ -71,9 +71,9 @@ void FaceValuesPortTag::render() const
     }
 }
 
-void FaceValuesPortTag::handleDragDrop() const
+void FaceValuesPortTag::handleDragDrop(Windows& windows) const
 {
-    PortPillRenderer::handleDragDrop(port, "Link", getGatedDatabase());
+    PortPillRenderer::handleDragDrop(port, "Link", getGatedDatabase(), windows);
 }
 
 bool FaceValuesPortTag::hasContextMenu() const

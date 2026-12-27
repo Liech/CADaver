@@ -26,6 +26,7 @@ std::string CreateConstantNumberCommand::getDescription() const
            "{\n"
            "  \"type\": \"CreateConstantNumber\",\n"
            "  \"version\": 1,\n"
+           "  \"assetGuid\": <string>,\n"
            "  \"name\": <string>,\n"
            "  \"value\": <double>\n"
            "}\n\n"
@@ -44,13 +45,15 @@ bool CreateConstantNumberCommand::isReadOnly() const
 
 void CreateConstantNumberCommand::setInput(const Polyglot::Node& input)
 {
-    name  = input["name"].asString();
-    value = input["value"].asDouble();
+    assetGuid = CADacomb::GUID(input["assetGuid"].asString());
+    name      = input["name"].asString();
+    value     = input["value"].asDouble();
 }
 
 Polyglot::Node CreateConstantNumberCommand::execute(Database& database)
 {
     createdAsset = std::make_shared<ConstantNumberAsset>();
+    createdAsset->setId(assetGuid);
     createdAsset->setName(name);
     createdAsset->setValue(value);
     database.getProject().addAsset(createdAsset);
@@ -95,8 +98,9 @@ TEST_CASE("CreateConstantNumberCommand/CreatesAndSupportsUndoRedo")
     Database                    database;
     CreateConstantNumberCommand cmd;
     cmd.setInput(Polyglot::Node({
-      {  "name", "radius" },
-      { "value",     1.25 }
+      { "assetGuid", CADacomb::GUID::random().toString() },
+      {      "name",                            "radius" },
+      {     "value",                                1.25 }
     }));
 
     nlohmann::json res = cmd.execute(database).toJson();

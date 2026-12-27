@@ -77,24 +77,18 @@ void JointEditWindow::render()
             ImGui::TextDisabled("No Joint assets in project.");
             if (ImGui::Button("New Joint", ImVec2(120.0f, 0.0f)))
             {
-                deferCommand(
-                  {
-                    {      "type", "CreateJoint" },
-                    {   "version",             1 },
-                    {      "name",       "Joint" },
-                    {    "preset",       "Hinge" },
-                    { "swingType",     "Pyramid" },
-                    {    "parent",            "" }
-                },
-                  [this](const Polyglot::Node& result)
-                  {
-                      nlohmann::json res = result.toJson();
-                      if (res.at("type").get<std::string>() == "CreateJoint")
-                      {
-                          currentGuid = CADacomb::GUID(res.at("asset").get<std::string>());
-                          needsSync   = true;
-                      }
-                  });
+                CADacomb::GUID newGuid = CADacomb::GUID::random();
+                enqueueCommand({
+                  {      "type",      "CreateJoint" },
+                  {   "version",                  1 },
+                  { "assetGuid", newGuid.toString() },
+                  {      "name",            "Joint" },
+                  {    "preset",            "Hinge" },
+                  { "swingType",          "Pyramid" },
+                  {    "parent",                 "" }
+                });
+                currentGuid = newGuid;
+                needsSync   = true;
             }
             ImGui::End();
             return;

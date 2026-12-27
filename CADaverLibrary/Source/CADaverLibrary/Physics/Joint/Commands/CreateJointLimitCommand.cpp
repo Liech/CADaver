@@ -26,6 +26,7 @@ std::string CreateJointLimitCommand::getDescription() const
            "{\n"
            "  \"type\": \"CreateJointLimit\",\n"
            "  \"version\": 1,\n"
+           "  \"assetGuid\": <string>,\n"
            "  \"name\": <string>,\n"
            "  \"axis\": \"LinearX\" | \"LinearY\" | \"LinearZ\" | \"AngularX\" | \"AngularY\" | \"AngularZ\",\n"
            "  \"hardMode\": \"Free\" | \"Locked\" | \"Limited\",\n"
@@ -54,6 +55,7 @@ bool CreateJointLimitCommand::isReadOnly() const
 
 void CreateJointLimitCommand::setInput(const Polyglot::Node& input)
 {
+    assetGuid = CADacomb::GUID(input["assetGuid"].asString());
     name      = input["name"].asString();
     axis      = CADacomb::Physics::jointAxisFromString(input["axis"].asString());
     hardLimit = CADacomb::Physics::HardLimit(CADacomb::Physics::jointDofModeFromString(input["hardMode"].asString()), input["hardMin"].asDouble(), input["hardMax"].asDouble());
@@ -69,6 +71,7 @@ void CreateJointLimitCommand::setInput(const Polyglot::Node& input)
 Polyglot::Node CreateJointLimitCommand::execute(Database& database)
 {
     createdAsset = std::make_shared<JointLimitResource>(axis);
+    createdAsset->setId(assetGuid);
     createdAsset->setName(name);
     createdAsset->setHardLimit(hardLimit);
     createdAsset->setSoftLimit(softLimit);

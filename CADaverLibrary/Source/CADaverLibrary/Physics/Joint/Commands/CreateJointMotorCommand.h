@@ -30,6 +30,7 @@ class CreateJointMotorCommand : public Command
     size_t getUndoSize() const override;
 
   private:
+    CADacomb::GUID                      assetGuid;
     std::string                         name = "JointMotor";
     CADacomb::Physics::JointAxis        axis = CADacomb::Physics::JointAxis::AngularZ;
     CADacomb::Physics::JointMotor       motor;

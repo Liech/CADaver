@@ -117,24 +117,18 @@ void ColorTableEditWindow::createDefaultPalette()
         defaultColors.push_back(Polyglot::Node(c.toJson()));
     }
 
-    deferCommand(
-      {
-        {    "type", "CreateColorTable" },
-        { "version",                  1 },
-        {    "name",    "Color Palette" },
-        {  "colors",      defaultColors }
-    },
-      [this](const Polyglot::Node& result)
-      {
-          nlohmann::json res = result.toJson();
-          if (res.value("type", std::string()) == "CreateColorTable" && res.contains("asset"))
-          {
-              currentTableGuid = CADacomb::GUID(res.at("asset").get<std::string>());
-              cachedRevision   = std::numeric_limits<size_t>::max();
-              selectedIndex    = 1;
-              needsSync        = true;
-          }
-      });
+    CADacomb::GUID newGuid = CADacomb::GUID::random();
+    enqueueCommand({
+      {      "type", "CreateColorTable" },
+      {   "version",                  1 },
+      { "assetGuid", newGuid.toString() },
+      {      "name",    "Color Palette" },
+      {    "colors",      defaultColors }
+    });
+    currentTableGuid = newGuid;
+    cachedRevision   = std::numeric_limits<size_t>::max();
+    selectedIndex    = 1;
+    needsSync        = true;
 }
 
 void ColorTableEditWindow::render()

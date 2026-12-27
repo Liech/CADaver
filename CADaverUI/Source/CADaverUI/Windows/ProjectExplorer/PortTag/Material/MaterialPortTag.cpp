@@ -3,13 +3,11 @@
 #include "CADacomb/Scene/SceneGraph/Port/Port.h"
 #include "CADacomb/Scene/SceneGraph/Port/PortGender.h"
 #include "Core/Execution/GatedDatabase.h"
-#include "Windows/Asset/Material/MaterialEditWindow.h"
 #include "Windows/ProjectExplorer/PortPillRenderer.h"
 #include "Windows/Windows.h"
 
 #include <imgui.h>
 #include <limits>
-#include <nlohmann/json.hpp>
 #include <vector>
 
 MaterialPortTag::MaterialPortTag(const std::shared_ptr<CADacomb::SceneGraph::Port>& port, GatedDatabase& gatedDatabase, const ProjectReadView& readView)
@@ -71,9 +69,9 @@ void MaterialPortTag::render() const
     }
 }
 
-void MaterialPortTag::handleDragDrop() const
+void MaterialPortTag::handleDragDrop(Windows& windows) const
 {
-    PortPillRenderer::handleDragDrop(port, "Link", getGatedDatabase());
+    PortPillRenderer::handleDragDrop(port, "Link", getGatedDatabase(), windows);
 }
 
 bool MaterialPortTag::hasContextMenu() const
@@ -83,33 +81,23 @@ bool MaterialPortTag::hasContextMenu() const
 
 void MaterialPortTag::renderContextMenu(Windows& windows) const
 {
-    if (ImGui::MenuItem("Add Material..."))
+    if (ImGui::MenuItem("Add Material"))
     {
-        nlohmann::json result = getGatedDatabase()
-                                  .execute({
-                                    {    "type",                                   "CreateMaterial" },
-                                    { "version",                                                  1 },
-                                    {    "name",                                         "Material" },
-                                    {   "color", std::vector<Polyglot::Node>{ 0.75f, 0.78f, 0.82f } },
-                                    {   "index",                                                  1 }
-        })
-                                  .toJson();
-        if (result.value("type", std::string()) == "CreateMaterial")
-        {
-            std::string newAssetId = result.at("asset").get<std::string>();
-            getGatedDatabase().execute({
-              {    "type",      "ConnectNodeToPort" },
-              { "version",                        1 },
-              {    "port", port->getId().toString() },
-              {    "node",               newAssetId },
-              {    "mode",                   "Link" }
-            });
-            windows.open("MaterialEdit");
-            auto editWindow = std::dynamic_pointer_cast<MaterialEditWindow>(windows.get("MaterialEdit"));
-            if (editWindow)
-            {
-                editWindow->setTarget(CADacomb::GUID(newAssetId));
-            }
-        }
+        std::string newAssetId = CADacomb::GUID::random().toString();
+        windows.enqueue({
+          {      "type",                                   "CreateMaterial" },
+          {   "version",                                                  1 },
+          { "assetGuid",                                         newAssetId },
+          {      "name",                                         "Material" },
+          {     "color", std::vector<Polyglot::Node>{ 0.75f, 0.78f, 0.82f } },
+          {     "index",                                                  1 }
+        });
+        windows.enqueue({
+          {    "type",      "ConnectNodeToPort" },
+          { "version",                        1 },
+          {    "port", port->getId().toString() },
+          {    "node",               newAssetId },
+          {    "mode",                   "Link" }
+        });
     }
 }

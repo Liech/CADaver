@@ -29,6 +29,7 @@ std::string CreateSoftBodyCommand::getDescription() const
            "{\n"
            "  \"type\": \"CreateSoftBody\",\n"
            "  \"version\": 1,\n"
+           "  \"assetGuid\": <string>,\n"
            "  \"name\": <string>,\n"
            "  \"mode\": \"Balloon\" | \"InternalStruts\" | \"Volumetric\",\n"
            "  \"mass\": <number>,\n"
@@ -58,6 +59,7 @@ bool CreateSoftBodyCommand::isReadOnly() const
 
 void CreateSoftBodyCommand::setInput(const Polyglot::Node& input)
 {
+    assetGuid          = CADacomb::GUID(input["assetGuid"].asString());
     name               = input["name"].asString();
     mode               = SoftBodyResource::modeFromString(input["mode"].asString());
     mass               = input["mass"].asDouble();
@@ -76,6 +78,7 @@ void CreateSoftBodyCommand::setInput(const Polyglot::Node& input)
 Polyglot::Node CreateSoftBodyCommand::execute(Database& database)
 {
     createdAsset = std::make_shared<SoftBodyResource>(mode, mass, pressure, edgeCompliance, bendCompliance, volumeCompliance, internalResolution, damping, friction, restitution, solverIterations);
+    createdAsset->setId(assetGuid);
     createdAsset->setName(name);
     database.getProject().addAsset(createdAsset);
     linkToTarget(database);

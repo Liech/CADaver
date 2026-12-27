@@ -13,6 +13,7 @@ assert(res.type == "ClearProject", "ClearProject failed in Lua")
 local load_res = cadaver({
     type = "LoadAsset",
     version = 1,
+    assetGuid = "11111111-1111-4111-8111-111111111115",
     name = "LuaFileStep",
     assetType = "",
     source = step_path
@@ -49,6 +50,7 @@ end
 local cb_load_res = cadaver({
     type = "LoadAsset",
     version = 1,
+    assetGuid = "11111111-1111-4111-8111-111111111116",
     name = "LuaCallbackStep",
     assetType = "Cad",
     source = load_source
@@ -73,6 +75,7 @@ assert(res.type == "ClearProject")
 local file_load_res = cadaver({
     type = "LoadAsset",
     version = 1,
+    assetGuid = "11111111-1111-4111-8111-111111111117",
     name = "LuaSavedFileStep",
     assetType = "",
     source = temp_out_path

@@ -26,6 +26,7 @@ std::string CreateCurveSdfCommand::getDescription() const
            "{\n"
            "  \"type\": \"CreateCurveSdf\",\n"
            "  \"version\": 1,\n"
+           "  \"assetGuid\": <string>,\n"
            "  \"name\": <string>,\n"
            "  \"expression\": <string>,\n"
            "  \"helper\": <string>,\n"
@@ -48,6 +49,7 @@ bool CreateCurveSdfCommand::isReadOnly() const
 
 void CreateCurveSdfCommand::setInput(const Polyglot::Node& input)
 {
+    assetGuid       = CADacomb::GUID(input["assetGuid"].asString());
     name            = input["name"].asString();
     expression      = input["expression"].asString();
     helper          = input["helper"].asString();
@@ -59,6 +61,7 @@ void CreateCurveSdfCommand::setInput(const Polyglot::Node& input)
 Polyglot::Node CreateCurveSdfCommand::execute(Database& database)
 {
     createdAsset = std::make_shared<CurveSdfAsset>();
+    createdAsset->setId(assetGuid);
     createdAsset->setName(name);
     CADacomb::Formula formula = createdAsset->getFormula();
     formula.setExpression(expression);

@@ -93,11 +93,12 @@ void CadToStlConversionModal::executeConversion()
       [db, guid, prec, delOrigin]()
       {
           Polyglot::Node command = {
-              {         "type", "ConvertCadToStl" },
-              {      "version",                 1 },
-              {    "assetGuid",   guid.toString() },
-              {    "precision",              prec },
-              { "deleteOrigin",         delOrigin }
+              {            "type",                   "ConvertCadToStl" },
+              {         "version",                                   1 },
+              { "resultAssetGuid", CADacomb::GUID::random().toString() },
+              {       "assetGuid",                     guid.toString() },
+              {       "precision",                                prec },
+              {    "deleteOrigin",                           delOrigin }
           };
           db->executeAsync(command);
       });

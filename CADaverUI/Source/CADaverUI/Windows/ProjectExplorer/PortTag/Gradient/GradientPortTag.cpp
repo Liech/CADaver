@@ -3,7 +3,6 @@
 #include "CADacomb/Scene/SceneGraph/Port/Port.h"
 #include "CADacomb/Scene/SceneGraph/Port/PortGender.h"
 #include "Core/Execution/GatedDatabase.h"
-#include "Windows/Asset/GradientEditWindow.h"
 #include "Windows/ProjectExplorer/PortPillRenderer.h"
 #include "Windows/Windows.h"
 
@@ -70,9 +69,9 @@ void GradientPortTag::render() const
     }
 }
 
-void GradientPortTag::handleDragDrop() const
+void GradientPortTag::handleDragDrop(Windows& windows) const
 {
-    PortPillRenderer::handleDragDrop(port, "Link", getGatedDatabase());
+    PortPillRenderer::handleDragDrop(port, "Link", getGatedDatabase(), windows);
 }
 
 bool GradientPortTag::hasContextMenu() const
@@ -82,37 +81,27 @@ bool GradientPortTag::hasContextMenu() const
 
 void GradientPortTag::renderContextMenu(Windows& windows) const
 {
-    if (ImGui::MenuItem("Add Gradient..."))
+    if (ImGui::MenuItem("Add Gradient"))
     {
-        nlohmann::json stopsJson = nlohmann::json::array({
+        std::string    newAssetId = CADacomb::GUID::random().toString();
+        nlohmann::json stopsJson  = nlohmann::json::array({
           { { "position", 0.0 }, { "value", 0.0 } },
           { { "position", 1.0 }, { "value", 1.0 } }
         });
-        nlohmann::json result    = getGatedDatabase()
-                                     .execute({
-                                       {          "type",          "CreateGradient" },
-                                       {       "version",                         1 },
-                                       {          "name",                "Gradient" },
-                                       { "interpolation",                  "Linear" },
-                                       {         "stops", Polyglot::Node(stopsJson) }
-        })
-                                     .toJson();
-        if (result.value("type", std::string()) == "CreateGradient")
-        {
-            std::string newAssetId = result.at("asset").get<std::string>();
-            getGatedDatabase().execute({
-              {    "type",      "ConnectNodeToPort" },
-              { "version",                        1 },
-              {    "port", port->getId().toString() },
-              {    "node",               newAssetId },
-              {    "mode",                   "Link" }
-            });
-            windows.open("GradientEdit");
-            auto editWindow = std::dynamic_pointer_cast<GradientEditWindow>(windows.get("GradientEdit"));
-            if (editWindow)
-            {
-                editWindow->setTarget(CADacomb::GUID(newAssetId));
-            }
-        }
+        windows.enqueue({
+          {          "type",          "CreateGradient" },
+          {       "version",                         1 },
+          {     "assetGuid",                newAssetId },
+          {          "name",                "Gradient" },
+          { "interpolation",                  "Linear" },
+          {         "stops", Polyglot::Node(stopsJson) }
+        });
+        windows.enqueue({
+          {    "type",      "ConnectNodeToPort" },
+          { "version",                        1 },
+          {    "port", port->getId().toString() },
+          {    "node",               newAssetId },
+          {    "mode",                   "Link" }
+        });
     }
 }

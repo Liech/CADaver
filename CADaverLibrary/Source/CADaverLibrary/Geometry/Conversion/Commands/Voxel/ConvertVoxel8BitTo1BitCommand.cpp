@@ -29,6 +29,7 @@ std::string ConvertVoxel8BitTo1BitCommand::getDescription() const
            "  \"type\": \"ConvertVoxel8BitTo1Bit\",\n"
            "  \"version\": 1,\n"
            "  \"assetGuid\": <string>,\n"
+           "  \"resultAssetGuid\": <string>,\n"
            "  \"deleteOrigin\": <boolean (optional, default: false)>\n"
            "}\n\n"
            "Output Syntax (JSON):\n"
@@ -53,8 +54,9 @@ std::vector<CADacomb::GUID> ConvertVoxel8BitTo1BitCommand::getRequiredAssets(con
 
 void ConvertVoxel8BitTo1BitCommand::setInput(const Polyglot::Node& node)
 {
-    assetGuid    = node["assetGuid"].asString();
-    deleteOrigin = node["deleteOrigin"].asBool();
+    assetGuid       = node["assetGuid"].asString();
+    resultAssetGuid = CADacomb::GUID(node["resultAssetGuid"].asString());
+    deleteOrigin    = node["deleteOrigin"].asBool();
 }
 
 Polyglot::Node ConvertVoxel8BitTo1BitCommand::execute(Database& database)
@@ -77,6 +79,7 @@ Polyglot::Node ConvertVoxel8BitTo1BitCommand::execute(Database& database)
         return createErrorResponse("ConversionFailed", "Failed to convert VoxelAsset8Bit to VoxelAsset1Bit: " + voxelAsset->getName());
     }
 
+    resultAsset->setId(resultAssetGuid);
     assetTransformation = voxelAsset->getWorldTransform();
     createdAsset        = resultAsset;
     originAsset         = voxelAsset;
@@ -158,8 +161,9 @@ TEST_CASE("ConvertVoxel8BitTo1BitCommand/ConvertsAndSupportsUndoRedo")
 
     ConvertVoxel8BitTo1BitCommand cmd;
     cmd.setInput(Polyglot::Node({
-      {    "assetGuid", voxel8->getId().toString() },
-      { "deleteOrigin",                      false }
+      {       "assetGuid",          voxel8->getId().toString() },
+      { "resultAssetGuid", CADacomb::GUID::random().toString() },
+      {    "deleteOrigin",                               false }
     }));
 
     Polyglot::Node res = cmd.execute(database);

@@ -28,6 +28,7 @@ class CreateConstantNumberCommand : public Command
     virtual size_t getUndoSize() const override;
 
   private:
+    CADacomb::GUID                       assetGuid;
     std::string                          name;
     double                               value = 0.0;
     std::shared_ptr<ConstantNumberAsset> createdAsset;

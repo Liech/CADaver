@@ -111,13 +111,14 @@ void SimplifyMeshWindow::executeSimplification()
       [db, guid, mode, pct, triCount, delOrigin]()
       {
           Polyglot::Node command = {
-              {                "type",  "SimplifyMesh" },
-              {             "version",               1 },
-              {           "assetGuid", guid.toString() },
-              {                "mode",            mode },
-              {       "targetPercent",             pct },
-              { "targetTriangleCount",        triCount },
-              {        "deleteOrigin",       delOrigin }
+              {                "type",                      "SimplifyMesh" },
+              {             "version",                                   1 },
+              {     "resultAssetGuid", CADacomb::GUID::random().toString() },
+              {           "assetGuid",                     guid.toString() },
+              {                "mode",                                mode },
+              {       "targetPercent",                                 pct },
+              { "targetTriangleCount",                            triCount },
+              {        "deleteOrigin",                           delOrigin }
           };
           db->executeAsync(command);
       });

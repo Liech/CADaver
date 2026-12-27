@@ -29,8 +29,8 @@ void NewProjectMenuEntry::click()
 }
 
 #ifdef ISTESTPROJECT
-#include "Core/Execution/GatedDatabase.h"
 #include "CADaverClient/Execution/UndoStack.h"
+#include "Core/Execution/GatedDatabase.h"
 #include "Windows/Windows.h"
 #include <catch2/catch_test_macros.hpp>
 
@@ -48,11 +48,12 @@ TEST_CASE("NewProjectMenuEntry/TypeAndClick")
     REQUIRE(!entry.getDescription().empty());
 
     db.execute({
-      {    "type", "CreateTextNote" },
-      { "version",                1 },
-      {    "name",           "Note" },
-      {    "text",          "Hello" },
-      {  "parent",               "" }
+      {      "type",                    "CreateTextNote" },
+      {   "version",                                   1 },
+      { "assetGuid", CADacomb::GUID::random().toString() },
+      {      "name",                              "Note" },
+      {      "text",                             "Hello" },
+      {    "parent",                                  "" }
     });
     REQUIRE(db.execute({
               {    "type", "GetAssetCount" },

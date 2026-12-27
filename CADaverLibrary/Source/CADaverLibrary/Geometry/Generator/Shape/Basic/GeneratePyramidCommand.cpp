@@ -29,6 +29,7 @@ std::string GeneratePyramidCommand::getDescription() const
            "{\n"
            "  \"type\": \"GeneratePyramid\",\n"
            "  \"version\": 1,\n"
+           "  \"assetGuid\": <string>,\n"
            "  \"assetName\": <string>\n"
            "}\n\n"
            "Output Syntax (JSON):\n"
@@ -46,6 +47,7 @@ bool GeneratePyramidCommand::isReadOnly() const
 
 void GeneratePyramidCommand::setInput(const Polyglot::Node& node)
 {
+    assetGuid = CADacomb::GUID(node["assetGuid"].asString());
     assetName = node["assetName"].asString();
 }
 
@@ -56,6 +58,7 @@ Polyglot::Node GeneratePyramidCommand::execute(Database& database)
     bar.addProgress(1);
 
     auto triAsset = std::make_shared<TriangulationAsset>();
+    triAsset->setId(assetGuid);
     triAsset->setName(assetName);
     triAsset->setTriangulation(std::move(tri));
 

@@ -67,9 +67,9 @@ void DefaultPortTag::render() const
     }
 }
 
-void DefaultPortTag::handleDragDrop() const
+void DefaultPortTag::handleDragDrop(Windows& windows) const
 {
-    PortPillRenderer::handleDragDrop(port, "Link", getGatedDatabase());
+    PortPillRenderer::handleDragDrop(port, "Link", getGatedDatabase(), windows);
 }
 
 bool DefaultPortTag::hasContextMenu() const

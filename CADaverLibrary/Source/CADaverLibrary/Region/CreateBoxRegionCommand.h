@@ -1,6 +1,7 @@
 ﻿#pragma once
 
 #include "CADacomb/Core/Util/AABB3.h"
+#include "CADacomb/Core/Util/GUID.h"
 #include "Core/Execution/Command.h"
 
 #include <memory>
@@ -29,6 +30,7 @@ class CreateBoxRegionCommand : public Command
     virtual size_t getUndoSize() const override;
 
   private:
+    CADacomb::GUID                  assetGuid;
     std::string                     name;
     CADacomb::AABB3                 bounds;
     std::shared_ptr<BoxRegionAsset> createdAsset;

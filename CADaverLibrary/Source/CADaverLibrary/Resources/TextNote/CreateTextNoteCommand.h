@@ -31,6 +31,7 @@ class CreateTextNoteCommand : public Command
   private:
     void attachToParent(Database& database) const;
 
+    CADacomb::GUID                 assetGuid;
     std::string                    name;
     std::string                    text;
     CADacomb::GUID                 parent;

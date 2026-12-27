@@ -73,9 +73,9 @@ void LinkPortTag::render() const
     }
 }
 
-void LinkPortTag::handleDragDrop() const
+void LinkPortTag::handleDragDrop(Windows& windows) const
 {
-    PortPillRenderer::handleDragDrop(port, "Link", getGatedDatabase());
+    PortPillRenderer::handleDragDrop(port, "Link", getGatedDatabase(), windows);
 }
 
 bool LinkPortTag::hasContextMenu() const

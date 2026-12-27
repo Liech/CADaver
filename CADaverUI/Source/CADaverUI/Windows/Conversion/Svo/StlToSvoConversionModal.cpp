@@ -89,11 +89,12 @@ void StlToSvoConversionModal::executeConversion()
       [db, guid, dim, delOrigin]()
       {
           Polyglot::Node command = {
-              {         "type", "ConvertStlToSvo" },
-              {      "version",                 1 },
-              {    "assetGuid",   guid.toString() },
-              {    "dimension",               dim },
-              { "deleteOrigin",         delOrigin }
+              {            "type",                   "ConvertStlToSvo" },
+              {         "version",                                   1 },
+              { "resultAssetGuid", CADacomb::GUID::random().toString() },
+              {       "assetGuid",                     guid.toString() },
+              {       "dimension",                                 dim },
+              {    "deleteOrigin",                           delOrigin }
           };
           db->executeAsync(command);
       });

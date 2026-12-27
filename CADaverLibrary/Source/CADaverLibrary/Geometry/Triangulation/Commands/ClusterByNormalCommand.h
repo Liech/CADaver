@@ -34,6 +34,7 @@ class ClusterByNormalCommand : public Command
 
   private:
     CADacomb::GUID                      assetGuid;
+    CADacomb::GUID                      resultAssetGuid;
     bool                                neighborThresholdActive = true;
     double                              neighborThreshold       = 35.0;
     bool                                overallThresholdActive  = false;

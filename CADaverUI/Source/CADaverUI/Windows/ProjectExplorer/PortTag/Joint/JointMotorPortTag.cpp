@@ -3,7 +3,6 @@
 #include "CADacomb/Scene/SceneGraph/Port/Port.h"
 #include "CADacomb/Scene/SceneGraph/Port/PortGender.h"
 #include "Core/Execution/GatedDatabase.h"
-#include "Windows/Asset/Joint/JointMotorEditWindow.h"
 #include "Windows/ProjectExplorer/PortPillRenderer.h"
 #include "Windows/Windows.h"
 
@@ -71,9 +70,9 @@ void JointMotorPortTag::render() const
     }
 }
 
-void JointMotorPortTag::handleDragDrop() const
+void JointMotorPortTag::handleDragDrop(Windows& windows) const
 {
-    PortPillRenderer::handleDragDrop(port, "Link", getGatedDatabase());
+    PortPillRenderer::handleDragDrop(port, "Link", getGatedDatabase(), windows);
 }
 
 bool JointMotorPortTag::hasContextMenu() const
@@ -96,31 +95,21 @@ void JointMotorPortTag::renderContextMenu(Windows& windows) const
     }
     std::string nodeIdStr = ownerRes.at("node").get<std::string>();
 
-    if (ImGui::MenuItem("Add Joint Motor..."))
+    if (ImGui::MenuItem("Add Joint Motor"))
     {
-        nlohmann::json result = getGatedDatabase()
-                                  .execute({
-                                    {           "type", "CreateJointMotor" },
-                                    {        "version",                  1 },
-                                    {           "name",       "JointMotor" },
-                                    {           "axis",         "AngularZ" },
-                                    {           "mode",         "Position" },
-                                    { "targetPosition",                0.0 },
-                                    { "targetVelocity",                0.0 },
-                                    {      "stiffness",              100.0 },
-                                    {        "damping",               10.0 },
-                                    {       "maxForce",             1000.0 },
-                                    {         "target",          nodeIdStr }
-        })
-                                  .toJson();
-        if (result.at("type").get<std::string>() == "CreateJointMotor")
-        {
-            windows.open("JointMotorEdit");
-            auto editWindow = std::dynamic_pointer_cast<JointMotorEditWindow>(windows.get("JointMotorEdit"));
-            if (editWindow)
-            {
-                editWindow->setTarget(CADacomb::GUID(result.at("asset").get<std::string>()));
-            }
-        }
+        windows.enqueue({
+          {           "type",                  "CreateJointMotor" },
+          {        "version",                                   1 },
+          {      "assetGuid", CADacomb::GUID::random().toString() },
+          {           "name",                        "JointMotor" },
+          {           "axis",                          "AngularZ" },
+          {           "mode",                          "Position" },
+          { "targetPosition",                                 0.0 },
+          { "targetVelocity",                                 0.0 },
+          {      "stiffness",                               100.0 },
+          {        "damping",                                10.0 },
+          {       "maxForce",                              1000.0 },
+          {         "target",                           nodeIdStr }
+        });
     }
 }

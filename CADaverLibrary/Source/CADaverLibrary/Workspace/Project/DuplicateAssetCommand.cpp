@@ -38,6 +38,7 @@ std::string DuplicateAssetCommand::getDescription() const
            "{\n"
            "  \"type\": \"DuplicateAsset\",\n"
            "  \"version\": 1,\n"
+           "  \"assetGuid\": <string>,\n"
            "  \"asset\": <string>\n"
            "}\n\n"
            "Output Syntax (JSON):\n"
@@ -55,7 +56,8 @@ bool DuplicateAssetCommand::isReadOnly() const
 
 void DuplicateAssetCommand::setInput(const Polyglot::Node& input)
 {
-    asset = CADacomb::GUID(input["asset"].asString());
+    assetGuid = CADacomb::GUID(input["assetGuid"].asString());
+    asset     = CADacomb::GUID(input["asset"].asString());
 }
 
 Polyglot::Node DuplicateAssetCommand::execute(Database& database)
@@ -85,7 +87,7 @@ Polyglot::Node DuplicateAssetCommand::execute(Database& database)
 
         nlohmann::json                          serialized = sourceAsset->toJson(resourceStore);
         std::shared_ptr<CADacomb::Scene::Asset> cloned(assetFactory.fromJson(serialized, resourceStore));
-        CADacomb::GUID                          newId = CADacomb::GUID::random();
+        CADacomb::GUID                          newId = (oldId == asset) ? assetGuid : CADacomb::GUID::random();
         cloned->setId(newId);
         cloned->setSceneGraph(graph);
 
@@ -254,7 +256,8 @@ TEST_CASE("DuplicateAssetCommand/DuplicatesSubtreeAsFreeNodeWithUndoRedo")
 
     DuplicateAssetCommand cmd;
     cmd.setInput(Polyglot::Node({
-      { "asset", parentAsset->getId().toString() }
+      { "assetGuid", CADacomb::GUID::random().toString() },
+      {     "asset",     parentAsset->getId().toString() }
     }));
 
     nlohmann::json res = cmd.execute(database).toJson();

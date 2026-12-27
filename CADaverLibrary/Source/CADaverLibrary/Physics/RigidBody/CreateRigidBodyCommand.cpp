@@ -26,6 +26,7 @@ std::string CreateRigidBodyCommand::getDescription() const
            "{\n"
            "  \"type\": \"CreateRigidBody\",\n"
            "  \"version\": 1,\n"
+           "  \"assetGuid\": <string>,\n"
            "  \"name\": <string>,\n"
            "  \"isStatic\": <bool>\n"
            "}\n\n"
@@ -44,13 +45,15 @@ bool CreateRigidBodyCommand::isReadOnly() const
 
 void CreateRigidBodyCommand::setInput(const Polyglot::Node& input)
 {
-    name     = input["name"].asString();
-    isStatic = input["isStatic"].asBool();
+    assetGuid = CADacomb::GUID(input["assetGuid"].asString());
+    name      = input["name"].asString();
+    isStatic  = input["isStatic"].asBool();
 }
 
 Polyglot::Node CreateRigidBodyCommand::execute(Database& database)
 {
     createdAsset = std::make_shared<RigidBodyAsset>(isStatic);
+    createdAsset->setId(assetGuid);
     createdAsset->setName(name);
     database.getProject().addAsset(createdAsset);
 

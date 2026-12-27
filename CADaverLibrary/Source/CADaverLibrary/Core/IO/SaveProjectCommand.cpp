@@ -67,11 +67,12 @@ TEST_CASE("SaveProjectCommand/SaveAndLoadRoundTrip")
 {
     GatedDatabase db;
     db.execute({
-      {    "type", "CreateTextNote" },
-      { "version",                1 },
-      {    "name",           "Note" },
-      {    "text",    "Hello World" },
-      {  "parent",               "" }
+      {      "type",                    "CreateTextNote" },
+      {   "version",                                   1 },
+      { "assetGuid", CADacomb::GUID::random().toString() },
+      {      "name",                              "Note" },
+      {      "text",                       "Hello World" },
+      {    "parent",                                  "" }
     });
 
     std::filesystem::path tempFile = std::filesystem::temp_directory_path() / ("cadaver_proj_" + CADacomb::GUID::random().toString() + ".zip.cadaver");

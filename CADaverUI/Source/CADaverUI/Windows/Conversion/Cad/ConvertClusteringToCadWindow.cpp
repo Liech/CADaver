@@ -99,15 +99,16 @@ void ConvertClusteringToCadWindow::createDefaultClustering()
       [db, selectedGuid]()
       {
           Polyglot::Node command = {
-              {                    "type",       "ClusterByNormal" },
-              {                 "version",                       1 },
-              {               "assetGuid", selectedGuid.toString() },
-              { "neighborThresholdActive",                    true },
-              {       "neighborThreshold",                    30.0 },
-              {  "overallThresholdActive",                   false },
-              {        "overallThreshold",                    45.0 },
-              {            "withoutHoles",                   false },
-              {                    "name",       "Normal Clusters" }
+              {                    "type",                   "ClusterByNormal" },
+              {                 "version",                                   1 },
+              {         "resultAssetGuid", CADacomb::GUID::random().toString() },
+              {               "assetGuid",             selectedGuid.toString() },
+              { "neighborThresholdActive",                                true },
+              {       "neighborThreshold",                                30.0 },
+              {  "overallThresholdActive",                               false },
+              {        "overallThreshold",                                45.0 },
+              {            "withoutHoles",                               false },
+              {                    "name",                   "Normal Clusters" }
           };
           db->executeAsync(command);
       });
@@ -265,14 +266,15 @@ void ConvertClusteringToCadWindow::executeConvert()
       [db, selectedGuid, compGuid, planarityTol, simplifyTol, stitchTol, makeSolid]()
       {
           Polyglot::Node command = {
-              {                      "type", "ConvertClusteringToCad" },
-              {                   "version",                        1 },
-              {                 "assetGuid",  selectedGuid.toString() },
-              {             "componentGuid",      compGuid.toString() },
-              {        "planarityTolerance",             planarityTol },
-              { "boundarySimplifyTolerance",              simplifyTol },
-              {           "stitchTolerance",                stitchTol },
-              {              "tryMakeSolid",                makeSolid }
+              {                      "type",            "ConvertClusteringToCad" },
+              {                   "version",                                   1 },
+              {           "resultAssetGuid", CADacomb::GUID::random().toString() },
+              {                 "assetGuid",             selectedGuid.toString() },
+              {             "componentGuid",                 compGuid.toString() },
+              {        "planarityTolerance",                        planarityTol },
+              { "boundarySimplifyTolerance",                         simplifyTol },
+              {           "stitchTolerance",                           stitchTol },
+              {              "tryMakeSolid",                           makeSolid }
           };
           db->executeAsync(command);
       });

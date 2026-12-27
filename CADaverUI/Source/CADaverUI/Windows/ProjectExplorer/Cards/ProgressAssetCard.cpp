@@ -60,7 +60,7 @@ bool ProgressAssetCard::renderContextMenu(GatedDatabase& gatedDatabase, Windows&
 
         if (!resolvedTaskGuid.empty())
         {
-            gatedDatabase.execute({
+            windows.enqueue({
               {     "type",     "CancelTask" },
               {  "version",                1 },
               { "taskGuid", resolvedTaskGuid }

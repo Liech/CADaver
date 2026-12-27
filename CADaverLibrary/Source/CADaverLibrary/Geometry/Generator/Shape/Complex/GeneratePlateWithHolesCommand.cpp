@@ -53,6 +53,7 @@ bool GeneratePlateWithHolesCommand::isReadOnly() const
 
 void GeneratePlateWithHolesCommand::setInput(const Polyglot::Node& node)
 {
+    assetGuid  = CADacomb::GUID(node["assetGuid"].asString());
     assetName  = node["assetName"].asString();
     segments   = static_cast<size_t>(std::max(3, node["segments"].asInt()));
     length     = static_cast<float>(node["length"].asDouble());
@@ -68,6 +69,7 @@ Polyglot::Node GeneratePlateWithHolesCommand::execute(Database& database)
     bar.addProgress(1);
 
     auto triAsset = std::make_shared<TriangulationAsset>();
+    triAsset->setId(assetGuid);
     triAsset->setName(assetName);
     triAsset->setTriangulation(std::move(tri));
 

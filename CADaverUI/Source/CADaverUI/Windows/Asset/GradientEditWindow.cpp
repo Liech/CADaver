@@ -116,27 +116,21 @@ void GradientEditWindow::commitGradient()
 
 void GradientEditWindow::createDefaultGradient()
 {
-    deferCommand(
-      {
-        {          "type",                                                                                                                            "CreateGradient"                          },
-        {       "version",                                                                                                                                                                     1 },
-        {          "name",                                                                                                                                                            "Gradient" },
-        { "interpolation",                                                                                                                                                       "MonotoneCubic" },
-        {         "stops",
-         std::vector<Polyglot::Node>{
-         Polyglot::Node({ { "position", 0.0 }, { "value", 0.25 } }), Polyglot::Node({ { "position", 0.5 }, { "value", 0.85 } }), Polyglot::Node({ { "position", 1.0 }, { "value", 0.15 } }) }   }
-    },
-      [this](const Polyglot::Node& result)
-      {
-          nlohmann::json res = result.toJson();
-          if (res.value("type", std::string()) == "CreateGradient" && res.contains("asset"))
-          {
-              currentAssetGuid  = CADacomb::GUID(res.at("asset").get<std::string>());
-              cachedRevision    = std::numeric_limits<size_t>::max();
-              selectedStopIndex = 0;
-              needsSync         = true;
-          }
-      });
+    CADacomb::GUID newGuid = CADacomb::GUID::random();
+    enqueueCommand({
+      {          "type",                                                                                                                              "CreateGradient"                        },
+      {       "version",                                                                                                                                                                     1 },
+      {     "assetGuid",                                                                                                                                                    newGuid.toString() },
+      {          "name",                                                                                                                                                            "Gradient" },
+      { "interpolation",                                                                                                                                                       "MonotoneCubic" },
+      {         "stops",
+       std::vector<Polyglot::Node>{
+       Polyglot::Node({ { "position", 0.0 }, { "value", 0.25 } }), Polyglot::Node({ { "position", 0.5 }, { "value", 0.85 } }), Polyglot::Node({ { "position", 1.0 }, { "value", 0.15 } }) }   }
+    });
+    currentAssetGuid  = newGuid;
+    cachedRevision    = std::numeric_limits<size_t>::max();
+    selectedStopIndex = 0;
+    needsSync         = true;
 }
 
 void GradientEditWindow::fitViewRange()

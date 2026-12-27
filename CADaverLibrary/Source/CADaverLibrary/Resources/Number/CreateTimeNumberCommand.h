@@ -28,6 +28,7 @@ class CreateTimeNumberCommand : public Command
     virtual size_t getUndoSize() const override;
 
   private:
+    CADacomb::GUID                   assetGuid;
     std::string                      name;
     std::shared_ptr<TimeNumberAsset> createdAsset;
 };

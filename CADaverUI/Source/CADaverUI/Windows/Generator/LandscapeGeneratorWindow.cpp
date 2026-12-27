@@ -63,21 +63,22 @@ void LandscapeGeneratorWindow::startGenerate()
       [db, config, dim, name]()
       {
           Polyglot::Node command = {
-              {            "type",    "GenerateLandscape" },
-              {         "version",                      1 },
-              {       "assetName",                   name },
-              {       "dimension",                    dim },
-              {            "seed",            config.seed },
-              {         "octaves",         config.octaves },
-              {       "frequency",       config.frequency },
-              {     "persistence",     config.persistence },
-              {      "lacunarity",      config.lacunarity },
-              { "baseHeightRatio", config.baseHeightRatio },
-              {     "heightScale",     config.heightScale },
-              {     "enableCaves",     config.enableCaves },
-              {   "caveFrequency",   config.caveFrequency },
-              {   "caveThreshold",   config.caveThreshold },
-              {  "solidThreshold",  config.solidThreshold }
+              {            "type",                 "GenerateLandscape" },
+              {         "version",                                   1 },
+              {       "assetGuid", CADacomb::GUID::random().toString() },
+              {       "assetName",                                name },
+              {       "dimension",                                 dim },
+              {            "seed",                         config.seed },
+              {         "octaves",                      config.octaves },
+              {       "frequency",                    config.frequency },
+              {     "persistence",                  config.persistence },
+              {      "lacunarity",                   config.lacunarity },
+              { "baseHeightRatio",              config.baseHeightRatio },
+              {     "heightScale",                  config.heightScale },
+              {     "enableCaves",                  config.enableCaves },
+              {   "caveFrequency",                config.caveFrequency },
+              {   "caveThreshold",                config.caveThreshold },
+              {  "solidThreshold",               config.solidThreshold }
           };
           db->executeAsync(command);
       });

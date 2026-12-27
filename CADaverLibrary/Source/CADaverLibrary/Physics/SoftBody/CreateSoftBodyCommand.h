@@ -32,6 +32,7 @@ class CreateSoftBodyCommand : public Command
   private:
     void linkToTarget(Database& database) const;
 
+    CADacomb::GUID                    assetGuid;
     std::string                       name;
     CADacomb::Physics::SoftBodyMode   mode               = CADacomb::Physics::SoftBodyMode::Volumetric;
     double                            mass               = 1.0;

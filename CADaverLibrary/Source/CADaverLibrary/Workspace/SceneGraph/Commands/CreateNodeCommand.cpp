@@ -29,6 +29,7 @@ std::string CreateNodeCommand::getDescription() const
            "{\n"
            "  \"type\": \"CreateNode\",\n"
            "  \"version\": 1,\n"
+           "  \"assetGuid\": <string>,\n"
            "  \"name\": <string>,\n"
            "  \"parent\": <string> (empty string for Root, or parent asset GUID)\n"
            "}\n\n"
@@ -47,13 +48,15 @@ bool CreateNodeCommand::isReadOnly() const
 
 void CreateNodeCommand::setInput(const Polyglot::Node& input)
 {
-    name   = input["name"].asString();
-    parent = CADacomb::GUID(input["parent"].asString());
+    assetGuid = CADacomb::GUID(input["assetGuid"].asString());
+    name      = input["name"].asString();
+    parent    = CADacomb::GUID(input["parent"].asString());
 }
 
 Polyglot::Node CreateNodeCommand::execute(Database& database)
 {
     createdAsset = std::make_shared<NodeAsset>();
+    createdAsset->setId(assetGuid);
     createdAsset->setName(name);
     database.getProject().addAsset(createdAsset);
     attachToParent(database);
@@ -162,8 +165,9 @@ TEST_CASE("CreateNodeCommand/CreatesAttachedToParentAndSupportsUndoRedo")
 
     CreateNodeCommand cmd;
     cmd.setInput(Polyglot::Node({
-      {   "name",                     "Anchor" },
-      { "parent", triAsset->getId().toString() }
+      { "assetGuid", CADacomb::GUID::random().toString() },
+      {      "name",                            "Anchor" },
+      {    "parent",        triAsset->getId().toString() }
     }));
 
     nlohmann::json res = cmd.execute(database).toJson();

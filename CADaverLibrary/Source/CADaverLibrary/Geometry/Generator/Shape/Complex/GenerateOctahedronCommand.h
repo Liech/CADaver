@@ -1,5 +1,6 @@
 ﻿#pragma once
 
+#include "CADacomb/Core/Util/GUID.h"
 #include "Core/Execution/Command.h"
 
 #include <memory>
@@ -28,6 +29,7 @@ class GenerateOctahedronCommand : public Command
     virtual size_t getUndoSize() const override;
 
   private:
+    CADacomb::GUID                      assetGuid;
     std::string                         assetName;
     std::shared_ptr<TriangulationAsset> createdAsset;
     float                               radius = 0.5f;

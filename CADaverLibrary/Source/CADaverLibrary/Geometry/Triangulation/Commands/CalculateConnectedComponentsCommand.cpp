@@ -33,6 +33,7 @@ std::string CalculateConnectedComponentsCommand::getDescription() const
            "  \"type\": \"CalculateConnectedComponents\",\n"
            "  \"version\": 1,\n"
            "  \"assetGuid\": \"<string>\",\n"
+           "  \"resultAssetGuid\": \"<string>\",\n"
            "  \"name\": \"<string, optional>\"\n"
            "}\n\n"
            "Output Syntax (JSON):\n"
@@ -56,8 +57,9 @@ std::vector<CADacomb::GUID> CalculateConnectedComponentsCommand::getRequiredAsse
 
 void CalculateConnectedComponentsCommand::setInput(const Polyglot::Node& node)
 {
-    assetGuid = CADacomb::GUID(node["assetGuid"].asString());
-    name      = node["name"].asString();
+    assetGuid       = CADacomb::GUID(node["assetGuid"].asString());
+    resultAssetGuid = CADacomb::GUID(node["resultAssetGuid"].asString());
+    name            = node["name"].asString();
 }
 
 Polyglot::Node CalculateConnectedComponentsCommand::execute(Database& database)
@@ -115,6 +117,7 @@ Polyglot::Node CalculateConnectedComponentsCommand::execute(Database& database)
     bar.addProgress(1);
 
     addedResource = std::make_shared<FaceValuesResource>();
+    addedResource->setId(resultAssetGuid);
     addedResource->setName(name.empty() ? "Connected Components" : name);
     addedResource->setValues(values);
     addedResource->setFaceValueIndices(faceValueIndices);
@@ -201,8 +204,9 @@ TEST_CASE("CalculateConnectedComponentsCommand/FindsDisconnectedTrianglesAndSele
 
     CalculateConnectedComponentsCommand cmd;
     cmd.setInput(Polyglot::Node({
-      { "assetGuid", triAsset->getId().toString() },
-      {      "name",                           "" }
+      {       "assetGuid",        triAsset->getId().toString() },
+      { "resultAssetGuid", CADacomb::GUID::random().toString() },
+      {            "name",                                  "" }
     }));
 
     nlohmann::json res = cmd.execute(database).toJson();
@@ -236,8 +240,9 @@ TEST_CASE("CalculateConnectedComponentsCommand/RejectsNonTriangulationAsset")
 
     CalculateConnectedComponentsCommand cmd;
     cmd.setInput(Polyglot::Node({
-      { "assetGuid", cadAsset->getId().toString() },
-      {      "name",                           "" }
+      {       "assetGuid",        cadAsset->getId().toString() },
+      { "resultAssetGuid", CADacomb::GUID::random().toString() },
+      {            "name",                                  "" }
     }));
 
     nlohmann::json res = cmd.execute(database).toJson();

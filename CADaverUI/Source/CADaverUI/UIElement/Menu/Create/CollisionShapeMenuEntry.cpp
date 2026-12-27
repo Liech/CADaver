@@ -26,15 +26,17 @@ std::string CollisionShapeMenuEntry::getDescription() const
 
 void CollisionShapeMenuEntry::click()
 {
-    nlohmann::json res = gatedDatabase
-                           .execute({
-                             {        "type", "CreateCollisionShape" },
-                             {     "version",                      1 },
-                             {        "name",      "Collision Shape" },
-                             {    "friction",                    0.2 },
-                             { "restitution",                    0.0 }
+    nlohmann::json res =
+      gatedDatabase
+        .execute({
+          {        "type",              "CreateCollisionShape" },
+          {     "version",                                   1 },
+          {   "assetGuid", CADacomb::GUID::random().toString() },
+          {        "name",                   "Collision Shape" },
+          {    "friction",                                 0.2 },
+          { "restitution",                                 0.0 }
     })
-                           .toJson();
+        .toJson();
 
     windows.open("CollisionShapeEdit");
     if (res.value("type", std::string()) == "CreateCollisionShape" && res.contains("asset"))
@@ -67,8 +69,8 @@ TEST_CASE("CollisionShapeMenuEntry/TypeAndClick")
     REQUIRE(windows.getOpen().count("CollisionShapeEdit") == 1);
 
     nlohmann::json countRes = db.execute({
-                                  {    "type", "GetAssetCount" },
-                                  { "version",               1 }
+                                           {    "type", "GetAssetCount" },
+                                           { "version",               1 }
     })
                                 .toJson();
     REQUIRE(countRes.at("count").get<size_t>() == 1);

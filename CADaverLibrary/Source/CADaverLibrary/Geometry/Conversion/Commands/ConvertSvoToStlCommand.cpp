@@ -30,6 +30,7 @@ std::string ConvertSvoToStlCommand::getDescription() const
            "  \"type\": \"ConvertSvoToStl\",\n"
            "  \"version\": 1,\n"
            "  \"assetGuid\": <string>,\n"
+           "  \"resultAssetGuid\": <string>,\n"
            "  \"targetDepth\": <int> (optional, default: -1 for leaf depth),\n"
            "  \"deleteOrigin\": <bool> (optional, default: false)\n"
            "}\n\n"
@@ -54,9 +55,10 @@ std::vector<CADacomb::GUID> ConvertSvoToStlCommand::getRequiredAssets(const Data
 
 void ConvertSvoToStlCommand::setInput(const Polyglot::Node& node)
 {
-    assetGuid    = node["assetGuid"].asString();
-    targetDepth  = node["targetDepth"].asInt();
-    deleteOrigin = node["deleteOrigin"].asBool();
+    assetGuid       = node["assetGuid"].asString();
+    resultAssetGuid = CADacomb::GUID(node["resultAssetGuid"].asString());
+    targetDepth     = node["targetDepth"].asInt();
+    deleteOrigin    = node["deleteOrigin"].asBool();
 }
 
 Polyglot::Node ConvertSvoToStlCommand::execute(Database& database)
@@ -85,6 +87,7 @@ Polyglot::Node ConvertSvoToStlCommand::execute(Database& database)
 
     bar.addProgress(1);
 
+    stlAsset->setId(resultAssetGuid);
     database.getProject().addAsset(stlAsset);
     database.getProject().setAssetTransformation(stlAsset->getId(), assetTransformation);
     createdAsset = stlAsset;

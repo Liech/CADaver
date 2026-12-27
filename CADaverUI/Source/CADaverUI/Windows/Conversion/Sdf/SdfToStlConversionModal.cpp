@@ -89,11 +89,12 @@ void SdfToStlConversionModal::executeConversion()
       [db, guid, resolution, delOrigin]()
       {
           Polyglot::Node command = {
-              {         "type", "ConvertSdfToStl" },
-              {      "version",                 1 },
-              {    "assetGuid",   guid.toString() },
-              {   "resolution",        resolution },
-              { "deleteOrigin",         delOrigin }
+              {            "type",                   "ConvertSdfToStl" },
+              {         "version",                                   1 },
+              { "resultAssetGuid", CADacomb::GUID::random().toString() },
+              {       "assetGuid",                     guid.toString() },
+              {      "resolution",                          resolution },
+              {    "deleteOrigin",                           delOrigin }
           };
           db->executeAsync(command);
       });

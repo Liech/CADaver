@@ -13,6 +13,7 @@ namespace CADacomb::SceneGraph
 }
 
 class GatedDatabase;
+class Windows;
 
 // Renders port pills and modular tooltip parts while managing all internal layout factors and cursor positioning.
 class PortPillRenderer
@@ -23,7 +24,7 @@ class PortPillRenderer
 
     bool         drawPill(const std::string& id, const std::string& iconName, CADacomb::SceneGraph::PortGender gender, bool isAttach, ImU32 bgColor, ImU32 fgColor, bool outlined = false);
     static float computePillWidth(CADacomb::SceneGraph::PortGender gender);
-    static void  handleDragDrop(const std::shared_ptr<CADacomb::SceneGraph::Port>& port, const std::string& modeLabel, GatedDatabase& gatedDatabase);
+    static void  handleDragDrop(const std::shared_ptr<CADacomb::SceneGraph::Port>& port, const std::string& modeLabel, GatedDatabase& gatedDatabase, Windows& windows);
 
     void renderAttachmentBackground(ImU32 color, bool hovered, bool outlined = false) const;
     void renderLinkBackground(ImU32 color, bool hovered, bool outlined = false) const;

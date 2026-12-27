@@ -30,6 +30,7 @@ std::string SimplifyMeshCommand::getDescription() const
            "  \"type\": \"SimplifyMesh\",\n"
            "  \"version\": 1,\n"
            "  \"assetGuid\": <string>,\n"
+           "  \"resultAssetGuid\": <string>,\n"
            "  \"mode\": \"Percent\" | \"TriangleCount\",\n"
            "  \"targetPercent\": <double>,\n"
            "  \"targetTriangleCount\": <size_t>,\n"
@@ -57,6 +58,7 @@ std::vector<CADacomb::GUID> SimplifyMeshCommand::getRequiredAssets(const Databas
 void SimplifyMeshCommand::setInput(const Polyglot::Node& node)
 {
     assetGuid           = node["assetGuid"].asString();
+    resultAssetGuid     = CADacomb::GUID(node["resultAssetGuid"].asString());
     mode                = node["mode"].asString();
     targetPercent       = node["targetPercent"].asDouble();
     targetTriangleCount = static_cast<size_t>(node["targetTriangleCount"].asInt());
@@ -102,6 +104,7 @@ Polyglot::Node SimplifyMeshCommand::execute(Database& database)
 
     bar.addProgress(1);
 
+    resultAsset->setId(resultAssetGuid);
     database.getProject().addAsset(resultAsset);
     database.getProject().setAssetTransformation(resultAsset->getId(), assetTransformation);
     createdAsset = resultAsset;
@@ -182,11 +185,12 @@ TEST_CASE("SimplifyMeshCommand/SimplifyByPercentAndCount")
 
     SimplifyMeshCommand pctCmd;
     pctCmd.setInput(Polyglot::Node({
-      {           "assetGuid", triAsset->getId().toString() },
-      {                "mode",                    "Percent" },
-      {       "targetPercent",                         50.0 },
-      { "targetTriangleCount",                            0 },
-      {        "deleteOrigin",                        false }
+      {           "assetGuid",        triAsset->getId().toString() },
+      {     "resultAssetGuid", CADacomb::GUID::random().toString() },
+      {                "mode",                           "Percent" },
+      {       "targetPercent",                                50.0 },
+      { "targetTriangleCount",                                   0 },
+      {        "deleteOrigin",                               false }
     }));
 
     nlohmann::json pctRes = pctCmd.execute(database).toJson();
@@ -195,11 +199,12 @@ TEST_CASE("SimplifyMeshCommand/SimplifyByPercentAndCount")
 
     SimplifyMeshCommand countCmd;
     countCmd.setInput(Polyglot::Node({
-      {           "assetGuid", triAsset->getId().toString() },
-      {                "mode",              "TriangleCount" },
-      {       "targetPercent",                          0.0 },
-      { "targetTriangleCount",                           60 },
-      {        "deleteOrigin",                        false }
+      {           "assetGuid",        triAsset->getId().toString() },
+      {     "resultAssetGuid", CADacomb::GUID::random().toString() },
+      {                "mode",                     "TriangleCount" },
+      {       "targetPercent",                                 0.0 },
+      { "targetTriangleCount",                                  60 },
+      {        "deleteOrigin",                               false }
     }));
 
     nlohmann::json countRes = countCmd.execute(database).toJson();

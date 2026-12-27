@@ -1,9 +1,12 @@
-﻿clear_res = cadaver({"type": "ClearProject", "version": 1})
+﻿import uuid
+
+clear_res = cadaver({"type": "ClearProject", "version": 1})
 assert clear_res.get("type") == "ClearProject", f"ClearProject failed: {clear_res}"
 
 gen_res = cadaver({
     "type": "GenerateLandscape",
     "version": 1,
+    "assetGuid": str(uuid.uuid4()),
     "assetName": "IntegrationLandscape",
     "dimension": 16,
     "seed": 1337,

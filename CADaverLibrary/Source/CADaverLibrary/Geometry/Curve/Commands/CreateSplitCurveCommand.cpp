@@ -28,6 +28,7 @@ std::string CreateSplitCurveCommand::getDescription() const
            "{\n"
            "  \"type\": \"CreateSplitCurve\",\n"
            "  \"version\": 1,\n"
+           "  \"assetGuid\": <string>,\n"
            "  \"name\": <string>,\n"
            "  \"mode\": \"FixedCount\"|\"Distance\",\n"
            "  \"count\": <size_t>,\n"
@@ -48,15 +49,17 @@ bool CreateSplitCurveCommand::isReadOnly() const
 
 void CreateSplitCurveCommand::setInput(const Polyglot::Node& input)
 {
-    name     = input["name"].asString();
-    mode     = SplitCurveAsset::modeFromString(input["mode"].asString());
-    count    = std::max<size_t>(input["count"].asSize(), 1);
-    distance = std::max(input["distance"].asDouble(), 1e-4);
+    assetGuid = CADacomb::GUID(input["assetGuid"].asString());
+    name      = input["name"].asString();
+    mode      = SplitCurveAsset::modeFromString(input["mode"].asString());
+    count     = std::max<size_t>(input["count"].asSize(), 1);
+    distance  = std::max(input["distance"].asDouble(), 1e-4);
 }
 
 Polyglot::Node CreateSplitCurveCommand::execute(Database& database)
 {
     createdAsset = std::make_shared<SplitCurveAsset>();
+    createdAsset->setId(assetGuid);
     createdAsset->setName(name);
     createdAsset->setSplitMode(mode);
     createdAsset->setCount(count);
@@ -103,10 +106,11 @@ TEST_CASE("CreateSplitCurveCommand/CreatesAndSupportsUndoRedo")
     Database                database;
     CreateSplitCurveCommand cmd;
     cmd.setInput(Polyglot::Node({
-      {     "name",           "SpineSplit" },
-      {     "mode",           "FixedCount" },
-      {    "count", static_cast<size_t>(6) },
-      { "distance",                    1.5 }
+      { "assetGuid", CADacomb::GUID::random().toString() },
+      {      "name",                        "SpineSplit" },
+      {      "mode",                        "FixedCount" },
+      {     "count",              static_cast<size_t>(6) },
+      {  "distance",                                 1.5 }
     }));
 
     nlohmann::json res = cmd.execute(database).toJson();

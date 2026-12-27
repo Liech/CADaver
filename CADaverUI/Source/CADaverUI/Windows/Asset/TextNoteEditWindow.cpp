@@ -72,23 +72,17 @@ void TextNoteEditWindow::render()
 
             if (ImGui::Button("New Note", ImVec2(120.0f, 0.0f)))
             {
-                deferCommand(
-                  {
-                    {    "type", "CreateTextNote" },
-                    { "version",                1 },
-                    {    "name",           "Note" },
-                    {    "text",               "" },
-                    {  "parent",               "" }
-                },
-                  [this](const Polyglot::Node& result)
-                  {
-                      nlohmann::json res = result.toJson();
-                      if (res.at("type").get<std::string>() == "CreateTextNote")
-                      {
-                          currentNoteGuid = CADacomb::GUID(res.at("asset").get<std::string>());
-                          needsSync       = true;
-                      }
-                  });
+                CADacomb::GUID newGuid = CADacomb::GUID::random();
+                enqueueCommand({
+                  {      "type",   "CreateTextNote" },
+                  {   "version",                  1 },
+                  { "assetGuid", newGuid.toString() },
+                  {      "name",             "Note" },
+                  {      "text",                 "" },
+                  {    "parent",                 "" }
+                });
+                currentNoteGuid = newGuid;
+                needsSync       = true;
             }
 
             ImGui::End();
@@ -182,23 +176,17 @@ void TextNoteEditWindow::render()
         ImGui::SameLine();
         if (ImGui::Button("New", ImVec2(90.0f, 0.0f)))
         {
-            deferCommand(
-              {
-                {    "type", "CreateTextNote" },
-                { "version",                1 },
-                {    "name",       "New Note" },
-                {    "text",               "" },
-                {  "parent",               "" }
-            },
-              [this](const Polyglot::Node& result)
-              {
-                  nlohmann::json res = result.toJson();
-                  if (res.at("type").get<std::string>() == "CreateTextNote")
-                  {
-                      currentNoteGuid = CADacomb::GUID(res.at("asset").get<std::string>());
-                      needsSync       = true;
-                  }
-              });
+            CADacomb::GUID newGuid = CADacomb::GUID::random();
+            enqueueCommand({
+              {      "type",   "CreateTextNote" },
+              {   "version",                  1 },
+              { "assetGuid", newGuid.toString() },
+              {      "name",         "New Note" },
+              {      "text",                 "" },
+              {    "parent",                 "" }
+            });
+            currentNoteGuid = newGuid;
+            needsSync       = true;
         }
 
         ImGui::SameLine();

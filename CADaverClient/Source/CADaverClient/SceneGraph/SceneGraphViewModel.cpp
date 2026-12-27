@@ -227,18 +227,20 @@ TEST_CASE("SceneGraphViewModel/RefreshesRootAttachedAndFreeNodes")
 {
     GatedDatabase  gatedDatabase;
     Polyglot::Node cubeRes = gatedDatabase.execute({
-      {      "type", "GenerateCube" },
-      {   "version",              1 },
-      { "assetName",         "cube" }
+      {      "type",                      "GenerateCube" },
+      {   "version",                                   1 },
+      { "assetGuid", CADacomb::GUID::random().toString() },
+      { "assetName",                              "cube" }
     });
     CADacomb::GUID cubeGuid(cubeRes["assetGuid"].asString());
 
     Polyglot::Node noteRes = gatedDatabase.execute({
-      {    "type", "CreateTextNote" },
-      { "version",                1 },
-      {    "name",       "FreeNote" },
-      {    "text",          "Hello" },
-      {  "parent",               "" }
+      {      "type",                    "CreateTextNote" },
+      {   "version",                                   1 },
+      { "assetGuid", CADacomb::GUID::random().toString() },
+      {      "name",                          "FreeNote" },
+      {      "text",                             "Hello" },
+      {    "parent",                                  "" }
     });
     CADacomb::GUID noteGuid(noteRes["asset"].asString());
 
@@ -268,18 +270,20 @@ TEST_CASE("SceneGraphViewModel/AttachedTextNoteIsNotFree")
 {
     GatedDatabase  gatedDatabase;
     Polyglot::Node cubeRes = gatedDatabase.execute({
-      {      "type", "GenerateCube" },
-      {   "version",              1 },
-      { "assetName",         "cube" }
+      {      "type",                      "GenerateCube" },
+      {   "version",                                   1 },
+      { "assetGuid", CADacomb::GUID::random().toString() },
+      { "assetName",                              "cube" }
     });
     CADacomb::GUID cubeGuid(cubeRes["assetGuid"].asString());
 
     Polyglot::Node noteRes = gatedDatabase.execute({
-      {    "type",    "CreateTextNote" },
-      { "version",                   1 },
-      {    "name",              "Note" },
-      {    "text",             "Hello" },
-      {  "parent", cubeGuid.toString() }
+      {      "type",                    "CreateTextNote" },
+      {   "version",                                   1 },
+      { "assetGuid", CADacomb::GUID::random().toString() },
+      {      "name",                              "Note" },
+      {      "text",                             "Hello" },
+      {    "parent",                 cubeGuid.toString() }
     });
     CADacomb::GUID noteGuid(noteRes["asset"].asString());
 
@@ -295,18 +299,20 @@ TEST_CASE("SceneGraphViewModel/LinkedPhysicsResourceIsNotFree")
 {
     GatedDatabase  gatedDatabase;
     Polyglot::Node cubeRes = gatedDatabase.execute({
-      {      "type", "GenerateCube" },
-      {   "version",              1 },
-      { "assetName",         "cube" }
+      {      "type",                      "GenerateCube" },
+      {   "version",                                   1 },
+      { "assetGuid", CADacomb::GUID::random().toString() },
+      { "assetName",                              "cube" }
     });
     CADacomb::GUID cubeGuid(cubeRes["assetGuid"].asString());
 
     Polyglot::Node rbRes = gatedDatabase.execute({
-      {     "type",   "CreateRigidBody" },
-      {  "version",                   1 },
-      {     "name",         "RigidBody" },
-      { "isStatic",               false },
-      {   "target", cubeGuid.toString() }
+      {      "type",                   "CreateRigidBody" },
+      {   "version",                                   1 },
+      { "assetGuid", CADacomb::GUID::random().toString() },
+      {      "name",                         "RigidBody" },
+      {  "isStatic",                               false },
+      {    "target",                 cubeGuid.toString() }
     });
     CADacomb::GUID rbGuid(rbRes["asset"].asString());
 
@@ -321,9 +327,10 @@ TEST_CASE("SceneGraphViewModel/RefreshesFromProjectReadViewWithoutCommands")
 {
     GatedDatabase  gatedDatabase;
     Polyglot::Node cubeRes = gatedDatabase.execute({
-      {      "type", "GenerateCube" },
-      {   "version",              1 },
-      { "assetName",         "cube" }
+      {      "type",                      "GenerateCube" },
+      {   "version",                                   1 },
+      { "assetGuid", CADacomb::GUID::random().toString() },
+      { "assetName",                              "cube" }
     });
     CADacomb::GUID cubeGuid(cubeRes["assetGuid"].asString());
 

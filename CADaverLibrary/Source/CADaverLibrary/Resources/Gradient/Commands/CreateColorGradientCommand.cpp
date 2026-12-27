@@ -27,6 +27,7 @@ std::string CreateColorGradientCommand::getDescription() const
            "{\n"
            "  \"type\": \"CreateColorGradient\",\n"
            "  \"version\": 1,\n"
+           "  \"assetGuid\": <string>,\n"
            "  \"name\": <string>,\n"
            "  \"interpolation\": \"Step\"|\"Linear\"|\"Smoothstep\"|\"Smootherstep\"|\"EaseIn\"|\"EaseOut\"|\"EaseInOut\"|\"MonotoneCubic\"|\"CatmullRom\",\n"
            "  \"colorSpace\": \"LinearRGB\"|\"SRGB\"|\"HSV\"|\"HSL\"|\"Oklab\"|\"Oklch\",\n"
@@ -47,6 +48,7 @@ bool CreateColorGradientCommand::isReadOnly() const
 
 void CreateColorGradientCommand::setInput(const Polyglot::Node& input)
 {
+    assetGuid     = CADacomb::GUID(input["assetGuid"].asString());
     name          = input["name"].asString();
     colorGradient = CADacomb::Interpolation::ColorGradient();
     colorGradient.setInterpolation(GradientAsset::interpolationFromString(input["interpolation"].asString()));
@@ -61,6 +63,7 @@ void CreateColorGradientCommand::setInput(const Polyglot::Node& input)
 Polyglot::Node CreateColorGradientCommand::execute(Database& database)
 {
     createdAsset = std::make_shared<ColorGradientAsset>();
+    createdAsset->setId(assetGuid);
     createdAsset->setName(name);
     createdAsset->setColorGradient(colorGradient);
     database.getProject().addAsset(createdAsset);
@@ -105,7 +108,8 @@ TEST_CASE("CreateColorGradientCommand/CreatesAndSupportsUndoRedo")
     Database                   database;
     CreateColorGradientCommand cmd;
     cmd.setInput(Polyglot::Node({
-      {          "name",                                                                                                                   "HeatMap"                        },
+      {     "assetGuid",                                                                                         CADacomb::GUID::random().toString()                        },
+      {          "name",                                                                                                                                           "HeatMap" },
       { "interpolation",                                                                                                                                            "Linear" },
       {    "colorSpace",                                                                                                                                             "Oklch" },
       {         "stops",

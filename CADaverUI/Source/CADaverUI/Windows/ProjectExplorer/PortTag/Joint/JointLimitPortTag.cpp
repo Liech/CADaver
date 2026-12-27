@@ -3,7 +3,6 @@
 #include "CADacomb/Scene/SceneGraph/Port/Port.h"
 #include "CADacomb/Scene/SceneGraph/Port/PortGender.h"
 #include "Core/Execution/GatedDatabase.h"
-#include "Windows/Asset/Joint/JointLimitEditWindow.h"
 #include "Windows/ProjectExplorer/PortPillRenderer.h"
 #include "Windows/Windows.h"
 
@@ -71,9 +70,9 @@ void JointLimitPortTag::render() const
     }
 }
 
-void JointLimitPortTag::handleDragDrop() const
+void JointLimitPortTag::handleDragDrop(Windows& windows) const
 {
-    PortPillRenderer::handleDragDrop(port, "Link", getGatedDatabase());
+    PortPillRenderer::handleDragDrop(port, "Link", getGatedDatabase(), windows);
 }
 
 bool JointLimitPortTag::hasContextMenu() const
@@ -96,34 +95,24 @@ void JointLimitPortTag::renderContextMenu(Windows& windows) const
     }
     std::string nodeIdStr = ownerRes.at("node").get<std::string>();
 
-    if (ImGui::MenuItem("Add Joint Limit..."))
+    if (ImGui::MenuItem("Add Joint Limit"))
     {
-        nlohmann::json result = getGatedDatabase()
-                                  .execute({
-                                    {          "type", "CreateJointLimit" },
-                                    {       "version",                  1 },
-                                    {          "name",       "JointLimit" },
-                                    {          "axis",         "AngularZ" },
-                                    {      "hardMode",          "Limited" },
-                                    {       "hardMin",               -1.0 },
-                                    {       "hardMax",                1.0 },
-                                    {   "softEnabled",              false },
-                                    {       "softMin",               -0.5 },
-                                    {       "softMax",                0.5 },
-                                    { "softStiffness",               20.0 },
-                                    {   "softDamping",                2.0 },
-                                    {      "friction",                0.0 },
-                                    {        "target",          nodeIdStr }
-        })
-                                  .toJson();
-        if (result.at("type").get<std::string>() == "CreateJointLimit")
-        {
-            windows.open("JointLimitEdit");
-            auto editWindow = std::dynamic_pointer_cast<JointLimitEditWindow>(windows.get("JointLimitEdit"));
-            if (editWindow)
-            {
-                editWindow->setTarget(CADacomb::GUID(result.at("asset").get<std::string>()));
-            }
-        }
+        windows.enqueue({
+          {          "type",                  "CreateJointLimit" },
+          {       "version",                                   1 },
+          {     "assetGuid", CADacomb::GUID::random().toString() },
+          {          "name",                        "JointLimit" },
+          {          "axis",                          "AngularZ" },
+          {      "hardMode",                           "Limited" },
+          {       "hardMin",                                -1.0 },
+          {       "hardMax",                                 1.0 },
+          {   "softEnabled",                               false },
+          {       "softMin",                                -0.5 },
+          {       "softMax",                                 0.5 },
+          { "softStiffness",                                20.0 },
+          {   "softDamping",                                 2.0 },
+          {      "friction",                                 0.0 },
+          {        "target",                           nodeIdStr }
+        });
     }
 }

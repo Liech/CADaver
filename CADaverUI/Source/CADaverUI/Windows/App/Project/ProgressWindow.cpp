@@ -95,7 +95,7 @@ void ProgressWindow::render()
 
                 if (ImGui::Button("Cancel Task", ImVec2(120.0f, 0.0f)))
                 {
-                    getGatedDatabase().execute({
+                    enqueueCommand({
                       {     "type",     "CancelTask" },
                       {  "version",                1 },
                       { "taskGuid", resolvedTaskGuid }

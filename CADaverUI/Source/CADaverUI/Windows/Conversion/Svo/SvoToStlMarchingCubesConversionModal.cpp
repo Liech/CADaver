@@ -98,11 +98,12 @@ void SvoToStlMarchingCubesConversionModal::executeConversion()
       [db, guid, depth, delOrigin]()
       {
           Polyglot::Node command = {
-              {         "type", "ConvertSvoToStlMarchingCubes" },
-              {      "version",                              1 },
-              {    "assetGuid",                guid.toString() },
-              {  "targetDepth",                          depth },
-              { "deleteOrigin",                      delOrigin }
+              {            "type",      "ConvertSvoToStlMarchingCubes" },
+              {         "version",                                   1 },
+              { "resultAssetGuid", CADacomb::GUID::random().toString() },
+              {       "assetGuid",                     guid.toString() },
+              {     "targetDepth",                               depth },
+              {    "deleteOrigin",                           delOrigin }
           };
           db->executeAsync(command);
       });

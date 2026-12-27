@@ -30,6 +30,7 @@ std::string ConvertCadToStlCommand::getDescription() const
            "  \"type\": \"ConvertCadToStl\",\n"
            "  \"version\": 1,\n"
            "  \"assetGuid\": <string>,\n"
+           "  \"resultAssetGuid\": <string>,\n"
            "  \"precision\": <double> (optional, default: 0.1),\n"
            "  \"deleteOrigin\": <bool> (optional, default: false)\n"
            "}\n\n"
@@ -54,9 +55,10 @@ std::vector<CADacomb::GUID> ConvertCadToStlCommand::getRequiredAssets(const Data
 
 void ConvertCadToStlCommand::setInput(const Polyglot::Node& node)
 {
-    assetGuid    = node["assetGuid"].asString();
-    precision    = node["precision"].asDouble();
-    deleteOrigin = node["deleteOrigin"].asBool();
+    assetGuid       = node["assetGuid"].asString();
+    resultAssetGuid = CADacomb::GUID(node["resultAssetGuid"].asString());
+    precision       = node["precision"].asDouble();
+    deleteOrigin    = node["deleteOrigin"].asBool();
 }
 
 Polyglot::Node ConvertCadToStlCommand::execute(Database& database)
@@ -85,6 +87,7 @@ Polyglot::Node ConvertCadToStlCommand::execute(Database& database)
 
     bar.addProgress(1);
 
+    stlAsset->setId(resultAssetGuid);
     database.getProject().addAsset(stlAsset);
     database.getProject().setAssetTransformation(stlAsset->getId(), assetTransformation);
     createdAsset = stlAsset;

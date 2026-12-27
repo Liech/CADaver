@@ -34,6 +34,7 @@ class ConvertStlToCadCommand : public Command
 
   private:
     CADacomb::GUID            assetGuid;
+    CADacomb::GUID            resultAssetGuid;
     double                    stitchTolerance = 1e-4;
     bool                      tryMakeSolid    = true;
     std::shared_ptr<CadAsset> createdAsset;

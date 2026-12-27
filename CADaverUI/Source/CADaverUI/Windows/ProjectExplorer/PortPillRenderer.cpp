@@ -3,6 +3,7 @@
 #include "CADacomb/Scene/SceneGraph/Port/Port.h"
 #include "Core/Execution/GatedDatabase.h"
 #include "Core/Utility/MatrixJson.h"
+#include "Windows/Windows.h"
 
 #include <algorithm>
 #include <glm/glm.hpp>
@@ -50,7 +51,7 @@ bool PortPillRenderer::drawPill(const std::string& id, const std::string& iconNa
     return hovered;
 }
 
-void PortPillRenderer::handleDragDrop(const std::shared_ptr<CADacomb::SceneGraph::Port>& port, const std::string& modeLabel, GatedDatabase& gatedDatabase)
+void PortPillRenderer::handleDragDrop(const std::shared_ptr<CADacomb::SceneGraph::Port>& port, const std::string& modeLabel, GatedDatabase& gatedDatabase, Windows& windows)
 {
     if (!ImGui::BeginDragDropTarget())
     {
@@ -60,7 +61,7 @@ void PortPillRenderer::handleDragDrop(const std::shared_ptr<CADacomb::SceneGraph
     if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload("SCENEGRAPH_NODE"))
     {
         std::string draggedNodeId(static_cast<const char*>(payload->Data));
-        gatedDatabase.execute({
+        windows.enqueue({
           {    "type",      "ConnectNodeToPort" },
           { "version",                        1 },
           {    "port", port->getId().toString() },
@@ -89,7 +90,7 @@ void PortPillRenderer::handleDragDrop(const std::shared_ptr<CADacomb::SceneGraph
                     std::string parentNodeId = ownerRes["node"].asString();
                     if (parentNodeId != draggedNodeId)
                     {
-                        gatedDatabase.execute({
+                        windows.enqueue({
                           {                   "type",                      "ConnectPorts" },
                           {                "version",                                   1 },
                           {                   "mode",                           modeLabel },

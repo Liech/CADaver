@@ -68,9 +68,9 @@ void OriginPortTag::render() const
     }
 }
 
-void OriginPortTag::handleDragDrop() const
+void OriginPortTag::handleDragDrop(Windows& windows) const
 {
-    PortPillRenderer::handleDragDrop(port, "Attach", getGatedDatabase());
+    PortPillRenderer::handleDragDrop(port, "Attach", getGatedDatabase(), windows);
 }
 
 bool OriginPortTag::hasContextMenu() const

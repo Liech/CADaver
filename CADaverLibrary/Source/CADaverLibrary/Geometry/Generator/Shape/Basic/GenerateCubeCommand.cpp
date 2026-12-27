@@ -29,6 +29,7 @@ std::string GenerateCubeCommand::getDescription() const
            "{\n"
            "  \"type\": \"GenerateCube\",\n"
            "  \"version\": 1,\n"
+           "  \"assetGuid\": <string>,\n"
            "  \"assetName\": <string>\n"
            "}\n\n"
            "Output Syntax (JSON):\n"
@@ -46,6 +47,7 @@ bool GenerateCubeCommand::isReadOnly() const
 
 void GenerateCubeCommand::setInput(const Polyglot::Node& node)
 {
+    assetGuid = CADacomb::GUID(node["assetGuid"].asString());
     assetName = node["assetName"].asString();
 }
 
@@ -56,6 +58,7 @@ Polyglot::Node GenerateCubeCommand::execute(Database& database)
     bar.addProgress(1);
 
     auto triAsset = std::make_shared<TriangulationAsset>();
+    triAsset->setId(assetGuid);
     triAsset->setName(assetName);
     triAsset->setTriangulation(std::move(tri));
 

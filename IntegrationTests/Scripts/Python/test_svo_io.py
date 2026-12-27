@@ -1,5 +1,6 @@
 ﻿import os
 import sys
+import uuid
 
 temp_out_path = os.path.abspath("temp_python_svo_test.svo")
 
@@ -11,6 +12,7 @@ assert res.get("type") == "ClearProject", f"ClearProject failed: {res}"
 gen_res = cadaver({
     "type": "GenerateLandscape",
     "version": 1,
+    "assetGuid": str(uuid.uuid4()),
     "assetName": "SourceLandscape",
     "dimension": 8,
     "seed": 1337,
@@ -55,6 +57,7 @@ def load_source(*args):
 cb_load_res = cadaver({
     "type": "LoadAsset",
     "version": 1,
+    "assetGuid": str(uuid.uuid4()),
     "name": "CallbackSvo",
     "assetType": "Voxel1Bit",
     "source": load_source
@@ -81,6 +84,7 @@ assert res.get("type") == "ClearProject"
 file_load_res = cadaver({
     "type": "LoadAsset",
     "version": 1,
+    "assetGuid": str(uuid.uuid4()),
     "name": "FileSvo",
     "assetType": "",
     "source": temp_out_path

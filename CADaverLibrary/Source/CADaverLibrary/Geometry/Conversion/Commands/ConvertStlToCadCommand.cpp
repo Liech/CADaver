@@ -33,6 +33,7 @@ std::string ConvertStlToCadCommand::getDescription() const
            "  \"type\": \"ConvertStlToCad\",\n"
            "  \"version\": 1,\n"
            "  \"assetGuid\": <string>,\n"
+           "  \"resultAssetGuid\": <string>,\n"
            "  \"stitchTolerance\": <number> (optional, default 1e-4),\n"
            "  \"tryMakeSolid\": <bool> (optional, default true)\n"
            "}\n\n"
@@ -58,6 +59,7 @@ std::vector<CADacomb::GUID> ConvertStlToCadCommand::getRequiredAssets(const Data
 void ConvertStlToCadCommand::setInput(const Polyglot::Node& node)
 {
     assetGuid       = CADacomb::GUID(node["assetGuid"].asString());
+    resultAssetGuid = CADacomb::GUID(node["resultAssetGuid"].asString());
     stitchTolerance = node["stitchTolerance"].asDouble();
     tryMakeSolid    = node["tryMakeSolid"].asBool();
 }
@@ -92,6 +94,7 @@ Polyglot::Node ConvertStlToCadCommand::execute(Database& database)
     assetTransformation = triAsset->getWorldTransform();
 
     createdAsset = std::make_shared<CadAsset>();
+    createdAsset->setId(resultAssetGuid);
     createdAsset->setName(triAsset->getName() + "_CAD");
     createdAsset->setCadShape(std::shared_ptr<CADacomb::CAD::Shape>(std::move(shape)));
     project.addAsset(createdAsset);
@@ -147,11 +150,12 @@ TEST_CASE("ConvertStlToCadCommand/CubeToCad")
 
     ConvertStlToCadCommand cmd;
     cmd.setInput(Polyglot::Node(nlohmann::json{
-      {            "type",            "ConvertStlToCad" },
-      {         "version",                            1 },
-      {       "assetGuid", triAsset->getId().toString() },
-      { "stitchTolerance",                         1e-4 },
-      {    "tryMakeSolid",                         true }
+      {            "type",                   "ConvertStlToCad" },
+      {         "version",                                   1 },
+      {       "assetGuid",        triAsset->getId().toString() },
+      { "resultAssetGuid", CADacomb::GUID::random().toString() },
+      { "stitchTolerance",                                1e-4 },
+      {    "tryMakeSolid",                                true }
     }));
 
     nlohmann::json result = cmd.execute(db).toJson();

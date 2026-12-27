@@ -49,6 +49,7 @@ bool GenerateBoxCommand::isReadOnly() const
 
 void GenerateBoxCommand::setInput(const Polyglot::Node& node)
 {
+    assetGuid = CADacomb::GUID(node["assetGuid"].asString());
     assetName = node["assetName"].asString();
     width     = static_cast<float>(node["width"].asDouble());
     depth     = static_cast<float>(node["depth"].asDouble());
@@ -62,6 +63,7 @@ Polyglot::Node GenerateBoxCommand::execute(Database& database)
     bar.addProgress(1);
 
     auto triAsset = std::make_shared<TriangulationAsset>();
+    triAsset->setId(assetGuid);
     triAsset->setName(assetName);
     triAsset->setTriangulation(std::move(tri));
 

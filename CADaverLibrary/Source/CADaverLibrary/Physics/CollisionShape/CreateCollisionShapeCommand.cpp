@@ -28,6 +28,7 @@ std::string CreateCollisionShapeCommand::getDescription() const
            "{\n"
            "  \"type\": \"CreateCollisionShape\",\n"
            "  \"version\": 1,\n"
+           "  \"assetGuid\": <string>,\n"
            "  \"name\": <string>,\n"
            "  \"friction\": <double>,\n"
            "  \"restitution\": <double>\n"
@@ -47,6 +48,7 @@ bool CreateCollisionShapeCommand::isReadOnly() const
 
 void CreateCollisionShapeCommand::setInput(const Polyglot::Node& input)
 {
+    assetGuid   = CADacomb::GUID(input["assetGuid"].asString());
     name        = input["name"].asString();
     friction    = std::max(0.0, input["friction"].asDouble());
     restitution = std::clamp(input["restitution"].asDouble(), 0.0, 1.0);
@@ -55,6 +57,7 @@ void CreateCollisionShapeCommand::setInput(const Polyglot::Node& input)
 Polyglot::Node CreateCollisionShapeCommand::execute(Database& database)
 {
     createdAsset = std::make_shared<CollisionShapeResource>();
+    createdAsset->setId(assetGuid);
     createdAsset->setName(name);
     createdAsset->setFriction(friction);
     createdAsset->setRestitution(restitution);
@@ -100,9 +103,10 @@ TEST_CASE("CreateCollisionShapeCommand/CreatesAndSupportsUndoRedo")
     Database                    database;
     CreateCollisionShapeCommand cmd;
     cmd.setInput(Polyglot::Node({
-      {        "name", "IceCollider" },
-      {    "friction",          0.05 },
-      { "restitution",          0.15 }
+      {   "assetGuid", CADacomb::GUID::random().toString() },
+      {        "name",                       "IceCollider" },
+      {    "friction",                                0.05 },
+      { "restitution",                                0.15 }
     }));
 
     nlohmann::json res = cmd.execute(database).toJson();

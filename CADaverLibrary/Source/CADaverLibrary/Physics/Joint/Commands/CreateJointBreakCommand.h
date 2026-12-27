@@ -29,6 +29,7 @@ class CreateJointBreakCommand : public Command
     size_t getUndoSize() const override;
 
   private:
+    CADacomb::GUID                      assetGuid;
     std::string                         name = "JointBreak";
     CADacomb::Physics::JointBreakConfig breakConfig;
     CADacomb::GUID                      target;

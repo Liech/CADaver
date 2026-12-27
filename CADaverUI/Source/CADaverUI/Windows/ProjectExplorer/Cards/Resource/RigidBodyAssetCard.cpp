@@ -64,7 +64,7 @@ void RigidBodyAssetCard::renderCustomBody(const ProjectReadView& readView)
     std::string checkboxLabel = "Static##RigidBodyStatic_" + getId().toString();
     if (ImGui::Checkbox(checkboxLabel.c_str(), &isStatic))
     {
-        getGatedDatabase().execute({
+        enqueueCardCommand({
           {     "type",  "UpdateRigidBody" },
           {  "version",                  1 },
           {    "asset", getId().toString() },

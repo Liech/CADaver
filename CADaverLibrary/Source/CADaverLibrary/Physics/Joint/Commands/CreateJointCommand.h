@@ -32,6 +32,7 @@ class CreateJointCommand : public Command
   private:
     void attachToParent(Database& database) const;
 
+    CADacomb::GUID                    assetGuid;
     std::string                       name      = "Joint";
     CADacomb::Physics::JointPreset    preset    = CADacomb::Physics::JointPreset::Fixed;
     CADacomb::Physics::JointSwingType swingType = CADacomb::Physics::JointSwingType::Pyramid;

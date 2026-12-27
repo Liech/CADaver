@@ -1,7 +1,5 @@
 ﻿#include "UI/ContextMenu/AssetContextMenuRenderer.h"
 
-#include "Workspace/Selection/SubObjectSelection.h"
-#include "Workspace/Selection/SubObjectSelectionFactory.h"
 #include "Core/Execution/GatedDatabase.h"
 #include "UI/ContextMenu/AssetContextMenu.h"
 #include "UI/ContextMenu/AssetContextMenuFactory.h"
@@ -12,6 +10,8 @@
 #include "UI/Gizmo/CurvePointGizmoController.h"
 #include "Windows/Asset/TextNoteEditWindow.h"
 #include "Windows/Windows.h"
+#include "Workspace/Selection/SubObjectSelection.h"
+#include "Workspace/Selection/SubObjectSelectionFactory.h"
 
 #include <imgui.h>
 
@@ -128,15 +128,17 @@ void AssetContextMenuRenderer::renderMenuContents(GatedDatabase&             gat
 
     if (ImGui::MenuItem("Add Note..."))
     {
-        nlohmann::json result = gatedDatabase
-                                  .execute({
-                                    {    "type",     "CreateTextNote" },
-                                    { "version",                    1 },
-                                    {    "name",               "Note" },
-                                    {    "text",                   "" },
-                                    {  "parent", assetGuid.toString() }
+        nlohmann::json result =
+          gatedDatabase
+            .execute({
+              {      "type",                    "CreateTextNote" },
+              {   "version",                                   1 },
+              { "assetGuid", CADacomb::GUID::random().toString() },
+              {      "name",                              "Note" },
+              {      "text",                                  "" },
+              {    "parent",                assetGuid.toString() }
         })
-                                  .toJson();
+            .toJson();
         if (result.at("type").get<std::string>() == "CreateTextNote")
         {
             windows.open("TextNoteEdit");

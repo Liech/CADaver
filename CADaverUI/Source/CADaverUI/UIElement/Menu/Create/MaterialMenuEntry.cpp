@@ -29,11 +29,12 @@ void MaterialMenuEntry::click()
 {
     nlohmann::json res = gatedDatabase
                            .execute({
-                             {    "type", "CreateMaterial" },
-                             { "version", 1 },
-                             {    "name", "Material" },
-                             {   "color", std::vector<Polyglot::Node>{ 0.75f, 0.78f, 0.82f } },
-                             {   "index", 1 }
+                             {      "type",                                   "CreateMaterial" },
+                             {   "version",                                                  1 },
+                             { "assetGuid",                CADacomb::GUID::random().toString() },
+                             {      "name",                                         "Material" },
+                             {     "color", std::vector<Polyglot::Node>{ 0.75f, 0.78f, 0.82f } },
+                             {     "index",                                                  1 }
     })
                            .toJson();
 
@@ -68,8 +69,8 @@ TEST_CASE("MaterialMenuEntry/TypeAndClick")
     REQUIRE(windows.getOpen().count("MaterialEdit") == 1);
 
     nlohmann::json countRes = db.execute({
-                                  {    "type", "GetAssetCount" },
-                                  { "version",               1 }
+                                           {    "type", "GetAssetCount" },
+                                           { "version",               1 }
     })
                                 .toJson();
     REQUIRE(countRes.at("count").get<size_t>() == 1);

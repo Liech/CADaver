@@ -89,7 +89,7 @@ void SceneTreeRenderer::render(const ProjectReadView& readView, GatedDatabase& g
         float  dropW = avail.x > 40.0f ? avail.x : 40.0f;
         float  dropH = avail.y > 32.0f ? avail.y : 32.0f;
         ImGui::InvisibleButton("##SceneDropZoneTail", ImVec2(dropW, dropH));
-        handleDetachDropTarget(readView, gatedDatabase, model);
+        handleDetachDropTarget(readView, gatedDatabase, windows, model);
     }
 }
 
@@ -440,7 +440,7 @@ void SceneTreeRenderer::handleSceneHeaderDropTarget(const ProjectReadView& readV
     ImGui::EndDragDropTarget();
 }
 
-void SceneTreeRenderer::detachNode(const ProjectReadView& readView, GatedDatabase& gatedDatabase, const SceneGraphViewModel& model, const CADacomb::GUID& nodeId) const
+void SceneTreeRenderer::detachNode(const ProjectReadView& readView, GatedDatabase& gatedDatabase, Windows& windows, const SceneGraphViewModel& model, const CADacomb::GUID& nodeId) const
 {
     CADacomb::GUID existingAttach = model.findParentAttachment(nodeId);
     if (!existingAttach.isEmpty())
@@ -452,22 +452,13 @@ void SceneTreeRenderer::detachNode(const ProjectReadView& readView, GatedDatabas
                 const Asset* rootAsset = readView.tryGetAsset(model.getRootNode());
                 if (conn.getParent() != model.getRootNode() && rootAsset && !rootAsset->getPorts().empty() && rootAsset->getPorts()[0])
                 {
-                    std::string    rootPortId = rootAsset->getPorts()[0]->getId().toString();
-                    Polyglot::Node attachRes  = gatedDatabase.execute({
-                      {    "type", "ConnectNodeToPort" },
-                      { "version",                   1 },
-                      {    "port",          rootPortId },
-                      {    "node",   nodeId.toString() },
-                      {    "mode",            "Attach" }
+                    windows.enqueue({
+                      {    "type",                          "ConnectNodeToPort" },
+                      { "version",                                            1 },
+                      {    "port", rootAsset->getPorts()[0]->getId().toString() },
+                      {    "node",                            nodeId.toString() },
+                      {    "mode",                                     "Attach" }
                     });
-                    if (!attachRes.contains("type") || attachRes["type"].asString() != "ConnectNodeToPort")
-                    {
-                        gatedDatabase.execute({
-                          {       "type",               "DisconnectPorts" },
-                          {    "version",                               1 },
-                          { "connection", conn.getConnection().toString() }
-                        });
-                    }
                 }
                 return;
             }
@@ -479,7 +470,7 @@ void SceneTreeRenderer::detachNode(const ProjectReadView& readView, GatedDatabas
     {
         if (conn.getMode() == CADacomb::SceneGraph::ConnectionMode::Link && conn.getChild() == nodeId)
         {
-            gatedDatabase.execute({
+            windows.enqueue({
               {       "type",               "DisconnectPorts" },
               {    "version",                               1 },
               { "connection", conn.getConnection().toString() }
@@ -488,7 +479,7 @@ void SceneTreeRenderer::detachNode(const ProjectReadView& readView, GatedDatabas
     }
 }
 
-void SceneTreeRenderer::handleDetachDropTarget(const ProjectReadView& readView, GatedDatabase& gatedDatabase, const SceneGraphViewModel& model)
+void SceneTreeRenderer::handleDetachDropTarget(const ProjectReadView& readView, GatedDatabase& gatedDatabase, Windows& windows, const SceneGraphViewModel& model)
 {
     if (!ImGui::BeginDragDropTarget())
     {
@@ -498,7 +489,7 @@ void SceneTreeRenderer::handleDetachDropTarget(const ProjectReadView& readView, 
     if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload("SCENEGRAPH_NODE"))
     {
         CADacomb::GUID draggedId(std::string(static_cast<const char*>(payload->Data)));
-        detachNode(readView, gatedDatabase, model, draggedId);
+        detachNode(readView, gatedDatabase, windows, model, draggedId);
     }
 
     if (const ImGuiPayload* portPayload = ImGui::AcceptDragDropPayload("SCENEGRAPH_PORT"))
@@ -508,7 +499,7 @@ void SceneTreeRenderer::handleDetachDropTarget(const ProjectReadView& readView, 
         if (sep != std::string::npos)
         {
             CADacomb::GUID draggedNodeId(raw.substr(0, sep));
-            detachNode(readView, gatedDatabase, model, draggedNodeId);
+            detachNode(readView, gatedDatabase, windows, model, draggedNodeId);
         }
     }
 

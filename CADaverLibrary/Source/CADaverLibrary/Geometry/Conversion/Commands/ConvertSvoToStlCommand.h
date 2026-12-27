@@ -32,6 +32,7 @@ class ConvertSvoToStlCommand : public Command
 
   private:
     CADacomb::GUID         assetGuid;
+    CADacomb::GUID         resultAssetGuid;
     std::shared_ptr<Asset> originAsset;
     std::shared_ptr<Asset> createdAsset;
     glm::dmat4             assetTransformation{ 1.0 };

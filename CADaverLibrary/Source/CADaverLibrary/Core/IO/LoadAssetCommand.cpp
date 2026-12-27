@@ -34,6 +34,7 @@ std::string LoadAssetCommand::getDescription() const
            "{\n"
            "  \"type\": \"LoadAsset\",\n"
            "  \"version\": 1,\n"
+           "  \"assetGuid\": \"<string>\",\n"
            "  \"name\": \"<string>\",\n"
            "  \"assetType\": \"Cad\" | \"Triangulation\" | \"Voxel\" (optional if inferrable from file extension),\n"
            "  \"source\": <callback or string>\n"
@@ -55,6 +56,7 @@ bool LoadAssetCommand::isReadOnly() const
 
 void LoadAssetCommand::setInput(const Polyglot::Node& node)
 {
+    assetGuid = CADacomb::GUID(node["assetGuid"].asString());
     name      = node["name"].asString();
     source    = node["source"];
     assetType = node["assetType"].asString();
@@ -78,6 +80,7 @@ Polyglot::Node LoadAssetCommand::execute(Database& database)
 
     createdAssets                  = std::move(loadedBundle);
     std::shared_ptr<Asset> primary = createdAssets.front();
+    primary->setId(assetGuid);
 
     for (const std::shared_ptr<Asset>& asset : createdAssets)
     {
@@ -195,9 +198,10 @@ TEST_CASE("LoadAssetCommand/TypeAndVersion")
 {
     LoadAssetCommand cmd;
     cmd.setInput(Polyglot::Node({
-      {      "name",          "Mesh" },
-      { "assetType", "Triangulation" },
-      {    "source",      "mesh.stl" }
+      { "assetGuid", CADacomb::GUID::random().toString() },
+      {      "name",                              "Mesh" },
+      { "assetType",                     "Triangulation" },
+      {    "source",                          "mesh.stl" }
     }));
     CHECK(cmd.getType() == "LoadAsset");
     CHECK(cmd.getVersion() == 1);

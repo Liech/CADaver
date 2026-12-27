@@ -3,8 +3,6 @@
 #include "CADacomb/Scene/SceneGraph/Port/FixedPort.h"
 #include "CADacomb/Scene/SceneGraph/Port/PortGender.h"
 #include "Core/Execution/GatedDatabase.h"
-#include "Windows/Asset/Joint/JointEditWindow.h"
-#include "Windows/Asset/TextNoteEditWindow.h"
 #include "Windows/ProjectExplorer/PortPillRenderer.h"
 #include "Windows/Windows.h"
 
@@ -71,9 +69,9 @@ void FixedPortTag::render() const
     }
 }
 
-void FixedPortTag::handleDragDrop() const
+void FixedPortTag::handleDragDrop(Windows& windows) const
 {
-    PortPillRenderer::handleDragDrop(port, "Attach", getGatedDatabase());
+    PortPillRenderer::handleDragDrop(port, "Attach", getGatedDatabase(), windows);
 }
 
 bool FixedPortTag::hasContextMenu() const
@@ -98,56 +96,37 @@ void FixedPortTag::renderContextMenu(Windows& windows) const
 
     if (ImGui::MenuItem("Add Node"))
     {
-        getGatedDatabase().execute({
-          {    "type",      "CreateNode" },
-          { "version",                 1 },
-          {    "name",            "Node" },
-          {  "parent", nodeId.toString() }
+        windows.enqueue({
+          {      "type",                        "CreateNode" },
+          {   "version",                                   1 },
+          { "assetGuid", CADacomb::GUID::random().toString() },
+          {      "name",                              "Node" },
+          {    "parent",                   nodeId.toString() }
         });
     }
 
-    if (ImGui::MenuItem("Add Note..."))
+    if (ImGui::MenuItem("Add Note"))
     {
-        nlohmann::json result = getGatedDatabase()
-                                  .execute({
-                                    {    "type",  "CreateTextNote" },
-                                    { "version",                 1 },
-                                    {    "name",            "Note" },
-                                    {    "text",                "" },
-                                    {  "parent", nodeId.toString() }
-        })
-                                  .toJson();
-        if (result.at("type").get<std::string>() == "CreateTextNote")
-        {
-            windows.open("TextNoteEdit");
-            auto editWindow = std::dynamic_pointer_cast<TextNoteEditWindow>(windows.get("TextNoteEdit"));
-            if (editWindow)
-            {
-                editWindow->setTarget(CADacomb::GUID(result.at("asset").get<std::string>()));
-            }
-        }
+        windows.enqueue({
+          {      "type",                    "CreateTextNote" },
+          {   "version",                                   1 },
+          { "assetGuid", CADacomb::GUID::random().toString() },
+          {      "name",                              "Note" },
+          {      "text",                                  "" },
+          {    "parent",                   nodeId.toString() }
+        });
     }
 
-    if (ImGui::MenuItem("Add Joint..."))
+    if (ImGui::MenuItem("Add Joint"))
     {
-        nlohmann::json result = getGatedDatabase()
-                                  .execute({
-                                    {      "type",     "CreateJoint" },
-                                    {   "version",                 1 },
-                                    {      "name",           "Joint" },
-                                    {    "preset",           "Hinge" },
-                                    { "swingType",         "Pyramid" },
-                                    {    "parent", nodeId.toString() }
-        })
-                                  .toJson();
-        if (result.at("type").get<std::string>() == "CreateJoint")
-        {
-            windows.open("JointEdit");
-            auto editWindow = std::dynamic_pointer_cast<JointEditWindow>(windows.get("JointEdit"));
-            if (editWindow)
-            {
-                editWindow->setTarget(CADacomb::GUID(result.at("asset").get<std::string>()));
-            }
-        }
+        windows.enqueue({
+          {      "type",                       "CreateJoint" },
+          {   "version",                                   1 },
+          { "assetGuid", CADacomb::GUID::random().toString() },
+          {      "name",                             "Joint" },
+          {    "preset",                             "Hinge" },
+          { "swingType",                           "Pyramid" },
+          {    "parent",                   nodeId.toString() }
+        });
     }
 }

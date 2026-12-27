@@ -1,5 +1,6 @@
 ﻿#pragma once
 
+#include "CADacomb/Core/Util/GUID.h"
 #include "Core/Execution/Command.h"
 
 #include <memory>
@@ -28,6 +29,7 @@ class CreateRigidBodyCommand : public Command
     virtual size_t getUndoSize() const override;
 
   private:
+    CADacomb::GUID                  assetGuid;
     std::string                     name;
     bool                            isStatic = false;
     std::shared_ptr<RigidBodyAsset> createdAsset;

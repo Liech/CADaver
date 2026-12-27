@@ -26,7 +26,7 @@ class SceneTreeRenderer
     virtual ~SceneTreeRenderer();
 
     void render(const ProjectReadView& readView, GatedDatabase& gatedDatabase, Windows& windows, const SceneGraphViewModel& model);
-    void detachNode(const ProjectReadView& readView, GatedDatabase& gatedDatabase, const SceneGraphViewModel& model, const CADacomb::GUID& nodeId) const;
+    void detachNode(const ProjectReadView& readView, GatedDatabase& gatedDatabase, Windows& windows, const SceneGraphViewModel& model, const CADacomb::GUID& nodeId) const;
 
     const std::string& getFilter() const;
     void               setFilter(const std::string& filter);
@@ -44,7 +44,7 @@ class SceneTreeRenderer
                               std::unordered_set<size_t>& renderedNodes);
     void       renderDuplicateIndicators() const;
     void       handleSceneHeaderDropTarget(const ProjectReadView& readView, GatedDatabase& gatedDatabase, Windows& windows, const SceneGraphViewModel& model);
-    void       handleDetachDropTarget(const ProjectReadView& readView, GatedDatabase& gatedDatabase, const SceneGraphViewModel& model);
+    void       handleDetachDropTarget(const ProjectReadView& readView, GatedDatabase& gatedDatabase, Windows& windows, const SceneGraphViewModel& model);
     bool       matchesFilterRecursive(const ProjectReadView& readView, const SceneGraphViewModel& model, size_t nodeIndex, std::unordered_set<size_t>& visited) const;
     bool       matchesFilter(const ProjectReadView& readView, const CADacomb::GUID& nodeId) const;
 

@@ -26,6 +26,7 @@ std::string CreateGradientCommand::getDescription() const
            "{\n"
            "  \"type\": \"CreateGradient\",\n"
            "  \"version\": 1,\n"
+           "  \"assetGuid\": <string>,\n"
            "  \"name\": <string>,\n"
            "  \"interpolation\": \"Step\"|\"Linear\"|\"Smoothstep\"|\"Smootherstep\"|\"EaseIn\"|\"EaseOut\"|\"EaseInOut\"|\"MonotoneCubic\"|\"CatmullRom\",\n"
            "  \"stops\": [ {\"position\": <double>, \"value\": <double>}, ... ]\n"
@@ -45,8 +46,9 @@ bool CreateGradientCommand::isReadOnly() const
 
 void CreateGradientCommand::setInput(const Polyglot::Node& input)
 {
-    name     = input["name"].asString();
-    gradient = CADacomb::Interpolation::Gradient();
+    assetGuid = CADacomb::GUID(input["assetGuid"].asString());
+    name      = input["name"].asString();
+    gradient  = CADacomb::Interpolation::Gradient();
     gradient.setInterpolation(GradientAsset::interpolationFromString(input["interpolation"].asString()));
 
     for (const Polyglot::Node& entry : input["stops"].asArray())
@@ -58,6 +60,7 @@ void CreateGradientCommand::setInput(const Polyglot::Node& input)
 Polyglot::Node CreateGradientCommand::execute(Database& database)
 {
     createdAsset = std::make_shared<GradientAsset>();
+    createdAsset->setId(assetGuid);
     createdAsset->setName(name);
     createdAsset->setGradient(gradient);
     database.getProject().addAsset(createdAsset);
@@ -102,6 +105,7 @@ TEST_CASE("CreateGradientCommand/CreatesAndSupportsUndoRedo")
     Database              database;
     CreateGradientCommand cmd;
     cmd.setInput(Polyglot::Node({
+      {     "assetGuid",                                                                                                                 CADacomb::GUID::random().toString() },
       {          "name",                                                                                                                                       "SpineLength" },
       { "interpolation",                                                                                                                                        "Smoothstep" },
       {         "stops", std::vector<Polyglot::Node>{ Polyglot::Node({ { "position", 0.0 }, { "value", 0.2 } }), Polyglot::Node({ { "position", 1.0 }, { "value", 0.8 } }) } }

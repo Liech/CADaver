@@ -30,6 +30,7 @@ class CreateSplitCurveCommand : public Command
     virtual size_t getUndoSize() const override;
 
   private:
+    CADacomb::GUID                   assetGuid;
     std::string                      name;
     CADacomb::CAD::CurveSplitMode    mode     = CADacomb::CAD::CurveSplitMode::FixedCount;
     size_t                           count    = 8;

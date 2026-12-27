@@ -329,21 +329,23 @@ void FunctionAssetGeneratorWindow::startGenerate()
           if (target == FunctionAssetTargetType::Sdf)
           {
               Polyglot::Node command = {
-                  {      "type",       "GenerateFunctionSdf" },
-                  {   "version",                           1 },
-                  { "assetName",                        name },
-                  {   "formula", Polyglot::Node(formulaJson) }
+                  {      "type",               "GenerateFunctionSdf" },
+                  {   "version",                                   1 },
+                  { "assetGuid", CADacomb::GUID::random().toString() },
+                  { "assetName",                                name },
+                  {   "formula",         Polyglot::Node(formulaJson) }
               };
               db->executeAsync(command);
               return;
           }
 
           Polyglot::Node command = {
-              {      "type",       "GenerateFunctionSvo" },
-              {   "version",                           1 },
-              { "assetName",                        name },
-              { "dimension",                         dim },
-              {   "formula", Polyglot::Node(formulaJson) }
+              {      "type",               "GenerateFunctionSvo" },
+              {   "version",                                   1 },
+              { "assetGuid", CADacomb::GUID::random().toString() },
+              { "assetName",                                name },
+              { "dimension",                                 dim },
+              {   "formula",         Polyglot::Node(formulaJson) }
           };
           db->executeAsync(command);
       });

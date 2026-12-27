@@ -26,6 +26,7 @@ std::string CreateCurveAssetCommand::getDescription() const
            "{\n"
            "  \"type\": \"CreateCurveAsset\",\n"
            "  \"version\": 1,\n"
+           "  \"assetGuid\": <string>,\n"
            "  \"name\": <string>,\n"
            "  \"curveKind\": \"Line\" | \"Polyline\" | \"Rectangle\" | \"Circle\" | \"Spline\",\n"
            "  \"controlPoints\": [[x, y, z], ...],\n"
@@ -47,6 +48,7 @@ bool CreateCurveAssetCommand::isReadOnly() const
 
 void CreateCurveAssetCommand::setInput(const Polyglot::Node& node)
 {
+    assetGuid   = CADacomb::GUID(node["assetGuid"].asString());
     name        = node["name"].asString();
     curveKind   = CurveAsset::KindFromString(node["curveKind"].asString());
     closed      = node["closed"].asBool();
@@ -68,6 +70,7 @@ Polyglot::Node CreateCurveAssetCommand::execute(Database& database)
     }
 
     createdAsset = std::make_shared<CurveAsset>();
+    createdAsset->setId(assetGuid);
     createdAsset->setName(name.empty() ? CurveAsset::KindToString(curveKind) : name);
     createdAsset->setCurveData(curveKind, controlPoints, closed, interpolate);
     createdGuid = createdAsset->getId();
@@ -116,6 +119,7 @@ TEST_CASE("CreateCurveAssetCommand/CreateUndoRedo")
     Database                database;
     CreateCurveAssetCommand cmd;
     cmd.setInput(Polyglot::Node({
+      {     "assetGuid",                                            CADacomb::GUID::random().toString() },
       {          "name",                                                                   "TestSpline" },
       {     "curveKind",                                                                       "Spline" },
       { "controlPoints", { { 0.0, 0.0, 0.0 }, { 1.0, 2.0, 1.0 }, { 3.0, 1.0, 2.0 }, { 4.0, 0.0, 3.0 } } },

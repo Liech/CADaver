@@ -34,6 +34,7 @@ class ConvertClusteringToCadCommand : public Command
 
   private:
     CADacomb::GUID            assetGuid;
+    CADacomb::GUID            resultAssetGuid;
     CADacomb::GUID            componentGuid;
     double                    planarityTolerance        = 1e-3;
     double                    boundarySimplifyTolerance = 1e-4;

@@ -51,6 +51,7 @@ bool GenerateSphereCommand::isReadOnly() const
 
 void GenerateSphereCommand::setInput(const Polyglot::Node& node)
 {
+    assetGuid = CADacomb::GUID(node["assetGuid"].asString());
     assetName = node["assetName"].asString();
     segments  = static_cast<size_t>(std::max(3, node["segments"].asInt()));
     rings     = static_cast<size_t>(std::max(2, node["rings"].asInt()));
@@ -64,6 +65,7 @@ Polyglot::Node GenerateSphereCommand::execute(Database& database)
     bar.addProgress(1);
 
     auto triAsset = std::make_shared<TriangulationAsset>();
+    triAsset->setId(assetGuid);
     triAsset->setName(assetName);
     triAsset->setTriangulation(std::move(tri));
 

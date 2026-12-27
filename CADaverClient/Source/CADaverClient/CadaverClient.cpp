@@ -66,9 +66,10 @@ TEST_CASE("CadaverClient/EnqueuesAndProcessesCommandsWithReadView")
 {
     CadaverClient client;
     client.getCommandQueue().enqueue({
-      {      "type", "GenerateCube" },
-      {   "version",              1 },
-      { "assetName",   "QueuedCube" }
+      {      "type",                      "GenerateCube" },
+      {   "version",                                   1 },
+      { "assetGuid", CADacomb::GUID::random().toString() },
+      { "assetName",                        "QueuedCube" }
     });
     CHECK(client.getCommandQueue().getPendingCount() == 1u);
 

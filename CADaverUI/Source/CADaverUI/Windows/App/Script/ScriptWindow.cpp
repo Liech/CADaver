@@ -1,5 +1,7 @@
 ﻿#include "Windows/App/Script/ScriptWindow.h"
 
+#include "CADaverClient/Execution/Defer.h"
+
 #include "Core/Execution/GatedDatabase.h"
 #include "Core/Execution/ScriptBridge.h"
 #include "Polyglot/Lua/LuaEngine.h"
@@ -138,7 +140,14 @@ void ScriptWindow::renderControls()
     ImGui::SameLine();
     if (ImGui::Button("Run", ImVec2(80.0f, 0.0f)))
     {
-        runScript();
+        if (hasDefer())
+        {
+            getDefer().defer([this]() { runScript(); });
+        }
+        else
+        {
+            runScript();
+        }
     }
 
     ImGui::SameLine();

@@ -112,15 +112,16 @@ void ClusterByNormalWindow::executeCluster()
       [db, selectedGuid, neighborActive, neighborAngleDegrees, overallActive, overallAngleDegrees, noHoles]()
       {
           Polyglot::Node command = {
-              {                    "type",       "ClusterByNormal" },
-              {                 "version",                       1 },
-              {               "assetGuid", selectedGuid.toString() },
-              { "neighborThresholdActive",          neighborActive },
-              {       "neighborThreshold",    neighborAngleDegrees },
-              {  "overallThresholdActive",           overallActive },
-              {        "overallThreshold",     overallAngleDegrees },
-              {            "withoutHoles",                 noHoles },
-              {                    "name",       "Normal Clusters" }
+              {                    "type",                   "ClusterByNormal" },
+              {                 "version",                                   1 },
+              {         "resultAssetGuid", CADacomb::GUID::random().toString() },
+              {               "assetGuid",             selectedGuid.toString() },
+              { "neighborThresholdActive",                      neighborActive },
+              {       "neighborThreshold",                neighborAngleDegrees },
+              {  "overallThresholdActive",                       overallActive },
+              {        "overallThreshold",                 overallAngleDegrees },
+              {            "withoutHoles",                             noHoles },
+              {                    "name",                   "Normal Clusters" }
           };
           db->executeAsync(command);
       });

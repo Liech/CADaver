@@ -28,6 +28,7 @@ class CreateCollisionShapeCommand : public Command
     virtual size_t getUndoSize() const override;
 
   private:
+    CADacomb::GUID                          assetGuid;
     std::string                             name;
     double                                  friction    = 0.2;
     double                                  restitution = 0.0;

@@ -297,6 +297,7 @@ void CurveDrawController::commitCurve(GatedDatabase& gatedDatabase, Defer& defer
     Polyglot::Node createCmd = {
         {          "type",                  "CreateCurveAsset" },
         {       "version",                                   1 },
+        {     "assetGuid", CADacomb::GUID::random().toString() },
         {          "name", CurveAsset::KindToString(curveKind) },
         {     "curveKind", CurveAsset::KindToString(curveKind) },
         { "controlPoints",                             ptsJson },

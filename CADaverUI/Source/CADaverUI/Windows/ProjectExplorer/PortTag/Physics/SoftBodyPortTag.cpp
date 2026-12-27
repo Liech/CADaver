@@ -3,7 +3,6 @@
 #include "CADacomb/Scene/SceneGraph/Port/Port.h"
 #include "CADacomb/Scene/SceneGraph/Port/PortGender.h"
 #include "Core/Execution/GatedDatabase.h"
-#include "Windows/Asset/SoftBodyEditWindow.h"
 #include "Windows/ProjectExplorer/PortPillRenderer.h"
 #include "Windows/Windows.h"
 
@@ -70,9 +69,9 @@ void SoftBodyPortTag::render() const
     }
 }
 
-void SoftBodyPortTag::handleDragDrop() const
+void SoftBodyPortTag::handleDragDrop(Windows& windows) const
 {
-    PortPillRenderer::handleDragDrop(port, "Link", getGatedDatabase());
+    PortPillRenderer::handleDragDrop(port, "Link", getGatedDatabase(), windows);
 }
 
 bool SoftBodyPortTag::hasContextMenu() const
@@ -95,35 +94,25 @@ void SoftBodyPortTag::renderContextMenu(Windows& windows) const
     }
     CADacomb::GUID nodeId(ownerRes.at("node").get<std::string>());
 
-    if (ImGui::MenuItem("Add SoftBody..."))
+    if (ImGui::MenuItem("Add SoftBody"))
     {
-        nlohmann::json result = getGatedDatabase()
-                                  .execute({
-                                    {               "type",  "CreateSoftBody" },
-                                    {            "version",                 1 },
-                                    {               "name",        "SoftBody" },
-                                    {               "mode",      "Volumetric" },
-                                    {               "mass",               1.0 },
-                                    {           "pressure",            2000.0 },
-                                    {     "edgeCompliance",            0.0001 },
-                                    {     "bendCompliance",             0.001 },
-                                    {   "volumeCompliance",            0.0002 },
-                                    { "internalResolution",                 5 },
-                                    {            "damping",              0.25 },
-                                    {           "friction",               0.4 },
-                                    {        "restitution",               0.0 },
-                                    {   "solverIterations",                12 },
-                                    {             "target", nodeId.toString() }
-        })
-                                  .toJson();
-        if (result.at("type").get<std::string>() == "CreateSoftBody")
-        {
-            windows.open("SoftBodyEdit");
-            auto editWindow = std::dynamic_pointer_cast<SoftBodyEditWindow>(windows.get("SoftBodyEdit"));
-            if (editWindow)
-            {
-                editWindow->setTarget(CADacomb::GUID(result.at("asset").get<std::string>()));
-            }
-        }
+        windows.enqueue({
+          {               "type",                    "CreateSoftBody" },
+          {            "version",                                   1 },
+          {          "assetGuid", CADacomb::GUID::random().toString() },
+          {               "name",                          "SoftBody" },
+          {               "mode",                        "Volumetric" },
+          {               "mass",                                 1.0 },
+          {           "pressure",                              2000.0 },
+          {     "edgeCompliance",                              0.0001 },
+          {     "bendCompliance",                               0.001 },
+          {   "volumeCompliance",                              0.0002 },
+          { "internalResolution",                                   5 },
+          {            "damping",                                0.25 },
+          {           "friction",                                 0.4 },
+          {        "restitution",                                 0.0 },
+          {   "solverIterations",                                  12 },
+          {             "target",                   nodeId.toString() }
+        });
     }
 }

@@ -1,5 +1,6 @@
 ﻿import os
 import sys
+import uuid
 
 step_path = os.path.abspath(os.path.join("IntegrationTestData", "cube.step"))
 if not os.path.exists(step_path):
@@ -14,6 +15,7 @@ assert res.get("type") == "ClearProject", f"ClearProject failed: {res}"
 load_res = cadaver({
     "type": "LoadAsset",
     "version": 1,
+    "assetGuid": str(uuid.uuid4()),
     "name": "FileStep",
     "assetType": "",
     "source": step_path
@@ -48,6 +50,7 @@ def load_source(*args):
 cb_load_res = cadaver({
     "type": "LoadAsset",
     "version": 1,
+    "assetGuid": str(uuid.uuid4()),
     "name": "CallbackStep",
     "assetType": "Cad",
     "source": load_source
@@ -74,6 +77,7 @@ assert res.get("type") == "ClearProject"
 file_load_res = cadaver({
     "type": "LoadAsset",
     "version": 1,
+    "assetGuid": str(uuid.uuid4()),
     "name": "SavedFileStep",
     "assetType": "",
     "source": temp_out_path

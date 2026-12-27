@@ -33,7 +33,7 @@ class PortTag
     size_t                                       getConnections() const;
 
     virtual void render() const                            = 0;
-    virtual void handleDragDrop() const                    = 0;
+    virtual void handleDragDrop(Windows& windows) const    = 0;
     virtual bool hasContextMenu() const                    = 0;
     virtual void renderContextMenu(Windows& windows) const = 0;
 

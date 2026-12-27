@@ -92,24 +92,18 @@ void CollisionShapeEditWindow::commitCollisionShape()
 
 void CollisionShapeEditWindow::createDefaultCollisionShape()
 {
-    deferCommand(
-      {
-        {        "type", "CreateCollisionShape" },
-        {     "version",                      1 },
-        {        "name",      "Collision Shape" },
-        {    "friction",                    0.2 },
-        { "restitution",                    0.0 }
-    },
-      [this](const Polyglot::Node& result)
-      {
-          nlohmann::json res = result.toJson();
-          if (res.value("type", std::string()) == "CreateCollisionShape" && res.contains("asset"))
-          {
-              currentAssetGuid = CADacomb::GUID(res.at("asset").get<std::string>());
-              cachedRevision   = std::numeric_limits<size_t>::max();
-              needsSync        = true;
-          }
-      });
+    CADacomb::GUID newGuid = CADacomb::GUID::random();
+    enqueueCommand({
+      {        "type", "CreateCollisionShape" },
+      {     "version",                      1 },
+      {   "assetGuid",     newGuid.toString() },
+      {        "name",      "Collision Shape" },
+      {    "friction",                    0.2 },
+      { "restitution",                    0.0 }
+    });
+    currentAssetGuid = newGuid;
+    cachedRevision   = std::numeric_limits<size_t>::max();
+    needsSync        = true;
 }
 
 void CollisionShapeEditWindow::render()

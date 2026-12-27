@@ -29,6 +29,7 @@ std::string CreateBoxRegionCommand::getDescription() const
            "{\n"
            "  \"type\": \"CreateBoxRegion\",\n"
            "  \"version\": 1,\n"
+           "  \"assetGuid\": <string>,\n"
            "  \"name\": <string>,\n"
            "  \"min\": [<double>, <double>, <double>],\n"
            "  \"max\": [<double>, <double>, <double>]\n"
@@ -48,6 +49,7 @@ bool CreateBoxRegionCommand::isReadOnly() const
 
 void CreateBoxRegionCommand::setInput(const Polyglot::Node& input)
 {
+    assetGuid                                = CADacomb::GUID(input["assetGuid"].asString());
     name                                     = input["name"].asString();
     const std::vector<Polyglot::Node>& minPt = input["min"].asArray();
     const std::vector<Polyglot::Node>& maxPt = input["max"].asArray();
@@ -57,6 +59,7 @@ void CreateBoxRegionCommand::setInput(const Polyglot::Node& input)
 Polyglot::Node CreateBoxRegionCommand::execute(Database& database)
 {
     createdAsset = std::make_shared<BoxRegionAsset>();
+    createdAsset->setId(assetGuid);
     createdAsset->setName(name);
     createdAsset->setBounds(bounds);
     database.getProject().addAsset(createdAsset);
@@ -101,9 +104,10 @@ TEST_CASE("CreateBoxRegionCommand/CreatesAndSupportsUndoRedo")
     Database               database;
     CreateBoxRegionCommand cmd;
     cmd.setInput(Polyglot::Node({
-      { "name",                                    "BakeRegion" },
-      {  "min", std::vector<Polyglot::Node>{ -1.5, -2.0, -3.0 } },
-      {  "max",    std::vector<Polyglot::Node>{ 1.5, 2.0, 3.0 } }
+      { "assetGuid",             CADacomb::GUID::random().toString() },
+      {      "name",                                    "BakeRegion" },
+      {       "min", std::vector<Polyglot::Node>{ -1.5, -2.0, -3.0 } },
+      {       "max",    std::vector<Polyglot::Node>{ 1.5, 2.0, 3.0 } }
     }));
 
     nlohmann::json res = cmd.execute(database).toJson();

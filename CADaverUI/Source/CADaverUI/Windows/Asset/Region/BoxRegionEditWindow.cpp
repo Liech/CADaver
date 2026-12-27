@@ -96,24 +96,18 @@ void BoxRegionEditWindow::commitBounds()
 
 void BoxRegionEditWindow::createDefaultBoxRegion()
 {
-    deferCommand(
-      {
-        {    "type",                               "CreateBoxRegion" },
-        { "version",                                               1 },
-        {    "name",                                     "BoxRegion" },
-        {     "min", std::vector<Polyglot::Node>{ -1.0, -1.0, -1.0 } },
-        {     "max",    std::vector<Polyglot::Node>{ 1.0, 1.0, 1.0 } }
-    },
-      [this](const Polyglot::Node& result)
-      {
-          nlohmann::json res = result.toJson();
-          if (res.value("type", std::string()) == "CreateBoxRegion" && res.contains("asset"))
-          {
-              currentAssetGuid = CADacomb::GUID(res.at("asset").get<std::string>());
-              cachedRevision   = std::numeric_limits<size_t>::max();
-              needsSync        = true;
-          }
-      });
+    CADacomb::GUID newGuid = CADacomb::GUID::random();
+    enqueueCommand({
+      {      "type",                               "CreateBoxRegion" },
+      {   "version",                                               1 },
+      { "assetGuid",                              newGuid.toString() },
+      {      "name",                                     "BoxRegion" },
+      {       "min", std::vector<Polyglot::Node>{ -1.0, -1.0, -1.0 } },
+      {       "max",    std::vector<Polyglot::Node>{ 1.0, 1.0, 1.0 } }
+    });
+    currentAssetGuid = newGuid;
+    cachedRevision   = std::numeric_limits<size_t>::max();
+    needsSync        = true;
 }
 
 void BoxRegionEditWindow::render()

@@ -3,10 +3,6 @@
 #include "CADacomb/Scene/SceneGraph/Port/BasePort.h"
 #include "CADacomb/Scene/SceneGraph/Port/PortGender.h"
 #include "Core/Execution/GatedDatabase.h"
-#include "Windows/Asset/CurveSdfEditWindow.h"
-#include "Windows/Asset/Joint/JointEditWindow.h"
-#include "Windows/Asset/SdfEditWindow.h"
-#include "Windows/Asset/TextNoteEditWindow.h"
 #include "Windows/ProjectExplorer/PortPillRenderer.h"
 #include "Windows/Windows.h"
 
@@ -74,9 +70,9 @@ void BasePortTag::render() const
     }
 }
 
-void BasePortTag::handleDragDrop() const
+void BasePortTag::handleDragDrop(Windows& windows) const
 {
-    PortPillRenderer::handleDragDrop(port, "Attach", getGatedDatabase());
+    PortPillRenderer::handleDragDrop(port, "Attach", getGatedDatabase(), windows);
 }
 
 bool BasePortTag::hasContextMenu() const
@@ -101,61 +97,43 @@ void BasePortTag::renderContextMenu(Windows& windows) const
 
     if (ImGui::MenuItem("Add Node"))
     {
-        getGatedDatabase().execute({
-          {    "type",      "CreateNode" },
-          { "version",                 1 },
-          {    "name",            "Node" },
-          {  "parent", nodeId.toString() }
+        windows.enqueue({
+          {      "type",                        "CreateNode" },
+          {   "version",                                   1 },
+          { "assetGuid", CADacomb::GUID::random().toString() },
+          {      "name",                              "Node" },
+          {    "parent",                   nodeId.toString() }
         });
     }
 
-    if (ImGui::MenuItem("Add Note..."))
+    if (ImGui::MenuItem("Add Note"))
     {
-        nlohmann::json result = getGatedDatabase()
-                                  .execute({
-                                    {    "type",  "CreateTextNote" },
-                                    { "version",                 1 },
-                                    {    "name",            "Note" },
-                                    {    "text",                "" },
-                                    {  "parent", nodeId.toString() }
-        })
-                                  .toJson();
-        if (result.at("type").get<std::string>() == "CreateTextNote")
-        {
-            windows.open("TextNoteEdit");
-            auto editWindow = std::dynamic_pointer_cast<TextNoteEditWindow>(windows.get("TextNoteEdit"));
-            if (editWindow)
-            {
-                editWindow->setTarget(CADacomb::GUID(result.at("asset").get<std::string>()));
-            }
-        }
+        windows.enqueue({
+          {      "type",                    "CreateTextNote" },
+          {   "version",                                   1 },
+          { "assetGuid", CADacomb::GUID::random().toString() },
+          {      "name",                              "Note" },
+          {      "text",                                  "" },
+          {    "parent",                   nodeId.toString() }
+        });
     }
 
-    if (ImGui::MenuItem("Add Joint..."))
+    if (ImGui::MenuItem("Add Joint"))
     {
-        nlohmann::json result = getGatedDatabase()
-                                  .execute({
-                                    {      "type",     "CreateJoint" },
-                                    {   "version",                 1 },
-                                    {      "name",           "Joint" },
-                                    {    "preset",           "Hinge" },
-                                    { "swingType",         "Pyramid" },
-                                    {    "parent", nodeId.toString() }
-        })
-                                  .toJson();
-        if (result.at("type").get<std::string>() == "CreateJoint")
-        {
-            windows.open("JointEdit");
-            auto editWindow = std::dynamic_pointer_cast<JointEditWindow>(windows.get("JointEdit"));
-            if (editWindow)
-            {
-                editWindow->setTarget(CADacomb::GUID(result.at("asset").get<std::string>()));
-            }
-        }
+        windows.enqueue({
+          {      "type",                       "CreateJoint" },
+          {   "version",                                   1 },
+          { "assetGuid", CADacomb::GUID::random().toString() },
+          {      "name",                             "Joint" },
+          {    "preset",                             "Hinge" },
+          { "swingType",                           "Pyramid" },
+          {    "parent",                   nodeId.toString() }
+        });
     }
 
-    if (ImGui::MenuItem("Add SDF..."))
+    if (ImGui::MenuItem("Add SDF"))
     {
+        std::string    newAssetId  = CADacomb::GUID::random().toString();
         nlohmann::json formulaJson = {
             {     "Version",                                                                                1 },
             {        "Name",                                                                            "sdf" },
@@ -164,63 +142,42 @@ void BasePortTag::renderContextMenu(Windows& windows) const
             {      "Helper",                                                                               "" },
             {  "Expression", "float3 p = float3(input[0], input[1], input[2]);\noutput[0] = length(p) - 0.5;" }
         };
-        nlohmann::json result = getGatedDatabase()
-                                  .execute({
-                                    {      "type",       "GenerateFunctionSdf" },
-                                    {   "version",                           1 },
-                                    { "assetName",                       "Sdf" },
-                                    {   "formula", Polyglot::Node(formulaJson) }
-        })
-                                  .toJson();
-        if (result.value("type", std::string()) == "GenerateFunctionSdf")
-        {
-            std::string newAssetId = result.at("assetGuid").get<std::string>();
-            getGatedDatabase().execute({
-              {    "type",      "ConnectNodeToPort" },
-              { "version",                        1 },
-              {    "port", port->getId().toString() },
-              {    "node",               newAssetId },
-              {    "mode",                 "Attach" }
-            });
-            windows.open("SdfEdit");
-            auto editWindow = std::dynamic_pointer_cast<SdfEditWindow>(windows.get("SdfEdit"));
-            if (editWindow)
-            {
-                editWindow->setTargetAsset(CADacomb::GUID(newAssetId));
-            }
-        }
+        windows.enqueue({
+          {      "type",       "GenerateFunctionSdf" },
+          {   "version",                           1 },
+          { "assetGuid",                  newAssetId },
+          { "assetName",                       "Sdf" },
+          {   "formula", Polyglot::Node(formulaJson) }
+        });
+        windows.enqueue({
+          {    "type",      "ConnectNodeToPort" },
+          { "version",                        1 },
+          {    "port", port->getId().toString() },
+          {    "node",               newAssetId },
+          {    "mode",                 "Attach" }
+        });
     }
 
-    if (ImGui::MenuItem("Add Curve SDF..."))
+    if (ImGui::MenuItem("Add Curve SDF"))
     {
-        nlohmann::json result = getGatedDatabase()
-                                  .execute({
-                                    {            "type",                    "CreateCurveSdf" },
-                                    {         "version",                                   1 },
-                                    {            "name",                          "CurveSdf" },
-                                    {      "expression", "output[0] = curveDistance - 0.15;" },
-                                    {          "helper",                                  "" },
-                                    { "samplesPerCurve",                                   8 },
-                                    {     "smoothBlend",                                 0.0 },
-                                    {         "padding",                                 0.5 }
-        })
-                                  .toJson();
-        if (result.value("type", std::string()) == "CreateCurveSdf")
-        {
-            std::string newAssetId = result.at("asset").get<std::string>();
-            getGatedDatabase().execute({
-              {    "type",      "ConnectNodeToPort" },
-              { "version",                        1 },
-              {    "port", port->getId().toString() },
-              {    "node",               newAssetId },
-              {    "mode",                 "Attach" }
-            });
-            windows.open("CurveSdfEdit");
-            auto editWindow = std::dynamic_pointer_cast<CurveSdfEditWindow>(windows.get("CurveSdfEdit"));
-            if (editWindow)
-            {
-                editWindow->setTargetAsset(CADacomb::GUID(newAssetId));
-            }
-        }
+        std::string newAssetId = CADacomb::GUID::random().toString();
+        windows.enqueue({
+          {            "type",                    "CreateCurveSdf" },
+          {         "version",                                   1 },
+          {       "assetGuid",                          newAssetId },
+          {            "name",                          "CurveSdf" },
+          {      "expression", "output[0] = curveDistance - 0.15;" },
+          {          "helper",                                  "" },
+          { "samplesPerCurve",                                   8 },
+          {     "smoothBlend",                                 0.0 },
+          {         "padding",                                 0.5 }
+        });
+        windows.enqueue({
+          {    "type",      "ConnectNodeToPort" },
+          { "version",                        1 },
+          {    "port", port->getId().toString() },
+          {    "node",               newAssetId },
+          {    "mode",                 "Attach" }
+        });
     }
 }

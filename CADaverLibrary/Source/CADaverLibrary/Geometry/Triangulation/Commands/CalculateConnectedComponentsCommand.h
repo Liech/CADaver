@@ -33,6 +33,7 @@ class CalculateConnectedComponentsCommand : public Command
 
   private:
     CADacomb::GUID                      assetGuid;
+    CADacomb::GUID                      resultAssetGuid;
     std::string                         name;
     std::shared_ptr<FaceValuesResource> addedResource;
     Selection                           previousSelection;

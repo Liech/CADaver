@@ -64,7 +64,7 @@ void JointBreakAssetCard::renderCustomBody(const ProjectReadView& readView)
     std::string checkboxLabel = "Enabled##JointBreakEnabled_" + getId().toString();
     if (ImGui::Checkbox(checkboxLabel.c_str(), &enabled))
     {
-        getGatedDatabase().execute({
+        enqueueCardCommand({
           {      "type", "UpdateJointBreak" },
           {   "version",                  1 },
           {     "asset", getId().toString() },

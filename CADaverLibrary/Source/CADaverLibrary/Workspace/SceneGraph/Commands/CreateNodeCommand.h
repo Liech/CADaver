@@ -30,6 +30,7 @@ class CreateNodeCommand : public Command
   private:
     void attachToParent(Database& database) const;
 
+    CADacomb::GUID             assetGuid;
     std::string                name;
     CADacomb::GUID             parent;
     std::shared_ptr<NodeAsset> createdAsset;

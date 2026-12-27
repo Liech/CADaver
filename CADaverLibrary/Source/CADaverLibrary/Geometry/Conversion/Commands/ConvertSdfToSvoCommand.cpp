@@ -31,6 +31,7 @@ std::string ConvertSdfToSvoCommand::getDescription() const
            "  \"type\": \"ConvertSdfToSvo\",\n"
            "  \"version\": 1,\n"
            "  \"assetGuid\": <string>,\n"
+           "  \"resultAssetGuid\": <string>,\n"
            "  \"dimension\": <uint>,\n"
            "  \"deleteOrigin\": <bool>\n"
            "}\n\n"
@@ -66,9 +67,10 @@ std::vector<CADacomb::GUID> ConvertSdfToSvoCommand::getRequiredAssets(const Data
 
 void ConvertSdfToSvoCommand::setInput(const Polyglot::Node& node)
 {
-    assetGuid    = node["assetGuid"].asString();
-    dimension    = static_cast<uint32_t>(node["dimension"].asInt());
-    deleteOrigin = node["deleteOrigin"].asBool();
+    assetGuid       = node["assetGuid"].asString();
+    resultAssetGuid = CADacomb::GUID(node["resultAssetGuid"].asString());
+    dimension       = static_cast<uint32_t>(node["dimension"].asInt());
+    deleteOrigin    = node["deleteOrigin"].asBool();
 }
 
 Polyglot::Node ConvertSdfToSvoCommand::execute(Database& database)
@@ -101,6 +103,7 @@ Polyglot::Node ConvertSdfToSvoCommand::execute(Database& database)
 
     bar.addProgress(1);
 
+    svoAsset->setId(resultAssetGuid);
     database.getProject().addAsset(svoAsset);
     database.getProject().setAssetTransformation(svoAsset->getId(), assetTransformation);
     createdAsset = svoAsset;
@@ -164,11 +167,12 @@ TEST_CASE("ConvertSdfToSvoCommand/ConvertAndUndoRedo")
 
     ConvertSdfToSvoCommand cmd;
     cmd.setInput({
-      {         "type",            "ConvertSdfToSvo" },
-      {      "version",                            1 },
-      {    "assetGuid", sdfAsset->getId().toString() },
-      {    "dimension",                           16 },
-      { "deleteOrigin",                        false }
+      {            "type",                   "ConvertSdfToSvo" },
+      {         "version",                                   1 },
+      {       "assetGuid",        sdfAsset->getId().toString() },
+      { "resultAssetGuid", CADacomb::GUID::random().toString() },
+      {       "dimension",                                  16 },
+      {    "deleteOrigin",                               false }
     });
     nlohmann::json result = cmd.execute(database).toJson();
     CHECK(result.at("type").get<std::string>() == "ConvertSdfToSvo");

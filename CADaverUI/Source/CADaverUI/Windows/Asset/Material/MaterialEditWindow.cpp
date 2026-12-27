@@ -91,24 +91,18 @@ void MaterialEditWindow::commitMaterial()
 
 void MaterialEditWindow::createDefaultMaterial()
 {
-    deferCommand(
-      {
-        {    "type",                                   "CreateMaterial" },
-        { "version",                                                  1 },
-        {    "name",                                         "Material" },
-        {   "color", std::vector<Polyglot::Node>{ 0.75f, 0.78f, 0.82f } },
-        {   "index",                                                  1 }
-    },
-      [this](const Polyglot::Node& result)
-      {
-          nlohmann::json res = result.toJson();
-          if (res.value("type", std::string()) == "CreateMaterial" && res.contains("asset"))
-          {
-              currentAssetGuid = CADacomb::GUID(res.at("asset").get<std::string>());
-              cachedRevision   = std::numeric_limits<size_t>::max();
-              needsSync        = true;
-          }
-      });
+    CADacomb::GUID newGuid = CADacomb::GUID::random();
+    enqueueCommand({
+      {      "type",                                   "CreateMaterial" },
+      {   "version",                                                  1 },
+      { "assetGuid",                                 newGuid.toString() },
+      {      "name",                                         "Material" },
+      {     "color", std::vector<Polyglot::Node>{ 0.75f, 0.78f, 0.82f } },
+      {     "index",                                                  1 }
+    });
+    currentAssetGuid = newGuid;
+    cachedRevision   = std::numeric_limits<size_t>::max();
+    needsSync        = true;
 }
 
 void MaterialEditWindow::render()

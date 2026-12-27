@@ -26,6 +26,7 @@ std::string CreateJointMotorCommand::getDescription() const
            "{\n"
            "  \"type\": \"CreateJointMotor\",\n"
            "  \"version\": 1,\n"
+           "  \"assetGuid\": <string>,\n"
            "  \"name\": <string>,\n"
            "  \"axis\": \"LinearX\" | \"LinearY\" | \"LinearZ\" | \"AngularX\" | \"AngularY\" | \"AngularZ\",\n"
            "  \"mode\": \"Off\" | \"Velocity\" | \"Position\",\n"
@@ -51,8 +52,9 @@ bool CreateJointMotorCommand::isReadOnly() const
 
 void CreateJointMotorCommand::setInput(const Polyglot::Node& input)
 {
-    name = input["name"].asString();
-    axis = CADacomb::Physics::jointAxisFromString(input["axis"].asString());
+    assetGuid = CADacomb::GUID(input["assetGuid"].asString());
+    name      = input["name"].asString();
+    axis      = CADacomb::Physics::jointAxisFromString(input["axis"].asString());
     motor.setMode(CADacomb::Physics::jointMotorModeFromString(input["mode"].asString()));
     motor.setTargetPosition(input["targetPosition"].asDouble());
     motor.setTargetVelocity(input["targetVelocity"].asDouble());
@@ -65,6 +67,7 @@ void CreateJointMotorCommand::setInput(const Polyglot::Node& input)
 Polyglot::Node CreateJointMotorCommand::execute(Database& database)
 {
     createdAsset = std::make_shared<JointMotorResource>(axis);
+    createdAsset->setId(assetGuid);
     createdAsset->setName(name);
     createdAsset->setMotor(motor);
     database.getProject().addAsset(createdAsset);

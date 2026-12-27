@@ -31,6 +31,7 @@ std::string ConvertSvoToStlSurfaceNetsCommand::getDescription() const
            "  \"type\": \"ConvertSvoToStlSurfaceNets\",\n"
            "  \"version\": 1,\n"
            "  \"assetGuid\": <string>,\n"
+           "  \"resultAssetGuid\": <string>,\n"
            "  \"targetDepth\": <int>,\n"
            "  \"deleteOrigin\": <bool>\n"
            "}\n\n"
@@ -54,9 +55,10 @@ std::vector<CADacomb::GUID> ConvertSvoToStlSurfaceNetsCommand::getRequiredAssets
 
 void ConvertSvoToStlSurfaceNetsCommand::setInput(const Polyglot::Node& node)
 {
-    assetGuid    = node["assetGuid"].asString();
-    targetDepth  = node["targetDepth"].asInt();
-    deleteOrigin = node["deleteOrigin"].asBool();
+    assetGuid       = node["assetGuid"].asString();
+    resultAssetGuid = CADacomb::GUID(node["resultAssetGuid"].asString());
+    targetDepth     = node["targetDepth"].asInt();
+    deleteOrigin    = node["deleteOrigin"].asBool();
 }
 
 Polyglot::Node ConvertSvoToStlSurfaceNetsCommand::execute(Database& database)
@@ -85,6 +87,7 @@ Polyglot::Node ConvertSvoToStlSurfaceNetsCommand::execute(Database& database)
 
     bar.addProgress(1);
 
+    stlAsset->setId(resultAssetGuid);
     database.getProject().addAsset(stlAsset);
     database.getProject().setAssetTransformation(stlAsset->getId(), assetTransformation);
     createdAsset = stlAsset;
@@ -173,9 +176,10 @@ TEST_CASE("ConvertSvoToStlSurfaceNetsCommand/ConvertsAndUndoes")
 
     ConvertSvoToStlSurfaceNetsCommand cmd;
     cmd.setInput(Polyglot::Node({
-      {    "assetGuid", voxel->getId().toString() },
-      {  "targetDepth",                        -1 },
-      { "deleteOrigin",                     false }
+      {       "assetGuid",           voxel->getId().toString() },
+      { "resultAssetGuid", CADacomb::GUID::random().toString() },
+      {     "targetDepth",                                  -1 },
+      {    "deleteOrigin",                               false }
     }));
 
     nlohmann::json res = cmd.execute(database).toJson();

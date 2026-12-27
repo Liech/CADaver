@@ -28,6 +28,7 @@ class CreateCurveSdfCommand : public Command
     size_t getUndoSize() const override;
 
   private:
+    CADacomb::GUID                 assetGuid;
     std::string                    name;
     std::string                    expression;
     std::string                    helper;

@@ -47,6 +47,7 @@ bool GenerateOctahedronCommand::isReadOnly() const
 
 void GenerateOctahedronCommand::setInput(const Polyglot::Node& node)
 {
+    assetGuid = CADacomb::GUID(node["assetGuid"].asString());
     assetName = node["assetName"].asString();
     radius    = static_cast<float>(node["radius"].asDouble());
 }
@@ -58,6 +59,7 @@ Polyglot::Node GenerateOctahedronCommand::execute(Database& database)
     bar.addProgress(1);
 
     auto triAsset = std::make_shared<TriangulationAsset>();
+    triAsset->setId(assetGuid);
     triAsset->setName(assetName);
     triAsset->setTriangulation(std::move(tri));
 

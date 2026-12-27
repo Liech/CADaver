@@ -86,23 +86,17 @@ void ConstantNumberEditWindow::commitValue()
 
 void ConstantNumberEditWindow::createDefaultNumber()
 {
-    deferCommand(
-      {
-        {    "type", "CreateConstantNumber" },
-        { "version",                      1 },
-        {    "name",               "number" },
-        {   "value",                    1.0 }
-    },
-      [this](const Polyglot::Node& result)
-      {
-          nlohmann::json res = result.toJson();
-          if (res.value("type", std::string()) == "CreateConstantNumber" && res.contains("asset"))
-          {
-              currentAssetGuid = CADacomb::GUID(res.at("asset").get<std::string>());
-              cachedRevision   = std::numeric_limits<size_t>::max();
-              needsSync        = true;
-          }
-      });
+    CADacomb::GUID newGuid = CADacomb::GUID::random();
+    enqueueCommand({
+      {      "type", "CreateConstantNumber" },
+      {   "version",                      1 },
+      { "assetGuid",     newGuid.toString() },
+      {      "name",               "number" },
+      {     "value",                    1.0 }
+    });
+    currentAssetGuid = newGuid;
+    cachedRevision   = std::numeric_limits<size_t>::max();
+    needsSync        = true;
 }
 
 void ConstantNumberEditWindow::render()

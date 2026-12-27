@@ -1,5 +1,7 @@
 ﻿#pragma once
 
+#include "Polyglot/Node.h"
+
 #include <map>
 #include <memory>
 #include <set>
@@ -29,6 +31,7 @@ class Windows
 
     const ProjectReadView* getReadView() const;
     FrameCommandQueue*     getCommandQueue() const;
+    void                   enqueue(const Polyglot::Node& command) const;
 
     std::set<std::string> getOpen() const;
 

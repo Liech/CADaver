@@ -8,6 +8,7 @@ assert(res.type == "ClearProject", "ClearProject failed in Lua")
 local gen_res = cadaver({
     type = "GenerateLandscape",
     version = 1,
+    assetGuid = "11111111-1111-4111-8111-111111111112",
     assetName = "LuaLandscape",
     dimension = 8,
     seed = 1337,
@@ -54,6 +55,7 @@ end
 local cb_load_res = cadaver({
     type = "LoadAsset",
     version = 1,
+    assetGuid = "11111111-1111-4111-8111-111111111113",
     name = "LuaCallbackSvo",
     assetType = "Voxel1Bit",
     source = load_source
@@ -78,6 +80,7 @@ assert(res.type == "ClearProject")
 local file_load_res = cadaver({
     type = "LoadAsset",
     version = 1,
+    assetGuid = "11111111-1111-4111-8111-111111111114",
     name = "LuaFileSvo",
     assetType = "",
     source = temp_out_path

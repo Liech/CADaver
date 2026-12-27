@@ -30,6 +30,7 @@ std::string ConvertStlToSvoCommand::getDescription() const
            "  \"type\": \"ConvertStlToSvo\",\n"
            "  \"version\": 1,\n"
            "  \"assetGuid\": <string>,\n"
+           "  \"resultAssetGuid\": <string>,\n"
            "  \"dimension\": <uint> (optional, default: 64),\n"
            "  \"deleteOrigin\": <bool> (optional, default: false)\n"
            "}\n\n"
@@ -54,9 +55,10 @@ std::vector<CADacomb::GUID> ConvertStlToSvoCommand::getRequiredAssets(const Data
 
 void ConvertStlToSvoCommand::setInput(const Polyglot::Node& node)
 {
-    assetGuid    = node["assetGuid"].asString();
-    dimension    = static_cast<uint32_t>(node["dimension"].asInt());
-    deleteOrigin = node["deleteOrigin"].asBool();
+    assetGuid       = node["assetGuid"].asString();
+    resultAssetGuid = CADacomb::GUID(node["resultAssetGuid"].asString());
+    dimension       = static_cast<uint32_t>(node["dimension"].asInt());
+    deleteOrigin    = node["deleteOrigin"].asBool();
 }
 
 Polyglot::Node ConvertStlToSvoCommand::execute(Database& database)
@@ -85,6 +87,7 @@ Polyglot::Node ConvertStlToSvoCommand::execute(Database& database)
 
     bar.addProgress(1);
 
+    svoAsset->setId(resultAssetGuid);
     database.getProject().addAsset(svoAsset);
     database.getProject().setAssetTransformation(svoAsset->getId(), assetTransformation);
     createdAsset = svoAsset;

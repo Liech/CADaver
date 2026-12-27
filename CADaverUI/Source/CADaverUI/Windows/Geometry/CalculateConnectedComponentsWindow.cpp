@@ -112,10 +112,11 @@ void CalculateConnectedComponentsWindow::executeCalculate()
       [this, db, selectedGuid, doSplit]()
       {
           Polyglot::Node command = {
-              {      "type", "CalculateConnectedComponents" },
-              {   "version",                              1 },
-              { "assetGuid",        selectedGuid.toString() },
-              {      "name",         "Connected Components" }
+              {            "type",      "CalculateConnectedComponents" },
+              {         "version",                                   1 },
+              { "resultAssetGuid", CADacomb::GUID::random().toString() },
+              {       "assetGuid",             selectedGuid.toString() },
+              {            "name",              "Connected Components" }
           };
           std::future<Polyglot::Node> future = db->executeAsync(command);
           if (doSplit)

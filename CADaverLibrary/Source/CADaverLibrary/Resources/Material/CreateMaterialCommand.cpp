@@ -28,6 +28,7 @@ std::string CreateMaterialCommand::getDescription() const
            "{\n"
            "  \"type\": \"CreateMaterial\",\n"
            "  \"version\": 1,\n"
+           "  \"assetGuid\": <string>,\n"
            "  \"name\": <string>,\n"
            "  \"color\": [<float>, <float>, <float>],\n"
            "  \"index\": <int>\n"
@@ -47,6 +48,7 @@ bool CreateMaterialCommand::isReadOnly() const
 
 void CreateMaterialCommand::setInput(const Polyglot::Node& input)
 {
+    assetGuid                              = CADacomb::GUID(input["assetGuid"].asString());
     name                                   = input["name"].asString();
     const std::vector<Polyglot::Node>& col = input["color"].asArray();
     color                                  = glm::vec3(col[0].asFloat(), col[1].asFloat(), col[2].asFloat());
@@ -57,6 +59,7 @@ void CreateMaterialCommand::setInput(const Polyglot::Node& input)
 Polyglot::Node CreateMaterialCommand::execute(Database& database)
 {
     createdAsset = std::make_shared<MaterialResource>();
+    createdAsset->setId(assetGuid);
     createdAsset->setName(name);
     createdAsset->setColor(color);
     createdAsset->setIndex(index);
@@ -102,9 +105,10 @@ TEST_CASE("CreateMaterialCommand/CreatesAndSupportsUndoRedo")
     Database              database;
     CreateMaterialCommand cmd;
     cmd.setInput(Polyglot::Node({
-      {  "name",                                        "Cartilage" },
-      { "color", std::vector<Polyglot::Node>{ 0.85f, 0.80f, 0.72f } },
-      { "index",                                                  5 }
+      { "assetGuid",                CADacomb::GUID::random().toString() },
+      {      "name",                                        "Cartilage" },
+      {     "color", std::vector<Polyglot::Node>{ 0.85f, 0.80f, 0.72f } },
+      {     "index",                                                  5 }
     }));
 
     nlohmann::json res = cmd.execute(database).toJson();

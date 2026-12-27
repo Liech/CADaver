@@ -1,5 +1,6 @@
 ﻿#pragma once
 
+#include "CADacomb/Core/Util/GUID.h"
 #include "CADacomb/Math/Interpolation/Color.h"
 #include "Core/Execution/Command.h"
 
@@ -30,6 +31,7 @@ class CreateColorTableCommand : public Command
     virtual size_t getUndoSize() const override;
 
   private:
+    CADacomb::GUID                              assetGuid;
     std::string                                 name;
     std::vector<CADacomb::Interpolation::Color> colors;
     std::shared_ptr<ColorTableResource>         createdAsset;
