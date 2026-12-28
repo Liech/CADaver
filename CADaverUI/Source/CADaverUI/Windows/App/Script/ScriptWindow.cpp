@@ -2,8 +2,8 @@
 
 #include "CADaverClient/Execution/Defer.h"
 
+#include "CADaverClient/Execution/ScriptBridge.h"
 #include "Core/Execution/GatedDatabase.h"
-#include "Core/Execution/ScriptBridge.h"
 #include "Polyglot/Lua/LuaEngine.h"
 #include "Polyglot/Python/PythonEngine.h"
 #include "Windows/App/Console/ConsoleWindow.h"
