@@ -7,7 +7,7 @@
     {
       "kind": "git",
       "repository": "https://github.com/Liech/vcpkg-registry",
-      "baseline": "e9b2c124f37947ab009d2eea5d73d0bdd95742da",
+      "baseline": "8d331578bab0402554b8c6da2f18c86658ea6f37",
       "packages": [
         "vulcant",
         "polyglot",
@@ -15,7 +15,8 @@
         "smlib",
         "ufbx",
         "stl-reader-modified",
-        "opengametools"
+        "opengametools",
+        "joltphysics"
       ]
     }
   ]

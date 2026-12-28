@@ -15,7 +15,8 @@
     {
       "name": "joltphysics",
       "features": [
-        "rtti"
+        "rtti",
+        "deterministic"
       ]
     },
     "catch2",
