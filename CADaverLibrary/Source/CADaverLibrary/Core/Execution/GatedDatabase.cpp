@@ -2,6 +2,7 @@
 
 #include "CADacomb/Core/Binary/Storage/MemoryResourceStore.h"
 #include "CADacomb/Core/Util/ProgressBar.h"
+#include "CADacomb/Core/Util/RandomScope.h"
 #include "CADacomb/Geometry/Volume/MagicaVox/VoxSceneData.h"
 #include "CADacomb/Math/Interpolation/ColorTable.h"
 #include "CADacomb/Scene/Asset/Asset.h"
@@ -20,6 +21,7 @@
 #include <cassert>
 #include <glm/glm.hpp>
 #include <iostream>
+#include <optional>
 #include <set>
 #include <stdexcept>
 #include <thread>
@@ -94,6 +96,32 @@ void GatedDatabase::setTaskCallbacks(std::function<void(const CADacomb::GUID&, c
     taskFinishedCallback = std::move(onFinished);
 }
 
+void GatedDatabase::setLocalClientId(const CADacomb::GUID& clientId)
+{
+    localClientId = clientId;
+}
+
+const CADacomb::GUID& GatedDatabase::getLocalClientId() const
+{
+    return localClientId;
+}
+
+bool GatedDatabase::isLocalOriginCommand(const Polyglot::Node& commandNode) const
+{
+    if (localClientId.isEmpty() || !commandNode.isMap() || !commandNode.contains("originClientId") || !commandNode["originClientId"].isString())
+    {
+        return true;
+    }
+
+    const std::string& originStr = commandNode["originClientId"].asString();
+    if (originStr.empty())
+    {
+        return true;
+    }
+
+    return CADacomb::GUID(originStr) == localClientId;
+}
+
 Polyglot::Node GatedDatabase::execute(const Polyglot::Node& command)
 {
     Polyglot::Node commandNode = command;
@@ -161,9 +189,15 @@ Polyglot::Node GatedDatabase::execute(const Polyglot::Node& command)
             return result;
         }
 
-        recursionLock         = true;
+        recursionLock = true;
+        std::optional<CADacomb::RandomScope> randomScope;
+        if (commandNode.contains("commandSeed"))
+        {
+            randomScope.emplace(static_cast<uint64_t>(commandNode["commandSeed"].asInt64()));
+        }
         Polyglot::Node result = cmd->execute(database);
-        recursionLock         = false;
+        randomScope.reset();
+        recursionLock = false;
 
         std::string resultType = result["type"].asString();
         assert(resultType == cmd->getType() || resultType == "Error");
@@ -173,7 +207,7 @@ Polyglot::Node GatedDatabase::execute(const Polyglot::Node& command)
             stateRevision++;
         }
 
-        if (undoCallback && resultType == cmd->getType() && cmd->isUndoable())
+        if (undoCallback && resultType == cmd->getType() && cmd->isUndoable() && isLocalOriginCommand(commandNode))
         {
             undoCallback(std::make_unique<UndoContainer>(std::move(cmd)));
         }
@@ -413,10 +447,27 @@ std::future<Polyglot::Node> GatedDatabase::executeAsync(const Polyglot::Node& co
 
     auto cmdHolder = std::make_shared<std::unique_ptr<Command>>(std::move(cmd));
 
-    double initialTime = database.getCurrentTime();
+    double         initialTime    = database.getCurrentTime();
+    const bool     hasCommandSeed = commandNode.contains("commandSeed");
+    const uint64_t commandSeed    = hasCommandSeed ? static_cast<uint64_t>(commandNode["commandSeed"].asInt64()) : 0ULL;
+    const bool     isLocalOrigin  = isLocalOriginCommand(commandNode);
 
     std::thread worker(
-      [this, taskGuid, workerInputAssets, workerInputIsSnapshot, workerInputTransforms, inputAssetIds, internalLinks, sharedLockGuids, exclusiveLockGuids, cmdHolder, callerPromise, initialTime]()
+      [this,
+       taskGuid,
+       workerInputAssets,
+       workerInputIsSnapshot,
+       workerInputTransforms,
+       inputAssetIds,
+       internalLinks,
+       sharedLockGuids,
+       exclusiveLockGuids,
+       cmdHolder,
+       callerPromise,
+       initialTime,
+       hasCommandSeed,
+       commandSeed,
+       isLocalOrigin]()
       {
           CADacomb::ProgressBar::setThreadGuid(taskGuid);
 
@@ -464,6 +515,11 @@ std::future<Polyglot::Node> GatedDatabase::executeAsync(const Polyglot::Node& co
           bool           success = false;
 
           CADacomb::Scene::Asset::setThreadSceneGraphOverride(workerDb.getProject().getSceneGraph());
+          std::optional<CADacomb::RandomScope> randomScope;
+          if (hasCommandSeed)
+          {
+              randomScope.emplace(commandSeed);
+          }
           try
           {
               executionResult        = (*cmdHolder)->execute(workerDb);
@@ -476,6 +532,7 @@ std::future<Polyglot::Node> GatedDatabase::executeAsync(const Polyglot::Node& co
               executionResult = ErrorResult((*cmdHolder)->getType(), "Exception", e.what()).toNode();
               success         = false;
           }
+          randomScope.reset();
           CADacomb::Scene::Asset::setThreadSceneGraphOverride({});
 
           if (CADacomb::ProgressBar::isCanceled(taskGuid))
@@ -560,7 +617,7 @@ std::future<Polyglot::Node> GatedDatabase::executeAsync(const Polyglot::Node& co
 
           callerPromise->set_value(executionResult);
 
-          auto completion = [this, taskGuid, sharedLockGuids, exclusiveLockGuids, newAssets, newTransformations, newLinks, removedInputIds, cmdHolder, executionResult, success]()
+          auto completion = [this, taskGuid, sharedLockGuids, exclusiveLockGuids, newAssets, newTransformations, newLinks, removedInputIds, cmdHolder, executionResult, success, isLocalOrigin]()
           {
               if (taskFinishedCallback)
               {
@@ -608,7 +665,7 @@ std::future<Polyglot::Node> GatedDatabase::executeAsync(const Polyglot::Node& co
                       database.getProject().removeAsset(removedId);
                   }
 
-                  if (undoCallback && *cmdHolder && (*cmdHolder)->isUndoable())
+                  if (undoCallback && *cmdHolder && (*cmdHolder)->isUndoable() && isLocalOrigin)
                   {
                       undoCallback(std::make_unique<UndoContainer>(std::move(*cmdHolder)));
                   }

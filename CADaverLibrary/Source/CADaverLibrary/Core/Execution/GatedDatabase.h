@@ -51,8 +51,12 @@ class GatedDatabase
     void setTaskCallbacks(std::function<void(const CADacomb::GUID&, const std::string&, const std::string&, const std::vector<CADacomb::GUID>&)> onStarted,
                           std::function<void(const CADacomb::GUID&)>                                                                             onFinished);
 
+    void                  setLocalClientId(const CADacomb::GUID& clientId);
+    const CADacomb::GUID& getLocalClientId() const;
+
   private:
     void log(const std::string& msg);
+    bool isLocalOriginCommand(const Polyglot::Node& commandNode) const;
 
     Database                                                                                                               database;
     CommandFactory                                                                                                         commandFactory;
@@ -68,6 +72,7 @@ class GatedDatabase
     mutable std::mutex                                                                                                     tasksMutex;
     std::condition_variable                                                                                                workerCv;
     std::vector<CADacomb::GUID>                                                                                            activeTaskGuids;
+    CADacomb::GUID                                                                                                         localClientId;
     size_t                                                                                                                 activeWorkerCount = 0;
     size_t                                                                                                                 stateRevision     = 0;
     bool                                                                                                                   recursionLock     = false;

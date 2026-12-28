@@ -1,5 +1,6 @@
 ﻿#include "CADaverClient/Execution/FrameCommandQueue.h"
 
+#include "CADaverClient/Execution/CommandSequencer.h"
 #include "Core/Execution/GatedDatabase.h"
 
 #include <string>
@@ -30,6 +31,22 @@ size_t FrameCommandQueue::process(GatedDatabase& gatedDatabase)
     for (const Polyglot::Node& command : toExecute)
     {
         gatedDatabase.execute(command);
+    }
+
+    return toExecute.size();
+}
+
+size_t FrameCommandQueue::process(CommandSequencer& sequencer)
+{
+    std::vector<Polyglot::Node> toExecute;
+    {
+        std::lock_guard<std::mutex> lock(mutex);
+        toExecute.swap(pendingCommands);
+    }
+
+    for (const Polyglot::Node& command : toExecute)
+    {
+        sequencer.submitAndExecute(command);
     }
 
     return toExecute.size();

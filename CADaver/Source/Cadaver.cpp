@@ -94,7 +94,7 @@ CadaverClient& Cadaver::getClient()
 void Cadaver::onLogic(double delta)
 {
     client.getDefer().process();
-    client.getCommandQueue().process(client.getGatedDatabase());
+    client.getCommandQueue().process(client.getSequencer());
 
     if (viewController)
     {

@@ -1,8 +1,12 @@
 ﻿#include "CADaverClient/CadaverClient.h"
 
+#include "CADaverClient/Execution/LocalSequencer.h"
+
 CadaverClient::CadaverClient()
-  : undoStack(gatedDatabase)
+  : sequencer(std::make_unique<LocalSequencer>(gatedDatabase))
+  , undoStack(gatedDatabase)
 {
+    gatedDatabase.setLocalClientId(sequencer->getLocalClientId());
     commandRateCounter.attach(gatedDatabase);
     gatedDatabase.setTaskCallbacks([this](const CADacomb::GUID& taskGuid, const std::string& operationName, const std::string& displayName, const std::vector<CADacomb::GUID>& assetGuids)
                                    { workspace.getTaskRegistry().registerTask(taskGuid, operationName, displayName, assetGuids); },
@@ -49,6 +53,16 @@ GatedDatabase& CadaverClient::getGatedDatabase()
 const GatedDatabase& CadaverClient::getGatedDatabase() const
 {
     return gatedDatabase;
+}
+
+CommandSequencer& CadaverClient::getSequencer()
+{
+    return *sequencer;
+}
+
+const CommandSequencer& CadaverClient::getSequencer() const
+{
+    return *sequencer;
 }
 
 Workspace& CadaverClient::getWorkspace()

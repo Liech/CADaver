@@ -144,4 +144,111 @@ TEST_CASE("ProjectArchive/FullDatabaseRoundTrip")
     REQUIRE(restoredNote != nullptr);
     CHECK(restoredNote->getText() == "Saved state");
 }
+
+#include "Core/Execution/GatedDatabase.h"
+#include "Core/Execution/ProjectReadView.h"
+#include <filesystem>
+
+TEST_CASE("ProjectArchive/ReplayDeterminismWithCommandSeeds")
+{
+    const std::string fixedGuid1 = "11111111-1111-4111-8111-111111111111";
+    const std::string fixedGuid2 = "22222222-2222-4222-8222-222222222222";
+    const std::string fixedGuid3 = "33333333-3333-4333-8333-333333333333";
+    const std::string fixedGuid4 = "44444444-4444-4444-8444-444444444444";
+
+    const std::vector<Polyglot::Node> commandLog = {
+        {
+         { "type", "ClearProject" },
+         { "version", 1 },
+         { "commandSeed", static_cast<int64_t>(100) },
+         },
+        {
+         { "type", "GenerateCube" },
+         { "version", 1 },
+         { "assetGuid", fixedGuid1 },
+         { "assetName", "CubeA" },
+         { "commandSeed", static_cast<int64_t>(101) },
+         },
+        {
+         { "type", "GenerateBox" },
+         { "version", 1 },
+         { "assetGuid", fixedGuid2 },
+         { "assetName", "BoxB" },
+         { "width", 1.5 },
+         { "depth", 2.0 },
+         { "height", 0.75 },
+         { "commandSeed", static_cast<int64_t>(102) },
+         },
+        {
+         { "type", "CreateConstantNumber" },
+         { "version", 1 },
+         { "assetGuid", fixedGuid3 },
+         { "name", "Factor" },
+         { "value", 3.5 },
+         { "commandSeed", static_cast<int64_t>(103) },
+         },
+        {
+         { "type", "DuplicateAsset" },
+         { "version", 1 },
+         { "asset", fixedGuid1 },
+         { "assetGuid", fixedGuid4 },
+         { "commandSeed", static_cast<int64_t>(104) },
+         },
+        {
+         { "type", "StepTime" },
+         { "version", 1 },
+         { "deltaTime", 1.0 / 60.0 },
+         { "mergeGuid", "" },
+         { "commandSeed", static_cast<int64_t>(105) },
+         },
+    };
+
+    GatedDatabase dbA;
+    GatedDatabase dbB;
+
+    for (const Polyglot::Node& cmd : commandLog)
+    {
+        const std::string expectedType = cmd["type"].asString();
+        Polyglot::Node    resA         = dbA.execute(cmd);
+        Polyglot::Node    resB         = dbB.execute(cmd);
+        REQUIRE(resA["type"].asString() == expectedType);
+        REQUIRE(resB["type"].asString() == expectedType);
+    }
+
+    std::unique_ptr<ProjectReadView> viewA = dbA.getReadView();
+    std::unique_ptr<ProjectReadView> viewB = dbB.getReadView();
+    REQUIRE(viewA->getProject().getRootAssetId() == viewB->getProject().getRootAssetId());
+    REQUIRE(viewA->getProject().getAssetCount() == viewB->getProject().getAssetCount());
+    REQUIRE(viewA->getCurrentTime() == viewB->getCurrentTime());
+    viewA.reset();
+    viewB.reset();
+
+    const std::filesystem::path pathA = std::filesystem::temp_directory_path() / "cadaver_replay_determinism_a.cadaver";
+    const std::filesystem::path pathB = std::filesystem::temp_directory_path() / "cadaver_replay_determinism_b.cadaver";
+
+    Polyglot::Node saveA = dbA.execute({
+      {        "type",  "SaveProject" },
+      {     "version",              1 },
+      { "destination", pathA.string() }
+    });
+    Polyglot::Node saveB = dbB.execute({
+      {        "type",  "SaveProject" },
+      {     "version",              1 },
+      { "destination", pathB.string() }
+    });
+    REQUIRE(saveA["type"].asString() == "SaveProject");
+    REQUIRE(saveB["type"].asString() == "SaveProject");
+
+    CADacomb::ZipResourceStore storeA;
+    CADacomb::ZipResourceStore storeB;
+    storeA.loadFromFile(pathA.string());
+    storeB.loadFromFile(pathB.string());
+
+    std::filesystem::remove(pathA);
+    std::filesystem::remove(pathB);
+
+    const std::vector<uint8_t> manifestA = storeA.read("project.json");
+    const std::vector<uint8_t> manifestB = storeB.read("project.json");
+    CHECK(manifestA == manifestB);
+}
 #endif

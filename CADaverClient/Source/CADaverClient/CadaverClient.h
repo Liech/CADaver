@@ -1,11 +1,14 @@
 ﻿#pragma once
 
 #include "CADaverClient/Diagnostics/CommandRateCounter.h"
+#include "CADaverClient/Execution/CommandSequencer.h"
 #include "CADaverClient/Execution/Defer.h"
 #include "CADaverClient/Execution/FrameCommandQueue.h"
 #include "CADaverClient/Execution/UndoStack.h"
 #include "CADaverClient/Workspace/Workspace.h"
 #include "Core/Execution/GatedDatabase.h"
+
+#include <memory>
 
 // Owns the headless frontend client session state shared across UI and rendering modules.
 class CadaverClient
@@ -26,6 +29,9 @@ class CadaverClient
     GatedDatabase&       getGatedDatabase();
     const GatedDatabase& getGatedDatabase() const;
 
+    CommandSequencer&       getSequencer();
+    const CommandSequencer& getSequencer() const;
+
     Workspace&       getWorkspace();
     const Workspace& getWorkspace() const;
 
@@ -33,10 +39,11 @@ class CadaverClient
     const UndoStack& getUndoStack() const;
 
   private:
-    Defer              defer;
-    FrameCommandQueue  commandQueue;
-    GatedDatabase      gatedDatabase;
-    Workspace          workspace;
-    UndoStack          undoStack;
-    CommandRateCounter commandRateCounter;
+    Defer                             defer;
+    FrameCommandQueue                 commandQueue;
+    GatedDatabase                     gatedDatabase;
+    std::unique_ptr<CommandSequencer> sequencer;
+    Workspace                         workspace;
+    UndoStack                         undoStack;
+    CommandRateCounter                commandRateCounter;
 };

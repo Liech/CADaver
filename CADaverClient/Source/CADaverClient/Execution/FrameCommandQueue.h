@@ -6,6 +6,7 @@
 #include <mutex>
 #include <vector>
 
+class CommandSequencer;
 class GatedDatabase;
 
 // Thread-safe per-frame command queue that merges consecutive commands with matching mergeGuid before execution at frame start.
@@ -17,6 +18,7 @@ class FrameCommandQueue
 
     void   enqueue(const Polyglot::Node& command);
     size_t process(GatedDatabase& gatedDatabase);
+    size_t process(CommandSequencer& sequencer);
     void   clear();
 
     bool   isEmpty() const;

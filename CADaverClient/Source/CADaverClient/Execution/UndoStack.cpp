@@ -496,4 +496,54 @@ TEST_CASE("UndoStack/MergedStepTimeMatchesSingleHeadlessCommand")
     });
     CHECK(MatrixJson::fromJson(redoneRes["transform"].toJson()) == incFinalTransform);
 }
+
+#include "CADaverClient/Execution/LocalSequencer.h"
+#include "Core/Execution/ProjectReadView.h"
+
+TEST_CASE("UndoStack/IgnoresRemoteClientCommands")
+{
+    GatedDatabase  db;
+    UndoStack      stack(db);
+    CADacomb::GUID localClient("aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa");
+    CADacomb::GUID remoteClient("bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb");
+    db.setLocalClientId(localClient);
+
+    LocalSequencer localSequencer(db, localClient, 100ULL);
+    CADacomb::GUID localCubeGuid("11111111-1111-4111-8111-111111111111");
+    CADacomb::GUID remoteBoxGuid("22222222-2222-4222-8222-222222222222");
+
+    REQUIRE(localSequencer
+              .submitAndExecute({
+                {      "type",           "GenerateCube" },
+                {   "version",                        1 },
+                { "assetGuid", localCubeGuid.toString() },
+                { "assetName",              "LocalCube" }
+    })["type"]
+              .asString() == "GenerateCube");
+
+    REQUIRE(db.execute({
+              {           "type",            "GenerateBox" },
+              {        "version",                        1 },
+              {      "assetGuid", remoteBoxGuid.toString() },
+              {      "assetName",              "RemoteBox" },
+              {          "width",                      1.0 },
+              {          "depth",                      1.0 },
+              {         "height",                      1.0 },
+              { "originClientId",  remoteClient.toString() }
+    })["type"]
+              .asString() == "GenerateBox");
+
+    {
+        std::unique_ptr<ProjectReadView> view = db.getReadView();
+        CHECK(view->tryGetAsset(localCubeGuid) != nullptr);
+        CHECK(view->tryGetAsset(remoteBoxGuid) != nullptr);
+    }
+
+    CHECK(stack.getUndoHistory().size() == 1u);
+    stack.undo();
+
+    std::unique_ptr<ProjectReadView> viewAfterUndo = db.getReadView();
+    CHECK(viewAfterUndo->tryGetAsset(localCubeGuid) == nullptr);
+    CHECK(viewAfterUndo->tryGetAsset(remoteBoxGuid) != nullptr);
+}
 #endif
