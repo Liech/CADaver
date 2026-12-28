@@ -119,7 +119,7 @@ void Cadaver::onRender()
 
     GatedDatabase&                   gatedDatabase = client.getGatedDatabase();
     std::unique_ptr<ProjectReadView> readView      = gatedDatabase.getReadView();
-    renderer->render(sceneData, *readView, gatedDatabase.getSelection(), client.getWorkspace().getPreferences());
+    renderer->render(sceneData, *readView, client.getWorkspace().getSelection(), client.getWorkspace().getPreferences());
 }
 
 void Cadaver::onResize(const glm::ivec2& newResolution)

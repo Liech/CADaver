@@ -8,6 +8,7 @@
 #include "CADacomb/Simulation/Physics/Joint/JointMotorMode.h"
 #include "CADacomb/Simulation/Physics/Joint/JointPreset.h"
 #include "CADacomb/Simulation/Physics/Joint/JointSwingType.h"
+#include "CADaverClient/Workspace/Selection/Selection.h"
 #include "Cad/CadOutline_frag.h"
 #include "Cad/CadOutline_vert.h"
 #include "Core/Database/Project.h"
@@ -27,7 +28,6 @@
 #include "Vulcant/Interface/Resource/VulcantSet.h"
 #include "Vulcant/Interface/VulcantDevice.h"
 #include "Vulcant/Interface/VulcantShader.h"
-#include "Workspace/Selection/Selection.h"
 
 #include <algorithm>
 #include <cmath>

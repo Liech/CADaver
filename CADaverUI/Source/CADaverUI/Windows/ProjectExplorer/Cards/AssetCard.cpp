@@ -6,6 +6,7 @@
 #include "CADacomb/Scene/SceneGraph/PortConnection.h"
 #include "CADacomb/Scene/SceneGraph/SceneGraph.h"
 #include "CADaverClient/Execution/FrameCommandQueue.h"
+#include "CADaverClient/Workspace/Workspace.h"
 #include "Core/Database/Asset.h"
 #include "Core/Database/Project.h"
 #include "Core/Execution/GatedDatabase.h"
@@ -76,7 +77,7 @@ void AssetCard::render(const ProjectReadView& readView, Windows& windows)
 {
     activeWindows          = &windows;
     std::string nodeIdStr  = assetGuid.toString();
-    bool        isSelected = gatedDatabase.getSelection().isSelected(assetGuid);
+    bool        isSelected = windows.getWorkspace()->getSelection().isSelected(assetGuid);
 
     ImU32 cardBg     = isSelected ? IM_COL32(36, 52, 74, 240) : IM_COL32(18, 20, 24, 235);
     ImU32 cardBorder = isSelected ? IM_COL32(110, 175, 255, 255) : IM_COL32(60, 65, 75, 220);
@@ -280,7 +281,7 @@ void AssetCard::renderTooltip(const ProjectReadView& readView, Windows& windows)
         return;
     }
 
-    bool isSelected = gatedDatabase.getSelection().isSelected(assetGuid);
+    bool isSelected = activeWindows->getWorkspace()->getSelection().isSelected(assetGuid);
 
     ImGui::BeginTooltip();
     ImGui::PushTextWrapPos(ImGui::GetFontSize() * 32.0f);
@@ -349,13 +350,10 @@ bool AssetCard::handleCardInteractions(const ProjectReadView& readView, Windows&
     if (ImGui::IsItemClicked(ImGuiMouseButton_Left))
     {
         const ImGuiIO& io = ImGui::GetIO();
-        windows.enqueue({
-          {       "type",                                             "SelectAsset" },
-          {    "version",                                                         1 },
-          {  "assetGuid",                                                 nodeIdStr },
-          {       "mode", io.KeyCtrl ? "Remove" : (io.KeyShift ? "Add" : "Replace") },
-          { "subObjects",                                                   nullptr }
-        });
+        SelectionEntry entry;
+        entry.setTargetGuid(assetGuid);
+        SelectionMode mode = io.KeyCtrl ? SelectionMode::Remove : (io.KeyShift ? SelectionMode::Add : SelectionMode::Replace);
+        windows.getWorkspace()->getSelection().apply(entry, mode);
     }
 
     bool doubleClicked = ImGui::IsItemHovered() && ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left);

@@ -122,12 +122,7 @@
 #include "Workspace/SceneGraph/Queries/GetTransformCommand.h"
 #include "Workspace/Search/GetDocumentationCommand.h"
 #include "Workspace/Search/SearchCommand.h"
-#include "Workspace/Selection/Commands/ClearSelectionCommand.h"
-#include "Workspace/Selection/Commands/GetAssetSelectionCommand.h"
-#include "Workspace/Selection/Commands/GetSelectedAssetsCommand.h"
 #include "Workspace/Selection/Commands/PickAssetCommand.h"
-#include "Workspace/Selection/Commands/SelectAssetCommand.h"
-#include "Workspace/Selection/Commands/SelectByRectCommand.h"
 #include "Workspace/Task/CancelTaskCommand.h"
 #include "Workspace/Task/GetActiveTasksCommand.h"
 #include "Workspace/Task/GetTaskStateCommand.h"
@@ -295,11 +290,6 @@ void CommandFactory::registerCommands()
     registerCommand("GetProjectAABB", []() { return std::make_unique<GetProjectAABBCommand>(); });
     registerCommand("Search", []() { return std::make_unique<SearchCommand>(); });
     registerCommand("GetDocumentation", []() { return std::make_unique<GetDocumentationCommand>(); });
-    registerCommand("SelectAsset", []() { return std::make_unique<SelectAssetCommand>(); });
-    registerCommand("SelectByRect", []() { return std::make_unique<SelectByRectCommand>(); });
-    registerCommand("ClearSelection", []() { return std::make_unique<ClearSelectionCommand>(); });
-    registerCommand("GetAssetSelection", []() { return std::make_unique<GetAssetSelectionCommand>(); });
-    registerCommand("GetSelectedAssets", []() { return std::make_unique<GetSelectedAssetsCommand>(); });
     registerCommand("PickAsset", []() { return std::make_unique<PickAssetCommand>(); });
     registerCommand("StepTime", []() { return std::make_unique<StepTimeCommand>(); });
     registerCommand("GetCurrentTime", []() { return std::make_unique<GetCurrentTimeCommand>(); });
@@ -355,10 +345,6 @@ TEST_CASE("CommandFactory/DefaultRegisteredCommands")
     CHECK(factory.create("SaveProject") != nullptr);
     CHECK(factory.create("Search") != nullptr);
     CHECK(factory.create("GetDocumentation") != nullptr);
-    CHECK(factory.create("SelectAsset") != nullptr);
-    CHECK(factory.create("ClearSelection") != nullptr);
-    CHECK(factory.create("GetAssetSelection") != nullptr);
-    CHECK(factory.create("GetSelectedAssets") != nullptr);
     CHECK(factory.create("PickAsset") != nullptr);
     CHECK(factory.create("CalculateConnectedComponents") != nullptr);
     CHECK(factory.create("ClusterByNormal") != nullptr);
@@ -426,7 +412,6 @@ TEST_CASE("CommandFactory/DefaultRegisteredCommands")
     CHECK(factory.create("UpdateJointMotor") != nullptr);
     CHECK(factory.create("GetJointBreak") != nullptr);
     CHECK(factory.create("UpdateJointBreak") != nullptr);
-    CHECK(factory.create("SelectByRect") != nullptr);
     CHECK(factory.create("CreateCurveAsset") != nullptr);
     CHECK(factory.create("ExtrudeCadFaces") != nullptr);
     CHECK(factory.create("GetCurveAsset") != nullptr);
@@ -444,6 +429,6 @@ TEST_CASE("CommandFactory/DefaultRegisteredCommands")
     CHECK(factory.create("CreateCurveSdf") != nullptr);
     CHECK(factory.create("GetCurveSdf") != nullptr);
     CHECK(factory.create("UpdateCurveSdf") != nullptr);
-    CHECK(factory.getAllCommands().size() == 133);
+    CHECK(factory.getAllCommands().size() == 128);
 }
 #endif

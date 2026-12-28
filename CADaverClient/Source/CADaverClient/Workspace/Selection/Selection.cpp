@@ -1,4 +1,4 @@
-﻿#include "Workspace/Selection/Selection.h"
+﻿#include "CADaverClient/Workspace/Selection/Selection.h"
 #include <cassert>
 
 Selection::Selection() {}
@@ -47,6 +47,48 @@ void Selection::removeSelection(const SelectionEntry& entry)
         entries.erase(it);
     }
     revision++;
+}
+
+void Selection::apply(const SelectionEntry& entry, SelectionMode mode)
+{
+    if (mode == SelectionMode::Remove)
+    {
+        removeSelection(entry);
+    }
+    else if (mode == SelectionMode::Add)
+    {
+        addSelection(entry);
+    }
+    else
+    {
+        select(entry);
+    }
+}
+
+void Selection::apply(const std::vector<SelectionEntry>& newEntries, SelectionMode mode)
+{
+    if (mode == SelectionMode::Replace)
+    {
+        clear();
+        for (const SelectionEntry& entry : newEntries)
+        {
+            addSelection(entry);
+        }
+    }
+    else if (mode == SelectionMode::Add)
+    {
+        for (const SelectionEntry& entry : newEntries)
+        {
+            addSelection(entry);
+        }
+    }
+    else
+    {
+        for (const SelectionEntry& entry : newEntries)
+        {
+            removeSelection(entry);
+        }
+    }
 }
 
 void Selection::deselect(const CADacomb::GUID& targetGuid)
@@ -231,5 +273,29 @@ TEST_CASE("Selection/MergeAndRemoveSubObjects")
     CHECK(selection.getEntries().empty());
     CHECK(selection.findEntry(guid) == nullptr);
     CHECK(selection.getRevision() >= 4);
+}
+
+TEST_CASE("Selection/ApplyReplaceAddRemoveModes")
+{
+    Selection      selection;
+    CADacomb::GUID guidA = CADacomb::GUID::random();
+    CADacomb::GUID guidB = CADacomb::GUID::random();
+
+    SelectionEntry entryA;
+    entryA.setTargetGuid(guidA);
+    SelectionEntry entryB;
+    entryB.setTargetGuid(guidB);
+
+    selection.apply(entryA, SelectionMode::Replace);
+    CHECK(selection.isSelected(guidA));
+    CHECK_FALSE(selection.isSelected(guidB));
+
+    selection.apply(entryB, SelectionMode::Add);
+    CHECK(selection.isSelected(guidA));
+    CHECK(selection.isSelected(guidB));
+
+    selection.apply(entryA, SelectionMode::Remove);
+    CHECK_FALSE(selection.isSelected(guidA));
+    CHECK(selection.isSelected(guidB));
 }
 #endif

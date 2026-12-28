@@ -1,6 +1,7 @@
 ﻿#pragma once
 
 #include "CADacomb/Core/Util/GUID.h"
+#include "CADaverClient/Workspace/Selection/SelectionMode.h"
 #include "Workspace/Selection/SelectionEntry.h"
 
 #include <map>
@@ -17,6 +18,8 @@ class Selection
     void select(const SelectionEntry& entry);
     void addSelection(const SelectionEntry& entry);
     void removeSelection(const SelectionEntry& entry);
+    void apply(const SelectionEntry& entry, SelectionMode mode);
+    void apply(const std::vector<SelectionEntry>& newEntries, SelectionMode mode);
     void deselect(const CADacomb::GUID& targetGuid);
     void clear();
 

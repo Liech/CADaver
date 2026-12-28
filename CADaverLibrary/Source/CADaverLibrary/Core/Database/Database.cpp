@@ -14,16 +14,6 @@ const Project& Database::getProject() const
     return project;
 }
 
-Selection& Database::getSelection()
-{
-    return selection;
-}
-
-const Selection& Database::getSelection() const
-{
-    return selection;
-}
-
 PhysicsSimulation& Database::getPhysicsSimulation()
 {
     return physicsSimulation;
@@ -51,7 +41,6 @@ TEST_CASE("Database/DefaultState")
 {
     Database db;
     CHECK(db.getProject().getAssetCount() == 0);
-    CHECK(db.getSelection().getEntries().empty());
     CHECK(db.getCurrentTime() == 0.0);
 
     db.setCurrentTime(1.5);

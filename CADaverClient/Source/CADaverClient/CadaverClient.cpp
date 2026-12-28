@@ -1,8 +1,7 @@
 ﻿#include "CADaverClient/CadaverClient.h"
 
 CadaverClient::CadaverClient()
-  : commandRouter(gatedDatabase, workspace)
-  , undoStack(gatedDatabase)
+  : undoStack(gatedDatabase)
 {
     commandRateCounter.attach(gatedDatabase);
 }
@@ -57,16 +56,6 @@ Workspace& CadaverClient::getWorkspace()
 const Workspace& CadaverClient::getWorkspace() const
 {
     return workspace;
-}
-
-ClientCommandRouter& CadaverClient::getCommandRouter()
-{
-    return commandRouter;
-}
-
-const ClientCommandRouter& CadaverClient::getCommandRouter() const
-{
-    return commandRouter;
 }
 
 UndoStack& CadaverClient::getUndoStack()

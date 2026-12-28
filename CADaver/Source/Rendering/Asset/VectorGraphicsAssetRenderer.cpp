@@ -3,6 +3,7 @@
 #include "CADacomb/Geometry/VectorGraphics/Rasterizer/VectorGraphicsRasterizer.h"
 #include "CADacomb/Texture/Texture.h"
 #include "CADacombRender/Texture/TextureImageConverter.h"
+#include "CADaverClient/Workspace/Selection/Selection.h"
 #include "Core/Execution/ProjectReadView.h"
 #include "Rendering/Renderer.h"
 #include "Resources/VectorGraphics/VectorGraphicsAsset.h"
@@ -19,7 +20,6 @@
 #include "Vulcant/Interface/Resource/VulcantSet.h"
 #include "Vulcant/Interface/VulcantDevice.h"
 #include "Vulcant/Interface/VulcantShader.h"
-#include "Workspace/Selection/Selection.h"
 
 #include <algorithm>
 #include <cmath>

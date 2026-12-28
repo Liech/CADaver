@@ -42,11 +42,6 @@ std::unique_ptr<ProjectReadView> GatedDatabase::getReadView() const
     return std::make_unique<ProjectReadView>(database.getProject(), exclusiveLockedAssets, database.getCurrentTime(), stateRevision, topologyRevision, transformRevision);
 }
 
-const Selection& GatedDatabase::getSelection() const
-{
-    return database.getSelection();
-}
-
 CommandFactory& GatedDatabase::getCommandFactory()
 {
     return commandFactory;
@@ -390,16 +385,14 @@ std::future<Polyglot::Node> GatedDatabase::executeAsync(const Polyglot::Node& co
 
     auto cmdHolder = std::make_shared<std::unique_ptr<Command>>(std::move(cmd));
 
-    Selection initialSelection = database.getSelection();
-    double    initialTime      = database.getCurrentTime();
+    double initialTime = database.getCurrentTime();
 
     std::thread worker(
-      [this, taskGuid, progressAsset, abductedAssets, abductedTransformations, abductedLinks, preservedExternalConnections, cmdHolder, callerPromise, progressPromise, initialSelection, initialTime]()
+      [this, taskGuid, progressAsset, abductedAssets, abductedTransformations, abductedLinks, preservedExternalConnections, cmdHolder, callerPromise, progressPromise, initialTime]()
       {
           CADacomb::ProgressBar::setThreadGuid(taskGuid);
 
           Database isolatedDb;
-          isolatedDb.getSelection() = initialSelection;
           isolatedDb.setCurrentTime(initialTime);
           for (size_t i = 0; i < abductedAssets.size(); i++)
           {
@@ -459,8 +452,6 @@ std::future<Polyglot::Node> GatedDatabase::executeAsync(const Polyglot::Node& co
           std::vector<std::shared_ptr<Asset>>                                                                               resultAssets;
           std::vector<glm::dmat4>                                                                                           resultTransformations;
           std::vector<std::tuple<CADacomb::GUID, size_t, CADacomb::GUID, size_t, std::vector<double>, std::vector<double>>> resultLinks;
-          Selection                                                                                                         resultSelection;
-          bool                                                                                                              selectionChanged = false;
           if (success)
           {
               resultAssets = isolatedDb.getProject().getAssets();
@@ -509,9 +500,6 @@ std::future<Polyglot::Node> GatedDatabase::executeAsync(const Polyglot::Node& co
                       resultLinks.emplace_back(conn->getParentNodeId(), parentPortIndex, conn->getChildNodeId(), childPortIndex, conn->getParentParameters(), conn->getChildParameters());
                   }
               }
-
-              resultSelection  = isolatedDb.getSelection();
-              selectionChanged = (resultSelection.toJson() != initialSelection.toJson());
           }
 
           callerPromise->set_value(executionResult);
@@ -527,8 +515,6 @@ std::future<Polyglot::Node> GatedDatabase::executeAsync(const Polyglot::Node& co
                              resultAssets,
                              resultTransformations,
                              resultLinks,
-                             resultSelection,
-                             selectionChanged,
                              cmdHolder,
                              executionResult,
                              success]()
@@ -609,10 +595,6 @@ std::future<Polyglot::Node> GatedDatabase::executeAsync(const Polyglot::Node& co
                       mainGraph->connect(link);
                   }
                   restoreExternalConnections();
-                  if (selectionChanged)
-                  {
-                      database.getSelection() = resultSelection;
-                  }
                   if (undoCallback && *cmdHolder && (*cmdHolder)->isUndoable())
                   {
                       undoCallback(std::make_unique<UndoContainer>(std::move(*cmdHolder)));

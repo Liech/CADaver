@@ -65,7 +65,6 @@ void ProjectArchive::loadFromBytes(const std::vector<uint8_t>& bytes, Database& 
     CadaverPorts::registerPorts();
 
     database.getPhysicsSimulation().reset();
-    database.getSelection().clear();
     database.getProject().clear();
 
     database.getProject().getAssetRegistry().fromJson(projectJson.at("Assets"), store);
@@ -96,7 +95,6 @@ bool ProjectArchive::load(const Polyglot::Node& source, Database& database) cons
 #ifdef ISTESTPROJECT
 #include "Geometry/Triangulation/TriangulationAsset.h"
 #include "Resources/TextNote/TextNoteAsset.h"
-#include "Workspace/Selection/SelectionEntry.h"
 #include <cassert>
 
 #include <cassert>
@@ -124,9 +122,6 @@ TEST_CASE("ProjectArchive/FullDatabaseRoundTrip")
     noteAsset->setText("Saved state");
     sourceDb.getProject().addAsset(noteAsset);
 
-    SelectionEntry selectionEntry;
-    selectionEntry.setTargetGuid(triAsset->getId());
-    sourceDb.getSelection().select(selectionEntry);
     sourceDb.setCurrentTime(4.25);
 
     ProjectArchive       archive;
@@ -138,7 +133,6 @@ TEST_CASE("ProjectArchive/FullDatabaseRoundTrip")
 
     CHECK(restoredDb.getProject().getAssetCount() == 2);
     CHECK(restoredDb.getCurrentTime() == Catch::Approx(4.25));
-    CHECK_FALSE(restoredDb.getSelection().isSelected(triAsset->getId()));
 
     auto restoredTri = std::dynamic_pointer_cast<TriangulationAsset>(restoredDb.getProject().getAsset(triAsset->getId()));
     REQUIRE(restoredTri != nullptr);

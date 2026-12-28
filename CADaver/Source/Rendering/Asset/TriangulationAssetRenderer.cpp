@@ -7,6 +7,7 @@
 #include "CADacomb/Simulation/Animation/Skeleton/SkeletonPose.h"
 #include "CADaverClient/Workspace/Preferences/Preferences.h"
 #include "CADaverClient/Workspace/Preferences/RenderPreferences.h"
+#include "CADaverClient/Workspace/Selection/Selection.h"
 #include "Core/Database/Project.h"
 #include "Core/Execution/ProjectReadView.h"
 #include "Geometry/Triangulation/Attributes/FaceValuesResource.h"
@@ -32,7 +33,6 @@
 #include "Vulcant/Interface/Resource/VulcantSet.h"
 #include "Vulcant/Interface/VulcantDevice.h"
 #include "Vulcant/Interface/VulcantShader.h"
-#include "Workspace/Selection/Selection.h"
 #include "Workspace/Selection/SelectionEntry.h"
 
 TriangulationAssetRenderer::TriangulationAssetRenderer()

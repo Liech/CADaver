@@ -1,6 +1,7 @@
 ﻿#include "Rendering/Asset/TextureAssetRenderer.h"
 
 #include "CADacombRender/Texture/TextureImageConverter.h"
+#include "CADaverClient/Workspace/Selection/Selection.h"
 #include "Core/Database/Project.h"
 #include "Core/Execution/ProjectReadView.h"
 #include "Rendering/Renderer.h"
@@ -19,7 +20,6 @@
 #include "Vulcant/Interface/Resource/VulcantSet.h"
 #include "Vulcant/Interface/VulcantDevice.h"
 #include "Vulcant/Interface/VulcantShader.h"
-#include "Workspace/Selection/Selection.h"
 
 TextureAssetRenderer::TextureAssetRenderer() {}
 

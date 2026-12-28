@@ -1,32 +1,28 @@
 ﻿#pragma once
 
-#include "Core/Execution/Command.h"
+#include "CADaverClient/Workspace/Selection/SelectionMode.h"
 #include "Workspace/Selection/Picking/RectSelectionContainment.h"
 #include "Workspace/Selection/Picking/RectSelectionVisibility.h"
 
+#include <cstddef>
 #include <glm/glm.hpp>
-#include <string>
 
-// Command that selects or deselects assets and sub-objects within a 3D screen-space selection rectangle.
-class SelectByRectCommand : public Command
+class Project;
+class Selection;
+
+// Performs 2D screen-space rectangle picking against a Project and applies the result to a Selection.
+class RectSelector
 {
   public:
-    SelectByRectCommand();
-    virtual ~SelectByRectCommand();
+    RectSelector();
+    virtual ~RectSelector();
 
-    virtual std::string getType() const override;
-    virtual int         getVersion() const override;
-    virtual std::string getDescription() const override;
-    virtual bool        isReadOnly() const override;
-
-    virtual void           setInput(const Polyglot::Node& node) override;
-    virtual Polyglot::Node execute(Database& database) override;
-
-  private:
-    glm::dmat4  viewProjection = glm::dmat4(1.0);
-    glm::dvec2  rectMin        = glm::dvec2(-1.0, -1.0);
-    glm::dvec2  rectMax        = glm::dvec2(1.0, 1.0);
-    std::string mode           = "Replace";
-    std::string containment    = "Include";
-    std::string visibility     = "XRay";
+    size_t select(const glm::dmat4&        viewProjection,
+                  const glm::dvec2&        rectMin,
+                  const glm::dvec2&        rectMax,
+                  const Project&           project,
+                  RectSelectionContainment containment,
+                  RectSelectionVisibility  visibility,
+                  SelectionMode            mode,
+                  Selection&               selection) const;
 };

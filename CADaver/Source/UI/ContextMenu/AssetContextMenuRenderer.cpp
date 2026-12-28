@@ -1,5 +1,7 @@
 ﻿#include "UI/ContextMenu/AssetContextMenuRenderer.h"
 
+#include "CADaverClient/Workspace/Selection/Selection.h"
+#include "CADaverClient/Workspace/Workspace.h"
 #include "Core/Execution/GatedDatabase.h"
 #include "UI/ContextMenu/AssetContextMenu.h"
 #include "UI/ContextMenu/AssetContextMenuFactory.h"
@@ -60,20 +62,11 @@ void AssetContextMenuRenderer::renderMenuContents(GatedDatabase&             gat
         ImGui::Separator();
     }
 
-    nlohmann::json selJson = gatedDatabase
-                               .execute({
-                                 {      "type",  "GetAssetSelection" },
-                                 {   "version",                    1 },
-                                 { "assetGuid", assetGuid.toString() }
-    })
-                               .toJson();
-
     bool renderedSubObjectMenu = false;
-    if (selJson.value("type", "") == "GetAssetSelection")
+    if (const SelectionEntry* entry = windows.getWorkspace()->getSelection().findEntry(assetGuid))
     {
-        for (const auto& subObjJson : selJson.at("selection").at("subObjects"))
+        for (const std::shared_ptr<const SubObjectSelection>& subObj : entry->getSubObjects())
         {
-            auto subObj = SubObjectSelectionFactory::fromJson(subObjJson);
             if (!subObj || subObj->isEmpty())
             {
                 continue;

@@ -4,6 +4,9 @@
 #include "CADaverClient/Execution/Defer.h"
 #include "CADaverClient/Execution/FrameCommandQueue.h"
 #include "CADaverClient/Execution/UndoStack.h"
+#include "CADaverClient/Workspace/Selection/RectSelector.h"
+#include "CADaverClient/Workspace/Selection/Selection.h"
+#include "CADaverClient/Workspace/Workspace.h"
 #include "Camera/CameraController.h"
 #include "Core/Execution/GatedDatabase.h"
 #include "Core/Execution/ProjectReadView.h"
@@ -109,16 +112,16 @@ void ViewportPickingController::update(GatedDatabase&                     gatedD
                         contextMenuType     = pick.getAssetType();
                         contextMenuHitPoint = pick.getHitPoint();
 
-                        if (!gatedDatabase.getSelection().isSelected(contextMenuGuid))
+                        Selection& selection = windows.getWorkspace()->getSelection();
+                        if (!selection.isSelected(contextMenuGuid))
                         {
-                            nlohmann::json subObjectJson = pick.hasSubObject() ? pick.getSubObject()->toJson() : nlohmann::json(nullptr);
-                            commandQueue.enqueue({
-                              {       "type",              "SelectAsset" },
-                              {    "version",                          1 },
-                              {  "assetGuid", contextMenuGuid.toString() },
-                              {       "mode",                  "Replace" },
-                              { "subObjects",              subObjectJson }
-                            });
+                            SelectionEntry entry;
+                            entry.setTargetGuid(contextMenuGuid);
+                            if (pick.hasSubObject())
+                            {
+                                entry.addSubObject(pick.getSubObject()->clone());
+                            }
+                            selection.select(entry);
                         }
 
                         ImGui::OpenPopup("ViewportAssetContextMenu");
@@ -156,30 +159,13 @@ void ViewportPickingController::update(GatedDatabase&                     gatedD
                         glm::dvec2 rectMin(std::min(ndcStart.x, ndcEnd.x), std::min(ndcStart.y, ndcEnd.y));
                         glm::dvec2 rectMax(std::max(ndcStart.x, ndcEnd.x), std::max(ndcStart.y, ndcEnd.y));
 
-                        glm::dmat4     vp     = glm::dmat4(sceneData.projectionMatrix) * glm::dmat4(sceneData.viewMatrix);
-                        nlohmann::json vpJson = nlohmann::json::array();
-                        for (int col = 0; col < 4; col++)
-                        {
-                            for (int row = 0; row < 4; row++)
-                            {
-                                vpJson.push_back(vp[col][row]);
-                            }
-                        }
+                        glm::dmat4               vp          = glm::dmat4(sceneData.projectionMatrix) * glm::dmat4(sceneData.viewMatrix);
+                        RectSelectionContainment containment = (delta.y >= 0.0f) ? RectSelectionContainment::Include : RectSelectionContainment::Touch;
+                        RectSelectionVisibility  visibility  = (delta.x >= 0.0f) ? RectSelectionVisibility::XRay : RectSelectionVisibility::VisibleSurface;
+                        SelectionMode            mode        = io.KeyCtrl ? SelectionMode::Remove : (io.KeyShift ? SelectionMode::Add : SelectionMode::Replace);
 
-                        std::string containmentStr = (delta.y >= 0.0f) ? "Include" : "Touch";
-                        std::string visibilityStr  = (delta.x >= 0.0f) ? "XRay" : "VisibleSurface";
-                        std::string modeStr        = io.KeyCtrl ? "Remove" : (io.KeyShift ? "Add" : "Replace");
-
-                        commandQueue.enqueue(Polyglot::Node(nlohmann::json{
-                          {           "type",           "SelectByRect" },
-                          {        "version",                        1 },
-                          { "viewProjection",                   vpJson },
-                          {        "rectMin", { rectMin.x, rectMin.y } },
-                          {        "rectMax", { rectMax.x, rectMax.y } },
-                          {    "containment",           containmentStr },
-                          {     "visibility",            visibilityStr },
-                          {           "mode",                  modeStr }
-                        }));
+                        RectSelector rectSelector;
+                        rectSelector.select(vp, rectMin, rectMax, readView->getProject(), containment, visibility, mode, windows.getWorkspace()->getSelection());
                     }
                 }
                 else if (!io.WantCaptureMouse && !ImGuizmo::IsOver() && !ImGuizmo::IsUsing())
@@ -187,23 +173,21 @@ void ViewportPickingController::update(GatedDatabase&                     gatedD
                     CADacomb::Ray ray  = CADacomb::Ray::fromScreen(mousePos, sceneData.resolution, sceneData.invViewMatrix, sceneData.invProjectionMatrix);
                     PickResult    pick = assetPicker->pickRay(ray, readView->getProject());
 
+                    Selection& selection = windows.getWorkspace()->getSelection();
                     if (pick.isHit())
                     {
-                        nlohmann::json subObjectJson = pick.hasSubObject() ? pick.getSubObject()->toJson() : nlohmann::json(nullptr);
-                        commandQueue.enqueue({
-                          {       "type",                                             "SelectAsset" },
-                          {    "version",                                                         1 },
-                          {  "assetGuid",                            pick.getAssetGuid().toString() },
-                          {       "mode", io.KeyCtrl ? "Remove" : (io.KeyShift ? "Add" : "Replace") },
-                          { "subObjects",                                             subObjectJson }
-                        });
+                        SelectionEntry entry;
+                        entry.setTargetGuid(pick.getAssetGuid());
+                        if (pick.hasSubObject())
+                        {
+                            entry.addSubObject(pick.getSubObject()->clone());
+                        }
+                        SelectionMode mode = io.KeyCtrl ? SelectionMode::Remove : (io.KeyShift ? SelectionMode::Add : SelectionMode::Replace);
+                        selection.apply(entry, mode);
                     }
                     else if (!io.KeyShift && !io.KeyCtrl)
                     {
-                        commandQueue.enqueue({
-                          {    "type", "ClearSelection" },
-                          { "version",                1 }
-                        });
+                        selection.clear();
                     }
                 }
             }
@@ -235,7 +219,7 @@ void ViewportPickingController::update(GatedDatabase&                     gatedD
         gizmoController->render(*readView, commandQueue, undoStack, sceneData);
         ImGuizmo::Enable(true);
         extrudeGizmoController->render(commandQueue, sceneData, cadExtrudePreviewState);
-        curveDrawController->render(gatedDatabase, defer, sceneData);
+        curveDrawController->render(gatedDatabase, *windows.getWorkspace(), defer, sceneData);
         curvePointGizmoController->render(*readView, commandQueue, undoStack, sceneData);
     }
 }

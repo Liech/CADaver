@@ -5,6 +5,7 @@
 #include "AssetRenderer.h"
 #include "CADacomb/Scene/SceneGraph/SceneGraph.h"
 #include "CADaverClient/Workspace/Preferences/Preferences.h"
+#include "CADaverClient/Workspace/Selection/Selection.h"
 #include "Core/Database/Asset.h"
 #include "Core/Database/Project.h"
 #include "Core/Execution/LockedAssetMetadata.h"
@@ -19,7 +20,6 @@
 #include "Vulcant/Interface/VulcantWindow.h"
 #include "Vulcant/Toolkit/Renderer/MeshRenderer.h"
 #include "Vulcant/Toolkit/SceneData.h"
-#include "Workspace/Selection/Selection.h"
 
 #include <cassert>
 #include <imgui.h>

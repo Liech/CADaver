@@ -5,6 +5,7 @@
 #include "CADacombRender/SVORaycast/TetraProxy/SVOTetraRaycastRenderer.h"
 #include "CADaverClient/Workspace/Preferences/Preferences.h"
 #include "CADaverClient/Workspace/Preferences/SVOPreferences.h"
+#include "CADaverClient/Workspace/Selection/Selection.h"
 #include "Core/Database/Project.h"
 #include "Core/Execution/ProjectReadView.h"
 #include "Geometry/Voxel/VoxelAsset1Bit.h"
@@ -12,7 +13,6 @@
 #include "Rendering/Renderer.h"
 #include "Resources/Material/MaterialResource.h"
 #include "Vulcant/Toolkit/SceneData.h"
-#include "Workspace/Selection/Selection.h"
 #include "Workspace/Selection/SelectionEntry.h"
 
 #include <cstdint>

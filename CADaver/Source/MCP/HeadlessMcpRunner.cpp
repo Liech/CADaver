@@ -40,13 +40,6 @@ int HeadlessMcpRunner::run(const CommandLineArgs& args)
     }
 
     McpServer server(gatedDatabase);
-    server.setCommandExecutor(
-      [&client](const nlohmann::json& command) -> nlohmann::json
-      {
-          Polyglot::Node input(command);
-          Polyglot::Node result = client.getCommandRouter().execute(input);
-          return result.toJson();
-      });
 
     std::unique_ptr<McpSocketServer> socketServer;
     if (args.getPort() > 0)

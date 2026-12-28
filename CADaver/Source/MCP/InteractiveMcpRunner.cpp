@@ -73,7 +73,7 @@ int InteractiveMcpRunner::run(const CommandLineArgs& args)
                 [app, command, promise]()
                 {
                     Polyglot::Node input(command);
-                    Polyglot::Node result = app->getClient().getCommandRouter().execute(input);
+                    Polyglot::Node result = app->getClient().getGatedDatabase().execute(input);
                     promise->set_value(result.toJson());
                 });
 
@@ -81,7 +81,7 @@ int InteractiveMcpRunner::run(const CommandLineArgs& args)
           }
 
           Polyglot::Node input(command);
-          Polyglot::Node result = startupClient.getCommandRouter().execute(input);
+          Polyglot::Node result = startupClient.getGatedDatabase().execute(input);
           return result.toJson();
       });
 

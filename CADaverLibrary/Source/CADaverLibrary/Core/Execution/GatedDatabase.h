@@ -30,7 +30,6 @@ class GatedDatabase
     const CommandFactory& getCommandFactory() const;
 
     std::unique_ptr<ProjectReadView> getReadView() const;
-    const Selection&                 getSelection() const;
 
     Polyglot::Node              execute(const Polyglot::Node& command);
     std::future<Polyglot::Node> executeAsync(const Polyglot::Node& command);
