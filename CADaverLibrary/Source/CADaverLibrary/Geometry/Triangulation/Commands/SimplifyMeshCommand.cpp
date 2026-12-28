@@ -50,9 +50,9 @@ bool SimplifyMeshCommand::isReadOnly() const
     return false;
 }
 
-std::vector<CADacomb::GUID> SimplifyMeshCommand::getRequiredAssets(const Database&) const
+std::vector<AssetAccessRequest> SimplifyMeshCommand::getRequiredAssets(const Database&) const
 {
-    return { assetGuid };
+    return { AssetAccessRequest(assetGuid, deleteOrigin ? AssetAccessMode::ExclusiveWrite : AssetAccessMode::SharedRead) };
 }
 
 void SimplifyMeshCommand::setInput(const Polyglot::Node& node)

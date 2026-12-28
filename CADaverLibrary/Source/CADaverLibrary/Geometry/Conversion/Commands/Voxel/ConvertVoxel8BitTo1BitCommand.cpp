@@ -47,9 +47,9 @@ bool ConvertVoxel8BitTo1BitCommand::isReadOnly() const
     return false;
 }
 
-std::vector<CADacomb::GUID> ConvertVoxel8BitTo1BitCommand::getRequiredAssets(const Database&) const
+std::vector<AssetAccessRequest> ConvertVoxel8BitTo1BitCommand::getRequiredAssets(const Database&) const
 {
-    return { assetGuid };
+    return { AssetAccessRequest(assetGuid, deleteOrigin ? AssetAccessMode::ExclusiveWrite : AssetAccessMode::SharedRead) };
 }
 
 void ConvertVoxel8BitTo1BitCommand::setInput(const Polyglot::Node& node)

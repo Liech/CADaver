@@ -48,7 +48,7 @@ bool ConvertSdfToSvoCommand::isReadOnly() const
     return false;
 }
 
-std::vector<CADacomb::GUID> ConvertSdfToSvoCommand::getRequiredAssets(const Database& database) const
+std::vector<AssetAccessRequest> ConvertSdfToSvoCommand::getRequiredAssets(const Database& database) const
 {
     std::vector<CADacomb::GUID>  required = { assetGuid };
     std::shared_ptr<const Asset> base     = database.getProject().getAsset(assetGuid);
@@ -62,7 +62,15 @@ std::vector<CADacomb::GUID> ConvertSdfToSvoCommand::getRequiredAssets(const Data
         std::vector<CADacomb::GUID> linked = curveSdfAsset->getLinkedInputAssetIds(database.getProject());
         required.insert(required.end(), linked.begin(), linked.end());
     }
-    return required;
+
+    std::vector<AssetAccessRequest> requests;
+    requests.reserve(required.size());
+    for (const CADacomb::GUID& guid : required)
+    {
+        AssetAccessMode mode = (deleteOrigin && guid == assetGuid) ? AssetAccessMode::ExclusiveWrite : AssetAccessMode::SnapshotCopy;
+        requests.emplace_back(guid, mode);
+    }
+    return requests;
 }
 
 void ConvertSdfToSvoCommand::setInput(const Polyglot::Node& node)

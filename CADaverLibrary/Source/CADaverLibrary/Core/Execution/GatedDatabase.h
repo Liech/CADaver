@@ -2,8 +2,8 @@
 
 #include "CADacomb/Core/Util/GUID.h"
 #include "Core/Database/Database.h"
+#include "Core/Execution/AssetLocks.h"
 #include "Core/Execution/CommandFactory.h"
-#include "Core/Execution/LockedAssetMetadata.h"
 #include "Polyglot/Node.h"
 
 #include <condition_variable>
@@ -54,6 +54,7 @@ class GatedDatabase
 
     Database                                                    database;
     CommandFactory                                              commandFactory;
+    AssetLocks                                                  assetLocks;
     std::function<void(std::unique_ptr<UndoContainer>)>         undoCallback;
     std::function<void(std::function<void()>)>                  dispatchCallback;
     std::function<void(const std::string&)>                     logCallback;
@@ -63,7 +64,6 @@ class GatedDatabase
     mutable std::mutex                                          tasksMutex;
     std::condition_variable                                     workerCv;
     std::vector<CADacomb::GUID>                                 activeTaskGuids;
-    std::map<CADacomb::GUID, LockedAssetMetadata>               exclusiveLockedAssets;
     size_t                                                      activeWorkerCount = 0;
     size_t                                                      stateRevision     = 0;
     bool                                                        recursionLock     = false;

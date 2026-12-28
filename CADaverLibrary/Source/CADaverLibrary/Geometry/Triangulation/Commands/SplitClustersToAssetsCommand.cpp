@@ -51,18 +51,18 @@ bool SplitClustersToAssetsCommand::isReadOnly() const
     return false;
 }
 
-std::vector<CADacomb::GUID> SplitClustersToAssetsCommand::getRequiredAssets(const Database& database) const
+std::vector<AssetAccessRequest> SplitClustersToAssetsCommand::getRequiredAssets(const Database& database) const
 {
     if (!componentGuid.isEmpty())
     {
-        return { assetGuid, componentGuid };
+        return { AssetAccessRequest(assetGuid, AssetAccessMode::SharedRead), AssetAccessRequest(componentGuid, AssetAccessMode::SharedRead) };
     }
     auto linked = database.getProject().getLinkedAsset(assetGuid, "FaceValues");
     if (linked)
     {
-        return { assetGuid, linked->getId() };
+        return { AssetAccessRequest(assetGuid, AssetAccessMode::SharedRead), AssetAccessRequest(linked->getId(), AssetAccessMode::SharedRead) };
     }
-    return { assetGuid };
+    return { AssetAccessRequest(assetGuid, AssetAccessMode::SharedRead) };
 }
 
 void SplitClustersToAssetsCommand::setInput(const Polyglot::Node& node)

@@ -54,10 +54,10 @@ bool SaveAssetCommand::isReadOnly() const
     return true;
 }
 
-std::vector<CADacomb::GUID> SaveAssetCommand::getRequiredAssets(const Database& database) const
+std::vector<AssetAccessRequest> SaveAssetCommand::getRequiredAssets(const Database& database) const
 {
-    std::vector<CADacomb::GUID> required = { assetGuid };
-    auto                        asset    = database.getProject().getAsset(assetGuid);
+    std::vector<AssetAccessRequest> required = { AssetAccessRequest(assetGuid, AssetAccessMode::SharedRead) };
+    auto                            asset    = database.getProject().getAsset(assetGuid);
     if (!asset)
     {
         return required;
@@ -68,7 +68,7 @@ std::vector<CADacomb::GUID> SaveAssetCommand::getRequiredAssets(const Database& 
         auto linkedTexture = database.getProject().getLinkedTexture(assetGuid);
         if (linkedTexture)
         {
-            required.push_back(linkedTexture->getId());
+            required.emplace_back(linkedTexture->getId(), AssetAccessMode::SharedRead);
         }
     }
     else if (asset->getType() == "Voxel8Bit")
@@ -76,7 +76,7 @@ std::vector<CADacomb::GUID> SaveAssetCommand::getRequiredAssets(const Database& 
         auto linkedTable = database.getProject().getLinkedAsset(assetGuid, "ColorTable");
         if (linkedTable)
         {
-            required.push_back(linkedTable->getId());
+            required.emplace_back(linkedTable->getId(), AssetAccessMode::SharedRead);
         }
     }
     else if (asset->getType() == "Sdf")
@@ -85,7 +85,10 @@ std::vector<CADacomb::GUID> SaveAssetCommand::getRequiredAssets(const Database& 
         if (sdfAsset)
         {
             std::vector<CADacomb::GUID> linked = sdfAsset->getLinkedInputAssetIds(database.getProject());
-            required.insert(required.end(), linked.begin(), linked.end());
+            for (const CADacomb::GUID& linkedId : linked)
+            {
+                required.emplace_back(linkedId, AssetAccessMode::SharedRead);
+            }
         }
     }
     else if (asset->getType() == "CurveSdf")
@@ -94,7 +97,10 @@ std::vector<CADacomb::GUID> SaveAssetCommand::getRequiredAssets(const Database& 
         if (curveSdfAsset)
         {
             std::vector<CADacomb::GUID> linked = curveSdfAsset->getLinkedInputAssetIds(database.getProject());
-            required.insert(required.end(), linked.begin(), linked.end());
+            for (const CADacomb::GUID& linkedId : linked)
+            {
+                required.emplace_back(linkedId, AssetAccessMode::SharedRead);
+            }
         }
     }
 
@@ -193,6 +199,6 @@ TEST_CASE("SaveAssetCommand/TypeAndVersion")
     CHECK_FALSE(cmd.getDescription().empty());
     Database db;
     REQUIRE(cmd.getRequiredAssets(db).size() == 1);
-    CHECK(cmd.getRequiredAssets(db).front() == guid);
+    CHECK(cmd.getRequiredAssets(db).front().getAssetGuid() == guid);
 }
 #endif

@@ -41,9 +41,9 @@ bool UpdateTextNoteCommand::isReadOnly() const
     return false;
 }
 
-std::vector<CADacomb::GUID> UpdateTextNoteCommand::getRequiredAssets(const Database&) const
+std::vector<AssetAccessRequest> UpdateTextNoteCommand::getRequiredAssets(const Database&) const
 {
-    return { asset };
+    return { AssetAccessRequest(asset, AssetAccessMode::ExclusiveWrite) };
 }
 
 void UpdateTextNoteCommand::setInput(const Polyglot::Node& input)

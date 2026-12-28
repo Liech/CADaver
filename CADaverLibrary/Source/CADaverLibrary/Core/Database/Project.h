@@ -1,7 +1,7 @@
 ﻿#pragma once
 
-#include "CADacomb/Scene/Asset/AssetRegistry.h"
 #include "CADacomb/Core/Util/GUID.h"
+#include "CADacomb/Scene/Asset/AssetRegistry.h"
 
 #include <glm/glm.hpp>
 #include <memory>
@@ -24,6 +24,7 @@ class Project
     virtual ~Project();
 
     void addAsset(std::shared_ptr<Asset> asset);
+    void addBorrowedAsset(std::shared_ptr<Asset> asset);
     void removeAsset(const CADacomb::GUID& guid);
     void clear();
 

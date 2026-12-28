@@ -48,17 +48,24 @@ bool SetAssetVisibilityCommand::isReadOnly() const
     return false;
 }
 
-std::vector<CADacomb::GUID> SetAssetVisibilityCommand::getRequiredAssets(const Database& database) const
+std::vector<AssetAccessRequest> SetAssetVisibilityCommand::getRequiredAssets(const Database& database) const
 {
+    std::vector<CADacomb::GUID> guids = { assetGuid };
     if (recursive)
     {
         std::shared_ptr<const CADacomb::SceneGraph::SceneGraph> graph = database.getProject().getSceneGraph().lock();
         if (graph)
         {
-            return collectSubtree(*graph, assetGuid);
+            guids = collectSubtree(*graph, assetGuid);
         }
     }
-    return { assetGuid };
+    std::vector<AssetAccessRequest> requests;
+    requests.reserve(guids.size());
+    for (const CADacomb::GUID& guid : guids)
+    {
+        requests.emplace_back(guid, AssetAccessMode::ExclusiveWrite);
+    }
+    return requests;
 }
 
 void SetAssetVisibilityCommand::setInput(const Polyglot::Node& node)

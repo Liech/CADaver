@@ -49,9 +49,9 @@ bool ExtrudeCadFacesCommand::isReadOnly() const
     return false;
 }
 
-std::vector<CADacomb::GUID> ExtrudeCadFacesCommand::getRequiredAssets(const Database&) const
+std::vector<AssetAccessRequest> ExtrudeCadFacesCommand::getRequiredAssets(const Database&) const
 {
-    return { assetGuid };
+    return { AssetAccessRequest(assetGuid, AssetAccessMode::ExclusiveWrite) };
 }
 
 void ExtrudeCadFacesCommand::setInput(const Polyglot::Node& node)

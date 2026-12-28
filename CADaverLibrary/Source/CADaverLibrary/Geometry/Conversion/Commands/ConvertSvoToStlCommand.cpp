@@ -48,9 +48,9 @@ bool ConvertSvoToStlCommand::isReadOnly() const
     return false;
 }
 
-std::vector<CADacomb::GUID> ConvertSvoToStlCommand::getRequiredAssets(const Database&) const
+std::vector<AssetAccessRequest> ConvertSvoToStlCommand::getRequiredAssets(const Database&) const
 {
-    return { assetGuid };
+    return { AssetAccessRequest(assetGuid, deleteOrigin ? AssetAccessMode::ExclusiveWrite : AssetAccessMode::SharedRead) };
 }
 
 void ConvertSvoToStlCommand::setInput(const Polyglot::Node& node)

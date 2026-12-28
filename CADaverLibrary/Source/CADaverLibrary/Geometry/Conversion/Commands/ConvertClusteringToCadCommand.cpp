@@ -58,18 +58,18 @@ bool ConvertClusteringToCadCommand::isReadOnly() const
     return false;
 }
 
-std::vector<CADacomb::GUID> ConvertClusteringToCadCommand::getRequiredAssets(const Database& database) const
+std::vector<AssetAccessRequest> ConvertClusteringToCadCommand::getRequiredAssets(const Database& database) const
 {
     if (!componentGuid.isEmpty())
     {
-        return { assetGuid, componentGuid };
+        return { AssetAccessRequest(assetGuid, AssetAccessMode::SharedRead), AssetAccessRequest(componentGuid, AssetAccessMode::SharedRead) };
     }
     auto linked = database.getProject().getLinkedAsset(assetGuid, "FaceValues");
     if (linked)
     {
-        return { assetGuid, linked->getId() };
+        return { AssetAccessRequest(assetGuid, AssetAccessMode::SharedRead), AssetAccessRequest(linked->getId(), AssetAccessMode::SharedRead) };
     }
-    return { assetGuid };
+    return { AssetAccessRequest(assetGuid, AssetAccessMode::SharedRead) };
 }
 
 void ConvertClusteringToCadCommand::setInput(const Polyglot::Node& node)

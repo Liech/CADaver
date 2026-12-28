@@ -49,9 +49,9 @@ bool CalculateConnectedComponentsCommand::isReadOnly() const
     return false;
 }
 
-std::vector<CADacomb::GUID> CalculateConnectedComponentsCommand::getRequiredAssets(const Database&) const
+std::vector<AssetAccessRequest> CalculateConnectedComponentsCommand::getRequiredAssets(const Database&) const
 {
-    return { assetGuid };
+    return { AssetAccessRequest(assetGuid, AssetAccessMode::SharedRead) };
 }
 
 void CalculateConnectedComponentsCommand::setInput(const Polyglot::Node& node)

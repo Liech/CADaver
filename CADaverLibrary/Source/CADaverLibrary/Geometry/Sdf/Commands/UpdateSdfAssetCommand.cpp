@@ -43,9 +43,9 @@ bool UpdateSdfAssetCommand::isReadOnly() const
     return false;
 }
 
-std::vector<CADacomb::GUID> UpdateSdfAssetCommand::getRequiredAssets(const Database&) const
+std::vector<AssetAccessRequest> UpdateSdfAssetCommand::getRequiredAssets(const Database&) const
 {
-    return { assetGuid };
+    return { AssetAccessRequest(assetGuid, AssetAccessMode::ExclusiveWrite) };
 }
 
 void UpdateSdfAssetCommand::setInput(const Polyglot::Node& node)

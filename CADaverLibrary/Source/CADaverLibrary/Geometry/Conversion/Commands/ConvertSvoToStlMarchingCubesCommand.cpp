@@ -48,9 +48,9 @@ bool ConvertSvoToStlMarchingCubesCommand::isReadOnly() const
     return false;
 }
 
-std::vector<CADacomb::GUID> ConvertSvoToStlMarchingCubesCommand::getRequiredAssets(const Database&) const
+std::vector<AssetAccessRequest> ConvertSvoToStlMarchingCubesCommand::getRequiredAssets(const Database&) const
 {
-    return { assetGuid };
+    return { AssetAccessRequest(assetGuid, deleteOrigin ? AssetAccessMode::ExclusiveWrite : AssetAccessMode::SharedRead) };
 }
 
 void ConvertSvoToStlMarchingCubesCommand::setInput(const Polyglot::Node& node)

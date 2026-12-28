@@ -51,9 +51,9 @@ bool ConvertStlToCadCommand::isReadOnly() const
     return false;
 }
 
-std::vector<CADacomb::GUID> ConvertStlToCadCommand::getRequiredAssets(const Database&) const
+std::vector<AssetAccessRequest> ConvertStlToCadCommand::getRequiredAssets(const Database&) const
 {
-    return { assetGuid };
+    return { AssetAccessRequest(assetGuid, AssetAccessMode::SharedRead) };
 }
 
 void ConvertStlToCadCommand::setInput(const Polyglot::Node& node)

@@ -58,9 +58,9 @@ bool ClusterByNormalCommand::isReadOnly() const
     return false;
 }
 
-std::vector<CADacomb::GUID> ClusterByNormalCommand::getRequiredAssets(const Database&) const
+std::vector<AssetAccessRequest> ClusterByNormalCommand::getRequiredAssets(const Database&) const
 {
-    return { assetGuid };
+    return { AssetAccessRequest(assetGuid, AssetAccessMode::SharedRead) };
 }
 
 void ClusterByNormalCommand::setInput(const Polyglot::Node& node)

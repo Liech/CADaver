@@ -48,9 +48,9 @@ bool ConvertSvoToStlSurfaceNetsCommand::isReadOnly() const
     return false;
 }
 
-std::vector<CADacomb::GUID> ConvertSvoToStlSurfaceNetsCommand::getRequiredAssets(const Database&) const
+std::vector<AssetAccessRequest> ConvertSvoToStlSurfaceNetsCommand::getRequiredAssets(const Database&) const
 {
-    return { assetGuid };
+    return { AssetAccessRequest(assetGuid, deleteOrigin ? AssetAccessMode::ExclusiveWrite : AssetAccessMode::SharedRead) };
 }
 
 void ConvertSvoToStlSurfaceNetsCommand::setInput(const Polyglot::Node& node)

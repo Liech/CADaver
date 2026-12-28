@@ -49,9 +49,9 @@ bool ConvertCadToSvoCommand::isReadOnly() const
     return false;
 }
 
-std::vector<CADacomb::GUID> ConvertCadToSvoCommand::getRequiredAssets(const Database&) const
+std::vector<AssetAccessRequest> ConvertCadToSvoCommand::getRequiredAssets(const Database&) const
 {
-    return { assetGuid };
+    return { AssetAccessRequest(assetGuid, deleteOrigin ? AssetAccessMode::ExclusiveWrite : AssetAccessMode::SharedRead) };
 }
 
 void ConvertCadToSvoCommand::setInput(const Polyglot::Node& node)

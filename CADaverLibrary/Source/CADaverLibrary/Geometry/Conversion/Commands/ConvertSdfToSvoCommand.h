@@ -16,11 +16,11 @@ class ConvertSdfToSvoCommand : public Command
     ConvertSdfToSvoCommand();
     virtual ~ConvertSdfToSvoCommand();
 
-    virtual std::string                 getType() const override;
-    virtual int                         getVersion() const override;
-    virtual std::string                 getDescription() const override;
-    virtual bool                        isReadOnly() const override;
-    virtual std::vector<CADacomb::GUID> getRequiredAssets(const Database& database) const override;
+    virtual std::string                     getType() const override;
+    virtual int                             getVersion() const override;
+    virtual std::string                     getDescription() const override;
+    virtual bool                            isReadOnly() const override;
+    virtual std::vector<AssetAccessRequest> getRequiredAssets(const Database& database) const override;
 
     virtual void           setInput(const Polyglot::Node& node) override;
     virtual Polyglot::Node execute(Database& database) override;

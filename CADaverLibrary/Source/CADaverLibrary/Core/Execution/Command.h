@@ -1,6 +1,7 @@
 ﻿#pragma once
 
 #include "CADacomb/Core/Util/GUID.h"
+#include "Core/Execution/AssetAccessRequest.h"
 #include "Polyglot/Node.h"
 
 #include <cstddef>
@@ -22,7 +23,7 @@ class Command
     virtual std::string getDescription() const = 0;
     virtual bool        isReadOnly() const     = 0;
 
-    virtual std::vector<CADacomb::GUID> getRequiredAssets(const Database& database) const;
+    virtual std::vector<AssetAccessRequest> getRequiredAssets(const Database& database) const;
 
     virtual void           setInput(const Polyglot::Node& node);
     virtual Polyglot::Node execute(Database& database) = 0;

@@ -23,6 +23,16 @@ void Project::addAsset(std::shared_ptr<Asset> asset)
     }
 
     asset->setSceneGraph(sceneGraph);
+    addBorrowedAsset(std::move(asset));
+}
+
+void Project::addBorrowedAsset(std::shared_ptr<Asset> asset)
+{
+    if (!asset)
+    {
+        return;
+    }
+
     sceneGraph->getAssets().addAsset(asset);
 
     std::shared_ptr<const CADacomb::Scene::Asset> root = sceneGraph->getAssets().getAsset(rootAssetId).lock();

@@ -41,9 +41,9 @@ bool RenameAssetCommand::isReadOnly() const
     return false;
 }
 
-std::vector<CADacomb::GUID> RenameAssetCommand::getRequiredAssets(const Database&) const
+std::vector<AssetAccessRequest> RenameAssetCommand::getRequiredAssets(const Database&) const
 {
-    return { asset };
+    return { AssetAccessRequest(asset, AssetAccessMode::ExclusiveWrite) };
 }
 
 void RenameAssetCommand::setInput(const Polyglot::Node& input)
