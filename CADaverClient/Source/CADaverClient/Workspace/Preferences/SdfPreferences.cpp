@@ -1,4 +1,4 @@
-﻿#include "Workspace/Preferences/SdfPreferences.h"
+﻿#include "CADaverClient/Workspace/Preferences/SdfPreferences.h"
 #include <cassert>
 
 #include <cassert>
@@ -39,6 +39,7 @@ void SdfPreferences::fromJson(const nlohmann::json& jsonObject)
     stepScale       = jsonObject.at("stepScale").get<double>();
     normalEpsilon   = jsonObject.at("normalEpsilon").get<double>();
     ambientStrength = jsonObject.at("ambientStrength").get<double>();
+    notifyChanged();
 }
 
 int SdfPreferences::getMaxSteps() const
@@ -49,6 +50,7 @@ int SdfPreferences::getMaxSteps() const
 void SdfPreferences::setMaxSteps(int steps)
 {
     maxSteps = steps;
+    notifyChanged();
 }
 
 double SdfPreferences::getHitEpsilon() const
@@ -59,6 +61,7 @@ double SdfPreferences::getHitEpsilon() const
 void SdfPreferences::setHitEpsilon(double epsilon)
 {
     hitEpsilon = epsilon;
+    notifyChanged();
 }
 
 double SdfPreferences::getStepScale() const
@@ -69,6 +72,7 @@ double SdfPreferences::getStepScale() const
 void SdfPreferences::setStepScale(double scale)
 {
     stepScale = scale;
+    notifyChanged();
 }
 
 double SdfPreferences::getNormalEpsilon() const
@@ -79,6 +83,7 @@ double SdfPreferences::getNormalEpsilon() const
 void SdfPreferences::setNormalEpsilon(double epsilon)
 {
     normalEpsilon = epsilon;
+    notifyChanged();
 }
 
 double SdfPreferences::getAmbientStrength() const
@@ -89,6 +94,26 @@ double SdfPreferences::getAmbientStrength() const
 void SdfPreferences::setAmbientStrength(double strength)
 {
     ambientStrength = strength;
+    notifyChanged();
+}
+
+size_t SdfPreferences::getRevision() const
+{
+    return revision;
+}
+
+void SdfPreferences::setOnChanged(std::function<void()> callback)
+{
+    onChanged = std::move(callback);
+}
+
+void SdfPreferences::notifyChanged()
+{
+    revision++;
+    if (onChanged)
+    {
+        onChanged();
+    }
 }
 
 #ifdef ISTESTPROJECT

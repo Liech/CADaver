@@ -1,10 +1,7 @@
 ﻿#include "Windows/App/Preferences/RenderPreferencesTab.h"
 
-#include "Core/Database/Database.h"
-#include "Workspace/Preferences/Preferences.h"
-#include "Workspace/Preferences/RenderPreferences.h"
-#include "CADaverClient/Execution/Defer.h"
-#include "Core/Execution/GatedDatabase.h"
+#include "CADaverClient/Workspace/Preferences/RenderPreferences.h"
+#include "CADaverClient/Workspace/Workspace.h"
 
 #include <imgui.h>
 
@@ -23,15 +20,10 @@ std::string RenderPreferencesTab::getDescription() const
            "Purpose: Configure 3D viewport rendering options, including mesh color, wireframe mode (Off, Overlay, Only), wireframe color, and backface culling modes.";
 }
 
-bool RenderPreferencesTab::render(GatedDatabase& database, Defer& defer)
+bool RenderPreferencesTab::render(Workspace& workspace)
 {
-    Polyglot::Node    response = database.execute({
-      {    "type", "GetRenderPreferences" },
-      { "version",                      1 }
-    });
-    RenderPreferences preferences;
-    preferences.fromNode(response["preferences"]);
-    bool modified = false;
+    RenderPreferences& preferences = workspace.getPreferences().getRenderPreferences();
+    bool               modified    = false;
 
     ImGui::Text("Mesh Display");
     ImGui::Separator();
@@ -81,16 +73,6 @@ bool RenderPreferencesTab::render(GatedDatabase& database, Defer& defer)
     {
         preferences.setCullMode(currentCull);
         modified = true;
-    }
-
-    if (modified)
-    {
-        Polyglot::Node command = {
-            {        "type", "UpdateRenderPreferences" },
-            {     "version",                         1 },
-            { "preferences",      preferences.toNode() }
-        };
-        defer.defer([&database, command]() { database.execute(command); });
     }
 
     return modified;

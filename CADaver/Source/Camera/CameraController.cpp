@@ -1,7 +1,7 @@
 ﻿#include "Camera/CameraController.h"
 
 #include "CADacomb/Core/Util/AABB3.h"
-#include "Workspace/Preferences/CameraPreferences.h"
+#include "CADaverClient/Workspace/Preferences/CameraPreferences.h"
 #include "Core/Execution/GatedDatabase.h"
 #include "Vulcant/Interface/VulcantInputValue.h"
 #include "Vulcant/Interface/VulcantWindow.h"

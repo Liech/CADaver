@@ -8,8 +8,8 @@
 #include <vector>
 
 class PreferenceTab;
-
 class Preferences;
+class Workspace;
 
 // Window managing preference tabs and saving and loading persistent preferences.
 class PreferencesWindow : public Window
@@ -29,7 +29,7 @@ class PreferencesWindow : public Window
     const PreferenceTabFactory& getTabFactory() const;
 
     void load(const std::string& filepath = "preferences.json");
-    void load(GatedDatabase& database, Defer& deferTarget, const std::string& filepath = "preferences.json");
+    void load(Workspace& workspace, const std::string& filepath = "preferences.json");
     void save(const Preferences& preferences, const std::string& filepath = "preferences.json") const;
 
   private:

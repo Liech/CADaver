@@ -1,4 +1,4 @@
-﻿#include "Workspace/Preferences/CameraPreferences.h"
+﻿#include "CADaverClient/Workspace/Preferences/CameraPreferences.h"
 
 CameraPreferences::CameraPreferences() {}
 
@@ -27,6 +27,7 @@ void CameraPreferences::fromNode(const Polyglot::Node& node)
     nearPlane           = node["nearPlane"].asFloat();
     farPlane            = node["farPlane"].asFloat();
     orthographic        = node["orthographic"].asBool();
+    notifyChanged();
 }
 
 nlohmann::json CameraPreferences::toJson() const
@@ -51,6 +52,7 @@ void CameraPreferences::fromJson(const nlohmann::json& jsonObject)
     nearPlane           = jsonObject.at("nearPlane").get<float>();
     farPlane            = jsonObject.at("farPlane").get<float>();
     orthographic        = jsonObject.at("orthographic").get<bool>();
+    notifyChanged();
 }
 
 int CameraPreferences::getCameraMode() const
@@ -61,6 +63,7 @@ int CameraPreferences::getCameraMode() const
 void CameraPreferences::setCameraMode(int mode)
 {
     cameraMode = mode;
+    notifyChanged();
 }
 
 float CameraPreferences::getCameraSpeed() const
@@ -71,6 +74,7 @@ float CameraPreferences::getCameraSpeed() const
 void CameraPreferences::setCameraSpeed(float speed)
 {
     cameraSpeed = speed;
+    notifyChanged();
 }
 
 double CameraPreferences::getRotationSensitivity() const
@@ -81,6 +85,7 @@ double CameraPreferences::getRotationSensitivity() const
 void CameraPreferences::setRotationSensitivity(double sensitivity)
 {
     rotationSensitivity = sensitivity;
+    notifyChanged();
 }
 
 float CameraPreferences::getFov() const
@@ -91,6 +96,7 @@ float CameraPreferences::getFov() const
 void CameraPreferences::setFov(float fovVal)
 {
     fov = fovVal;
+    notifyChanged();
 }
 
 float CameraPreferences::getNearPlane() const
@@ -101,6 +107,7 @@ float CameraPreferences::getNearPlane() const
 void CameraPreferences::setNearPlane(float nearVal)
 {
     nearPlane = nearVal;
+    notifyChanged();
 }
 
 float CameraPreferences::getFarPlane() const
@@ -111,6 +118,7 @@ float CameraPreferences::getFarPlane() const
 void CameraPreferences::setFarPlane(float farVal)
 {
     farPlane = farVal;
+    notifyChanged();
 }
 
 bool CameraPreferences::isOrthographic() const
@@ -121,6 +129,7 @@ bool CameraPreferences::isOrthographic() const
 void CameraPreferences::setOrthographic(bool orthographicInput)
 {
     orthographic = orthographicInput;
+    notifyChanged();
 }
 
 bool CameraPreferences::hasModeChangeRequest() const
@@ -138,11 +147,31 @@ void CameraPreferences::requestModeChange(int mode)
     cameraMode          = mode;
     requestedMode       = mode;
     modeChangeRequested = true;
+    notifyChanged();
 }
 
 void CameraPreferences::clearModeChangeRequest()
 {
     modeChangeRequested = false;
+}
+
+size_t CameraPreferences::getRevision() const
+{
+    return revision;
+}
+
+void CameraPreferences::setOnChanged(std::function<void()> callback)
+{
+    onChanged = std::move(callback);
+}
+
+void CameraPreferences::notifyChanged()
+{
+    revision++;
+    if (onChanged)
+    {
+        onChanged();
+    }
 }
 
 #ifdef ISTESTPROJECT

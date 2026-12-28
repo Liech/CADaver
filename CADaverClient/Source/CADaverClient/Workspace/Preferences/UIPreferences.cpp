@@ -1,4 +1,4 @@
-﻿#include "Workspace/Preferences/UIPreferences.h"
+﻿#include "CADaverClient/Workspace/Preferences/UIPreferences.h"
 
 UIPreferences::UIPreferences() {}
 
@@ -27,6 +27,7 @@ void UIPreferences::fromNode(const Polyglot::Node& node)
     backgroundColor.a = bgArr[3].asFloat();
 
     systemConsoleEnabled = node["systemConsoleEnabled"].asBool();
+    notifyChanged();
 }
 
 nlohmann::json UIPreferences::toJson() const
@@ -49,6 +50,7 @@ void UIPreferences::fromJson(const nlohmann::json& jsonObject)
     backgroundColor.b    = bgArray.at(2).get<float>();
     backgroundColor.a    = bgArray.at(3).get<float>();
     systemConsoleEnabled = jsonObject.at("systemConsoleEnabled").get<bool>();
+    notifyChanged();
 }
 
 float UIPreferences::getUiScale() const
@@ -59,6 +61,7 @@ float UIPreferences::getUiScale() const
 void UIPreferences::setUiScale(float scale)
 {
     uiScale = scale;
+    notifyChanged();
 }
 
 int UIPreferences::getThemeIndex() const
@@ -69,6 +72,7 @@ int UIPreferences::getThemeIndex() const
 void UIPreferences::setThemeIndex(int index)
 {
     themeIndex = index;
+    notifyChanged();
 }
 
 const glm::vec4& UIPreferences::getBackgroundColor() const
@@ -79,6 +83,7 @@ const glm::vec4& UIPreferences::getBackgroundColor() const
 void UIPreferences::setBackgroundColor(const glm::vec4& color)
 {
     backgroundColor = color;
+    notifyChanged();
 }
 
 bool UIPreferences::isSystemConsoleEnabled() const
@@ -89,6 +94,26 @@ bool UIPreferences::isSystemConsoleEnabled() const
 void UIPreferences::setSystemConsoleEnabled(bool enabled)
 {
     systemConsoleEnabled = enabled;
+    notifyChanged();
+}
+
+size_t UIPreferences::getRevision() const
+{
+    return revision;
+}
+
+void UIPreferences::setOnChanged(std::function<void()> callback)
+{
+    onChanged = std::move(callback);
+}
+
+void UIPreferences::notifyChanged()
+{
+    revision++;
+    if (onChanged)
+    {
+        onChanged();
+    }
 }
 
 #ifdef ISTESTPROJECT

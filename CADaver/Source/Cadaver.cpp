@@ -4,6 +4,7 @@
 #include "CADacomb/Geometry/SDF/SdfToTriangulationConverter.h"
 #include "CADacombRender/SDFCompute/GpuSdfToSVOConverter.h"
 #include "CADacombRender/SDFCompute/GpuSdfToTriangulationConverter.h"
+#include "CADaverClient/Workspace/Preferences/CameraPreferences.h"
 #include "Camera/ViewController.h"
 #include "Commands/CaptureScreenshotCommand.h"
 #include "Core/Execution/ProjectReadView.h"
@@ -19,8 +20,8 @@
 #include "Vulcant/VulcantV/VulcantVDevice.h"
 #include "Vulcant/Wrapper/Window.h"
 #include "Windows/App/Preferences/PreferencesWindow.h"
+#include "Windows/App/Preferences/UIPreferencesTab.h"
 #include "Windows/App/Project/TaskNotificationModal.h"
-#include "Workspace/Preferences/CameraPreferences.h"
 
 #include <imgui.h>
 
@@ -118,7 +119,7 @@ void Cadaver::onRender()
 
     GatedDatabase&                   gatedDatabase = client.getGatedDatabase();
     std::unique_ptr<ProjectReadView> readView      = gatedDatabase.getReadView();
-    renderer->render(sceneData, *readView, gatedDatabase.getSelection(), gatedDatabase.getPreferences());
+    renderer->render(sceneData, *readView, gatedDatabase.getSelection(), client.getWorkspace().getPreferences());
 }
 
 void Cadaver::onResize(const glm::ivec2& newResolution)
@@ -186,6 +187,7 @@ void Cadaver::prepare()
 
     windows.setInput(gatedDatabase, defer);
     windows.setCommandQueue(client.getCommandQueue());
+    windows.setWorkspace(client.getWorkspace());
     windows.open("Project");
 
     renderer = std::make_unique<Renderer>(device, *window, resolution);
@@ -194,18 +196,13 @@ void Cadaver::prepare()
     topMenu           = std::make_unique<TopMenu>();
     pickingController = std::make_unique<ViewportPickingController>();
 
-    PreferencesWindow preferencesWindow;
-    preferencesWindow.load(gatedDatabase, defer);
+    client.getWorkspace().getPreferences().getUIPreferences().setOnChanged([this]() { UIPreferencesTab::apply(client.getWorkspace().getPreferences().getUIPreferences()); });
 
-    Polyglot::Node    camPrefRes = gatedDatabase.execute({
-      {    "type", "GetCameraPreferences" },
-      { "version",                      1 }
-    });
-    CameraPreferences cameraPreferences;
-    if (camPrefRes.contains("preferences"))
-    {
-        cameraPreferences.fromNode(camPrefRes["preferences"]);
-    }
+    PreferencesWindow preferencesWindow;
+    preferencesWindow.load(client.getWorkspace());
+
+    const CameraPreferences& cameraPreferences = client.getWorkspace().getPreferences().getCameraPreferences();
+    lastCameraPrefsRevision                    = cameraPreferences.getRevision();
 
     viewController = std::make_unique<ViewController>();
     viewController->setMode(cameraPreferences.getCameraMode(), *window, cameraPreferences, resolution);
@@ -234,11 +231,11 @@ void Cadaver::renderImGui()
 
         if (viewController)
         {
-            size_t currentStateRevision = gatedDatabase.getStateRevision();
-            if (currentStateRevision != lastCameraPrefsRevision)
+            const CameraPreferences& cameraPreferences = client.getWorkspace().getPreferences().getCameraPreferences();
+            size_t                   currentRevision   = cameraPreferences.getRevision();
+            if (currentRevision != lastCameraPrefsRevision)
             {
-                lastCameraPrefsRevision                    = currentStateRevision;
-                const CameraPreferences& cameraPreferences = gatedDatabase.getPreferences().getCameraPreferences();
+                lastCameraPrefsRevision = currentRevision;
 
                 if (cameraPreferences.getCameraMode() != viewController->getMode())
                 {
@@ -263,22 +260,7 @@ void Cadaver::renderImGui()
                                        gatedDatabase,
                                        [this](bool ortho)
                                        {
-                                           Polyglot::Node    camPrefRes = client.getGatedDatabase().execute({
-                                             {    "type", "GetCameraPreferences" },
-                                             { "version",                      1 }
-                                           });
-                                           CameraPreferences prefs;
-                                           if (camPrefRes.contains("preferences"))
-                                           {
-                                               prefs.fromNode(camPrefRes["preferences"]);
-                                           }
-                                           prefs.setOrthographic(ortho);
-                                           Polyglot::Node command = {
-                                               {        "type", "UpdateCameraPreferences" },
-                                               {     "version",                         1 },
-                                               { "preferences",            prefs.toJson() }
-                                           };
-                                           client.getDefer().defer([this, command]() { client.getGatedDatabase().execute(command); });
+                                           client.getWorkspace().getPreferences().getCameraPreferences().setOrthographic(ortho);
                                            if (viewController && viewController->getCamera())
                                            {
                                                viewController->getCamera()->setOrthographic(ortho);

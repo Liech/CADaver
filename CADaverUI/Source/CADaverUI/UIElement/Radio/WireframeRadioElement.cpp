@@ -1,7 +1,8 @@
 ﻿#include "UIElement/Radio/WireframeRadioElement.h"
 
-#include "Workspace/Preferences/RenderPreferences.h"
-#include "Core/Execution/GatedDatabase.h"
+#include "CADaverClient/Workspace/Preferences/RenderPreferences.h"
+#include "CADaverClient/Workspace/Workspace.h"
+#include "Windows/Windows.h"
 
 WireframeRadioElement::WireframeRadioElement(int targetMode, GatedDatabase& gatedDatabase, UndoStack& undoStack, Windows& windows)
   : RadioUIElement("Wireframe", getModeLabel(targetMode), gatedDatabase, undoStack, windows)
@@ -26,36 +27,12 @@ std::string WireframeRadioElement::getDescription() const
 
 void WireframeRadioElement::click()
 {
-    Polyglot::Node    response = gatedDatabase.execute({
-      {    "type", "GetRenderPreferences" },
-      { "version",                      1 }
-    });
-    RenderPreferences preferences;
-    if (response.contains("preferences"))
-    {
-        preferences.fromNode(response["preferences"]);
-    }
-    preferences.setWireframeMode(targetMode);
-    Polyglot::Node command = {
-        {        "type", "UpdateRenderPreferences" },
-        {     "version",                         1 },
-        { "preferences",      preferences.toNode() }
-    };
-    gatedDatabase.execute(command);
+    windows.getWorkspace()->getPreferences().getRenderPreferences().setWireframeMode(targetMode);
 }
 
 bool WireframeRadioElement::isSelected() const
 {
-    Polyglot::Node    response = gatedDatabase.execute({
-      {    "type", "GetRenderPreferences" },
-      { "version",                      1 }
-    });
-    RenderPreferences preferences;
-    if (response.contains("preferences"))
-    {
-        preferences.fromNode(response["preferences"]);
-    }
-    return preferences.getWireframeMode() == targetMode;
+    return windows.getWorkspace()->getPreferences().getRenderPreferences().getWireframeMode() == targetMode;
 }
 
 int WireframeRadioElement::getTargetMode() const
@@ -78,14 +55,16 @@ std::string WireframeRadioElement::getModeLabel(int mode)
 
 #ifdef ISTESTPROJECT
 #include "CADaverClient/Execution/UndoStack.h"
-#include "Windows/Windows.h"
+#include "Core/Execution/GatedDatabase.h"
 #include <catch2/catch_test_macros.hpp>
 
 TEST_CASE("WireframeRadioElement/ToggleAndSelection")
 {
-    GatedDatabase         db;
-    UndoStack             us(db);
-    Windows               w;
+    GatedDatabase db;
+    UndoStack     us(db);
+    Workspace     workspace;
+    Windows       w;
+    w.setWorkspace(workspace);
     WireframeRadioElement offElem(0, db, us, w);
     WireframeRadioElement overlayElem(1, db, us, w);
 

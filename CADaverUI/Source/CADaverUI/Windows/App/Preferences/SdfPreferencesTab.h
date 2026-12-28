@@ -11,5 +11,5 @@ class SdfPreferencesTab : public PreferenceTab
 
     virtual std::string getTitle() const override;
     virtual std::string getDescription() const override;
-    virtual bool        render(GatedDatabase& gatedDatabase, Defer& defer) override;
+    virtual bool        render(Workspace& workspace) override;
 };

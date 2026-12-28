@@ -11,5 +11,5 @@ class RenderPreferencesTab : public PreferenceTab
 
     std::string getTitle() const override;
     std::string getDescription() const override;
-    bool        render(GatedDatabase& database, Defer& defer) override;
+    bool        render(Workspace& workspace) override;
 };

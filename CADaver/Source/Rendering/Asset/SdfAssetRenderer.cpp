@@ -2,6 +2,8 @@
 
 #include "CADacomb/Geometry/SDF/Sdf.h"
 #include "CADacombRender/SDFRaycast/SdfRaycastRenderer.h"
+#include "CADaverClient/Workspace/Preferences/Preferences.h"
+#include "CADaverClient/Workspace/Preferences/SdfPreferences.h"
 #include "Core/Database/Project.h"
 #include "Core/Execution/ProjectReadView.h"
 #include "Geometry/Sdf/CurveSdfAsset.h"
@@ -10,8 +12,6 @@
 #include "Rendering/Renderer.h"
 #include "Resources/Material/MaterialResource.h"
 #include "Vulcant/Toolkit/SceneData.h"
-#include "Workspace/Preferences/Preferences.h"
-#include "Workspace/Preferences/SdfPreferences.h"
 
 #include <algorithm>
 #include <cmath>

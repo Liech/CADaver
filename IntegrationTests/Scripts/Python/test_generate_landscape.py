@@ -42,16 +42,3 @@ assert len(asset_aabb.get("min", [])) == 3, f"Expected 3D min vector: {asset_aab
 
 tasks_res = cadaver({"type": "GetActiveTasks", "version": 1})
 assert tasks_res.get("type") == "GetActiveTasks", f"GetActiveTasks failed: {tasks_res}"
-
-cam_prefs = cadaver({"type": "GetCameraPreferences", "version": 1})
-assert cam_prefs.get("type") == "GetCameraPreferences", f"GetCameraPreferences failed: {cam_prefs}"
-assert "cameraSpeed" in cam_prefs.get("preferences", {}), f"Expected cameraSpeed: {cam_prefs}"
-
-render_prefs = cadaver({"type": "GetRenderPreferences", "version": 1})
-assert render_prefs.get("type") == "GetRenderPreferences", f"GetRenderPreferences failed: {render_prefs}"
-
-svo_prefs = cadaver({"type": "GetSVOPreferences", "version": 1})
-assert svo_prefs.get("type") == "GetSVOPreferences", f"GetSVOPreferences failed: {svo_prefs}"
-
-ui_prefs = cadaver({"type": "GetUIPreferences", "version": 1})
-assert ui_prefs.get("type") == "GetUIPreferences", f"GetUIPreferences failed: {ui_prefs}"

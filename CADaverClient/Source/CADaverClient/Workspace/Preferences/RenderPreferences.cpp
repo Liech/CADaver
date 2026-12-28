@@ -1,4 +1,4 @@
-﻿#include "Workspace/Preferences/RenderPreferences.h"
+﻿#include "CADaverClient/Workspace/Preferences/RenderPreferences.h"
 
 RenderPreferences::RenderPreferences() {}
 
@@ -30,6 +30,7 @@ void RenderPreferences::fromNode(const Polyglot::Node& node)
     wireframeColor.b    = wireArr[2].asFloat();
 
     cullMode = node["cullMode"].asInt();
+    notifyChanged();
 }
 
 nlohmann::json RenderPreferences::toJson() const
@@ -57,6 +58,7 @@ void RenderPreferences::fromJson(const nlohmann::json& jsonObject)
     wireframeColor.b           = wireColorArray.at(2).get<float>();
 
     cullMode = jsonObject.at("cullMode").get<int>();
+    notifyChanged();
 }
 
 const glm::vec3& RenderPreferences::getMeshColor() const
@@ -67,6 +69,7 @@ const glm::vec3& RenderPreferences::getMeshColor() const
 void RenderPreferences::setMeshColor(const glm::vec3& color)
 {
     meshColor = color;
+    notifyChanged();
 }
 
 int RenderPreferences::getWireframeMode() const
@@ -77,6 +80,7 @@ int RenderPreferences::getWireframeMode() const
 void RenderPreferences::setWireframeMode(int mode)
 {
     wireframeMode = mode;
+    notifyChanged();
 }
 
 const glm::vec3& RenderPreferences::getWireframeColor() const
@@ -87,6 +91,7 @@ const glm::vec3& RenderPreferences::getWireframeColor() const
 void RenderPreferences::setWireframeColor(const glm::vec3& color)
 {
     wireframeColor = color;
+    notifyChanged();
 }
 
 int RenderPreferences::getCullMode() const
@@ -97,4 +102,24 @@ int RenderPreferences::getCullMode() const
 void RenderPreferences::setCullMode(int mode)
 {
     cullMode = mode;
+    notifyChanged();
+}
+
+size_t RenderPreferences::getRevision() const
+{
+    return revision;
+}
+
+void RenderPreferences::setOnChanged(std::function<void()> callback)
+{
+    onChanged = std::move(callback);
+}
+
+void RenderPreferences::notifyChanged()
+{
+    revision++;
+    if (onChanged)
+    {
+        onChanged();
+    }
 }

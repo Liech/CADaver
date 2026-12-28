@@ -2,6 +2,8 @@
 
 #include "Polyglot/Node.h"
 
+#include <cstddef>
+#include <functional>
 #include <nlohmann/json.hpp>
 #include <string>
 
@@ -44,14 +46,21 @@ class CameraPreferences
     void requestModeChange(int mode);
     void clearModeChangeRequest();
 
+    size_t getRevision() const;
+    void   setOnChanged(std::function<void()> callback);
+
   private:
-    double rotationSensitivity = 0.005;
-    float  cameraSpeed         = 5.0f;
-    float  fov                 = 1.3089969f;
-    float  nearPlane           = 0.05f;
-    float  farPlane            = 2000.0f;
-    int    cameraMode          = 0;
-    int    requestedMode       = 0;
-    bool   orthographic        = false;
-    bool   modeChangeRequested = false;
+    void notifyChanged();
+
+    double                rotationSensitivity = 0.005;
+    float                 cameraSpeed         = 5.0f;
+    float                 fov                 = 1.3089969f;
+    float                 nearPlane           = 0.05f;
+    float                 farPlane            = 2000.0f;
+    int                   cameraMode          = 0;
+    int                   requestedMode       = 0;
+    bool                  orthographic        = false;
+    bool                  modeChangeRequested = false;
+    size_t                revision            = 0;
+    std::function<void()> onChanged;
 };

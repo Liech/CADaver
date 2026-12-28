@@ -1,6 +1,6 @@
 ﻿#pragma once
 
-#include "Workspace/Preferences/Preferences.h"
+#include "CADaverClient/Workspace/Preferences/Preferences.h"
 #include "Workspace/Selection/Selection.h"
 
 #include <cstddef>
@@ -19,10 +19,8 @@ class Workspace
     Preferences&       getPreferences();
     const Preferences& getPreferences() const;
     size_t             getPreferencesRevision() const;
-    void               markPreferencesDirty();
 
   private:
     Selection   selection;
     Preferences preferences;
-    size_t      preferencesRevision = 0;
 };

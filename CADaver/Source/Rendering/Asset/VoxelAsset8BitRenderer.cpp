@@ -4,6 +4,8 @@
 #include "CADacomb/Math/Interpolation/ColorTable.h"
 #include "CADacombRender/SVORaycast/Renderer/SVORaycastRenderer.h"
 #include "CADacombRender/SVORaycast/TetraProxy/SVOTetraRaycastRenderer.h"
+#include "CADaverClient/Workspace/Preferences/Preferences.h"
+#include "CADaverClient/Workspace/Preferences/SVOPreferences.h"
 #include "Core/Database/Project.h"
 #include "Core/Execution/ProjectReadView.h"
 #include "Geometry/Voxel/VoxelAsset8Bit.h"
@@ -11,8 +13,6 @@
 #include "Rendering/Renderer.h"
 #include "Resources/ColorTable/ColorTableResource.h"
 #include "Vulcant/Toolkit/SceneData.h"
-#include "Workspace/Preferences/Preferences.h"
-#include "Workspace/Preferences/SVOPreferences.h"
 #include "Workspace/Selection/Selection.h"
 #include "Workspace/Selection/SelectionEntry.h"
 

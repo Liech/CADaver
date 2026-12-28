@@ -1,7 +1,8 @@
 ﻿#include "UIElement/Radio/ProjectionRadioElement.h"
 
-#include "Workspace/Preferences/CameraPreferences.h"
-#include "Core/Execution/GatedDatabase.h"
+#include "CADaverClient/Workspace/Preferences/CameraPreferences.h"
+#include "CADaverClient/Workspace/Workspace.h"
+#include "Windows/Windows.h"
 
 ProjectionRadioElement::ProjectionRadioElement(bool orthographic, GatedDatabase& gatedDatabase, UndoStack& undoStack, Windows& windows)
   : RadioUIElement("Projection", getProjectionLabel(orthographic), gatedDatabase, undoStack, windows)
@@ -22,36 +23,12 @@ std::string ProjectionRadioElement::getDescription() const
 
 void ProjectionRadioElement::click()
 {
-    Polyglot::Node    response = gatedDatabase.execute({
-      {    "type", "GetCameraPreferences" },
-      { "version",                      1 }
-    });
-    CameraPreferences preferences;
-    if (response.contains("preferences"))
-    {
-        preferences.fromNode(response["preferences"]);
-    }
-    preferences.setOrthographic(orthographic);
-    Polyglot::Node command = {
-        {        "type", "UpdateCameraPreferences" },
-        {     "version",                         1 },
-        { "preferences",      preferences.toNode() }
-    };
-    gatedDatabase.execute(command);
+    windows.getWorkspace()->getPreferences().getCameraPreferences().setOrthographic(orthographic);
 }
 
 bool ProjectionRadioElement::isSelected() const
 {
-    Polyglot::Node    response = gatedDatabase.execute({
-      {    "type", "GetCameraPreferences" },
-      { "version",                      1 }
-    });
-    CameraPreferences preferences;
-    if (response.contains("preferences"))
-    {
-        preferences.fromNode(response["preferences"]);
-    }
-    return preferences.isOrthographic() == orthographic;
+    return windows.getWorkspace()->getPreferences().getCameraPreferences().isOrthographic() == orthographic;
 }
 
 bool ProjectionRadioElement::isOrthographic() const
@@ -70,14 +47,16 @@ std::string ProjectionRadioElement::getProjectionLabel(bool orthographic)
 
 #ifdef ISTESTPROJECT
 #include "CADaverClient/Execution/UndoStack.h"
-#include "Windows/Windows.h"
+#include "Core/Execution/GatedDatabase.h"
 #include <catch2/catch_test_macros.hpp>
 
 TEST_CASE("ProjectionRadioElement/ToggleAndSelection")
 {
-    GatedDatabase          db;
-    UndoStack              us(db);
-    Windows                w;
+    GatedDatabase db;
+    UndoStack     us(db);
+    Workspace     workspace;
+    Windows       w;
+    w.setWorkspace(workspace);
     ProjectionRadioElement perspElem(false, db, us, w);
     ProjectionRadioElement orthoElem(true, db, us, w);
 

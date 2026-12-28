@@ -1,10 +1,7 @@
 ﻿#include "Windows/App/Preferences/SVOPreferencesTab.h"
 
-#include "Core/Database/Database.h"
-#include "Workspace/Preferences/Preferences.h"
-#include "Workspace/Preferences/SVOPreferences.h"
-#include "CADaverClient/Execution/Defer.h"
-#include "Core/Execution/GatedDatabase.h"
+#include "CADaverClient/Workspace/Preferences/SVOPreferences.h"
+#include "CADaverClient/Workspace/Workspace.h"
 
 #include <cstdio>
 #include <imgui.h>
@@ -24,15 +21,10 @@ std::string SVOPreferencesTab::getDescription() const
            "Purpose: Configure GPU sparse voxel octree (SVO) raycasting mode, pixel LOD scale, and maximum tree depth.";
 }
 
-bool SVOPreferencesTab::render(GatedDatabase& database, Defer& defer)
+bool SVOPreferencesTab::render(Workspace& workspace)
 {
-    Polyglot::Node response = database.execute({
-      {    "type", "GetSVOPreferences" },
-      { "version",                   1 }
-    });
-    SVOPreferences preferences;
-    preferences.fromNode(response["preferences"]);
-    bool modified = false;
+    SVOPreferences& preferences = workspace.getPreferences().getSVOPreferences();
+    bool            modified    = false;
 
     ImGui::Text("SVO Renderer");
     ImGui::Separator();
@@ -81,16 +73,6 @@ bool SVOPreferencesTab::render(GatedDatabase& database, Defer& defer)
     {
         preferences.requestRebuild();
         modified = true;
-    }
-
-    if (modified)
-    {
-        Polyglot::Node command = {
-            {        "type", "UpdateSVOPreferences" },
-            {     "version",                      1 },
-            { "preferences",   preferences.toNode() }
-        };
-        defer.defer([&database, command]() { database.execute(command); });
     }
 
     return modified;

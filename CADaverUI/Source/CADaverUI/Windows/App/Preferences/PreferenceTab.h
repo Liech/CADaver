@@ -2,8 +2,7 @@
 
 #include <string>
 
-class Defer;
-class GatedDatabase;
+class Workspace;
 
 // Abstract base class representing a single tab within PreferencesWindow.
 class PreferenceTab
@@ -12,7 +11,7 @@ class PreferenceTab
     PreferenceTab();
     virtual ~PreferenceTab();
 
-    virtual std::string getTitle() const                              = 0;
-    virtual std::string getDescription() const                        = 0;
-    virtual bool        render(GatedDatabase& database, Defer& defer) = 0;
+    virtual std::string getTitle() const             = 0;
+    virtual std::string getDescription() const       = 0;
+    virtual bool        render(Workspace& workspace) = 0;
 };

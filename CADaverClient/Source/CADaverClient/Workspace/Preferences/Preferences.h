@@ -1,11 +1,13 @@
 ﻿#pragma once
 
+#include "CADaverClient/Workspace/Preferences/CameraPreferences.h"
+#include "CADaverClient/Workspace/Preferences/RenderPreferences.h"
+#include "CADaverClient/Workspace/Preferences/SVOPreferences.h"
+#include "CADaverClient/Workspace/Preferences/SdfPreferences.h"
+#include "CADaverClient/Workspace/Preferences/UIPreferences.h"
 #include "Polyglot/Node.h"
-#include "Workspace/Preferences/CameraPreferences.h"
-#include "Workspace/Preferences/RenderPreferences.h"
-#include "Workspace/Preferences/SVOPreferences.h"
-#include "Workspace/Preferences/SdfPreferences.h"
-#include "Workspace/Preferences/UIPreferences.h"
+
+#include <cstddef>
 
 #include <nlohmann/json.hpp>
 #include <string>
@@ -37,6 +39,8 @@ class Preferences
 
     SdfPreferences&       getSdfPreferences();
     const SdfPreferences& getSdfPreferences() const;
+
+    size_t getRevision() const;
 
   private:
     UIPreferences     uiPreferences;

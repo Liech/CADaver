@@ -1,7 +1,8 @@
 ﻿#include "UIElement/Radio/CameraModeRadioElement.h"
 
-#include "Workspace/Preferences/CameraPreferences.h"
-#include "Core/Execution/GatedDatabase.h"
+#include "CADaverClient/Workspace/Preferences/CameraPreferences.h"
+#include "CADaverClient/Workspace/Workspace.h"
+#include "Windows/Windows.h"
 
 CameraModeRadioElement::CameraModeRadioElement(int targetMode, GatedDatabase& gatedDatabase, UndoStack& undoStack, Windows& windows)
   : RadioUIElement("Camera Type", getModeLabel(targetMode), gatedDatabase, undoStack, windows)
@@ -24,36 +25,12 @@ std::string CameraModeRadioElement::getDescription() const
 
 void CameraModeRadioElement::click()
 {
-    Polyglot::Node    response = gatedDatabase.execute({
-      {    "type", "GetCameraPreferences" },
-      { "version",                      1 }
-    });
-    CameraPreferences preferences;
-    if (response.contains("preferences"))
-    {
-        preferences.fromNode(response["preferences"]);
-    }
-    preferences.requestModeChange(targetMode);
-    Polyglot::Node command = {
-        {        "type", "UpdateCameraPreferences" },
-        {     "version",                         1 },
-        { "preferences",      preferences.toNode() }
-    };
-    gatedDatabase.execute(command);
+    windows.getWorkspace()->getPreferences().getCameraPreferences().requestModeChange(targetMode);
 }
 
 bool CameraModeRadioElement::isSelected() const
 {
-    Polyglot::Node    response = gatedDatabase.execute({
-      {    "type", "GetCameraPreferences" },
-      { "version",                      1 }
-    });
-    CameraPreferences preferences;
-    if (response.contains("preferences"))
-    {
-        preferences.fromNode(response["preferences"]);
-    }
-    return preferences.getCameraMode() == targetMode;
+    return windows.getWorkspace()->getPreferences().getCameraPreferences().getCameraMode() == targetMode;
 }
 
 int CameraModeRadioElement::getTargetMode() const
@@ -74,14 +51,16 @@ std::string CameraModeRadioElement::getModeLabel(int mode)
 
 #ifdef ISTESTPROJECT
 #include "CADaverClient/Execution/UndoStack.h"
-#include "Windows/Windows.h"
+#include "Core/Execution/GatedDatabase.h"
 #include <catch2/catch_test_macros.hpp>
 
 TEST_CASE("CameraModeRadioElement/ToggleAndSelection")
 {
-    GatedDatabase          db;
-    UndoStack              us(db);
-    Windows                w;
+    GatedDatabase db;
+    UndoStack     us(db);
+    Workspace     workspace;
+    Windows       w;
+    w.setWorkspace(workspace);
     CameraModeRadioElement arcballElem(0, db, us, w);
     CameraModeRadioElement freecamElem(1, db, us, w);
 

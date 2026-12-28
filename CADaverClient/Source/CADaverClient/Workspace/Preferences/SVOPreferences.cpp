@@ -1,4 +1,4 @@
-﻿#include "Workspace/Preferences/SVOPreferences.h"
+﻿#include "CADaverClient/Workspace/Preferences/SVOPreferences.h"
 
 SVOPreferences::SVOPreferences() {}
 
@@ -24,6 +24,7 @@ void SVOPreferences::fromNode(const Polyglot::Node& node)
     rebuildRequested = node["rebuildRequested"].asBool();
     rebuildCounter   = static_cast<size_t>(node["rebuildCounter"].asInt());
     dirty            = true;
+    notifyChanged();
 }
 
 nlohmann::json SVOPreferences::toJson() const
@@ -45,6 +46,7 @@ void SVOPreferences::fromJson(const nlohmann::json& jsonObject)
     rebuildRequested = jsonObject.at("rebuildRequested").get<bool>();
     rebuildCounter   = jsonObject.at("rebuildCounter").get<size_t>();
     dirty            = true;
+    notifyChanged();
 }
 
 int SVOPreferences::getRenderMode() const
@@ -56,6 +58,7 @@ void SVOPreferences::setRenderMode(int mode)
 {
     renderMode = mode;
     dirty      = true;
+    notifyChanged();
 }
 
 double SVOPreferences::getMinPixelSize() const
@@ -67,6 +70,7 @@ void SVOPreferences::setMinPixelSize(double size)
 {
     minPixelSize = size;
     dirty        = true;
+    notifyChanged();
 }
 
 int SVOPreferences::getMaxDepth() const
@@ -78,6 +82,7 @@ void SVOPreferences::setMaxDepth(int depth)
 {
     maxDepth = depth;
     dirty    = true;
+    notifyChanged();
 }
 
 bool SVOPreferences::isRebuildRequested() const
@@ -90,6 +95,7 @@ void SVOPreferences::requestRebuild()
     rebuildRequested = true;
     rebuildCounter++;
     dirty = true;
+    notifyChanged();
 }
 
 void SVOPreferences::clearRebuildRequested()
@@ -115,4 +121,24 @@ void SVOPreferences::markClean()
 void SVOPreferences::markDirty()
 {
     dirty = true;
+    notifyChanged();
+}
+
+size_t SVOPreferences::getRevision() const
+{
+    return revision;
+}
+
+void SVOPreferences::setOnChanged(std::function<void()> callback)
+{
+    onChanged = std::move(callback);
+}
+
+void SVOPreferences::notifyChanged()
+{
+    revision++;
+    if (onChanged)
+    {
+        onChanged();
+    }
 }

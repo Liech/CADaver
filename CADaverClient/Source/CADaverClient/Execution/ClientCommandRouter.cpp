@@ -15,10 +15,7 @@ ClientCommandRouter::~ClientCommandRouter() {}
 
 bool ClientCommandRouter::isWorkspaceCommand(const std::string& type)
 {
-    static const std::unordered_set<std::string> workspaceCommands = {
-        "SelectAsset",       "SelectByRect",         "PickAsset",         "GetSelection",         "GetCameraPreferences", "UpdateCameraPreferences", "GetRenderPreferences", "UpdateRenderPreferences",
-        "GetSVOPreferences", "UpdateSVOPreferences", "GetSdfPreferences", "UpdateSdfPreferences", "GetUIPreferences",     "UpdateUIPreferences"
-    };
+    static const std::unordered_set<std::string> workspaceCommands = { "SelectAsset", "SelectByRect", "PickAsset", "GetSelection" };
     return workspaceCommands.count(type) > 0;
 }
 
@@ -32,11 +29,6 @@ Polyglot::Node ClientCommandRouter::execute(const Polyglot::Node& command)
         if (type == "SelectAsset" || type == "SelectByRect")
         {
             workspace.getSelection().fromJson(gatedDatabase.getSelection().toJson());
-        }
-        else if (type == "UpdateCameraPreferences" || type == "UpdateRenderPreferences" || type == "UpdateSVOPreferences" || type == "UpdateSdfPreferences" || type == "UpdateUIPreferences")
-        {
-            workspace.getPreferences().fromJson(gatedDatabase.getPreferences().toJson());
-            workspace.markPreferencesDirty();
         }
     }
 
@@ -52,8 +44,6 @@ TEST_CASE("ClientCommandRouter/ClassifiesAndRoutesWorkspaceCommands")
 {
     CHECK(ClientCommandRouter::isWorkspaceCommand("SelectAsset"));
     CHECK(ClientCommandRouter::isWorkspaceCommand("SelectByRect"));
-    CHECK(ClientCommandRouter::isWorkspaceCommand("UpdateCameraPreferences"));
-    CHECK(ClientCommandRouter::isWorkspaceCommand("GetUIPreferences"));
     CHECK_FALSE(ClientCommandRouter::isWorkspaceCommand("GenerateCube"));
     CHECK_FALSE(ClientCommandRouter::isWorkspaceCommand("UpdateMaterial"));
 

@@ -31,12 +31,7 @@ const Preferences& Workspace::getPreferences() const
 
 size_t Workspace::getPreferencesRevision() const
 {
-    return preferencesRevision;
-}
-
-void Workspace::markPreferencesDirty()
-{
-    preferencesRevision++;
+    return preferences.getRevision();
 }
 
 #ifdef ISTESTPROJECT
@@ -61,10 +56,12 @@ TEST_CASE("Workspace/TracksSelectionAndPreferencesRevisionsIndependently")
     CHECK(workspace.getPreferencesRevision() == 0u);
     CHECK(gatedDatabase.getStateRevision() == initialStateRev);
 
+    int callbackCount = 0;
+    workspace.getPreferences().getCameraPreferences().setOnChanged([&callbackCount]() { callbackCount++; });
     workspace.getPreferences().getCameraPreferences().setCameraSpeed(2.5f);
-    workspace.markPreferencesDirty();
     CHECK(workspace.getSelectionRevision() == 1u);
     CHECK(workspace.getPreferencesRevision() == 1u);
+    CHECK(callbackCount == 1);
     CHECK(gatedDatabase.getStateRevision() == initialStateRev);
 }
 #endif

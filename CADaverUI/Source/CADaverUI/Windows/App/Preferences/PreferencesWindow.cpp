@@ -1,11 +1,10 @@
 ﻿#include "Windows/App/Preferences/PreferencesWindow.h"
 
-#include "CADaverClient/Execution/Defer.h"
-#include "Core/Database/Database.h"
-#include "Core/Execution/GatedDatabase.h"
+#include "CADaverClient/Workspace/Preferences/Preferences.h"
+#include "CADaverClient/Workspace/Workspace.h"
 #include "Windows/App/Preferences/PreferenceTab.h"
 #include "Windows/App/Preferences/UIPreferencesTab.h"
-#include "Workspace/Preferences/Preferences.h"
+#include "Windows/Windows.h"
 
 #include <fstream>
 #include <imgui.h>
@@ -27,10 +26,9 @@ std::string PreferencesWindow::getDescription() const
 {
     return "Window: Preferences\n"
            "Title: Preferences\n"
-           "Purpose: Configure application preferences across UI theme, camera, rendering, and sparse voxel octree (SVO) settings.\n\n"
+           "Purpose: Configure application preferences across UI theme, camera, rendering, SDF, and sparse voxel octree (SVO) settings.\n\n"
            "Parameters:\n"
-           "  - Tabs: UI, Camera, Render, SVO\n\n"
-           "Dispatched Command: UpdateUIPreferences, UpdateCameraPreferences, UpdateRenderPreferences, UpdateSVOPreferences (sync/async)";
+           "  - Tabs: UI, Camera, Render, SVO, SDF";
 }
 
 void PreferencesWindow::selectTab(const std::string& tabName)
@@ -55,24 +53,15 @@ const PreferenceTabFactory& PreferencesWindow::getTabFactory() const
 
 void PreferencesWindow::load(const std::string& filepath)
 {
-    if (hasGatedDatabase() && hasDefer())
-    {
-        load(getGatedDatabase(), getDefer(), filepath);
-    }
+    load(*getWindows().getWorkspace(), filepath);
 }
 
-void PreferencesWindow::load(GatedDatabase& database, Defer& deferTarget, const std::string& filepath)
+void PreferencesWindow::load(Workspace& workspace, const std::string& filepath)
 {
     std::ifstream file(filepath);
     if (!file.is_open())
     {
-        Polyglot::Node uiRes = database.execute({
-          {    "type", "GetUIPreferences" },
-          { "version",                  1 }
-        });
-        UIPreferences  uiPrefs;
-        uiPrefs.fromNode(uiRes["preferences"]);
-        UIPreferencesTab::apply(uiPrefs);
+        UIPreferencesTab::apply(workspace.getPreferences().getUIPreferences());
         return;
     }
 
@@ -81,49 +70,8 @@ void PreferencesWindow::load(GatedDatabase& database, Defer& deferTarget, const 
         nlohmann::json jsonObject;
         file >> jsonObject;
 
-        Preferences loadedPrefs;
-        loadedPrefs.fromJson(jsonObject);
-
-        UIPreferencesTab::apply(loadedPrefs.getUIPreferences());
-
-        deferTarget.defer(
-          [&database, loadedPrefs]()
-          {
-              Polyglot::Node uiCommand = {
-                  {        "type",                   "UpdateUIPreferences" },
-                  {     "version",                                       1 },
-                  { "preferences", loadedPrefs.getUIPreferences().toNode() }
-              };
-              database.execute(uiCommand);
-
-              Polyglot::Node cameraCommand = {
-                  {        "type",                   "UpdateCameraPreferences" },
-                  {     "version",                                           1 },
-                  { "preferences", loadedPrefs.getCameraPreferences().toNode() }
-              };
-              database.execute(cameraCommand);
-
-              Polyglot::Node renderCommand = {
-                  {        "type",                   "UpdateRenderPreferences" },
-                  {     "version",                                           1 },
-                  { "preferences", loadedPrefs.getRenderPreferences().toNode() }
-              };
-              database.execute(renderCommand);
-
-              Polyglot::Node svoCommand = {
-                  {        "type",                   "UpdateSVOPreferences" },
-                  {     "version",                                        1 },
-                  { "preferences", loadedPrefs.getSVOPreferences().toNode() }
-              };
-              database.execute(svoCommand);
-
-              Polyglot::Node sdfCommand = {
-                  {        "type",                   "UpdateSdfPreferences" },
-                  {     "version",                                        1 },
-                  { "preferences", loadedPrefs.getSdfPreferences().toNode() }
-              };
-              database.execute(sdfCommand);
-          });
+        workspace.getPreferences().fromJson(jsonObject);
+        UIPreferencesTab::apply(workspace.getPreferences().getUIPreferences());
     }
     catch (const nlohmann::json::exception&)
     {
@@ -143,10 +91,12 @@ void PreferencesWindow::save(const Preferences& preferences, const std::string& 
 
 void PreferencesWindow::render()
 {
-    if (!isOpen() || !hasGatedDatabase() || !hasDefer())
+    if (!isOpen())
     {
         return;
     }
+
+    Workspace& workspace = *getWindows().getWorkspace();
 
     if (tabs.empty())
     {
@@ -170,7 +120,7 @@ void PreferencesWindow::render()
                     {
                         selectedTab.clear();
                     }
-                    if (tab->render(getGatedDatabase(), getDefer()))
+                    if (tab->render(workspace))
                     {
                         modified = true;
                     }
@@ -182,28 +132,7 @@ void PreferencesWindow::render()
 
         if (modified)
         {
-            getDefer().defer(
-              [this]()
-              {
-                  Preferences prefs;
-                  prefs.getUIPreferences().fromNode(getGatedDatabase().execute({
-                    {    "type", "GetUIPreferences" },
-                    { "version",                  1 }
-                  })["preferences"]);
-                  prefs.getCameraPreferences().fromNode(getGatedDatabase().execute({
-                    {    "type", "GetCameraPreferences" },
-                    { "version",                      1 }
-                  })["preferences"]);
-                  prefs.getRenderPreferences().fromNode(getGatedDatabase().execute({
-                    {    "type", "GetRenderPreferences" },
-                    { "version",                      1 }
-                  })["preferences"]);
-                  prefs.getSVOPreferences().fromNode(getGatedDatabase().execute({
-                    {    "type", "GetSVOPreferences" },
-                    { "version",                   1 }
-                  })["preferences"]);
-                  save(prefs);
-              });
+            save(workspace.getPreferences());
         }
     }
     ImGui::End();

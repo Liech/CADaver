@@ -1,10 +1,7 @@
 ﻿#include "Windows/App/Preferences/UIPreferencesTab.h"
 
-#include "Core/Database/Database.h"
-#include "Workspace/Preferences/Preferences.h"
-#include "Workspace/Preferences/UIPreferences.h"
-#include "CADaverClient/Execution/Defer.h"
-#include "Core/Execution/GatedDatabase.h"
+#include "CADaverClient/Workspace/Preferences/UIPreferences.h"
+#include "CADaverClient/Workspace/Workspace.h"
 #include "Windows/App/Console/SystemConsole.h"
 
 #include <imgui.h>
@@ -50,15 +47,10 @@ void UIPreferencesTab::apply(const UIPreferences& preferences)
     }
 }
 
-bool UIPreferencesTab::render(GatedDatabase& database, Defer& defer)
+bool UIPreferencesTab::render(Workspace& workspace)
 {
-    Polyglot::Node response = database.execute({
-      {    "type", "GetUIPreferences" },
-      { "version",                  1 }
-    });
-    UIPreferences  preferences;
-    preferences.fromNode(response["preferences"]);
-    bool modified = false;
+    UIPreferences& preferences = workspace.getPreferences().getUIPreferences();
+    bool           modified    = false;
 
     ImGui::Text("Interface Appearance");
     ImGui::Separator();
@@ -68,7 +60,6 @@ bool UIPreferencesTab::render(GatedDatabase& database, Defer& defer)
     if (ImGui::SliderFloat("UI Scale", &currentScale, 0.5f, 2.5f, "%.2f"))
     {
         preferences.setUiScale(currentScale);
-        apply(preferences);
         modified = true;
     }
 
@@ -77,7 +68,6 @@ bool UIPreferencesTab::render(GatedDatabase& database, Defer& defer)
     if (ImGui::Combo("Color Theme", &currentTheme, themes, 3))
     {
         preferences.setThemeIndex(currentTheme);
-        apply(preferences);
         modified = true;
     }
 
@@ -86,7 +76,6 @@ bool UIPreferencesTab::render(GatedDatabase& database, Defer& defer)
     if (ImGui::Checkbox("System Console", &showConsole))
     {
         preferences.setSystemConsoleEnabled(showConsole);
-        apply(preferences);
         modified = true;
     }
     ImGui::EndDisabled();
@@ -116,18 +105,7 @@ bool UIPreferencesTab::render(GatedDatabase& database, Defer& defer)
         preferences.setThemeIndex(0);
         preferences.setBackgroundColor(glm::vec4(0.12f, 0.12f, 0.14f, 1.0f));
         preferences.setSystemConsoleEnabled(true);
-        apply(preferences);
         modified = true;
-    }
-
-    if (modified)
-    {
-        Polyglot::Node command = {
-            {        "type", "UpdateUIPreferences" },
-            {     "version",                     1 },
-            { "preferences",  preferences.toNode() }
-        };
-        defer.defer([&database, command]() { database.execute(command); });
     }
 
     return modified;

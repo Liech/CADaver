@@ -2,6 +2,8 @@
 
 #include "Polyglot/Node.h"
 
+#include <cstddef>
+#include <functional>
 #include <nlohmann/json.hpp>
 
 // Holds settings for GPU SVO raycasting.
@@ -35,11 +37,18 @@ class SVOPreferences
     void markClean();
     void markDirty();
 
+    size_t getRevision() const;
+    void   setOnChanged(std::function<void()> callback);
+
   private:
-    double minPixelSize     = 1.0;
-    int    renderMode       = 0;
-    int    maxDepth         = -1;
-    bool   rebuildRequested = false;
-    size_t rebuildCounter   = 0;
-    bool   dirty            = true;
+    void notifyChanged();
+
+    double                minPixelSize     = 1.0;
+    int                   renderMode       = 0;
+    int                   maxDepth         = -1;
+    bool                  rebuildRequested = false;
+    size_t                rebuildCounter   = 0;
+    bool                  dirty            = true;
+    size_t                revision         = 0;
+    std::function<void()> onChanged;
 };

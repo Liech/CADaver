@@ -2,6 +2,8 @@
 
 #include "Polyglot/Node.h"
 
+#include <cstddef>
+#include <functional>
 #include <glm/glm.hpp>
 #include <nlohmann/json.hpp>
 #include <string>
@@ -28,9 +30,16 @@ class UIPreferences
     bool             isSystemConsoleEnabled() const;
     void             setSystemConsoleEnabled(bool enabled);
 
+    size_t getRevision() const;
+    void   setOnChanged(std::function<void()> callback);
+
   private:
-    glm::vec4 backgroundColor      = glm::vec4(0.12f, 0.12f, 0.14f, 1.0f);
-    float     uiScale              = 1.0f;
-    int       themeIndex           = 0;
-    bool      systemConsoleEnabled = true;
+    void notifyChanged();
+
+    glm::vec4             backgroundColor      = glm::vec4(0.12f, 0.12f, 0.14f, 1.0f);
+    float                 uiScale              = 1.0f;
+    int                   themeIndex           = 0;
+    bool                  systemConsoleEnabled = true;
+    size_t                revision             = 0;
+    std::function<void()> onChanged;
 };

@@ -97,16 +97,6 @@
 #include "Resources/TextNote/GetTextNoteCommand.h"
 #include "Resources/TextNote/UpdateTextNoteCommand.h"
 #include "Resources/Texture/Commands/GetTexturePreviewCommand.h"
-#include "Workspace/Preferences/Commands/UpdateCameraPreferencesCommand.h"
-#include "Workspace/Preferences/Commands/UpdateRenderPreferencesCommand.h"
-#include "Workspace/Preferences/Commands/UpdateSVOPreferencesCommand.h"
-#include "Workspace/Preferences/Commands/UpdateSdfPreferencesCommand.h"
-#include "Workspace/Preferences/Commands/UpdateUIPreferencesCommand.h"
-#include "Workspace/Preferences/Queries/GetCameraPreferencesCommand.h"
-#include "Workspace/Preferences/Queries/GetRenderPreferencesCommand.h"
-#include "Workspace/Preferences/Queries/GetSVOPreferencesCommand.h"
-#include "Workspace/Preferences/Queries/GetSdfPreferencesCommand.h"
-#include "Workspace/Preferences/Queries/GetUIPreferencesCommand.h"
 #include "Workspace/Project/ClearProjectCommand.h"
 #include "Workspace/Project/DuplicateAssetCommand.h"
 #include "Workspace/Project/GetAssetCountCommand.h"
@@ -233,11 +223,6 @@ void CommandFactory::registerCommands()
     registerCommand("LoadProject", []() { return std::make_unique<LoadProjectCommand>(); });
     registerCommand("SaveAsset", []() { return std::make_unique<SaveAssetCommand>(); });
     registerCommand("SaveProject", []() { return std::make_unique<SaveProjectCommand>(); });
-    registerCommand("UpdateCameraPreferences", []() { return std::make_unique<UpdateCameraPreferencesCommand>(); });
-    registerCommand("UpdateUIPreferences", []() { return std::make_unique<UpdateUIPreferencesCommand>(); });
-    registerCommand("UpdateRenderPreferences", []() { return std::make_unique<UpdateRenderPreferencesCommand>(); });
-    registerCommand("UpdateSVOPreferences", []() { return std::make_unique<UpdateSVOPreferencesCommand>(); });
-    registerCommand("UpdateSdfPreferences", []() { return std::make_unique<UpdateSdfPreferencesCommand>(); });
     registerCommand("GetAssetCount", []() { return std::make_unique<GetAssetCountCommand>(); });
     registerCommand("GetAssetInfo", []() { return std::make_unique<GetAssetInfoCommand>(); });
     registerCommand("GetTexturePreview", []() { return std::make_unique<GetTexturePreviewCommand>(); });
@@ -295,11 +280,6 @@ void CommandFactory::registerCommands()
     registerCommand("CreateJointBreak", []() { return std::make_unique<CreateJointBreakCommand>(); });
     registerCommand("GetJointBreak", []() { return std::make_unique<GetJointBreakCommand>(); });
     registerCommand("UpdateJointBreak", []() { return std::make_unique<UpdateJointBreakCommand>(); });
-    registerCommand("GetCameraPreferences", []() { return std::make_unique<GetCameraPreferencesCommand>(); });
-    registerCommand("GetRenderPreferences", []() { return std::make_unique<GetRenderPreferencesCommand>(); });
-    registerCommand("GetSVOPreferences", []() { return std::make_unique<GetSVOPreferencesCommand>(); });
-    registerCommand("GetSdfPreferences", []() { return std::make_unique<GetSdfPreferencesCommand>(); });
-    registerCommand("GetUIPreferences", []() { return std::make_unique<GetUIPreferencesCommand>(); });
     registerCommand("GetActiveTasks", []() { return std::make_unique<GetActiveTasksCommand>(); });
     registerCommand("GetTaskState", []() { return std::make_unique<GetTaskStateCommand>(); });
     registerCommand("CancelTask", []() { return std::make_unique<CancelTaskCommand>(); });
@@ -355,11 +335,6 @@ TEST_CASE("CommandFactory/DefaultRegisteredCommands")
     CHECK(factory.create("GetAssetVisibility") != nullptr);
     CHECK(factory.create("GetAssets") != nullptr);
     CHECK(factory.create("SetAssetVisibility") != nullptr);
-    CHECK(factory.create("GetCameraPreferences") != nullptr);
-    CHECK(factory.create("GetRenderPreferences") != nullptr);
-    CHECK(factory.create("GetSVOPreferences") != nullptr);
-    CHECK(factory.create("GetSdfPreferences") != nullptr);
-    CHECK(factory.create("GetUIPreferences") != nullptr);
     CHECK(factory.create("GetActiveTasks") != nullptr);
     CHECK(factory.create("GetTaskState") != nullptr);
     CHECK(factory.create("CancelTask") != nullptr);
@@ -378,11 +353,6 @@ TEST_CASE("CommandFactory/DefaultRegisteredCommands")
     CHECK(factory.create("LoadProject") != nullptr);
     CHECK(factory.create("SaveAsset") != nullptr);
     CHECK(factory.create("SaveProject") != nullptr);
-    CHECK(factory.create("UpdateCameraPreferences") != nullptr);
-    CHECK(factory.create("UpdateUIPreferences") != nullptr);
-    CHECK(factory.create("UpdateRenderPreferences") != nullptr);
-    CHECK(factory.create("UpdateSVOPreferences") != nullptr);
-    CHECK(factory.create("UpdateSdfPreferences") != nullptr);
     CHECK(factory.create("Search") != nullptr);
     CHECK(factory.create("GetDocumentation") != nullptr);
     CHECK(factory.create("SelectAsset") != nullptr);
@@ -474,6 +444,6 @@ TEST_CASE("CommandFactory/DefaultRegisteredCommands")
     CHECK(factory.create("CreateCurveSdf") != nullptr);
     CHECK(factory.create("GetCurveSdf") != nullptr);
     CHECK(factory.create("UpdateCurveSdf") != nullptr);
-    CHECK(factory.getAllCommands().size() == 143);
+    CHECK(factory.getAllCommands().size() == 133);
 }
 #endif

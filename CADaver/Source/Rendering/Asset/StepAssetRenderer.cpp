@@ -6,6 +6,8 @@
 #include "CADacomb/Geometry/CAD/Interface/Topology/Wire.h"
 #include "CADacomb/Geometry/CAD/Interface/Types/CurveType.h"
 #include "CADacomb/Geometry/Triangle/Triangulation.h"
+#include "CADaverClient/Workspace/Preferences/Preferences.h"
+#include "CADaverClient/Workspace/Preferences/RenderPreferences.h"
 #include "Cad/CadOutline_frag.h"
 #include "Cad/CadOutline_vert.h"
 #include "Core/Database/Project.h"
@@ -26,8 +28,6 @@
 #include "Vulcant/Interface/Resource/VulcantSet.h"
 #include "Vulcant/Interface/VulcantDevice.h"
 #include "Vulcant/Interface/VulcantShader.h"
-#include "Workspace/Preferences/Preferences.h"
-#include "Workspace/Preferences/RenderPreferences.h"
 #include "Workspace/Selection/Selection.h"
 #include "Workspace/Selection/SelectionEntry.h"
 

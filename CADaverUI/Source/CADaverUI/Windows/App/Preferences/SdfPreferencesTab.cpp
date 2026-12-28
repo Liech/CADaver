@@ -1,8 +1,7 @@
 ﻿#include "Windows/App/Preferences/SdfPreferencesTab.h"
 
-#include "Workspace/Preferences/SdfPreferences.h"
-#include "CADaverClient/Execution/Defer.h"
-#include "Core/Execution/GatedDatabase.h"
+#include "CADaverClient/Workspace/Preferences/SdfPreferences.h"
+#include "CADaverClient/Workspace/Workspace.h"
 
 #include <imgui.h>
 
@@ -21,14 +20,9 @@ std::string SdfPreferencesTab::getDescription() const
            "Purpose: Configures GPU sphere-tracing and shading parameters (max steps, hit epsilon, step scale, normal epsilon, ambient strength) for SdfAsset rendering.";
 }
 
-bool SdfPreferencesTab::render(GatedDatabase& gatedDatabase, Defer& defer)
+bool SdfPreferencesTab::render(Workspace& workspace)
 {
-    Polyglot::Node sdfRes = gatedDatabase.execute({
-      {    "type", "GetSdfPreferences" },
-      { "version",                   1 }
-    });
-    SdfPreferences sdfPrefs;
-    sdfPrefs.fromNode(sdfRes["preferences"]);
+    SdfPreferences& sdfPrefs = workspace.getPreferences().getSdfPreferences();
 
     bool changed = false;
 
@@ -65,21 +59,6 @@ bool SdfPreferencesTab::render(GatedDatabase& gatedDatabase, Defer& defer)
     {
         sdfPrefs.setAmbientStrength(static_cast<double>(ambientStrength));
         changed = true;
-    }
-
-    if (changed)
-    {
-        Polyglot::Node sdfNode = sdfPrefs.toNode();
-        defer.defer(
-          [&gatedDatabase, sdfNode]()
-          {
-              Polyglot::Node command = {
-                  {        "type", "UpdateSdfPreferences" },
-                  {     "version",                      1 },
-                  { "preferences",                sdfNode }
-              };
-              gatedDatabase.execute(command);
-          });
     }
 
     return changed;

@@ -1,4 +1,4 @@
-﻿#include "Workspace/Preferences/Preferences.h"
+﻿#include "CADaverClient/Workspace/Preferences/Preferences.h"
 
 Preferences::Preferences() {}
 
@@ -107,4 +107,9 @@ SdfPreferences& Preferences::getSdfPreferences()
 const SdfPreferences& Preferences::getSdfPreferences() const
 {
     return sdfPreferences;
+}
+
+size_t Preferences::getRevision() const
+{
+    return uiPreferences.getRevision() + cameraPreferences.getRevision() + renderPreferences.getRevision() + svoPreferences.getRevision() + sdfPreferences.getRevision();
 }

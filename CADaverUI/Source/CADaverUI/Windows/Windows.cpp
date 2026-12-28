@@ -33,6 +33,11 @@ void Windows::setCommandQueue(FrameCommandQueue& commandQueueInput)
     commandQueue = &commandQueueInput;
 }
 
+void Windows::setWorkspace(Workspace& workspaceInput)
+{
+    workspace = &workspaceInput;
+}
+
 void Windows::open(const std::string& type)
 {
     auto it = windowMap.find(type);
@@ -135,6 +140,11 @@ const ProjectReadView* Windows::getReadView() const
 FrameCommandQueue* Windows::getCommandQueue() const
 {
     return commandQueue;
+}
+
+Workspace* Windows::getWorkspace() const
+{
+    return workspace;
 }
 
 void Windows::enqueue(const Polyglot::Node& command) const

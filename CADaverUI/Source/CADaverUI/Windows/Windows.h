@@ -12,6 +12,7 @@ class FrameCommandQueue;
 class GatedDatabase;
 class ProjectReadView;
 class Window;
+class Workspace;
 
 // Container managing active Window instances by type name.
 class Windows
@@ -22,6 +23,7 @@ class Windows
 
     void setInput(GatedDatabase& gatedDatabaseInput, Defer& deferInput);
     void setCommandQueue(FrameCommandQueue& commandQueueInput);
+    void setWorkspace(Workspace& workspaceInput);
 
     void                    open(const std::string& type);
     void                    remove(const std::string& type);
@@ -31,6 +33,7 @@ class Windows
 
     const ProjectReadView* getReadView() const;
     FrameCommandQueue*     getCommandQueue() const;
+    Workspace*             getWorkspace() const;
     void                   enqueue(const Polyglot::Node& command) const;
 
     std::set<std::string> getOpen() const;
@@ -40,5 +43,6 @@ class Windows
     GatedDatabase*                                 gatedDatabase  = nullptr;
     Defer*                                         defer          = nullptr;
     FrameCommandQueue*                             commandQueue   = nullptr;
+    Workspace*                                     workspace      = nullptr;
     const ProjectReadView*                         activeReadView = nullptr;
 };

@@ -14,16 +14,6 @@ const Project& Database::getProject() const
     return project;
 }
 
-Preferences& Database::getPreferences()
-{
-    return preferences;
-}
-
-const Preferences& Database::getPreferences() const
-{
-    return preferences;
-}
-
 Selection& Database::getSelection()
 {
     return selection;

@@ -2,6 +2,8 @@
 
 #include "Polyglot/Node.h"
 
+#include <cstddef>
+#include <functional>
 #include <glm/glm.hpp>
 #include <nlohmann/json.hpp>
 #include <string>
@@ -31,9 +33,16 @@ class RenderPreferences
     int  getCullMode() const;
     void setCullMode(int mode);
 
+    size_t getRevision() const;
+    void   setOnChanged(std::function<void()> callback);
+
   private:
-    glm::vec3 meshColor      = glm::vec3(0.7f, 0.75f, 0.85f);
-    glm::vec3 wireframeColor = glm::vec3(1.0f, 0.0f, 0.0f);
-    int       wireframeMode  = 0;
-    int       cullMode       = 0;
+    void notifyChanged();
+
+    glm::vec3             meshColor      = glm::vec3(0.7f, 0.75f, 0.85f);
+    glm::vec3             wireframeColor = glm::vec3(1.0f, 0.0f, 0.0f);
+    int                   wireframeMode  = 0;
+    int                   cullMode       = 0;
+    size_t                revision       = 0;
+    std::function<void()> onChanged;
 };

@@ -47,11 +47,6 @@ const Selection& GatedDatabase::getSelection() const
     return database.getSelection();
 }
 
-const Preferences& GatedDatabase::getPreferences() const
-{
-    return database.getPreferences();
-}
-
 CommandFactory& GatedDatabase::getCommandFactory()
 {
     return commandFactory;

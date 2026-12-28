@@ -1,8 +1,8 @@
 ﻿#include "UIElement/Radio/ColorThemeRadioElement.h"
 
-#include "Workspace/Preferences/UIPreferences.h"
-#include "Core/Execution/GatedDatabase.h"
-#include "Windows/App/Preferences/UIPreferencesTab.h"
+#include "CADaverClient/Workspace/Preferences/UIPreferences.h"
+#include "CADaverClient/Workspace/Workspace.h"
+#include "Windows/Windows.h"
 
 ColorThemeRadioElement::ColorThemeRadioElement(int targetTheme, GatedDatabase& gatedDatabase, UndoStack& undoStack, Windows& windows)
   : RadioUIElement("Color Theme", getThemeLabel(targetTheme), gatedDatabase, undoStack, windows)
@@ -27,37 +27,12 @@ std::string ColorThemeRadioElement::getDescription() const
 
 void ColorThemeRadioElement::click()
 {
-    Polyglot::Node response = gatedDatabase.execute({
-      {    "type", "GetUIPreferences" },
-      { "version",                  1 }
-    });
-    UIPreferences  preferences;
-    if (response.contains("preferences"))
-    {
-        preferences.fromNode(response["preferences"]);
-    }
-    preferences.setThemeIndex(targetTheme);
-    UIPreferencesTab::apply(preferences);
-    Polyglot::Node command = {
-        {        "type", "UpdateUIPreferences" },
-        {     "version",                     1 },
-        { "preferences",  preferences.toNode() }
-    };
-    gatedDatabase.execute(command);
+    windows.getWorkspace()->getPreferences().getUIPreferences().setThemeIndex(targetTheme);
 }
 
 bool ColorThemeRadioElement::isSelected() const
 {
-    Polyglot::Node response = gatedDatabase.execute({
-      {    "type", "GetUIPreferences" },
-      { "version",                  1 }
-    });
-    UIPreferences  preferences;
-    if (response.contains("preferences"))
-    {
-        preferences.fromNode(response["preferences"]);
-    }
-    return preferences.getThemeIndex() == targetTheme;
+    return windows.getWorkspace()->getPreferences().getUIPreferences().getThemeIndex() == targetTheme;
 }
 
 int ColorThemeRadioElement::getTargetTheme() const
@@ -80,14 +55,16 @@ std::string ColorThemeRadioElement::getThemeLabel(int theme)
 
 #ifdef ISTESTPROJECT
 #include "CADaverClient/Execution/UndoStack.h"
-#include "Windows/Windows.h"
+#include "Core/Execution/GatedDatabase.h"
 #include <catch2/catch_test_macros.hpp>
 
 TEST_CASE("ColorThemeRadioElement/ToggleAndSelection")
 {
-    GatedDatabase          db;
-    UndoStack              us(db);
-    Windows                w;
+    GatedDatabase db;
+    UndoStack     us(db);
+    Workspace     workspace;
+    Windows       w;
+    w.setWorkspace(workspace);
     ColorThemeRadioElement darkElem(0, db, us, w);
     ColorThemeRadioElement lightElem(1, db, us, w);
 

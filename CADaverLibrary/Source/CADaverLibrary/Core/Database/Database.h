@@ -1,11 +1,10 @@
 ﻿#pragma once
 
-#include "Physics/PhysicsSimulation.h"
-#include "Workspace/Preferences/Preferences.h"
 #include "Core/Database/Project.h"
+#include "Physics/PhysicsSimulation.h"
 #include "Workspace/Selection/Selection.h"
 
-// Headless database holding project, preferences, selection, and physics simulation, guarded by GatedDatabase.
+// Headless database holding project, selection, and physics simulation, guarded by GatedDatabase.
 class Database
 {
   public:
@@ -14,9 +13,6 @@ class Database
 
     Project&       getProject();
     const Project& getProject() const;
-
-    Preferences&       getPreferences();
-    const Preferences& getPreferences() const;
 
     Selection&       getSelection();
     const Selection& getSelection() const;
@@ -29,7 +25,6 @@ class Database
 
   private:
     Project           project;
-    Preferences       preferences;
     Selection         selection;
     PhysicsSimulation physicsSimulation;
     double            currentTime = 0.0;

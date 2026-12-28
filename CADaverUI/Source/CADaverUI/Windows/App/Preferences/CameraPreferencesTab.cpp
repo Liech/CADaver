@@ -1,10 +1,7 @@
 ﻿#include "Windows/App/Preferences/CameraPreferencesTab.h"
 
-#include "Core/Database/Database.h"
-#include "Workspace/Preferences/CameraPreferences.h"
-#include "Workspace/Preferences/Preferences.h"
-#include "CADaverClient/Execution/Defer.h"
-#include "Core/Execution/GatedDatabase.h"
+#include "CADaverClient/Workspace/Preferences/CameraPreferences.h"
+#include "CADaverClient/Workspace/Workspace.h"
 
 #include <glm/glm.hpp>
 #include <imgui.h>
@@ -24,15 +21,10 @@ std::string CameraPreferencesTab::getDescription() const
            "Purpose: Configure 3D camera navigation modes (Arcball, Freecam), projection (Perspective, Orthographic), sensitivity, movement speed, field of view (FOV), and clipping planes.";
 }
 
-bool CameraPreferencesTab::render(GatedDatabase& database, Defer& defer)
+bool CameraPreferencesTab::render(Workspace& workspace)
 {
-    Polyglot::Node    response = database.execute({
-      {    "type", "GetCameraPreferences" },
-      { "version",                      1 }
-    });
-    CameraPreferences preferences;
-    preferences.fromNode(response["preferences"]);
-    bool modified = false;
+    CameraPreferences& preferences = workspace.getPreferences().getCameraPreferences();
+    bool               modified    = false;
 
     ImGui::Text("Camera Controls");
     ImGui::Separator();
@@ -111,16 +103,6 @@ bool CameraPreferencesTab::render(GatedDatabase& database, Defer& defer)
     {
         preferences.setFarPlane(farVal);
         modified = true;
-    }
-
-    if (modified)
-    {
-        Polyglot::Node command = {
-            {        "type", "UpdateCameraPreferences" },
-            {     "version",                         1 },
-            { "preferences",      preferences.toNode() }
-        };
-        defer.defer([&database, command]() { database.execute(command); });
     }
 
     return modified;

@@ -1,8 +1,8 @@
 ﻿#include "Search/UIElementSearcher.h"
 
 #include "UIElement/Menu/MenuEntry.h"
-#include "UIElement/UIElementFactory.h"
 #include "UIElement/Radio/RadioUIElement.h"
+#include "UIElement/UIElementFactory.h"
 
 UIElementSearcher::UIElementSearcher(UIElementFactory& factory)
   : factory(factory)
@@ -55,19 +55,22 @@ std::vector<SearchResult> UIElementSearcher::search(const std::string& query)
 }
 
 #ifdef ISTESTPROJECT
-#include "Workspace/Preferences/CameraPreferences.h"
-#include "Workspace/Preferences/RenderPreferences.h"
-#include "Workspace/Preferences/UIPreferences.h"
-#include "Core/Execution/GatedDatabase.h"
 #include "CADaverClient/Execution/UndoStack.h"
+#include "CADaverClient/Workspace/Preferences/CameraPreferences.h"
+#include "CADaverClient/Workspace/Preferences/RenderPreferences.h"
+#include "CADaverClient/Workspace/Preferences/UIPreferences.h"
+#include "CADaverClient/Workspace/Workspace.h"
+#include "Core/Execution/GatedDatabase.h"
 #include "Windows/Windows.h"
 #include <catch2/catch_test_macros.hpp>
 
 TEST_CASE("UIElementSearcher/SearchAndInvoke")
 {
-    GatedDatabase    db;
-    UndoStack        undoStack(db);
-    Windows          windows;
+    GatedDatabase db;
+    UndoStack     undoStack(db);
+    Workspace     workspace;
+    Windows       windows;
+    windows.setWorkspace(workspace);
     bool             quitFlag = false;
     UIElementFactory factory;
     factory.registerDefaults(db, undoStack, windows, quitFlag);
@@ -100,53 +103,30 @@ TEST_CASE("UIElementSearcher/SearchAndInvoke")
     REQUIRE(!wireframeResults.empty());
     REQUIRE(wireframeResults[0].getTitle() == "Wireframe: Overlay");
     wireframeResults[0].execute();
-    RenderPreferences renderPrefs;
-    renderPrefs.fromNode(db.execute({
-      {    "type", "GetRenderPreferences" },
-      { "version",                      1 }
-    })["preferences"]);
-    REQUIRE(renderPrefs.getWireframeMode() == 1);
+    REQUIRE(workspace.getPreferences().getRenderPreferences().getWireframeMode() == 1);
 
     auto cullingResults = searcher.search("cull back");
     REQUIRE(!cullingResults.empty());
     REQUIRE(cullingResults[0].getTitle() == "Culling: Back");
     cullingResults[0].execute();
-    renderPrefs.fromNode(db.execute({
-      {    "type", "GetRenderPreferences" },
-      { "version",                      1 }
-    })["preferences"]);
-    REQUIRE(renderPrefs.getCullMode() == 2);
+    REQUIRE(workspace.getPreferences().getRenderPreferences().getCullMode() == 2);
 
     auto cameraResults = searcher.search("freecam");
     REQUIRE(!cameraResults.empty());
     REQUIRE(cameraResults[0].getTitle() == "Camera Type: Freecam");
     cameraResults[0].execute();
-    CameraPreferences cameraPrefs;
-    cameraPrefs.fromNode(db.execute({
-      {    "type", "GetCameraPreferences" },
-      { "version",                      1 }
-    })["preferences"]);
-    REQUIRE(cameraPrefs.getCameraMode() == 1);
+    REQUIRE(workspace.getPreferences().getCameraPreferences().getCameraMode() == 1);
 
     auto orthoResults = searcher.search("orthogonally");
     REQUIRE(!orthoResults.empty());
     REQUIRE(orthoResults[0].getTitle() == "Projection: Orthogonal");
     orthoResults[0].execute();
-    cameraPrefs.fromNode(db.execute({
-      {    "type", "GetCameraPreferences" },
-      { "version",                      1 }
-    })["preferences"]);
-    REQUIRE(cameraPrefs.isOrthographic());
+    REQUIRE(workspace.getPreferences().getCameraPreferences().isOrthographic());
 
     auto themeResults = searcher.search("theme light");
     REQUIRE(!themeResults.empty());
     REQUIRE(themeResults[0].getTitle() == "Color Theme: Light");
     themeResults[0].execute();
-    UIPreferences uiPrefs;
-    uiPrefs.fromNode(db.execute({
-      {    "type", "GetUIPreferences" },
-      { "version",                  1 }
-    })["preferences"]);
-    REQUIRE(uiPrefs.getThemeIndex() == 1);
+    REQUIRE(workspace.getPreferences().getUIPreferences().getThemeIndex() == 1);
 }
 #endif
