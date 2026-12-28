@@ -126,11 +126,13 @@ void VoxelAsset8BitRenderer::render(Renderer& renderer, const ProjectReadView& r
         return;
     }
 
+    const bool lockedExclusive = readView.isLockedExclusive(assetId);
+
     const SVOPreferences& svoPrefs = preferences.getSVOPreferences();
 
-    int  renderMode      = svoPrefs.getRenderMode();
+    int  renderMode      = lockedExclusive ? lastRenderMode : svoPrefs.getRenderMode();
     bool forceColorTable = false;
-    if (renderMode != lastRenderMode)
+    if (!lockedExclusive && renderMode != lastRenderMode)
     {
         lastRenderMode  = renderMode;
         dirty           = true;
@@ -153,7 +155,7 @@ void VoxelAsset8BitRenderer::render(Renderer& renderer, const ProjectReadView& r
 
     if (renderMode == 1)
     {
-        if (!tetraRaycastRenderer)
+        if (!lockedExclusive && !tetraRaycastRenderer)
         {
             tetraRaycastRenderer = std::make_unique<CADacomb::Render::SVOTetraRaycastRenderer>(renderer.getDevice());
             wobbleStartTime      = std::chrono::steady_clock::now();
@@ -161,35 +163,41 @@ void VoxelAsset8BitRenderer::render(Renderer& renderer, const ProjectReadView& r
             forceColorTable      = true;
         }
 
-        if (const auto* voxelAsset = dynamic_cast<const VoxelAsset8Bit*>(readView.tryGetAsset(assetId)))
+        if (!lockedExclusive)
         {
-            bool needsUpload    = dirty || voxelAsset->getRevision() != lastRevision || lastRebuildCounter != svoPrefs.getRebuildCounter();
-            bool needsTransform = currentTransformRev != lastTransformStateRev;
-            if (needsUpload || needsTransform)
+            if (const auto* voxelAsset = dynamic_cast<const VoxelAsset8Bit*>(readView.tryGetAsset(assetId)))
             {
-                uploadedWorldTransform = voxelAsset->getWorldTransform();
-                uploadedAABB           = voxelAsset->getAABB();
-                lastTransformStateRev  = currentTransformRev;
-                hasUploadedSvo         = voxelAsset->hasSVO();
-                if (needsUpload)
+                bool needsUpload    = dirty || voxelAsset->getRevision() != lastRevision || lastRebuildCounter != svoPrefs.getRebuildCounter();
+                bool needsTransform = currentTransformRev != lastTransformStateRev;
+                if (needsUpload || needsTransform)
                 {
-                    if (hasUploadedSvo)
+                    uploadedWorldTransform = voxelAsset->getWorldTransform();
+                    uploadedAABB           = voxelAsset->getAABB();
+                    lastTransformStateRev  = currentTransformRev;
+                    hasUploadedSvo         = voxelAsset->hasSVO();
+                    if (needsUpload)
                     {
-                        tetraRaycastRenderer->uploadSVO(voxelAsset->getSVO(), uploadedAABB, 4u);
+                        if (hasUploadedSvo)
+                        {
+                            tetraRaycastRenderer->uploadSVO(voxelAsset->getSVO(), uploadedAABB, 4u);
+                        }
+                        dirty              = false;
+                        lastRevision       = voxelAsset->getRevision();
+                        lastRebuildCounter = svoPrefs.getRebuildCounter();
                     }
-                    dirty              = false;
-                    lastRevision       = voxelAsset->getRevision();
-                    lastRebuildCounter = svoPrefs.getRebuildCounter();
                 }
             }
         }
 
-        if (!hasUploadedSvo)
+        if (!hasUploadedSvo || !tetraRaycastRenderer)
         {
             return;
         }
 
-        syncColorTable(readView, forceColorTable);
+        if (!lockedExclusive)
+        {
+            syncColorTable(readView, forceColorTable);
+        }
 
         float elapsedSeconds = std::chrono::duration<float>(std::chrono::steady_clock::now() - wobbleStartTime).count();
         tetraRaycastRenderer->deformSine(uploadedAABB, elapsedSeconds, 0.08f);
@@ -205,44 +213,50 @@ void VoxelAsset8BitRenderer::render(Renderer& renderer, const ProjectReadView& r
         return;
     }
 
-    if (!raycastRenderer)
+    if (!lockedExclusive && !raycastRenderer)
     {
         raycastRenderer = std::make_unique<CADacomb::Render::SVORaycastRenderer>(renderer.getDevice());
         dirty           = true;
         forceColorTable = true;
     }
 
-    updateSelectionRaycast(renderer, selection);
-
-    if (const auto* voxelAsset = dynamic_cast<const VoxelAsset8Bit*>(readView.tryGetAsset(assetId)))
+    if (!lockedExclusive)
     {
-        bool needsUpload    = dirty || voxelAsset->getRevision() != lastRevision || lastRebuildCounter != svoPrefs.getRebuildCounter();
-        bool needsTransform = currentTransformRev != lastTransformStateRev;
-        if (needsUpload || needsTransform)
+        updateSelectionRaycast(renderer, selection);
+
+        if (const auto* voxelAsset = dynamic_cast<const VoxelAsset8Bit*>(readView.tryGetAsset(assetId)))
         {
-            uploadedWorldTransform = voxelAsset->getWorldTransform();
-            uploadedAABB           = voxelAsset->getAABB();
-            lastTransformStateRev  = currentTransformRev;
-            hasUploadedSvo         = voxelAsset->hasSVO();
-            if (needsUpload)
+            bool needsUpload    = dirty || voxelAsset->getRevision() != lastRevision || lastRebuildCounter != svoPrefs.getRebuildCounter();
+            bool needsTransform = currentTransformRev != lastTransformStateRev;
+            if (needsUpload || needsTransform)
             {
-                if (hasUploadedSvo)
+                uploadedWorldTransform = voxelAsset->getWorldTransform();
+                uploadedAABB           = voxelAsset->getAABB();
+                lastTransformStateRev  = currentTransformRev;
+                hasUploadedSvo         = voxelAsset->hasSVO();
+                if (needsUpload)
                 {
-                    raycastRenderer->uploadSVO(voxelAsset->getSVO());
+                    if (hasUploadedSvo)
+                    {
+                        raycastRenderer->uploadSVO(voxelAsset->getSVO());
+                    }
+                    dirty              = false;
+                    lastRevision       = voxelAsset->getRevision();
+                    lastRebuildCounter = svoPrefs.getRebuildCounter();
                 }
-                dirty              = false;
-                lastRevision       = voxelAsset->getRevision();
-                lastRebuildCounter = svoPrefs.getRebuildCounter();
             }
         }
     }
 
-    if (!hasUploadedSvo)
+    if (!hasUploadedSvo || !raycastRenderer)
     {
         return;
     }
 
-    syncColorTable(readView, forceColorTable);
+    if (!lockedExclusive)
+    {
+        syncColorTable(readView, forceColorTable);
+    }
 
     if (hasSelectionRaycastData && selectionRaycastRenderer)
     {
