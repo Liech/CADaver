@@ -1,7 +1,7 @@
 ﻿#pragma once
 
 #include "CADaverClient/Workspace/Preferences/Preferences.h"
-#include "Workspace/Selection/Selection.h"
+#include "CADaverClient/Workspace/Selection/Selection.h"
 
 #include <cstddef>
 
