@@ -18,7 +18,6 @@
 #include "Windows/ProjectExplorer/Cards/NodeAssetCard.h"
 #include "Windows/ProjectExplorer/Cards/Number/ConstantNumberAssetCard.h"
 #include "Windows/ProjectExplorer/Cards/Number/TimeNumberAssetCard.h"
-#include "Windows/ProjectExplorer/Cards/ProgressAssetCard.h"
 #include "Windows/ProjectExplorer/Cards/Resource/AnimationAssetCard.h"
 #include "Windows/ProjectExplorer/Cards/Resource/CollisionShapeAssetCard.h"
 #include "Windows/ProjectExplorer/Cards/Resource/ColorTableAssetCard.h"
@@ -54,7 +53,6 @@ AssetCardFactory::AssetCardFactory()
     registerCard("JointMotorResource", [](const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase) { return std::make_unique<JointMotorAssetCard>(assetGuid, gatedDatabase); });
     registerCard("MaterialResource", [](const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase) { return std::make_unique<MaterialAssetCard>(assetGuid, gatedDatabase); });
     registerCard("Node", [](const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase) { return std::make_unique<NodeAssetCard>(assetGuid, gatedDatabase); });
-    registerCard("Progress", [](const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase) { return std::make_unique<ProgressAssetCard>(assetGuid, gatedDatabase); });
     registerCard("RigidBody", [](const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase) { return std::make_unique<RigidBodyAssetCard>(assetGuid, gatedDatabase); });
     registerCard("Sdf", [](const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase) { return std::make_unique<SdfAssetCard>(assetGuid, gatedDatabase); });
     registerCard("CurveSdf", [](const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase) { return std::make_unique<CurveSdfAssetCard>(assetGuid, gatedDatabase); });

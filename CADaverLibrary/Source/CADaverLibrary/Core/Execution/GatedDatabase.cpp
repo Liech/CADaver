@@ -8,9 +8,9 @@
 #include "CADacomb/Scene/SceneGraph/Port/Port.h"
 #include "CADacomb/Scene/SceneGraph/PortConnection.h"
 #include "CADacomb/Scene/SceneGraph/SceneGraph.h"
+#include "Core/Database/Asset.h"
 #include "Core/Database/CadaverAssetFactory.h"
 #include "Core/Database/CadaverPorts.h"
-#include "Core/Database/ProgressBarAsset.h"
 #include "Core/Execution/Command.h"
 #include "Core/Execution/ErrorResult.h"
 #include "Core/Execution/ProjectReadView.h"
@@ -85,6 +85,13 @@ void GatedDatabase::setSuccessCallback(std::function<void(const std::string&)> c
 void GatedDatabase::setOnExecuteCommandCallback(std::function<bool(const Polyglot::Node&)> callback)
 {
     onExecuteCommandCallback = std::move(callback);
+}
+
+void GatedDatabase::setTaskCallbacks(std::function<void(const CADacomb::GUID&, const std::string&, const std::string&, const std::vector<CADacomb::GUID>&)> onStarted,
+                                     std::function<void(const CADacomb::GUID&)>                                                                             onFinished)
+{
+    taskStartedCallback  = std::move(onStarted);
+    taskFinishedCallback = std::move(onFinished);
 }
 
 Polyglot::Node GatedDatabase::execute(const Polyglot::Node& command)
@@ -384,12 +391,16 @@ std::future<Polyglot::Node> GatedDatabase::executeAsync(const Polyglot::Node& co
         taskName = firstAssetName + " (" + cmd->getType() + ")";
     }
 
-    auto progressAsset = std::make_shared<ProgressBarAsset>();
-    progressAsset->setName(taskName);
-    progressAsset->setTaskGuid(taskGuid);
-    progressAsset->setOperationName(cmd->getType());
-    database.getProject().addAsset(progressAsset);
-    stateRevision++;
+    if (taskStartedCallback)
+    {
+        std::vector<CADacomb::GUID> taskAssets;
+        taskAssets.reserve(inputAssetIds.size());
+        for (const CADacomb::GUID& id : inputAssetIds)
+        {
+            taskAssets.push_back(id);
+        }
+        taskStartedCallback(taskGuid, cmd->getType(), taskName, taskAssets);
+    }
 
     {
         std::lock_guard<std::mutex> lock(tasksMutex);
@@ -397,31 +408,15 @@ std::future<Polyglot::Node> GatedDatabase::executeAsync(const Polyglot::Node& co
         activeWorkerCount++;
     }
 
-    auto                               callerPromise   = std::make_shared<std::promise<Polyglot::Node>>();
-    auto                               progressPromise = std::make_shared<std::promise<Polyglot::Node>>();
-    std::future<Polyglot::Node>        callerFuture    = callerPromise->get_future();
-    std::shared_future<Polyglot::Node> sharedFuture    = progressPromise->get_future().share();
-    progressAsset->setFuture(sharedFuture);
+    auto                        callerPromise = std::make_shared<std::promise<Polyglot::Node>>();
+    std::future<Polyglot::Node> callerFuture  = callerPromise->get_future();
 
     auto cmdHolder = std::make_shared<std::unique_ptr<Command>>(std::move(cmd));
 
     double initialTime = database.getCurrentTime();
 
     std::thread worker(
-      [this,
-       taskGuid,
-       progressAsset,
-       workerInputAssets,
-       workerInputIsSnapshot,
-       workerInputTransforms,
-       inputAssetIds,
-       internalLinks,
-       sharedLockGuids,
-       exclusiveLockGuids,
-       cmdHolder,
-       callerPromise,
-       progressPromise,
-       initialTime]()
+      [this, taskGuid, workerInputAssets, workerInputIsSnapshot, workerInputTransforms, inputAssetIds, internalLinks, sharedLockGuids, exclusiveLockGuids, cmdHolder, callerPromise, initialTime]()
       {
           CADacomb::ProgressBar::setThreadGuid(taskGuid);
 
@@ -564,11 +559,13 @@ std::future<Polyglot::Node> GatedDatabase::executeAsync(const Polyglot::Node& co
           }
 
           callerPromise->set_value(executionResult);
-          progressPromise->set_value(executionResult);
 
-          auto completion = [this, taskGuid, progressAsset, sharedLockGuids, exclusiveLockGuids, newAssets, newTransformations, newLinks, removedInputIds, cmdHolder, executionResult, success]()
+          auto completion = [this, taskGuid, sharedLockGuids, exclusiveLockGuids, newAssets, newTransformations, newLinks, removedInputIds, cmdHolder, executionResult, success]()
           {
-              database.getProject().removeAsset(progressAsset->getId());
+              if (taskFinishedCallback)
+              {
+                  taskFinishedCallback(taskGuid);
+              }
               assetLocks.release(sharedLockGuids, exclusiveLockGuids);
 
               if (success)

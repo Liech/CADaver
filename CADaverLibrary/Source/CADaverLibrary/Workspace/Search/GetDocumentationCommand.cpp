@@ -3,7 +3,6 @@
 #include "CADacomb/Geometry/Triangle/Triangulation.h"
 #include "Core/Database/Asset.h"
 #include "Core/Database/Database.h"
-#include "Core/Database/ProgressBarAsset.h"
 #include "Core/Database/Project.h"
 #include "Core/Execution/Command.h"
 #include "Core/Execution/CommandFactory.h"

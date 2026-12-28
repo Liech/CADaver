@@ -2,6 +2,7 @@
 
 #include "CADaverClient/Workspace/Preferences/Preferences.h"
 #include "CADaverClient/Workspace/Selection/Selection.h"
+#include "CADaverClient/Workspace/TaskRegistry.h"
 
 #include <cstddef>
 
@@ -20,7 +21,11 @@ class Workspace
     const Preferences& getPreferences() const;
     size_t             getPreferencesRevision() const;
 
+    TaskRegistry&       getTaskRegistry();
+    const TaskRegistry& getTaskRegistry() const;
+
   private:
-    Selection   selection;
-    Preferences preferences;
+    Selection    selection;
+    Preferences  preferences;
+    TaskRegistry taskRegistry;
 };

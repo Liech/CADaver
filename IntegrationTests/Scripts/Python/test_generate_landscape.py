@@ -39,6 +39,3 @@ assert info_res_by_guid.get("assetName") == "IntegrationLandscape", f"Name misma
 asset_aabb = cadaver({"type": "GetAssetAABB", "version": 1, "assetGuid": gen_res.get("assetGuid")})
 assert asset_aabb.get("type") == "GetAssetAABB", f"GetAssetAABB failed: {asset_aabb}"
 assert len(asset_aabb.get("min", [])) == 3, f"Expected 3D min vector: {asset_aabb}"
-
-tasks_res = cadaver({"type": "GetActiveTasks", "version": 1})
-assert tasks_res.get("type") == "GetActiveTasks", f"GetActiveTasks failed: {tasks_res}"

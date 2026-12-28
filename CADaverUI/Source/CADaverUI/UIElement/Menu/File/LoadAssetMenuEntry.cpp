@@ -1,5 +1,6 @@
 ﻿#include "UIElement/Menu/File/LoadAssetMenuEntry.h"
 
+#include "CADacomb/Core/Util/GUID.h"
 #include "Component/LoadFileDialog.h"
 #include "Core/Execution/GatedDatabase.h"
 
@@ -48,18 +49,19 @@ void LoadAssetMenuEntry::click()
 
     std::string    assetName = std::filesystem::path(filePath).stem().string();
     Polyglot::Node command   = {
-        {      "type", "LoadAsset" },
-        {   "version",           1 },
-        {      "name",   assetName },
-        {    "source",    filePath },
-        { "assetType",          "" }
+        {      "type",                         "LoadAsset" },
+        {   "version",                                   1 },
+        { "assetGuid", CADacomb::GUID::random().toString() },
+        {      "name",                           assetName },
+        {    "source",                            filePath },
+        { "assetType",                                  "" }
     };
     gatedDatabase.executeAsync(command);
 }
 
 #ifdef ISTESTPROJECT
-#include "Core/Execution/GatedDatabase.h"
 #include "CADaverClient/Execution/UndoStack.h"
+#include "Core/Execution/GatedDatabase.h"
 #include "Windows/Windows.h"
 #include <catch2/catch_test_macros.hpp>
 

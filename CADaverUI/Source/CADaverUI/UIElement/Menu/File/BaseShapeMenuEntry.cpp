@@ -1,5 +1,6 @@
 ﻿#include "UIElement/Menu/File/BaseShapeMenuEntry.h"
 
+#include "CADacomb/Core/Util/GUID.h"
 #include "Core/Execution/GatedDatabase.h"
 #include "Windows/Windows.h"
 
@@ -203,12 +204,13 @@ void BaseShapeMenuEntry::click()
             { "holeRadius",                      0.3 }
         };
     }
+    command["assetGuid"] = CADacomb::GUID::random().toString();
     gatedDatabase.executeAsync(command);
 }
 
 #ifdef ISTESTPROJECT
-#include "Core/Execution/GatedDatabase.h"
 #include "CADaverClient/Execution/UndoStack.h"
+#include "Core/Execution/GatedDatabase.h"
 #include "Windows/Windows.h"
 #include <catch2/catch_test_macros.hpp>
 
@@ -238,5 +240,15 @@ TEST_CASE("BaseShapeMenuEntry/PresetEntryMetadata")
     REQUIRE(entry.getLabel() == "Cube");
     REQUIRE(entry.getPath() == "File/New/Cube");
     REQUIRE(!entry.getDescription().empty());
+}
+
+TEST_CASE("BaseShapeMenuEntry/PresetClickDoesNotThrow")
+{
+    GatedDatabase      db;
+    UndoStack          us(db);
+    Windows            windows;
+    BaseShapeMenuEntry entry("cube", "NewCube", "Cube", "File/New/Cube", db, us, windows);
+
+    REQUIRE_NOTHROW(entry.click());
 }
 #endif

@@ -48,23 +48,27 @@ class GatedDatabase
     void setErrorCallback(std::function<void(const std::string&, const std::string&)> callback);
     void setSuccessCallback(std::function<void(const std::string&)> callback);
     void setOnExecuteCommandCallback(std::function<bool(const Polyglot::Node&)> callback);
+    void setTaskCallbacks(std::function<void(const CADacomb::GUID&, const std::string&, const std::string&, const std::vector<CADacomb::GUID>&)> onStarted,
+                          std::function<void(const CADacomb::GUID&)>                                                                             onFinished);
 
   private:
     void log(const std::string& msg);
 
-    Database                                                    database;
-    CommandFactory                                              commandFactory;
-    AssetLocks                                                  assetLocks;
-    std::function<void(std::unique_ptr<UndoContainer>)>         undoCallback;
-    std::function<void(std::function<void()>)>                  dispatchCallback;
-    std::function<void(const std::string&)>                     logCallback;
-    std::function<void(const std::string&, const std::string&)> errorCallback;
-    std::function<void(const std::string&)>                     successCallback;
-    std::function<bool(const Polyglot::Node&)>                  onExecuteCommandCallback;
-    mutable std::mutex                                          tasksMutex;
-    std::condition_variable                                     workerCv;
-    std::vector<CADacomb::GUID>                                 activeTaskGuids;
-    size_t                                                      activeWorkerCount = 0;
-    size_t                                                      stateRevision     = 0;
-    bool                                                        recursionLock     = false;
+    Database                                                                                                               database;
+    CommandFactory                                                                                                         commandFactory;
+    AssetLocks                                                                                                             assetLocks;
+    std::function<void(std::unique_ptr<UndoContainer>)>                                                                    undoCallback;
+    std::function<void(std::function<void()>)>                                                                             dispatchCallback;
+    std::function<void(const std::string&)>                                                                                logCallback;
+    std::function<void(const std::string&, const std::string&)>                                                            errorCallback;
+    std::function<void(const std::string&)>                                                                                successCallback;
+    std::function<bool(const Polyglot::Node&)>                                                                             onExecuteCommandCallback;
+    std::function<void(const CADacomb::GUID&, const std::string&, const std::string&, const std::vector<CADacomb::GUID>&)> taskStartedCallback;
+    std::function<void(const CADacomb::GUID&)>                                                                             taskFinishedCallback;
+    mutable std::mutex                                                                                                     tasksMutex;
+    std::condition_variable                                                                                                workerCv;
+    std::vector<CADacomb::GUID>                                                                                            activeTaskGuids;
+    size_t                                                                                                                 activeWorkerCount = 0;
+    size_t                                                                                                                 stateRevision     = 0;
+    bool                                                                                                                   recursionLock     = false;
 };

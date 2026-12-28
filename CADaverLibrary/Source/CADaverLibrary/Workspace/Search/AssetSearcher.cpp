@@ -1,15 +1,14 @@
 ﻿#include "Workspace/Search/AssetSearcher.h"
 
-#include "Core/Database/Asset.h"
 #include "CADacomb/Geometry/Triangle/Triangulation.h"
+#include "Core/Database/Asset.h"
+#include "Core/Database/Database.h"
+#include "Core/Database/Project.h"
 #include "Geometry/Cad/CadAsset.h"
 #include "Geometry/Triangulation/TriangulationAsset.h"
 #include "Geometry/Voxel/VoxelAsset1Bit.h"
 #include "Geometry/Voxel/VoxelAsset8Bit.h"
-#include "Core/Database/ProgressBarAsset.h"
 #include "Resources/TextNote/TextNoteAsset.h"
-#include "Core/Database/Database.h"
-#include "Core/Database/Project.h"
 
 AssetSearcher::AssetSearcher(const Database& database)
   : database(database)
@@ -90,13 +89,6 @@ std::string AssetSearcher::buildAssetSummary(const std::shared_ptr<const Asset>&
         const auto& triangulation = cad->getTriangulation();
         size_t      triCount      = triangulation.indices.empty() ? (triangulation.vertices.size() / 3) : (triangulation.indices.size() / 3);
         summary += "\nTriangles: " + std::to_string(triCount);
-    }
-
-    auto progress = std::dynamic_pointer_cast<const ProgressBarAsset>(asset);
-    if (progress)
-    {
-        int pct = static_cast<int>(progress->getProgress() * 100.0f);
-        summary += "\nTask: " + progress->getOperationName() + " (" + std::to_string(pct) + "%)";
     }
 
     auto note = std::dynamic_pointer_cast<const TextNoteAsset>(asset);

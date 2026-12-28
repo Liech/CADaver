@@ -123,9 +123,6 @@
 #include "Workspace/Search/GetDocumentationCommand.h"
 #include "Workspace/Search/SearchCommand.h"
 #include "Workspace/Selection/Commands/PickAssetCommand.h"
-#include "Workspace/Task/CancelTaskCommand.h"
-#include "Workspace/Task/GetActiveTasksCommand.h"
-#include "Workspace/Task/GetTaskStateCommand.h"
 #include "Workspace/Time/GetCurrentTimeCommand.h"
 #include "Workspace/Time/StepTimeCommand.h"
 
@@ -275,9 +272,6 @@ void CommandFactory::registerCommands()
     registerCommand("CreateJointBreak", []() { return std::make_unique<CreateJointBreakCommand>(); });
     registerCommand("GetJointBreak", []() { return std::make_unique<GetJointBreakCommand>(); });
     registerCommand("UpdateJointBreak", []() { return std::make_unique<UpdateJointBreakCommand>(); });
-    registerCommand("GetActiveTasks", []() { return std::make_unique<GetActiveTasksCommand>(); });
-    registerCommand("GetTaskState", []() { return std::make_unique<GetTaskStateCommand>(); });
-    registerCommand("CancelTask", []() { return std::make_unique<CancelTaskCommand>(); });
     registerCommand("CalculateConnectedComponents", []() { return std::make_unique<CalculateConnectedComponentsCommand>(); });
     registerCommand("ClusterByNormal", []() { return std::make_unique<ClusterByNormalCommand>(); });
     registerCommand("CreateCurveAsset", []() { return std::make_unique<CreateCurveAssetCommand>(); });
@@ -325,9 +319,6 @@ TEST_CASE("CommandFactory/DefaultRegisteredCommands")
     CHECK(factory.create("GetAssetVisibility") != nullptr);
     CHECK(factory.create("GetAssets") != nullptr);
     CHECK(factory.create("SetAssetVisibility") != nullptr);
-    CHECK(factory.create("GetActiveTasks") != nullptr);
-    CHECK(factory.create("GetTaskState") != nullptr);
-    CHECK(factory.create("CancelTask") != nullptr);
     CHECK(factory.create("GetAssetAABB") != nullptr);
     CHECK(factory.create("GetProjectAABB") != nullptr);
     CHECK(factory.create("ConvertCadToStl") != nullptr);
@@ -429,6 +420,6 @@ TEST_CASE("CommandFactory/DefaultRegisteredCommands")
     CHECK(factory.create("CreateCurveSdf") != nullptr);
     CHECK(factory.create("GetCurveSdf") != nullptr);
     CHECK(factory.create("UpdateCurveSdf") != nullptr);
-    CHECK(factory.getAllCommands().size() == 128);
+    CHECK(factory.getAllCommands().size() == 125);
 }
 #endif

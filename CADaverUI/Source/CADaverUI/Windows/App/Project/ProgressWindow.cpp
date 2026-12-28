@@ -1,9 +1,10 @@
 ﻿#include "Windows/App/Project/ProgressWindow.h"
 
-#include "Core/Execution/GatedDatabase.h"
+#include "CADaverClient/Workspace/TaskRegistry.h"
+#include "CADaverClient/Workspace/Workspace.h"
+#include "Windows/Windows.h"
 
 #include <imgui.h>
-#include <nlohmann/json.hpp>
 
 ProgressWindow::ProgressWindow() {}
 
@@ -18,15 +19,14 @@ std::string ProgressWindow::getDescription() const
 {
     return "Window: Progress\n"
            "Title: Progress\n"
-           "Purpose: Non-modal window displaying all nested progress bar tiers of a running ProgressBarAsset.\n\n"
+           "Purpose: Non-modal window displaying all nested progress bar tiers of a running background task from Workspace::TaskRegistry.\n\n"
            "Parameters:\n"
-           "  - Target Asset: ProgressBarAsset GUID to monitor\n\n"
-           "Dispatched Commands: GetTaskState, CancelTask";
+           "  - Target Asset: Asset GUID whose active background task to monitor";
 }
 
 void ProgressWindow::render()
 {
-    if (!isOpen() || !hasGatedDatabase())
+    if (!isOpen())
     {
         return;
     }
@@ -36,7 +36,11 @@ void ProgressWindow::render()
     {
         handleEscapeClose();
 
-        if (targetAssetGuid.isEmpty())
+        TaskRegistry&  taskRegistry = getWindows().getWorkspace()->getTaskRegistry();
+        ActiveTaskInfo taskInfo;
+        bool           hasTask = !targetAssetGuid.isEmpty() && (taskRegistry.findTaskForAsset(targetAssetGuid, taskInfo) || taskRegistry.findTask(targetAssetGuid, taskInfo));
+
+        if (!hasTask)
         {
             if (ImGui::Button("Close", ImVec2(120.0f, 0.0f)))
             {
@@ -44,109 +48,57 @@ void ProgressWindow::render()
             }
             ImGui::Separator();
             ImGui::Spacing();
-            ImGui::TextDisabled("No progress task selected.");
+            ImGui::TextDisabled(targetAssetGuid.isEmpty() ? "No progress task selected." : "Task finished or no longer active.");
         }
         else
         {
-            std::string    resolvedTaskGuid;
-            nlohmann::json activeRes = getGatedDatabase()
-                                         .execute({
-                                           {    "type", "GetActiveTasks" },
-                                           { "version",                1 }
-            })
-                                         .toJson();
-            if (activeRes.contains("tasks") && activeRes["tasks"].is_array())
+            if (ImGui::Button("Cancel Task", ImVec2(120.0f, 0.0f)))
             {
-                for (const auto& task : activeRes["tasks"])
-                {
-                    if (task.value("assetGuid", "") == targetAssetGuid.toString())
-                    {
-                        resolvedTaskGuid = task.value("taskGuid", "");
-                        break;
-                    }
-                }
+                taskRegistry.cancel(taskInfo.taskGuid);
+            }
+            ImGui::SameLine();
+            if (ImGui::Button("Close", ImVec2(120.0f, 0.0f)))
+            {
+                close();
             }
 
-            nlohmann::json json;
-            if (!resolvedTaskGuid.empty())
-            {
-                Polyglot::Node response = getGatedDatabase().execute({
-                  {     "type",   "GetTaskState" },
-                  {  "version",                1 },
-                  { "taskGuid", resolvedTaskGuid }
-                });
-                json                    = response.toJson();
-            }
+            ImGui::Spacing();
+            ImGui::Text("Operation: %s", taskInfo.operationName.c_str());
+            ImGui::Separator();
+            ImGui::Spacing();
 
-            if (resolvedTaskGuid.empty() || json.value("type", "") == "Error")
+            std::vector<CADacomb::ProgressBarStatus> tiers = taskRegistry.getProgressTiers(taskInfo.taskGuid);
+            if (tiers.empty())
             {
-                if (ImGui::Button("Close", ImVec2(120.0f, 0.0f)))
-                {
-                    close();
-                }
-                ImGui::Separator();
-                ImGui::Spacing();
-                ImGui::TextDisabled("Task finished or no longer active.");
+                float progress = taskRegistry.getProgress(taskInfo.taskGuid);
+                ImGui::TextDisabled("Waiting for progress...");
+                ImGui::ProgressBar(progress, ImVec2(-1.0f, 16.0f));
             }
             else
             {
-                std::string    operationName = json.value("operationName", "");
-                nlohmann::json tiers         = json.value("tiers", nlohmann::json::array());
+                for (size_t i = 0; i < tiers.size(); i++)
+                {
+                    const CADacomb::ProgressBarStatus& tier         = tiers[i];
+                    float                              tierProgress = (tier.max > 0) ? (static_cast<float>(tier.current) / static_cast<float>(tier.max)) : 0.0f;
 
-                if (ImGui::Button("Cancel Task", ImVec2(120.0f, 0.0f)))
-                {
-                    enqueueCommand({
-                      {     "type",     "CancelTask" },
-                      {  "version",                1 },
-                      { "taskGuid", resolvedTaskGuid }
-                    });
-                }
-                ImGui::SameLine();
-                if (ImGui::Button("Close", ImVec2(120.0f, 0.0f)))
-                {
-                    close();
-                }
-
-                ImGui::Spacing();
-                ImGui::Text("Operation: %s", operationName.c_str());
-                ImGui::Separator();
-                ImGui::Spacing();
-
-                if (tiers.empty())
-                {
-                    float progress = json.value("progress", 0.0f);
-                    ImGui::TextDisabled("Waiting for progress...");
-                    ImGui::ProgressBar(progress, ImVec2(-1.0f, 16.0f));
-                }
-                else
-                {
-                    for (size_t i = 0; i < tiers.size(); i++)
+                    if (i > 0)
                     {
-                        const auto& tier         = tiers[i];
-                        std::string message      = tier.value("message", "");
-                        size_t      current      = tier.value("current", static_cast<size_t>(0));
-                        size_t      max          = tier.value("max", static_cast<size_t>(0));
-                        float       tierProgress = tier.value("progress", 0.0f);
+                        ImGui::Indent(static_cast<float>(i) * 14.0f);
+                    }
 
-                        if (i > 0)
-                        {
-                            ImGui::Indent(static_cast<float>(i) * 14.0f);
-                        }
+                    if (tier.max > 0)
+                    {
+                        ImGui::Text("%s (%zu / %zu)", tier.message.c_str(), tier.current, tier.max);
+                    }
+                    else
+                    {
+                        ImGui::TextUnformatted(tier.message.c_str());
+                    }
+                    ImGui::ProgressBar(tierProgress, ImVec2(-1.0f, 16.0f));
 
-                        if (max > 0)
-                        {
-                            ImGui::Text("%s (%zu / %zu)", message.c_str(), current, max);
-                        }
-                        else
-                        {
-                            ImGui::TextUnformatted(message.c_str());
-                        }
-                        ImGui::ProgressBar(tierProgress, ImVec2(-1.0f, 16.0f));
-
-                        if (i > 0)
-                        {
-                            ImGui::Unindent(static_cast<float>(i) * 14.0f);
-                        }
+                    if (i > 0)
+                    {
+                        ImGui::Unindent(static_cast<float>(i) * 14.0f);
                     }
                 }
             }

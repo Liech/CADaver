@@ -6,6 +6,8 @@
 
 #include <string>
 
+class TaskRegistry;
+
 // Left-docked SceneGraph project explorer displaying the Scene hierarchy, unattached nodes, ports, and links.
 class ProjectWindow : public Window
 {
@@ -22,6 +24,7 @@ class ProjectWindow : public Window
 
   private:
     void renderToolbar();
+    void renderActiveTasks(TaskRegistry& taskRegistry);
 
     SceneGraphViewModel viewModel;
     SceneTreeRenderer   treeRenderer;

@@ -34,6 +34,16 @@ size_t Workspace::getPreferencesRevision() const
     return preferences.getRevision();
 }
 
+TaskRegistry& Workspace::getTaskRegistry()
+{
+    return taskRegistry;
+}
+
+const TaskRegistry& Workspace::getTaskRegistry() const
+{
+    return taskRegistry;
+}
+
 #ifdef ISTESTPROJECT
 #include "CADacomb/Core/Util/GUID.h"
 #include "Core/Execution/GatedDatabase.h"

@@ -2,7 +2,6 @@
 
 #include "Core/Database/Asset.h"
 #include "Core/Database/Database.h"
-#include "Core/Database/ProgressBarAsset.h"
 
 GetAssetsCommand::GetAssetsCommand() {}
 
@@ -69,28 +68,6 @@ Polyglot::Node GetAssetsCommand::execute(Database& database)
             {                 "visible",              asset->getVisible() },
             { "hasVisualRepresentation", asset->hasVisualRepresentation() }
         };
-
-        auto progressAsset = std::dynamic_pointer_cast<const ProgressBarAsset>(asset);
-        if (progressAsset)
-        {
-            assetJson["operationName"] = progressAsset->getOperationName();
-            assetJson["progress"]      = progressAsset->getProgress();
-            assetJson["isReady"]       = progressAsset->isReady();
-            if (progressAsset->isReady())
-            {
-                Polyglot::Node res = progressAsset->getResult();
-                if (res.contains("type") && res["type"].isString() && res["type"].asString() == "Error")
-                {
-                    assetJson["taskStatus"] = res.contains("errorType") && res["errorType"].isString() ? res["errorType"].asString() : "Error";
-                    assetJson["taskError"]  = res.contains("message") && res["message"].isString() ? res["message"].asString() : "";
-                }
-                else
-                {
-                    assetJson["taskStatus"] = "Success";
-                    assetJson["taskError"]  = "";
-                }
-            }
-        }
 
         assetArray.push_back(assetJson);
     }

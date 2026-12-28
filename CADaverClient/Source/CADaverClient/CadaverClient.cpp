@@ -4,6 +4,9 @@ CadaverClient::CadaverClient()
   : undoStack(gatedDatabase)
 {
     commandRateCounter.attach(gatedDatabase);
+    gatedDatabase.setTaskCallbacks([this](const CADacomb::GUID& taskGuid, const std::string& operationName, const std::string& displayName, const std::vector<CADacomb::GUID>& assetGuids)
+                                   { workspace.getTaskRegistry().registerTask(taskGuid, operationName, displayName, assetGuids); },
+                                   [this](const CADacomb::GUID& taskGuid) { workspace.getTaskRegistry().unregisterTask(taskGuid); });
 }
 
 CadaverClient::~CadaverClient() {}
