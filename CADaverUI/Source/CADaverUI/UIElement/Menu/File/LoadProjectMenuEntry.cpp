@@ -75,18 +75,18 @@ void LoadProjectMenuEntry::click()
               { "version",             1 },
               {  "source",  *loadedBytes }
           };
-          Polyglot::Node result = db->execute(command);
-          if (result["type"].asString() == "LoadProject")
+          try
           {
+              db->execute(command);
               undo->clear();
           }
-          else if (result["type"].asString() == "Error")
+          catch (const std::exception& e)
           {
               win->open("TaskNotification");
               auto modal = std::dynamic_pointer_cast<TaskNotificationModal>(win->get("TaskNotification"));
               if (modal)
               {
-                  modal->setMessage("Operation 'LoadProject' failed: " + result["message"].asString());
+                  modal->setMessage(std::string("Operation 'LoadProject' failed: ") + e.what());
               }
           }
       });

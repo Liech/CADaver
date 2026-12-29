@@ -2,6 +2,7 @@
 
 #include "Core/Database/Database.h"
 #include "Geometry/Curve/CurveAsset.h"
+#include <stdexcept>
 
 CreateCurveAssetCommand::CreateCurveAssetCommand() {}
 
@@ -57,11 +58,11 @@ void CreateCurveAssetCommand::setInput(const Polyglot::Node& node)
     }
 }
 
-Polyglot::Node CreateCurveAssetCommand::execute(Database& database)
+void CreateCurveAssetCommand::execute(Database& database)
 {
     if (controlPoints.size() < 2)
     {
-        return createErrorResponse("InvalidInput", "CurveAsset requires at least 2 control points.");
+        throw std::runtime_error(std::string("InvalidInput") + ": " + ("CurveAsset requires at least 2 control points."));
     }
 
     createdAsset = std::make_shared<CurveAsset>();
@@ -72,9 +73,7 @@ Polyglot::Node CreateCurveAssetCommand::execute(Database& database)
 
     database.getProject().addAsset(createdAsset);
 
-    return createResponse({
-      { "assetGuid", createdGuid.toString() }
-    });
+    return;
 }
 
 bool CreateCurveAssetCommand::isUndoable() const
@@ -111,9 +110,10 @@ size_t CreateCurveAssetCommand::getUndoSize() const
 TEST_CASE("CreateCurveAssetCommand/CreateUndoRedo")
 {
     Database                database;
+    CADacomb::GUID          guid = CADacomb::GUID::random();
     CreateCurveAssetCommand cmd;
     cmd.setInput(Polyglot::Node({
-      {     "assetGuid",                                            CADacomb::GUID::random().toString() },
+      {     "assetGuid",                                                                guid.toString() },
       {          "name",                                                                   "TestSpline" },
       {     "curveKind",                                                                       "Spline" },
       { "controlPoints", { { 0.0, 0.0, 0.0 }, { 1.0, 2.0, 1.0 }, { 3.0, 1.0, 2.0 }, { 4.0, 0.0, 3.0 } } },
@@ -121,9 +121,7 @@ TEST_CASE("CreateCurveAssetCommand/CreateUndoRedo")
       {   "interpolate",                                                                           true }
     }));
 
-    nlohmann::json res = cmd.execute(database).toJson();
-    REQUIRE(res.at("type").get<std::string>() == "CreateCurveAsset");
-    CADacomb::GUID guid(res.at("assetGuid").get<std::string>());
+    REQUIRE_NOTHROW(cmd.execute(database));
     REQUIRE(database.getProject().hasAsset(guid));
 
     cmd.undo(database);

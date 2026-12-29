@@ -2,6 +2,7 @@
 
 #include "Core/Database/Database.h"
 #include "Resources/ColorTable/ColorTableResource.h"
+#include <stdexcept>
 
 UpdateColorTableCommand::UpdateColorTableCommand() {}
 
@@ -46,25 +47,25 @@ void UpdateColorTableCommand::setInput(const Polyglot::Node& input)
     }
 }
 
-Polyglot::Node UpdateColorTableCommand::execute(Database& database)
+void UpdateColorTableCommand::execute(Database& database)
 {
     std::shared_ptr<Asset> found = database.getProject().getAsset(assetGuid);
     if (!found)
     {
-        return createErrorResponse("AssetNotFound", "Asset not found: " + assetGuid.toString());
+        throw std::runtime_error(std::string("AssetNotFound") + ": " + ("Asset not found: " + assetGuid.toString()));
     }
 
     auto colorTable = std::dynamic_pointer_cast<ColorTableResource>(found);
     if (!colorTable)
     {
-        return createErrorResponse("InvalidAssetType", "Asset is not a ColorTableResource: " + assetGuid.toString());
+        throw std::runtime_error(std::string("InvalidAssetType") + ": " + ("Asset is not a ColorTableResource: " + assetGuid.toString()));
     }
 
     previousColors = colorTable->getColorTable().getColors();
     colorTable->setColorTable(CADacomb::Interpolation::ColorTable(newColors));
     executed = true;
 
-    return createResponse();
+    return;
 }
 
 bool UpdateColorTableCommand::isUndoable() const

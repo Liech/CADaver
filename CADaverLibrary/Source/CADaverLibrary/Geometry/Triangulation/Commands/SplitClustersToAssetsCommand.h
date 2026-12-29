@@ -23,8 +23,8 @@ class SplitClustersToAssetsCommand : public Command
 
     std::vector<AssetAccessRequest> getRequiredAssets(const Database& database) const override;
 
-    void           setInput(const Polyglot::Node& node) override;
-    Polyglot::Node execute(Database& database) override;
+    void setInput(const Polyglot::Node& node) override;
+    void execute(Database& database) override;
 
     bool   isUndoable() const override;
     void   undo(Database& database) override;
@@ -34,6 +34,7 @@ class SplitClustersToAssetsCommand : public Command
   private:
     CADacomb::GUID                                   assetGuid;
     CADacomb::GUID                                   componentGuid;
+    std::vector<CADacomb::GUID>                      resultAssetGuids;
     glm::dmat4                                       assetTransformation{ 1.0 };
     std::vector<std::shared_ptr<TriangulationAsset>> createdAssets;
 };

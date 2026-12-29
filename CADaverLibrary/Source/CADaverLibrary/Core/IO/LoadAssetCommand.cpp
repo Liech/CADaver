@@ -10,6 +10,7 @@
 #include "Geometry/Triangulation/Attributes/UVResource.h"
 #include "Resources/ColorTable/ColorTableResource.h"
 #include "Resources/Texture/TextureResource.h"
+#include <stdexcept>
 
 LoadAssetCommand::LoadAssetCommand() {}
 
@@ -57,20 +58,20 @@ void LoadAssetCommand::setInput(const Polyglot::Node& node)
     assetType = node["assetType"].asString();
 }
 
-Polyglot::Node LoadAssetCommand::execute(Database& database)
+void LoadAssetCommand::execute(Database& database)
 {
     AssetLoaderFactory factory;
     std::string        resolvedType = factory.resolveAssetType(assetType, source, name);
     auto               loader       = factory.create(resolvedType);
     if (!loader)
     {
-        return createErrorResponse("UnsupportedType", "Unsupported asset type: " + resolvedType);
+        throw std::runtime_error(std::string("UnsupportedType") + ": " + ("Unsupported asset type: " + resolvedType));
     }
 
     std::vector<std::shared_ptr<Asset>> loadedBundle = loader->loadBundle(name, source);
     if (loadedBundle.empty() || !loadedBundle.front())
     {
-        return createErrorResponse("LoadFailed", "Failed to load asset: " + name);
+        throw std::runtime_error(std::string("LoadFailed") + ": " + ("Failed to load asset: " + name));
     }
 
     createdAssets                  = std::move(loadedBundle);
@@ -84,11 +85,7 @@ Polyglot::Node LoadAssetCommand::execute(Database& database)
 
     linkBundle(database);
 
-    return createResponse({
-      { "assetGuid", primary->getId().toString() },
-      { "assetType",          primary->getType() },
-      {      "name",                        name }
-    });
+    return;
 }
 
 bool LoadAssetCommand::isUndoable() const

@@ -18,11 +18,11 @@ class CreateJointLimitCommand : public Command
     CreateJointLimitCommand();
     virtual ~CreateJointLimitCommand();
 
-    std::string    getType() const override;
-    int            getVersion() const override;
-    std::string    getDescription() const override;
-    void           setInput(const Polyglot::Node& input) override;
-    Polyglot::Node execute(Database& database) override;
+    std::string getType() const override;
+    int         getVersion() const override;
+    std::string getDescription() const override;
+    void        setInput(const Polyglot::Node& input) override;
+    void        execute(Database& database) override;
 
     bool   isUndoable() const override;
     void   undo(Database& database) override;

@@ -5,6 +5,7 @@
 #include "Geometry/Cad/CadAsset.h"
 #include "Geometry/Conversion/AssetConverter.h"
 #include "Geometry/Triangulation/TriangulationAsset.h"
+#include <stdexcept>
 
 ConvertCadToStlCommand::ConvertCadToStlCommand() {}
 
@@ -56,20 +57,20 @@ void ConvertCadToStlCommand::setInput(const Polyglot::Node& node)
     deleteOrigin    = node["deleteOrigin"].asBool();
 }
 
-Polyglot::Node ConvertCadToStlCommand::execute(Database& database)
+void ConvertCadToStlCommand::execute(Database& database)
 {
     CADacomb::ProgressBar bar(1, "Converting CAD to STL");
 
     auto baseAsset = database.getProject().getAsset(assetGuid);
     if (!baseAsset || bar.isCanceled())
     {
-        return createErrorResponse("AssetNotFound", "Asset not found: " + assetGuid.toString());
+        throw std::runtime_error(std::string("AssetNotFound") + ": " + ("Asset not found: " + assetGuid.toString()));
     }
 
     auto cadAsset = std::dynamic_pointer_cast<CadAsset>(baseAsset);
     if (!cadAsset || bar.isCanceled())
     {
-        return createErrorResponse("NotCadAsset", "Asset is not a CadAsset");
+        throw std::runtime_error(std::string("NotCadAsset") + ": " + ("Asset is not a CadAsset"));
     }
 
     assetTransformation = baseAsset->getWorldTransform();
@@ -77,7 +78,7 @@ Polyglot::Node ConvertCadToStlCommand::execute(Database& database)
     auto stlAsset = AssetConverter::cadToStl(*cadAsset, precision);
     if (!stlAsset || bar.isCanceled())
     {
-        return createErrorResponse("ConversionFailed", "Failed to convert CAD asset to STL");
+        throw std::runtime_error(std::string("ConversionFailed") + ": " + ("Failed to convert CAD asset to STL"));
     }
 
     bar.addProgress(1);
@@ -93,9 +94,7 @@ Polyglot::Node ConvertCadToStlCommand::execute(Database& database)
         database.getProject().removeAsset(assetGuid);
     }
 
-    return createResponse({
-      { "assetGuid", stlAsset->getId().toString() }
-    });
+    return;
 }
 
 bool ConvertCadToStlCommand::isUndoable() const

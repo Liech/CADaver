@@ -2,6 +2,7 @@
 
 #include "Core/Database/Database.h"
 #include "Physics/SoftBody/SoftBodyResource.h"
+#include <stdexcept>
 
 UpdateSoftBodyCommand::UpdateSoftBodyCommand() {}
 
@@ -62,12 +63,12 @@ void UpdateSoftBodyCommand::setInput(const Polyglot::Node& input)
     newSolverIterations   = static_cast<int>(input["solverIterations"].asDouble());
 }
 
-Polyglot::Node UpdateSoftBodyCommand::execute(Database& database)
+void UpdateSoftBodyCommand::execute(Database& database)
 {
     std::shared_ptr<SoftBodyResource> body = std::dynamic_pointer_cast<SoftBodyResource>(database.getProject().getAsset(asset));
     if (!body)
     {
-        return createErrorResponse("AssetNotFound", "SoftBodyResource not found: " + asset.toString());
+        throw std::runtime_error(std::string("AssetNotFound") + ": " + ("SoftBodyResource not found: " + asset.toString()));
     }
 
     previousMode               = body->getMode();
@@ -95,7 +96,7 @@ Polyglot::Node UpdateSoftBodyCommand::execute(Database& database)
     body->setSolverIterations(newSolverIterations);
     executed = true;
 
-    return createResponse();
+    return;
 }
 
 bool UpdateSoftBodyCommand::isUndoable() const

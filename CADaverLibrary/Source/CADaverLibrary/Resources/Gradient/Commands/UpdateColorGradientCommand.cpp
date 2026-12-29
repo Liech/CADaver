@@ -3,6 +3,7 @@
 #include "Core/Database/Database.h"
 #include "Resources/Gradient/ColorGradientAsset.h"
 #include "Resources/Gradient/GradientAsset.h"
+#include <stdexcept>
 
 UpdateColorGradientCommand::UpdateColorGradientCommand() {}
 
@@ -52,25 +53,25 @@ void UpdateColorGradientCommand::setInput(const Polyglot::Node& input)
     }
 }
 
-Polyglot::Node UpdateColorGradientCommand::execute(Database& database)
+void UpdateColorGradientCommand::execute(Database& database)
 {
     std::shared_ptr<Asset> found = database.getProject().getAsset(assetGuid);
     if (!found)
     {
-        return createErrorResponse("AssetNotFound", "Asset not found: " + assetGuid.toString());
+        throw std::runtime_error(std::string("AssetNotFound") + ": " + ("Asset not found: " + assetGuid.toString()));
     }
 
     auto colorGradientAsset = std::dynamic_pointer_cast<ColorGradientAsset>(found);
     if (!colorGradientAsset)
     {
-        return createErrorResponse("InvalidAssetType", "Asset is not a ColorGradientAsset: " + assetGuid.toString());
+        throw std::runtime_error(std::string("InvalidAssetType") + ": " + ("Asset is not a ColorGradientAsset: " + assetGuid.toString()));
     }
 
     previousColorGradient = colorGradientAsset->getColorGradient();
     colorGradientAsset->setColorGradient(newColorGradient);
     executed = true;
 
-    return createResponse();
+    return;
 }
 
 bool UpdateColorGradientCommand::isUndoable() const
@@ -126,8 +127,7 @@ TEST_CASE("UpdateColorGradientCommand/UpdatesAndSupportsUndoRedo")
        Polyglot::Node({ { "position", 1.0 }, { "color", Polyglot::Node(CADacomb::Interpolation::Color(0.0f, 1.0f, 0.0f, 1.0f).toJson()) } }) }                              }
     }));
 
-    nlohmann::json res = cmd.execute(database).toJson();
-    REQUIRE(res.at("type").get<std::string>() == "UpdateColorGradient");
+    REQUIRE_NOTHROW(cmd.execute(database));
     CHECK(asset->getColorGradient().getColorSpace() == CADacomb::Interpolation::ColorInterpolation::HSV);
     CHECK(asset->getColorGradient().getInterpolation() == CADacomb::Interpolation::InterpolationCurve::Smoothstep);
 

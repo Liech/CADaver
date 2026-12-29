@@ -23,8 +23,8 @@ class ConnectNodeToPortCommand : public Command
     virtual int         getVersion() const override;
     virtual std::string getDescription() const override;
 
-    virtual void           setInput(const Polyglot::Node& input) override;
-    virtual Polyglot::Node execute(Database& database) override;
+    virtual void setInput(const Polyglot::Node& input) override;
+    virtual void execute(Database& database) override;
 
     virtual bool   isUndoable() const override;
     virtual void   undo(Database& database) override;

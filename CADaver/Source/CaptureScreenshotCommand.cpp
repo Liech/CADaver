@@ -51,7 +51,7 @@ void CaptureScreenshotCommand::setInput(const Polyglot::Node& node)
     assetName = node["name"].asString();
 }
 
-Polyglot::Node CaptureScreenshotCommand::execute(Database& database)
+void CaptureScreenshotCommand::execute(Database& database)
 {
     auto texture = std::make_shared<CADacomb::Texture::Texture>(CADacombRender::TextureImageConverter::fromVulcantImage(renderer.getColor()));
 
@@ -72,12 +72,7 @@ Polyglot::Node CaptureScreenshotCommand::execute(Database& database)
     database.getProject().addAsset(createdResource);
     database.getProject().linkTexture(createdResource->getId(), createdAsset->getId());
 
-    return createResponse({
-      { "assetGuid", createdAssetGuid.toString() },
-      {      "name",                   assetName },
-      {     "width",         texture->getWidth() },
-      {    "height",        texture->getHeight() }
-    });
+    return;
 }
 
 bool CaptureScreenshotCommand::isUndoable() const

@@ -2,6 +2,7 @@
 
 #include "Core/Database/Database.h"
 #include "Region/BoxRegionAsset.h"
+#include <stdexcept>
 
 UpdateBoxRegionCommand::UpdateBoxRegionCommand() {}
 
@@ -45,25 +46,25 @@ void UpdateBoxRegionCommand::setInput(const Polyglot::Node& input)
     newBounds = CADacomb::AABB3(glm::dvec3(minPt[0].asDouble(), minPt[1].asDouble(), minPt[2].asDouble()), glm::dvec3(maxPt[0].asDouble(), maxPt[1].asDouble(), maxPt[2].asDouble()));
 }
 
-Polyglot::Node UpdateBoxRegionCommand::execute(Database& database)
+void UpdateBoxRegionCommand::execute(Database& database)
 {
     std::shared_ptr<Asset> found = database.getProject().getAsset(assetGuid);
     if (!found)
     {
-        return createErrorResponse("AssetNotFound", "Asset not found: " + assetGuid.toString());
+        throw std::runtime_error(std::string("AssetNotFound") + ": " + ("Asset not found: " + assetGuid.toString()));
     }
 
     auto box = std::dynamic_pointer_cast<BoxRegionAsset>(found);
     if (!box)
     {
-        return createErrorResponse("InvalidAssetType", "Asset is not a BoxRegionAsset: " + assetGuid.toString());
+        throw std::runtime_error(std::string("InvalidAssetType") + ": " + ("Asset is not a BoxRegionAsset: " + assetGuid.toString()));
     }
 
     previousBounds = box->getBounds();
     box->setBounds(newBounds);
     executed = true;
 
-    return createResponse();
+    return;
 }
 
 bool UpdateBoxRegionCommand::isUndoable() const
@@ -130,8 +131,7 @@ TEST_CASE("UpdateBoxRegionCommand/UpdatesAndSupportsUndoRedo")
       {       "max",    std::vector<Polyglot::Node>{ 5.0, 4.0, 3.0 } }
     }));
 
-    nlohmann::json res = cmd.execute(database).toJson();
-    REQUIRE(res.at("type").get<std::string>() == "UpdateBoxRegion");
+    REQUIRE_NOTHROW(cmd.execute(database));
     CHECK(box->getBounds().getMin().x == Catch::Approx(-5.0));
     CHECK(box->getBounds().getMax().z == Catch::Approx(3.0));
 

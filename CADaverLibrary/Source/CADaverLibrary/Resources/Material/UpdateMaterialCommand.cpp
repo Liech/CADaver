@@ -2,6 +2,7 @@
 
 #include "Core/Database/Database.h"
 #include "Resources/Material/MaterialResource.h"
+#include <stdexcept>
 
 #include <algorithm>
 
@@ -48,18 +49,18 @@ void UpdateMaterialCommand::setInput(const Polyglot::Node& input)
     newIndex                               = static_cast<uint8_t>(rawIndex);
 }
 
-Polyglot::Node UpdateMaterialCommand::execute(Database& database)
+void UpdateMaterialCommand::execute(Database& database)
 {
     std::shared_ptr<Asset> found = database.getProject().getAsset(assetGuid);
     if (!found)
     {
-        return createErrorResponse("AssetNotFound", "Asset not found: " + assetGuid.toString());
+        throw std::runtime_error(std::string("AssetNotFound") + ": " + ("Asset not found: " + assetGuid.toString()));
     }
 
     auto material = std::dynamic_pointer_cast<MaterialResource>(found);
     if (!material)
     {
-        return createErrorResponse("InvalidAssetType", "Asset is not a MaterialResource: " + assetGuid.toString());
+        throw std::runtime_error(std::string("InvalidAssetType") + ": " + ("Asset is not a MaterialResource: " + assetGuid.toString()));
     }
 
     previousColor = material->getColor();
@@ -68,7 +69,7 @@ Polyglot::Node UpdateMaterialCommand::execute(Database& database)
     material->setIndex(newIndex);
     executed = true;
 
-    return createResponse();
+    return;
 }
 
 bool UpdateMaterialCommand::isUndoable() const
@@ -121,8 +122,7 @@ TEST_CASE("UpdateMaterialCommand/UpdatesAndSupportsUndoRedo")
       {     "index",                                              17 }
     }));
 
-    nlohmann::json res = cmd.execute(database).toJson();
-    REQUIRE(res.at("type").get<std::string>() == "UpdateMaterial");
+    REQUIRE_NOTHROW(cmd.execute(database));
     CHECK(material->getIndex() == 17u);
     CHECK(material->getColor().r == Catch::Approx(0.9f));
 

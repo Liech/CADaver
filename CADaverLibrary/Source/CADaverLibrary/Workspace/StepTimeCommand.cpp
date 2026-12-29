@@ -11,6 +11,7 @@
 #include "Core/Database/Project.h"
 #include "Geometry/Triangulation/TriangulationAsset.h"
 #include "Physics/SoftBody/SoftBodyResource.h"
+#include <stdexcept>
 
 StepTimeCommand::StepTimeCommand() {}
 
@@ -53,11 +54,11 @@ void StepTimeCommand::setInput(const Polyglot::Node& node)
     setMergeGuid(CADacomb::GUID(node["mergeGuid"].asString()));
 }
 
-Polyglot::Node StepTimeCommand::execute(Database& database)
+void StepTimeCommand::execute(Database& database)
 {
     if (deltaTime <= 0.0)
     {
-        return createErrorResponse("InvalidDeltaTime", "deltaTime must be positive");
+        throw std::runtime_error(std::string("InvalidDeltaTime") + ": " + ("deltaTime must be positive"));
     }
 
     previousTime = database.getCurrentTime();
@@ -103,10 +104,7 @@ Polyglot::Node StepTimeCommand::execute(Database& database)
         }
     }
 
-    return createResponse({
-      {   "deltaTime",   deltaTime },
-      { "currentTime", currentTime }
-    });
+    return;
 }
 
 bool StepTimeCommand::isUndoable() const
@@ -294,9 +292,8 @@ TEST_CASE("StepTimeCommand/CadAssetRigidBodySimulation")
       { "deltaTime",        0.5 },
       { "mergeGuid",         "" }
     });
-    nlohmann::json res = stepCmd.execute(db).toJson();
-    CHECK(res.at("type").get<std::string>() == "StepTime");
-    CHECK(res.at("currentTime").get<double>() == Catch::Approx(0.5));
+    REQUIRE_NOTHROW(stepCmd.execute(db));
+    CHECK(db.getCurrentTime() == Catch::Approx(0.5));
     CHECK(boxAsset->getWorldTransform()[3].y < 3.0);
     CHECK(floorAsset->getWorldTransform()[3].y == -1.0);
 }
@@ -455,8 +452,7 @@ TEST_CASE("StepTimeCommand/SteppedMultiLeafSVOTerrainCollision")
       { "deltaTime",        1.0 },
       { "mergeGuid",         "" }
     });
-    nlohmann::json res = stepCmd.execute(db).toJson();
-    CHECK(res.at("type").get<std::string>() == "StepTime");
+    REQUIRE_NOTHROW(stepCmd.execute(db));
     CHECK(fallingAsset->getWorldTransform()[3].y < 2.0);
     CHECK(fallingAsset->getWorldTransform()[3].y > -6.0);
 }
@@ -578,16 +574,16 @@ TEST_CASE("StepTimeCommand/AttachedJointChainUndoRedoPreservesTransforms")
     anchorAttach.setChildPortId(anchor->getPorts()[0]->getId());
     REQUIRE(graph->connect(anchorAttach));
 
+    CADacomb::GUID     jointGuid = CADacomb::GUID::random();
     CreateJointCommand jointCmd;
     jointCmd.setInput({
-      { "assetGuid", CADacomb::GUID::random().toString() },
-      {      "name",                        "HingeJoint" },
-      {    "preset",                             "Hinge" },
-      { "swingType",                              "Cone" },
-      {    "parent",      anchorBody->getId().toString() }
+      { "assetGuid",           jointGuid.toString() },
+      {      "name",                   "HingeJoint" },
+      {    "preset",                        "Hinge" },
+      { "swingType",                         "Cone" },
+      {    "parent", anchorBody->getId().toString() }
     });
-    nlohmann::json              jointRes   = jointCmd.execute(db).toJson();
-    CADacomb::GUID              jointGuid  = CADacomb::GUID(jointRes.at("asset").get<std::string>());
+    REQUIRE_NOTHROW(jointCmd.execute(db));
     std::shared_ptr<JointAsset> jointAsset = std::dynamic_pointer_cast<JointAsset>(db.getProject().getAsset(jointGuid));
     REQUIRE(jointAsset != nullptr);
     glm::dmat4 jointLocalInitial = glm::translate(glm::dmat4(1.0), glm::dvec3(0.5, -0.5, 0.0));

@@ -29,25 +29,21 @@ std::string MaterialMenuEntry::getDescription() const
 
 void MaterialMenuEntry::click()
 {
-    nlohmann::json res = gatedDatabase
-                           .execute({
-                             {      "type",                                   "CreateMaterial" },
-                             {   "version",                                                  1 },
-                             { "assetGuid",                CADacomb::GUID::random().toString() },
-                             {      "name",                                         "Material" },
-                             {     "color", std::vector<Polyglot::Node>{ 0.75f, 0.78f, 0.82f } },
-                             {     "index",                                                  1 }
-    })
-                           .toJson();
+    CADacomb::GUID newGuid = CADacomb::GUID::random();
+    gatedDatabase.execute({
+      {      "type",                                   "CreateMaterial" },
+      {   "version",                                                  1 },
+      { "assetGuid",                                 newGuid.toString() },
+      {      "name",                                         "Material" },
+      {     "color", std::vector<Polyglot::Node>{ 0.75f, 0.78f, 0.82f } },
+      {     "index",                                                  1 }
+    });
 
     windows.open("MaterialEdit");
-    if (res.value("type", std::string()) == "CreateMaterial" && res.contains("asset"))
+    auto editWindow = std::dynamic_pointer_cast<MaterialEditWindow>(windows.get("MaterialEdit"));
+    if (editWindow)
     {
-        auto editWindow = std::dynamic_pointer_cast<MaterialEditWindow>(windows.get("MaterialEdit"));
-        if (editWindow)
-        {
-            editWindow->setTarget(CADacomb::GUID(res.at("asset").get<std::string>()));
-        }
+        editWindow->setTarget(newGuid);
     }
 }
 

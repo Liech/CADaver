@@ -51,7 +51,7 @@ void CreateMaterialCommand::setInput(const Polyglot::Node& input)
     index                                  = static_cast<uint8_t>(rawIndex);
 }
 
-Polyglot::Node CreateMaterialCommand::execute(Database& database)
+void CreateMaterialCommand::execute(Database& database)
 {
     createdAsset = std::make_shared<MaterialResource>();
     createdAsset->setId(assetGuid);
@@ -60,9 +60,7 @@ Polyglot::Node CreateMaterialCommand::execute(Database& database)
     createdAsset->setIndex(index);
     database.getProject().addAsset(createdAsset);
 
-    return createResponse({
-      { "asset", createdAsset->getId().toString() }
-    });
+    return;
 }
 
 bool CreateMaterialCommand::isUndoable() const
@@ -98,17 +96,16 @@ size_t CreateMaterialCommand::getUndoSize() const
 TEST_CASE("CreateMaterialCommand/CreatesAndSupportsUndoRedo")
 {
     Database              database;
+    CADacomb::GUID        assetId = CADacomb::GUID::random();
     CreateMaterialCommand cmd;
     cmd.setInput(Polyglot::Node({
-      { "assetGuid",                CADacomb::GUID::random().toString() },
+      { "assetGuid",                                 assetId.toString() },
       {      "name",                                        "Cartilage" },
       {     "color", std::vector<Polyglot::Node>{ 0.85f, 0.80f, 0.72f } },
       {     "index",                                                  5 }
     }));
 
-    nlohmann::json res = cmd.execute(database).toJson();
-    REQUIRE(res.at("type").get<std::string>() == "CreateMaterial");
-    CADacomb::GUID assetId(res.at("asset").get<std::string>());
+    REQUIRE_NOTHROW(cmd.execute(database));
     REQUIRE(database.getProject().hasAsset(assetId));
 
     auto material = std::dynamic_pointer_cast<MaterialResource>(database.getProject().getAsset(assetId));

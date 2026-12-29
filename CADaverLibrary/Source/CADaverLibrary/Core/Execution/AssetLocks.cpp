@@ -153,7 +153,7 @@ namespace
             assetGuid = CADacomb::GUID(node["assetGuid"].asString());
         }
 
-        Polyglot::Node execute(Database& db) override
+        void execute(Database& db) override
         {
             started->set_value();
             release.wait();
@@ -164,9 +164,6 @@ namespace
                     asset->setName("MutatedInPlace");
                 }
             }
-            return createResponse({
-              { "assetGuid", assetGuid.toString() }
-            });
         }
 
       private:
@@ -180,14 +177,13 @@ namespace
 TEST_CASE("AssetLocks/SharedReadAndExclusiveWriteAsyncLocks")
 {
     GatedDatabase  gatedDatabase;
-    CADacomb::GUID cubeId  = CADacomb::GUID::random();
-    Polyglot::Node cubeRes = gatedDatabase.execute({
+    CADacomb::GUID cubeId = CADacomb::GUID::random();
+    REQUIRE_NOTHROW(gatedDatabase.execute({
       {      "type",    "GenerateCube" },
       {   "version",                 1 },
       { "assetGuid", cubeId.toString() },
       { "assetName",      "LockedCube" }
-    });
-    REQUIRE(cubeRes["type"].asString() == "GenerateCube");
+    }));
 
     std::mutex                         deferredMutex;
     std::vector<std::function<void()>> deferredCompletions;
@@ -242,18 +238,17 @@ TEST_CASE("AssetLocks/SharedReadAndExclusiveWriteAsyncLocks")
             CHECK(view->tryGetAsset(cubeId)->getName() == "LockedCube");
         }
 
-        Polyglot::Node blockedRename = gatedDatabase.execute({
-          {    "type",     "RenameAsset" },
-          { "version",                 1 },
-          {   "asset", cubeId.toString() },
-          {    "name",      "ShouldFail" }
-        });
-        CHECK(blockedRename["type"].asString() == "Error");
-        CHECK(blockedRename["errorType"].asString() == "AssetLocked");
+        CHECK_THROWS_AS(gatedDatabase.execute({
+                          {    "type",     "RenameAsset" },
+                          { "version",                 1 },
+                          {   "asset", cubeId.toString() },
+                          {    "name",      "ShouldFail" }
+        }),
+                        std::runtime_error);
 
         releasePromise.set_value();
-        REQUIRE(asyncFuture.get()["type"].asString() == "BlockingLockTest");
         drainDeferred();
+        REQUIRE_NOTHROW(asyncFuture.get());
     }
 
     // 2. ExclusiveWrite: ProjectReadView hides CPU asset & exposes LockedAssetMetadata, mutates in-place without abduction.
@@ -284,8 +279,8 @@ TEST_CASE("AssetLocks/SharedReadAndExclusiveWriteAsyncLocks")
         }
 
         releasePromise.set_value();
-        REQUIRE(asyncFuture.get()["type"].asString() == "BlockingLockTest");
         drainDeferred();
+        REQUIRE_NOTHROW(asyncFuture.get());
 
         std::unique_ptr<ProjectReadView> viewAfter = gatedDatabase.getReadView();
         CHECK_FALSE(viewAfter->isLockedExclusive(cubeId));

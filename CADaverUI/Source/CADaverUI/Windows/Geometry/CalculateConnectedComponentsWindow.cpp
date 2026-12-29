@@ -1,12 +1,18 @@
 ﻿#include "Windows/Geometry/CalculateConnectedComponentsWindow.h"
 
 #include "CADaverClient/Execution/Defer.h"
+#include "Core/Database/Project.h"
 #include "Core/Execution/GatedDatabase.h"
+#include "Core/Execution/ProjectReadView.h"
+#include "Geometry/Triangulation/Attributes/FaceValuesResource.h"
 #include "Windows/Windows.h"
 
 #include <chrono>
 #include <imgui.h>
+#include <memory>
 #include <nlohmann/json.hpp>
+#include <set>
+#include <vector>
 
 CalculateConnectedComponentsWindow::CalculateConnectedComponentsWindow()
   : assetComboBox("Triangulation")
@@ -35,27 +41,49 @@ void CalculateConnectedComponentsWindow::render()
 {
     if (pendingFuture.valid() && pendingFuture.wait_for(std::chrono::seconds(0)) == std::future_status::ready)
     {
-        Polyglot::Node result = pendingFuture.get();
-        nlohmann::json json   = result.toJson();
-        if (hasGatedDatabase() && hasDefer() && json.value("type", "") == "CalculateConnectedComponents" && json.contains("componentGuid"))
+        pendingFuture.get();
+        if (hasGatedDatabase() && hasDefer() && !pendingComponentGuid.isEmpty())
         {
             GatedDatabase* db            = &getGatedDatabase();
             CADacomb::GUID targetGuid    = pendingAssetGuid;
-            std::string    componentGuid = json.at("componentGuid").get<std::string>();
+            CADacomb::GUID componentGuid = pendingComponentGuid;
             getDefer().defer(
               [db, targetGuid, componentGuid]()
               {
+                  size_t clusterCount = 0;
+                  {
+                      std::unique_ptr<ProjectReadView> view       = db->getReadView();
+                      const auto*                      faceValues = view ? dynamic_cast<const FaceValuesResource*>(view->tryGetAsset(componentGuid)) : nullptr;
+                      if (!faceValues)
+                      {
+                          return;
+                      }
+                      std::set<uint32_t> uniqueClusters(faceValues->getFaceValueIndices().begin(), faceValues->getFaceValueIndices().end());
+                      clusterCount = uniqueClusters.size();
+                  }
+                  if (clusterCount == 0)
+                  {
+                      return;
+                  }
+                  std::vector<Polyglot::Node> resultGuids;
+                  resultGuids.reserve(clusterCount);
+                  for (size_t i = 0; i < clusterCount; i++)
+                  {
+                      resultGuids.push_back(Polyglot::Node(CADacomb::GUID::random().toString()));
+                  }
                   Polyglot::Node splitCmd = {
-                      {          "type", "SplitClustersToAssets" },
-                      {       "version",                       1 },
-                      {     "assetGuid",   targetGuid.toString() },
-                      { "componentGuid",           componentGuid },
-                      {  "deleteOrigin",                   false }
+                      {             "type",  "SplitClustersToAssets" },
+                      {          "version",                        1 },
+                      {        "assetGuid",    targetGuid.toString() },
+                      {    "componentGuid", componentGuid.toString() },
+                      { "resultAssetGuids",              resultGuids },
+                      {     "deleteOrigin",                    false }
                   };
                   db->executeAsync(splitCmd);
               });
         }
-        pendingAssetGuid = CADacomb::GUID();
+        pendingAssetGuid     = CADacomb::GUID();
+        pendingComponentGuid = CADacomb::GUID();
     }
 
     if (!isOpen() || !hasGatedDatabase())
@@ -106,23 +134,25 @@ void CalculateConnectedComponentsWindow::executeCalculate()
         return;
     }
 
-    GatedDatabase* db      = &getGatedDatabase();
-    bool           doSplit = splitIntoAssets;
+    GatedDatabase* db            = &getGatedDatabase();
+    bool           doSplit       = splitIntoAssets;
+    CADacomb::GUID componentGuid = CADacomb::GUID::random();
     getDefer().defer(
-      [this, db, selectedGuid, doSplit]()
+      [this, db, selectedGuid, componentGuid, doSplit]()
       {
           Polyglot::Node command = {
-              {            "type",      "CalculateConnectedComponents" },
-              {         "version",                                   1 },
-              { "resultAssetGuid", CADacomb::GUID::random().toString() },
-              {       "assetGuid",             selectedGuid.toString() },
-              {            "name",              "Connected Components" }
+              {            "type", "CalculateConnectedComponents" },
+              {         "version",                              1 },
+              { "resultAssetGuid",       componentGuid.toString() },
+              {       "assetGuid",        selectedGuid.toString() },
+              {            "name",         "Connected Components" }
           };
-          std::future<Polyglot::Node> future = db->executeAsync(command);
+          std::future<void> future = db->executeAsync(command);
           if (doSplit)
           {
-              pendingAssetGuid = selectedGuid;
-              pendingFuture    = std::move(future);
+              pendingAssetGuid     = selectedGuid;
+              pendingComponentGuid = componentGuid;
+              pendingFuture        = std::move(future);
           }
       });
 }

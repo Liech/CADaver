@@ -55,7 +55,7 @@ void GenerateTorusCommand::setInput(const Polyglot::Node& node)
     minorRadius   = static_cast<float>(node["minorRadius"].asDouble());
 }
 
-Polyglot::Node GenerateTorusCommand::execute(Database& database)
+void GenerateTorusCommand::execute(Database& database)
 {
     CADacomb::ProgressBar                    bar(2, "Generating " + getType());
     std::unique_ptr<CADacomb::Triangulation> tri = std::make_unique<CADacomb::Triangulation>(CADacomb::BaseShapeGenerator::torus(majorSegments, minorSegments, majorRadius, minorRadius));
@@ -70,9 +70,7 @@ Polyglot::Node GenerateTorusCommand::execute(Database& database)
     createdAsset = triAsset;
     bar.addProgress(1);
 
-    return createResponse({
-      { "assetGuid", triAsset->getId().toString() }
-    });
+    return;
 }
 
 bool GenerateTorusCommand::isUndoable() const

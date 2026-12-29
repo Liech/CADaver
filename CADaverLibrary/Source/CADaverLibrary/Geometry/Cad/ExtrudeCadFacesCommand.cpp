@@ -5,6 +5,7 @@
 #include "CADacomb/Geometry/CAD/Sm/Kernel/KernelSm.h"
 #include "Core/Database/Database.h"
 #include "Geometry/Cad/CadAsset.h"
+#include <stdexcept>
 
 #include <cmath>
 #include <exception>
@@ -62,27 +63,27 @@ void ExtrudeCadFacesCommand::setInput(const Polyglot::Node& node)
     }
 }
 
-Polyglot::Node ExtrudeCadFacesCommand::execute(Database& database)
+void ExtrudeCadFacesCommand::execute(Database& database)
 {
     if (!database.getProject().hasAsset(assetGuid))
     {
-        return createErrorResponse("AssetNotFound", "Asset not found: " + assetGuid.toString());
+        throw std::runtime_error(std::string("AssetNotFound") + ": " + ("Asset not found: " + assetGuid.toString()));
     }
 
     auto cadAsset = std::dynamic_pointer_cast<CadAsset>(database.getProject().getAsset(assetGuid));
     if (!cadAsset)
     {
-        return createErrorResponse("InvalidAssetType", "Asset is not a CadAsset: " + assetGuid.toString());
+        throw std::runtime_error(std::string("InvalidAssetType") + ": " + ("Asset is not a CadAsset: " + assetGuid.toString()));
     }
 
     if (faceIndices.empty())
     {
-        return createErrorResponse("InvalidInput", "No face indices provided for extrusion.");
+        throw std::runtime_error(std::string("InvalidInput") + ": " + ("No face indices provided for extrusion."));
     }
 
     if (std::abs(distance) < 1e-9)
     {
-        return createErrorResponse("InvalidInput", "Extrusion distance must be non-zero.");
+        throw std::runtime_error(std::string("InvalidInput") + ": " + ("Extrusion distance must be non-zero."));
     }
 
     try
@@ -94,12 +95,10 @@ Polyglot::Node ExtrudeCadFacesCommand::execute(Database& database)
     }
     catch (const std::exception& ex)
     {
-        return createErrorResponse("ExtrusionFailed", ex.what());
+        throw std::runtime_error(std::string("ExtrusionFailed") + ": " + (ex.what()));
     }
 
-    return createResponse({
-      { "assetGuid", assetGuid.toString() }
-    });
+    return;
 }
 
 bool ExtrudeCadFacesCommand::isUndoable() const
@@ -169,8 +168,7 @@ TEST_CASE("ExtrudeCadFacesCommand/ExtrudeBoxFaceAndUndoRedo")
       {    "distance",                       3.0 }
     }));
 
-    nlohmann::json res = cmd.execute(database).toJson();
-    REQUIRE(res.at("type").get<std::string>() == "ExtrudeCadFaces");
+    REQUIRE_NOTHROW(cmd.execute(database));
 
     CADacomb::AABB3 afterBounds = asset->getCadShape().getAABB();
     double          afterVolume = (afterBounds.getMax().x - afterBounds.getMin().x) * (afterBounds.getMax().y - afterBounds.getMin().y) * (afterBounds.getMax().z - afterBounds.getMin().z);
@@ -205,8 +203,7 @@ TEST_CASE("ExtrudeCadFacesCommand/CutEntireSolidReturnsErrorAndKeepsAssetIntact"
       {    "distance",                      -5.0 }
     }));
 
-    nlohmann::json res = cmd.execute(database).toJson();
-    CHECK(res.at("type").get<std::string>() == "Error");
+    CHECK_THROWS_AS(cmd.execute(database), std::runtime_error);
     CHECK(!asset->getCadShape().getChildren().empty());
 }
 #endif

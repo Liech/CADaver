@@ -2,6 +2,7 @@
 
 #include "Core/Database/Database.h"
 #include "Core/IO/ProjectArchive.h"
+#include <stdexcept>
 
 LoadProjectCommand::LoadProjectCommand() {}
 
@@ -40,15 +41,15 @@ void LoadProjectCommand::setInput(const Polyglot::Node& node)
     source = Polyglot::Node(node["source"].asBinary());
 }
 
-Polyglot::Node LoadProjectCommand::execute(Database& database)
+void LoadProjectCommand::execute(Database& database)
 {
     ProjectArchive archive;
     if (!archive.load(source, database))
     {
-        return createErrorResponse("LoadFailed", "Failed to load project archive");
+        throw std::runtime_error(std::string("LoadFailed") + ": " + ("Failed to load project archive"));
     }
 
-    return createResponse();
+    return;
 }
 
 #ifdef ISTESTPROJECT
@@ -58,19 +59,19 @@ Polyglot::Node LoadProjectCommand::execute(Database& database)
 
 TEST_CASE("LoadProjectCommand/MissingOrNonBinarySourceReturnsError")
 {
-    GatedDatabase  db;
-    Polyglot::Node emptyRes = db.execute({
-      {    "type",          "LoadProject" },
-      { "version",                      1 },
-      {  "source", std::vector<uint8_t>{} }
-    });
-    CHECK(emptyRes["type"].asString() == "Error");
+    GatedDatabase db;
+    CHECK_THROWS_AS(db.execute({
+                      {    "type",          "LoadProject" },
+                      { "version",                      1 },
+                      {  "source", std::vector<uint8_t>{} }
+    }),
+                    std::runtime_error);
 
-    Polyglot::Node pathRes = db.execute({
-      {    "type",                  "LoadProject" },
-      { "version",                              1 },
-      {  "source", "nonexistent_file.zip.cadaver" }
-    });
-    CHECK(pathRes["type"].asString() == "Error");
+    CHECK_THROWS_AS(db.execute({
+                      {    "type",                  "LoadProject" },
+                      { "version",                              1 },
+                      {  "source", "nonexistent_file.zip.cadaver" }
+    }),
+                    std::runtime_error);
 }
 #endif

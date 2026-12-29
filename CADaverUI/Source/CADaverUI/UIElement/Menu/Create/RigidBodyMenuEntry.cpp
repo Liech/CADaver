@@ -28,24 +28,20 @@ std::string RigidBodyMenuEntry::getDescription() const
 
 void RigidBodyMenuEntry::click()
 {
-    nlohmann::json res = gatedDatabase
-                           .execute({
-                             {      "type",                   "CreateRigidBody" },
-                             {   "version",                                   1 },
-                             { "assetGuid", CADacomb::GUID::random().toString() },
-                             {      "name",                         "RigidBody" },
-                             {  "isStatic",                               false }
-    })
-                           .toJson();
+    CADacomb::GUID newGuid = CADacomb::GUID::random();
+    gatedDatabase.execute({
+      {      "type",  "CreateRigidBody" },
+      {   "version",                  1 },
+      { "assetGuid", newGuid.toString() },
+      {      "name",        "RigidBody" },
+      {  "isStatic",              false }
+    });
 
     windows.open("RigidBodyEdit");
-    if (res.value("type", std::string()) == "CreateRigidBody" && res.contains("asset"))
+    auto editWindow = std::dynamic_pointer_cast<RigidBodyEditWindow>(windows.get("RigidBodyEdit"));
+    if (editWindow)
     {
-        auto editWindow = std::dynamic_pointer_cast<RigidBodyEditWindow>(windows.get("RigidBodyEdit"));
-        if (editWindow)
-        {
-            editWindow->setTarget(CADacomb::GUID(res.at("asset").get<std::string>()));
-        }
+        editWindow->setTarget(newGuid);
     }
 }
 

@@ -6,6 +6,7 @@
 #include "Core/Database/Database.h"
 #include "Core/Database/Project.h"
 #include "Core/Utility/MatrixJson.h"
+#include <stdexcept>
 
 ConnectPortsCommand::ConnectPortsCommand() {}
 
@@ -59,7 +60,7 @@ void ConnectPortsCommand::setInput(const Polyglot::Node& input)
     preserveWorldTransform = input["preserveWorldTransform"].asBool();
 }
 
-Polyglot::Node ConnectPortsCommand::execute(Database& database)
+void ConnectPortsCommand::execute(Database& database)
 {
     std::vector<double>                               effectiveParentParameters = parentParameters;
     glm::dmat4                                        effectiveLocalOffset      = localOffset;
@@ -116,7 +117,7 @@ Polyglot::Node ConnectPortsCommand::execute(Database& database)
             graph->connect(previousAttachment);
             hasPreviousAttachment = false;
         }
-        return createErrorResponse("CannotConnect", "Unable to connect the specified ports");
+        throw std::runtime_error(std::string("CannotConnect") + ": " + ("Unable to connect the specified ports"));
     }
 
     createdConnection = portConnection;
@@ -130,9 +131,7 @@ Polyglot::Node ConnectPortsCommand::execute(Database& database)
         }
     }
 
-    return createResponse({
-      { "connection", createdConnection.getId().toString() }
-    });
+    return;
 }
 
 bool ConnectPortsCommand::isUndoable() const
@@ -223,9 +222,10 @@ TEST_CASE("ConnectPortsCommand/ConnectUndoAndRedo")
       { "preserveWorldTransform",                                    false }
     }));
 
-    nlohmann::json res = cmd.execute(database).toJson();
-    CHECK(res.at("type").get<std::string>() == "ConnectPorts");
-    CADacomb::GUID createdId(res.at("connection").get<std::string>());
+    REQUIRE_NOTHROW(cmd.execute(database));
+    auto createdConn = graph->getParentAttachment(asset->getId()).lock();
+    REQUIRE(createdConn != nullptr);
+    CADacomb::GUID createdId = createdConn->getId();
     CHECK_FALSE(createdId.isEmpty());
     CHECK(asset->getWorldTransform() == translation);
 
@@ -268,8 +268,7 @@ TEST_CASE("ConnectPortsCommand/ReattachReplacesPreviousAndUndoesCleanly")
       { "preserveWorldTransform",                                          false }
     }));
 
-    nlohmann::json res = cmd.execute(database).toJson();
-    REQUIRE(res.at("type").get<std::string>() == "ConnectPorts");
+    REQUIRE_NOTHROW(cmd.execute(database));
     CHECK(childAsset->getWorldTransform() == parentTransform * localOffset);
 
     cmd.undo(database);
@@ -292,8 +291,7 @@ TEST_CASE("ConnectPortsCommand/ReattachReplacesPreviousAndUndoesCleanly")
       {            "localOffset",            MatrixJson::toJson(glm::dmat4(1.0)) },
       { "preserveWorldTransform",                                          false }
     }));
-    nlohmann::json err = invalidCycle.execute(database).toJson();
-    CHECK(err.at("type").get<std::string>() == "Error");
+    CHECK_THROWS_AS(invalidCycle.execute(database), std::runtime_error);
     CHECK(parentAsset->getWorldTransform() == parentTransform);
     CHECK_FALSE(graph->getParentAttachment(parentAsset->getId()).expired());
 }

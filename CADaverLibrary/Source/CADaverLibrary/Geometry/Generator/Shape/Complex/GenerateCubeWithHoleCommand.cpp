@@ -51,7 +51,7 @@ void GenerateCubeWithHoleCommand::setInput(const Polyglot::Node& node)
     holeRadius = static_cast<float>(node["holeRadius"].asDouble());
 }
 
-Polyglot::Node GenerateCubeWithHoleCommand::execute(Database& database)
+void GenerateCubeWithHoleCommand::execute(Database& database)
 {
     CADacomb::ProgressBar                    bar(2, "Generating " + getType());
     std::unique_ptr<CADacomb::Triangulation> tri = std::make_unique<CADacomb::Triangulation>(CADacomb::BaseShapeGenerator::cubeWithHole(segments, holeRadius));
@@ -66,9 +66,7 @@ Polyglot::Node GenerateCubeWithHoleCommand::execute(Database& database)
     createdAsset = triAsset;
     bar.addProgress(1);
 
-    return createResponse({
-      { "assetGuid", triAsset->getId().toString() }
-    });
+    return;
 }
 
 bool GenerateCubeWithHoleCommand::isUndoable() const

@@ -121,25 +121,20 @@ void AssetContextMenuRenderer::renderMenuContents(GatedDatabase&             gat
 
     if (ImGui::MenuItem("Add Note..."))
     {
-        nlohmann::json result =
-          gatedDatabase
-            .execute({
-              {      "type",                    "CreateTextNote" },
-              {   "version",                                   1 },
-              { "assetGuid", CADacomb::GUID::random().toString() },
-              {      "name",                              "Note" },
-              {      "text",                                  "" },
-              {    "parent",                assetGuid.toString() }
-        })
-            .toJson();
-        if (result.at("type").get<std::string>() == "CreateTextNote")
+        CADacomb::GUID newGuid = CADacomb::GUID::random();
+        gatedDatabase.execute({
+          {      "type",     "CreateTextNote" },
+          {   "version",                    1 },
+          { "assetGuid",   newGuid.toString() },
+          {      "name",               "Note" },
+          {      "text",                   "" },
+          {    "parent", assetGuid.toString() }
+        });
+        windows.open("TextNoteEdit");
+        auto editWindow = std::dynamic_pointer_cast<TextNoteEditWindow>(windows.get("TextNoteEdit"));
+        if (editWindow)
         {
-            windows.open("TextNoteEdit");
-            auto editWindow = std::dynamic_pointer_cast<TextNoteEditWindow>(windows.get("TextNoteEdit"));
-            if (editWindow)
-            {
-                editWindow->setTarget(CADacomb::GUID(result.at("asset").get<std::string>()));
-            }
+            editWindow->setTarget(newGuid);
         }
     }
 

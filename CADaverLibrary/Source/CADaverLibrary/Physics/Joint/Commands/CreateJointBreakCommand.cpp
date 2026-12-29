@@ -51,7 +51,7 @@ void CreateJointBreakCommand::setInput(const Polyglot::Node& input)
     target = CADacomb::GUID(input["target"].asString());
 }
 
-Polyglot::Node CreateJointBreakCommand::execute(Database& database)
+void CreateJointBreakCommand::execute(Database& database)
 {
     createdAsset = std::make_shared<JointBreakResource>(breakConfig);
     createdAsset->setId(assetGuid);
@@ -63,9 +63,7 @@ Polyglot::Node CreateJointBreakCommand::execute(Database& database)
         database.getProject().linkResource(target, createdAsset->getId(), "JointBreak");
     }
 
-    return createResponse({
-      { "asset", createdAsset->getId().toString() }
-    });
+    return;
 }
 
 bool CreateJointBreakCommand::isUndoable() const

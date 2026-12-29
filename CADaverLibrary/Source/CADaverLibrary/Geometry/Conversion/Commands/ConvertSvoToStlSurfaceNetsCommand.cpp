@@ -6,6 +6,7 @@
 #include "Geometry/Conversion/AssetConverter.h"
 #include "Geometry/Triangulation/TriangulationAsset.h"
 #include "Geometry/Voxel/VoxelAsset1Bit.h"
+#include <stdexcept>
 
 ConvertSvoToStlSurfaceNetsCommand::ConvertSvoToStlSurfaceNetsCommand() {}
 
@@ -56,20 +57,20 @@ void ConvertSvoToStlSurfaceNetsCommand::setInput(const Polyglot::Node& node)
     deleteOrigin    = node["deleteOrigin"].asBool();
 }
 
-Polyglot::Node ConvertSvoToStlSurfaceNetsCommand::execute(Database& database)
+void ConvertSvoToStlSurfaceNetsCommand::execute(Database& database)
 {
     CADacomb::ProgressBar bar(1, "Converting SVO to STL (SurfaceNets)");
 
     auto baseAsset = database.getProject().getAsset(assetGuid);
     if (!baseAsset || bar.isCanceled())
     {
-        return createErrorResponse("AssetNotFound", "Asset not found: " + assetGuid.toString());
+        throw std::runtime_error(std::string("AssetNotFound") + ": " + ("Asset not found: " + assetGuid.toString()));
     }
 
     auto voxelAsset = std::dynamic_pointer_cast<VoxelAsset1Bit>(baseAsset);
     if (!voxelAsset || bar.isCanceled())
     {
-        return createErrorResponse("NotVoxelAsset", "Asset is not a VoxelAsset");
+        throw std::runtime_error(std::string("NotVoxelAsset") + ": " + ("Asset is not a VoxelAsset"));
     }
 
     assetTransformation = baseAsset->getWorldTransform();
@@ -77,7 +78,7 @@ Polyglot::Node ConvertSvoToStlSurfaceNetsCommand::execute(Database& database)
     auto stlAsset = AssetConverter::svoToStlSurfaceNets(*voxelAsset, targetDepth);
     if (!stlAsset || bar.isCanceled())
     {
-        return createErrorResponse("ConversionFailed", "Failed to convert SVO asset to STL using SurfaceNets");
+        throw std::runtime_error(std::string("ConversionFailed") + ": " + ("Failed to convert SVO asset to STL using SurfaceNets"));
     }
 
     bar.addProgress(1);
@@ -93,9 +94,7 @@ Polyglot::Node ConvertSvoToStlSurfaceNetsCommand::execute(Database& database)
         database.getProject().removeAsset(assetGuid);
     }
 
-    return createResponse({
-      { "assetGuid", stlAsset->getId().toString() }
-    });
+    return;
 }
 
 bool ConvertSvoToStlSurfaceNetsCommand::isUndoable() const
@@ -169,18 +168,17 @@ TEST_CASE("ConvertSvoToStlSurfaceNetsCommand/ConvertsAndUndoes")
     voxel->setAABB(CADacomb::AABB3(glm::dvec3(0.0), glm::dvec3(8.0)));
     database.getProject().addAsset(voxel);
 
+    CADacomb::GUID                    createdGuid = CADacomb::GUID::random();
     ConvertSvoToStlSurfaceNetsCommand cmd;
     cmd.setInput(Polyglot::Node({
-      {       "assetGuid",           voxel->getId().toString() },
-      { "resultAssetGuid", CADacomb::GUID::random().toString() },
-      {     "targetDepth",                                  -1 },
-      {    "deleteOrigin",                               false }
+      {       "assetGuid", voxel->getId().toString() },
+      { "resultAssetGuid",    createdGuid.toString() },
+      {     "targetDepth",                        -1 },
+      {    "deleteOrigin",                     false }
     }));
 
-    nlohmann::json res = cmd.execute(database).toJson();
-    REQUIRE(res.at("type").get<std::string>() == "ConvertSvoToStlSurfaceNets");
-    CADacomb::GUID createdGuid(res.at("assetGuid").get<std::string>());
-    auto           created = std::dynamic_pointer_cast<TriangulationAsset>(database.getProject().getAsset(createdGuid));
+    REQUIRE_NOTHROW(cmd.execute(database));
+    auto created = std::dynamic_pointer_cast<TriangulationAsset>(database.getProject().getAsset(createdGuid));
     REQUIRE(created != nullptr);
     CHECK(created->getTriangulation().vertices.size() > 0);
     CHECK(created->getTriangulation().indices.size() > 0);

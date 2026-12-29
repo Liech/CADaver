@@ -99,34 +99,30 @@ void TriangulationAssetContextMenu::render(GatedDatabase& gatedDatabase, Windows
 
     if (ImGui::MenuItem("Add SoftBody..."))
     {
-        nlohmann::json result = gatedDatabase
-                                  .execute({
-                                    {               "type",                    "CreateSoftBody" },
-                                    {            "version",                                   1 },
-                                    {          "assetGuid", CADacomb::GUID::random().toString() },
-                                    {               "name",                          "SoftBody" },
-                                    {               "mode",                        "Volumetric" },
-                                    {               "mass",                                 1.0 },
-                                    {           "pressure",                              2000.0 },
-                                    {     "edgeCompliance",                              0.0001 },
-                                    {     "bendCompliance",                               0.001 },
-                                    {   "volumeCompliance",                              0.0002 },
-                                    { "internalResolution",                                   5 },
-                                    {            "damping",                                0.25 },
-                                    {           "friction",                                 0.4 },
-                                    {        "restitution",                                 0.0 },
-                                    {   "solverIterations",                                  12 },
-                                    {             "target",                assetGuid.toString() }
-        })
-                                  .toJson();
-        if (result.at("type").get<std::string>() == "CreateSoftBody")
+        CADacomb::GUID newGuid = CADacomb::GUID::random();
+        gatedDatabase.execute({
+          {               "type",     "CreateSoftBody" },
+          {            "version",                    1 },
+          {          "assetGuid",   newGuid.toString() },
+          {               "name",           "SoftBody" },
+          {               "mode",         "Volumetric" },
+          {               "mass",                  1.0 },
+          {           "pressure",               2000.0 },
+          {     "edgeCompliance",               0.0001 },
+          {     "bendCompliance",                0.001 },
+          {   "volumeCompliance",               0.0002 },
+          { "internalResolution",                    5 },
+          {            "damping",                 0.25 },
+          {           "friction",                  0.4 },
+          {        "restitution",                  0.0 },
+          {   "solverIterations",                   12 },
+          {             "target", assetGuid.toString() }
+        });
+        windows.open("SoftBodyEdit");
+        auto editWindow = std::dynamic_pointer_cast<SoftBodyEditWindow>(windows.get("SoftBodyEdit"));
+        if (editWindow)
         {
-            windows.open("SoftBodyEdit");
-            auto editWindow = std::dynamic_pointer_cast<SoftBodyEditWindow>(windows.get("SoftBodyEdit"));
-            if (editWindow)
-            {
-                editWindow->setTarget(CADacomb::GUID(result.at("asset").get<std::string>()));
-            }
+            editWindow->setTarget(newGuid);
         }
     }
 }

@@ -51,7 +51,7 @@ void CreateSplitCurveCommand::setInput(const Polyglot::Node& input)
     distance  = std::max(input["distance"].asDouble(), 1e-4);
 }
 
-Polyglot::Node CreateSplitCurveCommand::execute(Database& database)
+void CreateSplitCurveCommand::execute(Database& database)
 {
     createdAsset = std::make_shared<SplitCurveAsset>();
     createdAsset->setId(assetGuid);
@@ -61,9 +61,7 @@ Polyglot::Node CreateSplitCurveCommand::execute(Database& database)
     createdAsset->setDistance(distance);
     database.getProject().addAsset(createdAsset);
 
-    return createResponse({
-      { "asset", createdAsset->getId().toString() }
-    });
+    return;
 }
 
 bool CreateSplitCurveCommand::isUndoable() const
@@ -99,18 +97,17 @@ size_t CreateSplitCurveCommand::getUndoSize() const
 TEST_CASE("CreateSplitCurveCommand/CreatesAndSupportsUndoRedo")
 {
     Database                database;
+    CADacomb::GUID          assetId = CADacomb::GUID::random();
     CreateSplitCurveCommand cmd;
     cmd.setInput(Polyglot::Node({
-      { "assetGuid", CADacomb::GUID::random().toString() },
-      {      "name",                        "SpineSplit" },
-      {      "mode",                        "FixedCount" },
-      {     "count",              static_cast<size_t>(6) },
-      {  "distance",                                 1.5 }
+      { "assetGuid",     assetId.toString() },
+      {      "name",           "SpineSplit" },
+      {      "mode",           "FixedCount" },
+      {     "count", static_cast<size_t>(6) },
+      {  "distance",                    1.5 }
     }));
 
-    nlohmann::json res = cmd.execute(database).toJson();
-    REQUIRE(res.at("type").get<std::string>() == "CreateSplitCurve");
-    CADacomb::GUID assetId(res.at("asset").get<std::string>());
+    REQUIRE_NOTHROW(cmd.execute(database));
     REQUIRE(database.getProject().hasAsset(assetId));
 
     auto split = std::dynamic_pointer_cast<SplitCurveAsset>(database.getProject().getAsset(assetId));

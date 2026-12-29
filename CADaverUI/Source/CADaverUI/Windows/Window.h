@@ -32,7 +32,6 @@ class Window
   protected:
     const ProjectReadView* getReadView() const;
     void                   enqueueCommand(const Polyglot::Node& command) const;
-    void                   deferCommand(const Polyglot::Node& command, std::function<void(const Polyglot::Node&)> onResult) const;
     bool                   beginWindow(const char* title, int flags = 0);
 
     bool           hasGatedDatabase() const;

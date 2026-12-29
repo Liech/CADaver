@@ -59,7 +59,7 @@ void CreateJointMotorCommand::setInput(const Polyglot::Node& input)
     target = CADacomb::GUID(input["target"].asString());
 }
 
-Polyglot::Node CreateJointMotorCommand::execute(Database& database)
+void CreateJointMotorCommand::execute(Database& database)
 {
     createdAsset = std::make_shared<JointMotorResource>(axis);
     createdAsset->setId(assetGuid);
@@ -72,9 +72,7 @@ Polyglot::Node CreateJointMotorCommand::execute(Database& database)
         database.getProject().linkResource(target, createdAsset->getId(), "JointMotor");
     }
 
-    return createResponse({
-      { "asset", createdAsset->getId().toString() }
-    });
+    return;
 }
 
 bool CreateJointMotorCommand::isUndoable() const

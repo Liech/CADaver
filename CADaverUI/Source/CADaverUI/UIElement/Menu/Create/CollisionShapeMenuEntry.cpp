@@ -28,26 +28,21 @@ std::string CollisionShapeMenuEntry::getDescription() const
 
 void CollisionShapeMenuEntry::click()
 {
-    nlohmann::json res =
-      gatedDatabase
-        .execute({
-          {        "type",              "CreateCollisionShape" },
-          {     "version",                                   1 },
-          {   "assetGuid", CADacomb::GUID::random().toString() },
-          {        "name",                   "Collision Shape" },
-          {    "friction",                                 0.2 },
-          { "restitution",                                 0.0 }
-    })
-        .toJson();
+    CADacomb::GUID newGuid = CADacomb::GUID::random();
+    gatedDatabase.execute({
+      {        "type", "CreateCollisionShape" },
+      {     "version",                      1 },
+      {   "assetGuid",     newGuid.toString() },
+      {        "name",      "Collision Shape" },
+      {    "friction",                    0.2 },
+      { "restitution",                    0.0 }
+    });
 
     windows.open("CollisionShapeEdit");
-    if (res.value("type", std::string()) == "CreateCollisionShape" && res.contains("asset"))
+    auto editWindow = std::dynamic_pointer_cast<CollisionShapeEditWindow>(windows.get("CollisionShapeEdit"));
+    if (editWindow)
     {
-        auto editWindow = std::dynamic_pointer_cast<CollisionShapeEditWindow>(windows.get("CollisionShapeEdit"));
-        if (editWindow)
-        {
-            editWindow->setTarget(CADacomb::GUID(res.at("asset").get<std::string>()));
-        }
+        editWindow->setTarget(newGuid);
     }
 }
 

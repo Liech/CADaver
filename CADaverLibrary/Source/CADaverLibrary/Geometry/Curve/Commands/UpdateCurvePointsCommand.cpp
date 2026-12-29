@@ -2,6 +2,7 @@
 
 #include "Core/Database/Database.h"
 #include "Geometry/Curve/CurveAsset.h"
+#include <stdexcept>
 
 UpdateCurvePointsCommand::UpdateCurvePointsCommand() {}
 
@@ -50,22 +51,22 @@ void UpdateCurvePointsCommand::setInput(const Polyglot::Node& node)
     newInterpolate = node["interpolate"].asBool();
 }
 
-Polyglot::Node UpdateCurvePointsCommand::execute(Database& database)
+void UpdateCurvePointsCommand::execute(Database& database)
 {
     if (!database.getProject().hasAsset(assetGuid))
     {
-        return createErrorResponse("AssetNotFound", "Asset not found: " + assetGuid.toString());
+        throw std::runtime_error(std::string("AssetNotFound") + ": " + ("Asset not found: " + assetGuid.toString()));
     }
 
     auto curveAsset = std::dynamic_pointer_cast<CurveAsset>(database.getProject().getAsset(assetGuid));
     if (!curveAsset)
     {
-        return createErrorResponse("InvalidAssetType", "Asset is not a CurveAsset: " + assetGuid.toString());
+        throw std::runtime_error(std::string("InvalidAssetType") + ": " + ("Asset is not a CurveAsset: " + assetGuid.toString()));
     }
 
     if (newPoints.size() < 2)
     {
-        return createErrorResponse("InvalidInput", "CurveAsset requires at least 2 control points.");
+        throw std::runtime_error(std::string("InvalidInput") + ": " + ("CurveAsset requires at least 2 control points."));
     }
 
     previousPoints  = curveAsset->getControlPoints();
@@ -83,9 +84,7 @@ Polyglot::Node UpdateCurvePointsCommand::execute(Database& database)
         curveAsset->setControlPoints(newPoints);
     }
 
-    return createResponse({
-      { "assetGuid", assetGuid.toString() }
-    });
+    return;
 }
 
 bool UpdateCurvePointsCommand::isUndoable() const
@@ -167,8 +166,7 @@ TEST_CASE("UpdateCurvePointsCommand/UpdateAndUndo")
       {   "interpolate",                                     true }
     }));
 
-    nlohmann::json res = cmd.execute(database).toJson();
-    REQUIRE(res.at("type").get<std::string>() == "UpdateCurvePoints");
+    REQUIRE_NOTHROW(cmd.execute(database));
     CHECK(curve->getControlPoints()[1].x == Catch::Approx(5.0));
 
     cmd.undo(database);

@@ -5,6 +5,7 @@
 #include "Geometry/Conversion/AssetConverter.h"
 #include "Geometry/Triangulation/TriangulationAsset.h"
 #include "Geometry/Voxel/VoxelAsset1Bit.h"
+#include <stdexcept>
 
 ConvertSvoToStlCommand::ConvertSvoToStlCommand() {}
 
@@ -56,20 +57,20 @@ void ConvertSvoToStlCommand::setInput(const Polyglot::Node& node)
     deleteOrigin    = node["deleteOrigin"].asBool();
 }
 
-Polyglot::Node ConvertSvoToStlCommand::execute(Database& database)
+void ConvertSvoToStlCommand::execute(Database& database)
 {
     CADacomb::ProgressBar bar(1, "Converting SVO to STL");
 
     auto baseAsset = database.getProject().getAsset(assetGuid);
     if (!baseAsset || bar.isCanceled())
     {
-        return createErrorResponse("AssetNotFound", "Asset not found: " + assetGuid.toString());
+        throw std::runtime_error(std::string("AssetNotFound") + ": " + ("Asset not found: " + assetGuid.toString()));
     }
 
     auto voxelAsset = std::dynamic_pointer_cast<VoxelAsset1Bit>(baseAsset);
     if (!voxelAsset || bar.isCanceled())
     {
-        return createErrorResponse("NotVoxelAsset", "Asset is not a VoxelAsset");
+        throw std::runtime_error(std::string("NotVoxelAsset") + ": " + ("Asset is not a VoxelAsset"));
     }
 
     assetTransformation = baseAsset->getWorldTransform();
@@ -77,7 +78,7 @@ Polyglot::Node ConvertSvoToStlCommand::execute(Database& database)
     auto stlAsset = AssetConverter::svoToStlBlocky(*voxelAsset, targetDepth);
     if (!stlAsset || bar.isCanceled())
     {
-        return createErrorResponse("ConversionFailed", "Failed to convert SVO asset to STL");
+        throw std::runtime_error(std::string("ConversionFailed") + ": " + ("Failed to convert SVO asset to STL"));
     }
 
     bar.addProgress(1);
@@ -93,9 +94,7 @@ Polyglot::Node ConvertSvoToStlCommand::execute(Database& database)
         database.getProject().removeAsset(assetGuid);
     }
 
-    return createResponse({
-      { "assetGuid", stlAsset->getId().toString() }
-    });
+    return;
 }
 
 bool ConvertSvoToStlCommand::isUndoable() const

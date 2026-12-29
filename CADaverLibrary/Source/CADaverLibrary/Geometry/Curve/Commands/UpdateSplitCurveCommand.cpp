@@ -2,6 +2,7 @@
 
 #include "Core/Database/Database.h"
 #include "Geometry/Curve/SplitCurveAsset.h"
+#include <stdexcept>
 
 #include <algorithm>
 
@@ -48,18 +49,18 @@ void UpdateSplitCurveCommand::setInput(const Polyglot::Node& input)
     newDistance = std::max(input["distance"].asDouble(), 1e-4);
 }
 
-Polyglot::Node UpdateSplitCurveCommand::execute(Database& database)
+void UpdateSplitCurveCommand::execute(Database& database)
 {
     std::shared_ptr<Asset> found = database.getProject().getAsset(assetGuid);
     if (!found)
     {
-        return createErrorResponse("AssetNotFound", "Asset not found: " + assetGuid.toString());
+        throw std::runtime_error(std::string("AssetNotFound") + ": " + ("Asset not found: " + assetGuid.toString()));
     }
 
     auto splitAsset = std::dynamic_pointer_cast<SplitCurveAsset>(found);
     if (!splitAsset)
     {
-        return createErrorResponse("InvalidAssetType", "Asset is not a SplitCurveAsset: " + assetGuid.toString());
+        throw std::runtime_error(std::string("InvalidAssetType") + ": " + ("Asset is not a SplitCurveAsset: " + assetGuid.toString()));
     }
 
     previousMode     = splitAsset->getSplitMode();
@@ -71,7 +72,7 @@ Polyglot::Node UpdateSplitCurveCommand::execute(Database& database)
     splitAsset->setDistance(newDistance);
 
     executed = true;
-    return createResponse();
+    return;
 }
 
 bool UpdateSplitCurveCommand::isUndoable() const
@@ -128,8 +129,7 @@ TEST_CASE("UpdateSplitCurveCommand/UpdatesAndSupportsUndoRedo")
       {  "distance",                       2.5 }
     }));
 
-    nlohmann::json res = cmd.execute(database).toJson();
-    REQUIRE(res.at("type").get<std::string>() == "UpdateSplitCurve");
+    REQUIRE_NOTHROW(cmd.execute(database));
     CHECK(split->getSplitMode() == CADacomb::CAD::CurveSplitMode::Distance);
     CHECK(split->getDistance() == Catch::Approx(2.5));
 

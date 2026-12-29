@@ -53,7 +53,7 @@ void CreateCurveSdfCommand::setInput(const Polyglot::Node& input)
     padding         = input["padding"].asDouble();
 }
 
-Polyglot::Node CreateCurveSdfCommand::execute(Database& database)
+void CreateCurveSdfCommand::execute(Database& database)
 {
     createdAsset = std::make_shared<CurveSdfAsset>();
     createdAsset->setId(assetGuid);
@@ -67,9 +67,7 @@ Polyglot::Node CreateCurveSdfCommand::execute(Database& database)
     createdAsset->setPadding(padding);
     database.getProject().addAsset(createdAsset);
 
-    return createResponse({
-      { "asset", createdAsset->getId().toString() }
-    });
+    return;
 }
 
 bool CreateCurveSdfCommand::isUndoable() const

@@ -34,7 +34,7 @@ std::string ClearProjectCommand::getDescription() const
            "}";
 }
 
-Polyglot::Node ClearProjectCommand::execute(Database& database)
+void ClearProjectCommand::execute(Database& database)
 {
     clearedAssets = database.getProject().getAssets();
     clearedTransformations.clear();
@@ -46,7 +46,7 @@ Polyglot::Node ClearProjectCommand::execute(Database& database)
 
     database.getProject().clear();
 
-    return createResponse();
+    return;
 }
 
 bool ClearProjectCommand::isUndoable() const

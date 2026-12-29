@@ -5,6 +5,7 @@
 #include "Core/Database/Database.h"
 #include "Geometry/Conversion/AssetConverter.h"
 #include "Geometry/Triangulation/TriangulationAsset.h"
+#include <stdexcept>
 
 SimplifyMeshCommand::SimplifyMeshCommand() {}
 
@@ -60,20 +61,20 @@ void SimplifyMeshCommand::setInput(const Polyglot::Node& node)
     deleteOrigin        = node["deleteOrigin"].asBool();
 }
 
-Polyglot::Node SimplifyMeshCommand::execute(Database& database)
+void SimplifyMeshCommand::execute(Database& database)
 {
     CADacomb::ProgressBar bar(1, "Simplifying mesh");
 
     auto baseAsset = database.getProject().getAsset(assetGuid);
     if (!baseAsset || bar.isCanceled())
     {
-        return createErrorResponse("AssetNotFound", "Asset not found: " + assetGuid.toString());
+        throw std::runtime_error(std::string("AssetNotFound") + ": " + ("Asset not found: " + assetGuid.toString()));
     }
 
     auto triAsset = std::dynamic_pointer_cast<TriangulationAsset>(baseAsset);
     if (!triAsset || bar.isCanceled())
     {
-        return createErrorResponse("NotTriangulationAsset", "Asset is not a TriangulationAsset");
+        throw std::runtime_error(std::string("NotTriangulationAsset") + ": " + ("Asset is not a TriangulationAsset"));
     }
 
     assetTransformation = baseAsset->getWorldTransform();
@@ -89,12 +90,12 @@ Polyglot::Node SimplifyMeshCommand::execute(Database& database)
     }
     else
     {
-        return createErrorResponse("InvalidMode", "Invalid simplification mode: " + mode);
+        throw std::runtime_error(std::string("InvalidMode") + ": " + ("Invalid simplification mode: " + mode));
     }
 
     if (!resultAsset || bar.isCanceled())
     {
-        return createErrorResponse("SimplificationFailed", "Failed to simplify mesh asset");
+        throw std::runtime_error(std::string("SimplificationFailed") + ": " + ("Failed to simplify mesh asset"));
     }
 
     bar.addProgress(1);
@@ -111,10 +112,7 @@ Polyglot::Node SimplifyMeshCommand::execute(Database& database)
     }
 
     size_t triangleCount = resultAsset->getTriangulation().indices.size() / 3;
-    return createResponse({
-      {     "assetGuid", resultAsset->getId().toString() },
-      { "triangleCount",                   triangleCount }
-    });
+    return;
 }
 
 bool SimplifyMeshCommand::isUndoable() const
@@ -178,35 +176,37 @@ TEST_CASE("SimplifyMeshCommand/SimplifyByPercentAndCount")
     triAsset->setTriangulation(std::move(sphere));
     database.getProject().addAsset(triAsset);
 
+    CADacomb::GUID      pctGuid = CADacomb::GUID::random();
     SimplifyMeshCommand pctCmd;
     pctCmd.setInput(Polyglot::Node({
-      {           "assetGuid",        triAsset->getId().toString() },
-      {     "resultAssetGuid", CADacomb::GUID::random().toString() },
-      {                "mode",                           "Percent" },
-      {       "targetPercent",                                50.0 },
-      { "targetTriangleCount",                                   0 },
-      {        "deleteOrigin",                               false }
+      {           "assetGuid", triAsset->getId().toString() },
+      {     "resultAssetGuid",           pctGuid.toString() },
+      {                "mode",                    "Percent" },
+      {       "targetPercent",                         50.0 },
+      { "targetTriangleCount",                            0 },
+      {        "deleteOrigin",                        false }
     }));
 
-    nlohmann::json pctRes = pctCmd.execute(database).toJson();
-    REQUIRE(pctRes.at("type").get<std::string>() == "SimplifyMesh");
-    CHECK(pctRes.at("triangleCount").get<size_t>() <= origTris / 2 + 2);
+    REQUIRE_NOTHROW(pctCmd.execute(database));
+    auto pctAsset = std::dynamic_pointer_cast<TriangulationAsset>(database.getProject().getAsset(pctGuid));
+    REQUIRE(pctAsset != nullptr);
+    CHECK(pctAsset->getTriangulation().indices.size() / 3 <= origTris / 2 + 2);
 
+    CADacomb::GUID      createdGuid = CADacomb::GUID::random();
     SimplifyMeshCommand countCmd;
     countCmd.setInput(Polyglot::Node({
-      {           "assetGuid",        triAsset->getId().toString() },
-      {     "resultAssetGuid", CADacomb::GUID::random().toString() },
-      {                "mode",                     "TriangleCount" },
-      {       "targetPercent",                                 0.0 },
-      { "targetTriangleCount",                                  60 },
-      {        "deleteOrigin",                               false }
+      {           "assetGuid", triAsset->getId().toString() },
+      {     "resultAssetGuid",       createdGuid.toString() },
+      {                "mode",              "TriangleCount" },
+      {       "targetPercent",                          0.0 },
+      { "targetTriangleCount",                           60 },
+      {        "deleteOrigin",                        false }
     }));
 
-    nlohmann::json countRes = countCmd.execute(database).toJson();
-    REQUIRE(countRes.at("type").get<std::string>() == "SimplifyMesh");
-    CHECK(countRes.at("triangleCount").get<size_t>() <= 60);
-
-    CADacomb::GUID createdGuid(countRes.at("assetGuid").get<std::string>());
+    REQUIRE_NOTHROW(countCmd.execute(database));
+    auto countAsset = std::dynamic_pointer_cast<TriangulationAsset>(database.getProject().getAsset(createdGuid));
+    REQUIRE(countAsset != nullptr);
+    CHECK(countAsset->getTriangulation().indices.size() / 3 <= 60);
     countCmd.undo(database);
     CHECK(database.getProject().getAsset(createdGuid) == nullptr);
     countCmd.redo(database);

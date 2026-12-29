@@ -2,6 +2,7 @@
 
 #include "Core/Database/Database.h"
 #include "Resources/Number/ConstantNumberAsset.h"
+#include <stdexcept>
 
 UpdateConstantNumberCommand::UpdateConstantNumberCommand() {}
 
@@ -42,25 +43,25 @@ void UpdateConstantNumberCommand::setInput(const Polyglot::Node& input)
     newValue  = input["value"].asDouble();
 }
 
-Polyglot::Node UpdateConstantNumberCommand::execute(Database& database)
+void UpdateConstantNumberCommand::execute(Database& database)
 {
     std::shared_ptr<Asset> found = database.getProject().getAsset(assetGuid);
     if (!found)
     {
-        return createErrorResponse("AssetNotFound", "Asset not found: " + assetGuid.toString());
+        throw std::runtime_error(std::string("AssetNotFound") + ": " + ("Asset not found: " + assetGuid.toString()));
     }
 
     auto numberAsset = std::dynamic_pointer_cast<ConstantNumberAsset>(found);
     if (!numberAsset)
     {
-        return createErrorResponse("InvalidAssetType", "Asset is not a ConstantNumberAsset: " + assetGuid.toString());
+        throw std::runtime_error(std::string("InvalidAssetType") + ": " + ("Asset is not a ConstantNumberAsset: " + assetGuid.toString()));
     }
 
     previousValue = numberAsset->getValue();
     numberAsset->setValue(newValue);
     executed = true;
 
-    return createResponse();
+    return;
 }
 
 bool UpdateConstantNumberCommand::isUndoable() const
@@ -109,8 +110,7 @@ TEST_CASE("UpdateConstantNumberCommand/UpdatesAndSupportsUndoRedo")
       {     "value",                       2.0 }
     }));
 
-    nlohmann::json res = cmd.execute(database).toJson();
-    REQUIRE(res.at("type").get<std::string>() == "UpdateConstantNumber");
+    REQUIRE_NOTHROW(cmd.execute(database));
     CHECK(asset->getValue() == Catch::Approx(2.0));
 
     cmd.undo(database);

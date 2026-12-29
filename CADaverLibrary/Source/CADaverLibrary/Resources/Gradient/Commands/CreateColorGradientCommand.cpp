@@ -55,7 +55,7 @@ void CreateColorGradientCommand::setInput(const Polyglot::Node& input)
     }
 }
 
-Polyglot::Node CreateColorGradientCommand::execute(Database& database)
+void CreateColorGradientCommand::execute(Database& database)
 {
     createdAsset = std::make_shared<ColorGradientAsset>();
     createdAsset->setId(assetGuid);
@@ -63,9 +63,7 @@ Polyglot::Node CreateColorGradientCommand::execute(Database& database)
     createdAsset->setColorGradient(colorGradient);
     database.getProject().addAsset(createdAsset);
 
-    return createResponse({
-      { "asset", createdAsset->getId().toString() }
-    });
+    return;
 }
 
 bool CreateColorGradientCommand::isUndoable() const
@@ -101,9 +99,10 @@ size_t CreateColorGradientCommand::getUndoSize() const
 TEST_CASE("CreateColorGradientCommand/CreatesAndSupportsUndoRedo")
 {
     Database                   database;
+    CADacomb::GUID             assetId = CADacomb::GUID::random();
     CreateColorGradientCommand cmd;
     cmd.setInput(Polyglot::Node({
-      {     "assetGuid",                                                                                         CADacomb::GUID::random().toString()                        },
+      {     "assetGuid",                                                                                                          assetId.toString()                        },
       {          "name",                                                                                                                                           "HeatMap" },
       { "interpolation",                                                                                                                                            "Linear" },
       {    "colorSpace",                                                                                                                                             "Oklch" },
@@ -112,9 +111,7 @@ TEST_CASE("CreateColorGradientCommand/CreatesAndSupportsUndoRedo")
        Polyglot::Node({ { "position", 1.0 }, { "color", Polyglot::Node(CADacomb::Interpolation::Color(1.0f, 0.0f, 0.0f, 1.0f).toJson()) } }) }                              }
     }));
 
-    nlohmann::json res = cmd.execute(database).toJson();
-    REQUIRE(res.at("type").get<std::string>() == "CreateColorGradient");
-    CADacomb::GUID assetId(res.at("asset").get<std::string>());
+    REQUIRE_NOTHROW(cmd.execute(database));
     REQUIRE(database.getProject().hasAsset(assetId));
 
     auto gradAsset = std::dynamic_pointer_cast<ColorGradientAsset>(database.getProject().getAsset(assetId));

@@ -11,6 +11,7 @@
 #include "Core/Database/CadaverPorts.h"
 #include "Core/Database/Database.h"
 #include "Core/Database/Project.h"
+#include <stdexcept>
 
 #include <limits>
 #include <map>
@@ -55,13 +56,13 @@ void DuplicateAssetCommand::setInput(const Polyglot::Node& input)
     asset     = CADacomb::GUID(input["asset"].asString());
 }
 
-Polyglot::Node DuplicateAssetCommand::execute(Database& database)
+void DuplicateAssetCommand::execute(Database& database)
 {
     CADacomb::Scene::AssetRegistry&                   registry = database.getProject().getAssetRegistry();
     std::shared_ptr<CADacomb::SceneGraph::SceneGraph> graph    = database.getProject().getSceneGraph().lock();
     if (registry.getAsset(asset).expired())
     {
-        return createErrorResponse("AssetNotFound", "Asset not found: " + asset.toString());
+        throw std::runtime_error(std::string("AssetNotFound") + ": " + ("Asset not found: " + asset.toString()));
     }
 
     std::vector<CADacomb::GUID> subtreeIds  = { asset };
@@ -172,9 +173,7 @@ Polyglot::Node DuplicateAssetCommand::execute(Database& database)
 
     redoSnapshot = CADacomb::Scene::UndoSnapshot::capture(registry, *graph, createdAssets);
 
-    return createResponse({
-      { "asset", nodeMap.at(asset).toString() }
-    });
+    return;
 }
 
 bool DuplicateAssetCommand::isUndoable() const
@@ -249,15 +248,14 @@ TEST_CASE("DuplicateAssetCommand/DuplicatesSubtreeAsFreeNodeWithUndoRedo")
     attachConn.setChildPortId(childAsset->getPorts()[0]->getId());
     REQUIRE(graph->connect(attachConn));
 
+    CADacomb::GUID        dupParentId = CADacomb::GUID::random();
     DuplicateAssetCommand cmd;
     cmd.setInput(Polyglot::Node({
-      { "assetGuid", CADacomb::GUID::random().toString() },
-      {     "asset",     parentAsset->getId().toString() }
+      { "assetGuid",          dupParentId.toString() },
+      {     "asset", parentAsset->getId().toString() }
     }));
 
-    nlohmann::json res = cmd.execute(database).toJson();
-    CHECK(res.at("type").get<std::string>() == "DuplicateAsset");
-    CADacomb::GUID dupParentId(res.at("asset").get<std::string>());
+    REQUIRE_NOTHROW(cmd.execute(database));
     CHECK_FALSE(dupParentId.isEmpty());
     CHECK(dupParentId != parentAsset->getId());
     CHECK(database.getProject().getAssetCount() == 4);

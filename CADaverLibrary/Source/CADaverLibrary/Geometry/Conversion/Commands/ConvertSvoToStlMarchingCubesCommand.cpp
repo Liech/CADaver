@@ -6,6 +6,7 @@
 #include "Geometry/Conversion/AssetConverter.h"
 #include "Geometry/Triangulation/TriangulationAsset.h"
 #include "Geometry/Voxel/VoxelAsset1Bit.h"
+#include <stdexcept>
 
 ConvertSvoToStlMarchingCubesCommand::ConvertSvoToStlMarchingCubesCommand() {}
 
@@ -56,20 +57,20 @@ void ConvertSvoToStlMarchingCubesCommand::setInput(const Polyglot::Node& node)
     deleteOrigin    = node["deleteOrigin"].asBool();
 }
 
-Polyglot::Node ConvertSvoToStlMarchingCubesCommand::execute(Database& database)
+void ConvertSvoToStlMarchingCubesCommand::execute(Database& database)
 {
     CADacomb::ProgressBar bar(1, "Converting SVO to STL (Marching Cubes)");
 
     auto baseAsset = database.getProject().getAsset(assetGuid);
     if (!baseAsset || bar.isCanceled())
     {
-        return createErrorResponse("AssetNotFound", "Asset not found: " + assetGuid.toString());
+        throw std::runtime_error(std::string("AssetNotFound") + ": " + ("Asset not found: " + assetGuid.toString()));
     }
 
     auto voxelAsset = std::dynamic_pointer_cast<VoxelAsset1Bit>(baseAsset);
     if (!voxelAsset || bar.isCanceled())
     {
-        return createErrorResponse("NotVoxelAsset", "Asset is not a VoxelAsset");
+        throw std::runtime_error(std::string("NotVoxelAsset") + ": " + ("Asset is not a VoxelAsset"));
     }
 
     assetTransformation = baseAsset->getWorldTransform();
@@ -77,7 +78,7 @@ Polyglot::Node ConvertSvoToStlMarchingCubesCommand::execute(Database& database)
     auto stlAsset = AssetConverter::svoToStlMarchingCubes(*voxelAsset, targetDepth);
     if (!stlAsset || bar.isCanceled())
     {
-        return createErrorResponse("ConversionFailed", "Failed to convert SVO asset to STL using Marching Cubes");
+        throw std::runtime_error(std::string("ConversionFailed") + ": " + ("Failed to convert SVO asset to STL using Marching Cubes"));
     }
 
     bar.addProgress(1);
@@ -93,9 +94,7 @@ Polyglot::Node ConvertSvoToStlMarchingCubesCommand::execute(Database& database)
         database.getProject().removeAsset(assetGuid);
     }
 
-    return createResponse({
-      { "assetGuid", stlAsset->getId().toString() }
-    });
+    return;
 }
 
 bool ConvertSvoToStlMarchingCubesCommand::isUndoable() const
@@ -169,18 +168,17 @@ TEST_CASE("ConvertSvoToStlMarchingCubesCommand/ConvertsAndUndoes")
     voxel->setAABB(CADacomb::AABB3(glm::dvec3(0.0), glm::dvec3(8.0)));
     database.getProject().addAsset(voxel);
 
+    CADacomb::GUID                      createdGuid = CADacomb::GUID::random();
     ConvertSvoToStlMarchingCubesCommand cmd;
     cmd.setInput(Polyglot::Node({
-      {       "assetGuid",           voxel->getId().toString() },
-      { "resultAssetGuid", CADacomb::GUID::random().toString() },
-      {     "targetDepth",                                  -1 },
-      {    "deleteOrigin",                               false }
+      {       "assetGuid", voxel->getId().toString() },
+      { "resultAssetGuid",    createdGuid.toString() },
+      {     "targetDepth",                        -1 },
+      {    "deleteOrigin",                     false }
     }));
 
-    nlohmann::json res = cmd.execute(database).toJson();
-    REQUIRE(res.at("type").get<std::string>() == "ConvertSvoToStlMarchingCubes");
-    CADacomb::GUID createdGuid(res.at("assetGuid").get<std::string>());
-    auto           created = std::dynamic_pointer_cast<TriangulationAsset>(database.getProject().getAsset(createdGuid));
+    REQUIRE_NOTHROW(cmd.execute(database));
+    auto created = std::dynamic_pointer_cast<TriangulationAsset>(database.getProject().getAsset(createdGuid));
     REQUIRE(created != nullptr);
     const auto& tri = created->getTriangulation();
     CHECK(tri.vertices.size() > 0);

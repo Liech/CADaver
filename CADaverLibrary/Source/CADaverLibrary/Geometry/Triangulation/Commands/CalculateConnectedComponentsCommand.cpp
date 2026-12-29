@@ -7,6 +7,7 @@
 #include "Core/Database/Project.h"
 #include "Geometry/Triangulation/Attributes/FaceValuesResource.h"
 #include "Geometry/Triangulation/TriangulationAsset.h"
+#include <stdexcept>
 
 CalculateConnectedComponentsCommand::CalculateConnectedComponentsCommand() {}
 
@@ -56,20 +57,20 @@ void CalculateConnectedComponentsCommand::setInput(const Polyglot::Node& node)
     name            = node["name"].asString();
 }
 
-Polyglot::Node CalculateConnectedComponentsCommand::execute(Database& database)
+void CalculateConnectedComponentsCommand::execute(Database& database)
 {
     CADacomb::ProgressBar bar(2, "Calculating connected components");
 
     auto asset = database.getProject().getAsset(assetGuid);
     if (!asset)
     {
-        return createErrorResponse("AssetNotFound", "Asset not found: " + assetGuid.toString());
+        throw std::runtime_error(std::string("AssetNotFound") + ": " + ("Asset not found: " + assetGuid.toString()));
     }
 
     auto triAsset = std::dynamic_pointer_cast<TriangulationAsset>(asset);
     if (!triAsset)
     {
-        return createErrorResponse("IncompatibleAsset", "Asset is not a Triangulation asset: " + assetGuid.toString());
+        throw std::runtime_error(std::string("IncompatibleAsset") + ": " + ("Asset is not a Triangulation asset: " + assetGuid.toString()));
     }
 
     const CADacomb::Triangulation&   tri          = triAsset->getTriangulation();
@@ -77,7 +78,7 @@ Polyglot::Node CalculateConnectedComponentsCommand::execute(Database& database)
     std::vector<std::vector<size_t>> patches      = CADacomb::Clustering::cluster(tri, [](size_t, size_t, const CADacomb::Triangulation&) { return true; });
     if (bar.isCanceled())
     {
-        return createErrorResponse("Canceled", "Connected components calculation was canceled");
+        throw std::runtime_error(std::string("Canceled") + ": " + ("Connected components calculation was canceled"));
     }
     bar.addProgress(1);
 
@@ -91,7 +92,7 @@ Polyglot::Node CalculateConnectedComponentsCommand::execute(Database& database)
         {
             if (assignBar.isCanceled())
             {
-                return createErrorResponse("Canceled", "Connected components calculation was canceled");
+                throw std::runtime_error(std::string("Canceled") + ": " + ("Connected components calculation was canceled"));
             }
             values.push_back({
               {   "cluster",                 patchIdx },
@@ -126,10 +127,7 @@ Polyglot::Node CalculateConnectedComponentsCommand::execute(Database& database)
 
     CADacomb::GUID compGuid = addedResource->getId();
 
-    return createResponse({
-      {  "componentGuid", compGuid.toString() },
-      { "componentCount",      patches.size() }
-    });
+    return;
 }
 
 bool CalculateConnectedComponentsCommand::isUndoable() const
@@ -187,19 +185,17 @@ TEST_CASE("CalculateConnectedComponentsCommand/FindsDisconnectedTrianglesAndSele
     triAsset->setTriangulation(std::move(tri));
     database.getProject().addAsset(triAsset);
 
+    CADacomb::GUID                      compGuid = CADacomb::GUID::random();
     CalculateConnectedComponentsCommand cmd;
     cmd.setInput(Polyglot::Node({
-      {       "assetGuid",        triAsset->getId().toString() },
-      { "resultAssetGuid", CADacomb::GUID::random().toString() },
-      {            "name",                                  "" }
+      {       "assetGuid", triAsset->getId().toString() },
+      { "resultAssetGuid",          compGuid.toString() },
+      {            "name",                           "" }
     }));
 
-    nlohmann::json res = cmd.execute(database).toJson();
-    CHECK(res.at("type").get<std::string>() == "CalculateConnectedComponents");
-    CHECK(res.at("componentCount").get<size_t>() == 2);
+    REQUIRE_NOTHROW(cmd.execute(database));
 
-    CADacomb::GUID compGuid(res.at("componentGuid").get<std::string>());
-    auto           comp = std::dynamic_pointer_cast<FaceValuesResource>(database.getProject().getLinkedAsset(triAsset->getId(), "FaceValues"));
+    auto comp = std::dynamic_pointer_cast<FaceValuesResource>(database.getProject().getLinkedAsset(triAsset->getId(), "FaceValues"));
     REQUIRE(comp != nullptr);
     CHECK(comp->getId() == compGuid);
     CHECK(comp->getValues().size() == 2);
@@ -227,8 +223,6 @@ TEST_CASE("CalculateConnectedComponentsCommand/RejectsNonTriangulationAsset")
       {            "name",                                  "" }
     }));
 
-    nlohmann::json res = cmd.execute(database).toJson();
-    CHECK(res.at("type").get<std::string>() == "Error");
-    CHECK(res.at("errorType").get<std::string>() == "IncompatibleAsset");
+    CHECK_THROWS_AS(cmd.execute(database), std::runtime_error);
 }
 #endif

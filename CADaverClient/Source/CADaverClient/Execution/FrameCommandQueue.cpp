@@ -137,15 +137,14 @@ TEST_CASE("FrameCommandQueue/MergesConsecutiveCommandsWithSameMergeGuid")
     FrameCommandQueue queue;
     std::string       mergeGuid = CADacomb::GUID::random().toString();
 
-    Polyglot::Node numRes = gatedDatabase.execute({
-      {      "type",              "CreateConstantNumber" },
-      {   "version",                                   1 },
-      { "assetGuid", CADacomb::GUID::random().toString() },
-      {      "name",                           "SliderX" },
-      {     "value",                                 1.0 }
-    });
-    REQUIRE(numRes["type"].asString() == "CreateConstantNumber");
-    std::string numGuid = numRes["asset"].asString();
+    std::string numGuid = CADacomb::GUID::random().toString();
+    REQUIRE_NOTHROW(gatedDatabase.execute({
+      {      "type", "CreateConstantNumber" },
+      {   "version",                      1 },
+      { "assetGuid",                numGuid },
+      {      "name",              "SliderX" },
+      {     "value",                    1.0 }
+    }));
 
     queue.enqueue({
       {      "type", "UpdateConstantNumber" },

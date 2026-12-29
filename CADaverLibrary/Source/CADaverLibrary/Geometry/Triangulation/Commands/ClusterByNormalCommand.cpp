@@ -70,7 +70,7 @@ void ClusterByNormalCommand::setInput(const Polyglot::Node& node)
     componentName           = node["name"].asString();
 }
 
-Polyglot::Node ClusterByNormalCommand::execute(Database& database)
+void ClusterByNormalCommand::execute(Database& database)
 {
     CADacomb::ProgressBar bar(2, "Clustering faces by normal");
 
@@ -78,13 +78,13 @@ Polyglot::Node ClusterByNormalCommand::execute(Database& database)
     std::shared_ptr<Asset> asset   = project.getAsset(assetGuid);
     if (!asset)
     {
-        return createErrorResponse("AssetNotFound", "Asset not found: " + assetGuid.toString());
+        throw std::runtime_error(std::string("AssetNotFound") + ": " + ("Asset not found: " + assetGuid.toString()));
     }
 
     std::shared_ptr<TriangulationAsset> triAsset = std::dynamic_pointer_cast<TriangulationAsset>(asset);
     if (!triAsset)
     {
-        return createErrorResponse("InvalidAssetType", "Asset is not a TriangulationAsset: " + assetGuid.toString());
+        throw std::runtime_error(std::string("InvalidAssetType") + ": " + ("Asset is not a TriangulationAsset: " + assetGuid.toString()));
     }
 
     const CADacomb::Triangulation& tri                  = triAsset->getTriangulation();
@@ -141,12 +141,12 @@ Polyglot::Node ClusterByNormalCommand::execute(Database& database)
     }
     catch (const std::runtime_error& error)
     {
-        return createErrorResponse("UnhealthyMesh", error.what());
+        throw std::runtime_error(std::string("UnhealthyMesh") + ": " + (error.what()));
     }
 
     if (bar.isCanceled())
     {
-        return createErrorResponse("Canceled", "Normal clustering was canceled");
+        throw std::runtime_error(std::string("Canceled") + ": " + ("Normal clustering was canceled"));
     }
     bar.addProgress(1);
 
@@ -160,7 +160,7 @@ Polyglot::Node ClusterByNormalCommand::execute(Database& database)
         {
             if (assignBar.isCanceled())
             {
-                return createErrorResponse("Canceled", "Normal clustering was canceled");
+                throw std::runtime_error(std::string("Canceled") + ": " + ("Normal clustering was canceled"));
             }
             values.push_back({
               {   "cluster",                  static_cast<int>(i) },
@@ -198,11 +198,7 @@ Polyglot::Node ClusterByNormalCommand::execute(Database& database)
     project.addAsset(addedResource);
     project.linkResource(assetGuid, addedResourceGuid, "FaceValues");
 
-    return createResponse({
-      {     "assetGuid",              assetGuid.toString() },
-      { "componentGuid",      addedResourceGuid.toString() },
-      {  "clusterCount", static_cast<int>(clusters.size()) }
-    });
+    return;
 }
 
 bool ClusterByNormalCommand::isUndoable() const
@@ -264,10 +260,10 @@ TEST_CASE("ClusterByNormalCommand/SplitsPerpendicularFaces")
     };
     cmd.setInput(input);
 
-    nlohmann::json result = cmd.execute(db).toJson();
-    CHECK(result["type"] == "ClusterByNormal");
-    CHECK(result["clusterCount"] == 2);
-    CHECK(db.getProject().getLinkedAsset(triAsset->getId(), "FaceValues") != nullptr);
+    REQUIRE_NOTHROW(cmd.execute(db));
+    auto faceValues = std::dynamic_pointer_cast<FaceValuesResource>(db.getProject().getLinkedAsset(triAsset->getId(), "FaceValues"));
+    REQUIRE(faceValues != nullptr);
+    CHECK(faceValues->getValues().size() == 2);
 
     cmd.undo(db);
     CHECK(db.getProject().getLinkedAsset(triAsset->getId(), "FaceValues") == nullptr);
@@ -323,9 +319,10 @@ TEST_CASE("ClusterByNormalCommand/WithoutHolesSplitsHoledMesh")
     };
     cmd.setInput(input);
 
-    nlohmann::json result = cmd.execute(db).toJson();
-    CHECK(result["type"] == "ClusterByNormal");
-    CHECK(result["clusterCount"].get<int>() >= 2);
+    REQUIRE_NOTHROW(cmd.execute(db));
+    auto faceValues = std::dynamic_pointer_cast<FaceValuesResource>(db.getProject().getLinkedAsset(triAsset->getId(), "FaceValues"));
+    REQUIRE(faceValues != nullptr);
+    CHECK(faceValues->getValues().size() >= 2);
 }
 
 TEST_CASE("ClusterByNormalCommand/OverallThresholdSplitsGentleCurve")
@@ -356,52 +353,61 @@ TEST_CASE("ClusterByNormalCommand/OverallThresholdSplitsGentleCurve")
     triAsset->setName("CurvedRibbon");
     db.getProject().addAsset(triAsset);
 
+    CADacomb::GUID         neighborGuid = CADacomb::GUID::random();
     ClusterByNormalCommand neighborOnlyCmd;
     neighborOnlyCmd.setInput({
-      {                    "type",                   "ClusterByNormal" },
-      {                 "version",                                   1 },
-      {               "assetGuid",        triAsset->getId().toString() },
-      {         "resultAssetGuid", CADacomb::GUID::random().toString() },
-      { "neighborThresholdActive",                                true },
-      {       "neighborThreshold",                                25.0 },
-      {  "overallThresholdActive",                               false },
-      {        "overallThreshold",                                45.0 },
-      {            "withoutHoles",                               false },
-      {                    "name",                   "Normal Clusters" }
+      {                    "type",            "ClusterByNormal" },
+      {                 "version",                            1 },
+      {               "assetGuid", triAsset->getId().toString() },
+      {         "resultAssetGuid",      neighborGuid.toString() },
+      { "neighborThresholdActive",                         true },
+      {       "neighborThreshold",                         25.0 },
+      {  "overallThresholdActive",                        false },
+      {        "overallThreshold",                         45.0 },
+      {            "withoutHoles",                        false },
+      {                    "name",            "Normal Clusters" }
     });
-    nlohmann::json neighborOnlyResult = neighborOnlyCmd.execute(db).toJson();
-    CHECK(neighborOnlyResult["clusterCount"] == 1);
+    REQUIRE_NOTHROW(neighborOnlyCmd.execute(db));
+    auto neighborResult = std::dynamic_pointer_cast<FaceValuesResource>(db.getProject().getAsset(neighborGuid));
+    REQUIRE(neighborResult != nullptr);
+    CHECK(neighborResult->getValues().size() == 1);
 
+    CADacomb::GUID         twoStepGuid = CADacomb::GUID::random();
     ClusterByNormalCommand twoStepCmd;
     twoStepCmd.setInput({
-      {                    "type",                   "ClusterByNormal" },
-      {                 "version",                                   1 },
-      {               "assetGuid",        triAsset->getId().toString() },
-      {         "resultAssetGuid", CADacomb::GUID::random().toString() },
-      { "neighborThresholdActive",                                true },
-      {       "neighborThreshold",                                25.0 },
-      {  "overallThresholdActive",                                true },
-      {        "overallThreshold",                                30.0 },
-      {            "withoutHoles",                               false },
-      {                    "name",                   "Normal Clusters" }
+      {                    "type",            "ClusterByNormal" },
+      {                 "version",                            1 },
+      {               "assetGuid", triAsset->getId().toString() },
+      {         "resultAssetGuid",       twoStepGuid.toString() },
+      { "neighborThresholdActive",                         true },
+      {       "neighborThreshold",                         25.0 },
+      {  "overallThresholdActive",                         true },
+      {        "overallThreshold",                         30.0 },
+      {            "withoutHoles",                        false },
+      {                    "name",            "Normal Clusters" }
     });
-    nlohmann::json twoStepResult = twoStepCmd.execute(db).toJson();
-    CHECK(twoStepResult["clusterCount"] == 2);
+    REQUIRE_NOTHROW(twoStepCmd.execute(db));
+    auto twoStepResult = std::dynamic_pointer_cast<FaceValuesResource>(db.getProject().getAsset(twoStepGuid));
+    REQUIRE(twoStepResult != nullptr);
+    CHECK(twoStepResult->getValues().size() == 2);
 
+    CADacomb::GUID         disabledGuid = CADacomb::GUID::random();
     ClusterByNormalCommand disabledCmd;
     disabledCmd.setInput({
-      {                    "type",                   "ClusterByNormal" },
-      {                 "version",                                   1 },
-      {               "assetGuid",        triAsset->getId().toString() },
-      {         "resultAssetGuid", CADacomb::GUID::random().toString() },
-      { "neighborThresholdActive",                               false },
-      {       "neighborThreshold",                                 1.0 },
-      {  "overallThresholdActive",                               false },
-      {        "overallThreshold",                                 1.0 },
-      {            "withoutHoles",                               false },
-      {                    "name",                   "Normal Clusters" }
+      {                    "type",            "ClusterByNormal" },
+      {                 "version",                            1 },
+      {               "assetGuid", triAsset->getId().toString() },
+      {         "resultAssetGuid",      disabledGuid.toString() },
+      { "neighborThresholdActive",                        false },
+      {       "neighborThreshold",                          1.0 },
+      {  "overallThresholdActive",                        false },
+      {        "overallThreshold",                          1.0 },
+      {            "withoutHoles",                        false },
+      {                    "name",            "Normal Clusters" }
     });
-    nlohmann::json disabledResult = disabledCmd.execute(db).toJson();
-    CHECK(disabledResult["clusterCount"] == 1);
+    REQUIRE_NOTHROW(disabledCmd.execute(db));
+    auto disabledResult = std::dynamic_pointer_cast<FaceValuesResource>(db.getProject().getAsset(disabledGuid));
+    REQUIRE(disabledResult != nullptr);
+    CHECK(disabledResult->getValues().size() == 1);
 }
 #endif

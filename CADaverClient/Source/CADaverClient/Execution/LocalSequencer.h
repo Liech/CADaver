@@ -20,12 +20,12 @@ class LocalSequencer : public CommandSequencer
     virtual const CADacomb::GUID& getLocalClientId() const override;
     virtual uint64_t              getLastSequenceNumber() const override;
     virtual SequencedCommand      submit(const Polyglot::Node& command) override;
-    virtual Polyglot::Node        submitAndExecute(const Polyglot::Node& command) override;
+    virtual void                  submitAndExecute(const Polyglot::Node& command) override;
     virtual void                  wait() override;
     virtual void                  setCommandObserver(std::function<void(const SequencedCommand&)> observer) override;
 
-    void           setWaitCallback(std::function<void()> callback);
-    Polyglot::Node executeSequenced(const SequencedCommand& sequenced);
+    void setWaitCallback(std::function<void()> callback);
+    void executeSequenced(const SequencedCommand& sequenced);
 
   private:
     GatedDatabase&                               gatedDatabase;

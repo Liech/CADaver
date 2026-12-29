@@ -29,25 +29,21 @@ std::string BoxRegionMenuEntry::getDescription() const
 
 void BoxRegionMenuEntry::click()
 {
-    nlohmann::json res = gatedDatabase
-                           .execute({
-                             {      "type",                               "CreateBoxRegion" },
-                             {   "version",                                               1 },
-                             { "assetGuid",             CADacomb::GUID::random().toString() },
-                             {      "name",                                     "BoxRegion" },
-                             {       "min", std::vector<Polyglot::Node>{ -1.0, -1.0, -1.0 } },
-                             {       "max",    std::vector<Polyglot::Node>{ 1.0, 1.0, 1.0 } }
-    })
-                           .toJson();
+    CADacomb::GUID newGuid = CADacomb::GUID::random();
+    gatedDatabase.execute({
+      {      "type",                               "CreateBoxRegion" },
+      {   "version",                                               1 },
+      { "assetGuid",                              newGuid.toString() },
+      {      "name",                                     "BoxRegion" },
+      {       "min", std::vector<Polyglot::Node>{ -1.0, -1.0, -1.0 } },
+      {       "max",    std::vector<Polyglot::Node>{ 1.0, 1.0, 1.0 } }
+    });
 
     windows.open("BoxRegionEdit");
-    if (res.value("type", std::string()) == "CreateBoxRegion" && res.contains("asset"))
+    auto editWindow = std::dynamic_pointer_cast<BoxRegionEditWindow>(windows.get("BoxRegionEdit"));
+    if (editWindow)
     {
-        auto editWindow = std::dynamic_pointer_cast<BoxRegionEditWindow>(windows.get("BoxRegionEdit"));
-        if (editWindow)
-        {
-            editWindow->setTarget(CADacomb::GUID(res.at("asset").get<std::string>()));
-        }
+        editWindow->setTarget(newGuid);
     }
 }
 

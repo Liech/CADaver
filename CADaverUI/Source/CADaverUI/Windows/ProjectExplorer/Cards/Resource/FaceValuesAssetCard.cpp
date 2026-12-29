@@ -12,10 +12,11 @@
 #include "Windows/ProjectExplorer/CardTextFormatter.h"
 #include "Windows/Windows.h"
 #include <cstdio>
-
 #include <imgui.h>
 #include <memory>
 #include <nlohmann/json.hpp>
+#include <set>
+#include <vector>
 
 FaceValuesAssetCard::FaceValuesAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase)
   : AssetCard(assetGuid, gatedDatabase)
@@ -67,13 +68,39 @@ void FaceValuesAssetCard::renderContextMenuItems(GatedDatabase& gatedDatabase, W
 
     if (ImGui::MenuItem("Split Clusters to Assets"))
     {
-        gatedDatabase.executeAsync({
-          {          "type",        "SplitClustersToAssets" },
-          {       "version",                              1 },
-          {     "assetGuid", parentTriangulation.toString() },
-          { "componentGuid",             getId().toString() },
-          {  "deleteOrigin",                          false }
-        });
+        size_t clusterCount = 0;
+        {
+            const ProjectReadView*           view = windows.getReadView();
+            std::unique_ptr<ProjectReadView> owned;
+            if (!view)
+            {
+                owned = gatedDatabase.getReadView();
+                view  = owned.get();
+            }
+            const auto* faceValues = view ? dynamic_cast<const FaceValuesResource*>(view->tryGetAsset(getId())) : nullptr;
+            if (faceValues)
+            {
+                std::set<uint32_t> uniqueClusters(faceValues->getFaceValueIndices().begin(), faceValues->getFaceValueIndices().end());
+                clusterCount = uniqueClusters.size();
+            }
+        }
+        if (clusterCount > 0)
+        {
+            std::vector<Polyglot::Node> resultGuids;
+            resultGuids.reserve(clusterCount);
+            for (size_t i = 0; i < clusterCount; i++)
+            {
+                resultGuids.push_back(Polyglot::Node(CADacomb::GUID::random().toString()));
+            }
+            gatedDatabase.executeAsync({
+              {             "type",        "SplitClustersToAssets" },
+              {          "version",                              1 },
+              {        "assetGuid", parentTriangulation.toString() },
+              {    "componentGuid",             getId().toString() },
+              { "resultAssetGuids",                    resultGuids },
+              {     "deleteOrigin",                          false }
+            });
+        }
     }
 
     ImGui::Separator();

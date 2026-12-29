@@ -52,7 +52,7 @@ void CreateTextNoteCommand::setInput(const Polyglot::Node& input)
     parent    = CADacomb::GUID(input["parent"].asString());
 }
 
-Polyglot::Node CreateTextNoteCommand::execute(Database& database)
+void CreateTextNoteCommand::execute(Database& database)
 {
     createdAsset = std::make_shared<TextNoteAsset>(text);
     createdAsset->setId(assetGuid);
@@ -60,9 +60,7 @@ Polyglot::Node CreateTextNoteCommand::execute(Database& database)
     database.getProject().addAsset(createdAsset);
     attachToParent(database);
 
-    return createResponse({
-      { "asset", createdAsset->getId().toString() }
-    });
+    return;
 }
 
 bool CreateTextNoteCommand::isUndoable() const
@@ -161,17 +159,16 @@ TEST_CASE("CreateTextNoteCommand/CreatesAttachedToParentAndSupportsUndoRedo")
     triAsset->setName("Part");
     database.getProject().addAsset(triAsset);
 
+    CADacomb::GUID        noteId = CADacomb::GUID::random();
     CreateTextNoteCommand cmd;
     cmd.setInput(Polyglot::Node({
-      { "assetGuid", CADacomb::GUID::random().toString() },
-      {      "name",                             "Note1" },
-      {      "text",                        "Check edge" },
-      {    "parent",        triAsset->getId().toString() }
+      { "assetGuid",            noteId.toString() },
+      {      "name",                      "Note1" },
+      {      "text",                 "Check edge" },
+      {    "parent", triAsset->getId().toString() }
     }));
 
-    nlohmann::json res = cmd.execute(database).toJson();
-    REQUIRE(res.at("type").get<std::string>() == "CreateTextNote");
-    CADacomb::GUID noteId(res.at("asset").get<std::string>());
+    REQUIRE_NOTHROW(cmd.execute(database));
     REQUIRE(database.getProject().hasAsset(noteId));
 
     auto graph            = database.getProject().getSceneGraph().lock();

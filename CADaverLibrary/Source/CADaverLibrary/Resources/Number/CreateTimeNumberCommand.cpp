@@ -43,16 +43,14 @@ void CreateTimeNumberCommand::setInput(const Polyglot::Node& input)
     name      = input["name"].asString();
 }
 
-Polyglot::Node CreateTimeNumberCommand::execute(Database& database)
+void CreateTimeNumberCommand::execute(Database& database)
 {
     createdAsset = std::make_shared<TimeNumberAsset>();
     createdAsset->setId(assetGuid);
     createdAsset->setName(name);
     database.getProject().addAsset(createdAsset);
 
-    return createResponse({
-      { "asset", createdAsset->getId().toString() }
-    });
+    return;
 }
 
 bool CreateTimeNumberCommand::isUndoable() const
@@ -87,15 +85,14 @@ size_t CreateTimeNumberCommand::getUndoSize() const
 TEST_CASE("CreateTimeNumberCommand/CreatesAndSupportsUndoRedo")
 {
     Database                database;
+    CADacomb::GUID          assetId = CADacomb::GUID::random();
     CreateTimeNumberCommand cmd;
     cmd.setInput(Polyglot::Node({
-      { "assetGuid", CADacomb::GUID::random().toString() },
-      {      "name",                              "time" }
+      { "assetGuid", assetId.toString() },
+      {      "name",             "time" }
     }));
 
-    nlohmann::json res = cmd.execute(database).toJson();
-    REQUIRE(res.at("type").get<std::string>() == "CreateTimeNumber");
-    CADacomb::GUID assetId(res.at("asset").get<std::string>());
+    REQUIRE_NOTHROW(cmd.execute(database));
     REQUIRE(database.getProject().hasAsset(assetId));
 
     auto asset = std::dynamic_pointer_cast<TimeNumberAsset>(database.getProject().getAsset(assetId));

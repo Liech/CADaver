@@ -24,8 +24,9 @@ class CalculateConnectedComponentsWindow : public Window
   private:
     void executeCalculate();
 
-    AssetComboBox               assetComboBox;
-    bool                        splitIntoAssets = false;
-    std::future<Polyglot::Node> pendingFuture;
-    CADacomb::GUID              pendingAssetGuid;
+    AssetComboBox     assetComboBox;
+    bool              splitIntoAssets = false;
+    std::future<void> pendingFuture;
+    CADacomb::GUID    pendingAssetGuid;
+    CADacomb::GUID    pendingComponentGuid;
 };

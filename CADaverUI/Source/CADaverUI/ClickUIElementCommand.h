@@ -15,8 +15,8 @@ class ClickUIElementCommand : public Command
     virtual int         getVersion() const override;
     virtual std::string getDescription() const override;
 
-    virtual void           setInput(const Polyglot::Node& node) override;
-    virtual Polyglot::Node execute(Database& database) override;
+    virtual void setInput(const Polyglot::Node& node) override;
+    virtual void execute(Database& database) override;
 
     const std::string& getTarget() const;
 

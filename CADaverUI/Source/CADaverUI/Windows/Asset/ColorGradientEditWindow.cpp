@@ -114,29 +114,23 @@ void ColorGradientEditWindow::commitColorGradient()
 
 void ColorGradientEditWindow::createDefaultColorGradient()
 {
-    deferCommand(
-      {
-        {          "type",                                                                                                 "CreateColorGradient"                          },
-        {       "version",                                                                                                                                               1 },
-        {          "name",                                                                                                                                 "ColorGradient" },
-        { "interpolation",                                                                                                                                        "Linear" },
-        {    "colorSpace",                                                                                                                                         "Oklab" },
-        {         "stops",
-         std::vector<Polyglot::Node>{ Polyglot::Node({ { "position", 0.0 }, { "color", Polyglot::Node(CADacomb::Interpolation::Color::fromHex("#1E3A8A").toJson()) } }),
-         Polyglot::Node({ { "position", 0.5 }, { "color", Polyglot::Node(CADacomb::Interpolation::Color::fromHex("#10B981").toJson()) } }),
-         Polyglot::Node({ { "position", 1.0 }, { "color", Polyglot::Node(CADacomb::Interpolation::Color::fromHex("#F59E0B").toJson()) } }) }                              }
-    },
-      [this](const Polyglot::Node& result)
-      {
-          nlohmann::json res = result.toJson();
-          if (res.value("type", std::string()) == "CreateColorGradient" && res.contains("asset"))
-          {
-              currentAssetGuid  = CADacomb::GUID(res.at("asset").get<std::string>());
-              cachedRevision    = std::numeric_limits<size_t>::max();
-              selectedStopIndex = 0;
-              needsSync         = true;
-          }
-      });
+    CADacomb::GUID newGuid = CADacomb::GUID::random();
+    enqueueCommand({
+      {          "type",                                                                                                   "CreateColorGradient"                        },
+      {       "version",                                                                                                                                               1 },
+      {     "assetGuid",                                                                                                                              newGuid.toString() },
+      {          "name",                                                                                                                                 "ColorGradient" },
+      { "interpolation",                                                                                                                                        "Linear" },
+      {    "colorSpace",                                                                                                                                         "Oklab" },
+      {         "stops",
+       std::vector<Polyglot::Node>{ Polyglot::Node({ { "position", 0.0 }, { "color", Polyglot::Node(CADacomb::Interpolation::Color::fromHex("#1E3A8A").toJson()) } }),
+       Polyglot::Node({ { "position", 0.5 }, { "color", Polyglot::Node(CADacomb::Interpolation::Color::fromHex("#10B981").toJson()) } }),
+       Polyglot::Node({ { "position", 1.0 }, { "color", Polyglot::Node(CADacomb::Interpolation::Color::fromHex("#F59E0B").toJson()) } }) }                              }
+    });
+    currentAssetGuid  = newGuid;
+    cachedRevision    = std::numeric_limits<size_t>::max();
+    selectedStopIndex = 0;
+    needsSync         = true;
 }
 
 void ColorGradientEditWindow::replaceStop(size_t index, double newPosition, const CADacomb::Interpolation::Color& newColor)

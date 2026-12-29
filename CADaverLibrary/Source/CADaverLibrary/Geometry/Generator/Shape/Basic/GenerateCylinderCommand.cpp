@@ -53,7 +53,7 @@ void GenerateCylinderCommand::setInput(const Polyglot::Node& node)
     height    = static_cast<float>(node["height"].asDouble());
 }
 
-Polyglot::Node GenerateCylinderCommand::execute(Database& database)
+void GenerateCylinderCommand::execute(Database& database)
 {
     CADacomb::ProgressBar                    bar(2, "Generating " + getType());
     std::unique_ptr<CADacomb::Triangulation> tri = std::make_unique<CADacomb::Triangulation>(CADacomb::BaseShapeGenerator::cylinder(segments, height, radius));
@@ -68,9 +68,7 @@ Polyglot::Node GenerateCylinderCommand::execute(Database& database)
     createdAsset = triAsset;
     bar.addProgress(1);
 
-    return createResponse({
-      { "assetGuid", triAsset->getId().toString() }
-    });
+    return;
 }
 
 bool GenerateCylinderCommand::isUndoable() const

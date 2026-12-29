@@ -2,6 +2,7 @@
 
 #include "Core/Database/Database.h"
 #include "Physics/RigidBody/RigidBodyAsset.h"
+#include <stdexcept>
 
 UpdateRigidBodyCommand::UpdateRigidBodyCommand() {}
 
@@ -42,19 +43,19 @@ void UpdateRigidBodyCommand::setInput(const Polyglot::Node& input)
     newIsStatic = input["isStatic"].asBool();
 }
 
-Polyglot::Node UpdateRigidBodyCommand::execute(Database& database)
+void UpdateRigidBodyCommand::execute(Database& database)
 {
     std::shared_ptr<RigidBodyAsset> body = std::dynamic_pointer_cast<RigidBodyAsset>(database.getProject().getAsset(asset));
     if (!body)
     {
-        return createErrorResponse("AssetNotFound", "RigidBodyAsset not found: " + asset.toString());
+        throw std::runtime_error(std::string("AssetNotFound") + ": " + ("RigidBodyAsset not found: " + asset.toString()));
     }
 
     previousIsStatic = body->isStatic();
     body->setStatic(newIsStatic);
     executed = true;
 
-    return createResponse();
+    return;
 }
 
 bool UpdateRigidBodyCommand::isUndoable() const

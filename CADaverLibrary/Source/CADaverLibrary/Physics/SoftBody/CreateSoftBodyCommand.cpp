@@ -70,7 +70,7 @@ void CreateSoftBodyCommand::setInput(const Polyglot::Node& input)
     target             = CADacomb::GUID(input["target"].asString());
 }
 
-Polyglot::Node CreateSoftBodyCommand::execute(Database& database)
+void CreateSoftBodyCommand::execute(Database& database)
 {
     createdAsset = std::make_shared<SoftBodyResource>(mode, mass, pressure, edgeCompliance, bendCompliance, volumeCompliance, internalResolution, damping, friction, restitution, solverIterations);
     createdAsset->setId(assetGuid);
@@ -78,9 +78,7 @@ Polyglot::Node CreateSoftBodyCommand::execute(Database& database)
     database.getProject().addAsset(createdAsset);
     linkToTarget(database);
 
-    return createResponse({
-      { "asset", createdAsset->getId().toString() }
-    });
+    return;
 }
 
 bool CreateSoftBodyCommand::isUndoable() const

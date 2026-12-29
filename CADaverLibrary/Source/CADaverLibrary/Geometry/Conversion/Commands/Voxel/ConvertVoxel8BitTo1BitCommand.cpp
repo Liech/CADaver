@@ -4,6 +4,7 @@
 #include "Geometry/Conversion/AssetConverter.h"
 #include "Geometry/Voxel/VoxelAsset1Bit.h"
 #include "Geometry/Voxel/VoxelAsset8Bit.h"
+#include <stdexcept>
 
 ConvertVoxel8BitTo1BitCommand::ConvertVoxel8BitTo1BitCommand() {}
 
@@ -54,24 +55,24 @@ void ConvertVoxel8BitTo1BitCommand::setInput(const Polyglot::Node& node)
     deleteOrigin    = node["deleteOrigin"].asBool();
 }
 
-Polyglot::Node ConvertVoxel8BitTo1BitCommand::execute(Database& database)
+void ConvertVoxel8BitTo1BitCommand::execute(Database& database)
 {
     auto baseAsset = database.getProject().getAsset(assetGuid);
     if (!baseAsset)
     {
-        return createErrorResponse("AssetNotFound", "Asset not found: " + assetGuid.toString());
+        throw std::runtime_error(std::string("AssetNotFound") + ": " + ("Asset not found: " + assetGuid.toString()));
     }
 
     auto voxelAsset = std::dynamic_pointer_cast<VoxelAsset8Bit>(baseAsset);
     if (!voxelAsset)
     {
-        return createErrorResponse("InvalidAssetType", "Asset is not a VoxelAsset8Bit: " + assetGuid.toString());
+        throw std::runtime_error(std::string("InvalidAssetType") + ": " + ("Asset is not a VoxelAsset8Bit: " + assetGuid.toString()));
     }
 
     auto resultAsset = AssetConverter::voxel8BitTo1Bit(*voxelAsset);
     if (!resultAsset)
     {
-        return createErrorResponse("ConversionFailed", "Failed to convert VoxelAsset8Bit to VoxelAsset1Bit: " + voxelAsset->getName());
+        throw std::runtime_error(std::string("ConversionFailed") + ": " + ("Failed to convert VoxelAsset8Bit to VoxelAsset1Bit: " + voxelAsset->getName()));
     }
 
     resultAsset->setId(resultAssetGuid);
@@ -86,11 +87,7 @@ Polyglot::Node ConvertVoxel8BitTo1BitCommand::execute(Database& database)
         database.getProject().removeAsset(originAsset->getId());
     }
 
-    return createResponse({
-      { "assetGuid", resultAsset->getId().toString() },
-      { "assetType",          resultAsset->getType() },
-      {      "name",          resultAsset->getName() }
-    });
+    return;
 }
 
 bool ConvertVoxel8BitTo1BitCommand::isUndoable() const
@@ -154,20 +151,19 @@ TEST_CASE("ConvertVoxel8BitTo1BitCommand/ConvertsAndSupportsUndoRedo")
     voxel8->setAABB(CADacomb::AABB3(glm::dvec3(0.0), glm::dvec3(4.0)));
     database.getProject().addAsset(voxel8);
 
+    CADacomb::GUID                createdGuid = CADacomb::GUID::random();
     ConvertVoxel8BitTo1BitCommand cmd;
     cmd.setInput(Polyglot::Node({
-      {       "assetGuid",          voxel8->getId().toString() },
-      { "resultAssetGuid", CADacomb::GUID::random().toString() },
-      {    "deleteOrigin",                               false }
+      {       "assetGuid", voxel8->getId().toString() },
+      { "resultAssetGuid",     createdGuid.toString() },
+      {    "deleteOrigin",                      false }
     }));
 
-    Polyglot::Node res = cmd.execute(database);
-    REQUIRE(res["type"].asString() == "ConvertVoxel8BitTo1Bit");
-    CHECK(res["assetType"].asString() == "Voxel1Bit");
+    REQUIRE_NOTHROW(cmd.execute(database));
 
-    CADacomb::GUID createdGuid(res["assetGuid"].asString());
-    auto           created = std::dynamic_pointer_cast<VoxelAsset1Bit>(database.getProject().getAsset(createdGuid));
+    auto created = std::dynamic_pointer_cast<VoxelAsset1Bit>(database.getProject().getAsset(createdGuid));
     REQUIRE(created != nullptr);
+    CHECK(created->getType() == "Voxel1Bit");
     CHECK(created->getDimension() == 4u);
     CHECK(created->getSVO().getVoxel(glm::ivec3(1, 2, 3)));
     CHECK_FALSE(created->getSVO().getVoxel(glm::ivec3(0, 0, 0)));

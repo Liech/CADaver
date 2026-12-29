@@ -52,7 +52,7 @@ void CreateJointCommand::setInput(const Polyglot::Node& input)
     parent    = CADacomb::GUID(input["parent"].asString());
 }
 
-Polyglot::Node CreateJointCommand::execute(Database& database)
+void CreateJointCommand::execute(Database& database)
 {
     createdAsset = std::make_shared<JointAsset>(preset);
     createdAsset->setId(assetGuid);
@@ -61,9 +61,7 @@ Polyglot::Node CreateJointCommand::execute(Database& database)
     database.getProject().addAsset(createdAsset);
     attachToParent(database);
 
-    return createResponse({
-      { "asset", createdAsset->getId().toString() }
-    });
+    return;
 }
 
 bool CreateJointCommand::isUndoable() const

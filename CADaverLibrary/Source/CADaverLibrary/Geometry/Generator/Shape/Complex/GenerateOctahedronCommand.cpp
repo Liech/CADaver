@@ -47,7 +47,7 @@ void GenerateOctahedronCommand::setInput(const Polyglot::Node& node)
     radius    = static_cast<float>(node["radius"].asDouble());
 }
 
-Polyglot::Node GenerateOctahedronCommand::execute(Database& database)
+void GenerateOctahedronCommand::execute(Database& database)
 {
     CADacomb::ProgressBar                    bar(2, "Generating " + getType());
     std::unique_ptr<CADacomb::Triangulation> tri = std::make_unique<CADacomb::Triangulation>(CADacomb::BaseShapeGenerator::octahedron(radius));
@@ -62,9 +62,7 @@ Polyglot::Node GenerateOctahedronCommand::execute(Database& database)
     createdAsset = triAsset;
     bar.addProgress(1);
 
-    return createResponse({
-      { "assetGuid", triAsset->getId().toString() }
-    });
+    return;
 }
 
 bool GenerateOctahedronCommand::isUndoable() const

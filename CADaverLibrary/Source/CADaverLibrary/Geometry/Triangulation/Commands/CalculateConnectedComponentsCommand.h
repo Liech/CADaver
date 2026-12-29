@@ -21,8 +21,8 @@ class CalculateConnectedComponentsCommand : public Command
 
     std::vector<AssetAccessRequest> getRequiredAssets(const Database& database) const override;
 
-    void           setInput(const Polyglot::Node& node) override;
-    Polyglot::Node execute(Database& database) override;
+    void setInput(const Polyglot::Node& node) override;
+    void execute(Database& database) override;
 
     bool   isUndoable() const override;
     void   undo(Database& database) override;

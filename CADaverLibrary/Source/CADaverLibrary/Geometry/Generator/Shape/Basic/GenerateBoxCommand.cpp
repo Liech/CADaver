@@ -51,7 +51,7 @@ void GenerateBoxCommand::setInput(const Polyglot::Node& node)
     height    = static_cast<float>(node["height"].asDouble());
 }
 
-Polyglot::Node GenerateBoxCommand::execute(Database& database)
+void GenerateBoxCommand::execute(Database& database)
 {
     CADacomb::ProgressBar                    bar(2, "Generating " + getType());
     std::unique_ptr<CADacomb::Triangulation> tri = std::make_unique<CADacomb::Triangulation>(CADacomb::BaseShapeGenerator::box(width, depth, height));
@@ -66,9 +66,7 @@ Polyglot::Node GenerateBoxCommand::execute(Database& database)
     createdAsset = triAsset;
     bar.addProgress(1);
 
-    return createResponse({
-      { "assetGuid", triAsset->getId().toString() }
-    });
+    return;
 }
 
 bool GenerateBoxCommand::isUndoable() const

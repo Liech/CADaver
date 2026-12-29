@@ -4,6 +4,7 @@
 #include "CADacomb/Math/Formula/FormulaLuaEvaluator.h"
 #include "Core/Database/Database.h"
 #include "Geometry/Sdf/SdfAsset.h"
+#include <stdexcept>
 
 GenerateFunctionSdfCommand::GenerateFunctionSdfCommand() {}
 
@@ -47,13 +48,13 @@ void GenerateFunctionSdfCommand::setInput(const Polyglot::Node& node)
     formula   = CADacomb::Formula::fromJson(node["formula"].toJson());
 }
 
-Polyglot::Node GenerateFunctionSdfCommand::execute(Database& database)
+void GenerateFunctionSdfCommand::execute(Database& database)
 {
     CADacomb::FormulaLuaEvaluator evaluator;
     std::string                   error;
     if (!evaluator.compile(formula, error))
     {
-        return createErrorResponse("GenerationFailed", error.empty() ? "Failed to compile SDF formula" : error);
+        throw std::runtime_error(std::string("GenerationFailed") + ": " + (error.empty() ? "Failed to compile SDF formula" : error));
     }
 
     try
@@ -62,12 +63,12 @@ Polyglot::Node GenerateFunctionSdfCommand::execute(Database& database)
         std::vector<float> sample = evaluator.evaluate({ static_cast<float>(center.x), static_cast<float>(center.y), static_cast<float>(center.z) });
         if (sample.empty())
         {
-            return createErrorResponse("GenerationFailed", "SDF formula produced no output value");
+            throw std::runtime_error(std::string("GenerationFailed") + ": " + ("SDF formula produced no output value"));
         }
     }
     catch (const std::exception& e)
     {
-        return createErrorResponse("GenerationFailed", std::string("SDF formula evaluation failed: ") + e.what());
+        throw std::runtime_error(std::string("GenerationFailed") + ": " + (std::string("SDF formula evaluation failed: ") + e.what()));
     }
 
     auto sdfAsset = std::make_shared<SdfAsset>();
@@ -79,9 +80,7 @@ Polyglot::Node GenerateFunctionSdfCommand::execute(Database& database)
     database.getProject().addAsset(sdfAsset);
     createdAsset = sdfAsset;
 
-    return createResponse({
-      { "assetGuid", sdfAsset->getId().toString() }
-    });
+    return;
 }
 
 bool GenerateFunctionSdfCommand::isUndoable() const
@@ -130,21 +129,16 @@ TEST_CASE("GenerateFunctionSdfCommand/ExecuteFormulaAndUndoRedo")
     formula.setExpression("float3 p = float3(input[0], input[1], input[2]);\noutput[0] = length(p) - 0.5;");
 
     Database                   database;
+    CADacomb::GUID             guid = CADacomb::GUID::random();
     GenerateFunctionSdfCommand cmd;
     cmd.setInput({
-      {      "type",               "GenerateFunctionSdf" },
-      {   "version",                                   1 },
-      { "assetGuid", CADacomb::GUID::random().toString() },
-      { "assetName",                        "FormulaSdf" },
-      {   "formula",    Polyglot::Node(formula.toJson()) }
+      {      "type",            "GenerateFunctionSdf" },
+      {   "version",                                1 },
+      { "assetGuid",                  guid.toString() },
+      { "assetName",                     "FormulaSdf" },
+      {   "formula", Polyglot::Node(formula.toJson()) }
     });
-    nlohmann::json result = cmd.execute(database).toJson();
-
-    CHECK(result.at("type").get<std::string>() == "GenerateFunctionSdf");
-    std::string guidStr = result.at("assetGuid").get<std::string>();
-    CHECK_FALSE(guidStr.empty());
-
-    CADacomb::GUID guid(guidStr);
+    REQUIRE_NOTHROW(cmd.execute(database));
     REQUIRE(database.getProject().hasAsset(guid));
     CHECK(database.getProject().getAsset(guid)->getType() == "Sdf");
     CHECK(cmd.isUndoable());

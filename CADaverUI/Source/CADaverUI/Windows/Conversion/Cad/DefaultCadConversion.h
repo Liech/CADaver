@@ -23,8 +23,9 @@ class DefaultCadConversion : public std::enable_shared_from_this<DefaultCadConve
     void schedulePoll();
     void poll();
 
-    GatedDatabase*              gatedDatabase;
-    Defer*                      defer;
-    CADacomb::GUID              assetGuid;
-    std::future<Polyglot::Node> clusterFuture;
+    GatedDatabase*    gatedDatabase;
+    Defer*            defer;
+    CADacomb::GUID    assetGuid;
+    CADacomb::GUID    componentGuid;
+    std::future<void> clusterFuture;
 };

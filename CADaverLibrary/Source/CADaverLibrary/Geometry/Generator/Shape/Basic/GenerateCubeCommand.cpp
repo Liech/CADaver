@@ -46,7 +46,7 @@ void GenerateCubeCommand::setInput(const Polyglot::Node& node)
     assetName = node["assetName"].asString();
 }
 
-Polyglot::Node GenerateCubeCommand::execute(Database& database)
+void GenerateCubeCommand::execute(Database& database)
 {
     CADacomb::ProgressBar                    bar(2, "Generating " + getType());
     std::unique_ptr<CADacomb::Triangulation> tri = std::make_unique<CADacomb::Triangulation>(CADacomb::BaseShapeGenerator::cube());
@@ -61,9 +61,7 @@ Polyglot::Node GenerateCubeCommand::execute(Database& database)
     createdAsset = triAsset;
     bar.addProgress(1);
 
-    return createResponse({
-      { "assetGuid", triAsset->getId().toString() }
-    });
+    return;
 }
 
 bool GenerateCubeCommand::isUndoable() const

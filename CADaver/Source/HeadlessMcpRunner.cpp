@@ -60,21 +60,15 @@ int HeadlessMcpRunner::run(const CommandLineArgs& args)
           }
 
           ScriptBridge bridge;
+          engine->setVar("result", Polyglot::Node());
           bridge.execute(*engine, client, script);
 
-          nlohmann::json resultJson = nlohmann::json::object();
-          try
+          Polyglot::Node resultNode = engine->getVar("result");
+          if (!resultNode.isNull())
           {
-              Polyglot::Node resultNode = engine->getVar("result");
-              if (!resultNode.isNull())
-              {
-                  resultJson = resultNode.toJson();
-              }
+              return resultNode.toJson();
           }
-          catch (const std::exception&)
-          {
-          }
-          return resultJson;
+          return nlohmann::json::object();
       });
 
     std::unique_ptr<McpSocketServer> socketServer;

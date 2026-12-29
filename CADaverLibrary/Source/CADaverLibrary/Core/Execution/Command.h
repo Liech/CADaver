@@ -24,8 +24,8 @@ class Command
 
     virtual std::vector<AssetAccessRequest> getRequiredAssets(const Database& database) const;
 
-    virtual void           setInput(const Polyglot::Node& node);
-    virtual Polyglot::Node execute(Database& database) = 0;
+    virtual void setInput(const Polyglot::Node& node);
+    virtual void execute(Database& database) = 0;
 
     virtual bool   isUndoable() const;
     virtual void   undo(Database& database);
@@ -37,10 +37,6 @@ class Command
 
     const CADacomb::GUID& getMergeGuid() const;
     void                  setMergeGuid(const CADacomb::GUID& guid);
-
-  protected:
-    Polyglot::Node createResponse(const Polyglot::Node& payload = Polyglot::Node(std::map<std::string, Polyglot::Node>{})) const;
-    Polyglot::Node createErrorResponse(const std::string& errorType, const std::string& message) const;
 
   private:
     CADacomb::GUID mergeGuid;

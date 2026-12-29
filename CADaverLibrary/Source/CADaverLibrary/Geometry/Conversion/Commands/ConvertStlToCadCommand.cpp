@@ -8,6 +8,7 @@
 #include "Core/Database/Database.h"
 #include "Geometry/Cad/CadAsset.h"
 #include "Geometry/Triangulation/TriangulationAsset.h"
+#include <stdexcept>
 
 ConvertStlToCadCommand::ConvertStlToCadCommand() {}
 
@@ -59,7 +60,7 @@ void ConvertStlToCadCommand::setInput(const Polyglot::Node& node)
     tryMakeSolid    = node["tryMakeSolid"].asBool();
 }
 
-Polyglot::Node ConvertStlToCadCommand::execute(Database& database)
+void ConvertStlToCadCommand::execute(Database& database)
 {
     CADacomb::ProgressBar bar(2, "Converting STL to CAD");
 
@@ -67,18 +68,18 @@ Polyglot::Node ConvertStlToCadCommand::execute(Database& database)
     std::shared_ptr<Asset> asset   = project.getAsset(assetGuid);
     if (!asset)
     {
-        return createErrorResponse("AssetNotFound", "Asset not found: " + assetGuid.toString());
+        throw std::runtime_error(std::string("AssetNotFound") + ": " + ("Asset not found: " + assetGuid.toString()));
     }
 
     std::shared_ptr<TriangulationAsset> triAsset = std::dynamic_pointer_cast<TriangulationAsset>(asset);
     if (!triAsset)
     {
-        return createErrorResponse("IncompatibleAsset", "Asset is not a TriangulationAsset: " + assetGuid.toString());
+        throw std::runtime_error(std::string("IncompatibleAsset") + ": " + ("Asset is not a TriangulationAsset: " + assetGuid.toString()));
     }
 
     if (bar.isCanceled())
     {
-        return createErrorResponse("Canceled", "Converting STL to CAD was canceled");
+        throw std::runtime_error(std::string("Canceled") + ": " + ("Converting STL to CAD was canceled"));
     }
 
     CADacomb::CAD::KernelSm                kernel;
@@ -96,10 +97,7 @@ Polyglot::Node ConvertStlToCadCommand::execute(Database& database)
     project.setAssetTransformation(createdAsset->getId(), assetTransformation);
     bar.addProgress(1);
 
-    return createResponse({
-      {        "assetGuid",             assetGuid.toString() },
-      { "createdAssetGuid", createdAsset->getId().toString() }
-    });
+    return;
 }
 
 bool ConvertStlToCadCommand::isUndoable() const
@@ -143,23 +141,20 @@ TEST_CASE("ConvertStlToCadCommand/CubeToCad")
     triAsset->setTriangulation(std::move(tri));
     db.getProject().addAsset(triAsset);
 
+    CADacomb::GUID         createdGuid = CADacomb::GUID::random();
     ConvertStlToCadCommand cmd;
     cmd.setInput(Polyglot::Node(nlohmann::json{
-      {            "type",                   "ConvertStlToCad" },
-      {         "version",                                   1 },
-      {       "assetGuid",        triAsset->getId().toString() },
-      { "resultAssetGuid", CADacomb::GUID::random().toString() },
-      { "stitchTolerance",                                1e-4 },
-      {    "tryMakeSolid",                                true }
+      {            "type",            "ConvertStlToCad" },
+      {         "version",                            1 },
+      {       "assetGuid", triAsset->getId().toString() },
+      { "resultAssetGuid",       createdGuid.toString() },
+      { "stitchTolerance",                         1e-4 },
+      {    "tryMakeSolid",                         true }
     }));
 
-    nlohmann::json result = cmd.execute(db).toJson();
+    REQUIRE_NOTHROW(cmd.execute(db));
 
-    REQUIRE(result.at("type") == "ConvertStlToCad");
-    REQUIRE(!result.contains("error"));
-
-    CADacomb::GUID createdGuid(result.at("createdAssetGuid").get<std::string>());
-    auto           created = std::dynamic_pointer_cast<CadAsset>(db.getProject().getAsset(createdGuid));
+    auto created = std::dynamic_pointer_cast<CadAsset>(db.getProject().getAsset(createdGuid));
     REQUIRE(created != nullptr);
     REQUIRE(created->getTriangulation().indices.size() >= 36);
 

@@ -5,6 +5,7 @@
 #include "CADaverClient/Execution/ScriptBridge.h"
 #include "Cadaver.h"
 #include "CommandLineArgs.h"
+#include "Core/Execution/ErrorResult.h"
 #include "Core/Execution/ProjectReadView.h"
 #include "Core/MCP/McpServer.h"
 #include "Polyglot/Engine.h"
@@ -68,26 +69,35 @@ int InteractiveMcpRunner::run(const CommandLineArgs& args)
               std::this_thread::sleep_for(std::chrono::milliseconds(10));
           }
 
+          auto runCommand = [&command](GatedDatabase& db) -> nlohmann::json
+          {
+              const std::string commandType = command.value("type", "");
+              try
+              {
+                  Polyglot::Node input(command);
+                  db.execute(input);
+                  return {
+                      { "ok", true }
+                  };
+              }
+              catch (const std::exception& e)
+              {
+                  return ErrorResult(commandType, "Error", e.what()).toJson();
+              }
+          };
+
           if (activeApp.load() != nullptr)
           {
               Cadaver* app     = activeApp.load();
               auto     promise = std::make_shared<std::promise<nlohmann::json>>();
               auto     future  = promise->get_future();
 
-              app->getClient().getDefer().defer(
-                [app, command, promise]()
-                {
-                    Polyglot::Node input(command);
-                    Polyglot::Node result = app->getClient().getGatedDatabase().execute(input);
-                    promise->set_value(result.toJson());
-                });
+              app->getClient().getDefer().defer([app, runCommand, promise]() { promise->set_value(runCommand(app->getClient().getGatedDatabase())); });
 
               return future.get();
           }
 
-          Polyglot::Node input(command);
-          Polyglot::Node result = startupClient.getGatedDatabase().execute(input);
-          return result.toJson();
+          return runCommand(startupClient.getGatedDatabase());
       });
 
     mcpServer.setInspectExecutor(
@@ -163,21 +173,15 @@ int InteractiveMcpRunner::run(const CommandLineArgs& args)
               }
 
               ScriptBridge bridge;
+              engine->setVar("result", Polyglot::Node());
               bridge.execute(*engine, targetClient, script);
 
-              nlohmann::json resultJson = nlohmann::json::object();
-              try
+              Polyglot::Node resultNode = engine->getVar("result");
+              if (!resultNode.isNull())
               {
-                  Polyglot::Node resultNode = engine->getVar("result");
-                  if (!resultNode.isNull())
-                  {
-                      resultJson = resultNode.toJson();
-                  }
+                  return resultNode.toJson();
               }
-              catch (const std::exception&)
-              {
-              }
-              return resultJson;
+              return nlohmann::json::object();
           };
 
           if (activeApp.load() != nullptr)

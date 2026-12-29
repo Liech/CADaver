@@ -6,6 +6,7 @@
 #include "Core/Database/Database.h"
 #include "Core/Database/Project.h"
 #include "Core/Utility/MatrixJson.h"
+#include <stdexcept>
 
 UpdateConnectionLocalOffsetCommand::UpdateConnectionLocalOffsetCommand() {}
 
@@ -46,13 +47,13 @@ void UpdateConnectionLocalOffsetCommand::setInput(const Polyglot::Node& input)
     localOffset = MatrixJson::fromJson(input["localOffset"].toJson());
 }
 
-Polyglot::Node UpdateConnectionLocalOffsetCommand::execute(Database& database)
+void UpdateConnectionLocalOffsetCommand::execute(Database& database)
 {
     std::shared_ptr<CADacomb::SceneGraph::SceneGraph>           graph    = database.getProject().getSceneGraph().lock();
     std::shared_ptr<const CADacomb::SceneGraph::PortConnection> existing = graph->getConnection(connection).lock();
     if (!existing)
     {
-        return createErrorResponse("ConnectionNotFound", "Connection not found: " + connection.toString());
+        throw std::runtime_error(std::string("ConnectionNotFound") + ": " + ("Connection not found: " + connection.toString()));
     }
 
     previousLocalOffset = existing->getLocalOffset();
@@ -60,10 +61,10 @@ Polyglot::Node UpdateConnectionLocalOffsetCommand::execute(Database& database)
 
     if (!graph->updateConnectionLocalOffset(connection, localOffset))
     {
-        return createErrorResponse("ConnectionNotFound", "Connection not found: " + connection.toString());
+        throw std::runtime_error(std::string("ConnectionNotFound") + ": " + ("Connection not found: " + connection.toString()));
     }
 
-    return createResponse();
+    return;
 }
 
 bool UpdateConnectionLocalOffsetCommand::isUndoable() const
@@ -134,7 +135,7 @@ TEST_CASE("UpdateConnectionLocalOffsetCommand/UpdateUndoRedoAndMerge")
       {  "connection",  attachment->getId().toString() },
       { "localOffset", MatrixJson::toJson(firstOffset) }
     }));
-    CHECK(cmd1.execute(database)["type"].asString() == "UpdateConnectionLocalOffset");
+    REQUIRE_NOTHROW(cmd1.execute(database));
     CHECK(asset->getWorldTransform() == firstOffset);
 
     UpdateConnectionLocalOffsetCommand cmd2;
@@ -143,7 +144,7 @@ TEST_CASE("UpdateConnectionLocalOffsetCommand/UpdateUndoRedoAndMerge")
       {  "connection",   attachment->getId().toString() },
       { "localOffset", MatrixJson::toJson(secondOffset) }
     }));
-    CHECK(cmd2.execute(database)["type"].asString() == "UpdateConnectionLocalOffset");
+    REQUIRE_NOTHROW(cmd2.execute(database));
     CHECK(asset->getWorldTransform() == secondOffset);
 
     CHECK(cmd1.merge(cmd2));

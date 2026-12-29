@@ -52,7 +52,7 @@ void CreateGradientCommand::setInput(const Polyglot::Node& input)
     }
 }
 
-Polyglot::Node CreateGradientCommand::execute(Database& database)
+void CreateGradientCommand::execute(Database& database)
 {
     createdAsset = std::make_shared<GradientAsset>();
     createdAsset->setId(assetGuid);
@@ -60,9 +60,7 @@ Polyglot::Node CreateGradientCommand::execute(Database& database)
     createdAsset->setGradient(gradient);
     database.getProject().addAsset(createdAsset);
 
-    return createResponse({
-      { "asset", createdAsset->getId().toString() }
-    });
+    return;
 }
 
 bool CreateGradientCommand::isUndoable() const
@@ -98,17 +96,16 @@ size_t CreateGradientCommand::getUndoSize() const
 TEST_CASE("CreateGradientCommand/CreatesAndSupportsUndoRedo")
 {
     Database              database;
+    CADacomb::GUID        assetId = CADacomb::GUID::random();
     CreateGradientCommand cmd;
     cmd.setInput(Polyglot::Node({
-      {     "assetGuid",                                                                                                                 CADacomb::GUID::random().toString() },
+      {     "assetGuid",                                                                                                                                  assetId.toString() },
       {          "name",                                                                                                                                       "SpineLength" },
       { "interpolation",                                                                                                                                        "Smoothstep" },
       {         "stops", std::vector<Polyglot::Node>{ Polyglot::Node({ { "position", 0.0 }, { "value", 0.2 } }), Polyglot::Node({ { "position", 1.0 }, { "value", 0.8 } }) } }
     }));
 
-    nlohmann::json res = cmd.execute(database).toJson();
-    REQUIRE(res.at("type").get<std::string>() == "CreateGradient");
-    CADacomb::GUID assetId(res.at("asset").get<std::string>());
+    REQUIRE_NOTHROW(cmd.execute(database));
     REQUIRE(database.getProject().hasAsset(assetId));
 
     auto gradAsset = std::dynamic_pointer_cast<GradientAsset>(database.getProject().getAsset(assetId));

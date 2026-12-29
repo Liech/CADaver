@@ -5,6 +5,7 @@
 #include "Geometry/Conversion/AssetConverter.h"
 #include "Geometry/Triangulation/TriangulationAsset.h"
 #include "Geometry/Voxel/VoxelAsset1Bit.h"
+#include <stdexcept>
 
 ConvertStlToSvoCommand::ConvertStlToSvoCommand() {}
 
@@ -56,20 +57,20 @@ void ConvertStlToSvoCommand::setInput(const Polyglot::Node& node)
     deleteOrigin    = node["deleteOrigin"].asBool();
 }
 
-Polyglot::Node ConvertStlToSvoCommand::execute(Database& database)
+void ConvertStlToSvoCommand::execute(Database& database)
 {
     CADacomb::ProgressBar bar(1, "Converting STL to SVO");
 
     auto baseAsset = database.getProject().getAsset(assetGuid);
     if (!baseAsset || bar.isCanceled())
     {
-        return createErrorResponse("AssetNotFound", "Asset not found: " + assetGuid.toString());
+        throw std::runtime_error(std::string("AssetNotFound") + ": " + ("Asset not found: " + assetGuid.toString()));
     }
 
     auto triAsset = std::dynamic_pointer_cast<TriangulationAsset>(baseAsset);
     if (!triAsset || bar.isCanceled())
     {
-        return createErrorResponse("NotTriangulationAsset", "Asset is not a TriangulationAsset");
+        throw std::runtime_error(std::string("NotTriangulationAsset") + ": " + ("Asset is not a TriangulationAsset"));
     }
 
     assetTransformation = baseAsset->getWorldTransform();
@@ -77,7 +78,7 @@ Polyglot::Node ConvertStlToSvoCommand::execute(Database& database)
     auto svoAsset = AssetConverter::stlToSvo(*triAsset, dimension);
     if (!svoAsset || bar.isCanceled())
     {
-        return createErrorResponse("ConversionFailed", "Failed to convert STL asset to SVO");
+        throw std::runtime_error(std::string("ConversionFailed") + ": " + ("Failed to convert STL asset to SVO"));
     }
 
     bar.addProgress(1);
@@ -93,9 +94,7 @@ Polyglot::Node ConvertStlToSvoCommand::execute(Database& database)
         database.getProject().removeAsset(assetGuid);
     }
 
-    return createResponse({
-      { "assetGuid", svoAsset->getId().toString() }
-    });
+    return;
 }
 
 bool ConvertStlToSvoCommand::isUndoable() const

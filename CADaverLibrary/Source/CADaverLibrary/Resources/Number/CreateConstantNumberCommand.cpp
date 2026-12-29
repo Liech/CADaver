@@ -45,7 +45,7 @@ void CreateConstantNumberCommand::setInput(const Polyglot::Node& input)
     value     = input["value"].asDouble();
 }
 
-Polyglot::Node CreateConstantNumberCommand::execute(Database& database)
+void CreateConstantNumberCommand::execute(Database& database)
 {
     createdAsset = std::make_shared<ConstantNumberAsset>();
     createdAsset->setId(assetGuid);
@@ -53,9 +53,7 @@ Polyglot::Node CreateConstantNumberCommand::execute(Database& database)
     createdAsset->setValue(value);
     database.getProject().addAsset(createdAsset);
 
-    return createResponse({
-      { "asset", createdAsset->getId().toString() }
-    });
+    return;
 }
 
 bool CreateConstantNumberCommand::isUndoable() const
@@ -91,16 +89,15 @@ size_t CreateConstantNumberCommand::getUndoSize() const
 TEST_CASE("CreateConstantNumberCommand/CreatesAndSupportsUndoRedo")
 {
     Database                    database;
+    CADacomb::GUID              assetId = CADacomb::GUID::random();
     CreateConstantNumberCommand cmd;
     cmd.setInput(Polyglot::Node({
-      { "assetGuid", CADacomb::GUID::random().toString() },
-      {      "name",                            "radius" },
-      {     "value",                                1.25 }
+      { "assetGuid", assetId.toString() },
+      {      "name",           "radius" },
+      {     "value",               1.25 }
     }));
 
-    nlohmann::json res = cmd.execute(database).toJson();
-    REQUIRE(res.at("type").get<std::string>() == "CreateConstantNumber");
-    CADacomb::GUID assetId(res.at("asset").get<std::string>());
+    REQUIRE_NOTHROW(cmd.execute(database));
     REQUIRE(database.getProject().hasAsset(assetId));
 
     auto asset = std::dynamic_pointer_cast<ConstantNumberAsset>(database.getProject().getAsset(assetId));

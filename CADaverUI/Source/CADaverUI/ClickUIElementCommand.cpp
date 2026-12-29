@@ -2,6 +2,7 @@
 
 #include "UIElement/Menu/MenuEntry.h"
 #include "UIElement/UIElementFactory.h"
+#include <stdexcept>
 
 ClickUIElementCommand::ClickUIElementCommand(UIElementFactory& factory)
   : factory(factory)
@@ -50,11 +51,11 @@ const std::string& ClickUIElementCommand::getTarget() const
     return target;
 }
 
-Polyglot::Node ClickUIElementCommand::execute(Database& database)
+void ClickUIElementCommand::execute(Database& database)
 {
     if (target.empty())
     {
-        return createErrorResponse("MissingTarget", "Missing 'target' parameter");
+        throw std::runtime_error(std::string("MissingTarget") + ": " + ("Missing 'target' parameter"));
     }
 
     auto allElements = factory.getAllElements();
@@ -83,14 +84,11 @@ Polyglot::Node ClickUIElementCommand::execute(Database& database)
         if (matches)
         {
             elem->click();
-            return createResponse({
-              {      "target",          target },
-              { "matchedType", elem->getType() }
-            });
+            return;
         }
     }
 
-    return createErrorResponse("NotFound", "UIElement '" + target + "' not found");
+    throw std::runtime_error(std::string("NotFound") + ": " + ("UIElement '" + target + "' not found"));
 }
 
 #ifdef ISTESTPROJECT
@@ -116,34 +114,26 @@ TEST_CASE("ClickUIElementCommand/Execute")
       { "target", "" }
     });
     Database db;
-    auto     resMissing = cmd.execute(db);
-    REQUIRE(resMissing["type"].asString() == "Error");
-    REQUIRE(resMissing["command"].asString() == "ClickUIElement");
-    REQUIRE(resMissing["errorType"].asString() == "MissingTarget");
+    REQUIRE_THROWS_AS(cmd.execute(db), std::runtime_error);
 
     // Test click by type
     cmd.setInput({
       { "target", "Preferences" }
     });
-    auto resType = cmd.execute(db);
-    REQUIRE(resType["type"].asString() == "ClickUIElement");
+    REQUIRE_NOTHROW(cmd.execute(db));
     REQUIRE(windows.getOpen().count("Preferences") == 1);
 
     // Test click by path
     cmd.setInput({
       { "target", "Help/About CADaver" }
     });
-    auto resPath = cmd.execute(db);
-    REQUIRE(resPath["type"].asString() == "ClickUIElement");
+    REQUIRE_NOTHROW(cmd.execute(db));
     REQUIRE(windows.getOpen().count("About") == 1);
 
     // Test click non-existent
     cmd.setInput({
       { "target", "NonExistent" }
     });
-    auto resNonExistent = cmd.execute(db);
-    REQUIRE(resNonExistent["type"].asString() == "Error");
-    REQUIRE(resNonExistent["command"].asString() == "ClickUIElement");
-    REQUIRE(resNonExistent["errorType"].asString() == "NotFound");
+    REQUIRE_THROWS_AS(cmd.execute(db), std::runtime_error);
 }
 #endif

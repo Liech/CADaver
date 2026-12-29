@@ -7,6 +7,7 @@
 #include "Core/Database/CadaverAssetFactory.h"
 #include "Core/Database/CadaverPorts.h"
 #include "Core/Database/Database.h"
+#include <stdexcept>
 
 RemoveAssetCommand::RemoveAssetCommand() {}
 
@@ -46,11 +47,11 @@ void RemoveAssetCommand::setInput(const Polyglot::Node& node)
     assetGuid = CADacomb::GUID(node["assetGuid"].asString());
 }
 
-Polyglot::Node RemoveAssetCommand::execute(Database& database)
+void RemoveAssetCommand::execute(Database& database)
 {
     if (!database.getProject().hasAsset(assetGuid))
     {
-        return createErrorResponse("AssetNotFound", "Asset not found: " + assetGuid.toString());
+        throw std::runtime_error(std::string("AssetNotFound") + ": " + ("Asset not found: " + assetGuid.toString()));
     }
 
     CADacomb::Scene::AssetRegistry&                   registry = database.getProject().getAssetRegistry();
@@ -78,9 +79,7 @@ Polyglot::Node RemoveAssetCommand::execute(Database& database)
         database.getProject().removeAsset(id);
     }
 
-    return createResponse({
-      { "assetGuid", assetGuid.toString() }
-    });
+    return;
 }
 
 bool RemoveAssetCommand::isUndoable() const
@@ -162,8 +161,7 @@ TEST_CASE("RemoveAssetCommand/UndoRestoresWorldTransformAndSubtree")
       {   "version",                               1 },
       { "assetGuid", parentAsset->getId().toString() }
     }));
-    nlohmann::json result = cmd.execute(database).toJson();
-    CHECK(result.at("type").get<std::string>() == "RemoveAsset");
+    REQUIRE_NOTHROW(cmd.execute(database));
     CHECK_FALSE(database.getProject().hasAsset(parentAsset->getId()));
     CHECK_FALSE(database.getProject().hasAsset(childAsset->getId()));
 

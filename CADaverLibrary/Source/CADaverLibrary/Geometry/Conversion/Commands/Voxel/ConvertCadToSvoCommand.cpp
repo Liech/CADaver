@@ -5,6 +5,7 @@
 #include "Geometry/Cad/CadAsset.h"
 #include "Geometry/Conversion/AssetConverter.h"
 #include "Geometry/Voxel/VoxelAsset1Bit.h"
+#include <stdexcept>
 
 ConvertCadToSvoCommand::ConvertCadToSvoCommand() {}
 
@@ -58,20 +59,20 @@ void ConvertCadToSvoCommand::setInput(const Polyglot::Node& node)
     deleteOrigin    = node["deleteOrigin"].asBool();
 }
 
-Polyglot::Node ConvertCadToSvoCommand::execute(Database& database)
+void ConvertCadToSvoCommand::execute(Database& database)
 {
     CADacomb::ProgressBar bar(1, "Converting CAD to SVO");
 
     auto baseAsset = database.getProject().getAsset(assetGuid);
     if (!baseAsset || bar.isCanceled())
     {
-        return createErrorResponse("AssetNotFound", "Asset not found: " + assetGuid.toString());
+        throw std::runtime_error(std::string("AssetNotFound") + ": " + ("Asset not found: " + assetGuid.toString()));
     }
 
     auto cadAsset = std::dynamic_pointer_cast<CadAsset>(baseAsset);
     if (!cadAsset || bar.isCanceled())
     {
-        return createErrorResponse("NotCadAsset", "Asset is not a CadAsset");
+        throw std::runtime_error(std::string("NotCadAsset") + ": " + ("Asset is not a CadAsset"));
     }
 
     assetTransformation = baseAsset->getWorldTransform();
@@ -79,7 +80,7 @@ Polyglot::Node ConvertCadToSvoCommand::execute(Database& database)
     auto svoAsset = AssetConverter::cadToSvo(*cadAsset, precision, dimension);
     if (!svoAsset || bar.isCanceled())
     {
-        return createErrorResponse("ConversionFailed", "Failed to convert CAD asset to SVO");
+        throw std::runtime_error(std::string("ConversionFailed") + ": " + ("Failed to convert CAD asset to SVO"));
     }
 
     bar.addProgress(1);
@@ -95,9 +96,7 @@ Polyglot::Node ConvertCadToSvoCommand::execute(Database& database)
         database.getProject().removeAsset(assetGuid);
     }
 
-    return createResponse({
-      { "assetGuid", svoAsset->getId().toString() }
-    });
+    return;
 }
 
 bool ConvertCadToSvoCommand::isUndoable() const

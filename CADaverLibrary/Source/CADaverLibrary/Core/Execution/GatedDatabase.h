@@ -31,8 +31,8 @@ class GatedDatabase
 
     std::unique_ptr<ProjectReadView> getReadView() const;
 
-    Polyglot::Node              execute(const Polyglot::Node& command);
-    std::future<Polyglot::Node> executeAsync(const Polyglot::Node& command);
+    void              execute(const Polyglot::Node& command);
+    std::future<void> executeAsync(const Polyglot::Node& command);
 
     void undo(UndoContainer& container);
     void redo(UndoContainer& container);

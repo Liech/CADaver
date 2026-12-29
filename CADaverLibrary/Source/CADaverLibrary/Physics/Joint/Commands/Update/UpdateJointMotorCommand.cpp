@@ -2,6 +2,7 @@
 
 #include "Core/Database/Database.h"
 #include "Physics/Joint/JointMotorResource.h"
+#include <stdexcept>
 
 UpdateJointMotorCommand::UpdateJointMotorCommand() {}
 
@@ -34,12 +35,12 @@ void UpdateJointMotorCommand::setInput(const Polyglot::Node& input)
     newMotor.setMaxForce(input["maxForce"].asDouble());
 }
 
-Polyglot::Node UpdateJointMotorCommand::execute(Database& database)
+void UpdateJointMotorCommand::execute(Database& database)
 {
     auto res = std::dynamic_pointer_cast<JointMotorResource>(database.getProject().getAsset(assetGuid));
     if (!res)
     {
-        return createErrorResponse("NotFound", "JointMotorResource not found");
+        throw std::runtime_error(std::string("NotFound") + ": " + ("JointMotorResource not found"));
     }
 
     oldAxis  = res->getAxis();
@@ -49,9 +50,7 @@ Polyglot::Node UpdateJointMotorCommand::execute(Database& database)
     res->setMotor(newMotor);
     applied = true;
 
-    return createResponse({
-      { "asset", assetGuid.toString() }
-    });
+    return;
 }
 
 bool UpdateJointMotorCommand::isUndoable() const

@@ -183,14 +183,14 @@ TEST_CASE("UndoStack/MergesTransformCommandsWithSameMergeGuid")
     GatedDatabase gatedDatabase;
     UndoStack     stack(gatedDatabase);
 
-    Polyglot::Node genRes    = gatedDatabase.execute({
-      {      "type",                      "GenerateCube" },
-      {   "version",                                   1 },
-      { "assetGuid", CADacomb::GUID::random().toString() },
-      { "assetName",                              "cube" }
-    });
-    std::string    assetGuid = genRes["assetGuid"].asString();
-    std::string    connectionGuid;
+    std::string assetGuid = CADacomb::GUID::random().toString();
+    REQUIRE_NOTHROW(gatedDatabase.execute({
+      {      "type", "GenerateCube" },
+      {   "version",              1 },
+      { "assetGuid",      assetGuid },
+      { "assetName",         "cube" }
+    }));
+    std::string connectionGuid;
     {
         std::unique_ptr<ProjectReadView>                        view  = gatedDatabase.getReadView();
         std::shared_ptr<const CADacomb::SceneGraph::SceneGraph> graph = view->getProject().getSceneGraph().lock();
@@ -237,14 +237,14 @@ TEST_CASE("UndoStack/DoesNotMergeWithZeroOrDifferentMergeGuid")
     GatedDatabase gatedDatabase;
     UndoStack     stack(gatedDatabase);
 
-    Polyglot::Node genRes    = gatedDatabase.execute({
-      {      "type",                      "GenerateCube" },
-      {   "version",                                   1 },
-      { "assetGuid", CADacomb::GUID::random().toString() },
-      { "assetName",                              "cube" }
-    });
-    std::string    assetGuid = genRes["assetGuid"].asString();
-    std::string    connectionGuid;
+    std::string assetGuid = CADacomb::GUID::random().toString();
+    REQUIRE_NOTHROW(gatedDatabase.execute({
+      {      "type", "GenerateCube" },
+      {   "version",              1 },
+      { "assetGuid",      assetGuid },
+      { "assetName",         "cube" }
+    }));
+    std::string connectionGuid;
     {
         std::unique_ptr<ProjectReadView>                        view  = gatedDatabase.getReadView();
         std::shared_ptr<const CADacomb::SceneGraph::SceneGraph> graph = view->getProject().getSceneGraph().lock();
@@ -306,26 +306,26 @@ TEST_CASE("UndoStack/MergedStepTimeMatchesSingleHeadlessCommand")
 {
     auto setupScene = [](GatedDatabase& db, std::string& floorGuidOut, std::string& cubeGuidOut)
     {
-        std::string shapeGuid = db.execute({
-          {        "type",              "CreateCollisionShape" },
-          {     "version",                                   1 },
-          {   "assetGuid", CADacomb::GUID::random().toString() },
-          {        "name",                     "ColliderShape" },
-          {    "friction",                                 0.2 },
-          { "restitution",                                 0.0 }
-        })["asset"]
-                                  .asString();
+        std::string shapeGuid = CADacomb::GUID::random().toString();
+        REQUIRE_NOTHROW(db.execute({
+          {        "type", "CreateCollisionShape" },
+          {     "version",                      1 },
+          {   "assetGuid",              shapeGuid },
+          {        "name",        "ColliderShape" },
+          {    "friction",                    0.2 },
+          { "restitution",                    0.0 }
+        }));
 
         auto attachWithRigidBody = [&](const std::string& geomGuid, const std::string& rbName, bool isStatic, const glm::dmat4& worldTf) -> std::string
         {
-            std::string rbGuid = db.execute({
-              {      "type",                   "CreateRigidBody" },
-              {   "version",                                   1 },
-              { "assetGuid", CADacomb::GUID::random().toString() },
-              {      "name",                              rbName },
-              {  "isStatic",                            isStatic }
-            })["asset"]
-                                   .asString();
+            std::string rbGuid = CADacomb::GUID::random().toString();
+            REQUIRE_NOTHROW(db.execute({
+              {      "type", "CreateRigidBody" },
+              {   "version",                 1 },
+              { "assetGuid",            rbGuid },
+              {      "name",            rbName },
+              {  "isStatic",          isStatic }
+            }));
 
             std::string rbConnId;
             std::string childrenPortId;
@@ -353,9 +353,9 @@ TEST_CASE("UndoStack/MergedStepTimeMatchesSingleHeadlessCommand")
               { "localOffset",   MatrixJson::toJson(worldTf) }
             });
             db.execute({
-              {       "type", "DisconnectPortConnection" },
-              {    "version",                          1 },
-              { "connection",                 geomConnId }
+              {       "type", "DisconnectPorts" },
+              {    "version",                 1 },
+              { "connection",        geomConnId }
             });
             db.execute({
               {    "type", "ConnectNodeToPort" },
@@ -377,24 +377,26 @@ TEST_CASE("UndoStack/MergedStepTimeMatchesSingleHeadlessCommand")
             return rbGuid;
         };
 
-        Polyglot::Node floorRes = db.execute({
-          {      "type",                       "GenerateBox" },
-          {   "version",                                   1 },
-          { "assetGuid", CADacomb::GUID::random().toString() },
-          { "assetName",                             "floor" },
-          {     "width",                                20.0 },
-          {     "depth",                                20.0 },
-          {    "height",                                 1.0 }
-        });
-        floorGuidOut            = attachWithRigidBody(floorRes["assetGuid"].asString(), "FloorRB", true, glm::translate(glm::dmat4(1.0), glm::dvec3(0.0, -1.0, 0.0)));
+        std::string floorGeomGuid = CADacomb::GUID::random().toString();
+        REQUIRE_NOTHROW(db.execute({
+          {      "type", "GenerateBox" },
+          {   "version",             1 },
+          { "assetGuid", floorGeomGuid },
+          { "assetName",       "floor" },
+          {     "width",          20.0 },
+          {     "depth",          20.0 },
+          {    "height",           1.0 }
+        }));
+        floorGuidOut = attachWithRigidBody(floorGeomGuid, "FloorRB", true, glm::translate(glm::dmat4(1.0), glm::dvec3(0.0, -1.0, 0.0)));
 
-        Polyglot::Node cubeRes = db.execute({
-          {      "type",                      "GenerateCube" },
-          {   "version",                                   1 },
-          { "assetGuid", CADacomb::GUID::random().toString() },
-          { "assetName",                              "cube" }
-        });
-        cubeGuidOut            = attachWithRigidBody(cubeRes["assetGuid"].asString(), "CubeRB", false, glm::translate(glm::dmat4(1.0), glm::dvec3(0.0, 3.0, 0.0)));
+        std::string cubeGeomGuid = CADacomb::GUID::random().toString();
+        REQUIRE_NOTHROW(db.execute({
+          {      "type", "GenerateCube" },
+          {   "version",              1 },
+          { "assetGuid",   cubeGeomGuid },
+          { "assetName",         "cube" }
+        }));
+        cubeGuidOut = attachWithRigidBody(cubeGeomGuid, "CubeRB", false, glm::translate(glm::dmat4(1.0), glm::dvec3(0.0, 3.0, 0.0)));
     };
 
     GatedDatabase interactiveDb;
@@ -474,26 +476,23 @@ TEST_CASE("UndoStack/IgnoresRemoteClientCommands")
     CADacomb::GUID localCubeGuid("11111111-1111-4111-8111-111111111111");
     CADacomb::GUID remoteBoxGuid("22222222-2222-4222-8222-222222222222");
 
-    REQUIRE(localSequencer
-              .submitAndExecute({
-                {      "type",           "GenerateCube" },
-                {   "version",                        1 },
-                { "assetGuid", localCubeGuid.toString() },
-                { "assetName",              "LocalCube" }
-    })["type"]
-              .asString() == "GenerateCube");
+    REQUIRE_NOTHROW(localSequencer.submitAndExecute({
+      {      "type",           "GenerateCube" },
+      {   "version",                        1 },
+      { "assetGuid", localCubeGuid.toString() },
+      { "assetName",              "LocalCube" }
+    }));
 
-    REQUIRE(db.execute({
-              {           "type",            "GenerateBox" },
-              {        "version",                        1 },
-              {      "assetGuid", remoteBoxGuid.toString() },
-              {      "assetName",              "RemoteBox" },
-              {          "width",                      1.0 },
-              {          "depth",                      1.0 },
-              {         "height",                      1.0 },
-              { "originClientId",  remoteClient.toString() }
-    })["type"]
-              .asString() == "GenerateBox");
+    REQUIRE_NOTHROW(db.execute({
+      {           "type",            "GenerateBox" },
+      {        "version",                        1 },
+      {      "assetGuid", remoteBoxGuid.toString() },
+      {      "assetName",              "RemoteBox" },
+      {          "width",                      1.0 },
+      {          "depth",                      1.0 },
+      {         "height",                      1.0 },
+      { "originClientId",  remoteClient.toString() }
+    }));
 
     {
         std::unique_ptr<ProjectReadView> view = db.getReadView();

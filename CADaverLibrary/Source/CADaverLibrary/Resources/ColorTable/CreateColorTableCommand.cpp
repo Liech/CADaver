@@ -49,7 +49,7 @@ void CreateColorTableCommand::setInput(const Polyglot::Node& input)
     }
 }
 
-Polyglot::Node CreateColorTableCommand::execute(Database& database)
+void CreateColorTableCommand::execute(Database& database)
 {
     createdAsset = std::make_shared<ColorTableResource>();
     createdAsset->setId(assetGuid);
@@ -57,9 +57,7 @@ Polyglot::Node CreateColorTableCommand::execute(Database& database)
     createdAsset->setColorTable(CADacomb::Interpolation::ColorTable(colors));
     database.getProject().addAsset(createdAsset);
 
-    return createResponse({
-      { "asset", createdAsset->getId().toString() }
-    });
+    return;
 }
 
 bool CreateColorTableCommand::isUndoable() const
@@ -95,18 +93,17 @@ size_t CreateColorTableCommand::getUndoSize() const
 TEST_CASE("CreateColorTableCommand/CreatesAndSupportsUndoRedo")
 {
     Database                database;
+    CADacomb::GUID          assetId = CADacomb::GUID::random();
     CreateColorTableCommand cmd;
     cmd.setInput(Polyglot::Node({
-      { "assetGuid",                                           CADacomb::GUID::random().toString()                    },
+      { "assetGuid",                                                            assetId.toString()                    },
       {      "name",                                                                                        "Palette1" },
       {    "colors",
        std::vector<Polyglot::Node>{ Polyglot::Node(CADacomb::Interpolation::Color(0.0f, 0.0f, 0.0f, 0.0f).toJson()),
        Polyglot::Node(CADacomb::Interpolation::Color(1.0f, 0.0f, 0.0f, 1.0f).toJson()) }                              }
     }));
 
-    nlohmann::json res = cmd.execute(database).toJson();
-    REQUIRE(res.at("type").get<std::string>() == "CreateColorTable");
-    CADacomb::GUID assetId(res.at("asset").get<std::string>());
+    REQUIRE_NOTHROW(cmd.execute(database));
     REQUIRE(database.getProject().hasAsset(assetId));
 
     auto table = std::dynamic_pointer_cast<ColorTableResource>(database.getProject().getAsset(assetId));

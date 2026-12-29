@@ -2,6 +2,7 @@
 
 #include "Core/Database/Database.h"
 #include "Resources/Gradient/GradientAsset.h"
+#include <stdexcept>
 
 UpdateGradientCommand::UpdateGradientCommand() {}
 
@@ -49,25 +50,25 @@ void UpdateGradientCommand::setInput(const Polyglot::Node& input)
     }
 }
 
-Polyglot::Node UpdateGradientCommand::execute(Database& database)
+void UpdateGradientCommand::execute(Database& database)
 {
     std::shared_ptr<Asset> found = database.getProject().getAsset(assetGuid);
     if (!found)
     {
-        return createErrorResponse("AssetNotFound", "Asset not found: " + assetGuid.toString());
+        throw std::runtime_error(std::string("AssetNotFound") + ": " + ("Asset not found: " + assetGuid.toString()));
     }
 
     auto gradientAsset = std::dynamic_pointer_cast<GradientAsset>(found);
     if (!gradientAsset)
     {
-        return createErrorResponse("InvalidAssetType", "Asset is not a GradientAsset: " + assetGuid.toString());
+        throw std::runtime_error(std::string("InvalidAssetType") + ": " + ("Asset is not a GradientAsset: " + assetGuid.toString()));
     }
 
     previousGradient = gradientAsset->getGradient();
     gradientAsset->setGradient(newGradient);
     executed = true;
 
-    return createResponse();
+    return;
 }
 
 bool UpdateGradientCommand::isUndoable() const
@@ -121,8 +122,7 @@ TEST_CASE("UpdateGradientCommand/UpdatesAndSupportsUndoRedo")
       {         "stops", std::vector<Polyglot::Node>{ Polyglot::Node({ { "position", 0.0 }, { "value", 0.5 } }), Polyglot::Node({ { "position", 1.0 }, { "value", 1.0 } }) } }
     }));
 
-    nlohmann::json res = cmd.execute(database).toJson();
-    REQUIRE(res.at("type").get<std::string>() == "UpdateGradient");
+    REQUIRE_NOTHROW(cmd.execute(database));
     CHECK(asset->getGradient().getInterpolation() == CADacomb::Interpolation::InterpolationCurve::MonotoneCubic);
     CHECK(asset->getGradient().evaluate(0.0) == Catch::Approx(0.5));
 

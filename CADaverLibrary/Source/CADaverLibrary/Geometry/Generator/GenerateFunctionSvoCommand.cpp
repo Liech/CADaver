@@ -4,6 +4,7 @@
 #include "Core/Database/Database.h"
 #include "Core/Utility/LuaSVOField.h"
 #include "Geometry/Voxel/VoxelAsset1Bit.h"
+#include <stdexcept>
 
 GenerateFunctionSvoCommand::GenerateFunctionSvoCommand() {}
 
@@ -49,7 +50,7 @@ void GenerateFunctionSvoCommand::setInput(const Polyglot::Node& node)
     formula   = CADacomb::Formula::fromJson(node["formula"].toJson());
 }
 
-Polyglot::Node GenerateFunctionSvoCommand::execute(Database& database)
+void GenerateFunctionSvoCommand::execute(Database& database)
 {
     std::string script = CADacomb::FormulaLuaEmitter::emit(formula);
     script += "\nfunction sdf(x, y, z)\n";
@@ -61,7 +62,7 @@ Polyglot::Node GenerateFunctionSvoCommand::execute(Database& database)
 
     if (!svo)
     {
-        return createErrorResponse("GenerationFailed", error.empty() ? "Failed to generate function SVO" : error);
+        throw std::runtime_error(std::string("GenerationFailed") + ": " + (error.empty() ? "Failed to generate function SVO" : error));
     }
 
     auto voxelAsset = std::make_shared<VoxelAsset1Bit>();
@@ -73,9 +74,7 @@ Polyglot::Node GenerateFunctionSvoCommand::execute(Database& database)
     database.getProject().addAsset(voxelAsset);
     createdAsset = voxelAsset;
 
-    return createResponse({
-      { "assetGuid", voxelAsset->getId().toString() }
-    });
+    return;
 }
 
 bool GenerateFunctionSvoCommand::isUndoable() const
@@ -124,22 +123,17 @@ TEST_CASE("GenerateFunctionSvoCommand/ExecuteFormulaAndUndoRedo")
     formula.setExpression("float3 p = float3(input[0], input[1], input[2]);\noutput[0] = length(p) - 0.5;");
 
     Database                   database;
+    CADacomb::GUID             guid = CADacomb::GUID::random();
     GenerateFunctionSvoCommand cmd;
     cmd.setInput({
-      {      "type",               "GenerateFunctionSvo" },
-      {   "version",                                   1 },
-      { "assetGuid", CADacomb::GUID::random().toString() },
-      { "assetName",                     "FormulaSphere" },
-      { "dimension",                                  16 },
-      {   "formula",    Polyglot::Node(formula.toJson()) }
+      {      "type",            "GenerateFunctionSvo" },
+      {   "version",                                1 },
+      { "assetGuid",                  guid.toString() },
+      { "assetName",                  "FormulaSphere" },
+      { "dimension",                               16 },
+      {   "formula", Polyglot::Node(formula.toJson()) }
     });
-    nlohmann::json result = cmd.execute(database).toJson();
-
-    CHECK(result.at("type").get<std::string>() == "GenerateFunctionSvo");
-    std::string guidStr = result.at("assetGuid").get<std::string>();
-    CHECK_FALSE(guidStr.empty());
-
-    CADacomb::GUID guid(guidStr);
+    REQUIRE_NOTHROW(cmd.execute(database));
     REQUIRE(database.getProject().hasAsset(guid));
     CHECK(cmd.isUndoable());
 

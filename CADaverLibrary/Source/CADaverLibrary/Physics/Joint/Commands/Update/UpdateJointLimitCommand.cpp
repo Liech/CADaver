@@ -2,6 +2,7 @@
 
 #include "Core/Database/Database.h"
 #include "Physics/Joint/JointLimitResource.h"
+#include <stdexcept>
 
 UpdateJointLimitCommand::UpdateJointLimitCommand() {}
 
@@ -35,12 +36,12 @@ void UpdateJointLimitCommand::setInput(const Polyglot::Node& input)
     newFriction = input["friction"].asDouble();
 }
 
-Polyglot::Node UpdateJointLimitCommand::execute(Database& database)
+void UpdateJointLimitCommand::execute(Database& database)
 {
     auto res = std::dynamic_pointer_cast<JointLimitResource>(database.getProject().getAsset(assetGuid));
     if (!res)
     {
-        return createErrorResponse("NotFound", "JointLimitResource not found");
+        throw std::runtime_error(std::string("NotFound") + ": " + ("JointLimitResource not found"));
     }
 
     oldAxis     = res->getAxis();
@@ -54,9 +55,7 @@ Polyglot::Node UpdateJointLimitCommand::execute(Database& database)
     res->setFriction(newFriction);
     applied = true;
 
-    return createResponse({
-      { "asset", assetGuid.toString() }
-    });
+    return;
 }
 
 bool UpdateJointLimitCommand::isUndoable() const

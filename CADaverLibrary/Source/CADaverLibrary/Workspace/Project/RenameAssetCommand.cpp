@@ -2,6 +2,7 @@
 
 #include "Core/Database/Asset.h"
 #include "Core/Database/Database.h"
+#include <stdexcept>
 
 RenameAssetCommand::RenameAssetCommand() {}
 
@@ -47,17 +48,17 @@ void RenameAssetCommand::setInput(const Polyglot::Node& input)
     name  = input["name"].asString();
 }
 
-Polyglot::Node RenameAssetCommand::execute(Database& database)
+void RenameAssetCommand::execute(Database& database)
 {
     std::shared_ptr<Asset> target = database.getProject().getAsset(asset);
     if (!target)
     {
-        return createErrorResponse("AssetNotFound", "Asset not found: " + asset.toString());
+        throw std::runtime_error(std::string("AssetNotFound") + ": " + ("Asset not found: " + asset.toString()));
     }
 
     previousName = target->getName();
     target->setName(name);
-    return createResponse();
+    return;
 }
 
 bool RenameAssetCommand::isUndoable() const
@@ -106,8 +107,7 @@ TEST_CASE("RenameAssetCommand/RenamesAndSupportsUndoRedo")
       {  "name",                  "Renamed" }
     }));
 
-    nlohmann::json res = cmd.execute(database).toJson();
-    CHECK(res.at("type").get<std::string>() == "RenameAsset");
+    REQUIRE_NOTHROW(cmd.execute(database));
     CHECK(target->getName() == "Renamed");
 
     cmd.undo(database);
@@ -126,8 +126,6 @@ TEST_CASE("RenameAssetCommand/AssetNotFound")
       {  "name",                           "Renamed" }
     }));
 
-    nlohmann::json res = cmd.execute(database).toJson();
-    CHECK(res.at("type").get<std::string>() == "Error");
-    CHECK(res.at("errorType").get<std::string>() == "AssetNotFound");
+    CHECK_THROWS_AS(cmd.execute(database), std::runtime_error);
 }
 #endif

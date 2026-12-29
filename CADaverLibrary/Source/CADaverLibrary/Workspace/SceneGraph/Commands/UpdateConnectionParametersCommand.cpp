@@ -6,6 +6,7 @@
 #include "Core/Database/Asset.h"
 #include "Core/Database/Database.h"
 #include "Core/Database/Project.h"
+#include <stdexcept>
 
 UpdateConnectionParametersCommand::UpdateConnectionParametersCommand() {}
 
@@ -48,13 +49,13 @@ void UpdateConnectionParametersCommand::setInput(const Polyglot::Node& input)
     childParameters  = input["childParameters"].toJson().get<std::vector<double>>();
 }
 
-Polyglot::Node UpdateConnectionParametersCommand::execute(Database& database)
+void UpdateConnectionParametersCommand::execute(Database& database)
 {
     std::shared_ptr<CADacomb::SceneGraph::SceneGraph>           graph    = database.getProject().getSceneGraph().lock();
     std::shared_ptr<const CADacomb::SceneGraph::PortConnection> existing = graph->getConnection(connection).lock();
     if (!existing)
     {
-        return createErrorResponse("ConnectionNotFound", "Connection not found: " + connection.toString());
+        throw std::runtime_error(std::string("ConnectionNotFound") + ": " + ("Connection not found: " + connection.toString()));
     }
 
     previousParentParameters = existing->getParentParameters();
@@ -63,10 +64,10 @@ Polyglot::Node UpdateConnectionParametersCommand::execute(Database& database)
 
     if (!graph->updateConnectionParameters(connection, parentParameters, childParameters))
     {
-        return createErrorResponse("InvalidParameters", "Connection parameters do not match port dimensions");
+        throw std::runtime_error(std::string("InvalidParameters") + ": " + ("Connection parameters do not match port dimensions"));
     }
 
-    return createResponse();
+    return;
 }
 
 bool UpdateConnectionParametersCommand::isUndoable() const
@@ -148,8 +149,7 @@ TEST_CASE("UpdateConnectionParametersCommand/UpdateUndoRedoAndMerge")
       { "parentParameters",             { 0.25, 0.0 } },
       {  "childParameters",   nlohmann::json::array() }
     }));
-    nlohmann::json res1 = cmd1.execute(database).toJson();
-    CHECK(res1.at("type").get<std::string>() == "UpdateConnectionParameters");
+    REQUIRE_NOTHROW(cmd1.execute(database));
     CHECK(asset->getWorldTransform()[3].z == Catch::Approx(2.5).margin(1e-4));
 
     UpdateConnectionParametersCommand cmd2;
@@ -159,8 +159,7 @@ TEST_CASE("UpdateConnectionParametersCommand/UpdateUndoRedoAndMerge")
       { "parentParameters",             { 0.75, 0.0 } },
       {  "childParameters",   nlohmann::json::array() }
     }));
-    nlohmann::json res2 = cmd2.execute(database).toJson();
-    CHECK(res2.at("type").get<std::string>() == "UpdateConnectionParameters");
+    REQUIRE_NOTHROW(cmd2.execute(database));
     CHECK(asset->getWorldTransform()[3].z == Catch::Approx(7.5).margin(1e-4));
 
     CHECK(cmd1.merge(cmd2));

@@ -53,7 +53,7 @@ void GenerateConeCommand::setInput(const Polyglot::Node& node)
     height    = static_cast<float>(node["height"].asDouble());
 }
 
-Polyglot::Node GenerateConeCommand::execute(Database& database)
+void GenerateConeCommand::execute(Database& database)
 {
     CADacomb::ProgressBar                    bar(2, "Generating " + getType());
     std::unique_ptr<CADacomb::Triangulation> tri = std::make_unique<CADacomb::Triangulation>(CADacomb::BaseShapeGenerator::cone(segments, radius, height));
@@ -68,9 +68,7 @@ Polyglot::Node GenerateConeCommand::execute(Database& database)
     createdAsset = triAsset;
     bar.addProgress(1);
 
-    return createResponse({
-      { "assetGuid", triAsset->getId().toString() }
-    });
+    return;
 }
 
 bool GenerateConeCommand::isUndoable() const

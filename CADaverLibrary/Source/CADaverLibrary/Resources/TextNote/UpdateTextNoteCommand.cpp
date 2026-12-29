@@ -2,6 +2,7 @@
 
 #include "Core/Database/Database.h"
 #include "Resources/TextNote/TextNoteAsset.h"
+#include <stdexcept>
 
 UpdateTextNoteCommand::UpdateTextNoteCommand() {}
 
@@ -47,17 +48,17 @@ void UpdateTextNoteCommand::setInput(const Polyglot::Node& input)
     text  = input["text"].asString();
 }
 
-Polyglot::Node UpdateTextNoteCommand::execute(Database& database)
+void UpdateTextNoteCommand::execute(Database& database)
 {
     std::shared_ptr<TextNoteAsset> target = std::dynamic_pointer_cast<TextNoteAsset>(database.getProject().getAsset(asset));
     if (!target)
     {
-        return createErrorResponse("AssetNotFound", "TextNoteAsset not found: " + asset.toString());
+        throw std::runtime_error(std::string("AssetNotFound") + ": " + ("TextNoteAsset not found: " + asset.toString()));
     }
 
     previousText = target->getText();
     target->setText(text);
-    return createResponse();
+    return;
 }
 
 bool UpdateTextNoteCommand::isUndoable() const

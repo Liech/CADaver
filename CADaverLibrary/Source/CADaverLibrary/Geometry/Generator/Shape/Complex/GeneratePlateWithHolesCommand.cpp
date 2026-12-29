@@ -57,7 +57,7 @@ void GeneratePlateWithHolesCommand::setInput(const Polyglot::Node& node)
     holeRadius = static_cast<float>(node["holeRadius"].asDouble());
 }
 
-Polyglot::Node GeneratePlateWithHolesCommand::execute(Database& database)
+void GeneratePlateWithHolesCommand::execute(Database& database)
 {
     CADacomb::ProgressBar                    bar(2, "Generating " + getType());
     std::unique_ptr<CADacomb::Triangulation> tri = std::make_unique<CADacomb::Triangulation>(CADacomb::BaseShapeGenerator::plateWithHoles(segments, length, width, thickness, holeRadius));
@@ -72,9 +72,7 @@ Polyglot::Node GeneratePlateWithHolesCommand::execute(Database& database)
     createdAsset = triAsset;
     bar.addProgress(1);
 
-    return createResponse({
-      { "assetGuid", triAsset->getId().toString() }
-    });
+    return;
 }
 
 bool GeneratePlateWithHolesCommand::isUndoable() const

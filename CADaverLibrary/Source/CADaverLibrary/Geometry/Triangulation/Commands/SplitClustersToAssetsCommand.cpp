@@ -64,9 +64,16 @@ void SplitClustersToAssetsCommand::setInput(const Polyglot::Node& node)
 {
     assetGuid     = CADacomb::GUID(node["assetGuid"].asString());
     componentGuid = CADacomb::GUID(node["componentGuid"].asString());
+    resultAssetGuids.clear();
+    const std::vector<Polyglot::Node>& guidNodes = node["resultAssetGuids"].asArray();
+    resultAssetGuids.reserve(guidNodes.size());
+    for (const Polyglot::Node& guidNode : guidNodes)
+    {
+        resultAssetGuids.emplace_back(guidNode.asString());
+    }
 }
 
-Polyglot::Node SplitClustersToAssetsCommand::execute(Database& database)
+void SplitClustersToAssetsCommand::execute(Database& database)
 {
     CADacomb::ProgressBar bar(2, "Splitting clusters into assets");
 
@@ -74,13 +81,13 @@ Polyglot::Node SplitClustersToAssetsCommand::execute(Database& database)
     std::shared_ptr<Asset> asset   = project.getAsset(assetGuid);
     if (!asset)
     {
-        return createErrorResponse("AssetNotFound", "Asset not found: " + assetGuid.toString());
+        throw std::runtime_error("AssetNotFound: Asset not found: " + assetGuid.toString());
     }
 
     std::shared_ptr<TriangulationAsset> triAsset = std::dynamic_pointer_cast<TriangulationAsset>(asset);
     if (!triAsset)
     {
-        return createErrorResponse("IncompatibleAsset", "Asset is not a TriangulationAsset: " + assetGuid.toString());
+        throw std::runtime_error("IncompatibleAsset: Asset is not a TriangulationAsset: " + assetGuid.toString());
     }
 
     std::shared_ptr<FaceValuesResource> faceValues;
@@ -99,7 +106,7 @@ Polyglot::Node SplitClustersToAssetsCommand::execute(Database& database)
 
     if (!faceValues)
     {
-        return createErrorResponse("ComponentNotFound", "FaceValuesResource not found for asset: " + assetGuid.toString());
+        throw std::runtime_error("ComponentNotFound: FaceValuesResource not found for asset: " + assetGuid.toString());
     }
 
     const CADacomb::Triangulation& tri              = triAsset->getTriangulation();
@@ -107,7 +114,7 @@ Polyglot::Node SplitClustersToAssetsCommand::execute(Database& database)
     size_t                         numTriangles     = tri.indices.size() / 3;
     if (faceValueIndices.size() != numTriangles)
     {
-        return createErrorResponse("InvalidClustering", "FaceValuesComponent face count does not match triangulation");
+        throw std::runtime_error("InvalidClustering: FaceValuesComponent face count does not match triangulation");
     }
 
     std::map<uint32_t, std::vector<size_t>> clustersById;
@@ -117,7 +124,7 @@ Polyglot::Node SplitClustersToAssetsCommand::execute(Database& database)
         {
             if (groupBar.isCanceled())
             {
-                return createErrorResponse("Canceled", "Splitting clusters was canceled");
+                throw std::runtime_error("Canceled: Splitting clusters was canceled");
             }
             clustersById[faceValueIndices[triIdx]].push_back(triIdx);
             groupBar.addProgress(1);
@@ -125,9 +132,14 @@ Polyglot::Node SplitClustersToAssetsCommand::execute(Database& database)
     }
     bar.addProgress(1);
 
+    if (resultAssetGuids.size() != clustersById.size())
+    {
+        throw std::runtime_error("InvalidResultGuids: Expected " + std::to_string(clustersById.size()) + " resultAssetGuids, got " + std::to_string(resultAssetGuids.size()));
+    }
+
     createdAssets.clear();
-    assetTransformation         = triAsset->getWorldTransform();
-    nlohmann::json createdGuids = nlohmann::json::array();
+    assetTransformation = triAsset->getWorldTransform();
+    size_t clusterIndex = 0;
 
     {
         CADacomb::ProgressBar extractBar(clustersById.size(), "Creating cluster assets");
@@ -140,7 +152,7 @@ Polyglot::Node SplitClustersToAssetsCommand::execute(Database& database)
                     project.removeAsset(created->getId());
                 }
                 createdAssets.clear();
-                return createErrorResponse("Canceled", "Splitting clusters was canceled");
+                throw std::runtime_error("Canceled: Splitting clusters was canceled");
             }
 
             std::unique_ptr<CADacomb::Triangulation> subTri = std::make_unique<CADacomb::Triangulation>();
@@ -168,24 +180,17 @@ Polyglot::Node SplitClustersToAssetsCommand::execute(Database& database)
             }
 
             std::shared_ptr<TriangulationAsset> newAsset = std::make_shared<TriangulationAsset>();
+            newAsset->setId(resultAssetGuids[clusterIndex++]);
             newAsset->setName(triAsset->getName() + "_" + std::to_string(clusterId));
             newAsset->setTriangulation(std::move(subTri));
             project.addAsset(newAsset);
             project.setAssetTransformation(newAsset->getId(), assetTransformation);
 
-            createdGuids.push_back(newAsset->getId().toString());
             createdAssets.push_back(std::move(newAsset));
             extractBar.addProgress(1);
         }
     }
     bar.addProgress(1);
-
-    return createResponse({
-      {         "assetGuid",                   assetGuid.toString() },
-      {     "componentGuid",               componentGuid.toString() },
-      { "createdAssetGuids",                           createdGuids },
-      {      "createdCount", static_cast<int>(createdAssets.size()) }
-    });
 }
 
 bool SplitClustersToAssetsCommand::isUndoable() const
@@ -253,20 +258,21 @@ TEST_CASE("SplitClustersToAssetsCommand/SplitsTwoClustersIntoSeparateAssets")
     db.getProject().linkResource(triAsset->getId(), comp->getId(), "FaceValues");
     CADacomb::GUID compGuid = comp->getId();
 
+    CADacomb::GUID               out0 = CADacomb::GUID::random();
+    CADacomb::GUID               out1 = CADacomb::GUID::random();
     SplitClustersToAssetsCommand cmd;
     cmd.setInput({
-      {          "type",      "SplitClustersToAssets" },
-      {       "version",                            1 },
-      {     "assetGuid", triAsset->getId().toString() },
-      { "componentGuid",          compGuid.toString() }
+      {             "type",                                         "SplitClustersToAssets" },
+      {          "version",                                                               1 },
+      {        "assetGuid",                                    triAsset->getId().toString() },
+      {    "componentGuid",                                             compGuid.toString() },
+      { "resultAssetGuids", std::vector<Polyglot::Node>{ out0.toString(), out1.toString() } }
     });
 
-    nlohmann::json result = cmd.execute(db).toJson();
-    CHECK(result.at("type") == "SplitClustersToAssets");
-    CHECK(result.at("createdCount") == 2);
+    REQUIRE_NOTHROW(cmd.execute(db));
     CHECK(db.getProject().getAssets().size() == 4);
 
-    auto firstSplit = std::dynamic_pointer_cast<TriangulationAsset>(db.getProject().getAsset(CADacomb::GUID(result.at("createdAssetGuids")[0].get<std::string>())));
+    auto firstSplit = std::dynamic_pointer_cast<TriangulationAsset>(db.getProject().getAsset(out0));
     REQUIRE(firstSplit != nullptr);
     CHECK(firstSplit->getTriangulation().vertices.size() == 3);
     CHECK(firstSplit->getTriangulation().indices.size() == 3);
@@ -296,17 +302,18 @@ TEST_CASE("SplitClustersToAssetsCommand/UsesFirstFaceValuesComponentWhenOmitted"
     db.getProject().addAsset(comp);
     db.getProject().linkResource(triAsset->getId(), comp->getId(), "FaceValues");
 
+    CADacomb::GUID               out0 = CADacomb::GUID::random();
     SplitClustersToAssetsCommand cmd;
     cmd.setInput({
-      {          "type",      "SplitClustersToAssets" },
-      {       "version",                            1 },
-      {     "assetGuid", triAsset->getId().toString() },
-      { "componentGuid",                           "" }
+      {             "type",                        "SplitClustersToAssets" },
+      {          "version",                                              1 },
+      {        "assetGuid",                   triAsset->getId().toString() },
+      {    "componentGuid",                                             "" },
+      { "resultAssetGuids", std::vector<Polyglot::Node>{ out0.toString() } }
     });
 
-    nlohmann::json result = cmd.execute(db).toJson();
-    CHECK(result.at("type") == "SplitClustersToAssets");
-    CHECK(result.at("createdCount") == 1);
+    REQUIRE_NOTHROW(cmd.execute(db));
     CHECK(db.getProject().getAssets().size() == 3);
+    CHECK(db.getProject().hasAsset(out0));
 }
 #endif

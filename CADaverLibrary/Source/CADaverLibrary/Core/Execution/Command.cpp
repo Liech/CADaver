@@ -1,7 +1,5 @@
 ﻿#include "Core/Execution/Command.h"
 
-#include "Core/Execution/ErrorResult.h"
-
 Command::Command() {}
 
 Command::~Command() {}
@@ -45,24 +43,4 @@ const CADacomb::GUID& Command::getMergeGuid() const
 void Command::setMergeGuid(const CADacomb::GUID& guid)
 {
     mergeGuid = guid;
-}
-
-Polyglot::Node Command::createResponse(const Polyglot::Node& payload) const
-{
-    std::map<std::string, Polyglot::Node> result;
-    result["type"]    = getType();
-    result["version"] = getVersion();
-    if (payload.isMap())
-    {
-        for (const auto& entry : payload.asMap())
-        {
-            result[entry.first] = entry.second;
-        }
-    }
-    return Polyglot::Node(result);
-}
-
-Polyglot::Node Command::createErrorResponse(const std::string& errorType, const std::string& message) const
-{
-    return ErrorResult(getType(), errorType, message).toNode();
 }

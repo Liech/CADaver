@@ -123,28 +123,36 @@ bool GatedDatabase::isLocalOriginCommand(const Polyglot::Node& commandNode) cons
     return CADacomb::GUID(originStr) == localClientId;
 }
 
-Polyglot::Node GatedDatabase::execute(const Polyglot::Node& command)
+void GatedDatabase::execute(const Polyglot::Node& command)
 {
     Polyglot::Node commandNode = command;
     if (recursionLock)
     {
-        Polyglot::Node result = ErrorResult("", "Locked", "Only one command can be executed at a time").toNode();
+        std::string message = "Only one command can be executed at a time";
         if (logCallback)
         {
-            log("OUT: " + result.toJson().dump(4));
+            log("OUT: ERROR " + message);
         }
-        return result;
+        if (errorCallback)
+        {
+            errorCallback("", message);
+        }
+        throw std::runtime_error(message);
     }
 
     if (onExecuteCommandCallback && !onExecuteCommandCallback(commandNode))
     {
-        std::string    rejectedType = commandNode.contains("type") ? commandNode["type"].asString() : "";
-        Polyglot::Node result       = ErrorResult(rejectedType, "Rejected", "Command execution rejected").toNode();
+        std::string rejectedType = commandNode.contains("type") ? commandNode["type"].asString() : "";
+        std::string message      = "Command execution rejected: " + rejectedType;
         if (logCallback)
         {
-            log("OUT: " + result.toJson().dump(4));
+            log("OUT: ERROR " + message);
         }
-        return result;
+        if (errorCallback)
+        {
+            errorCallback(rejectedType, message);
+        }
+        throw std::runtime_error(message);
     }
 
     std::string commandType;
@@ -160,12 +168,7 @@ Polyglot::Node GatedDatabase::execute(const Polyglot::Node& command)
         auto cmd = commandFactory.create(commandType);
         if (!cmd)
         {
-            Polyglot::Node result = ErrorResult(commandType, "UnknownCommand", "Unknown command type: " + commandType).toNode();
-            if (logCallback)
-            {
-                log("OUT: " + result.toJson().dump(4));
-            }
-            return result;
+            throw std::runtime_error("Unknown command type: " + commandType);
         }
 
         if (commandNode.contains("mergeGuid"))
@@ -179,12 +182,7 @@ Polyglot::Node GatedDatabase::execute(const Polyglot::Node& command)
         CADacomb::GUID conflictingGuid;
         if (assetLocks.hasConflict(cmd->getRequiredAssets(database), conflictingGuid))
         {
-            Polyglot::Node result = ErrorResult(commandType, "AssetLocked", "Asset is currently locked by an active background task: " + conflictingGuid.toString()).toNode();
-            if (logCallback)
-            {
-                log("OUT: " + result.toJson().dump(4));
-            }
-            return result;
+            throw std::runtime_error("Asset is currently locked by an active background task: " + conflictingGuid.toString());
         }
 
         recursionLock = true;
@@ -193,37 +191,33 @@ Polyglot::Node GatedDatabase::execute(const Polyglot::Node& command)
         {
             randomScope.emplace(static_cast<uint64_t>(commandNode["commandSeed"].asInt64()));
         }
-        Polyglot::Node result = cmd->execute(database);
+        cmd->execute(database);
         randomScope.reset();
         recursionLock = false;
 
-        std::string resultType = result["type"].asString();
-        assert(resultType == cmd->getType() || resultType == "Error");
+        stateRevision++;
 
-        if (resultType == cmd->getType())
-        {
-            stateRevision++;
-        }
-
-        if (undoCallback && resultType == cmd->getType() && cmd->isUndoable() && isLocalOriginCommand(commandNode))
+        if (undoCallback && cmd->isUndoable() && isLocalOriginCommand(commandNode))
         {
             undoCallback(std::make_unique<UndoContainer>(std::move(cmd)));
         }
         if (logCallback)
         {
-            log("OUT: " + result.toJson().dump(4));
+            log("OUT: OK");
         }
-        return result;
     }
     catch (const std::exception& e)
     {
-        recursionLock         = false;
-        Polyglot::Node result = ErrorResult(commandType, "Exception", e.what()).toNode();
+        recursionLock = false;
         if (logCallback)
         {
-            log("OUT: " + result.toJson().dump(4));
+            log("OUT: ERROR " + std::string(e.what()));
         }
-        return result;
+        if (errorCallback)
+        {
+            errorCallback(commandType, e.what());
+        }
+        throw;
     }
 }
 
@@ -285,38 +279,53 @@ void GatedDatabase::cancelAllTasks()
     }
 }
 
-std::future<Polyglot::Node> GatedDatabase::executeAsync(const Polyglot::Node& command)
+std::future<void> GatedDatabase::executeAsync(const Polyglot::Node& command)
 {
     Polyglot::Node commandNode = command;
     log("IN: " + commandNode.toJson().dump(4));
-    std::string commandType = static_cast<std::string>(commandNode["type"]);
-    (void)static_cast<int>(commandNode["version"]);
-
-    auto cmd = commandFactory.create(commandType);
-    if (!cmd)
+    std::string                     commandType;
+    std::unique_ptr<Command>        cmd;
+    std::vector<AssetAccessRequest> accessRequests;
+    try
     {
-        std::promise<Polyglot::Node> p;
-        Polyglot::Node               result = ErrorResult(commandType, "UnknownCommand", "Unknown command type: " + commandType).toNode();
-        log("OUT: " + result.toJson().dump(4));
-        p.set_value(result);
-        return p.get_future();
+        if (onExecuteCommandCallback && !onExecuteCommandCallback(commandNode))
+        {
+            std::string rejectedType = commandNode.contains("type") ? commandNode["type"].asString() : "";
+            throw std::runtime_error("Command execution rejected: " + rejectedType);
+        }
+
+        commandType = static_cast<std::string>(commandNode["type"]);
+        (void)static_cast<int>(commandNode["version"]);
+
+        cmd = commandFactory.create(commandType);
+        if (!cmd)
+        {
+            throw std::runtime_error("Unknown command type: " + commandType);
+        }
+
+        if (commandNode.contains("mergeGuid"))
+        {
+            cmd->setMergeGuid(CADacomb::GUID(commandNode["mergeGuid"].asString()));
+        }
+        cmd->setInput(commandNode);
+
+        accessRequests = AssetLocks::deduplicateRequests(cmd->getRequiredAssets(database));
+
+        CADacomb::GUID conflictingGuid;
+        if (assetLocks.hasConflict(accessRequests, conflictingGuid))
+        {
+            throw std::runtime_error("Asset is currently locked by an active background task: " + conflictingGuid.toString());
+        }
     }
-
-    if (commandNode.contains("mergeGuid"))
+    catch (const std::exception& e)
     {
-        cmd->setMergeGuid(CADacomb::GUID(commandNode["mergeGuid"].asString()));
-    }
-    cmd->setInput(commandNode);
-
-    std::vector<AssetAccessRequest> accessRequests = AssetLocks::deduplicateRequests(cmd->getRequiredAssets(database));
-
-    CADacomb::GUID conflictingGuid;
-    if (assetLocks.hasConflict(accessRequests, conflictingGuid))
-    {
-        std::promise<Polyglot::Node> p;
-        Polyglot::Node               result = ErrorResult(commandType, "AssetLocked", "Asset is currently locked by an active background task: " + conflictingGuid.toString()).toNode();
-        log("OUT: " + result.toJson().dump(4));
-        p.set_value(result);
+        log("OUT: ERROR " + std::string(e.what()));
+        if (errorCallback)
+        {
+            errorCallback(commandType, e.what());
+        }
+        std::promise<void> p;
+        p.set_exception(std::current_exception());
         return p.get_future();
     }
 
@@ -440,8 +449,8 @@ std::future<Polyglot::Node> GatedDatabase::executeAsync(const Polyglot::Node& co
         activeWorkerCount++;
     }
 
-    auto                        callerPromise = std::make_shared<std::promise<Polyglot::Node>>();
-    std::future<Polyglot::Node> callerFuture  = callerPromise->get_future();
+    auto              callerPromise = std::make_shared<std::promise<void>>();
+    std::future<void> callerFuture  = callerPromise->get_future();
 
     auto cmdHolder = std::make_shared<std::unique_ptr<Command>>(std::move(cmd));
 
@@ -509,8 +518,10 @@ std::future<Polyglot::Node> GatedDatabase::executeAsync(const Polyglot::Node& co
               }
           }
 
-          Polyglot::Node executionResult;
-          bool           success = false;
+          std::exception_ptr errorPtr;
+          std::string        errorMessage;
+          bool               canceled = false;
+          bool               success  = false;
 
           CADacomb::Scene::Asset::setThreadSceneGraphOverride(workerDb.getProject().getSceneGraph());
           std::optional<CADacomb::RandomScope> randomScope;
@@ -520,23 +531,24 @@ std::future<Polyglot::Node> GatedDatabase::executeAsync(const Polyglot::Node& co
           }
           try
           {
-              executionResult        = (*cmdHolder)->execute(workerDb);
-              std::string resultType = executionResult["type"].asString();
-              assert(resultType == (*cmdHolder)->getType() || resultType == "Error");
-              success = (resultType == (*cmdHolder)->getType());
+              (*cmdHolder)->execute(workerDb);
+              success = true;
           }
           catch (const std::exception& e)
           {
-              executionResult = ErrorResult((*cmdHolder)->getType(), "Exception", e.what()).toNode();
-              success         = false;
+              errorPtr     = std::current_exception();
+              errorMessage = e.what();
+              success      = false;
           }
           randomScope.reset();
           CADacomb::Scene::Asset::setThreadSceneGraphOverride({});
 
           if (CADacomb::ProgressBar::isCanceled(taskGuid))
           {
-              executionResult = ErrorResult((*cmdHolder)->getType(), "Canceled", "Command execution was canceled").toNode();
-              success         = false;
+              canceled     = true;
+              errorMessage = "Command execution was canceled";
+              errorPtr     = std::make_exception_ptr(std::runtime_error(errorMessage));
+              success      = false;
           }
 
           CADacomb::ProgressBar::setThreadGuid(CADacomb::GUID());
@@ -613,9 +625,21 @@ std::future<Polyglot::Node> GatedDatabase::executeAsync(const Polyglot::Node& co
               }
           }
 
-          callerPromise->set_value(executionResult);
-
-          auto completion = [this, taskGuid, sharedLockGuids, exclusiveLockGuids, newAssets, newTransformations, newLinks, removedInputIds, cmdHolder, executionResult, success, isLocalOrigin]()
+          auto completion = [this,
+                             taskGuid,
+                             sharedLockGuids,
+                             exclusiveLockGuids,
+                             newAssets,
+                             newTransformations,
+                             newLinks,
+                             removedInputIds,
+                             cmdHolder,
+                             callerPromise,
+                             errorPtr,
+                             errorMessage,
+                             canceled,
+                             success,
+                             isLocalOrigin]()
           {
               if (taskFinishedCallback)
               {
@@ -671,26 +695,22 @@ std::future<Polyglot::Node> GatedDatabase::executeAsync(const Polyglot::Node& co
                   {
                       successCallback(operationName);
                   }
+                  callerPromise->set_value();
               }
               else
               {
-                  std::string errorType    = executionResult.contains("errorType") ? executionResult["errorType"].asString() : "";
-                  std::string errorMessage = executionResult.contains("message") ? executionResult["message"].asString() : "";
-                  if (errorCallback && errorType != "Canceled")
+                  if (errorCallback && !canceled)
                   {
-                      if (errorMessage.empty())
-                      {
-                          errorMessage = errorType.empty() ? "Unknown error" : errorType;
-                      }
                       std::string opName = *cmdHolder ? (*cmdHolder)->getType() : "Command";
-                      errorCallback(opName, errorMessage);
+                      errorCallback(opName, errorMessage.empty() ? "Unknown error" : errorMessage);
                   }
+                  callerPromise->set_exception(errorPtr ? errorPtr : std::make_exception_ptr(std::runtime_error(errorMessage)));
               }
 
               stateRevision++;
               if (logCallback)
               {
-                  log("OUT: " + executionResult.toJson().dump(4));
+                  log(success ? "OUT: OK" : ("OUT: ERROR " + errorMessage));
               }
 
               {
@@ -756,17 +776,16 @@ TEST_CASE("GatedDatabase/ExecuteAsyncSaveVoxPreservesLinkedColorTable")
     std::vector<uint8_t> inputBytes = CADacomb::VoxIO::saveToBytes(svo, palette);
     REQUIRE_FALSE(inputBytes.empty());
 
-    GatedDatabase  gatedDatabase;
-    Polyglot::Node loadRes = gatedDatabase.execute({
-      {      "type",                         "LoadAsset" },
-      {   "version",                                   1 },
-      { "assetGuid", CADacomb::GUID::random().toString() },
-      {      "name",                         "TestColor" },
-      { "assetType",                               "Vox" },
-      {    "source",                          inputBytes }
-    });
-    REQUIRE(loadRes["type"].asString() == "LoadAsset");
-    std::string voxelGuid = loadRes["assetGuid"].asString();
+    GatedDatabase gatedDatabase;
+    std::string   voxelGuid = CADacomb::GUID::random().toString();
+    REQUIRE_NOTHROW(gatedDatabase.execute({
+      {      "type", "LoadAsset" },
+      {   "version",           1 },
+      { "assetGuid",   voxelGuid },
+      {      "name", "TestColor" },
+      { "assetType",       "Vox" },
+      {    "source",  inputBytes }
+    }));
 
     std::filesystem::path tempPath = std::filesystem::temp_directory_path() / "gated_db_vox_palette_test.vox";
     {
@@ -797,7 +816,7 @@ TEST_CASE("GatedDatabase/OnExecuteCommandCallbackCanObserveAndReject")
           return !(cmd.contains("type") && cmd["type"].asString() == "GenerateCube");
       });
 
-    Polyglot::Node okRes = gatedDatabase.execute({
+    REQUIRE_NOTHROW(gatedDatabase.execute({
       {      "type",                       "GenerateBox" },
       {   "version",                                   1 },
       { "assetGuid", CADacomb::GUID::random().toString() },
@@ -805,18 +824,16 @@ TEST_CASE("GatedDatabase/OnExecuteCommandCallbackCanObserveAndReject")
       {     "width",                                 1.0 },
       {     "depth",                                 1.0 },
       {    "height",                                 1.0 }
-    });
-    CHECK(okRes["type"].asString() == "GenerateBox");
+    }));
     CHECK(observedCount == 1u);
 
-    Polyglot::Node rejectedRes = gatedDatabase.execute({
-      {      "type",                      "GenerateCube" },
-      {   "version",                                   1 },
-      { "assetGuid", CADacomb::GUID::random().toString() },
-      { "assetName",                           "Blocked" }
-    });
-    CHECK(rejectedRes["type"].asString() == "Error");
-    CHECK(rejectedRes["errorType"].asString() == "Rejected");
+    CHECK_THROWS_AS(gatedDatabase.execute({
+                      {      "type",                      "GenerateCube" },
+                      {   "version",                                   1 },
+                      { "assetGuid", CADacomb::GUID::random().toString() },
+                      { "assetName",                           "Blocked" }
+    }),
+                    std::runtime_error);
     CHECK(observedCount == 2u);
     std::unique_ptr<ProjectReadView> view = gatedDatabase.getReadView();
     CHECK(view->getProject().getAssetCount() == 1u);
@@ -827,13 +844,12 @@ TEST_CASE("GatedDatabase/StepTimeIncrementsStateRevision")
     GatedDatabase gatedDatabase;
     size_t        revBefore = gatedDatabase.getStateRevision();
 
-    Polyglot::Node stepRes = gatedDatabase.execute({
+    REQUIRE_NOTHROW(gatedDatabase.execute({
       {      "type", "StepTime" },
       {   "version",          1 },
       { "deltaTime", 1.0 / 60.0 },
       { "mergeGuid",         "" }
-    });
-    REQUIRE(stepRes["type"].asString() == "StepTime");
+    }));
     CHECK(gatedDatabase.getStateRevision() == revBefore + 1u);
 }
 
@@ -842,14 +858,13 @@ TEST_CASE("GatedDatabase/GetReadViewExposesProjectAndRevisions")
     GatedDatabase gatedDatabase;
     CHECK_FALSE(ProjectReadView::isInUse());
 
-    Polyglot::Node cubeRes = gatedDatabase.execute({
-      {      "type",                      "GenerateCube" },
-      {   "version",                                   1 },
-      { "assetGuid", CADacomb::GUID::random().toString() },
-      { "assetName",                      "ReadViewCube" }
-    });
-    REQUIRE(cubeRes["type"].asString() == "GenerateCube");
-    CADacomb::GUID cubeId(cubeRes["assetGuid"].asString());
+    CADacomb::GUID cubeId = CADacomb::GUID::random();
+    REQUIRE_NOTHROW(gatedDatabase.execute({
+      {      "type",    "GenerateCube" },
+      {   "version",                 1 },
+      { "assetGuid", cubeId.toString() },
+      { "assetName",    "ReadViewCube" }
+    }));
 
     {
         std::unique_ptr<ProjectReadView> view = gatedDatabase.getReadView();

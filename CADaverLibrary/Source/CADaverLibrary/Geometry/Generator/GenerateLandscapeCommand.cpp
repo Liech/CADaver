@@ -4,6 +4,7 @@
 #include "CADacomb/Geometry/Volume/SVO/Generator/SVOLandscapeGenerator.h"
 #include "Core/Database/Database.h"
 #include "Geometry/Voxel/VoxelAsset1Bit.h"
+#include <stdexcept>
 
 GenerateLandscapeCommand::GenerateLandscapeCommand() {}
 
@@ -69,13 +70,13 @@ void GenerateLandscapeCommand::setInput(const Polyglot::Node& node)
     config.solidThreshold  = node["solidThreshold"].asDouble();
 }
 
-Polyglot::Node GenerateLandscapeCommand::execute(Database& database)
+void GenerateLandscapeCommand::execute(Database& database)
 {
     auto svo = CADacomb::SVOLandscapeGenerator::generateSVO<bool>(dimension, config, glm::dvec3(0.0), true, false, 32, CADacomb::MostPrevalentExceptMergeStrategy<bool, false>::instance());
 
     if (!svo)
     {
-        return createErrorResponse("GenerationFailed", "Failed to generate landscape SVO");
+        throw std::runtime_error(std::string("GenerationFailed") + ": " + ("Failed to generate landscape SVO"));
     }
 
     auto voxelAsset = std::make_shared<VoxelAsset1Bit>();
@@ -87,9 +88,7 @@ Polyglot::Node GenerateLandscapeCommand::execute(Database& database)
     database.getProject().addAsset(voxelAsset);
     createdAsset = voxelAsset;
 
-    return createResponse({
-      { "assetGuid", voxelAsset->getId().toString() }
-    });
+    return;
 }
 
 bool GenerateLandscapeCommand::isUndoable() const
@@ -132,33 +131,28 @@ TEST_CASE("GenerateLandscapeCommand/TypeAndVersion")
 TEST_CASE("GenerateLandscapeCommand/ExecuteSuccess")
 {
     Database                 database;
+    CADacomb::GUID           guid = CADacomb::GUID::random();
     GenerateLandscapeCommand cmd;
     cmd.setInput({
-      {            "type",                 "GenerateLandscape" },
-      {         "version",                                   1 },
-      {       "assetGuid", CADacomb::GUID::random().toString() },
-      {       "assetName",                       "TestTerrain" },
-      {       "dimension",                                  16 },
-      {            "seed",                                  42 },
-      {         "octaves",                                   4 },
-      {       "frequency",                                0.05 },
-      {     "persistence",                                 0.5 },
-      {      "lacunarity",                                 2.0 },
-      { "baseHeightRatio",                                 0.4 },
-      {     "heightScale",                                 1.2 },
-      {     "enableCaves",                               false },
-      {   "caveFrequency",                                0.04 },
-      {   "caveThreshold",                                0.12 },
-      {  "solidThreshold",                                 0.0 }
+      {            "type", "GenerateLandscape" },
+      {         "version",                   1 },
+      {       "assetGuid",     guid.toString() },
+      {       "assetName",       "TestTerrain" },
+      {       "dimension",                  16 },
+      {            "seed",                  42 },
+      {         "octaves",                   4 },
+      {       "frequency",                0.05 },
+      {     "persistence",                 0.5 },
+      {      "lacunarity",                 2.0 },
+      { "baseHeightRatio",                 0.4 },
+      {     "heightScale",                 1.2 },
+      {     "enableCaves",               false },
+      {   "caveFrequency",                0.04 },
+      {   "caveThreshold",                0.12 },
+      {  "solidThreshold",                 0.0 }
     });
-    nlohmann::json result = cmd.execute(database).toJson();
-
-    CHECK(result.at("type").get<std::string>() == "GenerateLandscape");
-    std::string guidStr = result.at("assetGuid").get<std::string>();
-    CHECK_FALSE(guidStr.empty());
-
-    CADacomb::GUID guid(guidStr);
-    auto           asset = database.getProject().getAsset(guid);
+    REQUIRE_NOTHROW(cmd.execute(database));
+    auto asset = database.getProject().getAsset(guid);
     REQUIRE(asset != nullptr);
     CHECK(asset->getName() == "TestTerrain");
     CHECK(cmd.isUndoable());
@@ -167,28 +161,27 @@ TEST_CASE("GenerateLandscapeCommand/ExecuteSuccess")
 TEST_CASE("GenerateLandscapeCommand/UndoRedo")
 {
     Database                 database;
+    CADacomb::GUID           guid = CADacomb::GUID::random();
     GenerateLandscapeCommand cmd;
     cmd.setInput({
-      {            "type",                 "GenerateLandscape" },
-      {         "version",                                   1 },
-      {       "assetGuid", CADacomb::GUID::random().toString() },
-      {       "assetName",                       "UndoTerrain" },
-      {       "dimension",                                  16 },
-      {            "seed",                                  42 },
-      {         "octaves",                                   4 },
-      {       "frequency",                                0.05 },
-      {     "persistence",                                 0.5 },
-      {      "lacunarity",                                 2.0 },
-      { "baseHeightRatio",                                 0.4 },
-      {     "heightScale",                                 1.2 },
-      {     "enableCaves",                               false },
-      {   "caveFrequency",                                0.04 },
-      {   "caveThreshold",                                0.12 },
-      {  "solidThreshold",                                 0.0 }
+      {            "type", "GenerateLandscape" },
+      {         "version",                   1 },
+      {       "assetGuid",     guid.toString() },
+      {       "assetName",       "UndoTerrain" },
+      {       "dimension",                  16 },
+      {            "seed",                  42 },
+      {         "octaves",                   4 },
+      {       "frequency",                0.05 },
+      {     "persistence",                 0.5 },
+      {      "lacunarity",                 2.0 },
+      { "baseHeightRatio",                 0.4 },
+      {     "heightScale",                 1.2 },
+      {     "enableCaves",               false },
+      {   "caveFrequency",                0.04 },
+      {   "caveThreshold",                0.12 },
+      {  "solidThreshold",                 0.0 }
     });
-    nlohmann::json result  = cmd.execute(database).toJson();
-    std::string    guidStr = result.at("assetGuid").get<std::string>();
-    CADacomb::GUID guid(guidStr);
+    REQUIRE_NOTHROW(cmd.execute(database));
 
     REQUIRE(database.getProject().hasAsset(guid));
 

@@ -2,6 +2,7 @@
 
 #include "Core/Database/Database.h"
 #include "Physics/Joint/JointAsset.h"
+#include <stdexcept>
 
 UpdateJointCommand::UpdateJointCommand() {}
 
@@ -30,12 +31,12 @@ void UpdateJointCommand::setInput(const Polyglot::Node& input)
     newEnabled   = input["enabled"].asBool();
 }
 
-Polyglot::Node UpdateJointCommand::execute(Database& database)
+void UpdateJointCommand::execute(Database& database)
 {
     auto joint = std::dynamic_pointer_cast<JointAsset>(database.getProject().getAsset(assetGuid));
     if (!joint)
     {
-        return createErrorResponse("NotFound", "JointAsset not found");
+        throw std::runtime_error(std::string("NotFound") + ": " + ("JointAsset not found"));
     }
 
     oldPreset    = joint->getPreset();
@@ -47,9 +48,7 @@ Polyglot::Node UpdateJointCommand::execute(Database& database)
     joint->setEnabled(newEnabled);
     applied = true;
 
-    return createResponse({
-      { "asset", assetGuid.toString() }
-    });
+    return;
 }
 
 bool UpdateJointCommand::isUndoable() const

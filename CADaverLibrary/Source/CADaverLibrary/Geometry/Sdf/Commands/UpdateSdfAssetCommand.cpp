@@ -3,6 +3,7 @@
 #include "CADacomb/Math/Formula/FormulaLuaEvaluator.h"
 #include "Core/Database/Database.h"
 #include "Geometry/Sdf/SdfAsset.h"
+#include <stdexcept>
 
 UpdateSdfAssetCommand::UpdateSdfAssetCommand() {}
 
@@ -49,18 +50,18 @@ void UpdateSdfAssetCommand::setInput(const Polyglot::Node& node)
     newSdf    = CADacomb::Sdf::fromJson(node["sdf"].toJson());
 }
 
-Polyglot::Node UpdateSdfAssetCommand::execute(Database& database)
+void UpdateSdfAssetCommand::execute(Database& database)
 {
     auto baseAsset = database.getProject().getAsset(assetGuid);
     if (!baseAsset)
     {
-        return createErrorResponse("AssetNotFound", "Asset not found: " + assetGuid.toString());
+        throw std::runtime_error(std::string("AssetNotFound") + ": " + ("Asset not found: " + assetGuid.toString()));
     }
 
     auto sdfAsset = std::dynamic_pointer_cast<SdfAsset>(baseAsset);
     if (!sdfAsset)
     {
-        return createErrorResponse("NotSdfAsset", "Asset is not an SdfAsset");
+        throw std::runtime_error(std::string("NotSdfAsset") + ": " + ("Asset is not an SdfAsset"));
     }
 
     CADacomb::Sdf candidateSdf = sdfAsset->resolveSdf(database.getProject(), database.getCurrentTime());
@@ -70,7 +71,7 @@ Polyglot::Node UpdateSdfAssetCommand::execute(Database& database)
     std::string                   error;
     if (!evaluator.compile(candidateSdf.toStandaloneFormula(), error))
     {
-        return createErrorResponse("InvalidFormula", error.empty() ? "Failed to compile SDF formula" : error);
+        throw std::runtime_error(std::string("InvalidFormula") + ": " + (error.empty() ? "Failed to compile SDF formula" : error));
     }
 
     try
@@ -79,21 +80,19 @@ Polyglot::Node UpdateSdfAssetCommand::execute(Database& database)
         std::vector<float> sample = evaluator.evaluate({ static_cast<float>(center.x), static_cast<float>(center.y), static_cast<float>(center.z) });
         if (sample.empty())
         {
-            return createErrorResponse("InvalidFormula", "SDF formula produced no output value");
+            throw std::runtime_error(std::string("InvalidFormula") + ": " + ("SDF formula produced no output value"));
         }
     }
     catch (const std::exception& e)
     {
-        return createErrorResponse("InvalidFormula", std::string("SDF formula evaluation failed: ") + e.what());
+        throw std::runtime_error(std::string("InvalidFormula") + ": " + (std::string("SDF formula evaluation failed: ") + e.what()));
     }
 
     previousSdf = sdfAsset->getSdf();
     sdfAsset->setSdf(newSdf);
     executed = true;
 
-    return createResponse({
-      { "assetGuid", assetGuid.toString() }
-    });
+    return;
 }
 
 bool UpdateSdfAssetCommand::isUndoable() const
@@ -144,8 +143,7 @@ TEST_CASE("UpdateSdfAssetCommand/UpdateAndUndoRedo")
       { "assetGuid",     sdfAsset->getId().toString() },
       {       "sdf", Polyglot::Node(updated.toJson()) }
     });
-    nlohmann::json result = cmd.execute(database).toJson();
-    CHECK(result.at("type").get<std::string>() == "UpdateSdfAsset");
+    REQUIRE_NOTHROW(cmd.execute(database));
     CHECK(sdfAsset->getAABB().getMax().x == Catch::Approx(2.0));
 
     cmd.undo(database);

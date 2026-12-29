@@ -313,13 +313,10 @@ void CurveDrawController::commitCurve(GatedDatabase& gatedDatabase, Workspace& w
     defer.defer(
       [db, ws, assetGuid, createCmd]()
       {
-          nlohmann::json resJson = db->execute(createCmd).toJson();
-          if (resJson.value("type", "") == "CreateCurveAsset")
-          {
-              SelectionEntry entry;
-              entry.setTargetGuid(assetGuid);
-              ws->getSelection().select(entry);
-          }
+          db->execute(createCmd);
+          SelectionEntry entry;
+          entry.setTargetGuid(assetGuid);
+          ws->getSelection().select(entry);
       });
 
     placedPoints.clear();

@@ -4,6 +4,7 @@
 #include "CADacomb/Scene/SceneGraph/SceneGraph.h"
 #include "Core/Database/Asset.h"
 #include "Core/Database/Database.h"
+#include <stdexcept>
 
 #include <unordered_set>
 
@@ -70,12 +71,12 @@ void SetAssetVisibilityCommand::setInput(const Polyglot::Node& node)
     recursive = node["recursive"].asBool();
 }
 
-Polyglot::Node SetAssetVisibilityCommand::execute(Database& database)
+void SetAssetVisibilityCommand::execute(Database& database)
 {
     std::shared_ptr<Asset> rootAsset = database.getProject().getAsset(assetGuid);
     if (!rootAsset)
     {
-        return createErrorResponse("AssetNotFound", "Asset not found: " + assetGuid.toString());
+        throw std::runtime_error(std::string("AssetNotFound") + ": " + ("Asset not found: " + assetGuid.toString()));
     }
 
     previousVisibilities.clear();
@@ -100,10 +101,7 @@ Polyglot::Node SetAssetVisibilityCommand::execute(Database& database)
         }
     }
 
-    return createResponse({
-      { "assetGuid", assetGuid.toString() },
-      {   "visible",              visible }
-    });
+    return;
 }
 
 bool SetAssetVisibilityCommand::isUndoable() const
@@ -187,11 +185,8 @@ TEST_CASE("SetAssetVisibilityCommand/SetsVisibilityAndSupportsUndoRedo")
       { "recursive",                     false }
     }));
 
-    size_t         initialRev = asset->getRevision();
-    nlohmann::json res        = cmd.execute(database).toJson();
-    CHECK(res.at("type").get<std::string>() == "SetAssetVisibility");
-    CHECK(res.at("assetGuid").get<std::string>() == asset->getId().toString());
-    CHECK(res.at("visible").get<bool>() == false);
+    size_t initialRev = asset->getRevision();
+    REQUIRE_NOTHROW(cmd.execute(database));
     CHECK(asset->getVisible() == false);
     CHECK(asset->getRevision() > initialRev);
 
@@ -234,8 +229,7 @@ TEST_CASE("SetAssetVisibilityCommand/RecursiveUpdatesSubtree")
       { "recursive",                            true }
     }));
 
-    nlohmann::json res = cmd.execute(database).toJson();
-    CHECK(res.at("type").get<std::string>() == "SetAssetVisibility");
+    REQUIRE_NOTHROW(cmd.execute(database));
     CHECK_FALSE(parentAsset->getVisible());
     CHECK_FALSE(childAsset->getVisible());
 
@@ -254,9 +248,6 @@ TEST_CASE("SetAssetVisibilityCommand/AssetNotFound")
       { "recursive",                               false }
     }));
 
-    nlohmann::json res = cmd.execute(database).toJson();
-    CHECK(res.at("type").get<std::string>() == "Error");
-    CHECK(res.at("command").get<std::string>() == "SetAssetVisibility");
-    CHECK(res.at("errorType").get<std::string>() == "AssetNotFound");
+    CHECK_THROWS_AS(cmd.execute(database), std::runtime_error);
 }
 #endif

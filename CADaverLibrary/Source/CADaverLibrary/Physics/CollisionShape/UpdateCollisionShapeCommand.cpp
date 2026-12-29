@@ -2,6 +2,7 @@
 
 #include "Core/Database/Database.h"
 #include "Physics/CollisionShape/CollisionShapeResource.h"
+#include <stdexcept>
 
 #include <algorithm>
 
@@ -46,18 +47,18 @@ void UpdateCollisionShapeCommand::setInput(const Polyglot::Node& input)
     newRestitution = std::clamp(input["restitution"].asDouble(), 0.0, 1.0);
 }
 
-Polyglot::Node UpdateCollisionShapeCommand::execute(Database& database)
+void UpdateCollisionShapeCommand::execute(Database& database)
 {
     std::shared_ptr<Asset> found = database.getProject().getAsset(assetGuid);
     if (!found)
     {
-        return createErrorResponse("AssetNotFound", "Asset not found: " + assetGuid.toString());
+        throw std::runtime_error(std::string("AssetNotFound") + ": " + ("Asset not found: " + assetGuid.toString()));
     }
 
     auto shape = std::dynamic_pointer_cast<CollisionShapeResource>(found);
     if (!shape)
     {
-        return createErrorResponse("InvalidAssetType", "Asset is not a CollisionShapeResource: " + assetGuid.toString());
+        throw std::runtime_error(std::string("InvalidAssetType") + ": " + ("Asset is not a CollisionShapeResource: " + assetGuid.toString()));
     }
 
     previousFriction    = shape->getFriction();
@@ -66,7 +67,7 @@ Polyglot::Node UpdateCollisionShapeCommand::execute(Database& database)
     shape->setRestitution(newRestitution);
     executed = true;
 
-    return createResponse();
+    return;
 }
 
 bool UpdateCollisionShapeCommand::isUndoable() const
@@ -119,8 +120,7 @@ TEST_CASE("UpdateCollisionShapeCommand/UpdatesAndSupportsUndoRedo")
       { "restitution",                       0.6 }
     }));
 
-    nlohmann::json res = cmd.execute(database).toJson();
-    REQUIRE(res.at("type").get<std::string>() == "UpdateCollisionShape");
+    REQUIRE_NOTHROW(cmd.execute(database));
     CHECK(shape->getFriction() == Catch::Approx(0.9));
     CHECK(shape->getRestitution() == Catch::Approx(0.6));
 

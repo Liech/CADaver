@@ -4,6 +4,7 @@
 #include "Core/Database/Asset.h"
 #include "Core/Database/Database.h"
 #include "Core/Database/Project.h"
+#include <stdexcept>
 
 DisconnectPortsCommand::DisconnectPortsCommand() {}
 
@@ -42,19 +43,19 @@ void DisconnectPortsCommand::setInput(const Polyglot::Node& input)
     connection = CADacomb::GUID(input["connection"].asString());
 }
 
-Polyglot::Node DisconnectPortsCommand::execute(Database& database)
+void DisconnectPortsCommand::execute(Database& database)
 {
     std::shared_ptr<CADacomb::SceneGraph::SceneGraph>           graph    = database.getProject().getSceneGraph().lock();
     std::shared_ptr<const CADacomb::SceneGraph::PortConnection> existing = graph->getConnection(connection).lock();
     if (!existing)
     {
-        return createErrorResponse("ConnectionNotFound", "Connection not found: " + connection.toString());
+        throw std::runtime_error(std::string("ConnectionNotFound") + ": " + ("Connection not found: " + connection.toString()));
     }
 
     removedConnection = *existing;
     if (!graph->disconnect(connection))
     {
-        return createErrorResponse("DisconnectFailed", "Failed to disconnect connection: " + connection.toString());
+        throw std::runtime_error(std::string("DisconnectFailed") + ": " + ("Failed to disconnect connection: " + connection.toString()));
     }
 
     std::shared_ptr<Asset> childAsset = database.getProject().getAsset(removedConnection.getChildNodeId());
@@ -63,7 +64,7 @@ Polyglot::Node DisconnectPortsCommand::execute(Database& database)
         childAsset->markModified();
     }
 
-    return createResponse();
+    return;
 }
 
 bool DisconnectPortsCommand::isUndoable() const
@@ -120,8 +121,7 @@ TEST_CASE("DisconnectPortsCommand/DisconnectUndoRedoAndNotFound")
       { "connection", connectionId.toString() }
     }));
 
-    nlohmann::json res = cmd.execute(database).toJson();
-    CHECK(res.at("type").get<std::string>() == "DisconnectPorts");
+    REQUIRE_NOTHROW(cmd.execute(database));
     CHECK(graph->getParentAttachment(asset->getId()).expired());
 
     cmd.undo(database);
@@ -135,8 +135,6 @@ TEST_CASE("DisconnectPortsCommand/DisconnectUndoRedoAndNotFound")
     missing.setInput(Polyglot::Node({
       { "connection", CADacomb::GUID::random().toString() }
     }));
-    nlohmann::json err = missing.execute(database).toJson();
-    CHECK(err.at("type").get<std::string>() == "Error");
-    CHECK(err.at("errorType").get<std::string>() == "ConnectionNotFound");
+    CHECK_THROWS_AS(missing.execute(database), std::runtime_error);
 }
 #endif

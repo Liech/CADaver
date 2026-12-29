@@ -25,17 +25,18 @@ void DefaultCadConversion::start(GatedDatabase& gatedDatabase, Defer& defer, con
 
 void DefaultCadConversion::launch()
 {
+    componentGuid = CADacomb::GUID::random();
     clusterFuture = gatedDatabase->executeAsync({
-      {                    "type",                   "ClusterByNormal" },
-      {                 "version",                                   1 },
-      {         "resultAssetGuid", CADacomb::GUID::random().toString() },
-      {               "assetGuid",                assetGuid.toString() },
-      { "neighborThresholdActive",                                true },
-      {       "neighborThreshold",                                35.0 },
-      {  "overallThresholdActive",                               false },
-      {        "overallThreshold",                                45.0 },
-      {            "withoutHoles",                               false },
-      {                    "name",                   "Normal Clusters" }
+      {                    "type",        "ClusterByNormal" },
+      {                 "version",                        1 },
+      {         "resultAssetGuid", componentGuid.toString() },
+      {               "assetGuid",     assetGuid.toString() },
+      { "neighborThresholdActive",                     true },
+      {       "neighborThreshold",                     35.0 },
+      {  "overallThresholdActive",                    false },
+      {        "overallThreshold",                     45.0 },
+      {            "withoutHoles",                    false },
+      {                    "name",        "Normal Clusters" }
     });
     schedulePoll();
 }
@@ -54,22 +55,18 @@ void DefaultCadConversion::poll()
         return;
     }
 
-    nlohmann::json result = clusterFuture.get().toJson();
-    if (result.at("type").get<std::string>() == "Error")
-    {
-        return;
-    }
+    clusterFuture.get();
 
     gatedDatabase->executeAsync({
-      {                      "type",                      "ConvertClusteringToCad" },
-      {                   "version",                                             1 },
-      {           "resultAssetGuid",           CADacomb::GUID::random().toString() },
-      {                 "assetGuid",                          assetGuid.toString() },
-      {             "componentGuid", result.at("componentGuid").get<std::string>() },
-      {        "planarityTolerance",                                          1e-3 },
-      { "boundarySimplifyTolerance",                                          1e-4 },
-      {           "stitchTolerance",                                          1e-3 },
-      {              "tryMakeSolid",                                          true }
+      {                      "type",            "ConvertClusteringToCad" },
+      {                   "version",                                   1 },
+      {           "resultAssetGuid", CADacomb::GUID::random().toString() },
+      {                 "assetGuid",                assetGuid.toString() },
+      {             "componentGuid",            componentGuid.toString() },
+      {        "planarityTolerance",                                1e-3 },
+      { "boundarySimplifyTolerance",                                1e-4 },
+      {           "stitchTolerance",                                1e-3 },
+      {              "tryMakeSolid",                                true }
     });
 }
 
@@ -83,13 +80,13 @@ TEST_CASE("DefaultCadConversion/ClustersAndConvertsCube")
     GatedDatabase gatedDatabase;
     gatedDatabase.setDispatchCallback([&deferQueue](std::function<void()> task) { deferQueue.defer(std::move(task)); });
 
-    Polyglot::Node generated = gatedDatabase.execute({
-      {      "type",                      "GenerateCube" },
-      {   "version",                                   1 },
-      { "assetGuid", CADacomb::GUID::random().toString() },
-      { "assetName",                              "cube" }
+    CADacomb::GUID assetGuid = CADacomb::GUID::random();
+    gatedDatabase.execute({
+      {      "type",       "GenerateCube" },
+      {   "version",                    1 },
+      { "assetGuid", assetGuid.toString() },
+      { "assetName",               "cube" }
     });
-    CADacomb::GUID assetGuid(generated.toJson().at("assetGuid").get<std::string>());
 
     DefaultCadConversion::start(gatedDatabase, deferQueue, assetGuid);
 

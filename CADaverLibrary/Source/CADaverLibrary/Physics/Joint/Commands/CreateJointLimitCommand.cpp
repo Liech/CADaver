@@ -63,7 +63,7 @@ void CreateJointLimitCommand::setInput(const Polyglot::Node& input)
     target   = CADacomb::GUID(input["target"].asString());
 }
 
-Polyglot::Node CreateJointLimitCommand::execute(Database& database)
+void CreateJointLimitCommand::execute(Database& database)
 {
     createdAsset = std::make_shared<JointLimitResource>(axis);
     createdAsset->setId(assetGuid);
@@ -78,9 +78,7 @@ Polyglot::Node CreateJointLimitCommand::execute(Database& database)
         database.getProject().linkResource(target, createdAsset->getId(), "JointLimit");
     }
 
-    return createResponse({
-      { "asset", createdAsset->getId().toString() }
-    });
+    return;
 }
 
 bool CreateJointLimitCommand::isUndoable() const

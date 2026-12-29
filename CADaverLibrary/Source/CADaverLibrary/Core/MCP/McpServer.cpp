@@ -3,6 +3,7 @@
 #include "Core/Database/Project.h"
 #include "Core/Execution/Command.h"
 #include "Core/Execution/CommandFactory.h"
+#include "Core/Execution/ErrorResult.h"
 #include "Core/Execution/GatedDatabase.h"
 #include "Core/Execution/ProjectReadView.h"
 #include "Polyglot/Engine.h"
@@ -353,9 +354,19 @@ nlohmann::json McpServer::executeJsonCommand(const nlohmann::json& command)
         return commandExecutor(command);
     }
 
-    Polyglot::Node inputNode(command);
-    Polyglot::Node resultNode = gatedDatabase.execute(inputNode);
-    return resultNode.toJson();
+    const std::string commandType = command.value("type", "");
+    try
+    {
+        Polyglot::Node inputNode(command);
+        gatedDatabase.execute(inputNode);
+        return {
+            { "ok", true }
+        };
+    }
+    catch (const std::exception& e)
+    {
+        return ErrorResult(commandType, "Error", e.what()).toJson();
+    }
 }
 
 nlohmann::json McpServer::executeInspect(const nlohmann::json& args)
@@ -406,11 +417,7 @@ nlohmann::json McpServer::executeScript(const std::string& language, const std::
 
     std::function<Polyglot::Node(const Polyglot::Node&)> executeCallback = [this](const Polyglot::Node& input) -> Polyglot::Node
     {
-        Polyglot::Node result = gatedDatabase.execute(input);
-        if (result.isMap() && result.contains("type") && result["type"].isString() && result["type"].asString() == "Error")
-        {
-            throw std::runtime_error(result["message"].asString());
-        }
+        gatedDatabase.execute(input);
         return Polyglot::Node();
     };
 
@@ -421,21 +428,15 @@ nlohmann::json McpServer::executeScript(const std::string& language, const std::
         root["project"]                           = readView->getProject().toAPI();
     }
     engine->setVar("cadaver", Polyglot::Node(root));
+    engine->setVar("result", Polyglot::Node());
     engine->executeString(script);
 
-    nlohmann::json resultJson = nlohmann::json::object();
-    try
+    Polyglot::Node resultNode = engine->getVar("result");
+    if (!resultNode.isNull())
     {
-        Polyglot::Node resultNode = engine->getVar("result");
-        if (!resultNode.isNull())
-        {
-            resultJson = resultNode.toJson();
-        }
+        return resultNode.toJson();
     }
-    catch (const std::exception&)
-    {
-    }
-    return resultJson;
+    return nlohmann::json::object();
 }
 
 nlohmann::json McpServer::createErrorResponse(const nlohmann::json& id, int code, const std::string& message) const

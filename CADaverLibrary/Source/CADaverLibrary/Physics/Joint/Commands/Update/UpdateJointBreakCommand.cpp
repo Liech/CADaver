@@ -2,6 +2,7 @@
 
 #include "Core/Database/Database.h"
 #include "Physics/Joint/JointBreakResource.h"
+#include <stdexcept>
 
 UpdateJointBreakCommand::UpdateJointBreakCommand() {}
 
@@ -30,21 +31,19 @@ void UpdateJointBreakCommand::setInput(const Polyglot::Node& input)
     newConfig.setMaxTorque(input["maxTorque"].asDouble());
 }
 
-Polyglot::Node UpdateJointBreakCommand::execute(Database& database)
+void UpdateJointBreakCommand::execute(Database& database)
 {
     auto res = std::dynamic_pointer_cast<JointBreakResource>(database.getProject().getAsset(assetGuid));
     if (!res)
     {
-        return createErrorResponse("NotFound", "JointBreakResource not found");
+        throw std::runtime_error(std::string("NotFound") + ": " + ("JointBreakResource not found"));
     }
 
     oldConfig = res->getBreakConfig();
     res->setBreakConfig(newConfig);
     applied = true;
 
-    return createResponse({
-      { "asset", assetGuid.toString() }
-    });
+    return;
 }
 
 bool UpdateJointBreakCommand::isUndoable() const

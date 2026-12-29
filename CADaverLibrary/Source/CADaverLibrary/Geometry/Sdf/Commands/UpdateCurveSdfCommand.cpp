@@ -2,6 +2,7 @@
 
 #include "Core/Database/Database.h"
 #include "Geometry/Sdf/CurveSdfAsset.h"
+#include <stdexcept>
 
 UpdateCurveSdfCommand::UpdateCurveSdfCommand() {}
 
@@ -52,12 +53,12 @@ void UpdateCurveSdfCommand::setInput(const Polyglot::Node& input)
     smoothness      = input["smoothness"].asDouble();
 }
 
-Polyglot::Node UpdateCurveSdfCommand::execute(Database& database)
+void UpdateCurveSdfCommand::execute(Database& database)
 {
     auto curveSdf = std::dynamic_pointer_cast<CurveSdfAsset>(database.getProject().getAsset(assetGuid));
     if (!curveSdf)
     {
-        return createErrorResponse("AssetNotFound", "CurveSdfAsset not found");
+        throw std::runtime_error(std::string("AssetNotFound") + ": " + ("CurveSdfAsset not found"));
     }
 
     prevExpression      = curveSdf->getFormula().getExpression();
@@ -77,9 +78,7 @@ Polyglot::Node UpdateCurveSdfCommand::execute(Database& database)
     curveSdf->setSmoothness(smoothness);
     executed = true;
 
-    return createResponse({
-      { "assetGuid", assetGuid.toString() }
-    });
+    return;
 }
 
 bool UpdateCurveSdfCommand::isUndoable() const

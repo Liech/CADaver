@@ -49,7 +49,7 @@ void CreateCollisionShapeCommand::setInput(const Polyglot::Node& input)
     restitution = std::clamp(input["restitution"].asDouble(), 0.0, 1.0);
 }
 
-Polyglot::Node CreateCollisionShapeCommand::execute(Database& database)
+void CreateCollisionShapeCommand::execute(Database& database)
 {
     createdAsset = std::make_shared<CollisionShapeResource>();
     createdAsset->setId(assetGuid);
@@ -58,9 +58,7 @@ Polyglot::Node CreateCollisionShapeCommand::execute(Database& database)
     createdAsset->setRestitution(restitution);
     database.getProject().addAsset(createdAsset);
 
-    return createResponse({
-      { "asset", createdAsset->getId().toString() }
-    });
+    return;
 }
 
 bool CreateCollisionShapeCommand::isUndoable() const
@@ -96,17 +94,16 @@ size_t CreateCollisionShapeCommand::getUndoSize() const
 TEST_CASE("CreateCollisionShapeCommand/CreatesAndSupportsUndoRedo")
 {
     Database                    database;
+    CADacomb::GUID              assetId = CADacomb::GUID::random();
     CreateCollisionShapeCommand cmd;
     cmd.setInput(Polyglot::Node({
-      {   "assetGuid", CADacomb::GUID::random().toString() },
-      {        "name",                       "IceCollider" },
-      {    "friction",                                0.05 },
-      { "restitution",                                0.15 }
+      {   "assetGuid", assetId.toString() },
+      {        "name",      "IceCollider" },
+      {    "friction",               0.05 },
+      { "restitution",               0.15 }
     }));
 
-    nlohmann::json res = cmd.execute(database).toJson();
-    REQUIRE(res.at("type").get<std::string>() == "CreateCollisionShape");
-    CADacomb::GUID assetId(res.at("asset").get<std::string>());
+    REQUIRE_NOTHROW(cmd.execute(database));
     REQUIRE(database.getProject().hasAsset(assetId));
 
     auto shape = std::dynamic_pointer_cast<CollisionShapeResource>(database.getProject().getAsset(assetId));

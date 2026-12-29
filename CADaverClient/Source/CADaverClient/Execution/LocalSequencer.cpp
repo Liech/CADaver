@@ -68,10 +68,10 @@ SequencedCommand LocalSequencer::submit(const Polyglot::Node& command)
     return sequenced;
 }
 
-Polyglot::Node LocalSequencer::submitAndExecute(const Polyglot::Node& command)
+void LocalSequencer::submitAndExecute(const Polyglot::Node& command)
 {
     SequencedCommand sequenced = submit(command);
-    return gatedDatabase.execute(sequenced.command);
+    gatedDatabase.execute(sequenced.command);
 }
 
 void LocalSequencer::wait()
@@ -92,7 +92,7 @@ void LocalSequencer::setCommandObserver(std::function<void(const SequencedComman
     commandObserver = std::move(observer);
 }
 
-Polyglot::Node LocalSequencer::executeSequenced(const SequencedCommand& sequenced)
+void LocalSequencer::executeSequenced(const SequencedCommand& sequenced)
 {
     Polyglot::Node commandNode = sequenced.command;
     if (commandNode.isMap())
@@ -111,7 +111,7 @@ Polyglot::Node LocalSequencer::executeSequenced(const SequencedCommand& sequence
         commandObserver(sequenced);
     }
 
-    return gatedDatabase.execute(commandNode);
+    gatedDatabase.execute(commandNode);
 }
 
 #ifdef ISTESTPROJECT
@@ -168,33 +168,27 @@ TEST_CASE("LocalSequencer/ObserverAndReplayProduceIdenticalState")
     const std::string cubeGuid("33333333-3333-4333-8333-333333333333");
     const std::string dupGuid("44444444-4444-4444-8444-444444444444");
 
-    REQUIRE(seqA
-              .submitAndExecute({
-                {    "type", "ClearProject" },
-                { "version",              1 }
-    })["type"]
-              .asString() == "ClearProject");
-    REQUIRE(seqA
-              .submitAndExecute({
-                {      "type", "GenerateCube" },
-                {   "version",              1 },
-                { "assetGuid",       cubeGuid },
-                { "assetName",       "Source" }
-    })["type"]
-              .asString() == "GenerateCube");
-    REQUIRE(seqA
-              .submitAndExecute({
-                {      "type", "DuplicateAsset" },
-                {   "version",                1 },
-                {     "asset",         cubeGuid },
-                { "assetGuid",          dupGuid }
-    })["type"]
-              .asString() == "DuplicateAsset");
+    REQUIRE_NOTHROW(seqA.submitAndExecute({
+      {    "type", "ClearProject" },
+      { "version",              1 }
+    }));
+    REQUIRE_NOTHROW(seqA.submitAndExecute({
+      {      "type", "GenerateCube" },
+      {   "version",              1 },
+      { "assetGuid",       cubeGuid },
+      { "assetName",       "Source" }
+    }));
+    REQUIRE_NOTHROW(seqA.submitAndExecute({
+      {      "type", "DuplicateAsset" },
+      {   "version",                1 },
+      {     "asset",         cubeGuid },
+      { "assetGuid",          dupGuid }
+    }));
 
     REQUIRE(stream.size() == 3u);
     for (const SequencedCommand& cmd : stream)
     {
-        REQUIRE(seqB.executeSequenced(cmd)["type"].asString() != "Error");
+        REQUIRE_NOTHROW(seqB.executeSequenced(cmd));
     }
 
     CHECK(seqB.getLastSequenceNumber() == seqA.getLastSequenceNumber());

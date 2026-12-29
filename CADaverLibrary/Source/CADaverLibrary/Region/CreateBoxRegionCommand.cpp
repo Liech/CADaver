@@ -51,7 +51,7 @@ void CreateBoxRegionCommand::setInput(const Polyglot::Node& input)
     bounds = CADacomb::AABB3(glm::dvec3(minPt[0].asDouble(), minPt[1].asDouble(), minPt[2].asDouble()), glm::dvec3(maxPt[0].asDouble(), maxPt[1].asDouble(), maxPt[2].asDouble()));
 }
 
-Polyglot::Node CreateBoxRegionCommand::execute(Database& database)
+void CreateBoxRegionCommand::execute(Database& database)
 {
     createdAsset = std::make_shared<BoxRegionAsset>();
     createdAsset->setId(assetGuid);
@@ -59,9 +59,7 @@ Polyglot::Node CreateBoxRegionCommand::execute(Database& database)
     createdAsset->setBounds(bounds);
     database.getProject().addAsset(createdAsset);
 
-    return createResponse({
-      { "asset", createdAsset->getId().toString() }
-    });
+    return;
 }
 
 bool CreateBoxRegionCommand::isUndoable() const
@@ -97,17 +95,16 @@ size_t CreateBoxRegionCommand::getUndoSize() const
 TEST_CASE("CreateBoxRegionCommand/CreatesAndSupportsUndoRedo")
 {
     Database               database;
+    CADacomb::GUID         assetId = CADacomb::GUID::random();
     CreateBoxRegionCommand cmd;
     cmd.setInput(Polyglot::Node({
-      { "assetGuid",             CADacomb::GUID::random().toString() },
+      { "assetGuid",                              assetId.toString() },
       {      "name",                                    "BakeRegion" },
       {       "min", std::vector<Polyglot::Node>{ -1.5, -2.0, -3.0 } },
       {       "max",    std::vector<Polyglot::Node>{ 1.5, 2.0, 3.0 } }
     }));
 
-    nlohmann::json res = cmd.execute(database).toJson();
-    REQUIRE(res.at("type").get<std::string>() == "CreateBoxRegion");
-    CADacomb::GUID assetId(res.at("asset").get<std::string>());
+    REQUIRE_NOTHROW(cmd.execute(database));
     REQUIRE(database.getProject().hasAsset(assetId));
 
     auto box = std::dynamic_pointer_cast<BoxRegionAsset>(database.getProject().getAsset(assetId));

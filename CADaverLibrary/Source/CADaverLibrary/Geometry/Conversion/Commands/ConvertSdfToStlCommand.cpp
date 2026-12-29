@@ -6,6 +6,7 @@
 #include "Geometry/Sdf/CurveSdfAsset.h"
 #include "Geometry/Sdf/SdfAsset.h"
 #include "Geometry/Triangulation/TriangulationAsset.h"
+#include <stdexcept>
 
 ConvertSdfToStlCommand::ConvertSdfToStlCommand() {}
 
@@ -76,21 +77,21 @@ void ConvertSdfToStlCommand::setInput(const Polyglot::Node& node)
     deleteOrigin    = node["deleteOrigin"].asBool();
 }
 
-Polyglot::Node ConvertSdfToStlCommand::execute(Database& database)
+void ConvertSdfToStlCommand::execute(Database& database)
 {
     CADacomb::ProgressBar bar(1, "Converting SDF to STL");
 
     auto baseAsset = database.getProject().getAsset(assetGuid);
     if (!baseAsset || bar.isCanceled())
     {
-        return createErrorResponse("AssetNotFound", "Asset not found: " + assetGuid.toString());
+        throw std::runtime_error(std::string("AssetNotFound") + ": " + ("Asset not found: " + assetGuid.toString()));
     }
 
     auto sdfAsset      = std::dynamic_pointer_cast<SdfAsset>(baseAsset);
     auto curveSdfAsset = std::dynamic_pointer_cast<CurveSdfAsset>(baseAsset);
     if ((!sdfAsset && !curveSdfAsset) || bar.isCanceled())
     {
-        return createErrorResponse("NotSdfAsset", "Asset is not an SdfAsset");
+        throw std::runtime_error(std::string("NotSdfAsset") + ": " + ("Asset is not an SdfAsset"));
     }
 
     assetTransformation = baseAsset->getWorldTransform();
@@ -101,7 +102,7 @@ Polyglot::Node ConvertSdfToStlCommand::execute(Database& database)
     auto stlAsset = AssetConverter::sdfToStl(evalAsset, resolution);
     if (!stlAsset || bar.isCanceled())
     {
-        return createErrorResponse("ConversionFailed", "Failed to convert SDF asset to STL");
+        throw std::runtime_error(std::string("ConversionFailed") + ": " + ("Failed to convert SDF asset to STL"));
     }
 
     bar.addProgress(1);
@@ -117,9 +118,7 @@ Polyglot::Node ConvertSdfToStlCommand::execute(Database& database)
         database.getProject().removeAsset(assetGuid);
     }
 
-    return createResponse({
-      { "assetGuid", stlAsset->getId().toString() }
-    });
+    return;
 }
 
 bool ConvertSdfToStlCommand::isUndoable() const
@@ -168,19 +167,17 @@ TEST_CASE("ConvertSdfToStlCommand/ConvertAndUndoRedo")
     sdfAsset->setName("SphereSdf");
     database.getProject().addAsset(sdfAsset);
 
+    CADacomb::GUID         stlGuid = CADacomb::GUID::random();
     ConvertSdfToStlCommand cmd;
     cmd.setInput({
-      {            "type",                   "ConvertSdfToStl" },
-      {         "version",                                   1 },
-      {       "assetGuid",        sdfAsset->getId().toString() },
-      { "resultAssetGuid", CADacomb::GUID::random().toString() },
-      {      "resolution",                                  16 },
-      {    "deleteOrigin",                               false }
+      {            "type",            "ConvertSdfToStl" },
+      {         "version",                            1 },
+      {       "assetGuid", sdfAsset->getId().toString() },
+      { "resultAssetGuid",           stlGuid.toString() },
+      {      "resolution",                           16 },
+      {    "deleteOrigin",                        false }
     });
-    nlohmann::json result = cmd.execute(database).toJson();
-    CHECK(result.at("type").get<std::string>() == "ConvertSdfToStl");
-
-    CADacomb::GUID stlGuid(result.at("assetGuid").get<std::string>());
+    REQUIRE_NOTHROW(cmd.execute(database));
     REQUIRE(database.getProject().hasAsset(stlGuid));
     CHECK(database.getProject().getAsset(stlGuid)->getType() == "Triangulation");
 

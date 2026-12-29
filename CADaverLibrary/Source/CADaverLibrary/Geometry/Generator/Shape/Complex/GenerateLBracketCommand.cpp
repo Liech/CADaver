@@ -53,7 +53,7 @@ void GenerateLBracketCommand::setInput(const Polyglot::Node& node)
     thickness = static_cast<float>(node["thickness"].asDouble());
 }
 
-Polyglot::Node GenerateLBracketCommand::execute(Database& database)
+void GenerateLBracketCommand::execute(Database& database)
 {
     CADacomb::ProgressBar                    bar(2, "Generating " + getType());
     std::unique_ptr<CADacomb::Triangulation> tri = std::make_unique<CADacomb::Triangulation>(CADacomb::BaseShapeGenerator::lBracket(length, width, height, thickness));
@@ -68,9 +68,7 @@ Polyglot::Node GenerateLBracketCommand::execute(Database& database)
     createdAsset = triAsset;
     bar.addProgress(1);
 
-    return createResponse({
-      { "assetGuid", triAsset->getId().toString() }
-    });
+    return;
 }
 
 bool GenerateLBracketCommand::isUndoable() const

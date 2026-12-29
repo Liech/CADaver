@@ -45,16 +45,14 @@ void CreateRigidBodyCommand::setInput(const Polyglot::Node& input)
     isStatic  = input["isStatic"].asBool();
 }
 
-Polyglot::Node CreateRigidBodyCommand::execute(Database& database)
+void CreateRigidBodyCommand::execute(Database& database)
 {
     createdAsset = std::make_shared<RigidBodyAsset>(isStatic);
     createdAsset->setId(assetGuid);
     createdAsset->setName(name);
     database.getProject().addAsset(createdAsset);
 
-    return createResponse({
-      { "asset", createdAsset->getId().toString() }
-    });
+    return;
 }
 
 bool CreateRigidBodyCommand::isUndoable() const

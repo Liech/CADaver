@@ -53,7 +53,7 @@ void GenerateSphereCommand::setInput(const Polyglot::Node& node)
     radius    = static_cast<float>(node["radius"].asDouble());
 }
 
-Polyglot::Node GenerateSphereCommand::execute(Database& database)
+void GenerateSphereCommand::execute(Database& database)
 {
     CADacomb::ProgressBar                    bar(2, "Generating " + getType());
     std::unique_ptr<CADacomb::Triangulation> tri = std::make_unique<CADacomb::Triangulation>(CADacomb::BaseShapeGenerator::sphere(segments, rings, radius));
@@ -68,9 +68,7 @@ Polyglot::Node GenerateSphereCommand::execute(Database& database)
     createdAsset = triAsset;
     bar.addProgress(1);
 
-    return createResponse({
-      { "assetGuid", triAsset->getId().toString() }
-    });
+    return;
 }
 
 bool GenerateSphereCommand::isUndoable() const

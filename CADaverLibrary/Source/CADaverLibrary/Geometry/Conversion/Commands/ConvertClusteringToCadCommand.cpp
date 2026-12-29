@@ -9,6 +9,7 @@
 #include "Geometry/Cad/CadAsset.h"
 #include "Geometry/Triangulation/Attributes/FaceValuesResource.h"
 #include "Geometry/Triangulation/TriangulationAsset.h"
+#include <stdexcept>
 
 #include <map>
 
@@ -78,7 +79,7 @@ void ConvertClusteringToCadCommand::setInput(const Polyglot::Node& node)
     tryMakeSolid              = node["tryMakeSolid"].asBool();
 }
 
-Polyglot::Node ConvertClusteringToCadCommand::execute(Database& database)
+void ConvertClusteringToCadCommand::execute(Database& database)
 {
     CADacomb::ProgressBar bar(3, "Converting clustering to CAD");
 
@@ -86,13 +87,13 @@ Polyglot::Node ConvertClusteringToCadCommand::execute(Database& database)
     std::shared_ptr<Asset> asset   = project.getAsset(assetGuid);
     if (!asset)
     {
-        return createErrorResponse("AssetNotFound", "Asset not found: " + assetGuid.toString());
+        throw std::runtime_error(std::string("AssetNotFound") + ": " + ("Asset not found: " + assetGuid.toString()));
     }
 
     std::shared_ptr<TriangulationAsset> triAsset = std::dynamic_pointer_cast<TriangulationAsset>(asset);
     if (!triAsset)
     {
-        return createErrorResponse("IncompatibleAsset", "Asset is not a TriangulationAsset: " + assetGuid.toString());
+        throw std::runtime_error(std::string("IncompatibleAsset") + ": " + ("Asset is not a TriangulationAsset: " + assetGuid.toString()));
     }
 
     std::shared_ptr<FaceValuesResource> faceValues;
@@ -111,7 +112,7 @@ Polyglot::Node ConvertClusteringToCadCommand::execute(Database& database)
 
     if (!faceValues)
     {
-        return createErrorResponse("ComponentNotFound", "FaceValuesResource not found for asset: " + assetGuid.toString());
+        throw std::runtime_error(std::string("ComponentNotFound") + ": " + ("FaceValuesResource not found for asset: " + assetGuid.toString()));
     }
 
     const CADacomb::Triangulation& tri              = triAsset->getTriangulation();
@@ -119,7 +120,7 @@ Polyglot::Node ConvertClusteringToCadCommand::execute(Database& database)
     size_t                         numTriangles     = tri.indices.size() / 3;
     if (faceValueIndices.size() != numTriangles)
     {
-        return createErrorResponse("InvalidClustering", "FaceValuesComponent face count does not match triangulation");
+        throw std::runtime_error(std::string("InvalidClustering") + ": " + ("FaceValuesComponent face count does not match triangulation"));
     }
 
     std::map<uint32_t, std::vector<size_t>> clustersById;
@@ -138,7 +139,7 @@ Polyglot::Node ConvertClusteringToCadCommand::execute(Database& database)
 
     if (bar.isCanceled())
     {
-        return createErrorResponse("Canceled", "Converting clustering to CAD was canceled");
+        throw std::runtime_error(std::string("Canceled") + ": " + ("Converting clustering to CAD was canceled"));
     }
 
     CADacomb::CAD::KernelSm               kernel;
@@ -156,11 +157,7 @@ Polyglot::Node ConvertClusteringToCadCommand::execute(Database& database)
     project.setAssetTransformation(createdAsset->getId(), assetTransformation);
     bar.addProgress(1);
 
-    return createResponse({
-      {        "assetGuid",             assetGuid.toString() },
-      {    "componentGuid",         componentGuid.toString() },
-      { "createdAssetGuid", createdAsset->getId().toString() }
-    });
+    return;
 }
 
 bool ConvertClusteringToCadCommand::isUndoable() const
@@ -223,24 +220,23 @@ TEST_CASE("ConvertClusteringToCadCommand/BoxToCadAsset")
     db.getProject().addAsset(comp);
     db.getProject().linkResource(triAsset->getId(), comp->getId(), "FaceValues");
 
+    CADacomb::GUID                createdGuid = CADacomb::GUID::random();
     ConvertClusteringToCadCommand cmd;
     cmd.setInput(Polyglot::Node(nlohmann::json{
-      {                      "type",            "ConvertClusteringToCad" },
-      {                   "version",                                   1 },
-      {                 "assetGuid",        triAsset->getId().toString() },
-      {           "resultAssetGuid", CADacomb::GUID::random().toString() },
-      {             "componentGuid",            comp->getId().toString() },
-      {        "planarityTolerance",                                1e-3 },
-      { "boundarySimplifyTolerance",                                1e-4 },
-      {           "stitchTolerance",                                1e-3 },
-      {              "tryMakeSolid",                                true }
+      {                      "type",     "ConvertClusteringToCad" },
+      {                   "version",                            1 },
+      {                 "assetGuid", triAsset->getId().toString() },
+      {           "resultAssetGuid",       createdGuid.toString() },
+      {             "componentGuid",     comp->getId().toString() },
+      {        "planarityTolerance",                         1e-3 },
+      { "boundarySimplifyTolerance",                         1e-4 },
+      {           "stitchTolerance",                         1e-3 },
+      {              "tryMakeSolid",                         true }
     }));
 
-    nlohmann::json res = cmd.execute(db).toJson();
-    REQUIRE(res.at("type") == "ConvertClusteringToCad");
+    REQUIRE_NOTHROW(cmd.execute(db));
 
-    CADacomb::GUID createdGuid(res.at("createdAssetGuid").get<std::string>());
-    auto           cadAsset = std::dynamic_pointer_cast<CadAsset>(db.getProject().getAsset(createdGuid));
+    auto cadAsset = std::dynamic_pointer_cast<CadAsset>(db.getProject().getAsset(createdGuid));
     REQUIRE(cadAsset != nullptr);
     REQUIRE(cadAsset->getTriangulation().indices.size() >= 36);
 
@@ -305,7 +301,6 @@ TEST_CASE("ConvertClusteringToCadCommand/CylinderToCadAsset")
       {              "tryMakeSolid",                                true }
     }));
 
-    nlohmann::json res = cmd.execute(db).toJson();
-    REQUIRE(res.at("type") == "ConvertClusteringToCad");
+    REQUIRE_NOTHROW(cmd.execute(db));
 }
 #endif

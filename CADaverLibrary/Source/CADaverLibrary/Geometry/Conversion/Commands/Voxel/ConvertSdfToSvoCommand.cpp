@@ -6,6 +6,7 @@
 #include "Geometry/Sdf/CurveSdfAsset.h"
 #include "Geometry/Sdf/SdfAsset.h"
 #include "Geometry/Voxel/VoxelAsset1Bit.h"
+#include <stdexcept>
 
 ConvertSdfToSvoCommand::ConvertSdfToSvoCommand() {}
 
@@ -76,21 +77,21 @@ void ConvertSdfToSvoCommand::setInput(const Polyglot::Node& node)
     deleteOrigin    = node["deleteOrigin"].asBool();
 }
 
-Polyglot::Node ConvertSdfToSvoCommand::execute(Database& database)
+void ConvertSdfToSvoCommand::execute(Database& database)
 {
     CADacomb::ProgressBar bar(1, "Converting SDF to SVO");
 
     auto baseAsset = database.getProject().getAsset(assetGuid);
     if (!baseAsset || bar.isCanceled())
     {
-        return createErrorResponse("AssetNotFound", "Asset not found: " + assetGuid.toString());
+        throw std::runtime_error(std::string("AssetNotFound") + ": " + ("Asset not found: " + assetGuid.toString()));
     }
 
     auto sdfAsset      = std::dynamic_pointer_cast<SdfAsset>(baseAsset);
     auto curveSdfAsset = std::dynamic_pointer_cast<CurveSdfAsset>(baseAsset);
     if ((!sdfAsset && !curveSdfAsset) || bar.isCanceled())
     {
-        return createErrorResponse("NotSdfAsset", "Asset is not an SdfAsset");
+        throw std::runtime_error(std::string("NotSdfAsset") + ": " + ("Asset is not an SdfAsset"));
     }
 
     assetTransformation = baseAsset->getWorldTransform();
@@ -101,7 +102,7 @@ Polyglot::Node ConvertSdfToSvoCommand::execute(Database& database)
     auto svoAsset = AssetConverter::sdfToSvo(evalAsset, dimension);
     if (!svoAsset || bar.isCanceled())
     {
-        return createErrorResponse("ConversionFailed", "Failed to convert SDF asset to SVO");
+        throw std::runtime_error(std::string("ConversionFailed") + ": " + ("Failed to convert SDF asset to SVO"));
     }
 
     bar.addProgress(1);
@@ -117,9 +118,7 @@ Polyglot::Node ConvertSdfToSvoCommand::execute(Database& database)
         database.getProject().removeAsset(assetGuid);
     }
 
-    return createResponse({
-      { "assetGuid", svoAsset->getId().toString() }
-    });
+    return;
 }
 
 bool ConvertSdfToSvoCommand::isUndoable() const
@@ -168,19 +167,17 @@ TEST_CASE("ConvertSdfToSvoCommand/ConvertAndUndoRedo")
     sdfAsset->setName("SphereSdf");
     database.getProject().addAsset(sdfAsset);
 
+    CADacomb::GUID         svoGuid = CADacomb::GUID::random();
     ConvertSdfToSvoCommand cmd;
     cmd.setInput({
-      {            "type",                   "ConvertSdfToSvo" },
-      {         "version",                                   1 },
-      {       "assetGuid",        sdfAsset->getId().toString() },
-      { "resultAssetGuid", CADacomb::GUID::random().toString() },
-      {       "dimension",                                  16 },
-      {    "deleteOrigin",                               false }
+      {            "type",            "ConvertSdfToSvo" },
+      {         "version",                            1 },
+      {       "assetGuid", sdfAsset->getId().toString() },
+      { "resultAssetGuid",           svoGuid.toString() },
+      {       "dimension",                           16 },
+      {    "deleteOrigin",                        false }
     });
-    nlohmann::json result = cmd.execute(database).toJson();
-    CHECK(result.at("type").get<std::string>() == "ConvertSdfToSvo");
-
-    CADacomb::GUID svoGuid(result.at("assetGuid").get<std::string>());
+    REQUIRE_NOTHROW(cmd.execute(database));
     REQUIRE(database.getProject().hasAsset(svoGuid));
     CHECK(database.getProject().getAsset(svoGuid)->getType() == "Voxel1Bit");
 

@@ -6,6 +6,7 @@
 #include "Core/Database/Asset.h"
 #include "Core/Database/Database.h"
 #include "Core/Database/Project.h"
+#include <stdexcept>
 
 ConnectNodeToPortCommand::ConnectNodeToPortCommand() {}
 
@@ -49,7 +50,7 @@ void ConnectNodeToPortCommand::setInput(const Polyglot::Node& input)
     mode = CADacomb::SceneGraph::connectionModeFromString(input["mode"].asString());
 }
 
-Polyglot::Node ConnectNodeToPortCommand::execute(Database& database)
+void ConnectNodeToPortCommand::execute(Database& database)
 {
     executed = false;
     previousConnections.clear();
@@ -62,7 +63,7 @@ Polyglot::Node ConnectNodeToPortCommand::execute(Database& database)
 
     if (!ownerNode || !targetPort || !otherNode || ownerNode->getId() == otherNode->getId())
     {
-        return createErrorResponse("CannotConnect", "Unable to resolve ports for connection");
+        throw std::runtime_error(std::string("CannotConnect") + ": " + ("Unable to resolve ports for connection"));
     }
 
     std::shared_ptr<const CADacomb::SceneGraph::Port> otherPort;
@@ -77,7 +78,7 @@ Polyglot::Node ConnectNodeToPortCommand::execute(Database& database)
 
     if (!otherPort)
     {
-        return createErrorResponse("CannotConnect", "No compatible port found on dragged node");
+        throw std::runtime_error(std::string("CannotConnect") + ": " + ("No compatible port found on dragged node"));
     }
 
     std::shared_ptr<const CADacomb::Scene::Asset>     parentNode = ownerNode;
@@ -100,7 +101,7 @@ Polyglot::Node ConnectNodeToPortCommand::execute(Database& database)
     {
         if (isAncestor(*graph, childNode->getId(), parentNode->getId()))
         {
-            return createErrorResponse("CannotConnect", "Cannot attach a node under its own descendant");
+            throw std::runtime_error(std::string("CannotConnect") + ": " + ("Cannot attach a node under its own descendant"));
         }
 
         glm::dmat4 parentWorld = graph->getWorldTransform(parentNode->getId());
@@ -169,7 +170,7 @@ Polyglot::Node ConnectNodeToPortCommand::execute(Database& database)
             graph->connect(prev);
         }
         previousConnections.clear();
-        return createErrorResponse("CannotConnect", "Unable to connect node to port");
+        throw std::runtime_error(std::string("CannotConnect") + ": " + ("Unable to connect node to port"));
     }
 
     createdConnection = portConnection;
@@ -189,9 +190,7 @@ Polyglot::Node ConnectNodeToPortCommand::execute(Database& database)
         }
     }
 
-    return createResponse({
-      { "connection", createdConnection.getId().toString() }
-    });
+    return;
 }
 
 bool ConnectNodeToPortCommand::isUndoable() const
@@ -275,8 +274,7 @@ TEST_CASE("ConnectNodeToPortCommand/AttachesNodeAndSupportsUndoRedo")
       { "node", childAsset->getId().toString() },
       { "mode",                       "Attach" }
     }));
-    nlohmann::json res = cmd.execute(database).toJson();
-    REQUIRE(res.at("type").get<std::string>() == "ConnectNodeToPort");
+    REQUIRE_NOTHROW(cmd.execute(database));
     CHECK(cmd.isUndoable());
 
     std::shared_ptr<const CADacomb::SceneGraph::PortConnection> attach = graph->getParentAttachment(childAsset->getId()).lock();

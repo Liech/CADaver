@@ -74,25 +74,6 @@ void Window::enqueueCommand(const Polyglot::Node& command) const
     }
 }
 
-void Window::deferCommand(const Polyglot::Node& command, std::function<void(const Polyglot::Node&)> onResult) const
-{
-    if (!defer || !gatedDatabase)
-    {
-        return;
-    }
-
-    GatedDatabase* targetDatabase = gatedDatabase;
-    defer->defer(
-      [targetDatabase, command, onResult]()
-      {
-          Polyglot::Node result = targetDatabase->execute(command);
-          if (onResult)
-          {
-              onResult(result);
-          }
-      });
-}
-
 bool Window::beginWindow(const char* title, int flags)
 {
     return ImGui::Begin(title, &openState, static_cast<ImGuiWindowFlags>(flags));
