@@ -1,6 +1,6 @@
 ﻿#include "Windows/ProjectExplorer/PortTag/BasePortTag.h"
 
-#include "CADacomb/Scene/SceneGraph/Port/BasePort.h"
+#include "CADacomb/Scene/SceneGraph/Port/Port.h"
 #include "CADacomb/Scene/SceneGraph/Port/PortGender.h"
 #include "CADacomb/Scene/SceneGraph/SceneGraph.h"
 #include "Core/Database/Project.h"
@@ -8,14 +8,12 @@
 #include "Core/Execution/ProjectReadView.h"
 #include "Windows/ProjectExplorer/PortPillRenderer.h"
 #include "Windows/Windows.h"
-#include <memory>
 
 #include <imgui.h>
-#include <limits>
 #include <memory>
 #include <nlohmann/json.hpp>
 
-BasePortTag::BasePortTag(const std::shared_ptr<CADacomb::SceneGraph::BasePort>& port, GatedDatabase& gatedDatabase, const ProjectReadView& readView)
+BasePortTag::BasePortTag(const std::shared_ptr<CADacomb::SceneGraph::Port>& port, GatedDatabase& gatedDatabase, const ProjectReadView& readView)
   : PortTag(port, gatedDatabase, readView)
   , port(port)
 {
@@ -40,7 +38,7 @@ std::string BasePortTag::getModeLabel() const
 
 size_t BasePortTag::getConnectionLimit() const
 {
-    return std::numeric_limits<size_t>::max();
+    return port->getMaxConnections();
 }
 
 std::string BasePortTag::getIconName() const

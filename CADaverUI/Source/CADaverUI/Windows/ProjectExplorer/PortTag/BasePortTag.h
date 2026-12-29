@@ -6,14 +6,14 @@
 
 namespace CADacomb::SceneGraph
 {
-    class BasePort;
+    class Port;
 }
 
 // PortTag specialization for spatial Base attach ports with local-offset preservation and child creation menu.
-class BasePortTag : public PortTag
+class BasePortTag final : public PortTag
 {
   public:
-    explicit BasePortTag(const std::shared_ptr<CADacomb::SceneGraph::BasePort>& port, GatedDatabase& gatedDatabase, const ProjectReadView& readView);
+    explicit BasePortTag(const std::shared_ptr<CADacomb::SceneGraph::Port>& port, GatedDatabase& gatedDatabase, const ProjectReadView& readView);
     virtual ~BasePortTag();
 
     bool                                 isAttachPort() const override;
@@ -29,5 +29,5 @@ class BasePortTag : public PortTag
     void renderContextMenu(Windows& windows) const override;
 
   private:
-    std::shared_ptr<CADacomb::SceneGraph::BasePort> port;
+    std::shared_ptr<CADacomb::SceneGraph::Port> port;
 };

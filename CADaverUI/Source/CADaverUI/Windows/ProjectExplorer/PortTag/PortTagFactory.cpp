@@ -1,6 +1,5 @@
 ﻿#include "Windows/ProjectExplorer/PortTag/PortTagFactory.h"
 
-#include "CADacomb/Scene/SceneGraph/Port/BasePort.h"
 #include "CADacomb/Scene/SceneGraph/Port/FixedPort.h"
 #include "CADacomb/Scene/SceneGraph/Port/OriginPort.h"
 #include "Geometry/Curve/CurvePort.h"
@@ -26,10 +25,10 @@ PortTagFactory::PortTagFactory()
 {
     registerTagByClass("BasePort",
                        [](const std::shared_ptr<CADacomb::SceneGraph::Port>& port, GatedDatabase& gatedDatabase, const ProjectReadView& readView)
-                       { return std::make_unique<BasePortTag>(std::dynamic_pointer_cast<CADacomb::SceneGraph::BasePort>(port), gatedDatabase, readView); });
+                       { return std::make_unique<BasePortTag>(port, gatedDatabase, readView); });
     registerTagByClass("SingleBasePort",
                        [](const std::shared_ptr<CADacomb::SceneGraph::Port>& port, GatedDatabase& gatedDatabase, const ProjectReadView& readView)
-                       { return std::make_unique<BasePortTag>(std::dynamic_pointer_cast<CADacomb::SceneGraph::BasePort>(port), gatedDatabase, readView); });
+                       { return std::make_unique<BasePortTag>(port, gatedDatabase, readView); });
     registerTagByClass("OriginPort",
                        [](const std::shared_ptr<CADacomb::SceneGraph::Port>& port, GatedDatabase& gatedDatabase, const ProjectReadView& readView)
                        { return std::make_unique<OriginPortTag>(std::dynamic_pointer_cast<CADacomb::SceneGraph::OriginPort>(port), gatedDatabase, readView); });
@@ -42,7 +41,7 @@ PortTagFactory::PortTagFactory()
 
     registerTagByType("Base",
                       [](const std::shared_ptr<CADacomb::SceneGraph::Port>& port, GatedDatabase& gatedDatabase, const ProjectReadView& readView)
-                      { return std::make_unique<BasePortTag>(std::dynamic_pointer_cast<CADacomb::SceneGraph::BasePort>(port), gatedDatabase, readView); });
+                      { return std::make_unique<BasePortTag>(port, gatedDatabase, readView); });
     registerTagByType("SoftBody",
                       [](const std::shared_ptr<CADacomb::SceneGraph::Port>& port, GatedDatabase& gatedDatabase, const ProjectReadView& readView)
                       { return std::make_unique<SoftBodyPortTag>(port, gatedDatabase, readView); });
@@ -149,12 +148,32 @@ std::unique_ptr<PortTag> PortTagFactory::getTag(const std::shared_ptr<CADacomb::
 }
 
 #ifdef ISTESTPROJECT
+#include "CADacomb/Scene/SceneGraph/Port/BasePort.h"
 #include "Core/Execution/GatedDatabase.h"
 #include "Core/Execution/ProjectReadView.h"
+#include "Physics/Joint/SingleBasePort.h"
 #include "Physics/SoftBody/SoftBodyTargetPort.h"
 #include "Resources/Texture/TextureTargetPort.h"
 
 #include <catch2/catch_test_macros.hpp>
+#include <limits>
+
+TEST_CASE("PortTagFactory/SingleBasePortAndBasePortUseBasePortTagWithConnectionLimits")
+{
+    GatedDatabase                    gatedDatabase;
+    std::unique_ptr<ProjectReadView> readView = gatedDatabase.getReadView();
+    PortTagFactory                   factory;
+
+    std::shared_ptr<CADacomb::SceneGraph::Port> basePort = std::make_shared<CADacomb::SceneGraph::BasePort>();
+    std::unique_ptr<PortTag>                    baseTag  = factory.getTag(basePort, gatedDatabase, *readView);
+    REQUIRE(baseTag->isAttachPort());
+    REQUIRE(baseTag->getConnectionLimit() == std::numeric_limits<size_t>::max());
+
+    std::shared_ptr<CADacomb::SceneGraph::Port> singleBasePort = std::make_shared<SingleBasePort>();
+    std::unique_ptr<PortTag>                    singleBaseTag  = factory.getTag(singleBasePort, gatedDatabase, *readView);
+    REQUIRE(singleBaseTag->isAttachPort());
+    REQUIRE(singleBaseTag->getConnectionLimit() == 1);
+}
 
 TEST_CASE("PortTagFactory/ResolvesSpecializedTagsAndBehavior")
 {

@@ -15,7 +15,7 @@ namespace CADacomb::SceneGraph
 }
 
 // Factory creating specialized PortTag instances by port class name or port type, falling back to DefaultPortTag.
-class PortTagFactory
+class PortTagFactory final
 {
   public:
     PortTagFactory();

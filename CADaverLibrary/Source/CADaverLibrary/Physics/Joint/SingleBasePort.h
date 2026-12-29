@@ -3,7 +3,7 @@
 #include "CADacomb/Scene/SceneGraph/Port/Port.h"
 
 // Female zero-dimensional Base port limited to a single Attach or Link entry (used as a JointAsset's Child port).
-class SingleBasePort : public CADacomb::SceneGraph::Port
+class SingleBasePort final : public CADacomb::SceneGraph::Port
 {
   public:
     SingleBasePort();
