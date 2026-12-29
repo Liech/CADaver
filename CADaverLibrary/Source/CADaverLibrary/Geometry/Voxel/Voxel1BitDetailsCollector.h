@@ -1,6 +1,6 @@
 ﻿#pragma once
 
-#include "Core/Snapshot/AssetDetailsCollector.h"
+#include "Core/Database/AssetDetailsCollector.h"
 
 // Collects lightweight dimension details for VoxelAsset1Bit.
 class Voxel1BitDetailsCollector : public AssetDetailsCollector

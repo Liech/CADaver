@@ -1,6 +1,6 @@
 ﻿#pragma once
 
-#include "CADacomb/Geometry/CAD/Curve/SplineSampler.h"
+#include "CADacomb/Geometry/CAD/SplineSampler.h"
 #include "CADacomb/Scene/SceneGraph/Port/Port.h"
 
 // Female 2-dimensional Base port evaluating a twist-free transform along its SplineSampler from [progress, twistRadians].

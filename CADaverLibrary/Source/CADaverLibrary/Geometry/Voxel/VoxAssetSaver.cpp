@@ -1,9 +1,9 @@
 ﻿#include "Geometry/Voxel/VoxAssetSaver.h"
 
 #include "CADacomb/Core/Util/ProgressBar.h"
-#include "CADacomb/Geometry/Volume/MagicaVox/VoxIO.h"
-#include "Geometry/Voxel/VoxelAsset8Bit.h"
+#include "CADacomb/Geometry/Volume/VoxIO.h"
 #include "Core/Utility/IOValueGrabber.h"
+#include "Geometry/Voxel/VoxelAsset8Bit.h"
 
 #include <cstdint>
 #include <vector>
@@ -56,8 +56,8 @@ bool VoxAssetSaver::save(const Asset& asset, const Polyglot::Node& destination) 
 
 #ifdef ISTESTPROJECT
 #include "CADacomb/Geometry/Volume/MergeStrategy/MostPrevalentExceptMergeStrategy.h"
-#include "Resources/ColorTable/ColorTableResource.h"
 #include "Geometry/Voxel/VoxAssetLoader.h"
+#include "Resources/ColorTable/ColorTableResource.h"
 
 #include <catch2/catch_approx.hpp>
 #include <catch2/catch_test_macros.hpp>

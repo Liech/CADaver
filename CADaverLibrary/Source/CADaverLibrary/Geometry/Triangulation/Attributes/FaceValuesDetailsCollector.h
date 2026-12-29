@@ -1,6 +1,6 @@
 ﻿#pragma once
 
-#include "Core/Snapshot/AssetDetailsCollector.h"
+#include "Core/Database/AssetDetailsCollector.h"
 
 // Collects lightweight face count and value count details for FaceValuesResource.
 class FaceValuesDetailsCollector : public AssetDetailsCollector

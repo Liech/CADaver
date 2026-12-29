@@ -1,17 +1,17 @@
 ﻿#include "Animation/FbxAssetLoader.h"
 
-#include "CADacomb/Core/IO/FbxReader.h"
-#include "CADacomb/Simulation/Animation/Skeleton/SkeletonPose.h"
-#include "CADacomb/Core/IO/FbxSceneData.h"
-#include "CADacomb/Geometry/Triangle/Triangulation.h"
-#include "CADacomb/Core/Util/ProgressBar.h"
 #include "Animation/AnimationResource.h"
 #include "Animation/SkeletonAsset.h"
-#include "Resources/Texture/TextureResource.h"
-#include "Geometry/Triangulation/TriangulationAsset.h"
 #include "Animation/Skinning/TriangulationSkinningResource.h"
-#include "Geometry/Triangulation/Attributes/UVResource.h"
+#include "CADacomb/Core/FbxReader.h"
+#include "CADacomb/Core/FbxSceneData.h"
+#include "CADacomb/Core/Util/ProgressBar.h"
+#include "CADacomb/Geometry/Triangle/Triangulation.h"
+#include "CADacomb/Simulation/Animation/Skeleton/SkeletonPose.h"
 #include "Core/Utility/IOValueGrabber.h"
+#include "Geometry/Triangulation/Attributes/UVResource.h"
+#include "Geometry/Triangulation/TriangulationAsset.h"
+#include "Resources/Texture/TextureResource.h"
 
 #include <memory>
 #include <vector>

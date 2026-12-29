@@ -2,9 +2,9 @@
 
 #include "Core/Execution/GatedDatabase.h"
 #include "Windows/Asset/SdfEditWindow.h"
-#include "Windows/Conversion/Sdf/SdfToStlConversionModal.h"
-#include "Windows/Conversion/Sdf/SdfToSvoConversionModal.h"
-#include "Windows/IO/SaveAssetWindow.h"
+#include "Windows/Conversion/SdfToStlConversionModal.h"
+#include "Windows/Conversion/SdfToSvoConversionModal.h"
+#include "Windows/SaveAssetWindow.h"
 #include "Windows/Windows.h"
 
 #include <imgui.h>

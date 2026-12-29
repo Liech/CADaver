@@ -1,11 +1,11 @@
 ﻿#include "Geometry/Voxel/VoxAssetLoader.h"
 
 #include "CADacomb/Core/Util/ProgressBar.h"
-#include "CADacomb/Geometry/Volume/MagicaVox/VoxSceneData.h"
-#include "CADacomb/Geometry/Volume/MagicaVox/VoxIO.h"
+#include "CADacomb/Geometry/Volume/VoxIO.h"
+#include "CADacomb/Geometry/Volume/VoxSceneData.h"
+#include "Core/Utility/IOValueGrabber.h"
 #include "Geometry/Voxel/VoxelAsset8Bit.h"
 #include "Resources/ColorTable/ColorTableResource.h"
-#include "Core/Utility/IOValueGrabber.h"
 
 #include <vector>
 

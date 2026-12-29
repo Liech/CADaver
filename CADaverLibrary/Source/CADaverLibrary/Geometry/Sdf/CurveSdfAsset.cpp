@@ -3,7 +3,7 @@
 #include <map>
 
 #include "CADacomb/Core/Util/AABB3.h"
-#include "CADacomb/Geometry/CAD/Curve/SplineSampler.h"
+#include "CADacomb/Geometry/CAD/SplineSampler.h"
 #include "CADacomb/Math/Formula/Formula.h"
 #include "CADacomb/Scene/SceneGraph/ConnectionMode.h"
 #include "CADacomb/Scene/SceneGraph/Port/BasePort.h"

@@ -4,7 +4,7 @@
 #include "Core/Execution/ProjectReadView.h"
 #include "Resources/VectorGraphics/VectorGraphicsAsset.h"
 
-#include "Windows/IO/SaveAssetWindow.h"
+#include "Windows/SaveAssetWindow.h"
 #include "Windows/Windows.h"
 #include <cstdio>
 

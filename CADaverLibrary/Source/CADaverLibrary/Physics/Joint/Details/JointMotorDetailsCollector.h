@@ -1,6 +1,6 @@
 ﻿#pragma once
 
-#include "Core/Snapshot/AssetDetailsCollector.h"
+#include "Core/Database/AssetDetailsCollector.h"
 
 // Collects lightweight axis, mode, and target value details for JointMotorResource.
 class JointMotorDetailsCollector : public AssetDetailsCollector

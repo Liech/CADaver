@@ -2,7 +2,7 @@
 
 #include "CADacomb/Core/Util/GUID.h"
 #include "Core/Execution/GatedDatabase.h"
-#include "Windows/Asset/Physics/CollisionShapeEditWindow.h"
+#include "Windows/Asset/Specialized/CollisionShapeEditWindow.h"
 #include "Windows/Windows.h"
 
 #include <nlohmann/json.hpp>

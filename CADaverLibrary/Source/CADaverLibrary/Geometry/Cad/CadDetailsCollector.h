@@ -1,6 +1,6 @@
 ﻿#pragma once
 
-#include "Core/Snapshot/AssetDetailsCollector.h"
+#include "Core/Database/AssetDetailsCollector.h"
 
 // Collects lightweight face count, triangle count, and mesh color details for CadAsset.
 class CadDetailsCollector : public AssetDetailsCollector

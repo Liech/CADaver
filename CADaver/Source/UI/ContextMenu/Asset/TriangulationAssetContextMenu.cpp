@@ -9,7 +9,7 @@
 #include "Windows/Conversion/Cad/ConvertClusteringToCadWindow.h"
 #include "Windows/Conversion/Cad/ConvertStlToCadWindow.h"
 #include "Windows/Conversion/Svo/StlToSvoConversionModal.h"
-#include "Windows/IO/SaveAssetWindow.h"
+#include "Windows/SaveAssetWindow.h"
 #include "Windows/Windows.h"
 
 #include <imgui.h>

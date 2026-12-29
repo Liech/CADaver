@@ -1,5 +1,5 @@
 ﻿#include "Geometry/Curve/SplitCurveAsset.h"
-#include "CADacomb/Geometry/CAD/Curve/CurveSplitter.h"
+#include "CADacomb/Geometry/CAD/CurveSplitter.h"
 #include "CADacomb/Scene/SceneGraph/PortConnection.h"
 #include "CADacomb/Scene/SceneGraph/SceneGraph.h"
 #include "Core/Database/Project.h"

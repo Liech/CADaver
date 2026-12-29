@@ -1,6 +1,6 @@
 ﻿#pragma once
 
-#include "Core/Snapshot/AssetDetailsCollector.h"
+#include "Core/Database/AssetDetailsCollector.h"
 
 // Collects lightweight kind, control point count, and closed state details for CurveAsset.
 class CurveDetailsCollector : public AssetDetailsCollector

@@ -5,12 +5,12 @@
 #include "CADacombRender/SDFCompute/GpuSdfToSVOConverter.h"
 #include "CADacombRender/SDFCompute/GpuSdfToTriangulationConverter.h"
 #include "CADaverClient/Workspace/Preferences/CameraPreferences.h"
-#include "Camera/ViewController.h"
-#include "Commands/CaptureScreenshotCommand.h"
+#include "CaptureScreenshotCommand.h"
 #include "Core/Execution/ProjectReadView.h"
-#include "Picking/ViewportPickingController.h"
 #include "Rendering/Renderer.h"
-#include "UI/Menu/TopMenu.h"
+#include "UI/TopMenu.h"
+#include "Viewport/ViewController.h"
+#include "Viewport/ViewportPickingController.h"
 #include "Vulcant/Interface/VulcantDevice.h"
 #include "Vulcant/Interface/VulcantInput.h"
 #include "Vulcant/Interface/VulcantInputValue.h"
@@ -21,7 +21,7 @@
 #include "Vulcant/Wrapper/Window.h"
 #include "Windows/App/Preferences/PreferencesWindow.h"
 #include "Windows/App/Preferences/UIPreferencesTab.h"
-#include "Windows/App/Project/TaskNotificationModal.h"
+#include "Windows/App/TaskNotificationModal.h"
 
 #include <imgui.h>
 

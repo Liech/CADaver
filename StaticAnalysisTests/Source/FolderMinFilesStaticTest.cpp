@@ -41,6 +41,10 @@ std::vector<SourceViolation> FolderMinFilesStaticTest::checkPaths(const std::vec
     std::vector<SourceViolation> violations;
     for (const auto& entry : folderCounts)
     {
+        if (std::filesystem::path(entry.first).filename() == "Source")
+        {
+            continue;
+        }
         if (nonLeafFolders.count(entry.first) == 0 && entry.second < minFilesPerFolder)
         {
             violations.push_back(
@@ -104,6 +108,15 @@ TEST_CASE("FolderMinFilesStaticTest/NonLeafFolderIgnored")
         paths.push_back("src/sub/Class" + std::to_string(i) + ".h");
         paths.push_back("src/sub/Class" + std::to_string(i) + ".cpp");
     }
+
+    auto violations = checker.checkPaths(paths);
+    CHECK(violations.empty());
+}
+
+TEST_CASE("FolderMinFilesStaticTest/RootSourceFolderIgnored")
+{
+    FolderMinFilesStaticTest checker;
+    std::vector<std::string> paths = { "IntegrationTests/Source/Main.cpp" };
 
     auto violations = checker.checkPaths(paths);
     CHECK(violations.empty());

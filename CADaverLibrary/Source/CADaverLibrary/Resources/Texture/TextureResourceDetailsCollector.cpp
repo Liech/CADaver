@@ -1,7 +1,7 @@
 ﻿#include "Resources/Texture/TextureResourceDetailsCollector.h"
 
+#include "Resources/Texture/IO/TexturePreviewHelper.h"
 #include "Resources/Texture/TextureResource.h"
-#include "Resources/Texture/TexturePreviewHelper.h"
 
 TextureResourceDetailsCollector::TextureResourceDetailsCollector() {}
 

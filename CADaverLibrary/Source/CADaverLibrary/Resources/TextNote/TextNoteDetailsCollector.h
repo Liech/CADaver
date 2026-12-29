@@ -1,6 +1,6 @@
 ﻿#pragma once
 
-#include "Core/Snapshot/AssetDetailsCollector.h"
+#include "Core/Database/AssetDetailsCollector.h"
 
 // Collects lightweight text details for TextNoteAsset.
 class TextNoteDetailsCollector : public AssetDetailsCollector

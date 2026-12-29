@@ -4,7 +4,7 @@
 #include "Core/Execution/GatedDatabase.h"
 #include "Core/Execution/ProjectReadView.h"
 #include "Core/IO/ProjectArchive.h"
-#include "Windows/App/Project/TaskNotificationModal.h"
+#include "Windows/App/TaskNotificationModal.h"
 #include "Windows/Windows.h"
 
 #include <exception>

@@ -1,12 +1,12 @@
 ﻿#include "UIElement/Menu/File/LoadProjectMenuEntry.h"
 
 #include "CADaverClient/Execution/UndoStack.h"
-#include "CADaverClient/IO/FileReader.h"
+#include "CADaverClient/FileReader.h"
 #include "CADaverClient/Workspace/TaskRegistry.h"
 #include "CADaverClient/Workspace/Workspace.h"
 #include "Component/LoadFileDialog.h"
 #include "Core/Execution/GatedDatabase.h"
-#include "Windows/App/Project/TaskNotificationModal.h"
+#include "Windows/App/TaskNotificationModal.h"
 #include "Windows/Windows.h"
 
 #include <cstdint>

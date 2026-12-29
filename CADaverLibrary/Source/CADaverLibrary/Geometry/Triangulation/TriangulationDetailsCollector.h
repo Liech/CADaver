@@ -1,6 +1,6 @@
 ﻿#pragma once
 
-#include "Core/Snapshot/AssetDetailsCollector.h"
+#include "Core/Database/AssetDetailsCollector.h"
 
 // Collects lightweight triangle count, vertex count, and mesh color details for TriangulationAsset.
 class TriangulationDetailsCollector : public AssetDetailsCollector

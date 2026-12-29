@@ -1,6 +1,6 @@
 ﻿#include "UI/ViewCube/ViewCubeRollClockwiseMenuEntry.h"
 
-#include "Camera/ViewController.h"
+#include "Viewport/ViewController.h"
 
 ViewCubeRollClockwiseMenuEntry::ViewCubeRollClockwiseMenuEntry(ViewController& viewController, GatedDatabase& gatedDatabase, UndoStack& undoStack, Windows& windows)
   : MenuEntry("Roll Clockwise", "Edit/Camera/Roll Clockwise", "", gatedDatabase, undoStack, windows)
@@ -26,8 +26,8 @@ void ViewCubeRollClockwiseMenuEntry::click()
 }
 
 #ifdef ISTESTPROJECT
-#include "Core/Execution/GatedDatabase.h"
 #include "CADaverClient/Execution/UndoStack.h"
+#include "Core/Execution/GatedDatabase.h"
 #include "Windows/Windows.h"
 #include <catch2/catch_test_macros.hpp>
 

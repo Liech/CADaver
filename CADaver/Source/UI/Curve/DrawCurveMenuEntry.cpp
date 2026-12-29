@@ -1,6 +1,6 @@
 ﻿#include "UI/Curve/DrawCurveMenuEntry.h"
 
-#include "Picking/ViewportPickingController.h"
+#include "Viewport/ViewportPickingController.h"
 
 DrawCurveMenuEntry::DrawCurveMenuEntry(ViewportPickingController& pickingController, GatedDatabase& gatedDatabase, UndoStack& undoStack, Windows& windows)
   : MenuEntry("Curve", "Create/Curve", "", gatedDatabase, undoStack, windows)

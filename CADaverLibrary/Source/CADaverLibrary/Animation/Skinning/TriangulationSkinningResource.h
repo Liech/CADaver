@@ -1,6 +1,6 @@
 ﻿#pragma once
 
-#include "CADacomb/Simulation/Animation/Skinning/TriangulationSkinning.h"
+#include "CADacomb/Simulation/Animation/TriangulationSkinning.h"
 #include "Core/Database/Asset.h"
 
 #include <string>

@@ -1,6 +1,6 @@
 ﻿#pragma once
 
-#include "CADacomb/Geometry/CAD/Curve/SplineSampler.h"
+#include "CADacomb/Geometry/CAD/SplineSampler.h"
 #include "Core/Database/Asset.h"
 #include "Geometry/Curve/CurveKind.h"
 

@@ -1,6 +1,6 @@
 ﻿#pragma once
 
-#include "Core/Snapshot/AssetDetailsCollector.h"
+#include "Core/Database/AssetDetailsCollector.h"
 
 // Collects lightweight static flag details for RigidBodyAsset.
 class RigidBodyDetailsCollector : public AssetDetailsCollector

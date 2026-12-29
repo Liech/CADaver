@@ -1,6 +1,6 @@
 ﻿#include "UI/ViewCube/ViewCubeRotateDownMenuEntry.h"
 
-#include "Camera/ViewController.h"
+#include "Viewport/ViewController.h"
 
 ViewCubeRotateDownMenuEntry::ViewCubeRotateDownMenuEntry(ViewController& viewController, GatedDatabase& gatedDatabase, UndoStack& undoStack, Windows& windows)
   : MenuEntry("Rotate 90° Down", "Edit/Camera/Rotate Down", "", gatedDatabase, undoStack, windows)
@@ -26,8 +26,8 @@ void ViewCubeRotateDownMenuEntry::click()
 }
 
 #ifdef ISTESTPROJECT
-#include "Core/Execution/GatedDatabase.h"
 #include "CADaverClient/Execution/UndoStack.h"
+#include "Core/Execution/GatedDatabase.h"
 #include "Windows/Windows.h"
 #include <catch2/catch_test_macros.hpp>
 

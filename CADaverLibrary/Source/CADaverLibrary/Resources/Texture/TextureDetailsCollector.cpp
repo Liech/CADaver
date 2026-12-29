@@ -1,9 +1,9 @@
 ﻿#include "Resources/Texture/TextureDetailsCollector.h"
 
-#include "Resources/Texture/TextureResource.h"
-#include "Resources/Texture/TextureAsset.h"
 #include "Core/Database/Project.h"
-#include "Resources/Texture/TexturePreviewHelper.h"
+#include "Resources/Texture/IO/TexturePreviewHelper.h"
+#include "Resources/Texture/TextureAsset.h"
+#include "Resources/Texture/TextureResource.h"
 
 TextureDetailsCollector::TextureDetailsCollector() {}
 

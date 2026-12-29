@@ -1,7 +1,7 @@
 ﻿#pragma once
 
-#include "CADacomb/Geometry/CAD/Curve/CurveSplitMode.h"
-#include "CADacomb/Geometry/CAD/Curve/SplineSampler.h"
+#include "CADacomb/Geometry/CAD/CurveSplitMode.h"
+#include "CADacomb/Geometry/CAD/SplineSampler.h"
 #include "Core/Database/Asset.h"
 
 #include <cstddef>

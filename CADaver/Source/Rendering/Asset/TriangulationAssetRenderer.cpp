@@ -7,7 +7,7 @@
 #include "CADacomb/Simulation/Animation/Skeleton/SkeletonPose.h"
 #include "CADaverClient/Workspace/Preferences/Preferences.h"
 #include "CADaverClient/Workspace/Preferences/RenderPreferences.h"
-#include "CADaverClient/Workspace/Selection/Selection.h"
+#include "CADaverClient/Workspace/Selection.h"
 #include "Core/Database/Project.h"
 #include "Core/Execution/ProjectReadView.h"
 #include "Geometry/Triangulation/Attributes/FaceValuesResource.h"

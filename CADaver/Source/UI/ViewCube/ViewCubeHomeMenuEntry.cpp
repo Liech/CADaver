@@ -1,7 +1,7 @@
 ﻿#include "UI/ViewCube/ViewCubeHomeMenuEntry.h"
 
-#include "Camera/ViewController.h"
 #include "Core/Execution/GatedDatabase.h"
+#include "Viewport/ViewController.h"
 
 ViewCubeHomeMenuEntry::ViewCubeHomeMenuEntry(ViewController& viewController, GatedDatabase& gatedDatabase, UndoStack& undoStack, Windows& windows)
   : MenuEntry("Home", "Edit/Camera/Home", "", gatedDatabase, undoStack, windows)

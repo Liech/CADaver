@@ -1,6 +1,6 @@
 ﻿#include "Rendering/Asset/NodeAssetRenderer.h"
 
-#include "CADaverClient/Workspace/Selection/Selection.h"
+#include "CADaverClient/Workspace/Selection.h"
 #include "Cad/CadOutline_frag.h"
 #include "Cad/CadOutline_vert.h"
 #include "Core/Execution/ProjectReadView.h"

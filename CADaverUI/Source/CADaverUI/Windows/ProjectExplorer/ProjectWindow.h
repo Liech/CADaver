@@ -1,7 +1,7 @@
 ﻿#pragma once
 
-#include "CADaverClient/SceneGraph/SceneGraphViewModel.h"
-#include "Windows/ProjectExplorer/SceneGraph/SceneTreeRenderer.h"
+#include "CADaverClient/SceneGraphViewModel.h"
+#include "Windows/ProjectExplorer/SceneTreeRenderer.h"
 #include "Windows/Window.h"
 
 #include <string>

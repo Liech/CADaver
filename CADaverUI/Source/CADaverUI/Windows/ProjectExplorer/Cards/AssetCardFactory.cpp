@@ -16,11 +16,8 @@
 #include "Windows/ProjectExplorer/Cards/Joint/JointLimitAssetCard.h"
 #include "Windows/ProjectExplorer/Cards/Joint/JointMotorAssetCard.h"
 #include "Windows/ProjectExplorer/Cards/NodeAssetCard.h"
-#include "Windows/ProjectExplorer/Cards/Number/ConstantNumberAssetCard.h"
-#include "Windows/ProjectExplorer/Cards/Number/TimeNumberAssetCard.h"
 #include "Windows/ProjectExplorer/Cards/Resource/AnimationAssetCard.h"
 #include "Windows/ProjectExplorer/Cards/Resource/CollisionShapeAssetCard.h"
-#include "Windows/ProjectExplorer/Cards/Resource/ColorTableAssetCard.h"
 #include "Windows/ProjectExplorer/Cards/Resource/FaceValuesAssetCard.h"
 #include "Windows/ProjectExplorer/Cards/Resource/MaterialAssetCard.h"
 #include "Windows/ProjectExplorer/Cards/Resource/RigidBodyAssetCard.h"
@@ -31,6 +28,9 @@
 #include "Windows/ProjectExplorer/Cards/SkeletonAssetCard.h"
 #include "Windows/ProjectExplorer/Cards/TextNoteAssetCard.h"
 #include "Windows/ProjectExplorer/Cards/TextureAssetCard.h"
+#include "Windows/ProjectExplorer/Cards/Value/ColorTableAssetCard.h"
+#include "Windows/ProjectExplorer/Cards/Value/ConstantNumberAssetCard.h"
+#include "Windows/ProjectExplorer/Cards/Value/TimeNumberAssetCard.h"
 #include "Windows/ProjectExplorer/Cards/VectorGraphicsAssetCard.h"
 
 #include <stdexcept>

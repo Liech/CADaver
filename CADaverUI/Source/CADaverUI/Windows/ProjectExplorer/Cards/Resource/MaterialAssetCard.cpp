@@ -3,7 +3,7 @@
 #include "Core/Execution/GatedDatabase.h"
 #include "Core/Execution/ProjectReadView.h"
 #include "Resources/Material/MaterialResource.h"
-#include "Windows/Asset/Material/MaterialEditWindow.h"
+#include "Windows/Asset/Specialized/MaterialEditWindow.h"
 #include "Windows/Windows.h"
 
 #include <imgui.h>

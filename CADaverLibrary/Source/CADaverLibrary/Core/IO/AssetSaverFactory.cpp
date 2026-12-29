@@ -2,11 +2,11 @@
 
 #include "Geometry/Cad/CadAssetSaver.h"
 #include "Geometry/Sdf/SdfAssetSaver.h"
-#include "Resources/Texture/TextureAssetSaver.h"
 #include "Geometry/Triangulation/TriangulationAssetSaver.h"
-#include "Resources/VectorGraphics/VectorGraphicsAssetSaver.h"
 #include "Geometry/Voxel/VoxAssetSaver.h"
 #include "Geometry/Voxel/VoxelAssetSaver.h"
+#include "Resources/Texture/IO/TextureAssetSaver.h"
+#include "Resources/VectorGraphics/VectorGraphicsAssetSaver.h"
 
 AssetSaverFactory::AssetSaverFactory()
 {

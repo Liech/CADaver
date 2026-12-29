@@ -5,7 +5,7 @@
 #include "CADaverClient/Workspace/Workspace.h"
 #include "Core/Execution/GatedDatabase.h"
 #include "Core/Execution/ProjectReadView.h"
-#include "Windows/App/Project/ProgressWindow.h"
+#include "Windows/App/ProgressWindow.h"
 #include "Windows/Windows.h"
 
 #include <cstring>

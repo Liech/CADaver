@@ -1,14 +1,14 @@
 ﻿#include "Core/IO/AssetLoaderFactory.h"
 
-#include "Geometry/Cad/CadAssetLoader.h"
 #include "Animation/FbxAssetLoader.h"
+#include "Core/Utility/IOValueGrabber.h"
+#include "Geometry/Cad/CadAssetLoader.h"
 #include "Geometry/Sdf/SdfAssetLoader.h"
-#include "Resources/Texture/TextureAssetLoader.h"
 #include "Geometry/Triangulation/TriangulationAssetLoader.h"
-#include "Resources/VectorGraphics/VectorGraphicsAssetLoader.h"
 #include "Geometry/Voxel/VoxAssetLoader.h"
 #include "Geometry/Voxel/VoxelAssetLoader.h"
-#include "Core/Utility/IOValueGrabber.h"
+#include "Resources/Texture/IO/TextureAssetLoader.h"
+#include "Resources/VectorGraphics/VectorGraphicsAssetLoader.h"
 
 #include <algorithm>
 #include <cctype>

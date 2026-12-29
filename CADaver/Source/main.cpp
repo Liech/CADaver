@@ -1,8 +1,8 @@
 ﻿#include "Cadaver.h"
 #include "CommandLineArgs.h"
+#include "HeadlessMcpRunner.h"
 #include "HeadlessScriptRunner.h"
-#include "MCP/HeadlessMcpRunner.h"
-#include "MCP/InteractiveMcpRunner.h"
+#include "InteractiveMcpRunner.h"
 #include "Windows/App/Console/SystemConsole.h"
 
 #include <cstdlib>

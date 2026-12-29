@@ -1,6 +1,6 @@
 ﻿#pragma once
 
-#include "Core/Snapshot/AssetDetailsCollector.h"
+#include "Core/Database/AssetDetailsCollector.h"
 
 // Collects lightweight enabled flag and force/torque break threshold details for JointBreakResource.
 class JointBreakDetailsCollector : public AssetDetailsCollector

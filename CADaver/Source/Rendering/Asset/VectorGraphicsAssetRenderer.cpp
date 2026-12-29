@@ -1,9 +1,9 @@
 ﻿#include "Rendering/Asset/VectorGraphicsAssetRenderer.h"
 
-#include "CADacomb/Geometry/VectorGraphics/Rasterizer/VectorGraphicsRasterizer.h"
+#include "CADacomb/Geometry/VectorGraphics/VectorGraphicsRasterizer.h"
 #include "CADacomb/Texture/Texture.h"
-#include "CADacombRender/Texture/TextureImageConverter.h"
-#include "CADaverClient/Workspace/Selection/Selection.h"
+#include "CADacombRender/TextureImageConverter.h"
+#include "CADaverClient/Workspace/Selection.h"
 #include "Core/Execution/ProjectReadView.h"
 #include "Rendering/Renderer.h"
 #include "Resources/VectorGraphics/VectorGraphicsAsset.h"

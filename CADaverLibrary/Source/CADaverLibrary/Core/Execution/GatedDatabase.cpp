@@ -3,7 +3,7 @@
 #include "CADacomb/Core/Binary/Storage/MemoryResourceStore.h"
 #include "CADacomb/Core/Util/ProgressBar.h"
 #include "CADacomb/Core/Util/RandomScope.h"
-#include "CADacomb/Geometry/Volume/MagicaVox/VoxSceneData.h"
+#include "CADacomb/Geometry/Volume/VoxSceneData.h"
 #include "CADacomb/Math/Interpolation/ColorTable.h"
 #include "CADacomb/Scene/Asset/Asset.h"
 #include "CADacomb/Scene/SceneGraph/Port/Port.h"
@@ -727,8 +727,8 @@ std::future<Polyglot::Node> GatedDatabase::executeAsync(const Polyglot::Node& co
 }
 
 #ifdef ISTESTPROJECT
-#include "CADacomb/Geometry/Volume/MagicaVox/VoxIO.h"
 #include "CADacomb/Geometry/Volume/MergeStrategy/MostPrevalentExceptMergeStrategy.h"
+#include "CADacomb/Geometry/Volume/VoxIO.h"
 
 #include <catch2/catch_approx.hpp>
 #include <catch2/catch_test_macros.hpp>

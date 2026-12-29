@@ -1,6 +1,6 @@
 ﻿#pragma once
 
-#include "Core/Snapshot/AssetDetailsCollector.h"
+#include "Core/Database/AssetDetailsCollector.h"
 
 // Collects lightweight dimensions and thumbnail preview details for TextureResource.
 class TextureResourceDetailsCollector : public AssetDetailsCollector

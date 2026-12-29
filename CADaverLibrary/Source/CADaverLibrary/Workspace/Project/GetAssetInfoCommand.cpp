@@ -1,9 +1,9 @@
 ﻿#include "Workspace/Project/GetAssetInfoCommand.h"
 
 #include "Core/Database/Asset.h"
+#include "Core/Database/AssetDetailsCollector.h"
+#include "Core/Database/AssetDetailsFactory.h"
 #include "Core/Database/Database.h"
-#include "Core/Snapshot/AssetDetailsCollector.h"
-#include "Core/Snapshot/AssetDetailsFactory.h"
 
 #include <memory>
 

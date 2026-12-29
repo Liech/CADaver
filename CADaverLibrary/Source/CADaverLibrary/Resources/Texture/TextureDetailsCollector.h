@@ -1,6 +1,6 @@
 ﻿#pragma once
 
-#include "Core/Snapshot/AssetDetailsCollector.h"
+#include "Core/Database/AssetDetailsCollector.h"
 
 // Collects lightweight world dimensions, linked texture metadata, and thumbnail preview for TextureAsset.
 class TextureDetailsCollector : public AssetDetailsCollector

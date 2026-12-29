@@ -1,6 +1,6 @@
 ﻿#pragma once
 
-#include "Core/Snapshot/AssetDetailsCollector.h"
+#include "Core/Database/AssetDetailsCollector.h"
 
 // Collects lightweight vertex count and bone count details for TriangulationSkinningResource.
 class TriangulationSkinningDetailsCollector : public AssetDetailsCollector

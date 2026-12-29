@@ -1,6 +1,6 @@
 ﻿#pragma once
 
-#include "Core/Snapshot/AssetDetailsCollector.h"
+#include "Core/Database/AssetDetailsCollector.h"
 
 // Collects lightweight bone count details for SkeletonAsset.
 class SkeletonDetailsCollector : public AssetDetailsCollector

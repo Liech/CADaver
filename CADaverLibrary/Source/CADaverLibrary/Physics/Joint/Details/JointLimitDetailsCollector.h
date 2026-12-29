@@ -1,6 +1,6 @@
 ﻿#pragma once
 
-#include "Core/Snapshot/AssetDetailsCollector.h"
+#include "Core/Database/AssetDetailsCollector.h"
 
 // Collects lightweight axis and hard limit range details for JointLimitResource.
 class JointLimitDetailsCollector : public AssetDetailsCollector

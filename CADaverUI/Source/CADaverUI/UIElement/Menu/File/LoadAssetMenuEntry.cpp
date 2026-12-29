@@ -1,7 +1,7 @@
 ﻿#include "UIElement/Menu/File/LoadAssetMenuEntry.h"
 
 #include "CADacomb/Core/Util/GUID.h"
-#include "CADaverClient/IO/FileReader.h"
+#include "CADaverClient/FileReader.h"
 #include "CADaverClient/Workspace/TaskRegistry.h"
 #include "CADaverClient/Workspace/Workspace.h"
 #include "Component/LoadFileDialog.h"

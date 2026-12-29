@@ -1,6 +1,6 @@
 ﻿#pragma once
 
-#include "Core/Snapshot/AssetDetailsCollector.h"
+#include "Core/Database/AssetDetailsCollector.h"
 
 // Collects lightweight split mode, evaluated curve count, and input signature details for SplitCurveAsset.
 class SplitCurveDetailsCollector : public AssetDetailsCollector

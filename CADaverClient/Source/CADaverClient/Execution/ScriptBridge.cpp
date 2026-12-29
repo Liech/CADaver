@@ -1,6 +1,6 @@
 ﻿#include "CADaverClient/Execution/ScriptBridge.h"
 
-#include "CADaverClient/IO/FileReader.h"
+#include "CADaverClient/FileReader.h"
 #include "Core/Execution/GatedDatabase.h"
 #include "Polyglot/Engine.h"
 #include "Polyglot/Node.h"

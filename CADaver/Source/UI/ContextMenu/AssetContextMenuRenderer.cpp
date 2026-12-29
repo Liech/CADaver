@@ -1,6 +1,6 @@
 ﻿#include "UI/ContextMenu/AssetContextMenuRenderer.h"
 
-#include "CADaverClient/Workspace/Selection/Selection.h"
+#include "CADaverClient/Workspace/Selection.h"
 #include "CADaverClient/Workspace/Workspace.h"
 #include "Core/Execution/GatedDatabase.h"
 #include "UI/ContextMenu/AssetContextMenu.h"

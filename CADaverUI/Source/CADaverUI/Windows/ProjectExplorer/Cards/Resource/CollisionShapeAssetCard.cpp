@@ -3,7 +3,7 @@
 #include "Core/Execution/GatedDatabase.h"
 #include "Core/Execution/ProjectReadView.h"
 #include "Physics/CollisionShape/CollisionShapeResource.h"
-#include "Windows/Asset/Physics/CollisionShapeEditWindow.h"
+#include "Windows/Asset/Specialized/CollisionShapeEditWindow.h"
 #include "Windows/Windows.h"
 
 #include <imgui.h>

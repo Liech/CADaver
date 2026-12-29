@@ -1,6 +1,6 @@
 ﻿#include "UI/ViewCube/ViewCubeToggleOrthographicMenuEntry.h"
 
-#include "Camera/ViewController.h"
+#include "Viewport/ViewController.h"
 
 ViewCubeToggleOrthographicMenuEntry::ViewCubeToggleOrthographicMenuEntry(ViewController& viewController, GatedDatabase& gatedDatabase, UndoStack& undoStack, Windows& windows)
   : MenuEntry("Toggle Orthographic", "Edit/Camera/Toggle Orthographic", "", gatedDatabase, undoStack, windows)
@@ -26,8 +26,8 @@ void ViewCubeToggleOrthographicMenuEntry::click()
 }
 
 #ifdef ISTESTPROJECT
-#include "Core/Execution/GatedDatabase.h"
 #include "CADaverClient/Execution/UndoStack.h"
+#include "Core/Execution/GatedDatabase.h"
 #include "Windows/Windows.h"
 #include <catch2/catch_test_macros.hpp>
 

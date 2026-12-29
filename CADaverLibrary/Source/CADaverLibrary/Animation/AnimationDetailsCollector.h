@@ -1,6 +1,6 @@
 ﻿#pragma once
 
-#include "Core/Snapshot/AssetDetailsCollector.h"
+#include "Core/Database/AssetDetailsCollector.h"
 
 // Collects lightweight track count, duration, and looping details for AnimationResource.
 class AnimationDetailsCollector : public AssetDetailsCollector

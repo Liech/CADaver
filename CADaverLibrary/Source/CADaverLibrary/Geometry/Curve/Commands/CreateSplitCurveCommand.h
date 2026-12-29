@@ -1,6 +1,6 @@
 ﻿#pragma once
 
-#include "CADacomb/Geometry/CAD/Curve/CurveSplitMode.h"
+#include "CADacomb/Geometry/CAD/CurveSplitMode.h"
 #include "Core/Execution/Command.h"
 
 #include <cstddef>

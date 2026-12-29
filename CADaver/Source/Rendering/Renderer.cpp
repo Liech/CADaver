@@ -5,7 +5,7 @@
 #include "AssetRenderer.h"
 #include "CADacomb/Scene/SceneGraph/SceneGraph.h"
 #include "CADaverClient/Workspace/Preferences/Preferences.h"
-#include "CADaverClient/Workspace/Selection/Selection.h"
+#include "CADaverClient/Workspace/Selection.h"
 #include "Core/Database/Asset.h"
 #include "Core/Database/Project.h"
 #include "Core/Execution/LockedAssetMetadata.h"

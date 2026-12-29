@@ -2,9 +2,9 @@
 
 #include "Core/Execution/GatedDatabase.h"
 #include "Core/Execution/ProjectReadView.h"
-#include "Resources/Texture/TexturePreviewHelper.h"
+#include "Resources/Texture/IO/TexturePreviewHelper.h"
 #include "Resources/Texture/TextureResource.h"
-#include "Windows/IO/SaveAssetWindow.h"
+#include "Windows/SaveAssetWindow.h"
 #include "Windows/Windows.h"
 
 #include <imgui.h>

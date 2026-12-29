@@ -1,6 +1,6 @@
 ﻿#pragma once
 
-#include "CADaverClient/Diagnostics/CommandRateCounter.h"
+#include "CADaverClient/CommandRateCounter.h"
 #include "CADaverClient/Execution/CommandSequencer.h"
 #include "CADaverClient/Execution/Defer.h"
 #include "CADaverClient/Execution/FrameCommandQueue.h"

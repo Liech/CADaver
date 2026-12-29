@@ -1,7 +1,7 @@
 ﻿#include "Rendering/Asset/TextureAssetRenderer.h"
 
-#include "CADacombRender/Texture/TextureImageConverter.h"
-#include "CADaverClient/Workspace/Selection/Selection.h"
+#include "CADacombRender/TextureImageConverter.h"
+#include "CADaverClient/Workspace/Selection.h"
 #include "Core/Database/Project.h"
 #include "Core/Execution/ProjectReadView.h"
 #include "Rendering/Renderer.h"

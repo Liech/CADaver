@@ -1,6 +1,6 @@
 ﻿#pragma once
 
-#include "CADacomb/Texture/Mapping/TriangulationUVs.h"
+#include "CADacomb/Texture/TriangulationUVs.h"
 #include "Core/Database/Asset.h"
 
 #include <string>

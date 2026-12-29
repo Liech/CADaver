@@ -3,7 +3,7 @@
 #include "Core/Execution/GatedDatabase.h"
 #include "Core/Execution/ProjectReadView.h"
 #include "Region/BoxRegionAsset.h"
-#include "Windows/Asset/Region/BoxRegionEditWindow.h"
+#include "Windows/Asset/Specialized/BoxRegionEditWindow.h"
 #include "Windows/Windows.h"
 
 #include <imgui.h>

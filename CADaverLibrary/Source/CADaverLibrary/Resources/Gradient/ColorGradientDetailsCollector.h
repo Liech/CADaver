@@ -1,6 +1,6 @@
 ﻿#pragma once
 
-#include "Core/Snapshot/AssetDetailsCollector.h"
+#include "Core/Database/AssetDetailsCollector.h"
 
 // Collects lightweight stop count and sampled color ramp preview details for ColorGradientAsset.
 class ColorGradientDetailsCollector : public AssetDetailsCollector

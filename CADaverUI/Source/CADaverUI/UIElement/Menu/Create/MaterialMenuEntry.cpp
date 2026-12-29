@@ -2,7 +2,7 @@
 
 #include "CADacomb/Core/Util/GUID.h"
 #include "Core/Execution/GatedDatabase.h"
-#include "Windows/Asset/Material/MaterialEditWindow.h"
+#include "Windows/Asset/Specialized/MaterialEditWindow.h"
 #include "Windows/Windows.h"
 
 #include <nlohmann/json.hpp>

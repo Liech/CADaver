@@ -1,6 +1,6 @@
 ﻿#pragma once
 
-#include "Core/Snapshot/AssetDetailsCollector.h"
+#include "Core/Database/AssetDetailsCollector.h"
 
 // Collects lightweight color count and swatch preview details for ColorTableResource.
 class ColorTableDetailsCollector : public AssetDetailsCollector

@@ -1,6 +1,6 @@
 ﻿#pragma once
 
-#include "Core/Snapshot/AssetDetailsCollector.h"
+#include "Core/Database/AssetDetailsCollector.h"
 
 // Collects lightweight formula expression, sample count, and linked curve count details for CurveSdfAsset.
 class CurveSdfDetailsCollector : public AssetDetailsCollector

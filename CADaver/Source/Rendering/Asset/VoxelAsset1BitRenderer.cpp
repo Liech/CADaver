@@ -1,11 +1,11 @@
 ﻿#include "VoxelAsset1BitRenderer.h"
 
 #include "CADacomb/Geometry/Volume/SVO/SVO.h"
-#include "CADacombRender/SVORaycast/Renderer/SVORaycastRenderer.h"
+#include "CADacombRender/SVORaycast/SVORaycastRenderer.h"
 #include "CADacombRender/SVORaycast/TetraProxy/SVOTetraRaycastRenderer.h"
 #include "CADaverClient/Workspace/Preferences/Preferences.h"
 #include "CADaverClient/Workspace/Preferences/SVOPreferences.h"
-#include "CADaverClient/Workspace/Selection/Selection.h"
+#include "CADaverClient/Workspace/Selection.h"
 #include "Core/Database/Project.h"
 #include "Core/Execution/ProjectReadView.h"
 #include "Geometry/Voxel/VoxelAsset1Bit.h"
