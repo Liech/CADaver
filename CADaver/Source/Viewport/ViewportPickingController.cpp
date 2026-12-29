@@ -219,7 +219,7 @@ void ViewportPickingController::update(GatedDatabase&                     gatedD
         gizmoController->render(*readView, commandQueue, undoStack, sceneData);
         ImGuizmo::Enable(true);
         extrudeGizmoController->render(commandQueue, sceneData, cadExtrudePreviewState);
-        curveDrawController->render(gatedDatabase, *windows.getWorkspace(), defer, sceneData);
+        curveDrawController->render(commandQueue, *windows.getWorkspace(), sceneData);
         curvePointGizmoController->render(*readView, commandQueue, undoStack, sceneData);
     }
 }

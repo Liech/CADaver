@@ -122,7 +122,7 @@ void AssetContextMenuRenderer::renderMenuContents(GatedDatabase&             gat
     if (ImGui::MenuItem("Add Note..."))
     {
         CADacomb::GUID newGuid = CADacomb::GUID::random();
-        gatedDatabase.execute({
+        windows.enqueue({
           {      "type",     "CreateTextNote" },
           {   "version",                    1 },
           { "assetGuid",   newGuid.toString() },
@@ -141,7 +141,7 @@ void AssetContextMenuRenderer::renderMenuContents(GatedDatabase&             gat
     ImGui::Separator();
     if (ImGui::MenuItem("Remove Asset"))
     {
-        gatedDatabase.execute({
+        windows.enqueue({
           {      "type",        "RemoveAsset" },
           {   "version",                    1 },
           { "assetGuid", assetGuid.toString() }

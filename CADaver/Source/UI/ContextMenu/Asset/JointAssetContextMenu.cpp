@@ -28,7 +28,7 @@ void JointAssetContextMenu::render(GatedDatabase& gatedDatabase, Windows& window
     if (ImGui::MenuItem("Add Joint Limit..."))
     {
         CADacomb::GUID newGuid = CADacomb::GUID::random();
-        gatedDatabase.execute({
+        windows.enqueue({
           {          "type",   "CreateJointLimit" },
           {       "version",                    1 },
           {     "assetGuid",   newGuid.toString() },
@@ -55,7 +55,7 @@ void JointAssetContextMenu::render(GatedDatabase& gatedDatabase, Windows& window
     if (ImGui::MenuItem("Add Joint Motor..."))
     {
         CADacomb::GUID newGuid = CADacomb::GUID::random();
-        gatedDatabase.execute({
+        windows.enqueue({
           {           "type",   "CreateJointMotor" },
           {        "version",                    1 },
           {      "assetGuid",   newGuid.toString() },
@@ -79,7 +79,7 @@ void JointAssetContextMenu::render(GatedDatabase& gatedDatabase, Windows& window
     if (ImGui::MenuItem("Add Joint Break..."))
     {
         CADacomb::GUID newGuid = CADacomb::GUID::random();
-        gatedDatabase.execute({
+        windows.enqueue({
           {      "type",   "CreateJointBreak" },
           {   "version",                    1 },
           { "assetGuid",   newGuid.toString() },

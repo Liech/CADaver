@@ -1,6 +1,7 @@
 ﻿#include "UIElement/Menu/Create/ScreenshotMenuEntry.h"
 
 #include "Core/Execution/GatedDatabase.h"
+#include "Windows/Windows.h"
 
 ScreenshotMenuEntry::ScreenshotMenuEntry(GatedDatabase& gatedDatabase, UndoStack& undoStack, Windows& windows)
   : MenuEntry("Screenshot", "Create/Screenshot", "", gatedDatabase, undoStack, windows)
@@ -26,12 +27,12 @@ void ScreenshotMenuEntry::click()
         { "version",                   1 },
         {    "name",        "Screenshot" }
     };
-    gatedDatabase.execute(command);
+    windows.enqueue(command);
 }
 
 #ifdef ISTESTPROJECT
-#include "Core/Execution/GatedDatabase.h"
 #include "CADaverClient/Execution/UndoStack.h"
+#include "Core/Execution/GatedDatabase.h"
 #include "Windows/Windows.h"
 #include <catch2/catch_test_macros.hpp>
 

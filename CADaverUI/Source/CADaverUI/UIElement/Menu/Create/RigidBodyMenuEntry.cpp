@@ -29,7 +29,7 @@ std::string RigidBodyMenuEntry::getDescription() const
 void RigidBodyMenuEntry::click()
 {
     CADacomb::GUID newGuid = CADacomb::GUID::random();
-    gatedDatabase.execute({
+    windows.enqueue({
       {      "type",  "CreateRigidBody" },
       {   "version",                  1 },
       { "assetGuid", newGuid.toString() },
@@ -46,16 +46,18 @@ void RigidBodyMenuEntry::click()
 }
 
 #ifdef ISTESTPROJECT
+#include "CADaverClient/CadaverClient.h"
 #include "CADaverClient/Execution/UndoStack.h"
 
 #include <catch2/catch_test_macros.hpp>
 
 TEST_CASE("RigidBodyMenuEntry/TypeAndClick")
 {
-    GatedDatabase      db;
-    UndoStack          us(db);
-    Windows            windows;
-    RigidBodyMenuEntry entry(db, us, windows);
+    CadaverClient client;
+    Windows       windows;
+    windows.setClient(client);
+    windows.setCommandQueue(client.getCommandQueue());
+    RigidBodyMenuEntry entry(client.getGatedDatabase(), client.getUndoStack(), windows);
 
     REQUIRE(entry.getType() == "RigidBody");
     REQUIRE(entry.getLabel() == "Rigid Body");
@@ -64,7 +66,8 @@ TEST_CASE("RigidBodyMenuEntry/TypeAndClick")
     entry.click();
     REQUIRE(windows.getOpen().count("RigidBodyEdit") == 1);
 
-    std::unique_ptr<ProjectReadView> view = db.getReadView();
+    client.getCommandQueue().process(client.getSequencer());
+    std::unique_ptr<ProjectReadView> view = client.getGatedDatabase().getReadView();
     REQUIRE(view->getProject().getAssetCount() == 1u);
 }
 #endif

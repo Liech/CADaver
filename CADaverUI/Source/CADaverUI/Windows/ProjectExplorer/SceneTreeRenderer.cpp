@@ -208,14 +208,7 @@ void SceneTreeRenderer::renderNodeCard(const ProjectReadView&      readView,
                 {    "version",                           1 },
                 { "connection", disconnectLinkId.toString() }
             };
-            if (windows.getCommandQueue())
-            {
-                windows.getCommandQueue()->enqueue(disconnectCmd);
-            }
-            else
-            {
-                gatedDatabase.execute(disconnectCmd);
-            }
+            windows.enqueue(disconnectCmd);
         }
         ImGui::SameLine(0.0f, 4.0f);
     }
@@ -426,14 +419,7 @@ void SceneTreeRenderer::handleSceneHeaderDropTarget(const ProjectReadView& readV
                 {    "node",         draggedId.toString() },
                 {    "mode",                         mode }
             };
-            if (windows.getCommandQueue())
-            {
-                windows.getCommandQueue()->enqueue(cmd);
-            }
-            else
-            {
-                gatedDatabase.execute(cmd);
-            }
+            windows.enqueue(cmd);
         }
     }
 

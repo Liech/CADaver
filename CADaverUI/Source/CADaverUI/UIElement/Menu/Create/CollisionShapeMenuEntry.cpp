@@ -29,7 +29,7 @@ std::string CollisionShapeMenuEntry::getDescription() const
 void CollisionShapeMenuEntry::click()
 {
     CADacomb::GUID newGuid = CADacomb::GUID::random();
-    gatedDatabase.execute({
+    windows.enqueue({
       {        "type", "CreateCollisionShape" },
       {     "version",                      1 },
       {   "assetGuid",     newGuid.toString() },
@@ -47,16 +47,18 @@ void CollisionShapeMenuEntry::click()
 }
 
 #ifdef ISTESTPROJECT
+#include "CADaverClient/CadaverClient.h"
 #include "CADaverClient/Execution/UndoStack.h"
 
 #include <catch2/catch_test_macros.hpp>
 
 TEST_CASE("CollisionShapeMenuEntry/TypeAndClick")
 {
-    GatedDatabase           db;
-    UndoStack               us(db);
-    Windows                 windows;
-    CollisionShapeMenuEntry entry(db, us, windows);
+    CadaverClient client;
+    Windows       windows;
+    windows.setClient(client);
+    windows.setCommandQueue(client.getCommandQueue());
+    CollisionShapeMenuEntry entry(client.getGatedDatabase(), client.getUndoStack(), windows);
 
     REQUIRE(entry.getType() == "CollisionShape");
     REQUIRE(entry.getLabel() == "Collision Shape");
@@ -65,7 +67,8 @@ TEST_CASE("CollisionShapeMenuEntry/TypeAndClick")
     entry.click();
     REQUIRE(windows.getOpen().count("CollisionShapeEdit") == 1);
 
-    std::unique_ptr<ProjectReadView> view = db.getReadView();
+    client.getCommandQueue().process(client.getSequencer());
+    std::unique_ptr<ProjectReadView> view = client.getGatedDatabase().getReadView();
     REQUIRE(view->getProject().getAssetCount() == 1u);
 }
 #endif

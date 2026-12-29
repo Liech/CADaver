@@ -30,7 +30,7 @@ std::string MaterialMenuEntry::getDescription() const
 void MaterialMenuEntry::click()
 {
     CADacomb::GUID newGuid = CADacomb::GUID::random();
-    gatedDatabase.execute({
+    windows.enqueue({
       {      "type",                                   "CreateMaterial" },
       {   "version",                                                  1 },
       { "assetGuid",                                 newGuid.toString() },
@@ -48,16 +48,18 @@ void MaterialMenuEntry::click()
 }
 
 #ifdef ISTESTPROJECT
+#include "CADaverClient/CadaverClient.h"
 #include "CADaverClient/Execution/UndoStack.h"
 
 #include <catch2/catch_test_macros.hpp>
 
 TEST_CASE("MaterialMenuEntry/TypeAndClick")
 {
-    GatedDatabase     db;
-    UndoStack         us(db);
-    Windows           windows;
-    MaterialMenuEntry entry(db, us, windows);
+    CadaverClient client;
+    Windows       windows;
+    windows.setClient(client);
+    windows.setCommandQueue(client.getCommandQueue());
+    MaterialMenuEntry entry(client.getGatedDatabase(), client.getUndoStack(), windows);
 
     REQUIRE(entry.getType() == "Material");
     REQUIRE(entry.getLabel() == "Material");
@@ -66,7 +68,8 @@ TEST_CASE("MaterialMenuEntry/TypeAndClick")
     entry.click();
     REQUIRE(windows.getOpen().count("MaterialEdit") == 1);
 
-    std::unique_ptr<ProjectReadView> view = db.getReadView();
+    client.getCommandQueue().process(client.getSequencer());
+    std::unique_ptr<ProjectReadView> view = client.getGatedDatabase().getReadView();
     REQUIRE(view->getProject().getAssetCount() == 1u);
 }
 #endif

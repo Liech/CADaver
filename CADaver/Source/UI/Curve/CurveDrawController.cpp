@@ -5,7 +5,7 @@
 #include "CADacomb/Core/Util/Ray.h"
 #include "CADacomb/Geometry/CAD/Interface/Topology/Edge.h"
 #include "CADacomb/Geometry/CAD/Sm/Kernel/KernelSm.h"
-#include "CADaverClient/Execution/Defer.h"
+#include "CADaverClient/Execution/FrameCommandQueue.h"
 #include "Core/Execution/GatedDatabase.h"
 #include "Geometry/Curve/CurveAsset.h"
 
@@ -288,7 +288,7 @@ void CurveDrawController::drawPreview(const Vulcant::Toolkit::SceneData& sceneDa
     }
 }
 
-void CurveDrawController::commitCurve(GatedDatabase& gatedDatabase, Workspace& workspace, Defer& defer, const std::vector<glm::dvec3>& controlPoints, bool commitClosed)
+void CurveDrawController::commitCurve(FrameCommandQueue& commandQueue, Workspace& workspace, const std::vector<glm::dvec3>& controlPoints, bool commitClosed)
 {
     nlohmann::json ptsJson = nlohmann::json::array();
     for (const glm::dvec3& pt : controlPoints)
@@ -308,21 +308,15 @@ void CurveDrawController::commitCurve(GatedDatabase& gatedDatabase, Workspace& w
         {   "interpolate",                         interpolate }
     };
 
-    GatedDatabase* db = &gatedDatabase;
-    Workspace*     ws = &workspace;
-    defer.defer(
-      [db, ws, assetGuid, createCmd]()
-      {
-          db->execute(createCmd);
-          SelectionEntry entry;
-          entry.setTargetGuid(assetGuid);
-          ws->getSelection().select(entry);
-      });
+    commandQueue.enqueue(createCmd);
+    SelectionEntry entry;
+    entry.setTargetGuid(assetGuid);
+    workspace.getSelection().select(entry);
 
     placedPoints.clear();
 }
 
-void CurveDrawController::render(GatedDatabase& gatedDatabase, Workspace& workspace, Defer& defer, const Vulcant::Toolkit::SceneData& sceneData)
+void CurveDrawController::render(FrameCommandQueue& commandQueue, Workspace& workspace, const Vulcant::Toolkit::SceneData& sceneData)
 {
     if (!active)
     {
@@ -349,7 +343,7 @@ void CurveDrawController::render(GatedDatabase& gatedDatabase, Workspace& worksp
     {
         if ((curveKind == CurveKind::Polyline || curveKind == CurveKind::Spline) && placedPoints.size() >= (closed ? 3 : 2))
         {
-            commitCurve(gatedDatabase, workspace, defer, placedPoints, closed);
+            commitCurve(commandQueue, workspace, placedPoints, closed);
             return;
         }
     }
@@ -371,7 +365,7 @@ void CurveDrawController::render(GatedDatabase& gatedDatabase, Workspace& worksp
             }
             else if (glm::length(hoverPoint - placedPoints[0]) > 1e-6)
             {
-                commitCurve(gatedDatabase, workspace, defer, { placedPoints[0], hoverPoint }, false);
+                commitCurve(commandQueue, workspace, { placedPoints[0], hoverPoint }, false);
                 return;
             }
         }
@@ -397,7 +391,7 @@ void CurveDrawController::render(GatedDatabase& gatedDatabase, Workspace& worksp
                 {
                     glm::dvec3 pX = p0 + xAxis * w;
                     glm::dvec3 pY = p0 + yAxis * h;
-                    commitCurve(gatedDatabase, workspace, defer, { p0, pX, pY }, true);
+                    commitCurve(commandQueue, workspace, { p0, pX, pY }, true);
                     return;
                 }
             }
@@ -415,7 +409,7 @@ void CurveDrawController::render(GatedDatabase& gatedDatabase, Workspace& worksp
                 glm::dvec3 xAxis;
                 glm::dvec3 yAxis;
                 getActivePlane(origin, normal, xAxis, yAxis);
-                commitCurve(gatedDatabase, workspace, defer, { placedPoints[0], hoverPoint, placedPoints[0] + normal }, true);
+                commitCurve(commandQueue, workspace, { placedPoints[0], hoverPoint, placedPoints[0] + normal }, true);
                 return;
             }
         }

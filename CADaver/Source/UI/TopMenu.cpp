@@ -1,6 +1,7 @@
 ﻿#include "UI/TopMenu.h"
 
 #include "CADaverClient/Execution/Defer.h"
+#include "CADaverClient/Execution/FrameCommandQueue.h"
 #include "CADaverClient/Execution/UndoStack.h"
 #include "ClickUIElementCommand.h"
 #include "Core/Execution/GatedDatabase.h"
@@ -43,7 +44,10 @@ void TopMenu::render(GatedDatabase& gatedDatabase, UndoStack& undoStack, Defer& 
         ImGui::Spacing();
         ImGui::SameLine();
 
-        timeControls.render(gatedDatabase, defer);
+        if (FrameCommandQueue* commandQueue = windows.getCommandQueue())
+        {
+            timeControls.render(gatedDatabase, *commandQueue);
+        }
 
         ImGui::SameLine();
 

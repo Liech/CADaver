@@ -64,13 +64,6 @@ void Window::enqueueCommand(const Polyglot::Node& command) const
     if (windows && windows->getCommandQueue())
     {
         windows->getCommandQueue()->enqueue(command);
-        return;
-    }
-
-    if (defer && gatedDatabase)
-    {
-        GatedDatabase* targetDatabase = gatedDatabase;
-        defer->defer([targetDatabase, command]() { targetDatabase->execute(command); });
     }
 }
 

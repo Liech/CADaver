@@ -2,7 +2,7 @@
 
 #include "CADacomb/Core/Util/GUID.h"
 
-class Defer;
+class FrameCommandQueue;
 class GatedDatabase;
 
 // Renders a compact Play/Pause toggle button for stepping project time via mergeable StepTime commands.
@@ -12,7 +12,7 @@ class TimeControls
     TimeControls();
     virtual ~TimeControls();
 
-    void render(GatedDatabase& gatedDatabase, Defer& defer);
+    void render(GatedDatabase& gatedDatabase, FrameCommandQueue& commandQueue);
     void toggle();
     void stop();
 

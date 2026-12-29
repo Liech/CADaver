@@ -100,7 +100,7 @@ void TriangulationAssetContextMenu::render(GatedDatabase& gatedDatabase, Windows
     if (ImGui::MenuItem("Add SoftBody..."))
     {
         CADacomb::GUID newGuid = CADacomb::GUID::random();
-        gatedDatabase.execute({
+        windows.enqueue({
           {               "type",     "CreateSoftBody" },
           {            "version",                    1 },
           {          "assetGuid",   newGuid.toString() },

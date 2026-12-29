@@ -1,5 +1,6 @@
 ﻿#include "UIElement/Menu/File/LoadProjectMenuEntry.h"
 
+#include "CADaverClient/Execution/CommandSequencer.h"
 #include "CADaverClient/Execution/UndoStack.h"
 #include "CADaverClient/FileReader.h"
 #include "CADaverClient/Workspace/TaskRegistry.h"
@@ -55,7 +56,6 @@ void LoadProjectMenuEntry::click()
     }
 
     std::string                           fileName    = std::filesystem::path(filePath).filename().string();
-    GatedDatabase*                        db          = &gatedDatabase;
     UndoStack*                            undo        = &undoStack;
     Windows*                              win         = &windows;
     std::shared_ptr<std::vector<uint8_t>> loadedBytes = std::make_shared<std::vector<uint8_t>>();
@@ -64,7 +64,7 @@ void LoadProjectMenuEntry::click()
       "ReadFile",
       "Reading " + fileName,
       [filePath, loadedBytes]() { *loadedBytes = FileReader::readBytes(filePath); },
-      [db, undo, win, loadedBytes]()
+      [undo, win, loadedBytes]()
       {
           if (loadedBytes->empty())
           {
@@ -77,7 +77,10 @@ void LoadProjectMenuEntry::click()
           };
           try
           {
-              db->execute(command);
+              if (CommandSequencer* sequencer = win->getSequencer())
+              {
+                  sequencer->submitAndExecute(command);
+              }
               undo->clear();
           }
           catch (const std::exception& e)
@@ -93,6 +96,7 @@ void LoadProjectMenuEntry::click()
 }
 
 #ifdef ISTESTPROJECT
+#include "CADaverClient/Execution/CommandSequencer.h"
 #include "CADaverClient/Execution/UndoStack.h"
 #include "Core/Execution/GatedDatabase.h"
 #include "Windows/Windows.h"

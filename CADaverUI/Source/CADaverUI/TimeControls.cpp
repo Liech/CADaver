@@ -1,6 +1,6 @@
 ﻿#include "TimeControls.h"
 
-#include "CADaverClient/Execution/Defer.h"
+#include "CADaverClient/Execution/FrameCommandQueue.h"
 #include "Core/Execution/GatedDatabase.h"
 #include "Core/Execution/ProjectReadView.h"
 
@@ -12,7 +12,7 @@ TimeControls::TimeControls() {}
 
 TimeControls::~TimeControls() {}
 
-void TimeControls::render(GatedDatabase& gatedDatabase, Defer& defer)
+void TimeControls::render(GatedDatabase& gatedDatabase, FrameCommandQueue& commandQueue)
 {
     float frameH = ImGui::GetFrameHeight();
 
@@ -34,21 +34,13 @@ void TimeControls::render(GatedDatabase& gatedDatabase, Defer& defer)
     {
         const double   stepDelta = 1.0 / 60.0;
         CADacomb::GUID mergeGuid = currentMergeGuid;
-        defer.defer(
-          [this, &gatedDatabase, stepDelta, mergeGuid]()
-          {
-              if (!playing)
-              {
-                  return;
-              }
-              Polyglot::Node command = {
-                  {      "type",           "StepTime" },
-                  {   "version",                    1 },
-                  { "deltaTime",            stepDelta },
-                  { "mergeGuid", mergeGuid.toString() }
-              };
-              gatedDatabase.execute(command);
-          });
+        Polyglot::Node command   = {
+            {      "type",           "StepTime" },
+            {   "version",                    1 },
+            { "deltaTime",            stepDelta },
+            { "mergeGuid", mergeGuid.toString() }
+        };
+        commandQueue.enqueue(command);
     }
 }
 

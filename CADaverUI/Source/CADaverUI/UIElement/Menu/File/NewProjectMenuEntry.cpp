@@ -3,6 +3,7 @@
 #include "Core/Database/Project.h"
 #include "Core/Execution/GatedDatabase.h"
 #include "Core/Execution/ProjectReadView.h"
+#include "Windows/Windows.h"
 
 NewProjectMenuEntry::NewProjectMenuEntry(GatedDatabase& gatedDatabase, UndoStack& undoStack, Windows& windows)
   : MenuEntry("New Project", "File/NewProject", "", gatedDatabase, undoStack, windows)
@@ -27,10 +28,11 @@ void NewProjectMenuEntry::click()
         {    "type", "ClearProject" },
         { "version",              1 }
     };
-    gatedDatabase.execute(command);
+    windows.enqueue(command);
 }
 
 #ifdef ISTESTPROJECT
+#include "CADaverClient/CadaverClient.h"
 #include "CADaverClient/Execution/UndoStack.h"
 #include "Core/Database/Project.h"
 #include "Core/Execution/GatedDatabase.h"
@@ -40,10 +42,11 @@ void NewProjectMenuEntry::click()
 
 TEST_CASE("NewProjectMenuEntry/TypeAndClick")
 {
-    GatedDatabase       db;
-    UndoStack           us(db);
-    Windows             windows;
-    NewProjectMenuEntry entry(db, us, windows);
+    CadaverClient client;
+    Windows       windows;
+    windows.setClient(client);
+    windows.setCommandQueue(client.getCommandQueue());
+    NewProjectMenuEntry entry(client.getGatedDatabase(), client.getUndoStack(), windows);
 
     REQUIRE(entry.getType() == "NewProject");
     REQUIRE(entry.getLabel() == "New Project");
@@ -51,7 +54,7 @@ TEST_CASE("NewProjectMenuEntry/TypeAndClick")
     REQUIRE(entry.getShortcut().empty());
     REQUIRE(!entry.getDescription().empty());
 
-    db.execute({
+    client.getSequencer().submitAndExecute({
       {      "type",                    "CreateTextNote" },
       {   "version",                                   1 },
       { "assetGuid", CADacomb::GUID::random().toString() },
@@ -59,10 +62,11 @@ TEST_CASE("NewProjectMenuEntry/TypeAndClick")
       {      "text",                             "Hello" },
       {    "parent",                                  "" }
     });
-    REQUIRE(db.getReadView()->getProject().getAssetCount() == 1u);
+    REQUIRE(client.getGatedDatabase().getReadView()->getProject().getAssetCount() == 1u);
 
     entry.click();
+    client.getCommandQueue().process(client.getSequencer());
     REQUIRE(windows.getOpen().empty());
-    REQUIRE(db.getReadView()->getProject().getAssetCount() == 0u);
+    REQUIRE(client.getGatedDatabase().getReadView()->getProject().getAssetCount() == 0u);
 }
 #endif

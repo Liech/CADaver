@@ -1,6 +1,7 @@
 ﻿#include "InteractiveMcpRunner.h"
 
 #include "CADaverClient/CadaverClient.h"
+#include "CADaverClient/Execution/CommandSequencer.h"
 #include "CADaverClient/Execution/Defer.h"
 #include "CADaverClient/Execution/ScriptBridge.h"
 #include "Cadaver.h"
@@ -69,13 +70,13 @@ int InteractiveMcpRunner::run(const CommandLineArgs& args)
               std::this_thread::sleep_for(std::chrono::milliseconds(10));
           }
 
-          auto runCommand = [&command](GatedDatabase& db) -> nlohmann::json
+          auto runCommand = [&command](CommandSequencer& sequencer) -> nlohmann::json
           {
               const std::string commandType = command.value("type", "");
               try
               {
                   Polyglot::Node input(command);
-                  db.execute(input);
+                  sequencer.submitAndExecute(input);
                   return {
                       { "ok", true }
                   };
@@ -92,12 +93,12 @@ int InteractiveMcpRunner::run(const CommandLineArgs& args)
               auto     promise = std::make_shared<std::promise<nlohmann::json>>();
               auto     future  = promise->get_future();
 
-              app->getClient().getDefer().defer([app, runCommand, promise]() { promise->set_value(runCommand(app->getClient().getGatedDatabase())); });
+              app->getClient().getDefer().defer([app, runCommand, promise]() { promise->set_value(runCommand(app->getClient().getSequencer())); });
 
               return future.get();
           }
 
-          return runCommand(startupClient.getGatedDatabase());
+          return runCommand(startupClient.getSequencer());
       });
 
     mcpServer.setInspectExecutor(
