@@ -1,7 +1,8 @@
 ﻿#include "Windows/App/ScriptWindow.h"
 
+#include "CADacomb/Core/Util/ProgressBar.h"
+#include "CADaverClient/CadaverClient.h"
 #include "CADaverClient/Execution/Defer.h"
-
 #include "CADaverClient/Execution/ScriptBridge.h"
 #include "Core/Execution/GatedDatabase.h"
 #include "Polyglot/Lua/LuaEngine.h"
@@ -9,15 +10,25 @@
 #include "Windows/App/Console/ConsoleWindow.h"
 #include "Windows/Windows.h"
 
-#include <cstring>
 #include <imgui.h>
+#include <imgui_stdlib.h>
 
 ScriptWindow::ScriptWindow()
+  : alive(std::make_shared<std::atomic<bool>>(true))
 {
-    scriptBuffer.resize(65536, '\0');
 }
 
-ScriptWindow::~ScriptWindow() {}
+ScriptWindow::~ScriptWindow()
+{
+    if (alive)
+    {
+        alive->store(false);
+    }
+    if (running && !activeTaskGuid.isEmpty())
+    {
+        CADacomb::ProgressBar::cancel(activeTaskGuid);
+    }
+}
 
 std::string ScriptWindow::getType() const
 {
@@ -33,7 +44,8 @@ std::string ScriptWindow::getDescription() const
            "Parameters:\n"
            "  - Language: ComboBox selecting Python or Lua\n"
            "  - Script: Multi-line text editor for script input\n"
-           "  - Run: Button executing the script synchronously\n"
+           "  - Run: Button executing the script asynchronously in a background task\n"
+           "  - Cancel: Button requesting cancellation of a running script\n"
            "  - Console: Button opening the in-program Console window\n\n"
            "Dispatched Command: Dynamic based on cadaver.execute() invocations inside the script";
 }
@@ -41,13 +53,6 @@ std::string ScriptWindow::getDescription() const
 void ScriptWindow::setScript(const std::string& script)
 {
     scriptText = script;
-    if (scriptBuffer.size() <= script.size())
-    {
-        scriptBuffer.resize(script.size() + 1024, '\0');
-    }
-
-    std::memcpy(scriptBuffer.data(), script.data(), script.size());
-    scriptBuffer[script.size()] = '\0';
 }
 
 const std::string& ScriptWindow::getScript() const
@@ -75,10 +80,127 @@ bool ScriptWindow::hasExecutionError() const
     return hasError;
 }
 
+bool ScriptWindow::isRunning() const
+{
+    return running;
+}
+
+void ScriptWindow::cancelScript()
+{
+    if (running && !activeTaskGuid.isEmpty())
+    {
+        CADacomb::ProgressBar::cancel(activeTaskGuid);
+    }
+}
+
+void ScriptWindow::runScriptAsync()
+{
+    if (running)
+    {
+        return;
+    }
+
+    std::shared_ptr<ConsoleWindow> console;
+    if (hasWindows())
+    {
+        console = std::dynamic_pointer_cast<ConsoleWindow>(getWindows().get("Console"));
+    }
+
+    if (!hasGatedDatabase() || !hasWindows() || !getWindows().getClient())
+    {
+        outputMessage = "Error: Database not available.";
+        hasError      = true;
+        if (console)
+        {
+            console->logError(outputMessage);
+        }
+        return;
+    }
+
+    CadaverClient*    client     = getWindows().getClient();
+    const std::string scriptCopy = scriptText;
+    const int         lang       = selectedLanguage;
+    const std::string langLabel  = (lang == 0) ? "Python" : "Lua";
+
+    running       = true;
+    hasError      = false;
+    outputMessage = "Running script...";
+    if (console)
+    {
+        console->log("[Script] Running " + langLabel + " script...");
+    }
+
+    struct RunResult
+    {
+        bool        hasError = false;
+        std::string message;
+    };
+
+    auto result    = std::make_shared<RunResult>();
+    auto aliveFlag = alive;
+
+    activeTaskGuid = client->getWorkspace().getTaskRegistry().runAsync(
+      "RunScript",
+      langLabel + " Script",
+      [client, scriptCopy, lang, langLabel, result]()
+      {
+          CADacomb::ProgressBar progressBar(1u, langLabel + " Script");
+          try
+          {
+              ScriptBridge bridge;
+              auto         isCanceled = [&progressBar]() { return progressBar.isCanceled(); };
+              if (lang == 0)
+              {
+                  Polyglot::Python::PythonEngine engine;
+                  bridge.execute(engine, *client, scriptCopy, isCanceled);
+              }
+              else
+              {
+                  Polyglot::Lua::LuaEngine engine;
+                  bridge.execute(engine, *client, scriptCopy, isCanceled);
+              }
+              result->hasError = false;
+              result->message  = "Execution completed successfully.";
+          }
+          catch (const std::exception& exception)
+          {
+              result->hasError = true;
+              result->message  = exception.what();
+          }
+          progressBar.addProgress(1u);
+      },
+      [this, aliveFlag, result]()
+      {
+          if (!aliveFlag || !aliveFlag->load())
+          {
+              return;
+          }
+
+          running        = false;
+          activeTaskGuid = CADacomb::GUID();
+          hasError       = result->hasError;
+          outputMessage  = hasError ? ("Error: " + result->message) : result->message;
+
+          if (hasWindows())
+          {
+              auto consoleWin = std::dynamic_pointer_cast<ConsoleWindow>(getWindows().get("Console"));
+              if (consoleWin)
+              {
+                  if (hasError)
+                  {
+                      consoleWin->logError("[Script Error] " + result->message);
+                  }
+                  else
+                  {
+                      consoleWin->log("[Script] Execution completed successfully.");
+                  }
+              }
+          }
+      });
+}
+
 void ScriptWindow::runScript()
 {
-    scriptText = std::string(scriptBuffer.data());
-
     std::shared_ptr<ConsoleWindow> console;
     if (hasWindows())
     {
@@ -136,18 +258,29 @@ void ScriptWindow::runScript()
 void ScriptWindow::renderControls()
 {
     const char* languages = "Python\0Lua\0\0";
+    if (running)
+    {
+        ImGui::BeginDisabled();
+    }
     ImGui::Combo("Language", &selectedLanguage, languages);
+    if (running)
+    {
+        ImGui::EndDisabled();
+    }
 
     ImGui::SameLine();
-    if (ImGui::Button("Run", ImVec2(80.0f, 0.0f)))
+    if (running)
     {
-        if (hasDefer())
+        if (ImGui::Button("Cancel", ImVec2(80.0f, 0.0f)))
         {
-            getDefer().defer([this]() { runScript(); });
+            cancelScript();
         }
-        else
+    }
+    else
+    {
+        if (ImGui::Button("Run", ImVec2(80.0f, 0.0f)))
         {
-            runScript();
+            runScriptAsync();
         }
     }
 
@@ -164,8 +297,7 @@ void ScriptWindow::renderControls()
 void ScriptWindow::renderEditor()
 {
     float reservedHeight = outputMessage.empty() ? 10.0f : 35.0f;
-    ImGui::InputTextMultiline("##ScriptCode", scriptBuffer.data(), scriptBuffer.size(), ImVec2(-1.0f, -reservedHeight));
-    scriptText = std::string(scriptBuffer.data());
+    ImGui::InputTextMultiline("##ScriptCode", &scriptText, ImVec2(-1.0f, -reservedHeight));
 }
 
 void ScriptWindow::renderOutput()
@@ -303,5 +435,73 @@ TEST_CASE("ScriptWindow/RunWithConsoleLogging")
 
     CHECK(!window.hasExecutionError());
     CHECK(console->getMessageCount() >= 2);
+}
+
+#include <chrono>
+#include <thread>
+
+TEST_CASE("ScriptWindow/RunAsyncLuaAndPythonWithMainLoopPump")
+{
+    CadaverClient client;
+    Windows       windows;
+    windows.setClient(client);
+
+    ScriptWindow window;
+    window.setInput(client.getGatedDatabase(), client.getDefer(), windows);
+
+    auto pumpUntilDone = [&]()
+    {
+        auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(10);
+        while (window.isRunning() && std::chrono::steady_clock::now() < deadline)
+        {
+            client.getDefer().process();
+            client.getCommandQueue().process(client.getSequencer());
+            std::this_thread::sleep_for(std::chrono::milliseconds(1));
+        }
+        REQUIRE_FALSE(window.isRunning());
+    };
+
+    window.setLanguage(1);
+    window.setScript("cadaver.execute({type = \"GenerateCube\", version = 1, assetGuid = \"33333333-3333-4333-8333-333333333301\", assetName = \"WinLuaCube\"})\n"
+                     "assert(cadaver.project.getAssetCount() == 1)");
+    window.runScriptAsync();
+    CHECK(window.isRunning());
+    pumpUntilDone();
+    CHECK_FALSE(window.hasExecutionError());
+    CHECK(window.getOutput() == "Execution completed successfully.");
+
+    window.setLanguage(0);
+    window.setScript("cadaver[\"execute\"]({\"type\": \"GenerateCube\", \"version\": 1, \"assetGuid\": \"33333333-3333-4333-8333-333333333302\", \"assetName\": \"WinPyCube\"})\n"
+                     "assert cadaver[\"project\"][\"getAssetCount\"]() == 2");
+    window.runScriptAsync();
+    CHECK(window.isRunning());
+    pumpUntilDone();
+    CHECK_FALSE(window.hasExecutionError());
+    CHECK(window.getOutput() == "Execution completed successfully.");
+}
+
+TEST_CASE("ScriptWindow/RunAsyncReportsRuntimeError")
+{
+    CadaverClient client;
+    Windows       windows;
+    windows.setClient(client);
+
+    ScriptWindow window;
+    window.setInput(client.getGatedDatabase(), client.getDefer(), windows);
+    window.setLanguage(1);
+    window.setScript("cadaver.execute({type = \"NonExistent\", version = 1})");
+    window.runScriptAsync();
+
+    auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(10);
+    while (window.isRunning() && std::chrono::steady_clock::now() < deadline)
+    {
+        client.getDefer().process();
+        client.getCommandQueue().process(client.getSequencer());
+        std::this_thread::sleep_for(std::chrono::milliseconds(1));
+    }
+
+    REQUIRE_FALSE(window.isRunning());
+    CHECK(window.hasExecutionError());
+    CHECK(window.getOutput().find("Error:") == 0);
 }
 #endif

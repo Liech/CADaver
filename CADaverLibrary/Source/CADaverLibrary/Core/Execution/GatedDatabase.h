@@ -13,6 +13,7 @@
 #include <memory>
 #include <mutex>
 #include <nlohmann/json.hpp>
+#include <shared_mutex>
 #include <string>
 #include <vector>
 
@@ -69,6 +70,7 @@ class GatedDatabase
     std::function<bool(const Polyglot::Node&)>                                                                             onExecuteCommandCallback;
     std::function<void(const CADacomb::GUID&, const std::string&, const std::string&, const std::vector<CADacomb::GUID>&)> taskStartedCallback;
     std::function<void(const CADacomb::GUID&)>                                                                             taskFinishedCallback;
+    mutable std::shared_mutex                                                                                              stateMutex;
     mutable std::mutex                                                                                                     tasksMutex;
     std::condition_variable                                                                                                workerCv;
     std::vector<CADacomb::GUID>                                                                                            activeTaskGuids;

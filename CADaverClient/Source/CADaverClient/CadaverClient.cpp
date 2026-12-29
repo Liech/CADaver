@@ -3,10 +3,22 @@
 #include "CADaverClient/Execution/LocalSequencer.h"
 
 CadaverClient::CadaverClient()
-  : undoStack(gatedDatabase)
+  : mainThreadId(std::this_thread::get_id())
+  , undoStack(gatedDatabase)
 {
     std::unique_ptr<LocalSequencer> localSequencer = std::make_unique<LocalSequencer>(gatedDatabase);
-    localSequencer->setWaitCallback([this]() { commandQueue.process(*sequencer); });
+    localSequencer->setWaitCallback(
+      [this]()
+      {
+          if (std::this_thread::get_id() == mainThreadId)
+          {
+              commandQueue.process(*sequencer);
+          }
+          else
+          {
+              commandQueue.waitUntilFlushed();
+          }
+      });
     sequencer = std::move(localSequencer);
     gatedDatabase.setLocalClientId(sequencer->getLocalClientId());
     commandRateCounter.attach(gatedDatabase);
@@ -16,7 +28,10 @@ CadaverClient::CadaverClient()
                                    [this](const CADacomb::GUID& taskGuid) { workspace.getTaskRegistry().unregisterTask(taskGuid); });
 }
 
-CadaverClient::~CadaverClient() {}
+CadaverClient::~CadaverClient()
+{
+    commandQueue.abortWaiters();
+}
 
 void CadaverClient::updateCommandRate()
 {

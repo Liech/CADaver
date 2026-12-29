@@ -9,6 +9,7 @@
 #include "Core/Execution/GatedDatabase.h"
 
 #include <memory>
+#include <thread>
 
 // Owns the headless frontend client session state shared across UI and rendering modules.
 class CadaverClient
@@ -39,6 +40,7 @@ class CadaverClient
     const UndoStack& getUndoStack() const;
 
   private:
+    std::thread::id                   mainThreadId;
     Defer                             defer;
     FrameCommandQueue                 commandQueue;
     GatedDatabase                     gatedDatabase;

@@ -4,6 +4,8 @@
 #include "Core/Database/Project.h"
 #include "Core/Execution/LockedAssetMetadata.h"
 
+#include <algorithm>
+
 ProjectReadView::ProjectReadView(const Project&                                       projectInput,
                                  const std::map<CADacomb::GUID, LockedAssetMetadata>& lockedAssetsInput,
                                  double                                               currentTimeInput,
@@ -20,9 +22,41 @@ ProjectReadView::ProjectReadView(const Project&                                 
     activeReaderCount++;
 }
 
+ProjectReadView::ProjectReadView(const Project&                                       projectInput,
+                                 const std::map<CADacomb::GUID, LockedAssetMetadata>& lockedAssetsInput,
+                                 double                                               currentTimeInput,
+                                 size_t                                               stateRevisionInput,
+                                 size_t                                               topologyRevisionInput,
+                                 size_t                                               transformRevisionInput,
+                                 std::shared_lock<std::shared_mutex>                  readLockInput,
+                                 const std::shared_mutex*                             trackedMutexInput)
+  : project(projectInput)
+  , lockedAssets(lockedAssetsInput)
+  , currentTime(currentTimeInput)
+  , stateRevision(stateRevisionInput)
+  , topologyRevision(topologyRevisionInput)
+  , transformRevision(transformRevisionInput)
+  , readLock(std::move(readLockInput))
+  , trackedMutex(trackedMutexInput)
+{
+    if (trackedMutex != nullptr)
+    {
+        heldMutexes.push_back(trackedMutex);
+    }
+    activeReaderCount++;
+}
+
 ProjectReadView::~ProjectReadView()
 {
     activeReaderCount--;
+    if (trackedMutex != nullptr)
+    {
+        auto it = std::find(heldMutexes.rbegin(), heldMutexes.rend(), trackedMutex);
+        if (it != heldMutexes.rend())
+        {
+            heldMutexes.erase(std::next(it).base());
+        }
+    }
 }
 
 const Asset* ProjectReadView::tryGetAsset(const CADacomb::GUID& id) const
@@ -79,6 +113,11 @@ size_t ProjectReadView::getTransformRevision() const
 bool ProjectReadView::isInUse()
 {
     return activeReaderCount.load() > 0;
+}
+
+bool ProjectReadView::isHoldingMutex(const std::shared_mutex& mutex)
+{
+    return std::find(heldMutexes.begin(), heldMutexes.end(), &mutex) != heldMutexes.end();
 }
 
 #ifdef ISTESTPROJECT

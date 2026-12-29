@@ -5,6 +5,8 @@
 #include <atomic>
 #include <cstddef>
 #include <map>
+#include <shared_mutex>
+#include <vector>
 
 class Asset;
 class LockedAssetMetadata;
@@ -20,6 +22,14 @@ class ProjectReadView
                     size_t                                               stateRevision,
                     size_t                                               topologyRevision,
                     size_t                                               transformRevision);
+    ProjectReadView(const Project&                                       project,
+                    const std::map<CADacomb::GUID, LockedAssetMetadata>& lockedAssets,
+                    double                                               currentTime,
+                    size_t                                               stateRevision,
+                    size_t                                               topologyRevision,
+                    size_t                                               transformRevision,
+                    std::shared_lock<std::shared_mutex>                  readLock,
+                    const std::shared_mutex*                             trackedMutex);
     virtual ~ProjectReadView();
 
     ProjectReadView(const ProjectReadView&)            = delete;
@@ -36,13 +46,17 @@ class ProjectReadView
     size_t         getTransformRevision() const;
 
     static bool isInUse();
+    static bool isHoldingMutex(const std::shared_mutex& mutex);
 
   private:
-    const Project&                                       project;
-    const std::map<CADacomb::GUID, LockedAssetMetadata>& lockedAssets;
-    double                                               currentTime       = 0.0;
-    size_t                                               stateRevision     = 0;
-    size_t                                               topologyRevision  = 0;
-    size_t                                               transformRevision = 0;
-    inline static std::atomic<int>                       activeReaderCount = 0;
+    const Project&                                                   project;
+    const std::map<CADacomb::GUID, LockedAssetMetadata>&             lockedAssets;
+    double                                                           currentTime       = 0.0;
+    size_t                                                           stateRevision     = 0;
+    size_t                                                           topologyRevision  = 0;
+    size_t                                                           transformRevision = 0;
+    std::shared_lock<std::shared_mutex>                              readLock;
+    const std::shared_mutex*                                         trackedMutex      = nullptr;
+    inline static std::atomic<int>                                   activeReaderCount = 0;
+    inline static thread_local std::vector<const std::shared_mutex*> heldMutexes;
 };

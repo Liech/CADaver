@@ -39,6 +39,14 @@ GatedDatabase::~GatedDatabase()
 
 std::unique_ptr<ProjectReadView> GatedDatabase::getReadView() const
 {
+    std::shared_lock<std::shared_mutex> readLock;
+    const std::shared_mutex*            trackedMutex = nullptr;
+    if (!ProjectReadView::isHoldingMutex(stateMutex))
+    {
+        readLock     = std::shared_lock<std::shared_mutex>(stateMutex);
+        trackedMutex = &stateMutex;
+    }
+
     size_t                                                  topologyRevision  = 0;
     size_t                                                  transformRevision = 0;
     std::shared_ptr<const CADacomb::SceneGraph::SceneGraph> graph             = database.getProject().getSceneGraph().lock();
@@ -47,7 +55,8 @@ std::unique_ptr<ProjectReadView> GatedDatabase::getReadView() const
         topologyRevision  = graph->getTopologyRevision();
         transformRevision = graph->getTransformRevision();
     }
-    return std::make_unique<ProjectReadView>(database.getProject(), assetLocks.getExclusiveLockedAssets(), database.getCurrentTime(), stateRevision, topologyRevision, transformRevision);
+    return std::make_unique<ProjectReadView>(
+      database.getProject(), assetLocks.getExclusiveLockedAssets(), database.getCurrentTime(), stateRevision, topologyRevision, transformRevision, std::move(readLock), trackedMutex);
 }
 
 CommandFactory& GatedDatabase::getCommandFactory()
@@ -177,25 +186,28 @@ void GatedDatabase::execute(const Polyglot::Node& command)
         }
         cmd->setInput(commandNode);
 
-        assert(!ProjectReadView::isInUse());
+        assert(!ProjectReadView::isHoldingMutex(stateMutex));
 
-        CADacomb::GUID conflictingGuid;
-        if (assetLocks.hasConflict(cmd->getRequiredAssets(database), conflictingGuid))
         {
-            throw std::runtime_error("Asset is currently locked by an active background task: " + conflictingGuid.toString());
-        }
+            std::unique_lock<std::shared_mutex> writeLock(stateMutex);
+            CADacomb::GUID                      conflictingGuid;
+            if (assetLocks.hasConflict(cmd->getRequiredAssets(database), conflictingGuid))
+            {
+                throw std::runtime_error("Asset is currently locked by an active background task: " + conflictingGuid.toString());
+            }
 
-        recursionLock = true;
-        std::optional<CADacomb::RandomScope> randomScope;
-        if (commandNode.contains("commandSeed"))
-        {
-            randomScope.emplace(static_cast<uint64_t>(commandNode["commandSeed"].asInt64()));
-        }
-        cmd->execute(database);
-        randomScope.reset();
-        recursionLock = false;
+            recursionLock = true;
+            std::optional<CADacomb::RandomScope> randomScope;
+            if (commandNode.contains("commandSeed"))
+            {
+                randomScope.emplace(static_cast<uint64_t>(commandNode["commandSeed"].asInt64()));
+            }
+            cmd->execute(database);
+            randomScope.reset();
+            recursionLock = false;
 
-        stateRevision++;
+            stateRevision++;
+        }
 
         if (undoCallback && cmd->isUndoable() && isLocalOriginCommand(commandNode))
         {
@@ -223,13 +235,14 @@ void GatedDatabase::execute(const Polyglot::Node& command)
 
 void GatedDatabase::undo(UndoContainer& container)
 {
-    assert(!ProjectReadView::isInUse());
+    assert(!ProjectReadView::isHoldingMutex(stateMutex));
     log("UNDO: " + container.getType());
     if (hasActiveTasks())
     {
         cancelAllTasks();
     }
 
+    std::unique_lock<std::shared_mutex> writeLock(stateMutex);
     recursionLock = true;
     container.undo(database);
     recursionLock = false;
@@ -238,13 +251,14 @@ void GatedDatabase::undo(UndoContainer& container)
 
 void GatedDatabase::redo(UndoContainer& container)
 {
-    assert(!ProjectReadView::isInUse());
+    assert(!ProjectReadView::isHoldingMutex(stateMutex));
     log("REDO: " + container.getType());
     if (hasActiveTasks())
     {
         cancelAllTasks();
     }
 
+    std::unique_lock<std::shared_mutex> writeLock(stateMutex);
     recursionLock = true;
     container.redo(database);
     recursionLock = false;
@@ -641,52 +655,63 @@ std::future<void> GatedDatabase::executeAsync(const Polyglot::Node& command)
                              success,
                              isLocalOrigin]()
           {
+              assert(!ProjectReadView::isHoldingMutex(stateMutex));
               if (taskFinishedCallback)
               {
                   taskFinishedCallback(taskGuid);
               }
-              assetLocks.release(sharedLockGuids, exclusiveLockGuids);
+
+              std::string operationName;
+              {
+                  std::unique_lock<std::shared_mutex> writeLock(stateMutex);
+                  assetLocks.release(sharedLockGuids, exclusiveLockGuids);
+
+                  if (success)
+                  {
+                      operationName = (*cmdHolder)->getType();
+                      for (size_t i = 0; i < newAssets.size(); i++)
+                      {
+                          database.getProject().addAsset(newAssets[i]);
+                          database.getProject().setAssetTransformation(newAssets[i]->getId(), newTransformations[i]);
+                      }
+
+                      std::shared_ptr<CADacomb::SceneGraph::SceneGraph> mainGraph = database.getProject().getSceneGraph().lock();
+                      for (const auto& linkTuple : newLinks)
+                      {
+                          const CADacomb::GUID& parentId        = std::get<0>(linkTuple);
+                          size_t                parentPortIndex = std::get<1>(linkTuple);
+                          const CADacomb::GUID& childId         = std::get<2>(linkTuple);
+                          size_t                childPortIndex  = std::get<3>(linkTuple);
+
+                          std::shared_ptr<const CADacomb::Scene::Asset> parentNode = mainGraph->getAssets().getAsset(parentId).lock();
+                          std::shared_ptr<const CADacomb::Scene::Asset> childNode  = mainGraph->getAssets().getAsset(childId).lock();
+                          if (!parentNode || !childNode || parentPortIndex >= parentNode->getPorts().size() || childPortIndex >= childNode->getPorts().size())
+                          {
+                              continue;
+                          }
+
+                          CADacomb::SceneGraph::PortConnection link;
+                          link.setMode(CADacomb::SceneGraph::ConnectionMode::Link);
+                          link.setParentNodeId(parentId);
+                          link.setParentPortId(parentNode->getPorts()[parentPortIndex]->getId());
+                          link.setParentParameters(std::get<4>(linkTuple));
+                          link.setChildNodeId(childId);
+                          link.setChildPortId(childNode->getPorts()[childPortIndex]->getId());
+                          link.setChildParameters(std::get<5>(linkTuple));
+                          mainGraph->connect(link);
+                      }
+
+                      for (const CADacomb::GUID& removedId : removedInputIds)
+                      {
+                          database.getProject().removeAsset(removedId);
+                      }
+                  }
+
+                  stateRevision++;
+              }
 
               if (success)
               {
-                  std::string operationName = (*cmdHolder)->getType();
-                  for (size_t i = 0; i < newAssets.size(); i++)
-                  {
-                      database.getProject().addAsset(newAssets[i]);
-                      database.getProject().setAssetTransformation(newAssets[i]->getId(), newTransformations[i]);
-                  }
-
-                  std::shared_ptr<CADacomb::SceneGraph::SceneGraph> mainGraph = database.getProject().getSceneGraph().lock();
-                  for (const auto& linkTuple : newLinks)
-                  {
-                      const CADacomb::GUID& parentId        = std::get<0>(linkTuple);
-                      size_t                parentPortIndex = std::get<1>(linkTuple);
-                      const CADacomb::GUID& childId         = std::get<2>(linkTuple);
-                      size_t                childPortIndex  = std::get<3>(linkTuple);
-
-                      std::shared_ptr<const CADacomb::Scene::Asset> parentNode = mainGraph->getAssets().getAsset(parentId).lock();
-                      std::shared_ptr<const CADacomb::Scene::Asset> childNode  = mainGraph->getAssets().getAsset(childId).lock();
-                      if (!parentNode || !childNode || parentPortIndex >= parentNode->getPorts().size() || childPortIndex >= childNode->getPorts().size())
-                      {
-                          continue;
-                      }
-
-                      CADacomb::SceneGraph::PortConnection link;
-                      link.setMode(CADacomb::SceneGraph::ConnectionMode::Link);
-                      link.setParentNodeId(parentId);
-                      link.setParentPortId(parentNode->getPorts()[parentPortIndex]->getId());
-                      link.setParentParameters(std::get<4>(linkTuple));
-                      link.setChildNodeId(childId);
-                      link.setChildPortId(childNode->getPorts()[childPortIndex]->getId());
-                      link.setChildParameters(std::get<5>(linkTuple));
-                      mainGraph->connect(link);
-                  }
-
-                  for (const CADacomb::GUID& removedId : removedInputIds)
-                  {
-                      database.getProject().removeAsset(removedId);
-                  }
-
                   if (undoCallback && *cmdHolder && (*cmdHolder)->isUndoable() && isLocalOrigin)
                   {
                       undoCallback(std::make_unique<UndoContainer>(std::move(*cmdHolder)));
@@ -707,7 +732,6 @@ std::future<void> GatedDatabase::executeAsync(const Polyglot::Node& command)
                   callerPromise->set_exception(errorPtr ? errorPtr : std::make_exception_ptr(std::runtime_error(errorMessage)));
               }
 
-              stateRevision++;
               if (logCallback)
               {
                   log(success ? "OUT: OK" : ("OUT: ERROR " + errorMessage));
@@ -880,5 +904,54 @@ TEST_CASE("GatedDatabase/GetReadViewExposesProjectAndRevisions")
     }
 
     CHECK_FALSE(ProjectReadView::isInUse());
+}
+
+TEST_CASE("GatedDatabase/SharedMutexCoordinatesConcurrentReadViewAndExecute")
+{
+    GatedDatabase  gatedDatabase;
+    CADacomb::GUID cubeId = CADacomb::GUID::random();
+    REQUIRE_NOTHROW(gatedDatabase.execute({
+      {      "type",    "GenerateCube" },
+      {   "version",                 1 },
+      { "assetGuid", cubeId.toString() },
+      { "assetName",  "ConcurrentCube" }
+    }));
+
+    std::atomic<bool> stop{ false };
+    std::atomic<bool> readFailed{ false };
+    std::atomic<int>  readsCompleted{ 0 };
+    std::thread       reader(
+      [&]()
+      {
+          while (!stop.load())
+          {
+              std::unique_ptr<ProjectReadView> view  = gatedDatabase.getReadView();
+              const Asset*                     asset = view->tryGetAsset(cubeId);
+              if (asset == nullptr || asset->getName().empty())
+              {
+                  readFailed.store(true);
+                  break;
+              }
+              readsCompleted++;
+          }
+      });
+
+    for (int i = 0; i < 20; i++)
+    {
+        REQUIRE_NOTHROW(gatedDatabase.execute({
+          {    "type",                         "RenameAsset" },
+          { "version",                                     1 },
+          {   "asset",                     cubeId.toString() },
+          {    "name", "ConcurrentCube_" + std::to_string(i) }
+        }));
+    }
+
+    stop.store(true);
+    reader.join();
+
+    CHECK_FALSE(readFailed.load());
+    CHECK(readsCompleted.load() > 0);
+    std::unique_ptr<ProjectReadView> finalView = gatedDatabase.getReadView();
+    CHECK(finalView->tryGetAsset(cubeId)->getName() == "ConcurrentCube_19");
 }
 #endif

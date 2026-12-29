@@ -1,9 +1,11 @@
 ﻿#pragma once
 
+#include "CADacomb/Core/Util/GUID.h"
 #include "Windows/Window.h"
 
+#include <atomic>
+#include <memory>
 #include <string>
-#include <vector>
 
 // UI window providing a multi-language script editor and runner for commands.
 class ScriptWindow : public Window
@@ -23,6 +25,9 @@ class ScriptWindow : public Window
     int  getLanguage() const;
 
     void runScript();
+    void runScriptAsync();
+    void cancelScript();
+    bool isRunning() const;
 
     const std::string& getOutput() const;
     bool               hasExecutionError() const;
@@ -32,9 +37,11 @@ class ScriptWindow : public Window
     void renderEditor();
     void renderOutput();
 
-    std::vector<char> scriptBuffer;
-    std::string       scriptText;
-    std::string       outputMessage;
-    int               selectedLanguage = 0;
-    bool              hasError         = false;
+    std::string                        scriptText;
+    std::string                        outputMessage;
+    int                                selectedLanguage = 0;
+    bool                               hasError         = false;
+    bool                               running          = false;
+    CADacomb::GUID                     activeTaskGuid;
+    std::shared_ptr<std::atomic<bool>> alive;
 };
