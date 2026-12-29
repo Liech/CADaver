@@ -1,12 +1,24 @@
 ﻿#include "Core/Database/Project.h"
 
+#include "CADacomb/Core/Util/Ray.h"
 #include "CADacomb/Scene/Asset/RootAsset.h"
 #include "CADacomb/Scene/SceneGraph/Port/Port.h"
 #include "CADacomb/Scene/SceneGraph/PortConnection.h"
 #include "CADacomb/Scene/SceneGraph/SceneGraph.h"
 #include "Core/Database/Asset.h"
+#include "Core/Execution/CommandFactory.h"
+#include "Core/IO/AssetExporter.h"
+#include "Core/IO/ProjectArchive.h"
 #include "Core/Utility/MatrixJson.h"
 #include "Resources/Texture/TextureResource.h"
+#include "Workspace/Search/AssetSearcher.h"
+#include "Workspace/Search/CommandSearcher.h"
+#include "Workspace/Search/ConceptSearcher.h"
+#include "Workspace/Search/Documentation/DocumentationLookup.h"
+#include "Workspace/Search/SearchService.h"
+#include "Workspace/Selection/Picking/AssetPicker.h"
+#include "Workspace/Selection/Picking/PickResult.h"
+#include "Workspace/Selection/SubObjectSelection.h"
 
 #include <functional>
 #include <map>
@@ -358,7 +370,7 @@ Polyglot::Node Project::toAPI() const
           {
               if (asset)
               {
-                  result.push_back(asset->toData());
+                  result.push_back(asset->toAPI());
               }
           }
           return Polyglot::Node(result);
@@ -377,7 +389,7 @@ Polyglot::Node Project::toAPI() const
           {
               if (linked)
               {
-                  result.push_back(linked->toData());
+                  result.push_back(linked->toAPI());
               }
           }
           return Polyglot::Node(result);
@@ -459,7 +471,7 @@ Polyglot::Node Project::toAPI() const
           {
               if (asset)
               {
-                  assets.push_back(asset->toData());
+                  assets.push_back(asset->toAPI());
               }
           }
           std::vector<Polyglot::Node> connections;
@@ -481,6 +493,103 @@ Polyglot::Node Project::toAPI() const
           info["assets"]      = Polyglot::Node(assets);
           info["sceneGraph"]  = Polyglot::Node(sgInfo);
           return Polyglot::Node(info);
+      });
+    api["save"] = std::function<Polyglot::Node(const Polyglot::Node&)>(
+      [this](const Polyglot::Node& input) -> Polyglot::Node
+      {
+          const double   currentTime = input.contains("currentTime") ? input["currentTime"].asDouble() : 0.0;
+          ProjectArchive archive;
+          if (!archive.save(*this, currentTime, input["destination"]))
+          {
+              throw std::runtime_error("Failed to save project archive");
+          }
+          return Polyglot::Node(true);
+      });
+    api["saveAsset"] = std::function<Polyglot::Node(const Polyglot::Node&)>(
+      [this](const Polyglot::Node& input) -> Polyglot::Node
+      {
+          const double         currentTime = input.contains("currentTime") ? input["currentTime"].asDouble() : 0.0;
+          const CADacomb::GUID assetGuid(input["assetGuid"].asString());
+          std::string          error;
+          if (!AssetExporter::save(*this, currentTime, assetGuid, input["destination"], error))
+          {
+              throw std::runtime_error(error);
+          }
+          return Polyglot::Node(true);
+      });
+    api["search"] = std::function<Polyglot::Node(const Polyglot::Node&)>(
+      [this](const Polyglot::Node& input) -> Polyglot::Node
+      {
+          const std::string query      = input["query"].asString();
+          const std::string category   = input.contains("category") ? input["category"].asString() : "All";
+          const int         maxResults = input.contains("maxResults") ? input["maxResults"].asInt() : 20;
+
+          SearchService  service;
+          CommandFactory cmdFactory;
+          if (category.empty() || category == "All" || category == "Command")
+          {
+              service.addSearcher(std::make_unique<CommandSearcher>(cmdFactory));
+          }
+          if (category.empty() || category == "All" || category == "Concept")
+          {
+              service.addSearcher(std::make_unique<ConceptSearcher>());
+          }
+          if (category.empty() || category == "All" || category == "Asset" || category == "Note")
+          {
+              service.addSearcher(std::make_unique<AssetSearcher>(*this));
+          }
+
+          std::vector<Polyglot::Node> results;
+          for (const SearchResult& item : service.search(query))
+          {
+              if (!category.empty() && category != "All" && item.getCategory() != category)
+              {
+                  continue;
+              }
+              std::map<std::string, Polyglot::Node> entry;
+              entry["title"]    = item.getTitle();
+              entry["category"] = item.getCategory();
+              entry["summary"]  = item.getDescription();
+              results.push_back(Polyglot::Node(entry));
+              if (maxResults > 0 && static_cast<int>(results.size()) >= maxResults)
+              {
+                  break;
+              }
+          }
+          return Polyglot::Node(results);
+      });
+    api["getDocumentation"] = std::function<Polyglot::Node(const Polyglot::Node&)>(
+      [this](const Polyglot::Node& input) -> Polyglot::Node
+      {
+          std::string content;
+          std::string error;
+          if (!DocumentationLookup::lookup(*this, input["category"].asString(), input["name"].asString(), content, error))
+          {
+              throw std::runtime_error(error);
+          }
+          return Polyglot::Node(content);
+      });
+    api["pickAsset"] = std::function<Polyglot::Node(const Polyglot::Node&)>(
+      [this](const Polyglot::Node& input) -> Polyglot::Node
+      {
+          const nlohmann::json originJson = input["origin"].toJson();
+          const nlohmann::json dirJson    = input["direction"].toJson();
+          const CADacomb::Ray  ray(glm::dvec3(originJson.at(0).get<double>(), originJson.at(1).get<double>(), originJson.at(2).get<double>()),
+                                   glm::dvec3(dirJson.at(0).get<double>(), dirJson.at(1).get<double>(), dirJson.at(2).get<double>()));
+
+          AssetPicker                           picker;
+          PickResult                            result = picker.pickRay(ray, *this);
+          std::map<std::string, Polyglot::Node> out;
+          out["hit"] = result.isHit();
+          if (result.isHit())
+          {
+              out["assetGuid"] = result.getAssetGuid().toString();
+              out["assetType"] = result.getAssetType();
+              out["distance"]  = result.getDistance();
+              out["hitPoint"]  = Polyglot::Node(nlohmann::json::array({ result.getHitPoint().x, result.getHitPoint().y, result.getHitPoint().z }));
+              out["subObject"] = result.hasSubObject() ? Polyglot::Node(result.getSubObject()->toJson()) : Polyglot::Node();
+          }
+          return Polyglot::Node(out);
       });
     return Polyglot::Node(api);
 }
@@ -597,5 +706,20 @@ TEST_CASE("Project/ToAPIAndSceneGraphAPI")
     project.addAsset(second);
     CHECK(api["getAssetCount"].asFunction()(Polyglot::Node()).asInt64() == 2);
     CHECK(api["getAssets"].asFunction()(Polyglot::Node()).asArray().size() == 2u);
+
+    std::map<std::string, Polyglot::Node> searchInput;
+    searchInput["query"]    = std::string("SecondCube");
+    searchInput["category"] = std::string("Asset");
+    CHECK_FALSE(api["search"].asFunction()(Polyglot::Node(searchInput)).asArray().empty());
+
+    std::map<std::string, Polyglot::Node> docInput;
+    docInput["category"] = std::string("Concept");
+    docInput["name"]     = std::string("STEP");
+    CHECK_FALSE(api["getDocumentation"].asFunction()(Polyglot::Node(docInput)).asString().empty());
+
+    std::map<std::string, Polyglot::Node> pickInput;
+    pickInput["origin"]    = Polyglot::Node(nlohmann::json::array({ 100.0, 100.0, 100.0 }));
+    pickInput["direction"] = Polyglot::Node(nlohmann::json::array({ 0.0, 0.0, -1.0 }));
+    CHECK_FALSE(api["pickAsset"].asFunction()(Polyglot::Node(pickInput))["hit"].asBool());
 }
 #endif

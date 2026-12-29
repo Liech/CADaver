@@ -2,19 +2,10 @@
 
 #include "Core/Database/Asset.h"
 #include "Core/Database/Database.h"
-#include "Core/IO/AssetSaver.h"
-#include "Core/IO/AssetSaverFactory.h"
-#include "Core/Utility/IOValueGrabber.h"
+#include "Core/IO/AssetExporter.h"
 #include "Geometry/Sdf/CurveSdfAsset.h"
 #include "Geometry/Sdf/SdfAsset.h"
-#include "Geometry/Sdf/SdfAssetSaver.h"
-#include "Geometry/Voxel/VoxAssetSaver.h"
-#include "Resources/ColorTable/ColorTableResource.h"
 #include "Resources/Texture/TextureResource.h"
-
-#include <algorithm>
-#include <cctype>
-#include <filesystem>
 
 SaveAssetCommand::SaveAssetCommand() {}
 
@@ -115,71 +106,11 @@ void SaveAssetCommand::setInput(const Polyglot::Node& node)
 
 Polyglot::Node SaveAssetCommand::execute(Database& database)
 {
-    auto baseAsset = database.getProject().getAsset(assetGuid);
-    if (!baseAsset)
+    std::string error;
+    if (!AssetExporter::save(database.getProject(), database.getCurrentTime(), assetGuid, destination, error))
     {
-        return createErrorResponse("AssetNotFound", "Asset not found: " + assetGuid.toString());
+        return createErrorResponse("SaveFailed", error);
     }
-
-    std::shared_ptr<const Asset> assetToSave = baseAsset;
-    if (baseAsset->getType() == "Texture")
-    {
-        assetToSave = database.getProject().getLinkedTexture(assetGuid);
-        if (!assetToSave)
-        {
-            return createErrorResponse("TextureNotLinked", "TextureAsset has no linked TextureResource: " + assetGuid.toString());
-        }
-    }
-
-    if (assetToSave->getType() == "Sdf" || assetToSave->getType() == "CurveSdf")
-    {
-        SdfAsset resolvedAsset;
-        resolvedAsset.setName(assetToSave->getName());
-        if (auto sdfAsset = std::dynamic_pointer_cast<const SdfAsset>(assetToSave))
-        {
-            resolvedAsset.setSdf(sdfAsset->resolveSdf(database.getProject(), database.getCurrentTime()));
-        }
-        else if (auto curveSdfAsset = std::dynamic_pointer_cast<const CurveSdfAsset>(assetToSave))
-        {
-            resolvedAsset.setSdf(curveSdfAsset->resolveSdf(database.getProject(), database.getCurrentTime()));
-        }
-        SdfAssetSaver sdfSaver;
-        if (!sdfSaver.save(resolvedAsset, destination))
-        {
-            return createErrorResponse("WriteFailed", "Failed to save SDF asset: " + baseAsset->getName());
-        }
-        return createResponse();
-    }
-
-    if (assetToSave->getType() == "Voxel8Bit" && IOValueGrabber::isFilePath(destination))
-    {
-        std::string ext = std::filesystem::path(IOValueGrabber::grabFilePath(destination)).extension().string();
-        std::transform(ext.begin(), ext.end(), ext.begin(), [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
-        if (ext == ".vox")
-        {
-            auto                                linkedTable = std::dynamic_pointer_cast<const ColorTableResource>(database.getProject().getLinkedAsset(assetGuid, "ColorTable"));
-            CADacomb::Interpolation::ColorTable palette     = linkedTable ? linkedTable->getColorTable() : CADacomb::Interpolation::ColorTable();
-            VoxAssetSaver                       voxSaver(palette);
-            if (!voxSaver.save(*assetToSave, destination))
-            {
-                return createErrorResponse("WriteFailed", "Failed to save VOX asset: " + baseAsset->getName());
-            }
-            return createResponse();
-        }
-    }
-
-    AssetSaverFactory factory;
-    auto              saver = factory.create(assetToSave->getType());
-    if (!saver)
-    {
-        return createErrorResponse("UnsupportedType", "Unsupported asset type: " + assetToSave->getType());
-    }
-
-    if (!saver->save(*assetToSave, destination))
-    {
-        return createErrorResponse("WriteFailed", "Failed to save asset: " + baseAsset->getName());
-    }
-
     return createResponse();
 }
 

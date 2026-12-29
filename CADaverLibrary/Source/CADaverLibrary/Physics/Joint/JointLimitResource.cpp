@@ -1,5 +1,7 @@
 ﻿#include "Physics/Joint/JointLimitResource.h"
 #include <cassert>
+#include <functional>
+#include <map>
 
 #include "Physics/Joint/Ports/JointLimitSourcePort.h"
 #include <cassert>
@@ -122,6 +124,34 @@ void JointLimitResource::fromJson(const nlohmann::json& json, const CADacomb::Re
     softLimit.setDamping(assetData.at("SoftDamping").get<double>());
     friction = assetData.at("Friction").get<double>();
     markModified();
+}
+
+Polyglot::Node JointLimitResource::toAPI() const
+{
+    std::map<std::string, Polyglot::Node> api = Asset::toAPI().asMap();
+    api["getAxis"]      = std::function<Polyglot::Node(const Polyglot::Node&)>([this](const Polyglot::Node&) -> Polyglot::Node { return Polyglot::Node(CADacomb::Physics::toString(axis)); });
+    api["getHardLimit"] = std::function<Polyglot::Node(const Polyglot::Node&)>(
+      [this](const Polyglot::Node&) -> Polyglot::Node
+      {
+          std::map<std::string, Polyglot::Node> result;
+          result["mode"] = CADacomb::Physics::toString(hardLimit.getMode());
+          result["min"]  = hardLimit.getMin();
+          result["max"]  = hardLimit.getMax();
+          return Polyglot::Node(result);
+      });
+    api["getSoftLimit"] = std::function<Polyglot::Node(const Polyglot::Node&)>(
+      [this](const Polyglot::Node&) -> Polyglot::Node
+      {
+          std::map<std::string, Polyglot::Node> result;
+          result["enabled"]   = softLimit.isEnabled();
+          result["min"]       = softLimit.getMin();
+          result["max"]       = softLimit.getMax();
+          result["stiffness"] = softLimit.getStiffness();
+          result["damping"]   = softLimit.getDamping();
+          return Polyglot::Node(result);
+      });
+    api["getFriction"] = std::function<Polyglot::Node(const Polyglot::Node&)>([this](const Polyglot::Node&) -> Polyglot::Node { return Polyglot::Node(friction); });
+    return Polyglot::Node(api);
 }
 
 #ifdef ISTESTPROJECT

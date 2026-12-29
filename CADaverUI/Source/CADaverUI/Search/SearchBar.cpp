@@ -2,9 +2,7 @@
 
 #include "CADaverClient/Execution/Defer.h"
 #include "Core/Execution/GatedDatabase.h"
-#include "Workspace/Search/AssetClassSearcher.h"
-#include "Workspace/Search/CommandSearcher.h"
-#include "Workspace/Search/ConceptSearcher.h"
+#include "Core/Execution/ProjectReadView.h"
 #include "Search/PreferenceTabSearcher.h"
 #include "Search/UIElementSearcher.h"
 #include "Search/WindowSearcher.h"
@@ -12,6 +10,10 @@
 #include "Windows/App/About/CommandsInfoWindow.h"
 #include "Windows/App/About/ConceptsInfoWindow.h"
 #include "Windows/Windows.h"
+#include "Workspace/Search/AssetClassSearcher.h"
+#include "Workspace/Search/AssetSearcher.h"
+#include "Workspace/Search/CommandSearcher.h"
+#include "Workspace/Search/ConceptSearcher.h"
 
 #include <algorithm>
 #include <array>
@@ -128,19 +130,22 @@ void SearchBar::render(Defer& defer)
             results = searchService.search(query);
             if (gatedDatabase)
             {
-                for (const std::string& cat : { std::string("Asset"), std::string("Note") })
+                std::unique_ptr<ProjectReadView> readView = gatedDatabase->getReadView();
+                AssetSearcher                    assetSearcher(readView->getProject());
+                std::vector<SearchResult>        assetResults = assetSearcher.search(query);
+                size_t                           assetCount   = 0;
+                size_t                           noteCount    = 0;
+                for (const SearchResult& item : assetResults)
                 {
-                    Polyglot::Node searchRes = gatedDatabase->execute({
-                      {       "type", "Search" },
-                      {    "version",        1 },
-                      {      "query",    query },
-                      {   "category",      cat },
-                      { "maxResults",       20 }
-                    });
-                    nlohmann::json resArray  = searchRes.toJson().value("results", nlohmann::json::array());
-                    for (const auto& item : resArray)
+                    if (item.getCategory() == "Asset" && assetCount < 20)
                     {
-                        results.emplace_back(item.value("title", ""), item.value("category", cat), item.value("summary", ""), nullptr);
+                        results.push_back(item);
+                        assetCount++;
+                    }
+                    else if (item.getCategory() == "Note" && noteCount < 20)
+                    {
+                        results.push_back(item);
+                        noteCount++;
                     }
                 }
             }

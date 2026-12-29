@@ -1,4 +1,6 @@
 ﻿#include "Physics/RigidBody/RigidBodyAsset.h"
+#include <functional>
+#include <map>
 
 #include "CADacomb/Scene/SceneGraph/Port/BasePort.h"
 #include "CADacomb/Scene/SceneGraph/Port/OriginPort.h"
@@ -74,6 +76,13 @@ void RigidBodyAsset::fromJson(const nlohmann::json& json, const CADacomb::Resour
 
     staticBody = assetData.at("isStatic").get<bool>();
     markModified();
+}
+
+Polyglot::Node RigidBodyAsset::toAPI() const
+{
+    std::map<std::string, Polyglot::Node> api = Asset::toAPI().asMap();
+    api["isStatic"]                           = std::function<Polyglot::Node(const Polyglot::Node&)>([this](const Polyglot::Node&) -> Polyglot::Node { return Polyglot::Node(staticBody); });
+    return Polyglot::Node(api);
 }
 
 #ifdef ISTESTPROJECT

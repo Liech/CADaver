@@ -8,6 +8,8 @@
 #include "Geometry/Curve/CurveTargetPort.h"
 #include "Resources/Gradient/GradientAsset.h"
 #include "Resources/Gradient/GradientTargetPort.h"
+#include <functional>
+#include <map>
 
 #include <algorithm>
 #include <cassert>
@@ -310,6 +312,15 @@ void SplitCurveAsset::fromJson(const nlohmann::json& json, const CADacomb::Resou
     count     = std::max<size_t>(assetData.at("Count").get<size_t>(), 1);
     distance  = std::max(assetData.at("Distance").get<double>(), 1e-4);
     markModified();
+}
+
+Polyglot::Node SplitCurveAsset::toAPI() const
+{
+    std::map<std::string, Polyglot::Node> api = Asset::toAPI().asMap();
+    api["getSplitMode"] = std::function<Polyglot::Node(const Polyglot::Node&)>([this](const Polyglot::Node&) -> Polyglot::Node { return Polyglot::Node(modeToString(splitMode)); });
+    api["getCount"]     = std::function<Polyglot::Node(const Polyglot::Node&)>([this](const Polyglot::Node&) -> Polyglot::Node { return Polyglot::Node(static_cast<int64_t>(count)); });
+    api["getDistance"]  = std::function<Polyglot::Node(const Polyglot::Node&)>([this](const Polyglot::Node&) -> Polyglot::Node { return Polyglot::Node(distance); });
+    return Polyglot::Node(api);
 }
 
 std::string SplitCurveAsset::modeToString(CADacomb::CAD::CurveSplitMode mode)

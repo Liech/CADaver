@@ -19,7 +19,12 @@ ProjectArchive::~ProjectArchive() {}
 
 std::vector<uint8_t> ProjectArchive::saveToBytes(const Database& database) const
 {
-    for (const auto& asset : database.getProject().getAssets())
+    return saveToBytes(database.getProject(), database.getCurrentTime());
+}
+
+std::vector<uint8_t> ProjectArchive::saveToBytes(const Project& project, double currentTime) const
+{
+    for (const auto& asset : project.getAssets())
     {
         if (asset->getType() == "Progress")
         {
@@ -32,10 +37,10 @@ std::vector<uint8_t> ProjectArchive::saveToBytes(const Database& database) const
     nlohmann::json projectJson;
     projectJson["Format"]      = "CADaverProject";
     projectJson["Version"]     = 1;
-    projectJson["CurrentTime"] = database.getCurrentTime();
-    projectJson["Assets"]      = database.getProject().getAssetRegistry().toJson(store);
-    projectJson["SceneGraph"]  = database.getProject().getSceneGraph().lock()->toJson();
-    projectJson["RootAssetId"] = database.getProject().getRootAssetId().toString();
+    projectJson["CurrentTime"] = currentTime;
+    projectJson["Assets"]      = project.getAssetRegistry().toJson(store);
+    projectJson["SceneGraph"]  = project.getSceneGraph().lock()->toJson();
+    projectJson["RootAssetId"] = project.getRootAssetId().toString();
 
     std::string          manifestText = projectJson.dump();
     std::vector<uint8_t> manifestBytes(manifestText.begin(), manifestText.end());
@@ -76,7 +81,12 @@ void ProjectArchive::loadFromBytes(const std::vector<uint8_t>& bytes, Database& 
 
 bool ProjectArchive::save(const Database& database, const Polyglot::Node& destination) const
 {
-    std::vector<uint8_t> bytes = saveToBytes(database);
+    return save(database.getProject(), database.getCurrentTime(), destination);
+}
+
+bool ProjectArchive::save(const Project& project, double currentTime, const Polyglot::Node& destination) const
+{
+    std::vector<uint8_t> bytes = saveToBytes(project, currentTime);
     return IOValueGrabber::deliverBytes(destination, bytes);
 }
 

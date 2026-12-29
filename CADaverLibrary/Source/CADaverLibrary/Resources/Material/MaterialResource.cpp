@@ -1,4 +1,6 @@
 ﻿#include "Resources/Material/MaterialResource.h"
+#include <functional>
+#include <map>
 
 #include "Resources/Material/MaterialSourcePort.h"
 
@@ -54,9 +56,9 @@ nlohmann::json MaterialResource::toJson(CADacomb::ResourceStore& resourceStore) 
 {
     nlohmann::json json = Asset::toJson(resourceStore);
     json["AssetData"]   = {
-        { "Version", 1 },
+        { "Version",                             1 },
         {   "Color", { color.r, color.g, color.b } },
-        {   "Index", static_cast<int>(index) }
+        {   "Index",       static_cast<int>(index) }
     };
     return json;
 }
@@ -72,6 +74,15 @@ void MaterialResource::fromJson(const nlohmann::json& json, const CADacomb::Reso
     color                           = glm::vec3(colorJson.at(0).get<float>(), colorJson.at(1).get<float>(), colorJson.at(2).get<float>());
     index                           = static_cast<uint8_t>(assetData.at("Index").get<int>());
     markModified();
+}
+
+Polyglot::Node MaterialResource::toAPI() const
+{
+    std::map<std::string, Polyglot::Node> api = Asset::toAPI().asMap();
+    api["getColor"] =
+      std::function<Polyglot::Node(const Polyglot::Node&)>([this](const Polyglot::Node&) -> Polyglot::Node { return Polyglot::Node(nlohmann::json::array({ color.r, color.g, color.b })); });
+    api["getIndex"] = std::function<Polyglot::Node(const Polyglot::Node&)>([this](const Polyglot::Node&) -> Polyglot::Node { return Polyglot::Node(static_cast<int64_t>(index)); });
+    return Polyglot::Node(api);
 }
 
 #ifdef ISTESTPROJECT

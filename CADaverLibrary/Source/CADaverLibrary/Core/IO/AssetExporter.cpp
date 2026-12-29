@@ -1,0 +1,133 @@
+﻿#include "Core/IO/AssetExporter.h"
+
+#include "Core/Database/Asset.h"
+#include "Core/Database/Project.h"
+#include "Core/IO/AssetSaver.h"
+#include "Core/IO/AssetSaverFactory.h"
+#include "Core/Utility/IOValueGrabber.h"
+#include "Geometry/Sdf/CurveSdfAsset.h"
+#include "Geometry/Sdf/SdfAsset.h"
+#include "Geometry/Sdf/SdfAssetSaver.h"
+#include "Geometry/Voxel/VoxAssetSaver.h"
+#include "Resources/ColorTable/ColorTableResource.h"
+#include "Resources/Texture/TextureResource.h"
+
+#include <algorithm>
+#include <cctype>
+#include <filesystem>
+
+AssetExporter::AssetExporter() {}
+
+AssetExporter::~AssetExporter() {}
+
+bool AssetExporter::save(const Project& project, double currentTime, const CADacomb::GUID& assetGuid, const Polyglot::Node& destination, std::string& outError)
+{
+    std::shared_ptr<const Asset> baseAsset = project.getAsset(assetGuid);
+    if (!baseAsset)
+    {
+        outError = "Asset not found: " + assetGuid.toString();
+        return false;
+    }
+
+    std::shared_ptr<const Asset> assetToSave = baseAsset;
+    if (baseAsset->getType() == "Texture")
+    {
+        assetToSave = project.getLinkedTexture(assetGuid);
+        if (!assetToSave)
+        {
+            outError = "TextureAsset has no linked TextureResource: " + assetGuid.toString();
+            return false;
+        }
+    }
+
+    if (assetToSave->getType() == "Sdf" || assetToSave->getType() == "CurveSdf")
+    {
+        SdfAsset resolvedAsset;
+        resolvedAsset.setName(assetToSave->getName());
+        if (std::shared_ptr<const SdfAsset> sdfAsset = std::dynamic_pointer_cast<const SdfAsset>(assetToSave))
+        {
+            resolvedAsset.setSdf(sdfAsset->resolveSdf(project, currentTime));
+        }
+        else if (std::shared_ptr<const CurveSdfAsset> curveSdfAsset = std::dynamic_pointer_cast<const CurveSdfAsset>(assetToSave))
+        {
+            resolvedAsset.setSdf(curveSdfAsset->resolveSdf(project, currentTime));
+        }
+        SdfAssetSaver sdfSaver;
+        if (!sdfSaver.save(resolvedAsset, destination))
+        {
+            outError = "Failed to save SDF asset: " + baseAsset->getName();
+            return false;
+        }
+        return true;
+    }
+
+    if (assetToSave->getType() == "Voxel8Bit" && IOValueGrabber::isFilePath(destination))
+    {
+        std::string ext = std::filesystem::path(IOValueGrabber::grabFilePath(destination)).extension().string();
+        std::transform(ext.begin(), ext.end(), ext.begin(), [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
+        if (ext == ".vox")
+        {
+            std::shared_ptr<const ColorTableResource> linkedTable = std::dynamic_pointer_cast<const ColorTableResource>(project.getLinkedAsset(assetGuid, "ColorTable"));
+            CADacomb::Interpolation::ColorTable       palette     = linkedTable ? linkedTable->getColorTable() : CADacomb::Interpolation::ColorTable();
+            VoxAssetSaver                             voxSaver(palette);
+            if (!voxSaver.save(*assetToSave, destination))
+            {
+                outError = "Failed to save VOX asset: " + baseAsset->getName();
+                return false;
+            }
+            return true;
+        }
+    }
+
+    AssetSaverFactory           factory;
+    std::unique_ptr<AssetSaver> saver = factory.create(assetToSave->getType());
+    if (!saver)
+    {
+        outError = "Unsupported asset type: " + assetToSave->getType();
+        return false;
+    }
+
+    if (!saver->save(*assetToSave, destination))
+    {
+        outError = "Failed to save asset: " + baseAsset->getName();
+        return false;
+    }
+
+    return true;
+}
+
+#ifdef ISTESTPROJECT
+#include "CADacomb/Geometry/Triangle/Triangulation.h"
+#include "Geometry/Triangulation/TriangulationAsset.h"
+
+#include <catch2/catch_test_macros.hpp>
+#include <vector>
+
+TEST_CASE("AssetExporter/ExportsTriangulationAndHandlesMissingAsset")
+{
+    Project project;
+    auto    tri   = std::make_unique<CADacomb::Triangulation>();
+    tri->vertices = { glm::dvec3(0.0, 0.0, 0.0), glm::dvec3(1.0, 0.0, 0.0), glm::dvec3(0.0, 1.0, 0.0) };
+    tri->indices  = { 0, 1, 2 };
+    auto asset    = std::make_shared<TriangulationAsset>();
+    asset->setName("ExportTri");
+    asset->setTriangulation(std::move(tri));
+    project.addAsset(asset);
+
+    std::vector<uint8_t>                                 captured;
+    std::function<Polyglot::Node(const Polyglot::Node&)> dest = [&captured](const Polyglot::Node& data) -> Polyglot::Node
+    {
+        captured = data.asBinary();
+        return Polyglot::Node();
+    };
+
+    std::string error;
+    REQUIRE(AssetExporter::save(project, 0.0, asset->getId(), Polyglot::Node(dest), error));
+    CHECK_FALSE(captured.empty());
+    CHECK(error.empty());
+
+    std::string missingError;
+    CHECK_FALSE(AssetExporter::save(project, 0.0, CADacomb::GUID::random(), Polyglot::Node(dest), missingError));
+    CHECK_FALSE(missingError.empty());
+}
+#endif

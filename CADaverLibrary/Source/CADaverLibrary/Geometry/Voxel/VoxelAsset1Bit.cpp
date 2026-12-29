@@ -1,6 +1,8 @@
 ﻿#include "Geometry/Voxel/VoxelAsset1Bit.h"
-#include <cassert>
 #include "CADacomb/Core/Binary/Storage/ResourceStore.h"
+#include <cassert>
+#include <functional>
+#include <map>
 
 #include "CADacomb/Geometry/Volume/SVO/SVOFile.h"
 #include "CADacomb/Scene/SceneGraph/Port/BasePort.h"
@@ -89,6 +91,22 @@ size_t VoxelAsset1Bit::getSizeInBytes() const
     }
 
     return size;
+}
+
+Polyglot::Node VoxelAsset1Bit::toAPI() const
+{
+    std::map<std::string, Polyglot::Node> api = Asset::toAPI().asMap();
+    api["getDimension"] = std::function<Polyglot::Node(const Polyglot::Node&)>([this](const Polyglot::Node&) -> Polyglot::Node { return Polyglot::Node(static_cast<int64_t>(getDimension())); });
+    api["hasSVO"]       = std::function<Polyglot::Node(const Polyglot::Node&)>([this](const Polyglot::Node&) -> Polyglot::Node { return Polyglot::Node(hasSVO()); });
+    api["getAABB"]      = std::function<Polyglot::Node(const Polyglot::Node&)>(
+      [this](const Polyglot::Node&) -> Polyglot::Node
+      {
+          std::map<std::string, Polyglot::Node> result;
+          result["min"] = Polyglot::Node(nlohmann::json::array({ aabb.getMin().x, aabb.getMin().y, aabb.getMin().z }));
+          result["max"] = Polyglot::Node(nlohmann::json::array({ aabb.getMax().x, aabb.getMax().y, aabb.getMax().z }));
+          return Polyglot::Node(result);
+      });
+    return Polyglot::Node(api);
 }
 
 nlohmann::json VoxelAsset1Bit::toJson(CADacomb::ResourceStore& resourceStore) const

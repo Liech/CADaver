@@ -1,6 +1,8 @@
 ﻿#include "Resources/Texture/TextureResource.h"
-#include <cassert>
 #include "CADacomb/Core/Binary/Storage/ResourceStore.h"
+#include <cassert>
+#include <functional>
+#include <map>
 
 #include "Resources/Texture/TextureSourcePort.h"
 #include <cassert>
@@ -81,6 +83,17 @@ void TextureResource::fromJson(const nlohmann::json& json, const CADacomb::Resou
     std::vector<uint8_t> bytes       = resourceStore.read(resourceKey);
     texture                          = std::make_shared<CADacomb::Texture::Texture>(CADacomb::Texture::Texture::loadFromMemory(bytes));
     markModified();
+}
+
+Polyglot::Node TextureResource::toAPI() const
+{
+    std::map<std::string, Polyglot::Node> api = Asset::toAPI().asMap();
+    api["getWidth"] =
+      std::function<Polyglot::Node(const Polyglot::Node&)>([this](const Polyglot::Node&) -> Polyglot::Node { return Polyglot::Node(static_cast<int64_t>(texture ? texture->getWidth() : 0u)); });
+    api["getHeight"] =
+      std::function<Polyglot::Node(const Polyglot::Node&)>([this](const Polyglot::Node&) -> Polyglot::Node { return Polyglot::Node(static_cast<int64_t>(texture ? texture->getHeight() : 0u)); });
+    api["isEmpty"] = std::function<Polyglot::Node(const Polyglot::Node&)>([this](const Polyglot::Node&) -> Polyglot::Node { return Polyglot::Node(!texture || texture->isEmpty()); });
+    return Polyglot::Node(api);
 }
 
 #ifdef ISTESTPROJECT

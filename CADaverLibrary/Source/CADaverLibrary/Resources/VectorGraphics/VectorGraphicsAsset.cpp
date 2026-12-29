@@ -1,7 +1,9 @@
 ﻿#include "Resources/VectorGraphics/VectorGraphicsAsset.h"
-#include <cassert>
 #include "CADacomb/Core/Binary/Storage/ResourceStore.h"
 #include "CADacomb/Geometry/VectorGraphics/Data/VectorBounds.h"
+#include <cassert>
+#include <functional>
+#include <map>
 
 #include "CADacomb/Geometry/VectorGraphics/Svg/SvgReader.h"
 #include "CADacomb/Geometry/VectorGraphics/Svg/SvgWriter.h"
@@ -93,6 +95,14 @@ size_t VectorGraphicsAsset::getSizeInBytes() const
         total += vectorGraphics->getByteSize();
     }
     return total;
+}
+
+Polyglot::Node VectorGraphicsAsset::toAPI() const
+{
+    std::map<std::string, Polyglot::Node> api = Asset::toAPI().asMap();
+    api["getWorldSize"] =
+      std::function<Polyglot::Node(const Polyglot::Node&)>([this](const Polyglot::Node&) -> Polyglot::Node { return Polyglot::Node(nlohmann::json::array({ worldSize.x, worldSize.y })); });
+    return Polyglot::Node(api);
 }
 
 nlohmann::json VectorGraphicsAsset::toJson(CADacomb::ResourceStore& resourceStore) const

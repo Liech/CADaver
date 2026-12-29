@@ -1,5 +1,7 @@
 ﻿#include "Resources/Gradient/GradientAsset.h"
 #include <cassert>
+#include <functional>
+#include <map>
 
 #include "Resources/Gradient/GradientSourcePort.h"
 #include <cassert>
@@ -67,6 +69,13 @@ void GradientAsset::fromJson(const nlohmann::json& json, const CADacomb::Resourc
 
     gradient = CADacomb::Interpolation::Gradient::fromJson(assetData.at("Gradient"));
     markModified();
+}
+
+Polyglot::Node GradientAsset::toAPI() const
+{
+    std::map<std::string, Polyglot::Node> api = Asset::toAPI().asMap();
+    api["getGradient"]                        = std::function<Polyglot::Node(const Polyglot::Node&)>([this](const Polyglot::Node&) -> Polyglot::Node { return Polyglot::Node(gradient.toJson()); });
+    return Polyglot::Node(api);
 }
 
 std::string GradientAsset::interpolationToString(CADacomb::Interpolation::InterpolationCurve curve)

@@ -1,5 +1,7 @@
 ﻿#include "Resources/Number/ConstantNumberAsset.h"
 #include <cassert>
+#include <functional>
+#include <map>
 
 #include "Resources/Number/NumberSourcePort.h"
 #include <cassert>
@@ -64,6 +66,13 @@ void ConstantNumberAsset::fromJson(const nlohmann::json& json, const CADacomb::R
 
     value = assetData.at("Value").get<double>();
     markModified();
+}
+
+Polyglot::Node ConstantNumberAsset::toAPI() const
+{
+    std::map<std::string, Polyglot::Node> api = Asset::toAPI().asMap();
+    api["getValue"]                           = std::function<Polyglot::Node(const Polyglot::Node&)>([this](const Polyglot::Node&) -> Polyglot::Node { return Polyglot::Node(value); });
+    return Polyglot::Node(api);
 }
 
 #ifdef ISTESTPROJECT

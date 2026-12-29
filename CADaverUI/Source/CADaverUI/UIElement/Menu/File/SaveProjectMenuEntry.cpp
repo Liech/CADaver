@@ -2,8 +2,13 @@
 
 #include "Component/SaveFileDialog.h"
 #include "Core/Execution/GatedDatabase.h"
+#include "Core/Execution/ProjectReadView.h"
+#include "Core/IO/ProjectArchive.h"
 #include "Windows/App/Project/TaskNotificationModal.h"
 #include "Windows/Windows.h"
+
+#include <exception>
+#include <memory>
 
 SaveProjectMenuEntry::SaveProjectMenuEntry(GatedDatabase& gatedDatabase, UndoStack& undoStack, Windows& windows)
   : MenuEntry("Save Project...", "File/SaveProject", "Ctrl+S", gatedDatabase, undoStack, windows)
@@ -51,26 +56,38 @@ void SaveProjectMenuEntry::click()
         filePath += suffix;
     }
 
-    Polyglot::Node command = {
-        {        "type", "SaveProject" },
-        {     "version",             1 },
-        { "destination",      filePath }
-    };
-    Polyglot::Node result = gatedDatabase.execute(command);
-    if (result["type"].asString() == "Error")
+    std::unique_ptr<ProjectReadView> readView = gatedDatabase.getReadView();
+    ProjectArchive                   archive;
+    bool                             saved = false;
+    std::string                      errorMessage;
+    try
+    {
+        saved = archive.save(readView->getProject(), readView->getCurrentTime(), Polyglot::Node(filePath));
+        if (!saved)
+        {
+            errorMessage = "Failed to save project archive";
+        }
+    }
+    catch (const std::exception& e)
+    {
+        saved        = false;
+        errorMessage = e.what();
+    }
+
+    if (!saved)
     {
         windows.open("TaskNotification");
         auto modal = std::dynamic_pointer_cast<TaskNotificationModal>(windows.get("TaskNotification"));
         if (modal)
         {
-            modal->setMessage("Operation 'SaveProject' failed: " + result["message"].asString());
+            modal->setMessage("Operation 'SaveProject' failed: " + errorMessage);
         }
     }
 }
 
 #ifdef ISTESTPROJECT
-#include "Core/Execution/GatedDatabase.h"
 #include "CADaverClient/Execution/UndoStack.h"
+#include "Core/Execution/GatedDatabase.h"
 #include "Windows/Windows.h"
 
 #include <catch2/catch_test_macros.hpp>

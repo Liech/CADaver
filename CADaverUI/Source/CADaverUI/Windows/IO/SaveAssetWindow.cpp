@@ -2,11 +2,16 @@
 
 #include "CADaverClient/Execution/Defer.h"
 #include "Component/SaveFileDialog.h"
+#include "Core/Database/Asset.h"
 #include "Core/Execution/GatedDatabase.h"
+#include "Core/Execution/ProjectReadView.h"
+#include "Core/IO/AssetExporter.h"
+#include "Windows/App/Project/TaskNotificationModal.h"
 #include "Windows/Windows.h"
 
 #include <filesystem>
 #include <imgui.h>
+#include <memory>
 #include <vector>
 
 SaveAssetWindow::SaveAssetWindow()
@@ -103,16 +108,17 @@ void SaveAssetWindow::browseFile()
     std::string assetType   = "";
     if (hasGatedDatabase() && !assetComboBox.getSelectedGuid().isEmpty())
     {
-        Polyglot::Node infoCmd = {
-            {      "type",                             "GetAssetInfo" },
-            {   "version",                                          1 },
-            { "assetGuid", assetComboBox.getSelectedGuid().toString() }
-        };
-        Polyglot::Node infoRes = getGatedDatabase().execute(infoCmd);
-        if (infoRes["type"].asString() == "GetAssetInfo")
+        std::unique_ptr<ProjectReadView> ownedView;
+        const ProjectReadView*           view = getReadView();
+        if (!view)
         {
-            defaultName = infoRes["assetName"].asString();
-            assetType   = infoRes["assetType"].asString();
+            ownedView = getGatedDatabase().getReadView();
+            view      = ownedView.get();
+        }
+        if (const Asset* asset = view ? view->tryGetAsset(assetComboBox.getSelectedGuid()) : nullptr)
+        {
+            defaultName = asset->getName();
+            assetType   = asset->getType();
         }
     }
 
@@ -176,29 +182,34 @@ void SaveAssetWindow::executeSave()
     std::string savePath = filePath;
     if (std::filesystem::path(savePath).extension().empty())
     {
-        Polyglot::Node infoCmd = {
-            {      "type",          "GetAssetInfo" },
-            {   "version",                       1 },
-            { "assetGuid", selectedGuid.toString() }
-        };
-        Polyglot::Node infoRes = getGatedDatabase().execute(infoCmd);
-        if (infoRes["type"].asString() == "GetAssetInfo")
+        std::unique_ptr<ProjectReadView> ownedView;
+        const ProjectReadView*           view = getReadView();
+        if (!view)
         {
-            savePath += getDefaultExtension(infoRes["assetType"].asString());
+            ownedView = getGatedDatabase().getReadView();
+            view      = ownedView.get();
+        }
+        if (const Asset* asset = view ? view->tryGetAsset(selectedGuid) : nullptr)
+        {
+            savePath += getDefaultExtension(asset->getType());
         }
     }
 
-    GatedDatabase* db = &getGatedDatabase();
+    GatedDatabase* db  = &getGatedDatabase();
+    Windows*       win = &getWindows();
     getDefer().defer(
-      [db, selectedGuid, savePath]()
+      [db, win, selectedGuid, savePath]()
       {
-          Polyglot::Node command = {
-              {        "type",             "SaveAsset" },
-              {     "version",                       1 },
-              {   "assetGuid", selectedGuid.toString() },
-              { "destination",                savePath }
-          };
-          db->executeAsync(command);
+          std::unique_ptr<ProjectReadView> view = db->getReadView();
+          std::string                      error;
+          if (!AssetExporter::save(view->getProject(), view->getCurrentTime(), selectedGuid, Polyglot::Node(savePath), error))
+          {
+              win->open("TaskNotification");
+              if (std::shared_ptr<TaskNotificationModal> modal = std::dynamic_pointer_cast<TaskNotificationModal>(win->get("TaskNotification")))
+              {
+                  modal->setMessage("Operation 'SaveAsset' failed: " + error);
+              }
+          }
       });
 }
 

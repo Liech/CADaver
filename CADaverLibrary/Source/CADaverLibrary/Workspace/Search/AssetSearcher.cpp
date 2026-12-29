@@ -11,7 +11,12 @@
 #include "Resources/TextNote/TextNoteAsset.h"
 
 AssetSearcher::AssetSearcher(const Database& database)
-  : database(database)
+  : project(database.getProject())
+{
+}
+
+AssetSearcher::AssetSearcher(const Project& projectInput)
+  : project(projectInput)
 {
 }
 
@@ -25,8 +30,7 @@ std::vector<SearchResult> AssetSearcher::search(const std::string& query)
         return results;
     }
 
-    const auto& project = database.getProject();
-    const auto& assets  = project.getAssets();
+    const auto& assets = project.getAssets();
 
     for (const auto& asset : assets)
     {

@@ -1,5 +1,7 @@
 ﻿#include "Physics/Joint/JointBreakResource.h"
 #include <cassert>
+#include <functional>
+#include <map>
 
 #include "Physics/Joint/Ports/JointBreakSourcePort.h"
 #include <cassert>
@@ -74,6 +76,21 @@ void JointBreakResource::fromJson(const nlohmann::json& json, const CADacomb::Re
     breakConfig.setMaxForce(assetData.at("MaxForce").get<double>());
     breakConfig.setMaxTorque(assetData.at("MaxTorque").get<double>());
     markModified();
+}
+
+Polyglot::Node JointBreakResource::toAPI() const
+{
+    std::map<std::string, Polyglot::Node> api = Asset::toAPI().asMap();
+    api["getBreakConfig"]                     = std::function<Polyglot::Node(const Polyglot::Node&)>(
+      [this](const Polyglot::Node&) -> Polyglot::Node
+      {
+          std::map<std::string, Polyglot::Node> result;
+          result["enabled"]   = breakConfig.isEnabled();
+          result["maxForce"]  = breakConfig.getMaxForce();
+          result["maxTorque"] = breakConfig.getMaxTorque();
+          return Polyglot::Node(result);
+      });
+    return Polyglot::Node(api);
 }
 
 #ifdef ISTESTPROJECT

@@ -1,5 +1,7 @@
 ﻿#include "Physics/SoftBody/SoftBodyResource.h"
 #include <cassert>
+#include <functional>
+#include <map>
 
 #include "Physics/SoftBody/SoftBodySourcePort.h"
 #include <cassert>
@@ -210,6 +212,25 @@ CADacomb::Physics::SoftBodyMode SoftBodyResource::modeFromString(const std::stri
         return CADacomb::Physics::SoftBodyMode::Volumetric;
     }
     return CADacomb::Physics::SoftBodyMode::Balloon;
+}
+
+Polyglot::Node SoftBodyResource::toAPI() const
+{
+    std::map<std::string, Polyglot::Node> api = Asset::toAPI().asMap();
+    api["getMode"]             = std::function<Polyglot::Node(const Polyglot::Node&)>([this](const Polyglot::Node&) -> Polyglot::Node { return Polyglot::Node(modeToString(modeValue)); });
+    api["getMass"]             = std::function<Polyglot::Node(const Polyglot::Node&)>([this](const Polyglot::Node&) -> Polyglot::Node { return Polyglot::Node(massValue); });
+    api["getPressure"]         = std::function<Polyglot::Node(const Polyglot::Node&)>([this](const Polyglot::Node&) -> Polyglot::Node { return Polyglot::Node(pressureValue); });
+    api["getEdgeCompliance"]   = std::function<Polyglot::Node(const Polyglot::Node&)>([this](const Polyglot::Node&) -> Polyglot::Node { return Polyglot::Node(edgeComplianceValue); });
+    api["getBendCompliance"]   = std::function<Polyglot::Node(const Polyglot::Node&)>([this](const Polyglot::Node&) -> Polyglot::Node { return Polyglot::Node(bendComplianceValue); });
+    api["getVolumeCompliance"] = std::function<Polyglot::Node(const Polyglot::Node&)>([this](const Polyglot::Node&) -> Polyglot::Node { return Polyglot::Node(volumeComplianceValue); });
+    api["getInternalResolution"] =
+      std::function<Polyglot::Node(const Polyglot::Node&)>([this](const Polyglot::Node&) -> Polyglot::Node { return Polyglot::Node(static_cast<int64_t>(internalResolutionValue)); });
+    api["getDamping"]     = std::function<Polyglot::Node(const Polyglot::Node&)>([this](const Polyglot::Node&) -> Polyglot::Node { return Polyglot::Node(dampingValue); });
+    api["getFriction"]    = std::function<Polyglot::Node(const Polyglot::Node&)>([this](const Polyglot::Node&) -> Polyglot::Node { return Polyglot::Node(frictionValue); });
+    api["getRestitution"] = std::function<Polyglot::Node(const Polyglot::Node&)>([this](const Polyglot::Node&) -> Polyglot::Node { return Polyglot::Node(restitutionValue); });
+    api["getSolverIterations"] =
+      std::function<Polyglot::Node(const Polyglot::Node&)>([this](const Polyglot::Node&) -> Polyglot::Node { return Polyglot::Node(static_cast<int64_t>(solverIterationsValue)); });
+    return Polyglot::Node(api);
 }
 
 nlohmann::json SoftBodyResource::toJson(CADacomb::ResourceStore& resourceStore) const

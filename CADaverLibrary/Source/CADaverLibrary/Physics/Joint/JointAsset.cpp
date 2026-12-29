@@ -4,6 +4,8 @@
 #include "Physics/Joint/Ports/JointLimitTargetPort.h"
 #include "Physics/Joint/Ports/JointMotorTargetPort.h"
 #include "Physics/Joint/SingleBasePort.h"
+#include <functional>
+#include <map>
 
 #include <cassert>
 #include <stdexcept>
@@ -112,6 +114,15 @@ void JointAsset::fromJson(const nlohmann::json& json, const CADacomb::ResourceSt
     swingType = CADacomb::Physics::jointSwingTypeFromString(assetData.at("SwingType").get<std::string>());
     enabled   = assetData.at("Enabled").get<bool>();
     markModified();
+}
+
+Polyglot::Node JointAsset::toAPI() const
+{
+    std::map<std::string, Polyglot::Node> api = Asset::toAPI().asMap();
+    api["getPreset"]    = std::function<Polyglot::Node(const Polyglot::Node&)>([this](const Polyglot::Node&) -> Polyglot::Node { return Polyglot::Node(CADacomb::Physics::toString(preset)); });
+    api["getSwingType"] = std::function<Polyglot::Node(const Polyglot::Node&)>([this](const Polyglot::Node&) -> Polyglot::Node { return Polyglot::Node(CADacomb::Physics::toString(swingType)); });
+    api["isEnabled"]    = std::function<Polyglot::Node(const Polyglot::Node&)>([this](const Polyglot::Node&) -> Polyglot::Node { return Polyglot::Node(enabled); });
+    return Polyglot::Node(api);
 }
 
 #ifdef ISTESTPROJECT

@@ -19,6 +19,8 @@
 #include "Resources/Number/ConstantNumberAsset.h"
 #include "Resources/Number/NumberTargetPort.h"
 #include "Resources/Number/TimeNumberAsset.h"
+#include <functional>
+#include <map>
 
 #include <algorithm>
 #include <cassert>
@@ -54,7 +56,8 @@ std::string SdfAsset::getType() const
 
 std::string SdfAsset::getDescription() const
 {
-    return "Asset: Sdf\nPurpose: Signed distance field defined by a formula. Wraps a signed distance function with optional linked Number and Gradient uniform ports. Can be converted to meshes (STL) or voxels (SVO).";
+    return "Asset: Sdf\nPurpose: Signed distance field defined by a formula. Wraps a signed distance function with optional linked Number and Gradient uniform ports. Can be converted to meshes (STL) "
+           "or voxels (SVO).";
 }
 
 size_t SdfAsset::getSizeInBytes() const
@@ -355,8 +358,8 @@ CADacomb::AABB3 SdfAsset::resolveCombinedAABBInternal(const Project& project, st
         }
 
         glm::dmat4 childToMe = invMyWorld * childAsset->getWorldTransform();
-        glm::dvec3      cmin        = childBounds.getMin();
-        glm::dvec3      cmax        = childBounds.getMax();
+        glm::dvec3 cmin      = childBounds.getMin();
+        glm::dvec3 cmax      = childBounds.getMax();
         for (int xi = 0; xi < 2; xi++)
         {
             for (int yi = 0; yi < 2; yi++)
@@ -480,7 +483,7 @@ nlohmann::json SdfAsset::toJson(CADacomb::ResourceStore& resourceStore) const
         {    "Formula",                                   sdf.getFormula().toJson() },
         {  "BoundsMin", { bounds.getMin().x, bounds.getMin().y, bounds.getMin().z } },
         {  "BoundsMax", { bounds.getMax().x, bounds.getMax().y, bounds.getMax().z } },
-        { "Smoothness",                                             sdf.getSmoothness() }
+        { "Smoothness",                                         sdf.getSmoothness() }
     };
     return json;
 }
@@ -501,6 +504,23 @@ void SdfAsset::fromJson(const nlohmann::json& json, const CADacomb::ResourceStor
     sdf.setSmoothness(assetData.at("Smoothness").get<double>());
 
     markModified();
+}
+
+Polyglot::Node SdfAsset::toAPI() const
+{
+    std::map<std::string, Polyglot::Node> api = Asset::toAPI().asMap();
+    api["getFormula"] = std::function<Polyglot::Node(const Polyglot::Node&)>([this](const Polyglot::Node&) -> Polyglot::Node { return Polyglot::Node(sdf.getFormula().toJson()); });
+    api["getAABB"]    = std::function<Polyglot::Node(const Polyglot::Node&)>(
+      [this](const Polyglot::Node&) -> Polyglot::Node
+      {
+          const CADacomb::AABB3&                bounds = sdf.getAABB();
+          std::map<std::string, Polyglot::Node> result;
+          result["min"] = Polyglot::Node(nlohmann::json::array({ bounds.getMin().x, bounds.getMin().y, bounds.getMin().z }));
+          result["max"] = Polyglot::Node(nlohmann::json::array({ bounds.getMax().x, bounds.getMax().y, bounds.getMax().z }));
+          return Polyglot::Node(result);
+      });
+    api["getSmoothness"] = std::function<Polyglot::Node(const Polyglot::Node&)>([this](const Polyglot::Node&) -> Polyglot::Node { return Polyglot::Node(sdf.getSmoothness()); });
+    return Polyglot::Node(api);
 }
 
 #ifdef ISTESTPROJECT

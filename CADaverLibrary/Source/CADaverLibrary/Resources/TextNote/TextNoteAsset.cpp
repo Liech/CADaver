@@ -1,5 +1,7 @@
 ﻿#include "Resources/TextNote/TextNoteAsset.h"
 #include <cassert>
+#include <functional>
+#include <map>
 
 #include "CADacomb/Scene/SceneGraph/Port/OriginPort.h"
 #include "Resources/TextNote/TextSourcePort.h"
@@ -72,6 +74,13 @@ void TextNoteAsset::fromJson(const nlohmann::json& json, const CADacomb::Resourc
 
     text = assetData.at("Text").get<std::string>();
     markModified();
+}
+
+Polyglot::Node TextNoteAsset::toAPI() const
+{
+    std::map<std::string, Polyglot::Node> api = Asset::toAPI().asMap();
+    api["getText"]                            = std::function<Polyglot::Node(const Polyglot::Node&)>([this](const Polyglot::Node&) -> Polyglot::Node { return Polyglot::Node(text); });
+    return Polyglot::Node(api);
 }
 
 #ifdef ISTESTPROJECT

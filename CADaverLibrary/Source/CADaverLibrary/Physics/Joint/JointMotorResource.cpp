@@ -1,5 +1,7 @@
 ﻿#include "Physics/Joint/JointMotorResource.h"
 #include <cassert>
+#include <functional>
+#include <map>
 
 #include "Physics/Joint/Ports/JointMotorSourcePort.h"
 #include <cassert>
@@ -93,6 +95,25 @@ void JointMotorResource::fromJson(const nlohmann::json& json, const CADacomb::Re
     motor.setDamping(assetData.at("Damping").get<double>());
     motor.setMaxForce(assetData.at("MaxForce").get<double>());
     markModified();
+}
+
+Polyglot::Node JointMotorResource::toAPI() const
+{
+    std::map<std::string, Polyglot::Node> api = Asset::toAPI().asMap();
+    api["getAxis"]  = std::function<Polyglot::Node(const Polyglot::Node&)>([this](const Polyglot::Node&) -> Polyglot::Node { return Polyglot::Node(CADacomb::Physics::toString(axis)); });
+    api["getMotor"] = std::function<Polyglot::Node(const Polyglot::Node&)>(
+      [this](const Polyglot::Node&) -> Polyglot::Node
+      {
+          std::map<std::string, Polyglot::Node> result;
+          result["mode"]           = CADacomb::Physics::toString(motor.getMode());
+          result["targetPosition"] = motor.getTargetPosition();
+          result["targetVelocity"] = motor.getTargetVelocity();
+          result["stiffness"]      = motor.getStiffness();
+          result["damping"]        = motor.getDamping();
+          result["maxForce"]       = motor.getMaxForce();
+          return Polyglot::Node(result);
+      });
+    return Polyglot::Node(api);
 }
 
 #ifdef ISTESTPROJECT

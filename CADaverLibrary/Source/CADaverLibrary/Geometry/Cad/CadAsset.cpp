@@ -1,8 +1,10 @@
 ﻿#include "Geometry/Cad/CadAsset.h"
-#include <cassert>
 #include "CADacomb/Core/Binary/Storage/ResourceStore.h"
 #include "CADacomb/Core/Util/AABB3.h"
 #include "CADacomb/Geometry/Triangle/Triangulation.h"
+#include <cassert>
+#include <functional>
+#include <map>
 
 #include "CADacomb/Geometry/CAD/Interface/Kernel/TessellationOptions.h"
 #include "CADacomb/Geometry/CAD/Interface/Topology/Shape.h"
@@ -100,6 +102,33 @@ size_t CadAsset::getSizeInBytes() const
     }
 
     return size;
+}
+
+Polyglot::Node CadAsset::toAPI() const
+{
+    std::map<std::string, Polyglot::Node> api = Asset::toAPI().asMap();
+    api["getVertexCount"]   = std::function<Polyglot::Node(const Polyglot::Node&)>([this](const Polyglot::Node&) -> Polyglot::Node
+                                                                                   { return Polyglot::Node(static_cast<int64_t>(triangulation ? triangulation->vertices.size() : 0u)); });
+    api["getTriangleCount"] = std::function<Polyglot::Node(const Polyglot::Node&)>(
+      [this](const Polyglot::Node&) -> Polyglot::Node
+      {
+          const size_t tCount = triangulation ? (triangulation->indices.empty() ? (triangulation->vertices.size() / 3u) : (triangulation->indices.size() / 3u)) : 0u;
+          return Polyglot::Node(static_cast<int64_t>(tCount));
+      });
+    api["getAABB"] = std::function<Polyglot::Node(const Polyglot::Node&)>(
+      [this](const Polyglot::Node&) -> Polyglot::Node
+      {
+          if (!triangulation)
+          {
+              return Polyglot::Node();
+          }
+          const std::pair<glm::dvec3, glm::dvec3> bounds = triangulation->getAABB();
+          std::map<std::string, Polyglot::Node>   result;
+          result["min"] = Polyglot::Node(nlohmann::json::array({ bounds.first.x, bounds.first.y, bounds.first.z }));
+          result["max"] = Polyglot::Node(nlohmann::json::array({ bounds.second.x, bounds.second.y, bounds.second.z }));
+          return Polyglot::Node(result);
+      });
+    return Polyglot::Node(api);
 }
 
 void CadAsset::triangulateShape()

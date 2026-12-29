@@ -1,4 +1,6 @@
 ﻿#include "Physics/CollisionShape/CollisionShapeResource.h"
+#include <functional>
+#include <map>
 
 #include "Physics/CollisionShape/CollisionShapeSourcePort.h"
 
@@ -72,6 +74,14 @@ void CollisionShapeResource::fromJson(const nlohmann::json& json, const CADacomb
     friction    = std::max(0.0, assetData.at("Friction").get<double>());
     restitution = std::clamp(assetData.at("Restitution").get<double>(), 0.0, 1.0);
     markModified();
+}
+
+Polyglot::Node CollisionShapeResource::toAPI() const
+{
+    std::map<std::string, Polyglot::Node> api = Asset::toAPI().asMap();
+    api["getFriction"]                        = std::function<Polyglot::Node(const Polyglot::Node&)>([this](const Polyglot::Node&) -> Polyglot::Node { return Polyglot::Node(friction); });
+    api["getRestitution"]                     = std::function<Polyglot::Node(const Polyglot::Node&)>([this](const Polyglot::Node&) -> Polyglot::Node { return Polyglot::Node(restitution); });
+    return Polyglot::Node(api);
 }
 
 #ifdef ISTESTPROJECT

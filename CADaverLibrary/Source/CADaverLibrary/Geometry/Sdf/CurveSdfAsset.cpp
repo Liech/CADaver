@@ -1,4 +1,6 @@
 ﻿#include "Geometry/Sdf/CurveSdfAsset.h"
+#include <functional>
+#include <map>
 
 #include "CADacomb/Core/Util/AABB3.h"
 #include "CADacomb/Geometry/CAD/Curve/SplineSampler.h"
@@ -13,11 +15,11 @@
 #include "Geometry/Curve/CurveAsset.h"
 #include "Geometry/Curve/CurveTargetPort.h"
 #include "Geometry/Curve/SplitCurveAsset.h"
-#include "Geometry/Sdf/SdfAsset.h"
 #include "Geometry/Sdf/Ports/SdfAddPort.h"
 #include "Geometry/Sdf/Ports/SdfIntersectPort.h"
 #include "Geometry/Sdf/Ports/SdfSourcePort.h"
 #include "Geometry/Sdf/Ports/SdfSubtractPort.h"
+#include "Geometry/Sdf/SdfAsset.h"
 #include "Resources/Gradient/GradientAsset.h"
 #include "Resources/Gradient/GradientTargetPort.h"
 #include "Resources/Number/ConstantNumberAsset.h"
@@ -246,7 +248,8 @@ std::string CurveSdfAsset::getType() const
 
 std::string CurveSdfAsset::getDescription() const
 {
-    return "Asset: CurveSdf\nPurpose: Formula-driven SDF along curves. SDF evaluated in the local frame of one or more linked curves (CurveAsset or SplitCurveAsset) using a formula, with optional Number and Gradient inputs.";
+    return "Asset: CurveSdf\nPurpose: Formula-driven SDF along curves. SDF evaluated in the local frame of one or more linked curves (CurveAsset or SplitCurveAsset) using a formula, with optional "
+           "Number and Gradient inputs.";
 }
 
 size_t CurveSdfAsset::getSizeInBytes() const
@@ -561,7 +564,7 @@ CADacomb::AABB3 CurveSdfAsset::resolveCombinedAABBInternal(const Project& projec
     std::string     myIdStr     = getId().toString();
     bool            inserted    = visited.insert(myIdStr).second;
 
-    std::shared_ptr<const CADacomb::SceneGraph::SceneGraph> graph = project.getSceneGraph().lock();
+    std::shared_ptr<const CADacomb::SceneGraph::SceneGraph> graph          = project.getSceneGraph().lock();
     bool                                                    hasSdfChildren = false;
     if (inserted && graph)
     {
@@ -602,8 +605,8 @@ CADacomb::AABB3 CurveSdfAsset::resolveCombinedAABBInternal(const Project& projec
 
             hasSdfChildren  = true;
             glm::dmat4 toMe = invMyWorld * childAsset->getWorldTransform();
-            glm::dvec3      cmin    = cBounds.getMin();
-            glm::dvec3      cmax    = cBounds.getMax();
+            glm::dvec3 cmin = cBounds.getMin();
+            glm::dvec3 cmax = cBounds.getMax();
             for (int xi = 0; xi < 2; xi++)
             {
                 for (int yi = 0; yi < 2; yi++)
@@ -814,12 +817,32 @@ void CurveSdfAsset::fromJson(const nlohmann::json& json, const CADacomb::Resourc
     markModified();
 }
 
+Polyglot::Node CurveSdfAsset::toAPI() const
+{
+    std::map<std::string, Polyglot::Node> api = Asset::toAPI().asMap();
+    api["getFormula"] = std::function<Polyglot::Node(const Polyglot::Node&)>([this](const Polyglot::Node&) -> Polyglot::Node { return Polyglot::Node(sdf.getFormula().toJson()); });
+    api["getAABB"]    = std::function<Polyglot::Node(const Polyglot::Node&)>(
+      [this](const Polyglot::Node&) -> Polyglot::Node
+      {
+          const CADacomb::AABB3&                bounds = sdf.getAABB();
+          std::map<std::string, Polyglot::Node> result;
+          result["min"] = Polyglot::Node(nlohmann::json::array({ bounds.getMin().x, bounds.getMin().y, bounds.getMin().z }));
+          result["max"] = Polyglot::Node(nlohmann::json::array({ bounds.getMax().x, bounds.getMax().y, bounds.getMax().z }));
+          return Polyglot::Node(result);
+      });
+    api["getSamplesPerCurve"] = std::function<Polyglot::Node(const Polyglot::Node&)>([this](const Polyglot::Node&) -> Polyglot::Node { return Polyglot::Node(static_cast<int64_t>(samplesPerCurve)); });
+    api["getSmoothBlend"]     = std::function<Polyglot::Node(const Polyglot::Node&)>([this](const Polyglot::Node&) -> Polyglot::Node { return Polyglot::Node(smoothBlend); });
+    api["getPadding"]         = std::function<Polyglot::Node(const Polyglot::Node&)>([this](const Polyglot::Node&) -> Polyglot::Node { return Polyglot::Node(padding); });
+    api["getSmoothness"]      = std::function<Polyglot::Node(const Polyglot::Node&)>([this](const Polyglot::Node&) -> Polyglot::Node { return Polyglot::Node(sdf.getSmoothness()); });
+    return Polyglot::Node(api);
+}
+
 #ifdef ISTESTPROJECT
 #include "CADacomb/Core/Binary/Storage/MemoryResourceStore.h"
 #include "CADacomb/Math/Formula/FormulaLuaEvaluator.h"
 #include "CADacomb/Math/Interpolation/Gradient.h"
-#include "Resources/Gradient/GradientAsset.h"
 #include "Geometry/Curve/CurveSourcePort.h"
+#include "Resources/Gradient/GradientAsset.h"
 #include "Resources/Gradient/GradientSourcePort.h"
 
 #include <catch2/catch_approx.hpp>

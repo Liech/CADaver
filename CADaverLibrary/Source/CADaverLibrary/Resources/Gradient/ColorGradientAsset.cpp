@@ -1,5 +1,7 @@
 ﻿#include "Resources/Gradient/ColorGradientAsset.h"
 #include <cassert>
+#include <functional>
+#include <map>
 
 #include "Resources/Gradient/ColorGradientSourcePort.h"
 #include <cassert>
@@ -67,6 +69,13 @@ void ColorGradientAsset::fromJson(const nlohmann::json& json, const CADacomb::Re
 
     colorGradient = CADacomb::Interpolation::ColorGradient::fromJson(assetData.at("ColorGradient"));
     markModified();
+}
+
+Polyglot::Node ColorGradientAsset::toAPI() const
+{
+    std::map<std::string, Polyglot::Node> api = Asset::toAPI().asMap();
+    api["getColorGradient"] = std::function<Polyglot::Node(const Polyglot::Node&)>([this](const Polyglot::Node&) -> Polyglot::Node { return Polyglot::Node(colorGradient.toJson()); });
+    return Polyglot::Node(api);
 }
 
 std::string ColorGradientAsset::colorSpaceToString(CADacomb::Interpolation::ColorInterpolation space)

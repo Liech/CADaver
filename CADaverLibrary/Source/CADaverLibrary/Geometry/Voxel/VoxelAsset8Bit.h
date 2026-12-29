@@ -32,6 +32,7 @@ class VoxelAsset8Bit : public Asset
 
     nlohmann::json toJson(CADacomb::ResourceStore& resourceStore) const override;
     void           fromJson(const nlohmann::json& json, const CADacomb::ResourceStore& resourceStore) override;
+    Polyglot::Node toAPI() const override;
 
   private:
     std::unique_ptr<CADacomb::SVO<uint8_t>> svo;

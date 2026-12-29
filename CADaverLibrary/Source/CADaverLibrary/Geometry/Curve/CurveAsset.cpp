@@ -1,13 +1,15 @@
 ﻿#include "Geometry/Curve/CurveAsset.h"
 #include <cassert>
+#include <functional>
+#include <map>
 
 #include "CADacomb/Geometry/CAD/Interface/Topology/Edge.h"
 #include "CADacomb/Geometry/CAD/Interface/Topology/Wire.h"
 #include "CADacomb/Geometry/CAD/Sm/Kernel/KernelSm.h"
 #include "CADacomb/Scene/SceneGraph/Port/BasePort.h"
 #include "CADacomb/Scene/SceneGraph/Port/OriginPort.h"
-#include "Geometry/Curve/CurveSourcePort.h"
 #include "Geometry/Curve/CurvePort.h"
+#include "Geometry/Curve/CurveSourcePort.h"
 #include <cassert>
 
 #include <algorithm>
@@ -333,6 +335,27 @@ nlohmann::json CurveAsset::toJson(CADacomb::ResourceStore& resourceStore) const
         {     "LineColor", { lineColor.x, lineColor.y, lineColor.z } }
     };
     return json;
+}
+
+Polyglot::Node CurveAsset::toAPI() const
+{
+    std::map<std::string, Polyglot::Node> api = Asset::toAPI().asMap();
+    api["getCurveKind"]     = std::function<Polyglot::Node(const Polyglot::Node&)>([this](const Polyglot::Node&) -> Polyglot::Node { return Polyglot::Node(KindToString(curveKind)); });
+    api["getControlPoints"] = std::function<Polyglot::Node(const Polyglot::Node&)>(
+      [this](const Polyglot::Node&) -> Polyglot::Node
+      {
+          nlohmann::json pointsJson = nlohmann::json::array();
+          for (const glm::dvec3& pt : controlPoints)
+          {
+              pointsJson.push_back({ pt.x, pt.y, pt.z });
+          }
+          return Polyglot::Node(pointsJson);
+      });
+    api["isClosed"]        = std::function<Polyglot::Node(const Polyglot::Node&)>([this](const Polyglot::Node&) -> Polyglot::Node { return Polyglot::Node(closed); });
+    api["isInterpolating"] = std::function<Polyglot::Node(const Polyglot::Node&)>([this](const Polyglot::Node&) -> Polyglot::Node { return Polyglot::Node(interpolate); });
+    api["getLineColor"]    = std::function<Polyglot::Node(const Polyglot::Node&)>([this](const Polyglot::Node&) -> Polyglot::Node
+                                                                                  { return Polyglot::Node(nlohmann::json::array({ lineColor.x, lineColor.y, lineColor.z })); });
+    return Polyglot::Node(api);
 }
 
 void CurveAsset::fromJson(const nlohmann::json& json, const CADacomb::ResourceStore& resourceStore)

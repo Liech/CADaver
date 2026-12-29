@@ -1,4 +1,6 @@
 ﻿#include "Region/BoxRegionAsset.h"
+#include <functional>
+#include <map>
 
 #include "CADacomb/Scene/SceneGraph/Port/BasePort.h"
 #include "CADacomb/Scene/SceneGraph/Port/OriginPort.h"
@@ -55,11 +57,11 @@ void BoxRegionAsset::setBounds(const CADacomb::AABB3& newBounds)
 
 nlohmann::json BoxRegionAsset::toJson(CADacomb::ResourceStore& resourceStore) const
 {
-    nlohmann::json    json   = Asset::toJson(resourceStore);
-    const glm::dvec3& minPt  = bounds.getMin();
-    const glm::dvec3& maxPt  = bounds.getMax();
-    json["AssetData"]        = {
-        { "Version", 1 },
+    nlohmann::json    json  = Asset::toJson(resourceStore);
+    const glm::dvec3& minPt = bounds.getMin();
+    const glm::dvec3& maxPt = bounds.getMax();
+    json["AssetData"]       = {
+        { "Version",                             1 },
         {     "Min", { minPt.x, minPt.y, minPt.z } },
         {     "Max", { maxPt.x, maxPt.y, maxPt.z } }
     };
@@ -79,6 +81,22 @@ void BoxRegionAsset::fromJson(const nlohmann::json& json, const CADacomb::Resour
     glm::dvec3            maxPt(maxJson.at(0).get<double>(), maxJson.at(1).get<double>(), maxJson.at(2).get<double>());
     bounds = CADacomb::AABB3(glm::min(minPt, maxPt), glm::max(minPt, maxPt));
     markModified();
+}
+
+Polyglot::Node BoxRegionAsset::toAPI() const
+{
+    std::map<std::string, Polyglot::Node> api = Asset::toAPI().asMap();
+    api["getBounds"]                          = std::function<Polyglot::Node(const Polyglot::Node&)>(
+      [this](const Polyglot::Node&) -> Polyglot::Node
+      {
+          const glm::dvec3&                     minPt = bounds.getMin();
+          const glm::dvec3&                     maxPt = bounds.getMax();
+          std::map<std::string, Polyglot::Node> result;
+          result["min"] = Polyglot::Node(nlohmann::json::array({ minPt.x, minPt.y, minPt.z }));
+          result["max"] = Polyglot::Node(nlohmann::json::array({ maxPt.x, maxPt.y, maxPt.z }));
+          return Polyglot::Node(result);
+      });
+    return Polyglot::Node(api);
 }
 
 #ifdef ISTESTPROJECT

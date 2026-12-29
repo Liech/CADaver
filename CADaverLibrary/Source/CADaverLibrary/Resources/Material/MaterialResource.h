@@ -25,6 +25,7 @@ class MaterialResource : public Asset
 
     nlohmann::json toJson(CADacomb::ResourceStore& resourceStore) const override;
     void           fromJson(const nlohmann::json& json, const CADacomb::ResourceStore& resourceStore) override;
+    Polyglot::Node toAPI() const override;
 
   private:
     glm::vec3 color = glm::vec3(0.75f, 0.78f, 0.82f);

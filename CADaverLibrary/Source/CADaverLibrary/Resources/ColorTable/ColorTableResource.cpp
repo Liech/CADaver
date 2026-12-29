@@ -1,5 +1,7 @@
 ﻿#include "Resources/ColorTable/ColorTableResource.h"
 #include <cassert>
+#include <functional>
+#include <map>
 
 #include "Resources/ColorTable/ColorTableSourcePort.h"
 #include <cassert>
@@ -62,6 +64,13 @@ void ColorTableResource::fromJson(const nlohmann::json& json, const CADacomb::Re
 
     colorTable = CADacomb::Interpolation::ColorTable::fromJson(assetData.at("ColorTable"));
     markModified();
+}
+
+Polyglot::Node ColorTableResource::toAPI() const
+{
+    std::map<std::string, Polyglot::Node> api = Asset::toAPI().asMap();
+    api["getColorTable"]                      = std::function<Polyglot::Node(const Polyglot::Node&)>([this](const Polyglot::Node&) -> Polyglot::Node { return Polyglot::Node(colorTable.toJson()); });
+    return Polyglot::Node(api);
 }
 
 #ifdef ISTESTPROJECT
