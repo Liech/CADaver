@@ -47,20 +47,16 @@ assert(#saved_buf > 0, "Received buffer is empty")
 res = cadaver({type = "ClearProject", version = 1})
 assert(res.type == "ClearProject")
 
--- 5. Load SVO using source callback returning buffer
-local function load_source()
-    return saved_buf
-end
-
+-- 5. Load SVO using binary buffer
 local cb_load_res = cadaver({
     type = "LoadAsset",
     version = 1,
     assetGuid = "11111111-1111-4111-8111-111111111113",
     name = "LuaCallbackSvo",
     assetType = "Voxel1Bit",
-    source = load_source
+    source = saved_buf
 })
-assert(cb_load_res.type == "LoadAsset", "LoadAsset with callback failed in Lua")
+assert(cb_load_res.type == "LoadAsset", "LoadAsset with binary buffer failed in Lua")
 local cb_asset_guid = cb_load_res.assetGuid
 assert(cb_asset_guid ~= nil, "Missing cb_asset_guid")
 
@@ -82,10 +78,10 @@ local file_load_res = cadaver({
     version = 1,
     assetGuid = "11111111-1111-4111-8111-111111111114",
     name = "LuaFileSvo",
-    assetType = "",
-    source = temp_out_path
+    assetType = "Voxel1Bit",
+    source = readFile(temp_out_path)
 })
-assert(file_load_res.type == "LoadAsset", "LoadAsset with filepath failed in Lua")
+assert(file_load_res.type == "LoadAsset", "LoadAsset with file bytes failed in Lua")
 assert(file_load_res.assetGuid ~= nil, "Missing assetGuid from file load")
 
 -- 8. Clean up

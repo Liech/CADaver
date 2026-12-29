@@ -1,10 +1,18 @@
 ﻿#include "UIElement/Menu/File/LoadAssetMenuEntry.h"
 
 #include "CADacomb/Core/Util/GUID.h"
+#include "CADaverClient/IO/FileReader.h"
+#include "CADaverClient/Workspace/TaskRegistry.h"
+#include "CADaverClient/Workspace/Workspace.h"
 #include "Component/LoadFileDialog.h"
 #include "Core/Execution/GatedDatabase.h"
+#include "Core/IO/AssetLoaderFactory.h"
+#include "Windows/Windows.h"
 
+#include <cstdint>
 #include <filesystem>
+#include <memory>
+#include <vector>
 
 LoadAssetMenuEntry::LoadAssetMenuEntry(GatedDatabase& gatedDatabase, UndoStack& undoStack, Windows& windows)
   : MenuEntry("Load...", "File/Load", "", gatedDatabase, undoStack, windows)
@@ -47,16 +55,39 @@ void LoadAssetMenuEntry::click()
         return;
     }
 
-    std::string    assetName = std::filesystem::path(filePath).stem().string();
-    Polyglot::Node command   = {
-        {      "type",                         "LoadAsset" },
-        {   "version",                                   1 },
-        { "assetGuid", CADacomb::GUID::random().toString() },
-        {      "name",                           assetName },
-        {    "source",                            filePath },
-        { "assetType",                                  "" }
-    };
-    gatedDatabase.executeAsync(command);
+    std::string        fileName  = std::filesystem::path(filePath).filename().string();
+    std::string        assetName = std::filesystem::path(filePath).stem().string();
+    AssetLoaderFactory loaderFactory;
+    std::string        assetType = loaderFactory.resolveAssetType("", Polyglot::Node(filePath), assetName);
+
+    GatedDatabase* db = &gatedDatabase;
+    Workspace*     ws = windows.getWorkspace();
+    if (!ws)
+    {
+        return;
+    }
+
+    std::shared_ptr<std::vector<uint8_t>> loadedBytes = std::make_shared<std::vector<uint8_t>>();
+    ws->getTaskRegistry().runAsync(
+      "ReadFile",
+      "Reading " + fileName,
+      [filePath, loadedBytes]() { *loadedBytes = FileReader::readBytes(filePath); },
+      [db, assetName, assetType, loadedBytes]()
+      {
+          if (loadedBytes->empty())
+          {
+              return;
+          }
+          Polyglot::Node command = {
+              {      "type",                         "LoadAsset" },
+              {   "version",                                   1 },
+              { "assetGuid", CADacomb::GUID::random().toString() },
+              {      "name",                           assetName },
+              {    "source",                        *loadedBytes },
+              { "assetType",                           assetType }
+          };
+          db->executeAsync(command);
+      });
 }
 
 #ifdef ISTESTPROJECT

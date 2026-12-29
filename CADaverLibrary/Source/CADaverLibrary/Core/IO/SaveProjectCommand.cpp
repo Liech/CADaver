@@ -59,6 +59,7 @@ Polyglot::Node SaveProjectCommand::execute(Database& database)
 #ifdef ISTESTPROJECT
 #include "CADacomb/Core/Util/GUID.h"
 #include "Core/Execution/GatedDatabase.h"
+#include "Core/Utility/IOValueGrabber.h"
 
 #include <catch2/catch_test_macros.hpp>
 #include <filesystem>
@@ -84,11 +85,14 @@ TEST_CASE("SaveProjectCommand/SaveAndLoadRoundTrip")
     REQUIRE(saveRes["type"].asString() == "SaveProject");
     REQUIRE(std::filesystem::exists(tempFile));
 
+    const std::vector<uint8_t> archiveBytes = IOValueGrabber::grabBytes(Polyglot::Node(tempFile.string()));
+    REQUIRE_FALSE(archiveBytes.empty());
+
     GatedDatabase  loadedDb;
     Polyglot::Node loadRes = loadedDb.execute({
-      {    "type",     "LoadProject" },
-      { "version",                 1 },
-      {  "source", tempFile.string() }
+      {    "type", "LoadProject" },
+      { "version",             1 },
+      {  "source",  archiveBytes }
     });
     REQUIRE(loadRes["type"].asString() == "LoadProject");
     REQUIRE(loadedDb
@@ -99,9 +103,9 @@ TEST_CASE("SaveProjectCommand/SaveAndLoadRoundTrip")
               .asInt() == 1);
 
     Polyglot::Node secondLoadRes = loadedDb.execute({
-      {    "type",     "LoadProject" },
-      { "version",                 1 },
-      {  "source", tempFile.string() }
+      {    "type", "LoadProject" },
+      { "version",             1 },
+      {  "source",  archiveBytes }
     });
     REQUIRE(secondLoadRes["type"].asString() == "LoadProject");
     REQUIRE(loadedDb

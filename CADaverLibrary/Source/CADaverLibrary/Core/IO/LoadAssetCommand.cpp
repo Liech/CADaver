@@ -29,15 +29,15 @@ std::string LoadAssetCommand::getDescription() const
 {
     return "Command: LoadAsset\n"
            "Version: 1\n"
-           "Purpose: Loads a CAD (STEP), Triangulation (STL), or Voxel (SVO) asset from a source callback or file path into the project.\n\n"
+           "Purpose: Loads a CAD (STEP), Triangulation (STL), or Voxel (SVO) asset from binary bytes into the project.\n\n"
            "Input Syntax (JSON):\n"
            "{\n"
            "  \"type\": \"LoadAsset\",\n"
            "  \"version\": 1,\n"
            "  \"assetGuid\": \"<string>\",\n"
            "  \"name\": \"<string>\",\n"
-           "  \"assetType\": \"Cad\" | \"Triangulation\" | \"Voxel\" (optional if inferrable from file extension),\n"
-           "  \"source\": <callback or string>\n"
+           "  \"assetType\": \"Cad\" | \"Triangulation\" | \"Voxel1Bit\" | \"Voxel8Bit\" | \"Vox\" | \"Image\" | \"Svg\",\n"
+           "  \"source\": <binary bytes>\n"
            "}\n\n"
            "Output Syntax (JSON):\n"
            "{\n"
@@ -58,7 +58,7 @@ void LoadAssetCommand::setInput(const Polyglot::Node& node)
 {
     assetGuid = CADacomb::GUID(node["assetGuid"].asString());
     name      = node["name"].asString();
-    source    = node["source"];
+    source    = Polyglot::Node(node["source"].asBinary());
     assetType = node["assetType"].asString();
 }
 
@@ -201,7 +201,7 @@ TEST_CASE("LoadAssetCommand/TypeAndVersion")
       { "assetGuid", CADacomb::GUID::random().toString() },
       {      "name",                              "Mesh" },
       { "assetType",                     "Triangulation" },
-      {    "source",                          "mesh.stl" }
+      {    "source",              std::vector<uint8_t>{} }
     }));
     CHECK(cmd.getType() == "LoadAsset");
     CHECK(cmd.getVersion() == 1);

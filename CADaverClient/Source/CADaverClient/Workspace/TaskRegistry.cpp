@@ -3,10 +3,90 @@
 #include "CADacomb/Core/Util/ProgressBar.h"
 
 #include <algorithm>
+#include <thread>
 
 TaskRegistry::TaskRegistry() {}
 
-TaskRegistry::~TaskRegistry() {}
+TaskRegistry::~TaskRegistry()
+{
+    std::vector<CADacomb::GUID> toCancel;
+    {
+        std::lock_guard<std::mutex> lock(tasksMutex);
+        toCancel.reserve(tasks.size());
+        for (const ActiveTaskInfo& info : tasks)
+        {
+            toCancel.push_back(info.taskGuid);
+        }
+    }
+
+    for (const CADacomb::GUID& taskGuid : toCancel)
+    {
+        CADacomb::ProgressBar::cancel(taskGuid);
+    }
+
+    std::unique_lock<std::mutex> lock(tasksMutex);
+    workerCv.wait(lock, [this]() { return activeWorkerCount == 0; });
+}
+
+void TaskRegistry::setDispatchCallback(std::function<void(std::function<void()>)> callback)
+{
+    std::lock_guard<std::mutex> lock(tasksMutex);
+    dispatchCallback = std::move(callback);
+}
+
+CADacomb::GUID TaskRegistry::runAsync(const std::string& operationName, const std::string& displayName, std::function<void()> work, std::function<void()> onComplete)
+{
+    CADacomb::GUID                             taskGuid = CADacomb::GUID::random();
+    std::function<void(std::function<void()>)> dispatcher;
+    {
+        std::lock_guard<std::mutex> lock(tasksMutex);
+        ActiveTaskInfo              info;
+        info.taskGuid      = taskGuid;
+        info.operationName = operationName;
+        info.displayName   = displayName;
+        tasks.push_back(std::move(info));
+        dispatcher = dispatchCallback;
+        activeWorkerCount++;
+    }
+
+    std::thread worker(
+      [this, taskGuid, work = std::move(work), onComplete = std::move(onComplete), dispatcher = std::move(dispatcher)]()
+      {
+          CADacomb::ProgressBar::setThreadGuid(taskGuid);
+          if (work)
+          {
+              work();
+          }
+          CADacomb::ProgressBar::setThreadGuid(CADacomb::GUID());
+
+          std::function<void()> completion = [this, taskGuid, onComplete]()
+          {
+              unregisterTask(taskGuid);
+              if (onComplete)
+              {
+                  onComplete();
+              }
+          };
+
+          if (dispatcher)
+          {
+              dispatcher(std::move(completion));
+          }
+          else
+          {
+              completion();
+          }
+
+          {
+              std::lock_guard<std::mutex> lock(tasksMutex);
+              activeWorkerCount--;
+              workerCv.notify_all();
+          }
+      });
+    worker.detach();
+
+    return taskGuid;
+}
 
 void TaskRegistry::registerTask(const CADacomb::GUID& taskGuid, const std::string& operationName, const std::string& displayName, const std::vector<CADacomb::GUID>& assetGuids)
 {
@@ -87,6 +167,7 @@ void TaskRegistry::cancel(const CADacomb::GUID& taskGuid) const
 
 #ifdef ISTESTPROJECT
 #include <catch2/catch_test_macros.hpp>
+#include <future>
 
 TEST_CASE("TaskRegistry/RegisterFindAndUnregister")
 {
@@ -111,5 +192,28 @@ TEST_CASE("TaskRegistry/RegisterFindAndUnregister")
     registry.unregisterTask(taskId);
     CHECK(registry.getActiveTasks().empty());
     CHECK_FALSE(registry.findTask(taskId, found));
+}
+
+TEST_CASE("TaskRegistry/RunAsyncExecutesWithProgressAndUnregisters")
+{
+    TaskRegistry      registry;
+    std::promise<int> donePromise;
+    std::future<int>  doneFuture = donePromise.get_future();
+
+    int computed = 0;
+    registry.runAsync(
+      "TestWork",
+      "Test Async Work",
+      [&computed]()
+      {
+          CADacomb::ProgressBar bar(2u, "Working");
+          bar.addProgress(1u);
+          computed = 42;
+          bar.addProgress(1u);
+      },
+      [&donePromise, &computed]() { donePromise.set_value(computed); });
+
+    REQUIRE(doneFuture.get() == 42);
+    CHECK(registry.getActiveTasks().empty());
 }
 #endif

@@ -50,19 +50,16 @@ assert saved_data is not None and len(saved_data) > 0, "Callback did not receive
 res = cadaver({"type": "ClearProject", "version": 1})
 assert res.get("type") == "ClearProject"
 
-# 5. Load SVO using source callback returning binary data
-def load_source(*args):
-    return saved_data
-
+# 5. Load SVO using binary data directly
 cb_load_res = cadaver({
     "type": "LoadAsset",
     "version": 1,
     "assetGuid": str(uuid.uuid4()),
     "name": "CallbackSvo",
     "assetType": "Voxel1Bit",
-    "source": load_source
+    "source": saved_data
 })
-assert cb_load_res.get("type") == "LoadAsset", f"LoadAsset with callback failed: {cb_load_res}"
+assert cb_load_res.get("type") == "LoadAsset", f"LoadAsset with binary data failed: {cb_load_res}"
 cb_asset_guid = cb_load_res.get("assetGuid")
 assert cb_asset_guid, "Missing assetGuid from callback load"
 
@@ -81,15 +78,18 @@ assert os.path.getsize(temp_out_path) > 0, "Destination file is empty"
 res = cadaver({"type": "ClearProject", "version": 1})
 assert res.get("type") == "ClearProject"
 
+with open(temp_out_path, "rb") as f:
+    svo_bytes = f.read()
+
 file_load_res = cadaver({
     "type": "LoadAsset",
     "version": 1,
     "assetGuid": str(uuid.uuid4()),
     "name": "FileSvo",
-    "assetType": "",
-    "source": temp_out_path
+    "assetType": "Voxel1Bit",
+    "source": svo_bytes
 })
-assert file_load_res.get("type") == "LoadAsset", f"LoadAsset with filepath failed: {file_load_res}"
+assert file_load_res.get("type") == "LoadAsset", f"LoadAsset with file bytes failed: {file_load_res}"
 assert file_load_res.get("assetGuid"), "Missing assetGuid from file load"
 
 # 8. Clean up

@@ -21,12 +21,12 @@ std::string LoadProjectCommand::getDescription() const
 {
     return "Command: LoadProject\n"
            "Version: 1\n"
-           "Purpose: Loads the full project state (assets, scene graph, selection, and time) from a .zip.cadaver archive.\n\n"
+           "Purpose: Loads the full project state (assets, scene graph, and time) from binary .zip.cadaver archive bytes.\n\n"
            "Input Syntax (JSON):\n"
            "{\n"
            "  \"type\": \"LoadProject\",\n"
            "  \"version\": 1,\n"
-           "  \"source\": <callback or file path string>\n"
+           "  \"source\": <binary bytes>\n"
            "}\n\n"
            "Output Syntax (JSON):\n"
            "{\n"
@@ -42,7 +42,7 @@ bool LoadProjectCommand::isReadOnly() const
 
 void LoadProjectCommand::setInput(const Polyglot::Node& node)
 {
-    source = node["source"];
+    source = Polyglot::Node(node["source"].asBinary());
 }
 
 Polyglot::Node LoadProjectCommand::execute(Database& database)
@@ -61,14 +61,21 @@ Polyglot::Node LoadProjectCommand::execute(Database& database)
 
 #include <catch2/catch_test_macros.hpp>
 
-TEST_CASE("LoadProjectCommand/MissingSourceReturnsError")
+TEST_CASE("LoadProjectCommand/MissingOrNonBinarySourceReturnsError")
 {
     GatedDatabase  db;
-    Polyglot::Node res = db.execute({
+    Polyglot::Node emptyRes = db.execute({
+      {    "type",          "LoadProject" },
+      { "version",                      1 },
+      {  "source", std::vector<uint8_t>{} }
+    });
+    CHECK(emptyRes["type"].asString() == "Error");
+
+    Polyglot::Node pathRes = db.execute({
       {    "type",                  "LoadProject" },
       { "version",                              1 },
       {  "source", "nonexistent_file.zip.cadaver" }
     });
-    CHECK(res["type"].asString() == "Error");
+    CHECK(pathRes["type"].asString() == "Error");
 }
 #endif

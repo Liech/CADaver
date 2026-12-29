@@ -1,10 +1,18 @@
 ﻿#include "UIElement/Menu/File/LoadProjectMenuEntry.h"
 
+#include "CADaverClient/Execution/UndoStack.h"
+#include "CADaverClient/IO/FileReader.h"
+#include "CADaverClient/Workspace/TaskRegistry.h"
+#include "CADaverClient/Workspace/Workspace.h"
 #include "Component/LoadFileDialog.h"
 #include "Core/Execution/GatedDatabase.h"
-#include "CADaverClient/Execution/UndoStack.h"
 #include "Windows/App/Project/TaskNotificationModal.h"
 #include "Windows/Windows.h"
+
+#include <cstdint>
+#include <filesystem>
+#include <memory>
+#include <vector>
 
 LoadProjectMenuEntry::LoadProjectMenuEntry(GatedDatabase& gatedDatabase, UndoStack& undoStack, Windows& windows)
   : MenuEntry("Load Project...", "File/LoadProject", "", gatedDatabase, undoStack, windows)
@@ -40,30 +48,53 @@ void LoadProjectMenuEntry::click()
         return;
     }
 
-    Polyglot::Node command = {
-        {    "type", "LoadProject" },
-        { "version",             1 },
-        {  "source",      filePath }
-    };
-    Polyglot::Node result = gatedDatabase.execute(command);
-    if (result["type"].asString() == "LoadProject")
+    Workspace* ws = windows.getWorkspace();
+    if (!ws)
     {
-        undoStack.clear();
+        return;
     }
-    else if (result["type"].asString() == "Error")
-    {
-        windows.open("TaskNotification");
-        auto modal = std::dynamic_pointer_cast<TaskNotificationModal>(windows.get("TaskNotification"));
-        if (modal)
-        {
-            modal->setMessage("Operation 'LoadProject' failed: " + result["message"].asString());
-        }
-    }
+
+    std::string                           fileName    = std::filesystem::path(filePath).filename().string();
+    GatedDatabase*                        db          = &gatedDatabase;
+    UndoStack*                            undo        = &undoStack;
+    Windows*                              win         = &windows;
+    std::shared_ptr<std::vector<uint8_t>> loadedBytes = std::make_shared<std::vector<uint8_t>>();
+
+    ws->getTaskRegistry().runAsync(
+      "ReadFile",
+      "Reading " + fileName,
+      [filePath, loadedBytes]() { *loadedBytes = FileReader::readBytes(filePath); },
+      [db, undo, win, loadedBytes]()
+      {
+          if (loadedBytes->empty())
+          {
+              return;
+          }
+          Polyglot::Node command = {
+              {    "type", "LoadProject" },
+              { "version",             1 },
+              {  "source",  *loadedBytes }
+          };
+          Polyglot::Node result = db->execute(command);
+          if (result["type"].asString() == "LoadProject")
+          {
+              undo->clear();
+          }
+          else if (result["type"].asString() == "Error")
+          {
+              win->open("TaskNotification");
+              auto modal = std::dynamic_pointer_cast<TaskNotificationModal>(win->get("TaskNotification"));
+              if (modal)
+              {
+                  modal->setMessage("Operation 'LoadProject' failed: " + result["message"].asString());
+              }
+          }
+      });
 }
 
 #ifdef ISTESTPROJECT
-#include "Core/Execution/GatedDatabase.h"
 #include "CADaverClient/Execution/UndoStack.h"
+#include "Core/Execution/GatedDatabase.h"
 #include "Windows/Windows.h"
 
 #include <catch2/catch_test_macros.hpp>

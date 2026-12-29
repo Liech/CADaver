@@ -74,6 +74,19 @@ Polyglot::Node LocalSequencer::submitAndExecute(const Polyglot::Node& command)
     return gatedDatabase.execute(sequenced.command);
 }
 
+void LocalSequencer::wait()
+{
+    if (waitCallback)
+    {
+        waitCallback();
+    }
+}
+
+void LocalSequencer::setWaitCallback(std::function<void()> callback)
+{
+    waitCallback = std::move(callback);
+}
+
 void LocalSequencer::setCommandObserver(std::function<void(const SequencedCommand&)> observer)
 {
     commandObserver = std::move(observer);
@@ -200,5 +213,28 @@ TEST_CASE("LocalSequencer/ObserverAndReplayProduceIdenticalState")
     {
         CHECK(dupA->getPorts()[i]->getId() == dupB->getPorts()[i]->getId());
     }
+}
+
+#include "CADaverClient/Execution/FrameCommandQueue.h"
+
+TEST_CASE("LocalSequencer/WaitDrainsQueuedCommandsViaCallback")
+{
+    GatedDatabase     db;
+    FrameCommandQueue queue;
+    LocalSequencer    sequencer(db);
+    sequencer.setWaitCallback([&queue, &sequencer]() { queue.process(sequencer); });
+
+    queue.enqueue({
+      {      "type",                      "GenerateCube" },
+      {   "version",                                   1 },
+      { "assetGuid", CADacomb::GUID::random().toString() },
+      { "assetName",                        "WaitedCube" }
+    });
+    REQUIRE(queue.getPendingCount() == 1u);
+
+    sequencer.wait();
+    CHECK(queue.isEmpty());
+    std::unique_ptr<ProjectReadView> view = db.getReadView();
+    CHECK(view->getProject().getAssetCount() == 1u);
 }
 #endif

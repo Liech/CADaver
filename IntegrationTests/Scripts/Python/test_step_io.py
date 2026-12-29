@@ -11,16 +11,19 @@ temp_out_path = os.path.abspath("temp_python_step_test.step")
 res = cadaver({"type": "ClearProject", "version": 1})
 assert res.get("type") == "ClearProject", f"ClearProject failed: {res}"
 
-# 2. Load STEP with filepath fallback in source
+# 2. Load STEP from binary bytes read locally
+with open(step_path, "rb") as f:
+    step_bytes = f.read()
+
 load_res = cadaver({
     "type": "LoadAsset",
     "version": 1,
     "assetGuid": str(uuid.uuid4()),
     "name": "FileStep",
-    "assetType": "",
-    "source": step_path
+    "assetType": "Cad",
+    "source": step_bytes
 })
-assert load_res.get("type") == "LoadAsset", f"LoadAsset with filepath failed: {load_res}"
+assert load_res.get("type") == "LoadAsset", f"LoadAsset with binary bytes failed: {load_res}"
 asset_guid = load_res.get("assetGuid")
 assert asset_guid, "Missing assetGuid"
 
@@ -43,19 +46,16 @@ assert saved_data is not None and len(saved_data) > 0, "Callback did not receive
 res = cadaver({"type": "ClearProject", "version": 1})
 assert res.get("type") == "ClearProject"
 
-# 5. Load STEP using source callback returning binary data
-def load_source(*args):
-    return saved_data
-
+# 5. Load STEP using binary data directly
 cb_load_res = cadaver({
     "type": "LoadAsset",
     "version": 1,
     "assetGuid": str(uuid.uuid4()),
     "name": "CallbackStep",
     "assetType": "Cad",
-    "source": load_source
+    "source": saved_data
 })
-assert cb_load_res.get("type") == "LoadAsset", f"LoadAsset with callback failed: {cb_load_res}"
+assert cb_load_res.get("type") == "LoadAsset", f"LoadAsset with binary data failed: {cb_load_res}"
 cb_asset_guid = cb_load_res.get("assetGuid")
 assert cb_asset_guid, "Missing assetGuid from callback load"
 
@@ -74,15 +74,18 @@ assert os.path.getsize(temp_out_path) > 0, "Destination file is empty"
 res = cadaver({"type": "ClearProject", "version": 1})
 assert res.get("type") == "ClearProject"
 
+with open(temp_out_path, "rb") as f:
+    saved_file_bytes = f.read()
+
 file_load_res = cadaver({
     "type": "LoadAsset",
     "version": 1,
     "assetGuid": str(uuid.uuid4()),
     "name": "SavedFileStep",
-    "assetType": "",
-    "source": temp_out_path
+    "assetType": "Cad",
+    "source": saved_file_bytes
 })
-assert file_load_res.get("type") == "LoadAsset", f"LoadAsset with saved file failed: {file_load_res}"
+assert file_load_res.get("type") == "LoadAsset", f"LoadAsset with saved file bytes failed: {file_load_res}"
 
 # 8. Clean up
 if os.path.exists(temp_out_path):

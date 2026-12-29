@@ -21,8 +21,10 @@ class LocalSequencer : public CommandSequencer
     virtual uint64_t              getLastSequenceNumber() const override;
     virtual SequencedCommand      submit(const Polyglot::Node& command) override;
     virtual Polyglot::Node        submitAndExecute(const Polyglot::Node& command) override;
+    virtual void                  wait() override;
     virtual void                  setCommandObserver(std::function<void(const SequencedCommand&)> observer) override;
 
+    void           setWaitCallback(std::function<void()> callback);
     Polyglot::Node executeSequenced(const SequencedCommand& sequenced);
 
   private:
@@ -31,4 +33,5 @@ class LocalSequencer : public CommandSequencer
     CADacomb::Random                             seedGenerator;
     uint64_t                                     nextSequenceNumber = 1;
     std::function<void(const SequencedCommand&)> commandObserver;
+    std::function<void()>                        waitCallback;
 };

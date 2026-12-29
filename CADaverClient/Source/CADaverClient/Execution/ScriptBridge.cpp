@@ -1,5 +1,6 @@
 ﻿#include "CADaverClient/Execution/ScriptBridge.h"
 
+#include "CADaverClient/IO/FileReader.h"
 #include "Core/Execution/GatedDatabase.h"
 #include "Polyglot/Engine.h"
 #include "Polyglot/Node.h"
@@ -24,6 +25,9 @@ void ScriptBridge::bind(Polyglot::Engine& engine, GatedDatabase& gatedDatabase)
     };
 
     engine.setVar("cadaver", cadaverCallback);
+
+    std::function<Polyglot::Node(const Polyglot::Node&)> readFileCallback = [](const Polyglot::Node& input) -> Polyglot::Node { return Polyglot::Node(FileReader::readBytes(input.asString())); };
+    engine.setVar("readFile", readFileCallback);
 }
 
 void ScriptBridge::execute(Polyglot::Engine& engine, GatedDatabase& gatedDatabase, const std::string& script)
@@ -93,5 +97,20 @@ TEST_CASE("ScriptBridge/ExecuteErrorThrowsPython")
 
     bridge.bind(engine, gatedDatabase);
     CHECK_THROWS(engine.executeString("cadaver({\"type\": \"NonExistentCommand\", \"version\": 1})"));
+}
+
+TEST_CASE("ScriptBridge/ZeroArgFunctionCallsWorkInLuaAndPython")
+{
+    std::function<Polyglot::Node(const Polyglot::Node&)> getValue = [](const Polyglot::Node&) -> Polyglot::Node { return Polyglot::Node(static_cast<int64_t>(42)); };
+
+    Polyglot::Lua::LuaEngine luaEngine;
+    luaEngine.setVar("getValue", getValue);
+    luaEngine.executeString("res = getValue()");
+    CHECK(luaEngine.getVar("res").asInt64() == 42);
+
+    Polyglot::Python::PythonEngine pythonEngine;
+    pythonEngine.setVar("getValue", getValue);
+    pythonEngine.executeString("res = getValue()");
+    CHECK(pythonEngine.getVar("res").asInt64() == 42);
 }
 #endif

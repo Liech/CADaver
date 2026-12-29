@@ -9,16 +9,16 @@ local temp_out_path = "temp_lua_step_test.step"
 local res = cadaver({type = "ClearProject", version = 1})
 assert(res.type == "ClearProject", "ClearProject failed in Lua")
 
--- 2. Load STEP with filepath fallback in source
+-- 2. Load STEP from binary bytes read locally via readFile
 local load_res = cadaver({
     type = "LoadAsset",
     version = 1,
     assetGuid = "11111111-1111-4111-8111-111111111115",
     name = "LuaFileStep",
-    assetType = "",
-    source = step_path
+    assetType = "Cad",
+    source = readFile(step_path)
 })
-assert(load_res.type == "LoadAsset", "LoadAsset with filepath failed in Lua")
+assert(load_res.type == "LoadAsset", "LoadAsset with binary bytes failed in Lua")
 local asset_guid = load_res.assetGuid
 assert(asset_guid ~= nil, "Missing assetGuid")
 
@@ -42,20 +42,16 @@ assert(#saved_buf > 0, "Received buffer is empty")
 res = cadaver({type = "ClearProject", version = 1})
 assert(res.type == "ClearProject")
 
--- 5. Load STEP using source callback returning buffer
-local function load_source()
-    return saved_buf
-end
-
+-- 5. Load STEP using binary buffer
 local cb_load_res = cadaver({
     type = "LoadAsset",
     version = 1,
     assetGuid = "11111111-1111-4111-8111-111111111116",
     name = "LuaCallbackStep",
     assetType = "Cad",
-    source = load_source
+    source = saved_buf
 })
-assert(cb_load_res.type == "LoadAsset", "LoadAsset with callback failed in Lua")
+assert(cb_load_res.type == "LoadAsset", "LoadAsset with binary buffer failed in Lua")
 local cb_asset_guid = cb_load_res.assetGuid
 assert(cb_asset_guid ~= nil, "Missing cb_asset_guid")
 
@@ -77,10 +73,10 @@ local file_load_res = cadaver({
     version = 1,
     assetGuid = "11111111-1111-4111-8111-111111111117",
     name = "LuaSavedFileStep",
-    assetType = "",
-    source = temp_out_path
+    assetType = "Cad",
+    source = readFile(temp_out_path)
 })
-assert(file_load_res.type == "LoadAsset", "LoadAsset with saved file failed in Lua")
+assert(file_load_res.type == "LoadAsset", "LoadAsset with saved file bytes failed in Lua")
 
 -- 8. Clean up
 os.remove(temp_out_path)
