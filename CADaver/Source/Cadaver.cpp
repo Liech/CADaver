@@ -185,6 +185,7 @@ void Cadaver::prepare()
           }
       });
 
+    windows.setClient(client);
     windows.setInput(gatedDatabase, defer);
     windows.setCommandQueue(client.getCommandQueue());
     windows.setWorkspace(client.getWorkspace());

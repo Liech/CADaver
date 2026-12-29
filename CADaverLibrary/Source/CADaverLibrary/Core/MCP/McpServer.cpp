@@ -1,12 +1,22 @@
 ﻿#include "Core/MCP/McpServer.h"
 
+#include "Core/Database/Project.h"
 #include "Core/Execution/Command.h"
 #include "Core/Execution/CommandFactory.h"
 #include "Core/Execution/GatedDatabase.h"
+#include "Core/Execution/ProjectReadView.h"
+#include "Polyglot/Engine.h"
+#include "Polyglot/Lua/LuaEngine.h"
 #include "Polyglot/Node.h"
+#include "Polyglot/Python/PythonEngine.h"
+#include "Workspace/Search/Documentation/DocumentationLookup.h"
 
+#include <functional>
 #include <iostream>
+#include <map>
+#include <memory>
 #include <sstream>
+#include <stdexcept>
 
 McpServer::McpServer(GatedDatabase& database)
   : gatedDatabase(database)
@@ -18,6 +28,16 @@ McpServer::~McpServer() {}
 void McpServer::setCommandExecutor(std::function<nlohmann::json(const nlohmann::json&)> executor)
 {
     commandExecutor = std::move(executor);
+}
+
+void McpServer::setInspectExecutor(std::function<nlohmann::json(const nlohmann::json&)> executor)
+{
+    inspectExecutor = std::move(executor);
+}
+
+void McpServer::setScriptExecutor(std::function<nlohmann::json(const std::string&, const std::string&)> executor)
+{
+    scriptExecutor = std::move(executor);
 }
 
 std::string McpServer::handleMessage(const std::string& rawJsonRpc)
@@ -152,10 +172,27 @@ nlohmann::json McpServer::handleToolsList(const nlohmann::json& request)
        { "required", { "category", "name" } } }                                                        }
     });
 
+    tools.push_back({
+      {        "name",                                                                                                                              "cadaver_inspect" },
+      { "description",                                                         "Inspect the current project or a specific asset via the read-only toAPI() interface." },
+      { "inputSchema", { { "type", "object" }, { "properties", { { "assetGuid", { { "type", "string" }, { "description", "Optional asset GUID to inspect" } } } } } } }
+    });
+
+    tools.push_back({
+      {        "name",                                                                                                                                     "cadaver_run_script"                      },
+      { "description", "Execute a Python or Lua script with cadaver.execute, cadaver.project, cadaver.workspace, cadaver.preferences, cadaver.selection, cadaver.taskRegistry, and cadaver.readFile." },
+      { "inputSchema",
+       { { "type", "object" },
+       { "properties",
+       { { "language", { { "type", "string" }, { "enum", { "python", "lua" } } } },
+       { "script", { { "type", "string" }, { "description", "Script source code. Assign variable 'result' to return JSON data." } } } } },
+       { "required", { "language", "script" } } }                                                                                                                                                    }
+    });
+
     const auto allCommands = gatedDatabase.getCommandFactory().getAllCommands();
     for (const auto& cmd : allCommands)
     {
-        if (!cmd)
+        if (!cmd || cmd->isReadOnly())
         {
             continue;
         }
@@ -190,7 +227,7 @@ nlohmann::json McpServer::handleToolsCall(const nlohmann::json& request)
         const auto     allCommands  = gatedDatabase.getCommandFactory().getAllCommands();
         for (const auto& cmd : allCommands)
         {
-            if (cmd)
+            if (cmd && !cmd->isReadOnly())
             {
                 commandsList.push_back({
                   {        "type",        cmd->getType() },
@@ -207,6 +244,74 @@ nlohmann::json McpServer::handleToolsCall(const nlohmann::json& request)
         return createSuccessResponse(request["id"], callResult);
     }
 
+    if (toolName == "cadaver_get_documentation")
+    {
+        const std::string                category = args.value("category", "Command");
+        const std::string                name     = args.value("name", "");
+        std::string                      content;
+        std::string                      error;
+        std::unique_ptr<ProjectReadView> readView   = gatedDatabase.getReadView();
+        const bool                       ok         = readView && DocumentationLookup::lookup(readView->getProject(), category, name, content, error);
+        nlohmann::json                   callResult = {
+            { "content", { { { "type", "text" }, { "text", ok ? content : error } } } },
+            { "isError",                                                          !ok }
+        };
+        return createSuccessResponse(request["id"], callResult);
+    }
+
+    if (toolName == "cadaver_inspect")
+    {
+        try
+        {
+            nlohmann::json inspectResult = executeInspect(args);
+            nlohmann::json callResult    = {
+                { "content", { { { "type", "text" }, { "text", inspectResult.dump(2) } } } },
+                { "isError",                                                         false }
+            };
+            return createSuccessResponse(request["id"], callResult);
+        }
+        catch (const std::exception& exception)
+        {
+            nlohmann::json callResult = {
+                { "content", { { { "type", "text" }, { "text", exception.what() } } } },
+                { "isError",                                                     true }
+            };
+            return createSuccessResponse(request["id"], callResult);
+        }
+    }
+
+    if (toolName == "cadaver_run_script")
+    {
+        const std::string language = args.value("language", "");
+        const std::string script   = args.value("script", "");
+        if ((language != "python" && language != "lua") || script.empty())
+        {
+            nlohmann::json callResult = {
+                { "content", { { { "type", "text" }, { "text", "Parameters 'language' ('python' or 'lua') and non-empty 'script' are required." } } } },
+                { "isError",                                                                                                                     true }
+            };
+            return createSuccessResponse(request["id"], callResult);
+        }
+
+        try
+        {
+            nlohmann::json scriptResult = executeScript(language, script);
+            nlohmann::json callResult   = {
+                { "content", { { { "type", "text" }, { "text", scriptResult.dump(2) } } } },
+                { "isError",                                                        false }
+            };
+            return createSuccessResponse(request["id"], callResult);
+        }
+        catch (const std::exception& exception)
+        {
+            nlohmann::json callResult = {
+                { "content", { { { "type", "text" }, { "text", exception.what() } } } },
+                { "isError",                                                     true }
+            };
+            return createSuccessResponse(request["id"], callResult);
+        }
+    }
+
     nlohmann::json cmdPayload;
     if (toolName == "cadaver_execute_command")
     {
@@ -218,15 +323,6 @@ nlohmann::json McpServer::handleToolsCall(const nlohmann::json& request)
         {
             cmdPayload = args;
         }
-    }
-    else if (toolName == "cadaver_get_documentation")
-    {
-        cmdPayload = {
-            { "type", "GetDocumentation" },
-            { "version", 1 },
-            { "category", args.value("category", "Command") },
-            { "name", args.value("name", "") }
-        };
     }
     else
     {
@@ -260,6 +356,86 @@ nlohmann::json McpServer::executeJsonCommand(const nlohmann::json& command)
     Polyglot::Node inputNode(command);
     Polyglot::Node resultNode = gatedDatabase.execute(inputNode);
     return resultNode.toJson();
+}
+
+nlohmann::json McpServer::executeInspect(const nlohmann::json& args)
+{
+    if (inspectExecutor)
+    {
+        return inspectExecutor(args);
+    }
+
+    std::unique_ptr<ProjectReadView> readView = gatedDatabase.getReadView();
+    if (!readView)
+    {
+        throw std::runtime_error("Project read view is not available.");
+    }
+
+    Polyglot::Node projectApi = readView->getProject().toAPI();
+    if (args.contains("assetGuid") && args["assetGuid"].is_string())
+    {
+        const std::string assetGuid = args["assetGuid"].get<std::string>();
+        if (!assetGuid.empty())
+        {
+            Polyglot::Node assetInput({
+              { "assetGuid", assetGuid }
+            });
+            return projectApi["getAsset"].asFunction()(assetInput).toJson();
+        }
+    }
+
+    return projectApi["inspect"].asFunction()(Polyglot::Node()).toJson();
+}
+
+nlohmann::json McpServer::executeScript(const std::string& language, const std::string& script)
+{
+    if (scriptExecutor)
+    {
+        return scriptExecutor(language, script);
+    }
+
+    std::unique_ptr<Polyglot::Engine> engine;
+    if (language == "python")
+    {
+        engine = std::make_unique<Polyglot::Python::PythonEngine>();
+    }
+    else
+    {
+        engine = std::make_unique<Polyglot::Lua::LuaEngine>();
+    }
+
+    std::function<Polyglot::Node(const Polyglot::Node&)> executeCallback = [this](const Polyglot::Node& input) -> Polyglot::Node
+    {
+        Polyglot::Node result = gatedDatabase.execute(input);
+        if (result.isMap() && result.contains("type") && result["type"].isString() && result["type"].asString() == "Error")
+        {
+            throw std::runtime_error(result["message"].asString());
+        }
+        return Polyglot::Node();
+    };
+
+    std::map<std::string, Polyglot::Node> root;
+    root["execute"] = executeCallback;
+    {
+        std::unique_ptr<ProjectReadView> readView = gatedDatabase.getReadView();
+        root["project"]                           = readView->getProject().toAPI();
+    }
+    engine->setVar("cadaver", Polyglot::Node(root));
+    engine->executeString(script);
+
+    nlohmann::json resultJson = nlohmann::json::object();
+    try
+    {
+        Polyglot::Node resultNode = engine->getVar("result");
+        if (!resultNode.isNull())
+        {
+            resultJson = resultNode.toJson();
+        }
+    }
+    catch (const std::exception&)
+    {
+    }
+    return resultJson;
 }
 
 nlohmann::json McpServer::createErrorResponse(const nlohmann::json& id, int code, const std::string& message) const
@@ -333,18 +509,81 @@ TEST_CASE("McpServer/ToolsListContainsCommands")
     nlohmann::json json = nlohmann::json::parse(response);
     CHECK(json["result"].contains("tools"));
     const auto& tools = json["result"]["tools"];
-    CHECK(tools.size() >= 3);
+    CHECK(tools.size() >= 5);
 
-    bool foundClearProject = false;
+    bool foundClearProject  = false;
+    bool foundInspect       = false;
+    bool foundRunScript     = false;
+    bool foundGetAssetCount = false;
     for (const auto& tool : tools)
     {
-        if (tool["name"] == "ClearProject")
+        const std::string name = tool["name"].get<std::string>();
+        if (name == "ClearProject")
         {
             foundClearProject = true;
-            break;
+        }
+        else if (name == "cadaver_inspect")
+        {
+            foundInspect = true;
+        }
+        else if (name == "cadaver_run_script")
+        {
+            foundRunScript = true;
+        }
+        else if (name == "GetAssetCount")
+        {
+            foundGetAssetCount = true;
         }
     }
     CHECK(foundClearProject);
+    CHECK(foundInspect);
+    CHECK(foundRunScript);
+    CHECK_FALSE(foundGetAssetCount);
+}
+
+TEST_CASE("McpServer/ToolsCallInspect")
+{
+    GatedDatabase database;
+    McpServer     server(database);
+
+    const std::string guid = "11111111-1111-4111-8111-111111111201";
+    database.execute(Polyglot::Node({
+      {      "type", "GenerateCube" },
+      {   "version",              1 },
+      { "assetGuid",           guid },
+      { "assetName",      "McpCube" }
+    }));
+
+    std::string    projectReq = R"({"jsonrpc":"2.0","id":20,"method":"tools/call","params":{"name":"cadaver_inspect","arguments":{}}})";
+    nlohmann::json projResp   = nlohmann::json::parse(server.handleMessage(projectReq));
+    CHECK(projResp["result"]["isError"] == false);
+    nlohmann::json projData = nlohmann::json::parse(projResp["result"]["content"][0]["text"].get<std::string>());
+    CHECK(projData["assetCount"] == 1);
+
+    std::string    assetReq  = R"({"jsonrpc":"2.0","id":21,"method":"tools/call","params":{"name":"cadaver_inspect","arguments":{"assetGuid":"11111111-1111-4111-8111-111111111201"}}})";
+    nlohmann::json assetResp = nlohmann::json::parse(server.handleMessage(assetReq));
+    CHECK(assetResp["result"]["isError"] == false);
+    CHECK(assetResp["result"]["content"][0]["text"].get<std::string>().find("getName") != std::string::npos);
+}
+
+TEST_CASE("McpServer/ToolsCallRunScriptLuaAndPython")
+{
+    GatedDatabase database;
+    McpServer     server(database);
+
+    std::string luaReq =
+      R"({"jsonrpc":"2.0","id":22,"method":"tools/call","params":{"name":"cadaver_run_script","arguments":{"language":"lua","script":"cadaver.execute({type='GenerateCube',version=1,assetGuid='11111111-1111-4111-8111-111111111202',assetName='LuaMcpCube'})\nresult = {count = cadaver.project.getAssetCount()}"}}})";
+    nlohmann::json luaResp = nlohmann::json::parse(server.handleMessage(luaReq));
+    CHECK(luaResp["result"]["isError"] == false);
+    nlohmann::json luaData = nlohmann::json::parse(luaResp["result"]["content"][0]["text"].get<std::string>());
+    CHECK(luaData["count"] == 1);
+
+    std::string pyReq =
+      R"({"jsonrpc":"2.0","id":23,"method":"tools/call","params":{"name":"cadaver_run_script","arguments":{"language":"python","script":"result = {'count': cadaver['project']['getAssetCount']()}"}}})";
+    nlohmann::json pyResp = nlohmann::json::parse(server.handleMessage(pyReq));
+    CHECK(pyResp["result"]["isError"] == false);
+    nlohmann::json pyData = nlohmann::json::parse(pyResp["result"]["content"][0]["text"].get<std::string>());
+    CHECK(pyData["count"] == 1);
 }
 
 TEST_CASE("McpServer/ToolsCallClearProject")

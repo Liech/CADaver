@@ -9,15 +9,19 @@ namespace Polyglot
     class Node;
 }
 
-class GatedDatabase;
+class CadaverClient;
+class CommandSequencer;
 
-// Bridges synchronous database command execution to Polyglot engines.
+// Bridges command enqueueing and read-only toAPI() access to Polyglot engines under a single 'cadaver' root object.
 class ScriptBridge
 {
   public:
     ScriptBridge();
     virtual ~ScriptBridge();
 
-    void bind(Polyglot::Engine& engine, GatedDatabase& gatedDatabase);
-    void execute(Polyglot::Engine& engine, GatedDatabase& gatedDatabase, const std::string& script);
+    void bind(Polyglot::Engine& engine, CadaverClient& client);
+    void execute(Polyglot::Engine& engine, CadaverClient& client, const std::string& script);
+
+  private:
+    static Polyglot::Node wrapWithWait(const Polyglot::Node& node, CommandSequencer& sequencer);
 };

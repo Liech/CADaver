@@ -2,10 +2,15 @@
 
 #include "CADaverClient/CadaverClient.h"
 #include "CADaverClient/Execution/Defer.h"
+#include "CADaverClient/Execution/ScriptBridge.h"
 #include "Cadaver.h"
 #include "CommandLineArgs.h"
+#include "Core/Execution/ProjectReadView.h"
 #include "Core/MCP/McpServer.h"
+#include "Polyglot/Engine.h"
+#include "Polyglot/Lua/LuaEngine.h"
 #include "Polyglot/Node.h"
+#include "Polyglot/Python/PythonEngine.h"
 #include "Vulcant/Interface/VulcantDevice.h"
 #include "Vulcant/Interface/VulcantWindow.h"
 #include "Vulcant/VulcantV/VulcantVDevice.h"
@@ -83,6 +88,121 @@ int InteractiveMcpRunner::run(const CommandLineArgs& args)
           Polyglot::Node input(command);
           Polyglot::Node result = startupClient.getGatedDatabase().execute(input);
           return result.toJson();
+      });
+
+    mcpServer.setInspectExecutor(
+      [&activeApp, &startupInProgress, &startupClient](const nlohmann::json& args) -> nlohmann::json
+      {
+          while (startupInProgress.load() && activeApp.load() == nullptr)
+          {
+              std::this_thread::sleep_for(std::chrono::milliseconds(10));
+          }
+
+          auto runInspect = [&args](CadaverClient& targetClient) -> nlohmann::json
+          {
+              targetClient.getSequencer().wait();
+              std::unique_ptr<ProjectReadView> readView   = targetClient.getGatedDatabase().getReadView();
+              Polyglot::Node                   projectApi = readView->getProject().toAPI();
+              if (args.contains("assetGuid") && args["assetGuid"].is_string())
+              {
+                  const std::string assetGuid = args["assetGuid"].get<std::string>();
+                  if (!assetGuid.empty())
+                  {
+                      Polyglot::Node assetInput({
+                        { "assetGuid", assetGuid }
+                      });
+                      return projectApi["getAsset"].asFunction()(assetInput).toJson();
+                  }
+              }
+              return projectApi["inspect"].asFunction()(Polyglot::Node()).toJson();
+          };
+
+          if (activeApp.load() != nullptr)
+          {
+              Cadaver* app     = activeApp.load();
+              auto     promise = std::make_shared<std::promise<nlohmann::json>>();
+              auto     future  = promise->get_future();
+
+              app->getClient().getDefer().defer(
+                [app, runInspect, promise]()
+                {
+                    try
+                    {
+                        promise->set_value(runInspect(app->getClient()));
+                    }
+                    catch (const std::exception&)
+                    {
+                        promise->set_exception(std::current_exception());
+                    }
+                });
+
+              return future.get();
+          }
+
+          return runInspect(startupClient);
+      });
+
+    mcpServer.setScriptExecutor(
+      [&activeApp, &startupInProgress, &startupClient](const std::string& language, const std::string& script) -> nlohmann::json
+      {
+          while (startupInProgress.load() && activeApp.load() == nullptr)
+          {
+              std::this_thread::sleep_for(std::chrono::milliseconds(10));
+          }
+
+          auto runScript = [&language, &script](CadaverClient& targetClient) -> nlohmann::json
+          {
+              std::unique_ptr<Polyglot::Engine> engine;
+              if (language == "python")
+              {
+                  engine = std::make_unique<Polyglot::Python::PythonEngine>();
+              }
+              else
+              {
+                  engine = std::make_unique<Polyglot::Lua::LuaEngine>();
+              }
+
+              ScriptBridge bridge;
+              bridge.execute(*engine, targetClient, script);
+
+              nlohmann::json resultJson = nlohmann::json::object();
+              try
+              {
+                  Polyglot::Node resultNode = engine->getVar("result");
+                  if (!resultNode.isNull())
+                  {
+                      resultJson = resultNode.toJson();
+                  }
+              }
+              catch (const std::exception&)
+              {
+              }
+              return resultJson;
+          };
+
+          if (activeApp.load() != nullptr)
+          {
+              Cadaver* app     = activeApp.load();
+              auto     promise = std::make_shared<std::promise<nlohmann::json>>();
+              auto     future  = promise->get_future();
+
+              app->getClient().getDefer().defer(
+                [app, runScript, promise]()
+                {
+                    try
+                    {
+                        promise->set_value(runScript(app->getClient()));
+                    }
+                    catch (const std::exception&)
+                    {
+                        promise->set_exception(std::current_exception());
+                    }
+                });
+
+              return future.get();
+          }
+
+          return runScript(startupClient);
       });
 
     startMcpListener(mcpServer);

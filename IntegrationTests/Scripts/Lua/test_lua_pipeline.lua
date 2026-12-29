@@ -1,10 +1,10 @@
-﻿local clearRes = cadaver({type = "ClearProject", version = 1})
-assert(clearRes.type == "ClearProject", "ClearProject failed in Lua")
+﻿cadaver.execute({type = "ClearProject", version = 1})
 
-local genRes = cadaver({
+local asset_guid = "11111111-1111-4111-8111-111111111111"
+cadaver.execute({
     type = "GenerateLandscape",
     version = 1,
-    assetGuid = "11111111-1111-4111-8111-111111111111",
+    assetGuid = asset_guid,
     assetName = "LuaLandscape",
     dimension = 16,
     seed = 1337,
@@ -19,16 +19,9 @@ local genRes = cadaver({
     caveThreshold = 0.12,
     solidThreshold = 0.0
 })
-assert(genRes.type == "GenerateLandscape", "GenerateLandscape failed in Lua")
-assert(genRes.assetGuid ~= nil, "Expected assetGuid in Lua result")
 
-local countRes = cadaver({type = "GetAssetCount", version = 1})
-assert(countRes.type == "GetAssetCount", "GetAssetCount failed in Lua")
-assert(countRes.count >= 1, "Expected at least 1 asset in Lua")
+assert(cadaver.project.getAssetCount() >= 1, "Expected at least 1 asset in Lua")
+assert(cadaver.project.hasAsset({assetGuid = asset_guid}), "Expected generated asset in Lua project")
 
-local namesRes = cadaver({type = "GetAssetNames", version = 1})
-assert(namesRes.type == "GetAssetNames", "GetAssetNames failed in Lua")
-
-local infoRes = cadaver({type = "GetAssetInfo", version = 1, assetGuid = genRes.assetGuid})
-assert(infoRes.type == "GetAssetInfo", "GetAssetInfo by guid failed in Lua")
-assert(infoRes.assetName == "LuaLandscape", "Name mismatch in Lua")
+local asset = cadaver.project.getAsset({assetGuid = asset_guid})
+assert(asset.getName() == "LuaLandscape", "Name mismatch in Lua")

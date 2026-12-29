@@ -28,13 +28,14 @@ std::string ScriptWindow::getDescription() const
 {
     return "Window: Script\n"
            "Title: Script Runner\n"
-           "Purpose: Executes Python or Lua scripts against the database using Polyglot engines and the cadaver(input) command bridge.\n\n"
+           "Purpose: Executes Python or Lua scripts against the database using Polyglot engines and the cadaver root API (cadaver.execute, cadaver.project, cadaver.workspace, cadaver.preferences, "
+           "cadaver.selection, cadaver.taskRegistry, cadaver.readFile).\n\n"
            "Parameters:\n"
            "  - Language: ComboBox selecting Python or Lua\n"
            "  - Script: Multi-line text editor for script input\n"
            "  - Run: Button executing the script synchronously\n"
            "  - Console: Button opening the in-program Console window\n\n"
-           "Dispatched Command: Dynamic based on cadaver() invocations inside the script";
+           "Dispatched Command: Dynamic based on cadaver.execute() invocations inside the script";
 }
 
 void ScriptWindow::setScript(const std::string& script)
@@ -84,7 +85,7 @@ void ScriptWindow::runScript()
         console = std::dynamic_pointer_cast<ConsoleWindow>(getWindows().get("Console"));
     }
 
-    if (!hasGatedDatabase())
+    if (!hasGatedDatabase() || !hasWindows() || !getWindows().getClient())
     {
         outputMessage = "Error: Database not available.";
         hasError      = true;
@@ -106,12 +107,12 @@ void ScriptWindow::runScript()
         if (selectedLanguage == 0)
         {
             Polyglot::Python::PythonEngine engine;
-            bridge.execute(engine, getGatedDatabase(), scriptText);
+            bridge.execute(engine, *getWindows().getClient(), scriptText);
         }
         else
         {
             Polyglot::Lua::LuaEngine engine;
-            bridge.execute(engine, getGatedDatabase(), scriptText);
+            bridge.execute(engine, *getWindows().getClient(), scriptText);
         }
 
         outputMessage = "Execution completed successfully.";
@@ -217,6 +218,7 @@ void ScriptWindow::render()
 }
 
 #ifdef ISTESTPROJECT
+#include "CADaverClient/CadaverClient.h"
 #include "CADaverClient/Execution/Defer.h"
 #include "Windows/Windows.h"
 #include <catch2/catch_test_macros.hpp>
@@ -237,7 +239,7 @@ TEST_CASE("ScriptWindow/SetScriptAndLanguage")
     window.setLanguage(1);
     CHECK(window.getLanguage() == 1);
 
-    std::string testScript = "cadaver({type = \"ClearProject\"})";
+    std::string testScript = "cadaver.execute({type = \"ClearProject\"})";
     window.setScript(testScript);
     CHECK(window.getScript() == testScript);
 }
@@ -253,14 +255,14 @@ TEST_CASE("ScriptWindow/RunWithoutDatabase")
 
 TEST_CASE("ScriptWindow/RunWithDatabaseLua")
 {
-    GatedDatabase gatedDatabase;
-    Defer         defer;
+    CadaverClient client;
     Windows       windows;
+    windows.setClient(client);
 
     ScriptWindow window;
-    window.setInput(gatedDatabase, defer, windows);
+    window.setInput(client.getGatedDatabase(), client.getDefer(), windows);
     window.setLanguage(1);
-    window.setScript("cadaver({type = \"ClearProject\", version = 1})");
+    window.setScript("cadaver.execute({type = \"ClearProject\", version = 1})");
     window.runScript();
 
     CHECK(!window.hasExecutionError());
@@ -269,14 +271,14 @@ TEST_CASE("ScriptWindow/RunWithDatabaseLua")
 
 TEST_CASE("ScriptWindow/RunWithDatabasePython")
 {
-    GatedDatabase gatedDatabase;
-    Defer         defer;
+    CadaverClient client;
     Windows       windows;
+    windows.setClient(client);
 
     ScriptWindow window;
-    window.setInput(gatedDatabase, defer, windows);
+    window.setInput(client.getGatedDatabase(), client.getDefer(), windows);
     window.setLanguage(0);
-    window.setScript("cadaver({\"type\": \"ClearProject\", \"version\": 1})");
+    window.setScript("cadaver[\"execute\"]({\"type\": \"ClearProject\", \"version\": 1})");
     window.runScript();
 
     CHECK(!window.hasExecutionError());
@@ -285,18 +287,18 @@ TEST_CASE("ScriptWindow/RunWithDatabasePython")
 
 TEST_CASE("ScriptWindow/RunWithConsoleLogging")
 {
-    GatedDatabase gatedDatabase;
-    Defer         defer;
+    CadaverClient client;
     Windows       windows;
+    windows.setClient(client);
 
     windows.open("Console");
     auto console = std::dynamic_pointer_cast<ConsoleWindow>(windows.get("Console"));
     REQUIRE(console != nullptr);
 
     ScriptWindow window;
-    window.setInput(gatedDatabase, defer, windows);
+    window.setInput(client.getGatedDatabase(), client.getDefer(), windows);
     window.setLanguage(1);
-    window.setScript("cadaver({type = \"ClearProject\", version = 1})");
+    window.setScript("cadaver.execute({type = \"ClearProject\", version = 1})");
     window.runScript();
 
     CHECK(!window.hasExecutionError());

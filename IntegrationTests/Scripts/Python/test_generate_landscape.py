@@ -1,12 +1,12 @@
 ﻿import uuid
 
-clear_res = cadaver({"type": "ClearProject", "version": 1})
-assert clear_res.get("type") == "ClearProject", f"ClearProject failed: {clear_res}"
+cadaver["execute"]({"type": "ClearProject", "version": 1})
 
-gen_res = cadaver({
+guid = str(uuid.uuid4())
+cadaver["execute"]({
     "type": "GenerateLandscape",
     "version": 1,
-    "assetGuid": str(uuid.uuid4()),
+    "assetGuid": guid,
     "assetName": "IntegrationLandscape",
     "dimension": 16,
     "seed": 1337,
@@ -21,21 +21,10 @@ gen_res = cadaver({
     "caveThreshold": 0.12,
     "solidThreshold": 0.0
 })
-assert gen_res.get("type") == "GenerateLandscape", f"GenerateLandscape failed: {gen_res}"
-assert "assetGuid" in gen_res, "Expected assetGuid in result"
 
-count_res = cadaver({"type": "GetAssetCount", "version": 1})
-assert count_res.get("type") == "GetAssetCount", f"GetAssetCount failed: {count_res}"
-assert count_res.get("count") >= 1, f"Expected at least 1 asset, got: {count_res}"
+assert cadaver["project"]["getAssetCount"]() >= 1, f"Expected at least 1 asset, got: {cadaver['project']['getAssetCount']()}"
+assert any(a["getName"]() == "IntegrationLandscape" for a in cadaver["project"]["getAssets"]()), "Expected IntegrationLandscape in assets"
 
-names_res = cadaver({"type": "GetAssetNames", "version": 1})
-assert names_res.get("type") == "GetAssetNames", f"GetAssetNames failed: {names_res}"
-assert "IntegrationLandscape" in names_res.get("assetNames", []), f"Expected IntegrationLandscape in names, got: {names_res}"
-
-info_res_by_guid = cadaver({"type": "GetAssetInfo", "version": 1, "assetGuid": gen_res.get("assetGuid")})
-assert info_res_by_guid.get("type") == "GetAssetInfo", f"GetAssetInfo by guid failed: {info_res_by_guid}"
-assert info_res_by_guid.get("assetName") == "IntegrationLandscape", f"Name mismatch: {info_res_by_guid}"
-
-asset_aabb = cadaver({"type": "GetAssetAABB", "version": 1, "assetGuid": gen_res.get("assetGuid")})
-assert asset_aabb.get("type") == "GetAssetAABB", f"GetAssetAABB failed: {asset_aabb}"
-assert len(asset_aabb.get("min", [])) == 3, f"Expected 3D min vector: {asset_aabb}"
+asset = cadaver["project"]["getAsset"]({"assetGuid": guid})
+assert asset["getName"]() == "IntegrationLandscape", f"Name mismatch: {asset['getName']()}"
+assert len(asset["getAABB"]()["min"]) == 3, f"Expected 3D min vector: {asset['getAABB']()}"

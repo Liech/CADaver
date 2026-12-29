@@ -28,6 +28,11 @@ void Windows::setInput(GatedDatabase& gatedDatabaseInput, Defer& deferInput)
     }
 }
 
+void Windows::setClient(CadaverClient& clientInput)
+{
+    client = &clientInput;
+}
+
 void Windows::setCommandQueue(FrameCommandQueue& commandQueueInput)
 {
     commandQueue = &commandQueueInput;
@@ -135,6 +140,11 @@ void Windows::render()
 const ProjectReadView* Windows::getReadView() const
 {
     return activeReadView;
+}
+
+CadaverClient* Windows::getClient() const
+{
+    return client;
 }
 
 FrameCommandQueue* Windows::getCommandQueue() const

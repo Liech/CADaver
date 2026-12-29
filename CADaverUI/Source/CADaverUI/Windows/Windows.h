@@ -7,6 +7,7 @@
 #include <set>
 #include <string>
 
+class CadaverClient;
 class Defer;
 class FrameCommandQueue;
 class GatedDatabase;
@@ -22,6 +23,7 @@ class Windows
     virtual ~Windows();
 
     void setInput(GatedDatabase& gatedDatabaseInput, Defer& deferInput);
+    void setClient(CadaverClient& clientInput);
     void setCommandQueue(FrameCommandQueue& commandQueueInput);
     void setWorkspace(Workspace& workspaceInput);
 
@@ -32,6 +34,7 @@ class Windows
     void render();
 
     const ProjectReadView* getReadView() const;
+    CadaverClient*         getClient() const;
     FrameCommandQueue*     getCommandQueue() const;
     Workspace*             getWorkspace() const;
     void                   enqueue(const Polyglot::Node& command) const;
@@ -40,6 +43,7 @@ class Windows
 
   private:
     std::map<std::string, std::shared_ptr<Window>> windowMap;
+    CadaverClient*                                 client         = nullptr;
     GatedDatabase*                                 gatedDatabase  = nullptr;
     Defer*                                         defer          = nullptr;
     FrameCommandQueue*                             commandQueue   = nullptr;

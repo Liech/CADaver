@@ -1,8 +1,8 @@
 ﻿#include "HeadlessScriptRunner.h"
 
+#include "CADaverClient/CadaverClient.h"
 #include "CADaverClient/Execution/ScriptBridge.h"
 #include "CommandLineArgs.h"
-#include "Core/Execution/GatedDatabase.h"
 #include "Polyglot/Lua/LuaEngine.h"
 #include "Polyglot/Python/PythonEngine.h"
 
@@ -28,7 +28,8 @@ int HeadlessScriptRunner::run(const CommandLineArgs& args)
         return EXIT_FAILURE;
     }
 
-    GatedDatabase gatedDatabase;
+    CadaverClient  client;
+    GatedDatabase& gatedDatabase = client.getGatedDatabase();
     if (args.isVerbose())
     {
         gatedDatabase.setLogCallback([](const std::string& msg) { std::cerr << msg << std::endl; });
@@ -46,12 +47,12 @@ int HeadlessScriptRunner::run(const CommandLineArgs& args)
         if (lang == "python")
         {
             Polyglot::Python::PythonEngine engine;
-            bridge.execute(engine, gatedDatabase, code);
+            bridge.execute(engine, client, code);
         }
         else
         {
             Polyglot::Lua::LuaEngine engine;
-            bridge.execute(engine, gatedDatabase, code);
+            bridge.execute(engine, client, code);
         }
 
         writeOutputFile(args.getOutputPath(), true, "");

@@ -1,14 +1,14 @@
 ﻿local temp_out_path = "temp_lua_svo_test.svo"
 
 -- 1. Clear project
-local res = cadaver({type = "ClearProject", version = 1})
-assert(res.type == "ClearProject", "ClearProject failed in Lua")
+cadaver.execute({type = "ClearProject", version = 1})
 
 -- 2. Generate Landscape
-local gen_res = cadaver({
+local asset_guid = "11111111-1111-4111-8111-111111111112"
+cadaver.execute({
     type = "GenerateLandscape",
     version = 1,
-    assetGuid = "11111111-1111-4111-8111-111111111112",
+    assetGuid = asset_guid,
     assetName = "LuaLandscape",
     dimension = 8,
     seed = 1337,
@@ -23,9 +23,7 @@ local gen_res = cadaver({
     caveThreshold = 0.12,
     solidThreshold = 0.0
 })
-assert(gen_res.type == "GenerateLandscape", "GenerateLandscape failed in Lua")
-local asset_guid = gen_res.assetGuid
-assert(asset_guid ~= nil, "Missing assetGuid")
+assert(cadaver.project.hasAsset({assetGuid = asset_guid}), "GenerateLandscape failed in Lua")
 
 -- 3. Save Voxel asset using destination callback
 local saved_buf = nil
@@ -33,56 +31,51 @@ local function save_dest(buf)
     saved_buf = buf
 end
 
-local save_res = cadaver({
-    type = "SaveAsset",
-    version = 1,
+local save_ok = cadaver.project.saveAsset({
     assetGuid = asset_guid,
     destination = save_dest
 })
-assert(save_res.type == "SaveAsset", "SaveAsset with callback failed in Lua")
+assert(save_ok, "saveAsset with callback failed in Lua")
 assert(saved_buf ~= nil, "Callback did not receive buffer")
 assert(#saved_buf > 0, "Received buffer is empty")
 
 -- 4. Clear project
-res = cadaver({type = "ClearProject", version = 1})
-assert(res.type == "ClearProject")
+cadaver.execute({type = "ClearProject", version = 1})
+assert(cadaver.project.getAssetCount() == 0)
 
 -- 5. Load SVO using binary buffer
-local cb_load_res = cadaver({
+local cb_asset_guid = "11111111-1111-4111-8111-111111111113"
+cadaver.execute({
     type = "LoadAsset",
     version = 1,
-    assetGuid = "11111111-1111-4111-8111-111111111113",
+    assetGuid = cb_asset_guid,
     name = "LuaCallbackSvo",
     assetType = "Voxel1Bit",
     source = saved_buf
 })
-assert(cb_load_res.type == "LoadAsset", "LoadAsset with binary buffer failed in Lua")
-local cb_asset_guid = cb_load_res.assetGuid
-assert(cb_asset_guid ~= nil, "Missing cb_asset_guid")
+assert(cadaver.project.hasAsset({assetGuid = cb_asset_guid}), "LoadAsset with binary buffer failed in Lua")
 
--- 6. Save SVO with filepath fallback in destination
-local save_file_res = cadaver({
-    type = "SaveAsset",
-    version = 1,
+-- 6. Save SVO with filepath in destination
+local save_file_ok = cadaver.project.saveAsset({
     assetGuid = cb_asset_guid,
     destination = temp_out_path
 })
-assert(save_file_res.type == "SaveAsset", "SaveAsset with filepath failed in Lua")
+assert(save_file_ok, "saveAsset with filepath failed in Lua")
 
--- 7. Clear project and load SVO with filepath fallback
-res = cadaver({type = "ClearProject", version = 1})
-assert(res.type == "ClearProject")
+-- 7. Clear project and load SVO from saved file bytes
+cadaver.execute({type = "ClearProject", version = 1})
+assert(cadaver.project.getAssetCount() == 0)
 
-local file_load_res = cadaver({
+local file_asset_guid = "11111111-1111-4111-8111-111111111114"
+cadaver.execute({
     type = "LoadAsset",
     version = 1,
-    assetGuid = "11111111-1111-4111-8111-111111111114",
+    assetGuid = file_asset_guid,
     name = "LuaFileSvo",
     assetType = "Voxel1Bit",
-    source = readFile(temp_out_path)
+    source = cadaver.readFile(temp_out_path)
 })
-assert(file_load_res.type == "LoadAsset", "LoadAsset with file bytes failed in Lua")
-assert(file_load_res.assetGuid ~= nil, "Missing assetGuid from file load")
+assert(cadaver.project.hasAsset({assetGuid = file_asset_guid}), "LoadAsset with file bytes failed in Lua")
 
 -- 8. Clean up
 os.remove(temp_out_path)
