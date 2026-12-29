@@ -44,11 +44,6 @@ std::string GeneratePrismCommand::getDescription() const
            "}";
 }
 
-bool GeneratePrismCommand::isReadOnly() const
-{
-    return false;
-}
-
 void GeneratePrismCommand::setInput(const Polyglot::Node& node)
 {
     assetGuid = CADacomb::GUID(node["assetGuid"].asString());

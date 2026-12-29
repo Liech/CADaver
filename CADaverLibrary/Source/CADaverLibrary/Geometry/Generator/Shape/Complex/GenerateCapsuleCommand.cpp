@@ -45,11 +45,6 @@ std::string GenerateCapsuleCommand::getDescription() const
            "}";
 }
 
-bool GenerateCapsuleCommand::isReadOnly() const
-{
-    return false;
-}
-
 void GenerateCapsuleCommand::setInput(const Polyglot::Node& node)
 {
     assetGuid = CADacomb::GUID(node["assetGuid"].asString());

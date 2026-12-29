@@ -38,11 +38,6 @@ std::string UpdateSdfAssetCommand::getDescription() const
            "}";
 }
 
-bool UpdateSdfAssetCommand::isReadOnly() const
-{
-    return false;
-}
-
 std::vector<AssetAccessRequest> UpdateSdfAssetCommand::getRequiredAssets(const Database&) const
 {
     return { AssetAccessRequest(assetGuid, AssetAccessMode::ExclusiveWrite) };

@@ -43,11 +43,6 @@ std::string ConvertSvoToStlSurfaceNetsCommand::getDescription() const
            "}";
 }
 
-bool ConvertSvoToStlSurfaceNetsCommand::isReadOnly() const
-{
-    return false;
-}
-
 std::vector<AssetAccessRequest> ConvertSvoToStlSurfaceNetsCommand::getRequiredAssets(const Database&) const
 {
     return { AssetAccessRequest(assetGuid, deleteOrigin ? AssetAccessMode::ExclusiveWrite : AssetAccessMode::SharedRead) };

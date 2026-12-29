@@ -40,11 +40,6 @@ std::string UpdateSplitCurveCommand::getDescription() const
            "}";
 }
 
-bool UpdateSplitCurveCommand::isReadOnly() const
-{
-    return false;
-}
-
 void UpdateSplitCurveCommand::setInput(const Polyglot::Node& input)
 {
     assetGuid   = CADacomb::GUID(input["assetGuid"].asString());

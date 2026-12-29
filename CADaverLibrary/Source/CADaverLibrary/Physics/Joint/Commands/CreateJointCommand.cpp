@@ -43,11 +43,6 @@ std::string CreateJointCommand::getDescription() const
            "}";
 }
 
-bool CreateJointCommand::isReadOnly() const
-{
-    return false;
-}
-
 void CreateJointCommand::setInput(const Polyglot::Node& input)
 {
     assetGuid = CADacomb::GUID(input["assetGuid"].asString());

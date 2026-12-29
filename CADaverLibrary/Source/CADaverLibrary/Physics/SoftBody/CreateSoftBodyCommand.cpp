@@ -52,11 +52,6 @@ std::string CreateSoftBodyCommand::getDescription() const
            "}";
 }
 
-bool CreateSoftBodyCommand::isReadOnly() const
-{
-    return false;
-}
-
 void CreateSoftBodyCommand::setInput(const Polyglot::Node& input)
 {
     assetGuid          = CADacomb::GUID(input["assetGuid"].asString());

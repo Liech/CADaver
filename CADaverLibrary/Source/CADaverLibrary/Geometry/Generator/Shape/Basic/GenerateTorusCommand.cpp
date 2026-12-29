@@ -45,11 +45,6 @@ std::string GenerateTorusCommand::getDescription() const
            "}";
 }
 
-bool GenerateTorusCommand::isReadOnly() const
-{
-    return false;
-}
-
 void GenerateTorusCommand::setInput(const Polyglot::Node& node)
 {
     assetGuid     = CADacomb::GUID(node["assetGuid"].asString());

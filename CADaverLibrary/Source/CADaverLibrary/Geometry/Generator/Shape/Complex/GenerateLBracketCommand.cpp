@@ -43,11 +43,6 @@ std::string GenerateLBracketCommand::getDescription() const
            "}";
 }
 
-bool GenerateLBracketCommand::isReadOnly() const
-{
-    return false;
-}
-
 void GenerateLBracketCommand::setInput(const Polyglot::Node& node)
 {
     assetGuid = CADacomb::GUID(node["assetGuid"].asString());

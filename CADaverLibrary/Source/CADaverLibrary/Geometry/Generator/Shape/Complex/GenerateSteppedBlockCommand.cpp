@@ -42,11 +42,6 @@ std::string GenerateSteppedBlockCommand::getDescription() const
            "}";
 }
 
-bool GenerateSteppedBlockCommand::isReadOnly() const
-{
-    return false;
-}
-
 void GenerateSteppedBlockCommand::setInput(const Polyglot::Node& node)
 {
     assetGuid = CADacomb::GUID(node["assetGuid"].asString());

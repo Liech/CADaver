@@ -41,11 +41,6 @@ std::string CreateMaterialCommand::getDescription() const
            "}";
 }
 
-bool CreateMaterialCommand::isReadOnly() const
-{
-    return false;
-}
-
 void CreateMaterialCommand::setInput(const Polyglot::Node& input)
 {
     assetGuid                              = CADacomb::GUID(input["assetGuid"].asString());

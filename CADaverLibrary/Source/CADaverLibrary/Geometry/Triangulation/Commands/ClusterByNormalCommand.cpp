@@ -53,11 +53,6 @@ std::string ClusterByNormalCommand::getDescription() const
            "}";
 }
 
-bool ClusterByNormalCommand::isReadOnly() const
-{
-    return false;
-}
-
 std::vector<AssetAccessRequest> ClusterByNormalCommand::getRequiredAssets(const Database&) const
 {
     return { AssetAccessRequest(assetGuid, AssetAccessMode::SharedRead) };

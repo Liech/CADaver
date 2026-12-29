@@ -2,6 +2,7 @@
 
 #include "CADaverClient/Execution/Defer.h"
 #include "Core/Execution/GatedDatabase.h"
+#include "Core/Execution/ProjectReadView.h"
 
 #include <format>
 #include <imgui.h>
@@ -101,11 +102,8 @@ void TimeControls::renderIcon() const
 
 double TimeControls::queryCurrentTime(GatedDatabase& gatedDatabase) const
 {
-    Polyglot::Node response = gatedDatabase.execute({
-      {    "type", "GetCurrentTime" },
-      { "version",                1 }
-    });
-    return response["currentTime"].asDouble();
+    std::unique_ptr<ProjectReadView> view = gatedDatabase.getReadView();
+    return view ? view->getCurrentTime() : 0.0;
 }
 
 #ifdef ISTESTPROJECT

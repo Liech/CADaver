@@ -42,11 +42,6 @@ std::string GenerateBoxCommand::getDescription() const
            "}";
 }
 
-bool GenerateBoxCommand::isReadOnly() const
-{
-    return false;
-}
-
 void GenerateBoxCommand::setInput(const Polyglot::Node& node)
 {
     assetGuid = CADacomb::GUID(node["assetGuid"].asString());

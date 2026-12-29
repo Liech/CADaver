@@ -44,11 +44,6 @@ std::string ConvertCadToSvoCommand::getDescription() const
            "}";
 }
 
-bool ConvertCadToSvoCommand::isReadOnly() const
-{
-    return false;
-}
-
 std::vector<AssetAccessRequest> ConvertCadToSvoCommand::getRequiredAssets(const Database&) const
 {
     return { AssetAccessRequest(assetGuid, deleteOrigin ? AssetAccessMode::ExclusiveWrite : AssetAccessMode::SharedRead) };

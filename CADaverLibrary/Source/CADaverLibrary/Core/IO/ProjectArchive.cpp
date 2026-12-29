@@ -230,32 +230,17 @@ TEST_CASE("ProjectArchive/ReplayDeterminismWithCommandSeeds")
     REQUIRE(viewA->getProject().getRootAssetId() == viewB->getProject().getRootAssetId());
     REQUIRE(viewA->getProject().getAssetCount() == viewB->getProject().getAssetCount());
     REQUIRE(viewA->getCurrentTime() == viewB->getCurrentTime());
+
+    ProjectArchive             archive;
+    const std::vector<uint8_t> bytesA = archive.saveToBytes(viewA->getProject(), viewA->getCurrentTime());
+    const std::vector<uint8_t> bytesB = archive.saveToBytes(viewB->getProject(), viewB->getCurrentTime());
     viewA.reset();
     viewB.reset();
 
-    const std::filesystem::path pathA = std::filesystem::temp_directory_path() / "cadaver_replay_determinism_a.cadaver";
-    const std::filesystem::path pathB = std::filesystem::temp_directory_path() / "cadaver_replay_determinism_b.cadaver";
-
-    Polyglot::Node saveA = dbA.execute({
-      {        "type",  "SaveProject" },
-      {     "version",              1 },
-      { "destination", pathA.string() }
-    });
-    Polyglot::Node saveB = dbB.execute({
-      {        "type",  "SaveProject" },
-      {     "version",              1 },
-      { "destination", pathB.string() }
-    });
-    REQUIRE(saveA["type"].asString() == "SaveProject");
-    REQUIRE(saveB["type"].asString() == "SaveProject");
-
     CADacomb::ZipResourceStore storeA;
     CADacomb::ZipResourceStore storeB;
-    storeA.loadFromFile(pathA.string());
-    storeB.loadFromFile(pathB.string());
-
-    std::filesystem::remove(pathA);
-    std::filesystem::remove(pathB);
+    storeA.fromBytes(bytesA);
+    storeB.fromBytes(bytesB);
 
     const std::vector<uint8_t> manifestA = storeA.read("project.json");
     const std::vector<uint8_t> manifestB = storeB.read("project.json");

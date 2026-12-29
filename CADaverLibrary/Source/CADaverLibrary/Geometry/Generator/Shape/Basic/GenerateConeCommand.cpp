@@ -44,11 +44,6 @@ std::string GenerateConeCommand::getDescription() const
            "}";
 }
 
-bool GenerateConeCommand::isReadOnly() const
-{
-    return false;
-}
-
 void GenerateConeCommand::setInput(const Polyglot::Node& node)
 {
     assetGuid = CADacomb::GUID(node["assetGuid"].asString());

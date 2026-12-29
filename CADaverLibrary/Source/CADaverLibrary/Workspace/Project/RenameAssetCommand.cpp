@@ -36,11 +36,6 @@ std::string RenameAssetCommand::getDescription() const
            "}";
 }
 
-bool RenameAssetCommand::isReadOnly() const
-{
-    return false;
-}
-
 std::vector<AssetAccessRequest> RenameAssetCommand::getRequiredAssets(const Database&) const
 {
     return { AssetAccessRequest(asset, AssetAccessMode::ExclusiveWrite) };

@@ -143,11 +143,6 @@ namespace
             return "Test command holding an async asset lock until released.";
         }
 
-        bool isReadOnly() const override
-        {
-            return mode == AssetAccessMode::SharedRead;
-        }
-
         std::vector<AssetAccessRequest> getRequiredAssets(const Database&) const override
         {
             return { AssetAccessRequest(assetGuid, mode) };

@@ -1,11 +1,18 @@
 ﻿#include "Windows/Conversion/Cad/ConvertClusteringToCadWindow.h"
 
+#include "CADacomb/Scene/SceneGraph/ConnectionMode.h"
+#include "CADacomb/Scene/SceneGraph/PortConnection.h"
+#include "CADacomb/Scene/SceneGraph/SceneGraph.h"
 #include "CADaverClient/Execution/Defer.h"
+#include "Core/Database/Asset.h"
+#include "Core/Database/Project.h"
 #include "Core/Execution/GatedDatabase.h"
+#include "Core/Execution/ProjectReadView.h"
 #include "Windows/Conversion/Cad/DefaultCadConversion.h"
 #include "Windows/Windows.h"
 
 #include <imgui.h>
+#include <memory>
 
 ConvertClusteringToCadWindow::ConvertClusteringToCadWindow()
   : assetComboBox("Triangulation")
@@ -130,34 +137,37 @@ void ConvertClusteringToCadWindow::renderComponentComboBox()
         return;
     }
 
-    Polyglot::Node response   = getGatedDatabase().execute({
-      {    "type", "GetAssets" },
-      { "version",           1 }
-    });
-    nlohmann::json assetsJson = response.toJson().value("assets", nlohmann::json::array());
-
     std::vector<std::pair<CADacomb::GUID, std::string>> matchingComponents;
-    for (const auto& assetJson : assetsJson)
     {
-        if (assetJson.value("assetGuid", "") != selectedAssetGuid.toString())
+        const ProjectReadView*           view = getReadView();
+        std::unique_ptr<ProjectReadView> owned;
+        if (!view)
         {
-            continue;
+            owned = getGatedDatabase().getReadView();
+            view  = owned.get();
         }
-        const nlohmann::json& components = assetJson.value("components", nlohmann::json::array());
-        for (const auto& comp : components)
+        std::shared_ptr<const CADacomb::SceneGraph::SceneGraph> graph = view ? view->getProject().getSceneGraph().lock() : nullptr;
+        if (graph)
         {
-            if (comp.value("type", "") == "FaceValues")
+            for (const std::weak_ptr<const CADacomb::SceneGraph::PortConnection>& connWeak : graph->getConnections(selectedAssetGuid))
             {
-                std::string compGuid = comp.value("componentGuid", "");
-                std::string compName = comp.value("name", "");
-                if (compName.empty())
+                std::shared_ptr<const CADacomb::SceneGraph::PortConnection> conn = connWeak.lock();
+                if (!conn || conn->getMode() != CADacomb::SceneGraph::ConnectionMode::Link || conn->getParentNodeId() != selectedAssetGuid)
                 {
-                    compName = compGuid;
+                    continue;
                 }
-                matchingComponents.emplace_back(CADacomb::GUID(compGuid), compName);
+                const Asset* compAsset = view->tryGetAsset(conn->getChildNodeId());
+                if (compAsset && compAsset->getType() == "FaceValues")
+                {
+                    std::string compName = compAsset->getName();
+                    if (compName.empty())
+                    {
+                        compName = compAsset->getId().toString();
+                    }
+                    matchingComponents.emplace_back(compAsset->getId(), compName);
+                }
             }
         }
-        break;
     }
 
     if (matchingComponents.empty())

@@ -23,59 +23,13 @@ void SceneGraphViewModel::refresh(GatedDatabase& gatedDatabase)
         return;
     }
 
-    nodes.clear();
-    connections.clear();
-    nodeIndexByGuid.clear();
-
-    Polyglot::Node graphRes = gatedDatabase.execute({
-      {    "type", "GetSceneGraph" },
-      { "version",               1 }
-    });
-    if (graphRes["type"].asString() != "GetSceneGraph")
+    std::unique_ptr<ProjectReadView> readView = gatedDatabase.getReadView();
+    if (readView)
     {
-        return;
+        refresh(*readView);
     }
-
-    const Polyglot::Node& sceneGraphNode = graphRes["sceneGraph"];
-    rootNode                             = CADacomb::GUID(sceneGraphNode["RootNodeId"].asString());
-
-    for (const Polyglot::Node& nodeItem : sceneGraphNode["Nodes"].asArray())
-    {
-        std::string nodeIdStr      = nodeItem["Id"].asString();
-        nodeIndexByGuid[nodeIdStr] = nodes.size();
-        nodes.emplace_back(nodeIdStr);
-    }
-
-    for (const Polyglot::Node& connNode : sceneGraphNode["Connections"].asArray())
-    {
-        std::string parentStr     = connNode["ParentNodeId"].asString();
-        std::string parentPortStr = connNode["ParentPortId"].asString();
-        std::string childStr      = connNode["ChildNodeId"].asString();
-        std::string childPortStr  = connNode["ChildPortId"].asString();
-
-        std::unordered_map<std::string, size_t>::const_iterator parentIt = nodeIndexByGuid.find(parentStr);
-        std::unordered_map<std::string, size_t>::const_iterator childIt  = nodeIndexByGuid.find(childStr);
-        if (parentIt == nodeIndexByGuid.end() || childIt == nodeIndexByGuid.end())
-        {
-            continue;
-        }
-
-        SceneGraphConnectionItem connItem;
-        connItem.setConnection(CADacomb::GUID(connNode["Id"].asString()));
-        connItem.setMode(CADacomb::SceneGraph::connectionModeFromString(connNode["Mode"].asString()));
-        connItem.setParent(CADacomb::GUID(parentStr));
-        connItem.setParentPort(CADacomb::GUID(parentPortStr));
-        connItem.setChild(CADacomb::GUID(childStr));
-        connItem.setChildPort(CADacomb::GUID(childPortStr));
-        connItem.setParentNodeIndex(parentIt->second);
-        connItem.setChildNodeIndex(childIt->second);
-        connections.push_back(std::move(connItem));
-    }
-
-    lastDatabase         = &gatedDatabase;
-    lastProject          = nullptr;
-    lastStateRevision    = currentRevision;
-    lastTopologyRevision = std::numeric_limits<size_t>::max();
+    lastDatabase      = &gatedDatabase;
+    lastStateRevision = currentRevision;
 }
 
 void SceneGraphViewModel::refresh(const ProjectReadView& readView)

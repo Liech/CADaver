@@ -41,11 +41,6 @@ std::string CreateCollisionShapeCommand::getDescription() const
            "}";
 }
 
-bool CreateCollisionShapeCommand::isReadOnly() const
-{
-    return false;
-}
-
 void CreateCollisionShapeCommand::setInput(const Polyglot::Node& input)
 {
     assetGuid   = CADacomb::GUID(input["assetGuid"].asString());

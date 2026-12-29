@@ -40,11 +40,6 @@ std::string GenerateFunctionSdfCommand::getDescription() const
            "}";
 }
 
-bool GenerateFunctionSdfCommand::isReadOnly() const
-{
-    return false;
-}
-
 void GenerateFunctionSdfCommand::setInput(const Polyglot::Node& node)
 {
     assetGuid = CADacomb::GUID(node["assetGuid"].asString());

@@ -41,11 +41,6 @@ std::string RemoveAssetCommand::getDescription() const
            "}";
 }
 
-bool RemoveAssetCommand::isReadOnly() const
-{
-    return false;
-}
-
 void RemoveAssetCommand::setInput(const Polyglot::Node& node)
 {
     assetGuid = CADacomb::GUID(node["assetGuid"].asString());

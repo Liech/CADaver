@@ -9,7 +9,7 @@
 #include "Polyglot/Lua/LuaEngine.h"
 #include "Polyglot/Node.h"
 #include "Polyglot/Python/PythonEngine.h"
-#include "Workspace/Search/Documentation/DocumentationLookup.h"
+#include "Workspace/Search/DocumentationLookup.h"
 
 #include <functional>
 #include <iostream>
@@ -192,7 +192,7 @@ nlohmann::json McpServer::handleToolsList(const nlohmann::json& request)
     const auto allCommands = gatedDatabase.getCommandFactory().getAllCommands();
     for (const auto& cmd : allCommands)
     {
-        if (!cmd || cmd->isReadOnly())
+        if (!cmd)
         {
             continue;
         }
@@ -227,7 +227,7 @@ nlohmann::json McpServer::handleToolsCall(const nlohmann::json& request)
         const auto     allCommands  = gatedDatabase.getCommandFactory().getAllCommands();
         for (const auto& cmd : allCommands)
         {
-            if (cmd && !cmd->isReadOnly())
+            if (cmd)
             {
                 commandsList.push_back({
                   {        "type",        cmd->getType() },

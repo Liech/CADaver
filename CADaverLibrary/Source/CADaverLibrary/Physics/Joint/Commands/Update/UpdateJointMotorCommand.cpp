@@ -22,11 +22,6 @@ std::string UpdateJointMotorCommand::getDescription() const
     return "Command: UpdateJointMotor\nVersion: 1\nPurpose: Updates axis and motor parameters of a JointMotorResource.";
 }
 
-bool UpdateJointMotorCommand::isReadOnly() const
-{
-    return false;
-}
-
 void UpdateJointMotorCommand::setInput(const Polyglot::Node& input)
 {
     assetGuid = CADacomb::GUID(input["asset"].asString());

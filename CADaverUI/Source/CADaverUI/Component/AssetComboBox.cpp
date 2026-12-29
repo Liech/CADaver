@@ -39,27 +39,8 @@ AssetComboBox::~AssetComboBox() {}
 
 bool AssetComboBox::render(GatedDatabase& gatedDatabase)
 {
-    Polyglot::Node response = gatedDatabase.execute({
-      {    "type", "GetAssets" },
-      { "version",           1 }
-    });
-
-    std::vector<std::pair<CADacomb::GUID, std::string>> matchingAssets;
-    if (response.contains("assets") && response["assets"].isArray())
-    {
-        for (const Polyglot::Node& item : response["assets"].asArray())
-        {
-            std::string itemType = item.contains("type") ? item["type"].asString() : "";
-            if (matchesFilter(itemType))
-            {
-                std::string guidStr = item.contains("assetGuid") ? item["assetGuid"].asString() : "";
-                std::string nameStr = item.contains("name") ? item["name"].asString() : "";
-                matchingAssets.emplace_back(CADacomb::GUID(guidStr), nameStr);
-            }
-        }
-    }
-
-    return renderItems(matchingAssets);
+    std::unique_ptr<ProjectReadView> readView = gatedDatabase.getReadView();
+    return render(*readView);
 }
 
 bool AssetComboBox::render(const ProjectReadView& readView)

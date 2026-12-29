@@ -41,11 +41,6 @@ std::string CreateJointBreakCommand::getDescription() const
            "}";
 }
 
-bool CreateJointBreakCommand::isReadOnly() const
-{
-    return false;
-}
-
 void CreateJointBreakCommand::setInput(const Polyglot::Node& input)
 {
     assetGuid = CADacomb::GUID(input["assetGuid"].asString());

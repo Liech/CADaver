@@ -6,7 +6,7 @@ class Asset;
 class Database;
 class Project;
 
-// Abstract base class for asset-type-specific lightweight detail collectors used by GetAssetInfoCommand.
+// Abstract base class for asset-type-specific lightweight detail collectors.
 class AssetDetailsCollector
 {
   public:

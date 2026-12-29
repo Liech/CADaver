@@ -2,9 +2,13 @@
 
 #include "CADaverClient/Execution/Defer.h"
 #include "Core/Execution/GatedDatabase.h"
+#include "Core/Execution/ProjectReadView.h"
+#include "Geometry/Voxel/VoxelAsset1Bit.h"
+#include "Geometry/Voxel/VoxelAsset8Bit.h"
 #include "Windows/Windows.h"
 
 #include <imgui.h>
+#include <memory>
 
 SvoToStlMarchingCubesConversionModal::SvoToStlMarchingCubesConversionModal()
   : assetComboBox("Voxel1Bit")
@@ -116,18 +120,28 @@ void SvoToStlMarchingCubesConversionModal::updateMaxDepthFromSelectedAsset(bool 
         return;
     }
 
-    Polyglot::Node response = getGatedDatabase().execute({
-      {      "type",                             "GetAssetInfo" },
-      {   "version",                                          1 },
-      { "assetGuid", assetComboBox.getSelectedGuid().toString() }
-    });
-    nlohmann::json infoJson = response.toJson();
-    if (infoJson.value("type", "") != "GetAssetInfo")
+    const ProjectReadView*           view = getReadView();
+    std::unique_ptr<ProjectReadView> owned;
+    if (!view)
+    {
+        owned = getGatedDatabase().getReadView();
+        view  = owned.get();
+    }
+    const Asset* asset = view ? view->tryGetAsset(assetComboBox.getSelectedGuid()) : nullptr;
+    if (!asset)
     {
         return;
     }
 
-    uint32_t dim = infoJson.value("dimension", 0u);
+    uint32_t dim = 0;
+    if (const auto* v1 = dynamic_cast<const VoxelAsset1Bit*>(asset))
+    {
+        dim = static_cast<uint32_t>(v1->getDimension());
+    }
+    else if (const auto* v8 = dynamic_cast<const VoxelAsset8Bit*>(asset))
+    {
+        dim = static_cast<uint32_t>(v8->getDimension());
+    }
     if (dim == 0)
     {
         return;

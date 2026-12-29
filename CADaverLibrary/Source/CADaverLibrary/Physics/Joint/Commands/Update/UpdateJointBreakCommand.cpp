@@ -22,11 +22,6 @@ std::string UpdateJointBreakCommand::getDescription() const
     return "Command: UpdateJointBreak\nVersion: 1\nPurpose: Updates force and torque break thresholds of a JointBreakResource.";
 }
 
-bool UpdateJointBreakCommand::isReadOnly() const
-{
-    return false;
-}
-
 void UpdateJointBreakCommand::setInput(const Polyglot::Node& input)
 {
     assetGuid = CADacomb::GUID(input["asset"].asString());

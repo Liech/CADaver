@@ -41,11 +41,6 @@ std::string CreateNodeCommand::getDescription() const
            "}";
 }
 
-bool CreateNodeCommand::isReadOnly() const
-{
-    return false;
-}
-
 void CreateNodeCommand::setInput(const Polyglot::Node& input)
 {
     assetGuid = CADacomb::GUID(input["assetGuid"].asString());

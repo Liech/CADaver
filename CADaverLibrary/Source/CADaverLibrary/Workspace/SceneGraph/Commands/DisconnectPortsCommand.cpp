@@ -37,11 +37,6 @@ std::string DisconnectPortsCommand::getDescription() const
            "}";
 }
 
-bool DisconnectPortsCommand::isReadOnly() const
-{
-    return false;
-}
-
 void DisconnectPortsCommand::setInput(const Polyglot::Node& input)
 {
     connection = CADacomb::GUID(input["connection"].asString());

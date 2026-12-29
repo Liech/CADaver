@@ -1,7 +1,9 @@
 ﻿#include "UIElement/Menu/Create/MaterialMenuEntry.h"
 
 #include "CADacomb/Core/Util/GUID.h"
+#include "Core/Database/Project.h"
 #include "Core/Execution/GatedDatabase.h"
+#include "Core/Execution/ProjectReadView.h"
 #include "Windows/Asset/Specialized/MaterialEditWindow.h"
 #include "Windows/Windows.h"
 
@@ -68,11 +70,7 @@ TEST_CASE("MaterialMenuEntry/TypeAndClick")
     entry.click();
     REQUIRE(windows.getOpen().count("MaterialEdit") == 1);
 
-    nlohmann::json countRes = db.execute({
-                                           {    "type", "GetAssetCount" },
-                                           { "version",               1 }
-    })
-                                .toJson();
-    REQUIRE(countRes.at("count").get<size_t>() == 1);
+    std::unique_ptr<ProjectReadView> view = db.getReadView();
+    REQUIRE(view->getProject().getAssetCount() == 1u);
 }
 #endif

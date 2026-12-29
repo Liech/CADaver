@@ -42,11 +42,6 @@ std::string CreateCurveSdfCommand::getDescription() const
            "}";
 }
 
-bool CreateCurveSdfCommand::isReadOnly() const
-{
-    return false;
-}
-
 void CreateCurveSdfCommand::setInput(const Polyglot::Node& input)
 {
     assetGuid       = CADacomb::GUID(input["assetGuid"].asString());

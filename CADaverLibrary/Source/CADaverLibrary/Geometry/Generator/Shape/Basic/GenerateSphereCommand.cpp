@@ -44,11 +44,6 @@ std::string GenerateSphereCommand::getDescription() const
            "}";
 }
 
-bool GenerateSphereCommand::isReadOnly() const
-{
-    return false;
-}
-
 void GenerateSphereCommand::setInput(const Polyglot::Node& node)
 {
     assetGuid = CADacomb::GUID(node["assetGuid"].asString());

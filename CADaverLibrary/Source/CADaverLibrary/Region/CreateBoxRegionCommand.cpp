@@ -42,11 +42,6 @@ std::string CreateBoxRegionCommand::getDescription() const
            "}";
 }
 
-bool CreateBoxRegionCommand::isReadOnly() const
-{
-    return false;
-}
-
 void CreateBoxRegionCommand::setInput(const Polyglot::Node& input)
 {
     assetGuid                                = CADacomb::GUID(input["assetGuid"].asString());

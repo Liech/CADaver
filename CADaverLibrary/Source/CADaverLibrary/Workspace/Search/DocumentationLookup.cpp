@@ -1,4 +1,4 @@
-﻿#include "Workspace/Search/Documentation/DocumentationLookup.h"
+﻿#include "Workspace/Search/DocumentationLookup.h"
 
 #include "CADacomb/Geometry/Triangle/Triangulation.h"
 #include "Core/Database/Asset.h"

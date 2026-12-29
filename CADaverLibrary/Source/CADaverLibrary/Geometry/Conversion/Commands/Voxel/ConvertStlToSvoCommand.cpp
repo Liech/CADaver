@@ -43,11 +43,6 @@ std::string ConvertStlToSvoCommand::getDescription() const
            "}";
 }
 
-bool ConvertStlToSvoCommand::isReadOnly() const
-{
-    return false;
-}
-
 std::vector<AssetAccessRequest> ConvertStlToSvoCommand::getRequiredAssets(const Database&) const
 {
     return { AssetAccessRequest(assetGuid, deleteOrigin ? AssetAccessMode::ExclusiveWrite : AssetAccessMode::SharedRead) };

@@ -43,11 +43,6 @@ std::string ConvertSvoToStlMarchingCubesCommand::getDescription() const
            "}";
 }
 
-bool ConvertSvoToStlMarchingCubesCommand::isReadOnly() const
-{
-    return false;
-}
-
 std::vector<AssetAccessRequest> ConvertSvoToStlMarchingCubesCommand::getRequiredAssets(const Database&) const
 {
     return { AssetAccessRequest(assetGuid, deleteOrigin ? AssetAccessMode::ExclusiveWrite : AssetAccessMode::SharedRead) };

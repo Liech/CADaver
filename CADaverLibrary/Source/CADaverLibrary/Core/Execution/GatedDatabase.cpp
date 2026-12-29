@@ -1,4 +1,5 @@
 ﻿#include "Core/Execution/GatedDatabase.h"
+#include "Core/IO/AssetExporter.h"
 
 #include "CADacomb/Core/Binary/Storage/MemoryResourceStore.h"
 #include "CADacomb/Core/Util/ProgressBar.h"
@@ -173,10 +174,7 @@ Polyglot::Node GatedDatabase::execute(const Polyglot::Node& command)
         }
         cmd->setInput(commandNode);
 
-        if (!cmd->isReadOnly())
-        {
-            assert(!ProjectReadView::isInUse());
-        }
+        assert(!ProjectReadView::isInUse());
 
         CADacomb::GUID conflictingGuid;
         if (assetLocks.hasConflict(cmd->getRequiredAssets(database), conflictingGuid))
@@ -202,7 +200,7 @@ Polyglot::Node GatedDatabase::execute(const Polyglot::Node& command)
         std::string resultType = result["type"].asString();
         assert(resultType == cmd->getType() || resultType == "Error");
 
-        if (resultType == cmd->getType() && !cmd->isReadOnly())
+        if (resultType == cmd->getType())
         {
             stateRevision++;
         }
@@ -775,16 +773,12 @@ TEST_CASE("GatedDatabase/ExecuteAsyncSaveVoxPreservesLinkedColorTable")
     gatedDatabase.setSuccessCallback([&completedPromise](const std::string&) { completedPromise.set_value(); });
 
     std::filesystem::path tempPath = std::filesystem::temp_directory_path() / "gated_db_vox_palette_test.vox";
-    auto                  future   = gatedDatabase.executeAsync({
-      {        "type",       "SaveAsset" },
-      {     "version",                 1 },
-      {   "assetGuid",         voxelGuid },
-      { "destination", tempPath.string() }
-    });
-    Polyglot::Node        result   = future.get();
     completedFuture.get();
-
-    REQUIRE(result["type"].asString() == "SaveAsset");
+    {
+        std::unique_ptr<ProjectReadView> view = gatedDatabase.getReadView();
+        std::string                      error;
+        REQUIRE(AssetExporter::save(view->getProject(), view->getCurrentTime(), CADacomb::GUID(voxelGuid), Polyglot::Node(tempPath.string()), error));
+    }
     REQUIRE(std::filesystem::exists(tempPath));
 
     CADacomb::VoxSceneData loaded = CADacomb::VoxIO::loadFromFile(tempPath.string());
@@ -809,10 +803,12 @@ TEST_CASE("GatedDatabase/OnExecuteCommandCallbackCanObserveAndReject")
       });
 
     Polyglot::Node okRes = gatedDatabase.execute({
-      {    "type", "GetAssets" },
-      { "version",           1 }
+      {      "type",                       "GenerateBox" },
+      {   "version",                                   1 },
+      { "assetGuid", CADacomb::GUID::random().toString() },
+      { "assetName",                             "OkBox" }
     });
-    CHECK(okRes["type"].asString() == "GetAssets");
+    CHECK(okRes["type"].asString() == "GenerateBox");
     CHECK(observedCount == 1u);
 
     Polyglot::Node rejectedRes = gatedDatabase.execute({
@@ -824,23 +820,14 @@ TEST_CASE("GatedDatabase/OnExecuteCommandCallbackCanObserveAndReject")
     CHECK(rejectedRes["type"].asString() == "Error");
     CHECK(rejectedRes["errorType"].asString() == "Rejected");
     CHECK(observedCount == 2u);
-    Polyglot::Node assetsRes = gatedDatabase.execute({
-      {    "type", "GetAssets" },
-      { "version",           1 }
-    });
-    CHECK(assetsRes["assets"].asArray().empty());
+    std::unique_ptr<ProjectReadView> view = gatedDatabase.getReadView();
+    CHECK(view->getProject().getAssetCount() == 1u);
 }
 
 TEST_CASE("GatedDatabase/StepTimeIncrementsStateRevision")
 {
     GatedDatabase gatedDatabase;
     size_t        revBefore = gatedDatabase.getStateRevision();
-
-    gatedDatabase.execute({
-      {    "type", "GetCurrentTime" },
-      { "version",                1 }
-    });
-    CHECK(gatedDatabase.getStateRevision() == revBefore);
 
     Polyglot::Node stepRes = gatedDatabase.execute({
       {      "type", "StepTime" },
@@ -877,12 +864,6 @@ TEST_CASE("GatedDatabase/GetReadViewExposesProjectAndRevisions")
         REQUIRE(asset != nullptr);
         CHECK(asset->getName() == "ReadViewCube");
         CHECK_FALSE(view->isLockedExclusive(cubeId));
-
-        Polyglot::Node readOnlyRes = gatedDatabase.execute({
-          {    "type", "GetAssets" },
-          { "version",           1 }
-        });
-        CHECK(readOnlyRes["type"].asString() == "GetAssets");
     }
 
     CHECK_FALSE(ProjectReadView::isInUse());

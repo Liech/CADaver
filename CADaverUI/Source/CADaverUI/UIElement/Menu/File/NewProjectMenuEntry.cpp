@@ -1,6 +1,8 @@
 ﻿#include "UIElement/Menu/File/NewProjectMenuEntry.h"
 
+#include "Core/Database/Project.h"
 #include "Core/Execution/GatedDatabase.h"
+#include "Core/Execution/ProjectReadView.h"
 
 NewProjectMenuEntry::NewProjectMenuEntry(GatedDatabase& gatedDatabase, UndoStack& undoStack, Windows& windows)
   : MenuEntry("New Project", "File/NewProject", "", gatedDatabase, undoStack, windows)
@@ -30,7 +32,9 @@ void NewProjectMenuEntry::click()
 
 #ifdef ISTESTPROJECT
 #include "CADaverClient/Execution/UndoStack.h"
+#include "Core/Database/Project.h"
 #include "Core/Execution/GatedDatabase.h"
+#include "Core/Execution/ProjectReadView.h"
 #include "Windows/Windows.h"
 #include <catch2/catch_test_macros.hpp>
 
@@ -55,18 +59,10 @@ TEST_CASE("NewProjectMenuEntry/TypeAndClick")
       {      "text",                             "Hello" },
       {    "parent",                                  "" }
     });
-    REQUIRE(db.execute({
-              {    "type", "GetAssetCount" },
-              { "version",               1 }
-    })["count"]
-              .asInt() == 1);
+    REQUIRE(db.getReadView()->getProject().getAssetCount() == 1u);
 
     entry.click();
     REQUIRE(windows.getOpen().empty());
-    REQUIRE(db.execute({
-              {    "type", "GetAssetCount" },
-              { "version",               1 }
-    })["count"]
-              .asInt() == 0);
+    REQUIRE(db.getReadView()->getProject().getAssetCount() == 0u);
 }
 #endif

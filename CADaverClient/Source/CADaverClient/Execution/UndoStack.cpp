@@ -154,6 +154,13 @@ bool UndoStack::isZeroGuid(const CADacomb::GUID& guid) const
 }
 
 #ifdef ISTESTPROJECT
+#include "CADacomb/Scene/SceneGraph/Port/Port.h"
+#include "CADacomb/Scene/SceneGraph/PortConnection.h"
+#include "CADacomb/Scene/SceneGraph/SceneGraph.h"
+#include "CADaverClient/Execution/LocalSequencer.h"
+#include "Core/Database/Asset.h"
+#include "Core/Database/Project.h"
+#include "Core/Execution/ProjectReadView.h"
 #include "Core/Utility/MatrixJson.h"
 #include "Geometry/Triangulation/TriangulationAsset.h"
 #include <catch2/catch_approx.hpp>
@@ -176,21 +183,19 @@ TEST_CASE("UndoStack/MergesTransformCommandsWithSameMergeGuid")
     GatedDatabase gatedDatabase;
     UndoStack     stack(gatedDatabase);
 
-    Polyglot::Node genRes         = gatedDatabase.execute({
+    Polyglot::Node genRes    = gatedDatabase.execute({
       {      "type",                      "GenerateCube" },
       {   "version",                                   1 },
       { "assetGuid", CADacomb::GUID::random().toString() },
       { "assetName",                              "cube" }
     });
-    std::string    assetGuid      = genRes["assetGuid"].asString();
-    nlohmann::json connsRes       = gatedDatabase
-                                      .execute({
-                                        {    "type", "GetNodeConnections" },
-                                        { "version",                    1 },
-                                        {    "node",            assetGuid }
-    })
-                                      .toJson();
-    std::string    connectionGuid = connsRes.at("connections")[0].at("Id").get<std::string>();
+    std::string    assetGuid = genRes["assetGuid"].asString();
+    std::string    connectionGuid;
+    {
+        std::unique_ptr<ProjectReadView>                        view  = gatedDatabase.getReadView();
+        std::shared_ptr<const CADacomb::SceneGraph::SceneGraph> graph = view->getProject().getSceneGraph().lock();
+        connectionGuid                                                = graph->getConnections(CADacomb::GUID(assetGuid))[0].lock()->getId().toString();
+    }
     stack.clear();
 
     CADacomb::GUID mergeGuid = CADacomb::GUID::random();
@@ -215,20 +220,16 @@ TEST_CASE("UndoStack/MergesTransformCommandsWithSameMergeGuid")
     REQUIRE(stack.getUndoHistory().size() == 1);
 
     stack.undo();
-    Polyglot::Node afterUndo = gatedDatabase.execute({
-      {    "type", "GetTransform" },
-      { "version",              1 },
-      {    "node",      assetGuid }
-    });
-    CHECK(MatrixJson::fromJson(afterUndo["transform"].toJson()) == glm::dmat4(1.0));
+    {
+        std::unique_ptr<ProjectReadView> view = gatedDatabase.getReadView();
+        CHECK(view->tryGetAsset(CADacomb::GUID(assetGuid))->getWorldTransform() == glm::dmat4(1.0));
+    }
 
     stack.redo();
-    Polyglot::Node afterRedo = gatedDatabase.execute({
-      {    "type", "GetTransform" },
-      { "version",              1 },
-      {    "node",      assetGuid }
-    });
-    CHECK(MatrixJson::fromJson(afterRedo["transform"].toJson()) == t2);
+    {
+        std::unique_ptr<ProjectReadView> view = gatedDatabase.getReadView();
+        CHECK(view->tryGetAsset(CADacomb::GUID(assetGuid))->getWorldTransform() == t2);
+    }
 }
 
 TEST_CASE("UndoStack/DoesNotMergeWithZeroOrDifferentMergeGuid")
@@ -236,21 +237,19 @@ TEST_CASE("UndoStack/DoesNotMergeWithZeroOrDifferentMergeGuid")
     GatedDatabase gatedDatabase;
     UndoStack     stack(gatedDatabase);
 
-    Polyglot::Node genRes         = gatedDatabase.execute({
+    Polyglot::Node genRes    = gatedDatabase.execute({
       {      "type",                      "GenerateCube" },
       {   "version",                                   1 },
       { "assetGuid", CADacomb::GUID::random().toString() },
       { "assetName",                              "cube" }
     });
-    std::string    assetGuid      = genRes["assetGuid"].asString();
-    nlohmann::json connsRes       = gatedDatabase
-                                      .execute({
-                                        {    "type", "GetNodeConnections" },
-                                        { "version",                    1 },
-                                        {    "node",            assetGuid }
-    })
-                                      .toJson();
-    std::string    connectionGuid = connsRes.at("connections")[0].at("Id").get<std::string>();
+    std::string    assetGuid = genRes["assetGuid"].asString();
+    std::string    connectionGuid;
+    {
+        std::unique_ptr<ProjectReadView>                        view  = gatedDatabase.getReadView();
+        std::shared_ptr<const CADacomb::SceneGraph::SceneGraph> graph = view->getProject().getSceneGraph().lock();
+        connectionGuid                                                = graph->getConnections(CADacomb::GUID(assetGuid))[0].lock()->getId().toString();
+    }
     stack.clear();
 
     glm::dmat4 t1 = glm::translate(glm::dmat4(1.0), glm::dvec3(1.0, 0.0, 0.0));
@@ -328,37 +327,35 @@ TEST_CASE("UndoStack/MergedStepTimeMatchesSingleHeadlessCommand")
             })["asset"]
                                    .asString();
 
-            nlohmann::json rbConns = db.execute({
-                                                  {    "type", "GetNodeConnections" },
-                                                  { "version",                    1 },
-                                                  {    "node",               rbGuid }
-            })
-                                       .toJson();
+            std::string rbConnId;
+            std::string childrenPortId;
+            std::string geomConnId;
+            std::string collisionPortId;
+            {
+                std::unique_ptr<ProjectReadView>                        view  = db.getReadView();
+                std::shared_ptr<const CADacomb::SceneGraph::SceneGraph> graph = view->getProject().getSceneGraph().lock();
+                rbConnId                                                      = graph->getConnections(CADacomb::GUID(rbGuid))[0].lock()->getId().toString();
+                childrenPortId                                                = view->tryGetAsset(CADacomb::GUID(rbGuid))->getPorts()[1]->getId().toString();
+                geomConnId                                                    = graph->getConnections(CADacomb::GUID(geomGuid))[0].lock()->getId().toString();
+                for (const std::shared_ptr<CADacomb::SceneGraph::Port>& p : view->tryGetAsset(CADacomb::GUID(geomGuid))->getPorts())
+                {
+                    if (p && p->getClassName() == "CollisionShapeTargetPort")
+                    {
+                        collisionPortId = p->getId().toString();
+                        break;
+                    }
+                }
+            }
             db.execute({
-              {        "type",                            "UpdateConnectionLocalOffset" },
-              {     "version",                                                        1 },
-              {  "connection", rbConns.at("connections")[0].at("Id").get<std::string>() },
-              { "localOffset",                              MatrixJson::toJson(worldTf) }
+              {        "type", "UpdateConnectionLocalOffset" },
+              {     "version",                             1 },
+              {  "connection",                      rbConnId },
+              { "localOffset",   MatrixJson::toJson(worldTf) }
             });
-
-            nlohmann::json rbPorts        = db.execute({
-                                                         {    "type", "GetNodePorts" },
-                                                         { "version",              1 },
-                                                         {    "node",         rbGuid }
-            })
-                                              .toJson();
-            std::string    childrenPortId = rbPorts.at("ports")[1].at("Id").get<std::string>();
-
-            nlohmann::json geomConns = db.execute({
-                                                    {    "type", "GetNodeConnections" },
-                                                    { "version",                    1 },
-                                                    {    "node",             geomGuid }
-            })
-                                         .toJson();
             db.execute({
-              {       "type",                                 "DisconnectPortConnection" },
-              {    "version",                                                          1 },
-              { "connection", geomConns.at("connections")[0].at("Id").get<std::string>() }
+              {       "type", "DisconnectPortConnection" },
+              {    "version",                          1 },
+              { "connection",                 geomConnId }
             });
             db.execute({
               {    "type", "ConnectNodeToPort" },
@@ -367,26 +364,15 @@ TEST_CASE("UndoStack/MergedStepTimeMatchesSingleHeadlessCommand")
               {    "node",            geomGuid },
               {    "mode",            "Attach" }
             });
-
-            nlohmann::json geomPorts = db.execute({
-                                                    {    "type", "GetNodePorts" },
-                                                    { "version",              1 },
-                                                    {    "node",       geomGuid }
-            })
-                                         .toJson();
-            for (const nlohmann::json& p : geomPorts.at("ports"))
+            if (!collisionPortId.empty())
             {
-                if (p.at("ClassName").get<std::string>() == "CollisionShapeTargetPort")
-                {
-                    db.execute({
-                      {    "type",           "ConnectNodeToPort" },
-                      { "version",                             1 },
-                      {    "port", p.at("Id").get<std::string>() },
-                      {    "node",                     shapeGuid },
-                      {    "mode",                        "Link" }
-                    });
-                    break;
-                }
+                db.execute({
+                  {    "type", "ConnectNodeToPort" },
+                  { "version",                   1 },
+                  {    "port",     collisionPortId },
+                  {    "node",           shapeGuid },
+                  {    "mode",              "Link" }
+                });
             }
             return rbGuid;
         };
@@ -433,18 +419,12 @@ TEST_CASE("UndoStack/MergedStepTimeMatchesSingleHeadlessCommand")
 
     REQUIRE(interactiveUndo.getUndoHistory().size() == 1);
 
-    Polyglot::Node timeAfterSteps = interactiveDb.execute({
-      {    "type", "GetCurrentTime" },
-      { "version",                1 }
-    });
-    CHECK(timeAfterSteps["currentTime"].asDouble() == Catch::Approx(static_cast<double>(steps) * dt));
-
-    Polyglot::Node incTransformRes   = interactiveDb.execute({
-      {    "type", "GetTransform" },
-      { "version",              1 },
-      {    "node",    incCubeGuid }
-    });
-    glm::dmat4     incFinalTransform = MatrixJson::fromJson(incTransformRes["transform"].toJson());
+    glm::dmat4 incFinalTransform;
+    {
+        std::unique_ptr<ProjectReadView> view = interactiveDb.getReadView();
+        CHECK(view->getCurrentTime() == Catch::Approx(static_cast<double>(steps) * dt));
+        incFinalTransform = view->tryGetAsset(CADacomb::GUID(incCubeGuid))->getWorldTransform();
+    }
     CHECK(incFinalTransform[3].y < 3.0);
 
     GatedDatabase headlessDb;
@@ -459,46 +439,28 @@ TEST_CASE("UndoStack/MergedStepTimeMatchesSingleHeadlessCommand")
       { "mergeGuid",                              "" }
     });
 
-    Polyglot::Node headlessTransformRes   = headlessDb.execute({
-      {    "type",   "GetTransform" },
-      { "version",                1 },
-      {    "node", headlessCubeGuid }
-    });
-    glm::dmat4     headlessFinalTransform = MatrixJson::fromJson(headlessTransformRes["transform"].toJson());
+    glm::dmat4 headlessFinalTransform;
+    {
+        std::unique_ptr<ProjectReadView> view = headlessDb.getReadView();
+        headlessFinalTransform                = view->tryGetAsset(CADacomb::GUID(headlessCubeGuid))->getWorldTransform();
+    }
 
     CHECK(incFinalTransform == headlessFinalTransform);
 
     interactiveUndo.undo();
-    Polyglot::Node timeAfterUndo = interactiveDb.execute({
-      {    "type", "GetCurrentTime" },
-      { "version",                1 }
-    });
-    CHECK(timeAfterUndo["currentTime"].asDouble() == Catch::Approx(0.0));
-
-    Polyglot::Node undoneRes = interactiveDb.execute({
-      {    "type", "GetTransform" },
-      { "version",              1 },
-      {    "node",    incCubeGuid }
-    });
-    CHECK(MatrixJson::fromJson(undoneRes["transform"].toJson()) == glm::translate(glm::dmat4(1.0), glm::dvec3(0.0, 3.0, 0.0)));
+    {
+        std::unique_ptr<ProjectReadView> view = interactiveDb.getReadView();
+        CHECK(view->getCurrentTime() == Catch::Approx(0.0));
+        CHECK(view->tryGetAsset(CADacomb::GUID(incCubeGuid))->getWorldTransform() == glm::translate(glm::dmat4(1.0), glm::dvec3(0.0, 3.0, 0.0)));
+    }
 
     interactiveUndo.redo();
-    Polyglot::Node timeAfterRedo = interactiveDb.execute({
-      {    "type", "GetCurrentTime" },
-      { "version",                1 }
-    });
-    CHECK(timeAfterRedo["currentTime"].asDouble() == Catch::Approx(static_cast<double>(steps) * dt));
-
-    Polyglot::Node redoneRes = interactiveDb.execute({
-      {    "type", "GetTransform" },
-      { "version",              1 },
-      {    "node",    incCubeGuid }
-    });
-    CHECK(MatrixJson::fromJson(redoneRes["transform"].toJson()) == incFinalTransform);
+    {
+        std::unique_ptr<ProjectReadView> view = interactiveDb.getReadView();
+        CHECK(view->getCurrentTime() == Catch::Approx(static_cast<double>(steps) * dt));
+        CHECK(view->tryGetAsset(CADacomb::GUID(incCubeGuid))->getWorldTransform() == incFinalTransform);
+    }
 }
-
-#include "CADaverClient/Execution/LocalSequencer.h"
-#include "Core/Execution/ProjectReadView.h"
 
 TEST_CASE("UndoStack/IgnoresRemoteClientCommands")
 {

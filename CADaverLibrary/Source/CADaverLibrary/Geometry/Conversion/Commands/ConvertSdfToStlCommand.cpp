@@ -43,11 +43,6 @@ std::string ConvertSdfToStlCommand::getDescription() const
            "}";
 }
 
-bool ConvertSdfToStlCommand::isReadOnly() const
-{
-    return false;
-}
-
 std::vector<AssetAccessRequest> ConvertSdfToStlCommand::getRequiredAssets(const Database& database) const
 {
     std::vector<CADacomb::GUID>  required = { assetGuid };

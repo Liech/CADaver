@@ -45,11 +45,6 @@ std::string ConvertVoxel1BitTo8BitCommand::getDescription() const
            "}";
 }
 
-bool ConvertVoxel1BitTo8BitCommand::isReadOnly() const
-{
-    return false;
-}
-
 std::vector<AssetAccessRequest> ConvertVoxel1BitTo8BitCommand::getRequiredAssets(const Database&) const
 {
     return { AssetAccessRequest(assetGuid, deleteOrigin ? AssetAccessMode::ExclusiveWrite : AssetAccessMode::SharedRead) };

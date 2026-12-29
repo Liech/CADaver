@@ -42,11 +42,6 @@ std::string CreateSplitCurveCommand::getDescription() const
            "}";
 }
 
-bool CreateSplitCurveCommand::isReadOnly() const
-{
-    return false;
-}
-
 void CreateSplitCurveCommand::setInput(const Polyglot::Node& input)
 {
     assetGuid = CADacomb::GUID(input["assetGuid"].asString());

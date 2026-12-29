@@ -41,11 +41,6 @@ std::string UpdateConnectionParametersCommand::getDescription() const
            "}";
 }
 
-bool UpdateConnectionParametersCommand::isReadOnly() const
-{
-    return false;
-}
-
 void UpdateConnectionParametersCommand::setInput(const Polyglot::Node& input)
 {
     connection       = CADacomb::GUID(input["connection"].asString());

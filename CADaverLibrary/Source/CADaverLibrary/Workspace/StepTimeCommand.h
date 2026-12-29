@@ -19,7 +19,6 @@ class StepTimeCommand : public Command
     std::string getType() const override;
     int         getVersion() const override;
     std::string getDescription() const override;
-    bool        isReadOnly() const override;
 
     void           setInput(const Polyglot::Node& node) override;
     Polyglot::Node execute(Database& database) override;

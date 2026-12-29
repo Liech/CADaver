@@ -48,11 +48,6 @@ std::string CreateJointLimitCommand::getDescription() const
            "}";
 }
 
-bool CreateJointLimitCommand::isReadOnly() const
-{
-    return false;
-}
-
 void CreateJointLimitCommand::setInput(const Polyglot::Node& input)
 {
     assetGuid = CADacomb::GUID(input["assetGuid"].asString());

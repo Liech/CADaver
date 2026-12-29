@@ -40,11 +40,6 @@ std::string GeneratePyramidCommand::getDescription() const
            "}";
 }
 
-bool GeneratePyramidCommand::isReadOnly() const
-{
-    return false;
-}
-
 void GeneratePyramidCommand::setInput(const Polyglot::Node& node)
 {
     assetGuid = CADacomb::GUID(node["assetGuid"].asString());

@@ -37,11 +37,6 @@ std::string UpdateGradientCommand::getDescription() const
            "}";
 }
 
-bool UpdateGradientCommand::isReadOnly() const
-{
-    return false;
-}
-
 void UpdateGradientCommand::setInput(const Polyglot::Node& input)
 {
     assetGuid   = CADacomb::GUID(input["assetGuid"].asString());

@@ -14,7 +14,7 @@
 #include "Workspace/Search/AssetSearcher.h"
 #include "Workspace/Search/CommandSearcher.h"
 #include "Workspace/Search/ConceptSearcher.h"
-#include "Workspace/Search/Documentation/DocumentationLookup.h"
+#include "Workspace/Search/DocumentationLookup.h"
 #include "Workspace/Search/SearchService.h"
 #include "Workspace/Selection/Picking/AssetPicker.h"
 #include "Workspace/Selection/Picking/PickResult.h"

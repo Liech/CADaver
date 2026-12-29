@@ -98,7 +98,9 @@ bool FrameCommandQueue::canMerge(const Polyglot::Node& existing, const Polyglot:
 }
 
 #ifdef ISTESTPROJECT
+#include "Core/Database/Project.h"
 #include "Core/Execution/ProjectReadView.h"
+#include "Resources/Number/ConstantNumberAsset.h"
 #include <catch2/catch_test_macros.hpp>
 
 TEST_CASE("FrameCommandQueue/EnqueueAndProcessExecutesInOrder")
@@ -164,12 +166,10 @@ TEST_CASE("FrameCommandQueue/MergesConsecutiveCommandsWithSameMergeGuid")
     size_t executed = queue.process(gatedDatabase);
     CHECK(executed == 1u);
 
-    Polyglot::Node checkRes = gatedDatabase.execute({
-      {      "type", "GetConstantNumber" },
-      {   "version",                   1 },
-      { "assetGuid",             numGuid }
-    });
-    CHECK(checkRes["value"].asDouble() == 5.0);
+    std::unique_ptr<ProjectReadView> view   = gatedDatabase.getReadView();
+    const auto*                      numPtr = dynamic_cast<const ConstantNumberAsset*>(view->tryGetAsset(CADacomb::GUID(numGuid)));
+    REQUIRE(numPtr != nullptr);
+    CHECK(numPtr->getValue() == 5.0);
 }
 
 TEST_CASE("FrameCommandQueue/DoesNotMergeDifferentMergeGuidsOrTypes")

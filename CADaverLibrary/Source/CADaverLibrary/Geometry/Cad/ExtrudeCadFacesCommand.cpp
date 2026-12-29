@@ -44,11 +44,6 @@ std::string ExtrudeCadFacesCommand::getDescription() const
            "}";
 }
 
-bool ExtrudeCadFacesCommand::isReadOnly() const
-{
-    return false;
-}
-
 std::vector<AssetAccessRequest> ExtrudeCadFacesCommand::getRequiredAssets(const Database&) const
 {
     return { AssetAccessRequest(assetGuid, AssetAccessMode::ExclusiveWrite) };

@@ -53,11 +53,6 @@ std::string ConvertClusteringToCadCommand::getDescription() const
            "}";
 }
 
-bool ConvertClusteringToCadCommand::isReadOnly() const
-{
-    return false;
-}
-
 std::vector<AssetAccessRequest> ConvertClusteringToCadCommand::getRequiredAssets(const Database& database) const
 {
     if (!componentGuid.isEmpty())

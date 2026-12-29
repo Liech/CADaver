@@ -1,7 +1,9 @@
 ﻿#include "UIElement/Menu/Create/CollisionShapeMenuEntry.h"
 
 #include "CADacomb/Core/Util/GUID.h"
+#include "Core/Database/Project.h"
 #include "Core/Execution/GatedDatabase.h"
+#include "Core/Execution/ProjectReadView.h"
 #include "Windows/Asset/Specialized/CollisionShapeEditWindow.h"
 #include "Windows/Windows.h"
 
@@ -68,11 +70,7 @@ TEST_CASE("CollisionShapeMenuEntry/TypeAndClick")
     entry.click();
     REQUIRE(windows.getOpen().count("CollisionShapeEdit") == 1);
 
-    nlohmann::json countRes = db.execute({
-                                           {    "type", "GetAssetCount" },
-                                           { "version",               1 }
-    })
-                                .toJson();
-    REQUIRE(countRes.at("count").get<size_t>() == 1);
+    std::unique_ptr<ProjectReadView> view = db.getReadView();
+    REQUIRE(view->getProject().getAssetCount() == 1u);
 }
 #endif

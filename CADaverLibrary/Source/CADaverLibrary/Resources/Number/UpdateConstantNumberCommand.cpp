@@ -36,11 +36,6 @@ std::string UpdateConstantNumberCommand::getDescription() const
            "}";
 }
 
-bool UpdateConstantNumberCommand::isReadOnly() const
-{
-    return false;
-}
-
 void UpdateConstantNumberCommand::setInput(const Polyglot::Node& input)
 {
     assetGuid = CADacomb::GUID(input["assetGuid"].asString());

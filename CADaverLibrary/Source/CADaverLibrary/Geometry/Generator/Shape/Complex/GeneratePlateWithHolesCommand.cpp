@@ -46,11 +46,6 @@ std::string GeneratePlateWithHolesCommand::getDescription() const
            "}";
 }
 
-bool GeneratePlateWithHolesCommand::isReadOnly() const
-{
-    return false;
-}
-
 void GeneratePlateWithHolesCommand::setInput(const Polyglot::Node& node)
 {
     assetGuid  = CADacomb::GUID(node["assetGuid"].asString());

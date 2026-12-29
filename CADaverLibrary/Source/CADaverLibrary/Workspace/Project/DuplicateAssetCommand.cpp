@@ -49,11 +49,6 @@ std::string DuplicateAssetCommand::getDescription() const
            "}";
 }
 
-bool DuplicateAssetCommand::isReadOnly() const
-{
-    return false;
-}
-
 void DuplicateAssetCommand::setInput(const Polyglot::Node& input)
 {
     assetGuid = CADacomb::GUID(input["assetGuid"].asString());

@@ -46,11 +46,6 @@ std::string ConvertStlToCadCommand::getDescription() const
            "}";
 }
 
-bool ConvertStlToCadCommand::isReadOnly() const
-{
-    return false;
-}
-
 std::vector<AssetAccessRequest> ConvertStlToCadCommand::getRequiredAssets(const Database&) const
 {
     return { AssetAccessRequest(assetGuid, AssetAccessMode::SharedRead) };

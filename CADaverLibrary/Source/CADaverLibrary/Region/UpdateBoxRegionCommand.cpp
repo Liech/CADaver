@@ -37,11 +37,6 @@ std::string UpdateBoxRegionCommand::getDescription() const
            "}";
 }
 
-bool UpdateBoxRegionCommand::isReadOnly() const
-{
-    return false;
-}
-
 void UpdateBoxRegionCommand::setInput(const Polyglot::Node& input)
 {
     assetGuid                                = CADacomb::GUID(input["assetGuid"].asString());

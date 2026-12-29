@@ -19,7 +19,6 @@ class ConvertSdfToStlCommand : public Command
     virtual std::string                     getType() const override;
     virtual int                             getVersion() const override;
     virtual std::string                     getDescription() const override;
-    virtual bool                            isReadOnly() const override;
     virtual std::vector<AssetAccessRequest> getRequiredAssets(const Database& database) const override;
 
     virtual void           setInput(const Polyglot::Node& node) override;

@@ -36,11 +36,6 @@ std::string UpdateTextNoteCommand::getDescription() const
            "}";
 }
 
-bool UpdateTextNoteCommand::isReadOnly() const
-{
-    return false;
-}
-
 std::vector<AssetAccessRequest> UpdateTextNoteCommand::getRequiredAssets(const Database&) const
 {
     return { AssetAccessRequest(asset, AssetAccessMode::ExclusiveWrite) };

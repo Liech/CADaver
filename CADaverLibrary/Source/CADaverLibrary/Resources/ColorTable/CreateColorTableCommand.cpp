@@ -38,11 +38,6 @@ std::string CreateColorTableCommand::getDescription() const
            "}";
 }
 
-bool CreateColorTableCommand::isReadOnly() const
-{
-    return false;
-}
-
 void CreateColorTableCommand::setInput(const Polyglot::Node& input)
 {
     assetGuid = CADacomb::GUID(input["assetGuid"].asString());

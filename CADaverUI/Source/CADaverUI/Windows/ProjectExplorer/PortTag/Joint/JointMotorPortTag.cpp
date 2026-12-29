@@ -2,9 +2,13 @@
 
 #include "CADacomb/Scene/SceneGraph/Port/Port.h"
 #include "CADacomb/Scene/SceneGraph/Port/PortGender.h"
+#include "CADacomb/Scene/SceneGraph/SceneGraph.h"
+#include "Core/Database/Project.h"
 #include "Core/Execution/GatedDatabase.h"
+#include "Core/Execution/ProjectReadView.h"
 #include "Windows/ProjectExplorer/PortPillRenderer.h"
 #include "Windows/Windows.h"
+#include <memory>
 
 #include <imgui.h>
 #include <limits>
@@ -82,18 +86,20 @@ bool JointMotorPortTag::hasContextMenu() const
 
 void JointMotorPortTag::renderContextMenu(Windows& windows) const
 {
-    nlohmann::json ownerRes = getGatedDatabase()
-                                .execute({
-                                  {    "type",           "GetPortOwner" },
-                                  { "version",                        1 },
-                                  {    "port", port->getId().toString() }
-    })
-                                .toJson();
-    if (ownerRes.at("type").get<std::string>() != "GetPortOwner")
+    CADacomb::GUID ownerNodeId;
+    {
+        std::unique_ptr<ProjectReadView>                        readView = getGatedDatabase().getReadView();
+        std::shared_ptr<const CADacomb::SceneGraph::SceneGraph> graph    = readView ? readView->getProject().getSceneGraph().lock() : nullptr;
+        if (graph)
+        {
+            ownerNodeId = graph->getPortOwner(port->getId());
+        }
+    }
+    if (ownerNodeId.isEmpty())
     {
         return;
     }
-    std::string nodeIdStr = ownerRes.at("node").get<std::string>();
+    std::string nodeIdStr = ownerNodeId.toString();
 
     if (ImGui::MenuItem("Add Joint Motor"))
     {

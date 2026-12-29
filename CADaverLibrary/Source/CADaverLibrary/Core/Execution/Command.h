@@ -21,7 +21,6 @@ class Command
     virtual std::string getType() const        = 0;
     virtual int         getVersion() const     = 0;
     virtual std::string getDescription() const = 0;
-    virtual bool        isReadOnly() const     = 0;
 
     virtual std::vector<AssetAccessRequest> getRequiredAssets(const Database& database) const;
 

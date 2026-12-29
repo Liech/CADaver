@@ -51,11 +51,6 @@ std::string GenerateLandscapeCommand::getDescription() const
            "}";
 }
 
-bool GenerateLandscapeCommand::isReadOnly() const
-{
-    return false;
-}
-
 void GenerateLandscapeCommand::setInput(const Polyglot::Node& node)
 {
     assetGuid              = CADacomb::GUID(node["assetGuid"].asString());

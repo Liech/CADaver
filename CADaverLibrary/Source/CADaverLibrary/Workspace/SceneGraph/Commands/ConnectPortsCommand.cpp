@@ -46,11 +46,6 @@ std::string ConnectPortsCommand::getDescription() const
            "}";
 }
 
-bool ConnectPortsCommand::isReadOnly() const
-{
-    return false;
-}
-
 void ConnectPortsCommand::setInput(const Polyglot::Node& input)
 {
     mode                   = CADacomb::SceneGraph::connectionModeFromString(input["mode"].asString());

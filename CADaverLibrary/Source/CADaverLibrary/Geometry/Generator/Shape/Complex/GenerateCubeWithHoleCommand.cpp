@@ -43,11 +43,6 @@ std::string GenerateCubeWithHoleCommand::getDescription() const
            "}";
 }
 
-bool GenerateCubeWithHoleCommand::isReadOnly() const
-{
-    return false;
-}
-
 void GenerateCubeWithHoleCommand::setInput(const Polyglot::Node& node)
 {
     assetGuid  = CADacomb::GUID(node["assetGuid"].asString());

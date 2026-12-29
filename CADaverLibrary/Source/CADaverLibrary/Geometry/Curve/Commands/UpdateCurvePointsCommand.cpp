@@ -34,11 +34,6 @@ std::string UpdateCurvePointsCommand::getDescription() const
            "}";
 }
 
-bool UpdateCurvePointsCommand::isReadOnly() const
-{
-    return false;
-}
-
 void UpdateCurvePointsCommand::setInput(const Polyglot::Node& node)
 {
     assetGuid = CADacomb::GUID(node["assetGuid"].asString());

@@ -2,9 +2,13 @@
 
 #include "CADacomb/Scene/SceneGraph/Port/Port.h"
 #include "CADacomb/Scene/SceneGraph/Port/PortGender.h"
+#include "CADacomb/Scene/SceneGraph/SceneGraph.h"
+#include "Core/Database/Project.h"
 #include "Core/Execution/GatedDatabase.h"
+#include "Core/Execution/ProjectReadView.h"
 #include "Windows/ProjectExplorer/PortPillRenderer.h"
 #include "Windows/Windows.h"
+#include <memory>
 
 #include <imgui.h>
 #include <memory>
@@ -81,18 +85,19 @@ bool SoftBodyPortTag::hasContextMenu() const
 
 void SoftBodyPortTag::renderContextMenu(Windows& windows) const
 {
-    nlohmann::json ownerRes = getGatedDatabase()
-                                .execute({
-                                  {    "type",           "GetPortOwner" },
-                                  { "version",                        1 },
-                                  {    "port", port->getId().toString() }
-    })
-                                .toJson();
-    if (ownerRes.at("type").get<std::string>() != "GetPortOwner")
+    CADacomb::GUID nodeId;
+    {
+        std::unique_ptr<ProjectReadView>                        readView = getGatedDatabase().getReadView();
+        std::shared_ptr<const CADacomb::SceneGraph::SceneGraph> graph    = readView ? readView->getProject().getSceneGraph().lock() : nullptr;
+        if (graph)
+        {
+            nodeId = graph->getPortOwner(port->getId());
+        }
+    }
+    if (nodeId.isEmpty())
     {
         return;
     }
-    CADacomb::GUID nodeId(ownerRes.at("node").get<std::string>());
 
     if (ImGui::MenuItem("Add SoftBody"))
     {

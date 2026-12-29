@@ -44,11 +44,6 @@ std::string CalculateConnectedComponentsCommand::getDescription() const
            "}";
 }
 
-bool CalculateConnectedComponentsCommand::isReadOnly() const
-{
-    return false;
-}
-
 std::vector<AssetAccessRequest> CalculateConnectedComponentsCommand::getRequiredAssets(const Database&) const
 {
     return { AssetAccessRequest(assetGuid, AssetAccessMode::SharedRead) };

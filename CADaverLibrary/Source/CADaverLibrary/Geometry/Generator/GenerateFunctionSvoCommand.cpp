@@ -41,11 +41,6 @@ std::string GenerateFunctionSvoCommand::getDescription() const
            "}";
 }
 
-bool GenerateFunctionSvoCommand::isReadOnly() const
-{
-    return false;
-}
-
 void GenerateFunctionSvoCommand::setInput(const Polyglot::Node& node)
 {
     assetGuid = CADacomb::GUID(node["assetGuid"].asString());

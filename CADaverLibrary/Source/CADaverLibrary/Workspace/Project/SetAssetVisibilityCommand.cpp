@@ -43,11 +43,6 @@ std::string SetAssetVisibilityCommand::getDescription() const
            "}";
 }
 
-bool SetAssetVisibilityCommand::isReadOnly() const
-{
-    return false;
-}
-
 std::vector<AssetAccessRequest> SetAssetVisibilityCommand::getRequiredAssets(const Database& database) const
 {
     std::vector<CADacomb::GUID> guids = { assetGuid };

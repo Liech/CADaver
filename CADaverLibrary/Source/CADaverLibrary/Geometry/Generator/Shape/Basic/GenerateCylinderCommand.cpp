@@ -44,11 +44,6 @@ std::string GenerateCylinderCommand::getDescription() const
            "}";
 }
 
-bool GenerateCylinderCommand::isReadOnly() const
-{
-    return false;
-}
-
 void GenerateCylinderCommand::setInput(const Polyglot::Node& node)
 {
     assetGuid = CADacomb::GUID(node["assetGuid"].asString());

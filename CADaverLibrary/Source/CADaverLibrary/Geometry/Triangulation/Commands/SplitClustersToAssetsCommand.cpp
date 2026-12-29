@@ -46,11 +46,6 @@ std::string SplitClustersToAssetsCommand::getDescription() const
            "}";
 }
 
-bool SplitClustersToAssetsCommand::isReadOnly() const
-{
-    return false;
-}
-
 std::vector<AssetAccessRequest> SplitClustersToAssetsCommand::getRequiredAssets(const Database& database) const
 {
     if (!componentGuid.isEmpty())

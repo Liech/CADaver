@@ -40,11 +40,6 @@ std::string GenerateOctahedronCommand::getDescription() const
            "}";
 }
 
-bool GenerateOctahedronCommand::isReadOnly() const
-{
-    return false;
-}
-
 void GenerateOctahedronCommand::setInput(const Polyglot::Node& node)
 {
     assetGuid = CADacomb::GUID(node["assetGuid"].asString());

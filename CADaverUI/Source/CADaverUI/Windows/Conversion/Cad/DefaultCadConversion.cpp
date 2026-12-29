@@ -1,7 +1,10 @@
 ﻿#include "Windows/Conversion/Cad/DefaultCadConversion.h"
 
 #include "CADaverClient/Execution/Defer.h"
+#include "Core/Database/Asset.h"
+#include "Core/Database/Project.h"
 #include "Core/Execution/GatedDatabase.h"
+#include "Core/Execution/ProjectReadView.h"
 
 #include <chrono>
 #include <nlohmann/json.hpp>
@@ -96,15 +99,10 @@ TEST_CASE("DefaultCadConversion/ClustersAndConvertsCube")
         deferQueue.process();
         std::this_thread::sleep_for(std::chrono::milliseconds(10));
 
-        nlohmann::json assets = gatedDatabase
-                                  .execute({
-                                    {    "type", "GetAssets" },
-                                    { "version",           1 }
-        })
-                                  .toJson();
-        for (const auto& asset : assets.at("assets"))
+        std::unique_ptr<ProjectReadView> view = gatedDatabase.getReadView();
+        for (const std::shared_ptr<const Asset>& asset : view->getProject().getAssets())
         {
-            if (asset.at("name").get<std::string>() == "cube_CAD" && asset.at("type").get<std::string>() != "ProgressBar")
+            if (asset && asset->getName() == "cube_CAD")
             {
                 found = true;
             }

@@ -45,11 +45,6 @@ std::string CreateJointMotorCommand::getDescription() const
            "}";
 }
 
-bool CreateJointMotorCommand::isReadOnly() const
-{
-    return false;
-}
-
 void CreateJointMotorCommand::setInput(const Polyglot::Node& input)
 {
     assetGuid = CADacomb::GUID(input["assetGuid"].asString());

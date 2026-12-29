@@ -1,15 +1,23 @@
 ﻿#include "Viewport/CameraController.h"
 
 #include "CADacomb/Core/Util/AABB3.h"
+#include "CADacomb/Scene/SceneGraph/SceneGraph.h"
 #include "CADaverClient/Workspace/Preferences/CameraPreferences.h"
+#include "Core/Database/Asset.h"
+#include "Core/Database/Project.h"
 #include "Core/Execution/GatedDatabase.h"
+#include "Core/Execution/ProjectReadView.h"
 #include "Vulcant/Interface/VulcantInputValue.h"
 #include "Vulcant/Interface/VulcantWindow.h"
 #include "Vulcant/Toolkit/Camera/ArcCam.h"
 #include "Vulcant/Toolkit/Camera/Camera.h"
 #include "Vulcant/Toolkit/Camera/Freecam.h"
+#include "Workspace/Selection/Picking/AssetRayPicker.h"
+#include "Workspace/Selection/Picking/AssetRayPickerFactory.h"
 
 #include <algorithm>
+#include <memory>
+#include <vector>
 
 CameraController::CameraController() {}
 
@@ -78,25 +86,52 @@ void CameraController::keyEvent(const Vulcant::VulcantInputValue& key)
 
 void CameraController::frameOnProject(GatedDatabase& gatedDatabase)
 {
-    Polyglot::Node response  = gatedDatabase.execute({
-      {    "type", "GetProjectAABB" },
-      { "version",                1 }
-    });
-    nlohmann::json aabbJson  = response.toJson();
-    bool           hasBounds = (aabbJson.value("type", "") == "GetProjectAABB");
+    std::unique_ptr<ProjectReadView>                        readView = gatedDatabase.getReadView();
+    const Project&                                          project  = readView->getProject();
+    std::shared_ptr<const CADacomb::SceneGraph::SceneGraph> graph    = project.getSceneGraph().lock();
+    std::vector<CADacomb::GUID>                             ids      = graph ? graph->getAssets(project.getRootAssetId(), true) : std::vector<CADacomb::GUID>();
+    CADacomb::AABB3                                         overallBounds;
+    bool                                                    foundValidBounds = false;
+    AssetRayPickerFactory                                   pickerFactory;
 
-    if (hasBounds && camera)
+    for (const CADacomb::GUID& id : ids)
     {
-        auto       minArr = aabbJson.at("min");
-        auto       maxArr = aabbJson.at("max");
-        glm::dvec3 minPt(minArr[0].get<double>(), minArr[1].get<double>(), minArr[2].get<double>());
-        glm::dvec3 maxPt(maxArr[0].get<double>(), maxArr[1].get<double>(), maxArr[2].get<double>());
+        const Asset* asset = readView->tryGetAsset(id);
+        if (!asset || !asset->getVisible())
+        {
+            continue;
+        }
 
-        CADacomb::AABB3 globalAABB(minPt, maxPt);
-        glm::dvec3      center = globalAABB.getCenter();
-        glm::dvec3      size   = globalAABB.getSize();
-        double          maxDim = std::max({ size.x, size.y, size.z });
-        double          dist   = (maxDim > 1e-4) ? maxDim * 1.8 : 5.0;
+        auto picker = pickerFactory.create(asset->getType());
+        if (!picker)
+        {
+            continue;
+        }
+
+        picker->setProject(const_cast<Project*>(&project));
+        CADacomb::AABB3 localBounds = picker->getAABB(*asset);
+        if (localBounds.getMin().x <= localBounds.getMax().x)
+        {
+            CADacomb::AABB3 worldBounds = localBounds.transformed(asset->getWorldTransform());
+            if (!foundValidBounds)
+            {
+                overallBounds    = worldBounds;
+                foundValidBounds = true;
+            }
+            else
+            {
+                overallBounds.expand(worldBounds);
+            }
+        }
+    }
+
+    if (foundValidBounds && camera)
+    {
+        CADacomb::AABB3 globalAABB = overallBounds;
+        glm::dvec3      center     = globalAABB.getCenter();
+        glm::dvec3      size       = globalAABB.getSize();
+        double          maxDim     = std::max({ size.x, size.y, size.z });
+        double          dist       = (maxDim > 1e-4) ? maxDim * 1.8 : 5.0;
 
         glm::dvec3 curDir = camera->getEye() - camera->getTarget();
         if (glm::length(curDir) > 1e-6)
@@ -142,11 +177,11 @@ void CameraController::setFocusPoint(const glm::dvec3& point)
 
 void CameraController::reset(const CameraPreferences& camPrefs, GatedDatabase& gatedDatabase)
 {
-    Polyglot::Node countRes   = gatedDatabase.execute({
-      {    "type", "GetAssetCount" },
-      { "version",               1 }
-    });
-    size_t         assetCount = countRes.toJson().value("count", static_cast<size_t>(0));
+    size_t assetCount = 0;
+    {
+        std::unique_ptr<ProjectReadView> readView = gatedDatabase.getReadView();
+        assetCount                                = readView->getProject().getAssetCount();
+    }
 
     if (assetCount > 0)
     {

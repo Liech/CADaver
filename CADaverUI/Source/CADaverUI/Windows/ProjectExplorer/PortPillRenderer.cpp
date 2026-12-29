@@ -1,12 +1,16 @@
 ﻿#include "Windows/ProjectExplorer/PortPillRenderer.h"
 
 #include "CADacomb/Scene/SceneGraph/Port/Port.h"
+#include "CADacomb/Scene/SceneGraph/SceneGraph.h"
+#include "Core/Database/Project.h"
 #include "Core/Execution/GatedDatabase.h"
+#include "Core/Execution/ProjectReadView.h"
 #include "Core/Utility/MatrixJson.h"
 #include "Windows/Windows.h"
 
 #include <algorithm>
 #include <glm/glm.hpp>
+#include <memory>
 #include <nlohmann/json.hpp>
 
 PortPillRenderer::PortPillRenderer(ImDrawList* draw, const ImVec2& startPos)
@@ -80,14 +84,24 @@ void PortPillRenderer::handleDragDrop(const std::shared_ptr<CADacomb::SceneGraph
             {
                 std::string    draggedNodeId = raw.substr(0, sep);
                 std::string    draggedPortId = raw.substr(sep + 1);
-                Polyglot::Node ownerRes      = gatedDatabase.execute({
-                  {    "type",           "GetPortOwner" },
-                  { "version",                        1 },
-                  {    "port", port->getId().toString() }
-                });
-                if (ownerRes.contains("type") && ownerRes["type"].asString() == "GetPortOwner")
+                CADacomb::GUID parentOwner;
                 {
-                    std::string parentNodeId = ownerRes["node"].asString();
+                    const ProjectReadView*           view = windows.getReadView();
+                    std::unique_ptr<ProjectReadView> owned;
+                    if (!view)
+                    {
+                        owned = gatedDatabase.getReadView();
+                        view  = owned.get();
+                    }
+                    std::shared_ptr<const CADacomb::SceneGraph::SceneGraph> graph = view ? view->getProject().getSceneGraph().lock() : nullptr;
+                    if (graph)
+                    {
+                        parentOwner = graph->getPortOwner(port->getId());
+                    }
+                }
+                if (!parentOwner.isEmpty())
+                {
+                    std::string parentNodeId = parentOwner.toString();
                     if (parentNodeId != draggedNodeId)
                     {
                         windows.enqueue({

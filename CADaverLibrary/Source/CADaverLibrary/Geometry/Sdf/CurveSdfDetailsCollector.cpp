@@ -2,8 +2,8 @@
 
 #include "Core/Database/Database.h"
 #include "Core/Database/Project.h"
-#include "Geometry/Sdf/Commands/GetSdfBindingsCommand.h"
 #include "Geometry/Sdf/CurveSdfAsset.h"
+#include "Geometry/Sdf/SdfDetailsCollector.h"
 
 #include <vector>
 
@@ -26,7 +26,7 @@ void CurveSdfDetailsCollector::populate(const Asset& asset, const Database& data
 
     CADacomb::Sdf   resolvedSdf    = curveSdf.resolveSdf(database.getProject(), database.getCurrentTime());
     CADacomb::AABB3 combinedBounds = resolvedSdf.getAABB();
-    Polyglot::Node  serialized     = GetSdfBindingsCommand::serializeSdfInputs(resolvedSdf);
+    Polyglot::Node  serialized     = SdfDetailsCollector::serializeSdfInputs(resolvedSdf);
 
     std::vector<Polyglot::Node> boundsMin = { Polyglot::Node(combinedBounds.getMin().x), Polyglot::Node(combinedBounds.getMin().y), Polyglot::Node(combinedBounds.getMin().z) };
     std::vector<Polyglot::Node> boundsMax = { Polyglot::Node(combinedBounds.getMax().x), Polyglot::Node(combinedBounds.getMax().y), Polyglot::Node(combinedBounds.getMax().z) };

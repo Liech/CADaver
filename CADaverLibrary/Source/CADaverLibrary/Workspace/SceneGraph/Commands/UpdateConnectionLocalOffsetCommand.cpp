@@ -40,11 +40,6 @@ std::string UpdateConnectionLocalOffsetCommand::getDescription() const
            "}";
 }
 
-bool UpdateConnectionLocalOffsetCommand::isReadOnly() const
-{
-    return false;
-}
-
 void UpdateConnectionLocalOffsetCommand::setInput(const Polyglot::Node& input)
 {
     connection  = CADacomb::GUID(input["connection"].asString());

@@ -2,8 +2,6 @@
 
 #include "Core/IO/LoadAssetCommand.h"
 #include "Core/IO/LoadProjectCommand.h"
-#include "Core/IO/SaveAssetCommand.h"
-#include "Core/IO/SaveProjectCommand.h"
 #include "Geometry/Cad/ExtrudeCadFacesCommand.h"
 #include "Geometry/Conversion/Commands/ConvertCadToStlCommand.h"
 #include "Geometry/Conversion/Commands/ConvertClusteringToCadCommand.h"
@@ -19,8 +17,6 @@
 #include "Geometry/Conversion/Commands/Voxel/ConvertVoxel8BitTo1BitCommand.h"
 #include "Geometry/Curve/Commands/CreateCurveAssetCommand.h"
 #include "Geometry/Curve/Commands/CreateSplitCurveCommand.h"
-#include "Geometry/Curve/Commands/GetCurveAssetCommand.h"
-#include "Geometry/Curve/Commands/GetSplitCurveCommand.h"
 #include "Geometry/Curve/Commands/UpdateCurvePointsCommand.h"
 #include "Geometry/Curve/Commands/UpdateSplitCurveCommand.h"
 #include "Geometry/Generator/GenerateFunctionSdfCommand.h"
@@ -41,12 +37,7 @@
 #include "Geometry/Generator/Shape/Complex/GeneratePlateWithHolesCommand.h"
 #include "Geometry/Generator/Shape/Complex/GeneratePrismCommand.h"
 #include "Geometry/Generator/Shape/Complex/GenerateSteppedBlockCommand.h"
-#include "Geometry/GetAssetAABBCommand.h"
-#include "Geometry/GetProjectAABBCommand.h"
 #include "Geometry/Sdf/Commands/CreateCurveSdfCommand.h"
-#include "Geometry/Sdf/Commands/GetCurveSdfCommand.h"
-#include "Geometry/Sdf/Commands/GetSdfBindingsCommand.h"
-#include "Geometry/Sdf/Commands/GetSdfDataCommand.h"
 #include "Geometry/Sdf/Commands/UpdateCurveSdfCommand.h"
 #include "Geometry/Sdf/Commands/UpdateSdfAssetCommand.h"
 #include "Geometry/Triangulation/Commands/CalculateConnectedComponentsCommand.h"
@@ -54,57 +45,36 @@
 #include "Geometry/Triangulation/Commands/SimplifyMeshCommand.h"
 #include "Geometry/Triangulation/Commands/SplitClustersToAssetsCommand.h"
 #include "Physics/CollisionShape/CreateCollisionShapeCommand.h"
-#include "Physics/CollisionShape/GetCollisionShapeCommand.h"
 #include "Physics/CollisionShape/UpdateCollisionShapeCommand.h"
 #include "Physics/Joint/Commands/CreateJointBreakCommand.h"
 #include "Physics/Joint/Commands/CreateJointCommand.h"
 #include "Physics/Joint/Commands/CreateJointLimitCommand.h"
 #include "Physics/Joint/Commands/CreateJointMotorCommand.h"
-#include "Physics/Joint/Commands/Get/GetJointBreakCommand.h"
-#include "Physics/Joint/Commands/Get/GetJointCommand.h"
-#include "Physics/Joint/Commands/Get/GetJointLimitCommand.h"
-#include "Physics/Joint/Commands/Get/GetJointMotorCommand.h"
 #include "Physics/Joint/Commands/Update/UpdateJointBreakCommand.h"
 #include "Physics/Joint/Commands/Update/UpdateJointCommand.h"
 #include "Physics/Joint/Commands/Update/UpdateJointLimitCommand.h"
 #include "Physics/Joint/Commands/Update/UpdateJointMotorCommand.h"
 #include "Physics/RigidBody/CreateRigidBodyCommand.h"
-#include "Physics/RigidBody/GetRigidBodyCommand.h"
 #include "Physics/RigidBody/UpdateRigidBodyCommand.h"
 #include "Physics/SoftBody/CreateSoftBodyCommand.h"
-#include "Physics/SoftBody/GetSoftBodyCommand.h"
 #include "Physics/SoftBody/UpdateSoftBodyCommand.h"
 #include "Region/CreateBoxRegionCommand.h"
-#include "Region/GetBoxRegionCommand.h"
 #include "Region/UpdateBoxRegionCommand.h"
 #include "Resources/ColorTable/CreateColorTableCommand.h"
-#include "Resources/ColorTable/GetColorTableCommand.h"
 #include "Resources/ColorTable/UpdateColorTableCommand.h"
 #include "Resources/Gradient/Commands/CreateColorGradientCommand.h"
 #include "Resources/Gradient/Commands/CreateGradientCommand.h"
-#include "Resources/Gradient/Commands/GetColorGradientCommand.h"
-#include "Resources/Gradient/Commands/GetGradientCommand.h"
 #include "Resources/Gradient/Commands/UpdateColorGradientCommand.h"
 #include "Resources/Gradient/Commands/UpdateGradientCommand.h"
 #include "Resources/Material/CreateMaterialCommand.h"
-#include "Resources/Material/GetMaterialCommand.h"
 #include "Resources/Material/UpdateMaterialCommand.h"
 #include "Resources/Number/CreateConstantNumberCommand.h"
 #include "Resources/Number/CreateTimeNumberCommand.h"
-#include "Resources/Number/GetConstantNumberCommand.h"
 #include "Resources/Number/UpdateConstantNumberCommand.h"
 #include "Resources/TextNote/CreateTextNoteCommand.h"
-#include "Resources/TextNote/GetTextNoteCommand.h"
 #include "Resources/TextNote/UpdateTextNoteCommand.h"
-#include "Resources/Texture/GetTexturePreviewCommand.h"
-#include "Workspace/GetCurrentTimeCommand.h"
 #include "Workspace/Project/ClearProjectCommand.h"
 #include "Workspace/Project/DuplicateAssetCommand.h"
-#include "Workspace/Project/GetAssetCountCommand.h"
-#include "Workspace/Project/GetAssetInfoCommand.h"
-#include "Workspace/Project/GetAssetNamesCommand.h"
-#include "Workspace/Project/GetAssetVisibilityCommand.h"
-#include "Workspace/Project/GetAssetsCommand.h"
 #include "Workspace/Project/RemoveAssetCommand.h"
 #include "Workspace/Project/RenameAssetCommand.h"
 #include "Workspace/Project/SetAssetVisibilityCommand.h"
@@ -114,16 +84,6 @@
 #include "Workspace/SceneGraph/Commands/DisconnectPortsCommand.h"
 #include "Workspace/SceneGraph/Commands/UpdateConnectionLocalOffsetCommand.h"
 #include "Workspace/SceneGraph/Commands/UpdateConnectionParametersCommand.h"
-#include "Workspace/SceneGraph/Queries/CanConnectPortsCommand.h"
-#include "Workspace/SceneGraph/Queries/GetNodeConnectionsCommand.h"
-#include "Workspace/SceneGraph/Queries/GetNodePortsCommand.h"
-#include "Workspace/SceneGraph/Queries/GetPortConnectionCountCommand.h"
-#include "Workspace/SceneGraph/Queries/GetPortOwnerCommand.h"
-#include "Workspace/SceneGraph/Queries/GetSceneGraphCommand.h"
-#include "Workspace/SceneGraph/Queries/GetTransformCommand.h"
-#include "Workspace/Search/Documentation/GetDocumentationCommand.h"
-#include "Workspace/Search/Documentation/SearchCommand.h"
-#include "Workspace/Selection/PickAssetCommand.h"
 #include "Workspace/StepTimeCommand.h"
 
 #include <algorithm>
@@ -209,97 +169,57 @@ void CommandFactory::registerCommands()
     registerCommand("GenerateFunctionSdf", []() { return std::make_unique<GenerateFunctionSdfCommand>(); });
     registerCommand("GenerateFunctionSvo", []() { return std::make_unique<GenerateFunctionSvoCommand>(); });
     registerCommand("GenerateLandscape", []() { return std::make_unique<GenerateLandscapeCommand>(); });
-    registerCommand("GetSdfData", []() { return std::make_unique<GetSdfDataCommand>(); });
     registerCommand("UpdateSdfAsset", []() { return std::make_unique<UpdateSdfAssetCommand>(); });
     registerCommand("LoadAsset", []() { return std::make_unique<LoadAssetCommand>(); });
     registerCommand("LoadProject", []() { return std::make_unique<LoadProjectCommand>(); });
-    registerCommand("SaveAsset", []() { return std::make_unique<SaveAssetCommand>(); });
-    registerCommand("SaveProject", []() { return std::make_unique<SaveProjectCommand>(); });
-    registerCommand("GetAssetCount", []() { return std::make_unique<GetAssetCountCommand>(); });
-    registerCommand("GetAssetInfo", []() { return std::make_unique<GetAssetInfoCommand>(); });
-    registerCommand("GetTexturePreview", []() { return std::make_unique<GetTexturePreviewCommand>(); });
-    registerCommand("GetAssetNames", []() { return std::make_unique<GetAssetNamesCommand>(); });
-    registerCommand("GetAssetVisibility", []() { return std::make_unique<GetAssetVisibilityCommand>(); });
-    registerCommand("GetAssets", []() { return std::make_unique<GetAssetsCommand>(); });
     registerCommand("SetAssetVisibility", []() { return std::make_unique<SetAssetVisibilityCommand>(); });
     registerCommand("CreateTextNote", []() { return std::make_unique<CreateTextNoteCommand>(); });
-    registerCommand("GetTextNote", []() { return std::make_unique<GetTextNoteCommand>(); });
     registerCommand("UpdateTextNote", []() { return std::make_unique<UpdateTextNoteCommand>(); });
     registerCommand("CreateColorTable", []() { return std::make_unique<CreateColorTableCommand>(); });
-    registerCommand("GetColorTable", []() { return std::make_unique<GetColorTableCommand>(); });
     registerCommand("UpdateColorTable", []() { return std::make_unique<UpdateColorTableCommand>(); });
     registerCommand("CreateMaterial", []() { return std::make_unique<CreateMaterialCommand>(); });
-    registerCommand("GetMaterial", []() { return std::make_unique<GetMaterialCommand>(); });
     registerCommand("UpdateMaterial", []() { return std::make_unique<UpdateMaterialCommand>(); });
     registerCommand("CreateCollisionShape", []() { return std::make_unique<CreateCollisionShapeCommand>(); });
-    registerCommand("GetCollisionShape", []() { return std::make_unique<GetCollisionShapeCommand>(); });
     registerCommand("UpdateCollisionShape", []() { return std::make_unique<UpdateCollisionShapeCommand>(); });
     registerCommand("CreateBoxRegion", []() { return std::make_unique<CreateBoxRegionCommand>(); });
-    registerCommand("GetBoxRegion", []() { return std::make_unique<GetBoxRegionCommand>(); });
     registerCommand("UpdateBoxRegion", []() { return std::make_unique<UpdateBoxRegionCommand>(); });
     registerCommand("CreateGradient", []() { return std::make_unique<CreateGradientCommand>(); });
-    registerCommand("GetGradient", []() { return std::make_unique<GetGradientCommand>(); });
     registerCommand("UpdateGradient", []() { return std::make_unique<UpdateGradientCommand>(); });
     registerCommand("CreateColorGradient", []() { return std::make_unique<CreateColorGradientCommand>(); });
-    registerCommand("GetColorGradient", []() { return std::make_unique<GetColorGradientCommand>(); });
     registerCommand("UpdateColorGradient", []() { return std::make_unique<UpdateColorGradientCommand>(); });
     registerCommand("CreateSplitCurve", []() { return std::make_unique<CreateSplitCurveCommand>(); });
-    registerCommand("GetSplitCurve", []() { return std::make_unique<GetSplitCurveCommand>(); });
     registerCommand("UpdateSplitCurve", []() { return std::make_unique<UpdateSplitCurveCommand>(); });
     registerCommand("CreateConstantNumber", []() { return std::make_unique<CreateConstantNumberCommand>(); });
-    registerCommand("GetConstantNumber", []() { return std::make_unique<GetConstantNumberCommand>(); });
     registerCommand("UpdateConstantNumber", []() { return std::make_unique<UpdateConstantNumberCommand>(); });
     registerCommand("CreateTimeNumber", []() { return std::make_unique<CreateTimeNumberCommand>(); });
-    registerCommand("GetSdfBindings", []() { return std::make_unique<GetSdfBindingsCommand>(); });
     registerCommand("CreateCurveSdf", []() { return std::make_unique<CreateCurveSdfCommand>(); });
-    registerCommand("GetCurveSdf", []() { return std::make_unique<GetCurveSdfCommand>(); });
     registerCommand("UpdateCurveSdf", []() { return std::make_unique<UpdateCurveSdfCommand>(); });
     registerCommand("CreateRigidBody", []() { return std::make_unique<CreateRigidBodyCommand>(); });
-    registerCommand("GetRigidBody", []() { return std::make_unique<GetRigidBodyCommand>(); });
     registerCommand("UpdateRigidBody", []() { return std::make_unique<UpdateRigidBodyCommand>(); });
     registerCommand("CreateSoftBody", []() { return std::make_unique<CreateSoftBodyCommand>(); });
-    registerCommand("GetSoftBody", []() { return std::make_unique<GetSoftBodyCommand>(); });
     registerCommand("UpdateSoftBody", []() { return std::make_unique<UpdateSoftBodyCommand>(); });
     registerCommand("CreateJoint", []() { return std::make_unique<CreateJointCommand>(); });
-    registerCommand("GetJoint", []() { return std::make_unique<GetJointCommand>(); });
     registerCommand("UpdateJoint", []() { return std::make_unique<UpdateJointCommand>(); });
     registerCommand("CreateJointLimit", []() { return std::make_unique<CreateJointLimitCommand>(); });
-    registerCommand("GetJointLimit", []() { return std::make_unique<GetJointLimitCommand>(); });
     registerCommand("UpdateJointLimit", []() { return std::make_unique<UpdateJointLimitCommand>(); });
     registerCommand("CreateJointMotor", []() { return std::make_unique<CreateJointMotorCommand>(); });
-    registerCommand("GetJointMotor", []() { return std::make_unique<GetJointMotorCommand>(); });
     registerCommand("UpdateJointMotor", []() { return std::make_unique<UpdateJointMotorCommand>(); });
     registerCommand("CreateJointBreak", []() { return std::make_unique<CreateJointBreakCommand>(); });
-    registerCommand("GetJointBreak", []() { return std::make_unique<GetJointBreakCommand>(); });
     registerCommand("UpdateJointBreak", []() { return std::make_unique<UpdateJointBreakCommand>(); });
     registerCommand("CalculateConnectedComponents", []() { return std::make_unique<CalculateConnectedComponentsCommand>(); });
     registerCommand("ClusterByNormal", []() { return std::make_unique<ClusterByNormalCommand>(); });
     registerCommand("CreateCurveAsset", []() { return std::make_unique<CreateCurveAssetCommand>(); });
     registerCommand("ExtrudeCadFaces", []() { return std::make_unique<ExtrudeCadFacesCommand>(); });
-    registerCommand("GetCurveAsset", []() { return std::make_unique<GetCurveAssetCommand>(); });
     registerCommand("UpdateCurvePoints", []() { return std::make_unique<UpdateCurvePointsCommand>(); });
     registerCommand("SimplifyMesh", []() { return std::make_unique<SimplifyMeshCommand>(); });
     registerCommand("SplitClustersToAssets", []() { return std::make_unique<SplitClustersToAssetsCommand>(); });
-    registerCommand("GetAssetAABB", []() { return std::make_unique<GetAssetAABBCommand>(); });
-    registerCommand("GetProjectAABB", []() { return std::make_unique<GetProjectAABBCommand>(); });
-    registerCommand("Search", []() { return std::make_unique<SearchCommand>(); });
-    registerCommand("GetDocumentation", []() { return std::make_unique<GetDocumentationCommand>(); });
-    registerCommand("PickAsset", []() { return std::make_unique<PickAssetCommand>(); });
     registerCommand("StepTime", []() { return std::make_unique<StepTimeCommand>(); });
-    registerCommand("GetCurrentTime", []() { return std::make_unique<GetCurrentTimeCommand>(); });
     registerCommand("ConnectNodeToPort", []() { return std::make_unique<ConnectNodeToPortCommand>(); });
     registerCommand("ConnectPorts", []() { return std::make_unique<ConnectPortsCommand>(); });
     registerCommand("CreateNode", []() { return std::make_unique<CreateNodeCommand>(); });
     registerCommand("DisconnectPorts", []() { return std::make_unique<DisconnectPortsCommand>(); });
     registerCommand("UpdateConnectionLocalOffset", []() { return std::make_unique<UpdateConnectionLocalOffsetCommand>(); });
     registerCommand("UpdateConnectionParameters", []() { return std::make_unique<UpdateConnectionParametersCommand>(); });
-    registerCommand("GetSceneGraph", []() { return std::make_unique<GetSceneGraphCommand>(); });
-    registerCommand("GetNodePorts", []() { return std::make_unique<GetNodePortsCommand>(); });
-    registerCommand("GetNodeConnections", []() { return std::make_unique<GetNodeConnectionsCommand>(); });
-    registerCommand("GetPortConnectionCount", []() { return std::make_unique<GetPortConnectionCountCommand>(); });
-    registerCommand("GetPortOwner", []() { return std::make_unique<GetPortOwnerCommand>(); });
-    registerCommand("CanConnectPorts", []() { return std::make_unique<CanConnectPortsCommand>(); });
-    registerCommand("GetTransform", []() { return std::make_unique<GetTransformCommand>(); });
 }
 
 #ifdef ISTESTPROJECT
@@ -313,14 +233,11 @@ TEST_CASE("CommandFactory/DefaultRegisteredCommands")
     CHECK(factory.create("RenameAsset") != nullptr);
     CHECK(factory.create("DuplicateAsset") != nullptr);
     CHECK(factory.create("ClearProject") != nullptr);
-    CHECK(factory.create("GetAssetCount") != nullptr);
-    CHECK(factory.create("GetAssetInfo") != nullptr);
-    CHECK(factory.create("GetAssetNames") != nullptr);
-    CHECK(factory.create("GetAssetVisibility") != nullptr);
-    CHECK(factory.create("GetAssets") != nullptr);
+    CHECK(factory.create("GetAssetCount") == nullptr);
+    CHECK(factory.create("GetAssets") == nullptr);
+    CHECK(factory.create("SaveAsset") == nullptr);
+    CHECK(factory.create("SaveProject") == nullptr);
     CHECK(factory.create("SetAssetVisibility") != nullptr);
-    CHECK(factory.create("GetAssetAABB") != nullptr);
-    CHECK(factory.create("GetProjectAABB") != nullptr);
     CHECK(factory.create("ConvertCadToStl") != nullptr);
     CHECK(factory.create("ConvertCadToSvo") != nullptr);
     CHECK(factory.create("ConvertStlToSvo") != nullptr);
@@ -332,11 +249,6 @@ TEST_CASE("CommandFactory/DefaultRegisteredCommands")
     CHECK(factory.create("GenerateLandscape") != nullptr);
     CHECK(factory.create("LoadAsset") != nullptr);
     CHECK(factory.create("LoadProject") != nullptr);
-    CHECK(factory.create("SaveAsset") != nullptr);
-    CHECK(factory.create("SaveProject") != nullptr);
-    CHECK(factory.create("Search") != nullptr);
-    CHECK(factory.create("GetDocumentation") != nullptr);
-    CHECK(factory.create("PickAsset") != nullptr);
     CHECK(factory.create("CalculateConnectedComponents") != nullptr);
     CHECK(factory.create("ClusterByNormal") != nullptr);
     CHECK(factory.create("SimplifyMesh") != nullptr);
@@ -347,79 +259,52 @@ TEST_CASE("CommandFactory/DefaultRegisteredCommands")
     CHECK(factory.create("GenerateSphere") != nullptr);
     CHECK(factory.create("GenerateFunctionSdf") != nullptr);
     CHECK(factory.create("GenerateFunctionSvo") != nullptr);
-    CHECK(factory.create("GetSdfData") != nullptr);
     CHECK(factory.create("UpdateSdfAsset") != nullptr);
     CHECK(factory.create("ConvertSdfToStl") != nullptr);
     CHECK(factory.create("ConvertSdfToSvo") != nullptr);
     CHECK(factory.create("StepTime") != nullptr);
-    CHECK(factory.create("GetCurrentTime") != nullptr);
     CHECK(factory.create("ConnectPorts") != nullptr);
     CHECK(factory.create("DisconnectPorts") != nullptr);
     CHECK(factory.create("UpdateConnectionParameters") != nullptr);
-    CHECK(factory.create("GetSceneGraph") != nullptr);
-    CHECK(factory.create("GetNodePorts") != nullptr);
-    CHECK(factory.create("GetNodeConnections") != nullptr);
-    CHECK(factory.create("CanConnectPorts") != nullptr);
-    CHECK(factory.create("GetTransform") != nullptr);
     CHECK(factory.create("CreateTextNote") != nullptr);
-    CHECK(factory.create("GetTextNote") != nullptr);
     CHECK(factory.create("UpdateTextNote") != nullptr);
     CHECK(factory.create("CreateColorTable") != nullptr);
-    CHECK(factory.create("GetColorTable") != nullptr);
     CHECK(factory.create("UpdateColorTable") != nullptr);
     CHECK(factory.create("CreateMaterial") != nullptr);
-    CHECK(factory.create("GetMaterial") != nullptr);
     CHECK(factory.create("UpdateMaterial") != nullptr);
     CHECK(factory.create("CreateBoxRegion") != nullptr);
-    CHECK(factory.create("GetBoxRegion") != nullptr);
     CHECK(factory.create("UpdateBoxRegion") != nullptr);
     CHECK(factory.create("CreateGradient") != nullptr);
-    CHECK(factory.create("GetGradient") != nullptr);
     CHECK(factory.create("UpdateGradient") != nullptr);
     CHECK(factory.create("CreateColorGradient") != nullptr);
-    CHECK(factory.create("GetColorGradient") != nullptr);
     CHECK(factory.create("UpdateColorGradient") != nullptr);
     CHECK(factory.create("CreateSplitCurve") != nullptr);
-    CHECK(factory.create("GetSplitCurve") != nullptr);
     CHECK(factory.create("UpdateSplitCurve") != nullptr);
     CHECK(factory.create("CreateCollisionShape") != nullptr);
-    CHECK(factory.create("GetCollisionShape") != nullptr);
     CHECK(factory.create("UpdateCollisionShape") != nullptr);
     CHECK(factory.create("CreateRigidBody") != nullptr);
-    CHECK(factory.create("GetRigidBody") != nullptr);
     CHECK(factory.create("UpdateRigidBody") != nullptr);
     CHECK(factory.create("CreateSoftBody") != nullptr);
-    CHECK(factory.create("GetSoftBody") != nullptr);
     CHECK(factory.create("UpdateSoftBody") != nullptr);
     CHECK(factory.create("CreateJoint") != nullptr);
     CHECK(factory.create("CreateJointLimit") != nullptr);
     CHECK(factory.create("CreateJointMotor") != nullptr);
     CHECK(factory.create("CreateJointBreak") != nullptr);
-    CHECK(factory.create("GetJoint") != nullptr);
     CHECK(factory.create("UpdateJoint") != nullptr);
-    CHECK(factory.create("GetJointLimit") != nullptr);
     CHECK(factory.create("UpdateJointLimit") != nullptr);
-    CHECK(factory.create("GetJointMotor") != nullptr);
     CHECK(factory.create("UpdateJointMotor") != nullptr);
-    CHECK(factory.create("GetJointBreak") != nullptr);
     CHECK(factory.create("UpdateJointBreak") != nullptr);
     CHECK(factory.create("CreateCurveAsset") != nullptr);
     CHECK(factory.create("ExtrudeCadFaces") != nullptr);
-    CHECK(factory.create("GetCurveAsset") != nullptr);
     CHECK(factory.create("UpdateCurvePoints") != nullptr);
     CHECK(factory.create("CreateNode") != nullptr);
     CHECK(factory.create("UpdateConnectionLocalOffset") != nullptr);
     CHECK(factory.create("ConnectNodeToPort") != nullptr);
-    CHECK(factory.create("GetPortConnectionCount") != nullptr);
-    CHECK(factory.create("GetTexturePreview") != nullptr);
     CHECK(factory.create("CreateConstantNumber") != nullptr);
-    CHECK(factory.create("GetConstantNumber") != nullptr);
     CHECK(factory.create("UpdateConstantNumber") != nullptr);
     CHECK(factory.create("CreateTimeNumber") != nullptr);
-    CHECK(factory.create("GetSdfBindings") != nullptr);
     CHECK(factory.create("CreateCurveSdf") != nullptr);
-    CHECK(factory.create("GetCurveSdf") != nullptr);
     CHECK(factory.create("UpdateCurveSdf") != nullptr);
-    CHECK(factory.getAllCommands().size() == 125);
+    CHECK(factory.getAllCommands().size() == 85);
 }
 #endif

@@ -47,11 +47,6 @@ std::string StepTimeCommand::getDescription() const
            "}";
 }
 
-bool StepTimeCommand::isReadOnly() const
-{
-    return false;
-}
-
 void StepTimeCommand::setInput(const Polyglot::Node& node)
 {
     deltaTime = node["deltaTime"].asDouble();

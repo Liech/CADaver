@@ -46,11 +46,6 @@ std::string CaptureScreenshotCommand::getDescription() const
            "}";
 }
 
-bool CaptureScreenshotCommand::isReadOnly() const
-{
-    return false;
-}
-
 void CaptureScreenshotCommand::setInput(const Polyglot::Node& node)
 {
     assetName = node["name"].asString();

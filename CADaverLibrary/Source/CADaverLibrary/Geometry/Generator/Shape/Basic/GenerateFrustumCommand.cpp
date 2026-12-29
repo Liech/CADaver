@@ -45,11 +45,6 @@ std::string GenerateFrustumCommand::getDescription() const
            "}";
 }
 
-bool GenerateFrustumCommand::isReadOnly() const
-{
-    return false;
-}
-
 void GenerateFrustumCommand::setInput(const Polyglot::Node& node)
 {
     assetGuid    = CADacomb::GUID(node["assetGuid"].asString());

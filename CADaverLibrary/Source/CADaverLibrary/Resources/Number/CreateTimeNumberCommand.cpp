@@ -37,11 +37,6 @@ std::string CreateTimeNumberCommand::getDescription() const
            "}";
 }
 
-bool CreateTimeNumberCommand::isReadOnly() const
-{
-    return false;
-}
-
 void CreateTimeNumberCommand::setInput(const Polyglot::Node& input)
 {
     assetGuid = CADacomb::GUID(input["assetGuid"].asString());

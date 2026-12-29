@@ -22,11 +22,6 @@ std::string UpdateJointLimitCommand::getDescription() const
     return "Command: UpdateJointLimit\nVersion: 1\nPurpose: Updates axis, hard/soft limits, and friction of a JointLimitResource.";
 }
 
-bool UpdateJointLimitCommand::isReadOnly() const
-{
-    return false;
-}
-
 void UpdateJointLimitCommand::setInput(const Polyglot::Node& input)
 {
     assetGuid = CADacomb::GUID(input["asset"].asString());

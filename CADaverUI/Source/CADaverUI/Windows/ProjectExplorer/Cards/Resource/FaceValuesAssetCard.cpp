@@ -1,5 +1,9 @@
 ﻿#include "Windows/ProjectExplorer/Cards/Resource/FaceValuesAssetCard.h"
 
+#include "CADacomb/Scene/SceneGraph/ConnectionMode.h"
+#include "CADacomb/Scene/SceneGraph/PortConnection.h"
+#include "CADacomb/Scene/SceneGraph/SceneGraph.h"
+#include "Core/Database/Project.h"
 #include "Core/Execution/GatedDatabase.h"
 #include "Core/Execution/ProjectReadView.h"
 #include "Geometry/Triangulation/Attributes/FaceValuesResource.h"
@@ -22,22 +26,27 @@ FaceValuesAssetCard::~FaceValuesAssetCard() {}
 
 void FaceValuesAssetCard::renderContextMenuItems(GatedDatabase& gatedDatabase, Windows& windows) const
 {
-    std::string    nodeIdStr = getId().toString();
-    nlohmann::json connsRes  = gatedDatabase
-                                 .execute({
-                                   {    "type", "GetNodeConnections" },
-                                   { "version",                    1 },
-                                   {    "node",            nodeIdStr }
-    })
-                                 .toJson();
-
     CADacomb::GUID parentTriangulation;
-    for (const nlohmann::json& conn : connsRes.at("connections"))
     {
-        if (conn.at("Mode").get<std::string>() == "Link" && conn.at("ChildNodeId").get<std::string>() == nodeIdStr)
+        const ProjectReadView*           view = windows.getReadView();
+        std::unique_ptr<ProjectReadView> owned;
+        if (!view)
         {
-            parentTriangulation = CADacomb::GUID(conn.at("ParentNodeId").get<std::string>());
-            break;
+            owned = gatedDatabase.getReadView();
+            view  = owned.get();
+        }
+        std::shared_ptr<const CADacomb::SceneGraph::SceneGraph> graph = view ? view->getProject().getSceneGraph().lock() : nullptr;
+        if (graph)
+        {
+            for (const std::weak_ptr<const CADacomb::SceneGraph::PortConnection>& connWeak : graph->getConnections(getId()))
+            {
+                std::shared_ptr<const CADacomb::SceneGraph::PortConnection> conn = connWeak.lock();
+                if (conn && conn->getMode() == CADacomb::SceneGraph::ConnectionMode::Link && conn->getChildNodeId() == getId())
+                {
+                    parentTriangulation = conn->getParentNodeId();
+                    break;
+                }
+            }
         }
     }
 

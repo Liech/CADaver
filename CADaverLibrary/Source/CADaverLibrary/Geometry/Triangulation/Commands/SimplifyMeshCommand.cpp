@@ -45,11 +45,6 @@ std::string SimplifyMeshCommand::getDescription() const
            "}";
 }
 
-bool SimplifyMeshCommand::isReadOnly() const
-{
-    return false;
-}
-
 std::vector<AssetAccessRequest> SimplifyMeshCommand::getRequiredAssets(const Database&) const
 {
     return { AssetAccessRequest(assetGuid, deleteOrigin ? AssetAccessMode::ExclusiveWrite : AssetAccessMode::SharedRead) };
