@@ -2,6 +2,7 @@
 
 #include "CADacomb/Core/Util/GUID.h"
 #include "CADacomb/Scene/Asset/AssetRegistry.h"
+#include "Polyglot/Node.h"
 
 #include <glm/glm.hpp>
 #include <memory>
@@ -50,6 +51,8 @@ class Project
     const CADacomb::GUID&                                 getRootAssetId() const;
     void                                                  setRootAssetId(const CADacomb::GUID& id);
     void                                                  bindSceneGraphToAssets();
+
+    Polyglot::Node toAPI() const;
 
   private:
     std::shared_ptr<CADacomb::SceneGraph::SceneGraph> sceneGraph;

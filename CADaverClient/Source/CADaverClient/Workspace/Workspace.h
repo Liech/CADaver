@@ -3,6 +3,7 @@
 #include "CADaverClient/Workspace/Preferences/Preferences.h"
 #include "CADaverClient/Workspace/Selection/Selection.h"
 #include "CADaverClient/Workspace/TaskRegistry.h"
+#include "Polyglot/Node.h"
 
 #include <cstddef>
 
@@ -23,6 +24,8 @@ class Workspace
 
     TaskRegistry&       getTaskRegistry();
     const TaskRegistry& getTaskRegistry() const;
+
+    Polyglot::Node toAPI() const;
 
   private:
     Selection    selection;

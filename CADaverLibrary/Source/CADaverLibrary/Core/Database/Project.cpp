@@ -5,7 +5,12 @@
 #include "CADacomb/Scene/SceneGraph/PortConnection.h"
 #include "CADacomb/Scene/SceneGraph/SceneGraph.h"
 #include "Core/Database/Asset.h"
+#include "Core/Utility/MatrixJson.h"
 #include "Resources/Texture/TextureResource.h"
+
+#include <functional>
+#include <map>
+#include <stdexcept>
 
 Project::Project()
   : sceneGraph(std::make_shared<CADacomb::SceneGraph::SceneGraph>())
@@ -327,6 +332,159 @@ void Project::bindSceneGraphToAssets()
     }
 }
 
+Polyglot::Node Project::toAPI() const
+{
+    std::map<std::string, Polyglot::Node> api;
+    api["getRootAssetId"] = std::function<Polyglot::Node(const Polyglot::Node&)>([this](const Polyglot::Node&) -> Polyglot::Node { return Polyglot::Node(rootAssetId.toString()); });
+    api["getAssetCount"]  = std::function<Polyglot::Node(const Polyglot::Node&)>([this](const Polyglot::Node&) -> Polyglot::Node { return Polyglot::Node(static_cast<int64_t>(getAssetCount())); });
+    api["hasAsset"] =
+      std::function<Polyglot::Node(const Polyglot::Node&)>([this](const Polyglot::Node& input) -> Polyglot::Node { return Polyglot::Node(hasAsset(CADacomb::GUID(input["assetGuid"].asString()))); });
+    api["getAsset"] = std::function<Polyglot::Node(const Polyglot::Node&)>(
+      [this](const Polyglot::Node& input) -> Polyglot::Node
+      {
+          const CADacomb::GUID         guid(input["assetGuid"].asString());
+          std::shared_ptr<const Asset> asset = getAsset(guid);
+          if (!asset)
+          {
+              throw std::runtime_error("Asset not found: " + guid.toString());
+          }
+          return asset->toAPI();
+      });
+    api["getAssets"] = std::function<Polyglot::Node(const Polyglot::Node&)>(
+      [this](const Polyglot::Node&) -> Polyglot::Node
+      {
+          std::vector<Polyglot::Node> result;
+          for (const std::shared_ptr<const Asset>& asset : getAssets())
+          {
+              if (asset)
+              {
+                  result.push_back(asset->toData());
+              }
+          }
+          return Polyglot::Node(result);
+      });
+    api["getLinkedAsset"] = std::function<Polyglot::Node(const Polyglot::Node&)>(
+      [this](const Polyglot::Node& input) -> Polyglot::Node
+      {
+          std::shared_ptr<const Asset> linked = getLinkedAsset(CADacomb::GUID(input["assetGuid"].asString()), input["portType"].asString());
+          return linked ? linked->toAPI() : Polyglot::Node();
+      });
+    api["getLinkedAssets"] = std::function<Polyglot::Node(const Polyglot::Node&)>(
+      [this](const Polyglot::Node& input) -> Polyglot::Node
+      {
+          std::vector<Polyglot::Node> result;
+          for (const std::shared_ptr<const Asset>& linked : getLinkedAssets(CADacomb::GUID(input["assetGuid"].asString()), input["portType"].asString()))
+          {
+              if (linked)
+              {
+                  result.push_back(linked->toData());
+              }
+          }
+          return Polyglot::Node(result);
+      });
+    api["getSceneGraph"] = std::function<Polyglot::Node(const Polyglot::Node&)>(
+      [this](const Polyglot::Node&) -> Polyglot::Node
+      {
+          std::map<std::string, Polyglot::Node> sgApi;
+          sgApi["getTopologyRevision"] =
+            std::function<Polyglot::Node(const Polyglot::Node&)>([this](const Polyglot::Node&) -> Polyglot::Node { return Polyglot::Node(static_cast<int64_t>(sceneGraph->getTopologyRevision())); });
+          sgApi["getTransformRevision"] =
+            std::function<Polyglot::Node(const Polyglot::Node&)>([this](const Polyglot::Node&) -> Polyglot::Node { return Polyglot::Node(static_cast<int64_t>(sceneGraph->getTransformRevision())); });
+          sgApi["getConnections"] = std::function<Polyglot::Node(const Polyglot::Node&)>(
+            [this](const Polyglot::Node&) -> Polyglot::Node
+            {
+                std::vector<Polyglot::Node> result;
+                for (const std::shared_ptr<CADacomb::SceneGraph::PortConnection>& conn : sceneGraph->getConnections())
+                {
+                    if (conn)
+                    {
+                        result.push_back(Polyglot::Node(conn->toJson()));
+                    }
+                }
+                return Polyglot::Node(result);
+            });
+          sgApi["getNodeConnections"] = std::function<Polyglot::Node(const Polyglot::Node&)>(
+            [this](const Polyglot::Node& input) -> Polyglot::Node
+            {
+                const CADacomb::GUID        nodeGuid(input["assetGuid"].asString());
+                std::vector<Polyglot::Node> result;
+                for (const std::weak_ptr<const CADacomb::SceneGraph::PortConnection>& weakConn : sceneGraph->getConnections(nodeGuid))
+                {
+                    if (std::shared_ptr<const CADacomb::SceneGraph::PortConnection> conn = weakConn.lock())
+                    {
+                        result.push_back(Polyglot::Node(conn->toJson()));
+                    }
+                }
+                return Polyglot::Node(result);
+            });
+          sgApi["getPortOwner"] = std::function<Polyglot::Node(const Polyglot::Node&)>([this](const Polyglot::Node& input) -> Polyglot::Node
+                                                                                       { return Polyglot::Node(sceneGraph->getPortOwner(CADacomb::GUID(input["portGuid"].asString())).toString()); });
+          sgApi["getWorldTransform"] = std::function<Polyglot::Node(const Polyglot::Node&)>(
+            [this](const Polyglot::Node& input) -> Polyglot::Node { return Polyglot::Node(MatrixJson::toJson(sceneGraph->getWorldTransform(CADacomb::GUID(input["assetGuid"].asString())))); });
+          sgApi["canConnect"] = std::function<Polyglot::Node(const Polyglot::Node&)>(
+            [this](const Polyglot::Node& input) -> Polyglot::Node
+            {
+                CADacomb::SceneGraph::PortConnection conn;
+                conn.setMode(CADacomb::SceneGraph::connectionModeFromString(input["mode"].asString()));
+                conn.setParentNodeId(CADacomb::GUID(input["parent"].asString()));
+                conn.setParentPortId(CADacomb::GUID(input["parentPort"].asString()));
+                conn.setChildNodeId(CADacomb::GUID(input["child"].asString()));
+                conn.setChildPortId(CADacomb::GUID(input["childPort"].asString()));
+                return Polyglot::Node(sceneGraph->canConnect(conn));
+            });
+          sgApi["inspect"] = std::function<Polyglot::Node(const Polyglot::Node&)>(
+            [this](const Polyglot::Node&) -> Polyglot::Node
+            {
+                std::vector<Polyglot::Node> connections;
+                for (const std::shared_ptr<CADacomb::SceneGraph::PortConnection>& conn : sceneGraph->getConnections())
+                {
+                    if (conn)
+                    {
+                        connections.push_back(Polyglot::Node(conn->toJson()));
+                    }
+                }
+                std::map<std::string, Polyglot::Node> info;
+                info["topologyRevision"]  = static_cast<int64_t>(sceneGraph->getTopologyRevision());
+                info["transformRevision"] = static_cast<int64_t>(sceneGraph->getTransformRevision());
+                info["connections"]       = Polyglot::Node(connections);
+                return Polyglot::Node(info);
+            });
+          return Polyglot::Node(sgApi);
+      });
+    api["inspect"] = std::function<Polyglot::Node(const Polyglot::Node&)>(
+      [this](const Polyglot::Node&) -> Polyglot::Node
+      {
+          std::vector<Polyglot::Node> assets;
+          for (const std::shared_ptr<const Asset>& asset : getAssets())
+          {
+              if (asset)
+              {
+                  assets.push_back(asset->toData());
+              }
+          }
+          std::vector<Polyglot::Node> connections;
+          for (const std::shared_ptr<CADacomb::SceneGraph::PortConnection>& conn : sceneGraph->getConnections())
+          {
+              if (conn)
+              {
+                  connections.push_back(Polyglot::Node(conn->toJson()));
+              }
+          }
+          std::map<std::string, Polyglot::Node> sgInfo;
+          sgInfo["topologyRevision"]  = static_cast<int64_t>(sceneGraph->getTopologyRevision());
+          sgInfo["transformRevision"] = static_cast<int64_t>(sceneGraph->getTransformRevision());
+          sgInfo["connections"]       = Polyglot::Node(connections);
+
+          std::map<std::string, Polyglot::Node> info;
+          info["rootAssetId"] = rootAssetId.toString();
+          info["assetCount"]  = static_cast<int64_t>(getAssetCount());
+          info["assets"]      = Polyglot::Node(assets);
+          info["sceneGraph"]  = Polyglot::Node(sgInfo);
+          return Polyglot::Node(info);
+      });
+    return Polyglot::Node(api);
+}
+
 #ifdef ISTESTPROJECT
 #include "Geometry/Triangulation/TriangulationAsset.h"
 #include <catch2/catch_test_macros.hpp>
@@ -390,5 +548,54 @@ TEST_CASE("Project/SceneGraphConnectionAndSetAssetTransformation")
     project.clear();
     CHECK(project.getAssetCount() == 0);
     CHECK(project.getSceneGraph().lock()->getAssets().getAssets().size() == 1);
+}
+
+TEST_CASE("Project/ToAPIAndSceneGraphAPI")
+{
+    Project project;
+    auto    asset = std::make_shared<TriangulationAsset>();
+    asset->setName("ApiCube");
+    project.addAsset(asset);
+
+    Polyglot::Node api = project.toAPI();
+    CHECK(api["getRootAssetId"].asFunction()(Polyglot::Node()).asString() == project.getRootAssetId().toString());
+    CHECK(api["getAssetCount"].asFunction()(Polyglot::Node()).asInt64() == 1);
+    CHECK(api["hasAsset"]
+            .asFunction()(Polyglot::Node({
+              { "assetGuid", asset->getId().toString() }
+    }))
+            .asBool());
+    CHECK_FALSE(api["hasAsset"]
+                  .asFunction()(Polyglot::Node({
+                    { "assetGuid", CADacomb::GUID::random().toString() }
+    }))
+                  .asBool());
+
+    Polyglot::Node assetApi = api["getAsset"].asFunction()(Polyglot::Node({
+      { "assetGuid", asset->getId().toString() }
+    }));
+    CHECK(assetApi["getName"].asFunction()(Polyglot::Node()).asString() == "ApiCube");
+    CHECK_THROWS_AS(api["getAsset"].asFunction()(Polyglot::Node({
+                      { "assetGuid", CADacomb::GUID::random().toString() }
+    })),
+                    std::runtime_error);
+
+    Polyglot::Node sgApi = api["getSceneGraph"].asFunction()(Polyglot::Node());
+    CHECK(sgApi["getTopologyRevision"].asFunction()(Polyglot::Node()).asInt64() >= 1);
+    CHECK(sgApi["getNodeConnections"]
+            .asFunction()(Polyglot::Node({
+              { "assetGuid", asset->getId().toString() }
+    }))
+            .asArray()
+            .size() >= 1u);
+
+    Polyglot::Node inspected = api["inspect"].asFunction()(Polyglot::Node());
+    CHECK(inspected["assetCount"].asInt64() == 1);
+
+    auto second = std::make_shared<TriangulationAsset>();
+    second->setName("SecondCube");
+    project.addAsset(second);
+    CHECK(api["getAssetCount"].asFunction()(Polyglot::Node()).asInt64() == 2);
+    CHECK(api["getAssets"].asFunction()(Polyglot::Node()).asArray().size() == 2u);
 }
 #endif

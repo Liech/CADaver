@@ -1,5 +1,7 @@
 ﻿#include "CADaverClient/Workspace/Selection/Selection.h"
 #include <cassert>
+#include <functional>
+#include <map>
 
 Selection::Selection() {}
 
@@ -151,6 +153,17 @@ nlohmann::json Selection::toJson() const
     jsonObject["Version"] = 1;
     jsonObject["entries"] = entriesJson;
     return jsonObject;
+}
+
+Polyglot::Node Selection::toAPI() const
+{
+    std::map<std::string, Polyglot::Node> api;
+    api["isSelected"] =
+      std::function<Polyglot::Node(const Polyglot::Node&)>([this](const Polyglot::Node& input) -> Polyglot::Node { return Polyglot::Node(isSelected(CADacomb::GUID(input["assetGuid"].asString()))); });
+    api["getEntries"]  = std::function<Polyglot::Node(const Polyglot::Node&)>([this](const Polyglot::Node&) -> Polyglot::Node { return Polyglot::Node(toJson().at("entries")); });
+    api["getRevision"] = std::function<Polyglot::Node(const Polyglot::Node&)>([this](const Polyglot::Node&) -> Polyglot::Node { return Polyglot::Node(static_cast<int64_t>(revision)); });
+    api["inspect"]     = std::function<Polyglot::Node(const Polyglot::Node&)>([this](const Polyglot::Node&) -> Polyglot::Node { return Polyglot::Node(toJson()); });
+    return Polyglot::Node(api);
 }
 
 void Selection::fromJson(const nlohmann::json& jsonObject)

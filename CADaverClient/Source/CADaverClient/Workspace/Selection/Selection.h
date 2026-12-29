@@ -2,6 +2,7 @@
 
 #include "CADacomb/Core/Util/GUID.h"
 #include "CADaverClient/Workspace/Selection/SelectionMode.h"
+#include "Polyglot/Node.h"
 #include "Workspace/Selection/SelectionEntry.h"
 
 #include <map>
@@ -30,6 +31,7 @@ class Selection
 
     nlohmann::json toJson() const;
     void           fromJson(const nlohmann::json& jsonObject);
+    Polyglot::Node toAPI() const;
 
   private:
     std::map<CADacomb::GUID, SelectionEntry> entries;

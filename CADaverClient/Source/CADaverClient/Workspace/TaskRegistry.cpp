@@ -3,6 +3,7 @@
 #include "CADacomb/Core/Util/ProgressBar.h"
 
 #include <algorithm>
+#include <map>
 #include <thread>
 
 TaskRegistry::TaskRegistry() {}
@@ -163,6 +164,70 @@ std::vector<CADacomb::ProgressBarStatus> TaskRegistry::getProgressTiers(const CA
 void TaskRegistry::cancel(const CADacomb::GUID& taskGuid) const
 {
     CADacomb::ProgressBar::cancel(taskGuid);
+}
+
+Polyglot::Node TaskRegistry::toAPI() const
+{
+    std::map<std::string, Polyglot::Node> api;
+    api["getActiveTasks"] = std::function<Polyglot::Node(const Polyglot::Node&)>(
+      [this](const Polyglot::Node&) -> Polyglot::Node
+      {
+          std::vector<Polyglot::Node> taskNodes;
+          for (const ActiveTaskInfo& info : getActiveTasks())
+          {
+              std::vector<Polyglot::Node> assetNodes;
+              for (const CADacomb::GUID& assetGuid : info.assetGuids)
+              {
+                  assetNodes.push_back(Polyglot::Node(assetGuid.toString()));
+              }
+              std::map<std::string, Polyglot::Node> entry;
+              entry["taskGuid"]      = info.taskGuid.toString();
+              entry["operationName"] = info.operationName;
+              entry["displayName"]   = info.displayName;
+              entry["assetGuids"]    = Polyglot::Node(assetNodes);
+              taskNodes.push_back(Polyglot::Node(entry));
+          }
+          return Polyglot::Node(taskNodes);
+      });
+    api["getProgress"]      = std::function<Polyglot::Node(const Polyglot::Node&)>([this](const Polyglot::Node& input) -> Polyglot::Node
+                                                                                   { return Polyglot::Node(static_cast<double>(getProgress(CADacomb::GUID(input["taskGuid"].asString())))); });
+    api["getProgressTiers"] = std::function<Polyglot::Node(const Polyglot::Node&)>(
+      [this](const Polyglot::Node& input) -> Polyglot::Node
+      {
+          std::vector<Polyglot::Node> tiersArray;
+          for (const CADacomb::ProgressBarStatus& tier : getProgressTiers(CADacomb::GUID(input["taskGuid"].asString())))
+          {
+              std::map<std::string, Polyglot::Node> tierEntry;
+              tierEntry["message"] = tier.message;
+              tierEntry["current"] = static_cast<int64_t>(tier.current);
+              tierEntry["max"]     = static_cast<int64_t>(tier.max);
+              tiersArray.push_back(Polyglot::Node(tierEntry));
+          }
+          return Polyglot::Node(tiersArray);
+      });
+    api["inspect"] = std::function<Polyglot::Node(const Polyglot::Node&)>(
+      [this](const Polyglot::Node&) -> Polyglot::Node
+      {
+          std::vector<Polyglot::Node> taskNodes;
+          for (const ActiveTaskInfo& info : getActiveTasks())
+          {
+              std::vector<Polyglot::Node> assetNodes;
+              for (const CADacomb::GUID& assetGuid : info.assetGuids)
+              {
+                  assetNodes.push_back(Polyglot::Node(assetGuid.toString()));
+              }
+              std::map<std::string, Polyglot::Node> entry;
+              entry["taskGuid"]      = info.taskGuid.toString();
+              entry["operationName"] = info.operationName;
+              entry["displayName"]   = info.displayName;
+              entry["assetGuids"]    = Polyglot::Node(assetNodes);
+              taskNodes.push_back(Polyglot::Node(entry));
+          }
+          std::map<std::string, Polyglot::Node> info;
+          info["tasks"] = Polyglot::Node(taskNodes);
+          return Polyglot::Node(info);
+      });
+    return Polyglot::Node(api);
 }
 
 #ifdef ISTESTPROJECT

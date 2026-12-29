@@ -21,6 +21,7 @@ class Preferences
 
     Polyglot::Node toNode() const;
     void           fromNode(const Polyglot::Node& node);
+    Polyglot::Node toAPI() const;
 
     nlohmann::json toJson() const;
     void           fromJson(const nlohmann::json& jsonObject);

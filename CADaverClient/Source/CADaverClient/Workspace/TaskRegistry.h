@@ -3,6 +3,7 @@
 #include "CADacomb/Core/Util/GUID.h"
 #include "CADacomb/Core/Util/ProgressBarStatus.h"
 #include "CADaverClient/Workspace/ActiveTaskInfo.h"
+#include "Polyglot/Node.h"
 
 #include <condition_variable>
 #include <cstddef>
@@ -32,6 +33,8 @@ class TaskRegistry
     float                                    getProgress(const CADacomb::GUID& taskGuid) const;
     std::vector<CADacomb::ProgressBarStatus> getProgressTiers(const CADacomb::GUID& taskGuid) const;
     void                                     cancel(const CADacomb::GUID& taskGuid) const;
+
+    Polyglot::Node toAPI() const;
 
   private:
     mutable std::mutex                         tasksMutex;

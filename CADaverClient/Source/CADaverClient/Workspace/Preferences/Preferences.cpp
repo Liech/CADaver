@@ -1,5 +1,8 @@
 ﻿#include "CADaverClient/Workspace/Preferences/Preferences.h"
 
+#include <functional>
+#include <map>
+
 Preferences::Preferences() {}
 
 Preferences::~Preferences() {}
@@ -112,4 +115,17 @@ const SdfPreferences& Preferences::getSdfPreferences() const
 size_t Preferences::getRevision() const
 {
     return uiPreferences.getRevision() + cameraPreferences.getRevision() + renderPreferences.getRevision() + svoPreferences.getRevision() + sdfPreferences.getRevision();
+}
+
+Polyglot::Node Preferences::toAPI() const
+{
+    std::map<std::string, Polyglot::Node> api;
+    api["getUI"]       = std::function<Polyglot::Node(const Polyglot::Node&)>([this](const Polyglot::Node&) -> Polyglot::Node { return uiPreferences.toNode(); });
+    api["getCamera"]   = std::function<Polyglot::Node(const Polyglot::Node&)>([this](const Polyglot::Node&) -> Polyglot::Node { return cameraPreferences.toNode(); });
+    api["getRender"]   = std::function<Polyglot::Node(const Polyglot::Node&)>([this](const Polyglot::Node&) -> Polyglot::Node { return renderPreferences.toNode(); });
+    api["getSVO"]      = std::function<Polyglot::Node(const Polyglot::Node&)>([this](const Polyglot::Node&) -> Polyglot::Node { return svoPreferences.toNode(); });
+    api["getSdf"]      = std::function<Polyglot::Node(const Polyglot::Node&)>([this](const Polyglot::Node&) -> Polyglot::Node { return sdfPreferences.toNode(); });
+    api["getRevision"] = std::function<Polyglot::Node(const Polyglot::Node&)>([this](const Polyglot::Node&) -> Polyglot::Node { return Polyglot::Node(static_cast<int64_t>(getRevision())); });
+    api["inspect"]     = std::function<Polyglot::Node(const Polyglot::Node&)>([this](const Polyglot::Node&) -> Polyglot::Node { return toNode(); });
+    return Polyglot::Node(api);
 }

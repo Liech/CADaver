@@ -1,7 +1,8 @@
 ﻿#pragma once
 
-#include "CADacomb/Scene/Asset/Asset.h"
 #include "CADacomb/Core/Util/GUID.h"
+#include "CADacomb/Scene/Asset/Asset.h"
+#include "Polyglot/Node.h"
 
 #include <string>
 
@@ -25,6 +26,9 @@ class Asset : public CADacomb::Scene::Asset
 
     nlohmann::json toJson(CADacomb::ResourceStore& resourceStore) const override;
     void           fromJson(const nlohmann::json& json, const CADacomb::ResourceStore& resourceStore) override;
+
+    virtual Polyglot::Node toData() const;
+    virtual Polyglot::Node toAPI() const;
 
     void markModified();
 

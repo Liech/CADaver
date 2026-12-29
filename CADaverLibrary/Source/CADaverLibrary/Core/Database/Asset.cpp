@@ -1,9 +1,13 @@
 ﻿#include "Core/Database/Asset.h"
 #include "CADacomb/Scene/SceneGraph/Port/Port.h"
 #include "Core/Database/CadaverPorts.h"
+#include "Core/Utility/MatrixJson.h"
 
 #include <cassert>
+#include <functional>
+#include <map>
 #include <stdexcept>
+#include <vector>
 
 Asset::Asset()
 {
@@ -65,6 +69,60 @@ void Asset::fromJson(const nlohmann::json& json, const CADacomb::ResourceStore& 
 
     visible = cadaverJson.at("Visible").get<bool>();
     markModified();
+}
+
+Polyglot::Node Asset::toData() const
+{
+    nlohmann::json portsJson = nlohmann::json::array();
+    for (const std::shared_ptr<CADacomb::SceneGraph::Port>& port : getPorts())
+    {
+        if (port)
+        {
+            portsJson.push_back(port->toJson());
+        }
+    }
+
+    return Polyglot::Node({
+      {                      "id",                      getId().toString() },
+      {                    "name",                               getName() },
+      {                    "type",                               getType() },
+      {             "description",                        getDescription() },
+      {                 "visible",                            getVisible() },
+      {                "revision",     static_cast<int64_t>(getRevision()) },
+      {             "sizeInBytes",  static_cast<int64_t>(getSizeInBytes()) },
+      { "hasVisualRepresentation",               hasVisualRepresentation() },
+      {          "worldTransform", MatrixJson::toJson(getWorldTransform()) },
+      {                   "ports",                               portsJson }
+    });
+}
+
+Polyglot::Node Asset::toAPI() const
+{
+    std::map<std::string, Polyglot::Node> api;
+    api["inspect"]        = std::function<Polyglot::Node(const Polyglot::Node&)>([this](const Polyglot::Node&) -> Polyglot::Node { return toData(); });
+    api["getId"]          = std::function<Polyglot::Node(const Polyglot::Node&)>([this](const Polyglot::Node&) -> Polyglot::Node { return Polyglot::Node(getId().toString()); });
+    api["getName"]        = std::function<Polyglot::Node(const Polyglot::Node&)>([this](const Polyglot::Node&) -> Polyglot::Node { return Polyglot::Node(getName()); });
+    api["getType"]        = std::function<Polyglot::Node(const Polyglot::Node&)>([this](const Polyglot::Node&) -> Polyglot::Node { return Polyglot::Node(getType()); });
+    api["getDescription"] = std::function<Polyglot::Node(const Polyglot::Node&)>([this](const Polyglot::Node&) -> Polyglot::Node { return Polyglot::Node(getDescription()); });
+    api["getVisible"]     = std::function<Polyglot::Node(const Polyglot::Node&)>([this](const Polyglot::Node&) -> Polyglot::Node { return Polyglot::Node(getVisible()); });
+    api["getRevision"]    = std::function<Polyglot::Node(const Polyglot::Node&)>([this](const Polyglot::Node&) -> Polyglot::Node { return Polyglot::Node(static_cast<int64_t>(getRevision())); });
+    api["getSizeInBytes"] = std::function<Polyglot::Node(const Polyglot::Node&)>([this](const Polyglot::Node&) -> Polyglot::Node { return Polyglot::Node(static_cast<int64_t>(getSizeInBytes())); });
+    api["getWorldTransform"] =
+      std::function<Polyglot::Node(const Polyglot::Node&)>([this](const Polyglot::Node&) -> Polyglot::Node { return Polyglot::Node(MatrixJson::toJson(getWorldTransform())); });
+    api["getPorts"] = std::function<Polyglot::Node(const Polyglot::Node&)>(
+      [this](const Polyglot::Node&) -> Polyglot::Node
+      {
+          std::vector<Polyglot::Node> portApis;
+          for (const std::shared_ptr<CADacomb::SceneGraph::Port>& port : getPorts())
+          {
+              if (port)
+              {
+                  portApis.push_back(port->toAPI());
+              }
+          }
+          return Polyglot::Node(portApis);
+      });
+    return Polyglot::Node(api);
 }
 
 #ifdef ISTESTPROJECT
@@ -140,5 +198,31 @@ TEST_CASE("Asset/JsonRoundTripVisibility")
     CHECK(restored.getId() == original.getId());
     CHECK(restored.getName() == "AnnotatedPart");
     CHECK(restored.getVisible() == false);
+}
+
+TEST_CASE("Asset/ToDataAndToAPI")
+{
+    MockAsset asset;
+    asset.setName("ApiPart");
+    asset.setVisible(false);
+
+    Polyglot::Node data = asset.toData();
+    CHECK(data["id"].asString() == asset.getId().toString());
+    CHECK(data["name"].asString() == "ApiPart");
+    CHECK(data["type"].asString() == "Triangulation");
+    CHECK(data["visible"].asBool() == false);
+    CHECK(data["revision"].asInt64() == static_cast<int64_t>(asset.getRevision()));
+
+    Polyglot::Node api = asset.toAPI();
+    CHECK(api["getId"].asFunction()(Polyglot::Node()).asString() == asset.getId().toString());
+    CHECK(api["getName"].asFunction()(Polyglot::Node()).asString() == "ApiPart");
+    CHECK(api["getType"].asFunction()(Polyglot::Node()).asString() == "Triangulation");
+    CHECK(api["getVisible"].asFunction()(Polyglot::Node()).asBool() == false);
+
+    asset.setName("UpdatedPart");
+    asset.setVisible(true);
+    CHECK(api["getName"].asFunction()(Polyglot::Node()).asString() == "UpdatedPart");
+    CHECK(api["getVisible"].asFunction()(Polyglot::Node()).asBool() == true);
+    CHECK(api["inspect"].asFunction()(Polyglot::Node())["name"].asString() == "UpdatedPart");
 }
 #endif
