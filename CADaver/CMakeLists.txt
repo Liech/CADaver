@@ -102,12 +102,12 @@ endif()
 target_link_libraries(CadaverExe
     glm::glm
     nlohmann_json::nlohmann_json
-    CADacombRender
+    CADacomb::CADacombRender
     CadaverClient
     CadaverLibrary
     CadaverUI
     Vulcant::Vulcant
-    VulcantToolkit
+    Vulcant::VulcantToolkit
     imgui::imgui
     imguizmo::imguizmo
     glfw

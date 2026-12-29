@@ -1,0 +1,91 @@
+name: CADaver Build & Test
+
+on:
+  push:
+  workflow_dispatch:
+    inputs:
+      cadacomb_ref:
+        description: "CADacomb Branch/Commit (default: main)"
+        required: false
+        default: "main"
+
+jobs:
+  build-and-test:
+    runs-on: debian
+    env:
+      VCPKG_MAX_CONCURRENCY: "1"
+    steps:
+      - name: Code auschecken
+        run: |
+          mkdir -p CADaver CADacomb
+          (
+            cd CADaver
+            git init
+            git remote add origin "${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}.git"
+            git -c http.extraheader="AUTHORIZATION: token ${GITHUB_TOKEN}" fetch --depth 1 origin "${GITHUB_SHA}"
+            git checkout FETCH_HEAD
+          )
+          CADACOMB_REF="${{ inputs.cadacomb_ref }}"
+          CADACOMB_REF="${CADACOMB_REF:-main}"
+          REPO_OWNER="${GITHUB_REPOSITORY%%/*}"
+          (
+            cd CADacomb
+            git init
+            git remote add origin "${GITHUB_SERVER_URL}/${REPO_OWNER}/CADacomb.git"
+            if ! git -c http.extraheader="AUTHORIZATION: token ${GITHUB_TOKEN}" fetch --depth 1 origin "${CADACOMB_REF}"; then
+              git remote set-url origin "https://github.com/Liech/CADacomb.git"
+              git fetch --depth 1 origin "${CADACOMB_REF}"
+            fi
+            git checkout FETCH_HEAD
+          )
+
+      - name: CMake konfigurieren
+        working-directory: CADaver
+        run: |
+          cmake -B build -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_TOOLCHAIN_FILE="${VCPKG_ROOT}/scripts/buildsystems/vcpkg.cmake" \
+            -DVCPKG_OVERLAY_TRIPLETS="${PWD}/triplets" \
+            -DVCPKG_TARGET_TRIPLET=linux-legacycpu \
+            -DCMAKE_CXX_SCAN_FOR_MODULES=OFF \
+            -DCADACOMB_BUILD_TESTS=OFF \
+            -DCADACOMB_BUILD_RENDER=ON
+
+      - name: Projekt kompilieren
+        working-directory: CADaver
+        run: cmake --build build --parallel 1
+
+      - name: Library-Tests ausführen
+        working-directory: CADaver
+        run: ./build/CADaverLibrary/CadaverLibraryTest
+
+      - name: Client-Tests ausführen
+        working-directory: CADaver
+        run: ./build/CADaverClient/CadaverClientTest
+
+      - name: UI-Tests ausführen
+        working-directory: CADaver
+        run: ./build/CADaverUI/CadaverUITest
+
+      - name: Static-Analysis-Tests ausführen
+        working-directory: CADaver
+        run: ./build/CADaver/CadaverStaticAnalysisTest --target-dir .
+
+      - name: Integrations-Tests ausführen
+        working-directory: CADaver
+        run: |
+          if [ -z "${VK_DRIVER_FILES}" ] && [ -z "${VK_ICD_FILENAMES}" ]; then
+            for icd in \
+              /usr/share/vulkan/icd.d/lvp_icd.json \
+              /opt/google/chrome/vk_swiftshader_icd.json \
+              /usr/share/vulkan/icd.d/lvp_icd.x86_64.json \
+              /usr/share/vulkan/icd.d/lvp_icd.i686.json \
+              /etc/vulkan/icd.d/lvp_icd.x86_64.json; do
+              if [ -f "$icd" ]; then
+                export VK_DRIVER_FILES="$icd"
+                export VK_ICD_FILENAMES="$icd"
+                break
+              fi
+            done
+          fi
+          ./build/CADaver/CadaverIntegrationTest

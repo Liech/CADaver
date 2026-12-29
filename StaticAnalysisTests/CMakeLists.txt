@@ -25,7 +25,7 @@ target_include_directories(CadaverStaticAnalysisTest PUBLIC
 )
 
 set_target_properties(CadaverStaticAnalysisTest PROPERTIES
-    RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/CADaver/CADaver"
+    RUNTIME_OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/../CADaver"
     VS_DEBUGGER_WORKING_DIRECTORY "$<TARGET_FILE_DIR:CadaverExe>"
     FOLDER "Tests"
 )

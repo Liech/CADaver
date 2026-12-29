@@ -20,7 +20,11 @@ set(GODOTCPP_USE_STATIC_CPP OFF CACHE BOOL "Use dynamic CRT" FORCE)
 set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>DLL" CACHE STRING "" FORCE)
 
 if(NOT TARGET CADacomb::CADacomb)
-    add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/../CADacomb" "${CMAKE_CURRENT_BINARY_DIR}/CADacomb")
+    if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/../CADacomb/CMakeLists.txt")
+        add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/../CADacomb" "${CMAKE_CURRENT_BINARY_DIR}/CADacomb")
+    else()
+        find_package(CADacomb CONFIG REQUIRED)
+    endif()
 endif()
 
 enable_testing()

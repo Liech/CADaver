@@ -32,6 +32,8 @@
     "imguizmo",
     "stb",
     "ufbx",
+    "stl-reader-modified",
+    "opengametools",
     "polyglot",
     "miniz",
     {
