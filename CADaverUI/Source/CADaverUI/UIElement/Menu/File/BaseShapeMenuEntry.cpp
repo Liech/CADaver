@@ -209,6 +209,7 @@ void BaseShapeMenuEntry::click()
 }
 
 #ifdef ISTESTPROJECT
+#include "CADaverClient/CadaverClient.h"
 #include "CADaverClient/Execution/UndoStack.h"
 #include "Core/Execution/GatedDatabase.h"
 #include "Windows/Windows.h"
@@ -244,10 +245,11 @@ TEST_CASE("BaseShapeMenuEntry/PresetEntryMetadata")
 
 TEST_CASE("BaseShapeMenuEntry/PresetClickDoesNotThrow")
 {
-    GatedDatabase      db;
-    UndoStack          us(db);
-    Windows            windows;
-    BaseShapeMenuEntry entry("cube", "NewCube", "Cube", "File/New/Cube", db, us, windows);
+    CadaverClient client;
+    Windows       windows;
+    windows.setClient(client);
+    windows.setInput(client.getGatedDatabase(), client.getDefer());
+    BaseShapeMenuEntry entry("cube", "NewCube", "Cube", "File/New/Cube", client.getGatedDatabase(), client.getUndoStack(), windows);
 
     REQUIRE_NOTHROW(entry.click());
 }

@@ -3,6 +3,7 @@
 #include "CADacomb/Math/Formula/FormulaLuaEmitter.h"
 #include "CADaverClient/Execution/Defer.h"
 #include "Core/Execution/GatedDatabase.h"
+#include "Windows/Windows.h"
 
 #include <cstring>
 #include <imgui.h>

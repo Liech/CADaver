@@ -936,6 +936,11 @@ TEST_CASE("GatedDatabase/SharedMutexCoordinatesConcurrentReadViewAndExecute")
           }
       });
 
+    while (readsCompleted.load() == 0 && !readFailed.load())
+    {
+        std::this_thread::yield();
+    }
+
     for (int i = 0; i < 20; i++)
     {
         REQUIRE_NOTHROW(gatedDatabase.execute({

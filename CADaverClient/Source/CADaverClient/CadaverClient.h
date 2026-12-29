@@ -43,9 +43,9 @@ class CadaverClient
     std::thread::id                   mainThreadId;
     Defer                             defer;
     FrameCommandQueue                 commandQueue;
+    Workspace                         workspace;
     GatedDatabase                     gatedDatabase;
     std::unique_ptr<CommandSequencer> sequencer;
-    Workspace                         workspace;
     UndoStack                         undoStack;
     CommandRateCounter                commandRateCounter;
 };
