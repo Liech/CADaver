@@ -108,7 +108,7 @@ void CameraController::frameOnProject(GatedDatabase& gatedDatabase)
             continue;
         }
 
-        picker->setProject(const_cast<Project*>(&project));
+        picker->setProject(&project);
         CADacomb::AABB3 localBounds = picker->getAABB(*asset);
         if (localBounds.getMin().x <= localBounds.getMax().x)
         {

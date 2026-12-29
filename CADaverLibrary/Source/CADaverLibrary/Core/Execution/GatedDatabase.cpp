@@ -768,12 +768,7 @@ TEST_CASE("GatedDatabase/ExecuteAsyncSaveVoxPreservesLinkedColorTable")
     REQUIRE(loadRes["type"].asString() == "LoadAsset");
     std::string voxelGuid = loadRes["assetGuid"].asString();
 
-    std::promise<void> completedPromise;
-    std::future<void>  completedFuture = completedPromise.get_future();
-    gatedDatabase.setSuccessCallback([&completedPromise](const std::string&) { completedPromise.set_value(); });
-
     std::filesystem::path tempPath = std::filesystem::temp_directory_path() / "gated_db_vox_palette_test.vox";
-    completedFuture.get();
     {
         std::unique_ptr<ProjectReadView> view = gatedDatabase.getReadView();
         std::string                      error;
@@ -806,7 +801,10 @@ TEST_CASE("GatedDatabase/OnExecuteCommandCallbackCanObserveAndReject")
       {      "type",                       "GenerateBox" },
       {   "version",                                   1 },
       { "assetGuid", CADacomb::GUID::random().toString() },
-      { "assetName",                             "OkBox" }
+      { "assetName",                             "OkBox" },
+      {     "width",                                 1.0 },
+      {     "depth",                                 1.0 },
+      {    "height",                                 1.0 }
     });
     CHECK(okRes["type"].asString() == "GenerateBox");
     CHECK(observedCount == 1u);
