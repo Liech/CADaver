@@ -5,7 +5,7 @@
 
 #include <string>
 
-// Non-modal window displaying all active progress bar tiers for a ProgressBarAsset.
+// Non-modal window displaying all active progress bar tiers for a tracked background task in TaskRegistry.
 class ProgressWindow : public Window
 {
   public:

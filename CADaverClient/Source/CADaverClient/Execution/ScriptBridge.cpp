@@ -99,59 +99,7 @@ Polyglot::Node ScriptBridge::wrapWithWait(const Polyglot::Node& node, CadaverCli
     return node;
 }
 
-void ScriptBridge::bind(Polyglot::Engine& engine, CadaverClient& client, std::function<bool()> isCanceled)
-{
-    auto                  pendingFutures = std::make_shared<std::vector<std::future<void>>>();
-    std::function<void()> flushPending   = makeFlushPending(client, pendingFutures, isCanceled);
-
-    std::function<Polyglot::Node(const Polyglot::Node&)> executeCallback = [&client, pendingFutures, isCanceled](const Polyglot::Node& input) -> Polyglot::Node
-    {
-        if (isCanceled && isCanceled())
-        {
-            throw std::runtime_error("Script execution canceled");
-        }
-
-        if (!input.isMap() || !input.contains("type") || !input["type"].isString())
-        {
-            throw std::runtime_error("Command must be a map containing a string 'type' field");
-        }
-
-        const std::string        type = input["type"].asString();
-        std::unique_ptr<Command> cmd  = client.getGatedDatabase().getCommandFactory().create(type);
-        if (!cmd)
-        {
-            throw std::runtime_error("Unknown command: " + type);
-        }
-
-        cmd->setInput(input);
-        pendingFutures->push_back(client.getCommandQueue().enqueueTracked(input));
-        return Polyglot::Node();
-    };
-
-    std::function<Polyglot::Node(const Polyglot::Node&)> readFileCallback = [isCanceled](const Polyglot::Node& input) -> Polyglot::Node
-    {
-        if (isCanceled && isCanceled())
-        {
-            throw std::runtime_error("Script execution canceled");
-        }
-        return Polyglot::Node(FileReader::readBytes(input.asString()));
-    };
-
-    std::unique_ptr<ProjectReadView> readView = client.getGatedDatabase().getReadView();
-
-    std::map<std::string, Polyglot::Node> root;
-    root["execute"]      = executeCallback;
-    root["project"]      = wrapWithWait(readView->getProject().toAPI(), client, flushPending);
-    root["workspace"]    = wrapWithWait(client.getWorkspace().toAPI(), client, flushPending);
-    root["preferences"]  = wrapWithWait(client.getWorkspace().getPreferences().toAPI(), client, flushPending);
-    root["selection"]    = wrapWithWait(client.getWorkspace().getSelection().toAPI(), client, flushPending);
-    root["taskRegistry"] = wrapWithWait(client.getWorkspace().getTaskRegistry().toAPI(), client, flushPending);
-    root["readFile"]     = readFileCallback;
-
-    engine.setVar("cadaver", Polyglot::Node(root));
-}
-
-void ScriptBridge::execute(Polyglot::Engine& engine, CadaverClient& client, const std::string& script, std::function<bool()> isCanceled)
+std::function<void()> ScriptBridge::bindInternal(Polyglot::Engine& engine, CadaverClient& client, std::function<bool()> isCanceled)
 {
     auto                  pendingFutures = std::make_shared<std::vector<std::future<void>>>();
     std::function<void()> flushPending   = makeFlushPending(client, pendingFutures, isCanceled);
@@ -202,6 +150,17 @@ void ScriptBridge::execute(Polyglot::Engine& engine, CadaverClient& client, cons
     }
 
     engine.setVar("cadaver", Polyglot::Node(root));
+    return flushPending;
+}
+
+void ScriptBridge::bind(Polyglot::Engine& engine, CadaverClient& client, std::function<bool()> isCanceled)
+{
+    bindInternal(engine, client, std::move(isCanceled));
+}
+
+void ScriptBridge::execute(Polyglot::Engine& engine, CadaverClient& client, const std::string& script, std::function<bool()> isCanceled)
+{
+    std::function<void()> flushPending = bindInternal(engine, client, std::move(isCanceled));
     engine.executeString(script);
     flushPending();
 }
