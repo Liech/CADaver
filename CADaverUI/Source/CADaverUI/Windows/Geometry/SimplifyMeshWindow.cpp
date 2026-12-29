@@ -100,7 +100,7 @@ void SimplifyMeshWindow::executeSimplification()
         return;
     }
 
-    GatedDatabase* db        = &getGatedDatabase();
+    Windows*       win       = &getWindows();
     CADacomb::GUID guid      = assetComboBox.getSelectedGuid();
     std::string    mode      = (modeIndex == 0) ? "Percent" : "TriangleCount";
     double         pct       = static_cast<double>(targetPercent);
@@ -108,7 +108,7 @@ void SimplifyMeshWindow::executeSimplification()
     bool           delOrigin = deleteOrigin;
 
     getDefer().defer(
-      [db, guid, mode, pct, triCount, delOrigin]()
+      [win, guid, mode, pct, triCount, delOrigin]()
       {
           Polyglot::Node command = {
               {                "type",                      "SimplifyMesh" },
@@ -120,6 +120,6 @@ void SimplifyMeshWindow::executeSimplification()
               { "targetTriangleCount",                            triCount },
               {        "deleteOrigin",                           delOrigin }
           };
-          db->executeAsync(command);
+          win->executeAsync(command);
       });
 }

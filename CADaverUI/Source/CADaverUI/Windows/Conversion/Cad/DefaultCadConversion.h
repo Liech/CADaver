@@ -6,6 +6,7 @@
 #include <future>
 #include <memory>
 
+class CommandSequencer;
 class Defer;
 class GatedDatabase;
 
@@ -13,10 +14,10 @@ class GatedDatabase;
 class DefaultCadConversion : public std::enable_shared_from_this<DefaultCadConversion>
 {
   public:
-    DefaultCadConversion(GatedDatabase& gatedDatabase, Defer& defer, const CADacomb::GUID& assetGuid);
+    DefaultCadConversion(GatedDatabase& gatedDatabase, CommandSequencer& sequencer, Defer& defer, const CADacomb::GUID& assetGuid);
     virtual ~DefaultCadConversion();
 
-    static void start(GatedDatabase& gatedDatabase, Defer& defer, const CADacomb::GUID& assetGuid);
+    static void start(GatedDatabase& gatedDatabase, CommandSequencer& sequencer, Defer& defer, const CADacomb::GUID& assetGuid);
 
   private:
     void launch();
@@ -24,6 +25,7 @@ class DefaultCadConversion : public std::enable_shared_from_this<DefaultCadConve
     void poll();
 
     GatedDatabase*    gatedDatabase;
+    CommandSequencer* sequencer;
     Defer*            defer;
     CADacomb::GUID    assetGuid;
     CADacomb::GUID    componentGuid;

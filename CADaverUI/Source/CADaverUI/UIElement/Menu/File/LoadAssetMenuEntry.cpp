@@ -60,8 +60,8 @@ void LoadAssetMenuEntry::click()
     AssetLoaderFactory loaderFactory;
     std::string        assetType = loaderFactory.resolveAssetType("", Polyglot::Node(filePath), assetName);
 
-    GatedDatabase* db = &gatedDatabase;
-    Workspace*     ws = windows.getWorkspace();
+    Windows*   win = &windows;
+    Workspace* ws  = windows.getWorkspace();
     if (!ws)
     {
         return;
@@ -72,7 +72,7 @@ void LoadAssetMenuEntry::click()
       "ReadFile",
       "Reading " + fileName,
       [filePath, loadedBytes]() { *loadedBytes = FileReader::readBytes(filePath); },
-      [db, assetName, assetType, loadedBytes]()
+      [win, assetName, assetType, loadedBytes]()
       {
           if (loadedBytes->empty())
           {
@@ -86,7 +86,7 @@ void LoadAssetMenuEntry::click()
               {    "source",                        *loadedBytes },
               { "assetType",                           assetType }
           };
-          db->executeAsync(command);
+          win->executeAsync(command);
       });
 }
 

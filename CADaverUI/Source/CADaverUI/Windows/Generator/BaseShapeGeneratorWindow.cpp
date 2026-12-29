@@ -217,8 +217,8 @@ void BaseShapeGeneratorWindow::startGenerate()
         };
     }
 
-    GatedDatabase* db = &getGatedDatabase();
-    getDefer().defer([db, command]() { db->executeAsync(command); });
+    Windows* win = &getWindows();
+    getDefer().defer([win, command]() { win->executeAsync(command); });
 }
 
 void BaseShapeGeneratorWindow::render()

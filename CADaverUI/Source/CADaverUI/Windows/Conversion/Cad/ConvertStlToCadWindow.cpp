@@ -81,12 +81,12 @@ void ConvertStlToCadWindow::executeConvert()
         return;
     }
 
-    GatedDatabase* db        = &getGatedDatabase();
-    double         stitchTol = static_cast<double>(stitchTolerance);
-    bool           makeSolid = tryMakeSolid;
+    Windows* win       = &getWindows();
+    double   stitchTol = static_cast<double>(stitchTolerance);
+    bool     makeSolid = tryMakeSolid;
 
     getDefer().defer(
-      [db, selectedGuid, stitchTol, makeSolid]()
+      [win, selectedGuid, stitchTol, makeSolid]()
       {
           Polyglot::Node command = {
               {            "type",                   "ConvertStlToCad" },
@@ -96,7 +96,7 @@ void ConvertStlToCadWindow::executeConvert()
               { "stitchTolerance",                           stitchTol },
               {    "tryMakeSolid",                           makeSolid }
           };
-          db->executeAsync(command);
+          win->executeAsync(command);
       });
 }
 

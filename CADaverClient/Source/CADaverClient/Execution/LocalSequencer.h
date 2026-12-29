@@ -21,6 +21,7 @@ class LocalSequencer : public CommandSequencer
     virtual uint64_t              getLastSequenceNumber() const override;
     virtual SequencedCommand      submit(const Polyglot::Node& command) override;
     virtual void                  submitAndExecute(const Polyglot::Node& command) override;
+    virtual std::future<void>     executeAsync(const Polyglot::Node& command) override;
     virtual void                  wait() override;
     virtual void                  setCommandObserver(std::function<void(const SequencedCommand&)> observer) override;
 

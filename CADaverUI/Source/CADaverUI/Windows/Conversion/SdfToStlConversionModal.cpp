@@ -80,13 +80,13 @@ void SdfToStlConversionModal::executeConversion()
         return;
     }
 
-    GatedDatabase* db         = &getGatedDatabase();
+    Windows*       win        = &getWindows();
     CADacomb::GUID guid       = assetComboBox.getSelectedGuid();
     uint32_t       resolution = static_cast<uint32_t>(resolutionComboBox.getResolution());
     bool           delOrigin  = deleteOrigin;
 
     getDefer().defer(
-      [db, guid, resolution, delOrigin]()
+      [win, guid, resolution, delOrigin]()
       {
           Polyglot::Node command = {
               {            "type",                   "ConvertSdfToStl" },
@@ -96,6 +96,6 @@ void SdfToStlConversionModal::executeConversion()
               {      "resolution",                          resolution },
               {    "deleteOrigin",                           delOrigin }
           };
-          db->executeAsync(command);
+          win->executeAsync(command);
       });
 }

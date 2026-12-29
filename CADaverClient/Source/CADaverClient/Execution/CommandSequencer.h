@@ -4,6 +4,7 @@
 
 #include <cstdint>
 #include <functional>
+#include <future>
 
 namespace CADacomb
 {
@@ -20,6 +21,7 @@ class CommandSequencer
     virtual uint64_t              getLastSequenceNumber() const                                             = 0;
     virtual SequencedCommand      submit(const Polyglot::Node& command)                                     = 0;
     virtual void                  submitAndExecute(const Polyglot::Node& command)                           = 0;
+    virtual std::future<void>     executeAsync(const Polyglot::Node& command)                               = 0;
     virtual void                  wait()                                                                    = 0;
     virtual void                  setCommandObserver(std::function<void(const SequencedCommand&)> observer) = 0;
 };

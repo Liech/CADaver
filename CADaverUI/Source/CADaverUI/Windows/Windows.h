@@ -2,12 +2,14 @@
 
 #include "Polyglot/Node.h"
 
+#include <future>
 #include <map>
 #include <memory>
 #include <set>
 #include <string>
 
 class CadaverClient;
+class CommandSequencer;
 class Defer;
 class FrameCommandQueue;
 class GatedDatabase;
@@ -35,9 +37,11 @@ class Windows
 
     const ProjectReadView* getReadView() const;
     CadaverClient*         getClient() const;
+    CommandSequencer*      getSequencer() const;
     FrameCommandQueue*     getCommandQueue() const;
     Workspace*             getWorkspace() const;
     void                   enqueue(const Polyglot::Node& command) const;
+    std::future<void>      executeAsync(const Polyglot::Node& command) const;
 
     std::set<std::string> getOpen() const;
 

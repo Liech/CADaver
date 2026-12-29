@@ -54,13 +54,13 @@ void LandscapeGeneratorWindow::startGenerate()
         return;
     }
 
-    GatedDatabase* db     = &getGatedDatabase();
-    auto           config = buildConfig();
-    uint32_t       dim    = static_cast<uint32_t>(resolution);
-    std::string    name   = assetName;
+    Windows*    win    = &getWindows();
+    auto        config = buildConfig();
+    uint32_t    dim    = static_cast<uint32_t>(resolution);
+    std::string name   = assetName;
 
     getDefer().defer(
-      [db, config, dim, name]()
+      [win, config, dim, name]()
       {
           Polyglot::Node command = {
               {            "type",                 "GenerateLandscape" },
@@ -80,7 +80,7 @@ void LandscapeGeneratorWindow::startGenerate()
               {   "caveThreshold",                config.caveThreshold },
               {  "solidThreshold",               config.solidThreshold }
           };
-          db->executeAsync(command);
+          win->executeAsync(command);
       });
 }
 

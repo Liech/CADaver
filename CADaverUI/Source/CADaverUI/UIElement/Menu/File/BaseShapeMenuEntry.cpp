@@ -205,7 +205,7 @@ void BaseShapeMenuEntry::click()
         };
     }
     command["assetGuid"] = CADacomb::GUID::random().toString();
-    gatedDatabase.executeAsync(command);
+    windows.executeAsync(command);
 }
 
 #ifdef ISTESTPROJECT

@@ -84,13 +84,13 @@ void ExtrudeCadFacesWindow::executeExtrusion()
         return;
     }
 
-    GatedDatabase*   db      = &getGatedDatabase();
+    Windows*         win     = &getWindows();
     CADacomb::GUID   guid    = targetAssetGuid;
     std::set<size_t> indices = targetFaceIndices;
     double           dist    = distance;
 
     getDefer().defer(
-      [db, guid, indices, dist]()
+      [win, guid, indices, dist]()
       {
           nlohmann::json indicesJson = nlohmann::json::array();
           for (size_t idx : indices)
@@ -105,6 +105,6 @@ void ExtrudeCadFacesWindow::executeExtrusion()
             { "faceIndices",       indicesJson },
             {    "distance",              dist }
           });
-          db->executeAsync(command);
+          win->executeAsync(command);
       });
 }

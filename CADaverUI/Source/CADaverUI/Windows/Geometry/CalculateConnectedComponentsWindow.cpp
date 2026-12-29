@@ -45,10 +45,11 @@ void CalculateConnectedComponentsWindow::render()
         if (hasGatedDatabase() && hasDefer() && !pendingComponentGuid.isEmpty())
         {
             GatedDatabase* db            = &getGatedDatabase();
+            Windows*       win           = &getWindows();
             CADacomb::GUID targetGuid    = pendingAssetGuid;
             CADacomb::GUID componentGuid = pendingComponentGuid;
             getDefer().defer(
-              [db, targetGuid, componentGuid]()
+              [db, win, targetGuid, componentGuid]()
               {
                   size_t clusterCount = 0;
                   {
@@ -79,7 +80,7 @@ void CalculateConnectedComponentsWindow::render()
                       { "resultAssetGuids",              resultGuids },
                       {     "deleteOrigin",                    false }
                   };
-                  db->executeAsync(splitCmd);
+                  win->executeAsync(splitCmd);
               });
         }
         pendingAssetGuid     = CADacomb::GUID();
@@ -134,11 +135,11 @@ void CalculateConnectedComponentsWindow::executeCalculate()
         return;
     }
 
-    GatedDatabase* db            = &getGatedDatabase();
+    Windows*       win           = &getWindows();
     bool           doSplit       = splitIntoAssets;
     CADacomb::GUID componentGuid = CADacomb::GUID::random();
     getDefer().defer(
-      [this, db, selectedGuid, componentGuid, doSplit]()
+      [this, win, selectedGuid, componentGuid, doSplit]()
       {
           Polyglot::Node command = {
               {            "type", "CalculateConnectedComponents" },
@@ -147,7 +148,7 @@ void CalculateConnectedComponentsWindow::executeCalculate()
               {       "assetGuid",        selectedGuid.toString() },
               {            "name",         "Connected Components" }
           };
-          std::future<void> future = db->executeAsync(command);
+          std::future<void> future = win->executeAsync(command);
           if (doSplit)
           {
               pendingAssetGuid     = selectedGuid;

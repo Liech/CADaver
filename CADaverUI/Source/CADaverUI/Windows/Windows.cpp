@@ -1,5 +1,7 @@
 ﻿#include "Windows/Windows.h"
 
+#include "CADaverClient/CadaverClient.h"
+#include "CADaverClient/Execution/CommandSequencer.h"
 #include "CADaverClient/Execution/Defer.h"
 #include "CADaverClient/Execution/FrameCommandQueue.h"
 #include "Core/Execution/GatedDatabase.h"
@@ -147,6 +149,11 @@ CadaverClient* Windows::getClient() const
     return client;
 }
 
+CommandSequencer* Windows::getSequencer() const
+{
+    return client ? &client->getSequencer() : nullptr;
+}
+
 FrameCommandQueue* Windows::getCommandQueue() const
 {
     return commandQueue;
@@ -160,6 +167,15 @@ Workspace* Windows::getWorkspace() const
 void Windows::enqueue(const Polyglot::Node& command) const
 {
     commandQueue->enqueue(command);
+}
+
+std::future<void> Windows::executeAsync(const Polyglot::Node& command) const
+{
+    if (CommandSequencer* sequencer = getSequencer())
+    {
+        return sequencer->executeAsync(command);
+    }
+    return gatedDatabase->executeAsync(command);
 }
 
 std::set<std::string> Windows::getOpen() const

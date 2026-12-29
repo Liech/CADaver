@@ -93,13 +93,13 @@ void SvoToStlSurfaceNetsConversionModal::executeConversion()
         return;
     }
 
-    GatedDatabase* db        = &getGatedDatabase();
+    Windows*       win       = &getWindows();
     CADacomb::GUID guid      = assetComboBox.getSelectedGuid();
     int            depth     = targetDepth;
     bool           delOrigin = deleteOrigin;
 
     getDefer().defer(
-      [db, guid, depth, delOrigin]()
+      [win, guid, depth, delOrigin]()
       {
           Polyglot::Node command = {
               {            "type",        "ConvertSvoToStlSurfaceNets" },
@@ -109,7 +109,7 @@ void SvoToStlSurfaceNetsConversionModal::executeConversion()
               {     "targetDepth",                               depth },
               {    "deleteOrigin",                           delOrigin }
           };
-          db->executeAsync(command);
+          win->executeAsync(command);
       });
 }
 

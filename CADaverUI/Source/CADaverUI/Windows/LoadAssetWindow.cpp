@@ -134,7 +134,7 @@ void LoadAssetWindow::executeLoad()
         return;
     }
 
-    GatedDatabase*     db        = &getGatedDatabase();
+    Windows*           win       = &getWindows();
     std::string        source    = filePath;
     std::string        fileName  = std::filesystem::path(filePath).filename().string();
     std::string        finalName = assetName.empty() ? std::filesystem::path(filePath).stem().string() : assetName;
@@ -146,7 +146,7 @@ void LoadAssetWindow::executeLoad()
       "ReadFile",
       "Reading " + fileName,
       [source, loadedBytes]() { *loadedBytes = FileReader::readBytes(source); },
-      [db, finalName, assetType, loadedBytes]()
+      [win, finalName, assetType, loadedBytes]()
       {
           if (loadedBytes->empty())
           {
@@ -160,7 +160,7 @@ void LoadAssetWindow::executeLoad()
               {    "source",                        *loadedBytes },
               { "assetType",                           assetType }
           };
-          db->executeAsync(command);
+          win->executeAsync(command);
       });
 }
 

@@ -38,7 +38,7 @@ void VoxelAsset1BitCard::renderContextMenuItems(GatedDatabase& gatedDatabase, Wi
     {
         if (ImGui::MenuItem("Voxel 8-Bit"))
         {
-            gatedDatabase.executeAsync({
+            windows.executeAsync({
               {            "type",            "ConvertVoxel1BitTo8Bit" },
               {         "version",                                   1 },
               { "resultAssetGuid", CADacomb::GUID::random().toString() },

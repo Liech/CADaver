@@ -90,7 +90,10 @@ void ConvertClusteringToCadWindow::setTargetAsset(const CADacomb::GUID& assetGui
 
 void ConvertClusteringToCadWindow::startDefault(const CADacomb::GUID& assetGuid)
 {
-    DefaultCadConversion::start(getGatedDatabase(), getDefer(), assetGuid);
+    if (CommandSequencer* sequencer = getWindows().getSequencer())
+    {
+        DefaultCadConversion::start(getGatedDatabase(), *sequencer, getDefer(), assetGuid);
+    }
 }
 
 void ConvertClusteringToCadWindow::createDefaultClustering()
@@ -101,9 +104,9 @@ void ConvertClusteringToCadWindow::createDefaultClustering()
         return;
     }
 
-    GatedDatabase* db = &getGatedDatabase();
+    Windows* win = &getWindows();
     getDefer().defer(
-      [db, selectedGuid]()
+      [win, selectedGuid]()
       {
           Polyglot::Node command = {
               {                    "type",                   "ClusterByNormal" },
@@ -117,7 +120,7 @@ void ConvertClusteringToCadWindow::createDefaultClustering()
               {            "withoutHoles",                               false },
               {                    "name",                   "Normal Clusters" }
           };
-          db->executeAsync(command);
+          win->executeAsync(command);
       });
 }
 
@@ -265,7 +268,7 @@ void ConvertClusteringToCadWindow::executeConvert()
         return;
     }
 
-    GatedDatabase* db           = &getGatedDatabase();
+    Windows*       win          = &getWindows();
     CADacomb::GUID compGuid     = selectedComponentGuid;
     double         planarityTol = static_cast<double>(planarityTolerance);
     double         simplifyTol  = static_cast<double>(boundarySimplifyTolerance);
@@ -273,7 +276,7 @@ void ConvertClusteringToCadWindow::executeConvert()
     bool           makeSolid    = tryMakeSolid;
 
     getDefer().defer(
-      [db, selectedGuid, compGuid, planarityTol, simplifyTol, stitchTol, makeSolid]()
+      [win, selectedGuid, compGuid, planarityTol, simplifyTol, stitchTol, makeSolid]()
       {
           Polyglot::Node command = {
               {                      "type",            "ConvertClusteringToCad" },
@@ -286,7 +289,7 @@ void ConvertClusteringToCadWindow::executeConvert()
               {           "stitchTolerance",                           stitchTol },
               {              "tryMakeSolid",                           makeSolid }
           };
-          db->executeAsync(command);
+          win->executeAsync(command);
       });
 }
 

@@ -74,6 +74,12 @@ void LocalSequencer::submitAndExecute(const Polyglot::Node& command)
     gatedDatabase.execute(sequenced.command);
 }
 
+std::future<void> LocalSequencer::executeAsync(const Polyglot::Node& command)
+{
+    SequencedCommand sequenced = submit(command);
+    return gatedDatabase.executeAsync(sequenced.command);
+}
+
 void LocalSequencer::wait()
 {
     if (waitCallback)
@@ -230,5 +236,34 @@ TEST_CASE("LocalSequencer/WaitDrainsQueuedCommandsViaCallback")
     CHECK(queue.isEmpty());
     std::unique_ptr<ProjectReadView> view = db.getReadView();
     CHECK(view->getProject().getAssetCount() == 1u);
+}
+
+TEST_CASE("LocalSequencer/ExecuteAsyncAssignsSequenceSeedAndOrigin")
+{
+    GatedDatabase  db;
+    CADacomb::GUID clientId("bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb");
+    LocalSequencer sequencer(db, clientId, 123ULL);
+
+    std::vector<SequencedCommand> observed;
+    sequencer.setCommandObserver([&observed](const SequencedCommand& cmd) { observed.push_back(cmd); });
+
+    CADacomb::GUID cubeGuid = CADacomb::GUID::random();
+    auto           future   = sequencer.executeAsync({
+      {      "type",      "GenerateCube" },
+      {   "version",                   1 },
+      { "assetGuid", cubeGuid.toString() },
+      { "assetName",         "AsyncCube" }
+    });
+    REQUIRE_NOTHROW(future.get());
+
+    CHECK(sequencer.getLastSequenceNumber() == 1u);
+    REQUIRE(observed.size() == 1u);
+    CHECK(observed[0].sequenceNumber == 1u);
+    CHECK(observed[0].originClientId == clientId);
+    CHECK(observed[0].command.contains("commandSeed"));
+    CHECK(observed[0].command["originClientId"].asString() == clientId.toString());
+
+    std::unique_ptr<ProjectReadView> view = db.getReadView();
+    CHECK(view->tryGetAsset(cubeGuid) != nullptr);
 }
 #endif

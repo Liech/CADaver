@@ -92,7 +92,7 @@ void FaceValuesAssetCard::renderContextMenuItems(GatedDatabase& gatedDatabase, W
             {
                 resultGuids.push_back(Polyglot::Node(CADacomb::GUID::random().toString()));
             }
-            gatedDatabase.executeAsync({
+            windows.executeAsync({
               {             "type",        "SplitClustersToAssets" },
               {          "version",                              1 },
               {        "assetGuid", parentTriangulation.toString() },

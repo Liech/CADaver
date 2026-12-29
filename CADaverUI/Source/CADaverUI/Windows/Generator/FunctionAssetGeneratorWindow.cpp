@@ -317,14 +317,14 @@ void FunctionAssetGeneratorWindow::startGenerate()
 
     syncFormulaFromBuffers();
 
-    GatedDatabase*          db          = &getGatedDatabase();
+    Windows*                win         = &getWindows();
     uint32_t                dim         = static_cast<uint32_t>(resolution);
     std::string             name        = assetName;
     nlohmann::json          formulaJson = formula.toJson();
     FunctionAssetTargetType target      = targetType;
 
     getDefer().defer(
-      [db, dim, name, formulaJson, target]()
+      [win, dim, name, formulaJson, target]()
       {
           if (target == FunctionAssetTargetType::Sdf)
           {
@@ -335,7 +335,7 @@ void FunctionAssetGeneratorWindow::startGenerate()
                   { "assetName",                                name },
                   {   "formula",         Polyglot::Node(formulaJson) }
               };
-              db->executeAsync(command);
+              win->executeAsync(command);
               return;
           }
 
@@ -347,7 +347,7 @@ void FunctionAssetGeneratorWindow::startGenerate()
               { "dimension",                                 dim },
               {   "formula",         Polyglot::Node(formulaJson) }
           };
-          db->executeAsync(command);
+          win->executeAsync(command);
       });
 }
 

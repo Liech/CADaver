@@ -84,13 +84,13 @@ void CadToStlConversionModal::executeConversion()
         return;
     }
 
-    GatedDatabase* db        = &getGatedDatabase();
+    Windows*       win       = &getWindows();
     CADacomb::GUID guid      = assetComboBox.getSelectedGuid();
     double         prec      = precision;
     bool           delOrigin = deleteOrigin;
 
     getDefer().defer(
-      [db, guid, prec, delOrigin]()
+      [win, guid, prec, delOrigin]()
       {
           Polyglot::Node command = {
               {            "type",                   "ConvertCadToStl" },
@@ -100,6 +100,6 @@ void CadToStlConversionModal::executeConversion()
               {       "precision",                                prec },
               {    "deleteOrigin",                           delOrigin }
           };
-          db->executeAsync(command);
+          win->executeAsync(command);
       });
 }

@@ -1,5 +1,6 @@
 ﻿#include "Windows/Conversion/Cad/DefaultCadConversion.h"
 
+#include "CADaverClient/Execution/CommandSequencer.h"
 #include "CADaverClient/Execution/Defer.h"
 #include "Core/Database/Asset.h"
 #include "Core/Database/Project.h"
@@ -9,8 +10,9 @@
 #include <chrono>
 #include <nlohmann/json.hpp>
 
-DefaultCadConversion::DefaultCadConversion(GatedDatabase& gatedDatabase, Defer& defer, const CADacomb::GUID& assetGuid)
+DefaultCadConversion::DefaultCadConversion(GatedDatabase& gatedDatabase, CommandSequencer& sequencer, Defer& defer, const CADacomb::GUID& assetGuid)
   : gatedDatabase(&gatedDatabase)
+  , sequencer(&sequencer)
   , defer(&defer)
   , assetGuid(assetGuid)
 {
@@ -18,15 +20,15 @@ DefaultCadConversion::DefaultCadConversion(GatedDatabase& gatedDatabase, Defer& 
 
 DefaultCadConversion::~DefaultCadConversion() {}
 
-void DefaultCadConversion::start(GatedDatabase& gatedDatabase, Defer& defer, const CADacomb::GUID& assetGuid)
+void DefaultCadConversion::start(GatedDatabase& gatedDatabase, CommandSequencer& sequencer, Defer& defer, const CADacomb::GUID& assetGuid)
 {
-    std::make_shared<DefaultCadConversion>(gatedDatabase, defer, assetGuid)->launch();
+    std::make_shared<DefaultCadConversion>(gatedDatabase, sequencer, defer, assetGuid)->launch();
 }
 
 void DefaultCadConversion::launch()
 {
     componentGuid = CADacomb::GUID::random();
-    clusterFuture = gatedDatabase->executeAsync({
+    clusterFuture = sequencer->executeAsync({
       {                    "type",        "ClusterByNormal" },
       {                 "version",                        1 },
       {         "resultAssetGuid", componentGuid.toString() },
@@ -57,7 +59,7 @@ void DefaultCadConversion::poll()
 
     clusterFuture.get();
 
-    gatedDatabase->executeAsync({
+    sequencer->executeAsync({
       {                      "type",            "ConvertClusteringToCad" },
       {                   "version",                                   1 },
       {           "resultAssetGuid", CADacomb::GUID::random().toString() },
@@ -71,13 +73,15 @@ void DefaultCadConversion::poll()
 }
 
 #ifdef ISTESTPROJECT
+#include "CADaverClient/Execution/LocalSequencer.h"
 #include <catch2/catch_test_macros.hpp>
 #include <thread>
 
 TEST_CASE("DefaultCadConversion/ClustersAndConvertsCube")
 {
-    Defer         deferQueue;
-    GatedDatabase gatedDatabase;
+    Defer          deferQueue;
+    GatedDatabase  gatedDatabase;
+    LocalSequencer sequencer(gatedDatabase);
     gatedDatabase.setDispatchCallback([&deferQueue](std::function<void()> task) { deferQueue.defer(std::move(task)); });
 
     CADacomb::GUID assetGuid = CADacomb::GUID::random();
@@ -88,7 +92,7 @@ TEST_CASE("DefaultCadConversion/ClustersAndConvertsCube")
       { "assetName",               "cube" }
     });
 
-    DefaultCadConversion::start(gatedDatabase, deferQueue, assetGuid);
+    DefaultCadConversion::start(gatedDatabase, sequencer, deferQueue, assetGuid);
 
     bool found = false;
     for (int i = 0; i < 2000 && !found; i++)

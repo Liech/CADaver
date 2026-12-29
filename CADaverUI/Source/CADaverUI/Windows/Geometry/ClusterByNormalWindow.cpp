@@ -102,14 +102,14 @@ void ClusterByNormalWindow::executeCluster()
         return;
     }
 
-    GatedDatabase* db                   = &getGatedDatabase();
-    bool           neighborActive       = neighborThresholdActive;
-    double         neighborAngleDegrees = static_cast<double>(neighborThreshold);
-    bool           overallActive        = overallThresholdActive;
-    double         overallAngleDegrees  = static_cast<double>(overallThreshold);
-    bool           noHoles              = withoutHoles;
+    Windows* win                  = &getWindows();
+    bool     neighborActive       = neighborThresholdActive;
+    double   neighborAngleDegrees = static_cast<double>(neighborThreshold);
+    bool     overallActive        = overallThresholdActive;
+    double   overallAngleDegrees  = static_cast<double>(overallThreshold);
+    bool     noHoles              = withoutHoles;
     getDefer().defer(
-      [db, selectedGuid, neighborActive, neighborAngleDegrees, overallActive, overallAngleDegrees, noHoles]()
+      [win, selectedGuid, neighborActive, neighborAngleDegrees, overallActive, overallAngleDegrees, noHoles]()
       {
           Polyglot::Node command = {
               {                    "type",                   "ClusterByNormal" },
@@ -123,7 +123,7 @@ void ClusterByNormalWindow::executeCluster()
               {            "withoutHoles",                             noHoles },
               {                    "name",                   "Normal Clusters" }
           };
-          db->executeAsync(command);
+          win->executeAsync(command);
       });
 }
 

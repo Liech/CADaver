@@ -80,13 +80,13 @@ void SdfToSvoConversionModal::executeConversion()
         return;
     }
 
-    GatedDatabase* db        = &getGatedDatabase();
+    Windows*       win       = &getWindows();
     CADacomb::GUID guid      = assetComboBox.getSelectedGuid();
     uint32_t       dim       = static_cast<uint32_t>(resolutionComboBox.getResolution());
     bool           delOrigin = deleteOrigin;
 
     getDefer().defer(
-      [db, guid, dim, delOrigin]()
+      [win, guid, dim, delOrigin]()
       {
           Polyglot::Node command = {
               {            "type",                   "ConvertSdfToSvo" },
@@ -96,6 +96,6 @@ void SdfToSvoConversionModal::executeConversion()
               {       "dimension",                                 dim },
               {    "deleteOrigin",                           delOrigin }
           };
-          db->executeAsync(command);
+          win->executeAsync(command);
       });
 }
