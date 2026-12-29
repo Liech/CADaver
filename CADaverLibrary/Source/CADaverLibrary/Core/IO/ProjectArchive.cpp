@@ -243,4 +243,87 @@ TEST_CASE("ProjectArchive/ReplayDeterminismWithCommandSeeds")
     const std::vector<uint8_t> manifestB = storeB.read("project.json");
     CHECK(manifestA == manifestB);
 }
+
+TEST_CASE("ProjectArchive/AsyncReplayDeterminismWithCommandSeeds")
+{
+    const std::string fixedGuid1("aaaaaaaa-1111-4111-8111-aaaaaaaaaaaa");
+    const std::string fixedGuid2("bbbbbbbb-2222-4222-8222-bbbbbbbbbbbb");
+    const std::string fixedGuid3("cccccccc-3333-4333-8333-cccccccccccc");
+
+    const std::vector<Polyglot::Node> commandLog = {
+        {
+         { "type", "GenerateCube" },
+         { "version", 1 },
+         { "assetGuid", fixedGuid1 },
+         { "assetName", "AsyncCubeA" },
+         { "commandSeed", static_cast<int64_t>(201) },
+         },
+        {
+         { "type", "GenerateBox" },
+         { "version", 1 },
+         { "assetGuid", fixedGuid2 },
+         { "assetName", "AsyncBoxB" },
+         { "width", 1.5 },
+         { "depth", 2.0 },
+         { "height", 0.75 },
+         { "commandSeed", static_cast<int64_t>(202) },
+         },
+        {
+         { "type", "GenerateLandscape" },
+         { "version", 1 },
+         { "assetGuid", fixedGuid3 },
+         { "assetName", "AsyncTerrain" },
+         { "dimension", 8 },
+         { "seed", 42 },
+         { "octaves", 3 },
+         { "frequency", 0.05 },
+         { "persistence", 0.5 },
+         { "lacunarity", 2.0 },
+         { "baseHeightRatio", 0.4 },
+         { "heightScale", 1.2 },
+         { "enableCaves", false },
+         { "caveFrequency", 0.04 },
+         { "caveThreshold", 0.12 },
+         { "solidThreshold", 0.0 },
+         { "commandSeed", static_cast<int64_t>(203) },
+         },
+    };
+
+    const Polyglot::Node clearCmd = {
+        {        "type",               "ClearProject" },
+        {     "version",                            1 },
+        { "commandSeed", static_cast<int64_t>(200) }
+    };
+
+    GatedDatabase dbA;
+    GatedDatabase dbB;
+    REQUIRE_NOTHROW(dbA.execute(clearCmd));
+    REQUIRE_NOTHROW(dbB.execute(clearCmd));
+
+    for (const Polyglot::Node& cmd : commandLog)
+    {
+        auto futureA = dbA.executeAsync(cmd);
+        auto futureB = dbB.executeAsync(cmd);
+        REQUIRE_NOTHROW(futureA.get());
+        REQUIRE_NOTHROW(futureB.get());
+    }
+
+    std::unique_ptr<ProjectReadView> viewA = dbA.getReadView();
+    std::unique_ptr<ProjectReadView> viewB = dbB.getReadView();
+    REQUIRE(viewA->getProject().getRootAssetId() == viewB->getProject().getRootAssetId());
+    REQUIRE(viewA->getProject().getAssetCount() == viewB->getProject().getAssetCount());
+
+    ProjectArchive             archive;
+    const std::vector<uint8_t> bytesA = archive.saveToBytes(viewA->getProject(), viewA->getCurrentTime());
+    const std::vector<uint8_t> bytesB = archive.saveToBytes(viewB->getProject(), viewB->getCurrentTime());
+    viewA.reset();
+    viewB.reset();
+
+    CADacomb::ZipResourceStore storeA;
+    CADacomb::ZipResourceStore storeB;
+    storeA.fromBytes(bytesA);
+    storeB.fromBytes(bytesB);
+
+    CHECK(storeA.read("project.json") == storeB.read("project.json"));
+}
 #endif

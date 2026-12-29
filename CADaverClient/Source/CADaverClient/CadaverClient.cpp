@@ -125,4 +125,45 @@ TEST_CASE("CadaverClient/EnqueuesAndProcessesCommandsWithReadView")
     REQUIRE(view != nullptr);
     CHECK(view->getProject().getAssetCount() == 1u);
 }
+
+#include <atomic>
+#include <chrono>
+
+TEST_CASE("CadaverClient/DestructionUnblocksWaitingBackgroundScript")
+{
+    std::atomic<bool> waiting{ false };
+    std::atomic<bool> caughtAbort{ false };
+
+    {
+        CadaverClient client;
+        client.getWorkspace().getTaskRegistry().runAsync("TestWait",
+                                                         "Waiting Task",
+                                                         [&client, &waiting, &caughtAbort]()
+                                                         {
+                                                             client.getCommandQueue().enqueueTracked({
+                                                               {      "type",                      "GenerateCube" },
+                                                               {   "version",                                   1 },
+                                                               { "assetGuid", CADacomb::GUID::random().toString() },
+                                                               { "assetName",                      "NeverFlushed" }
+                                                             });
+                                                             waiting.store(true);
+                                                             try
+                                                             {
+                                                                 client.getSequencer().wait();
+                                                             }
+                                                             catch (const std::runtime_error&)
+                                                             {
+                                                                 caughtAbort.store(true);
+                                                             }
+                                                         });
+
+        while (!waiting.load())
+        {
+            std::this_thread::yield();
+        }
+        std::this_thread::sleep_for(std::chrono::milliseconds(5));
+    }
+
+    CHECK(caughtAbort.load());
+}
 #endif

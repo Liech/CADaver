@@ -3,6 +3,7 @@
 
 #include "CADacomb/Core/Binary/Storage/MemoryResourceStore.h"
 #include "CADacomb/Core/Util/ProgressBar.h"
+#include "CADacomb/Core/Util/Random.h"
 #include "CADacomb/Core/Util/RandomScope.h"
 #include "CADacomb/Geometry/Volume/VoxSceneData.h"
 #include "CADacomb/Math/Interpolation/ColorTable.h"
@@ -653,7 +654,9 @@ std::future<void> GatedDatabase::executeAsync(const Polyglot::Node& command)
                              errorMessage,
                              canceled,
                              success,
-                             isLocalOrigin]()
+                             isLocalOrigin,
+                             hasCommandSeed,
+                             commandSeed]()
           {
               assert(!ProjectReadView::isHoldingMutex(stateMutex));
               if (taskFinishedCallback)
@@ -668,6 +671,12 @@ std::future<void> GatedDatabase::executeAsync(const Polyglot::Node& command)
 
                   if (success)
                   {
+                      std::optional<CADacomb::RandomScope> completionRandomScope;
+                      if (hasCommandSeed)
+                      {
+                          completionRandomScope.emplace(CADacomb::Random(commandSeed).derive(0xA510CULL).nextUint64());
+                      }
+
                       operationName = (*cmdHolder)->getType();
                       for (size_t i = 0; i < newAssets.size(); i++)
                       {

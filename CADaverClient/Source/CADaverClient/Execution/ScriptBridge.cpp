@@ -301,4 +301,51 @@ TEST_CASE("ScriptBridge/AsyncThreadInterleavesExecuteAndReadLuaAndPython")
     CHECK(workerError.empty());
     CHECK(client.getGatedDatabase().getReadView()->getProject().getAssetCount() == 2u);
 }
+
+TEST_CASE("ScriptBridge/IsCanceledAbortsScriptExecution")
+{
+    CadaverClient     client;
+    std::atomic<bool> canceled{ false };
+    std::atomic<bool> workerDone{ false };
+    std::string       workerError;
+
+    std::thread worker(
+      [&]()
+      {
+          try
+          {
+              ScriptBridge             bridge;
+              Polyglot::Lua::LuaEngine luaEngine;
+              bridge.execute(luaEngine,
+                             client,
+                             "for i = 1, 50 do\n"
+                             "  cadaver.execute({type = \"GenerateCube\", version = 1, assetGuid = string.format(\"44444444-4444-4444-8444-%012d\", i), assetName = \"CancelCube\" .. i})\n"
+                             "  cadaver.project.getAssetCount()\n"
+                             "end",
+                             [&canceled]() { return canceled.load(); });
+          }
+          catch (const std::exception& e)
+          {
+              workerError = e.what();
+          }
+          workerDone.store(true);
+      });
+
+    auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(10);
+    while (!workerDone.load() && std::chrono::steady_clock::now() < deadline)
+    {
+        client.getDefer().process();
+        client.getCommandQueue().process(client.getSequencer());
+        if (client.getGatedDatabase().getReadView()->getProject().getAssetCount() >= 1u)
+        {
+            canceled.store(true);
+        }
+        std::this_thread::sleep_for(std::chrono::milliseconds(1));
+    }
+    worker.join();
+
+    REQUIRE(workerDone.load());
+    CHECK(workerError.find("canceled") != std::string::npos);
+    CHECK(client.getGatedDatabase().getReadView()->getProject().getAssetCount() < 50u);
+}
 #endif

@@ -437,6 +437,8 @@ TEST_CASE("ScriptWindow/RunWithConsoleLogging")
     CHECK(console->getMessageCount() >= 2);
 }
 
+#include "Core/Database/Project.h"
+#include "Core/Execution/ProjectReadView.h"
 #include <chrono>
 #include <thread>
 
@@ -490,6 +492,64 @@ TEST_CASE("ScriptWindow/RunAsyncReportsRuntimeError")
     window.setInput(client.getGatedDatabase(), client.getDefer(), windows);
     window.setLanguage(1);
     window.setScript("cadaver.execute({type = \"NonExistent\", version = 1})");
+    window.runScriptAsync();
+
+    auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(10);
+    while (window.isRunning() && std::chrono::steady_clock::now() < deadline)
+    {
+        client.getDefer().process();
+        client.getCommandQueue().process(client.getSequencer());
+        std::this_thread::sleep_for(std::chrono::milliseconds(1));
+    }
+
+    REQUIRE_FALSE(window.isRunning());
+    CHECK(window.hasExecutionError());
+    CHECK(window.getOutput().find("Error:") == 0);
+}
+
+TEST_CASE("ScriptWindow/RunAsyncCancelStopsScript")
+{
+    CadaverClient client;
+    Windows       windows;
+    windows.setClient(client);
+
+    ScriptWindow window;
+    window.setInput(client.getGatedDatabase(), client.getDefer(), windows);
+    window.setLanguage(1);
+    window.setScript("for i = 1, 50 do\n"
+                     "  cadaver.execute({type = \"GenerateCube\", version = 1, assetGuid = string.format(\"55555555-5555-4555-8555-%012d\", i), assetName = \"WinCancel\" .. i})\n"
+                     "  cadaver.project.getAssetCount()\n"
+                     "end");
+    window.runScriptAsync();
+
+    auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(10);
+    while (window.isRunning() && std::chrono::steady_clock::now() < deadline)
+    {
+        client.getDefer().process();
+        client.getCommandQueue().process(client.getSequencer());
+        if (client.getGatedDatabase().getReadView()->getProject().getAssetCount() >= 1u)
+        {
+            window.cancelScript();
+        }
+        std::this_thread::sleep_for(std::chrono::milliseconds(1));
+    }
+
+    REQUIRE_FALSE(window.isRunning());
+    CHECK(window.hasExecutionError());
+    CHECK(window.getOutput().find("canceled") != std::string::npos);
+    CHECK(client.getGatedDatabase().getReadView()->getProject().getAssetCount() < 50u);
+}
+
+TEST_CASE("ScriptWindow/RunAsyncReportsExecuteRuntimeError")
+{
+    CadaverClient client;
+    Windows       windows;
+    windows.setClient(client);
+
+    ScriptWindow window;
+    window.setInput(client.getGatedDatabase(), client.getDefer(), windows);
+    window.setLanguage(1);
+    window.setScript("cadaver.execute({type = \"RenameAsset\", version = 1, asset = \"99999999-9999-4999-8999-999999999999\", name = \"Nope\"})");
     window.runScriptAsync();
 
     auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(10);

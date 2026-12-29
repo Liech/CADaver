@@ -417,4 +417,58 @@ TEST_CASE("FrameCommandQueue/AbortWaitersUnblocksWaitingThread")
     CHECK(caughtAbort.load());
     CHECK_THROWS_AS(pendingFuture.get(), std::runtime_error);
 }
+
+#include "CADaverClient/Execution/LocalSequencer.h"
+
+TEST_CASE("FrameCommandQueue/MergedCommandsEmitSingleSequencedEvent")
+{
+    GatedDatabase     gatedDatabase;
+    LocalSequencer    sequencer(gatedDatabase);
+    FrameCommandQueue queue;
+
+    std::string numGuid = CADacomb::GUID::random().toString();
+    REQUIRE_NOTHROW(gatedDatabase.execute({
+      {      "type", "CreateConstantNumber" },
+      {   "version",                      1 },
+      { "assetGuid",                numGuid },
+      {      "name",         "MergedSlider" },
+      {     "value",                    1.0 }
+    }));
+
+    std::vector<SequencedCommand> observed;
+    sequencer.setCommandObserver([&observed](const SequencedCommand& cmd) { observed.push_back(cmd); });
+
+    const std::string mergeGuid = CADacomb::GUID::random().toString();
+    queue.enqueue({
+      {      "type", "UpdateConstantNumber" },
+      {   "version",                      1 },
+      { "assetGuid",                numGuid },
+      {     "value",                    2.0 },
+      { "mergeGuid",              mergeGuid }
+    });
+    queue.enqueue({
+      {      "type", "UpdateConstantNumber" },
+      {   "version",                      1 },
+      { "assetGuid",                numGuid },
+      {     "value",                    5.0 },
+      { "mergeGuid",              mergeGuid }
+    });
+    queue.enqueue({
+      {      "type", "UpdateConstantNumber" },
+      {   "version",                      1 },
+      { "assetGuid",                numGuid },
+      {     "value",                    9.0 },
+      { "mergeGuid",              mergeGuid }
+    });
+
+    REQUIRE(queue.getPendingCount() == 1u);
+    CHECK(queue.process(sequencer) == 1u);
+    REQUIRE(observed.size() == 1u);
+    CHECK(observed[0].sequenceNumber == 1u);
+
+    std::unique_ptr<ProjectReadView> view   = gatedDatabase.getReadView();
+    const auto*                      numPtr = dynamic_cast<const ConstantNumberAsset*>(view->tryGetAsset(CADacomb::GUID(numGuid)));
+    REQUIRE(numPtr != nullptr);
+    CHECK(numPtr->getValue() == 9.0);
+}
 #endif

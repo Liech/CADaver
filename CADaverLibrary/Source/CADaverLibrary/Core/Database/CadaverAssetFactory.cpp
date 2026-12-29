@@ -1,39 +1,39 @@
 ﻿#include "Core/Database/CadaverAssetFactory.h"
 
-#include "Resources/Gradient/ColorGradientAsset.h"
+#include "Animation/AnimationResource.h"
+#include "Animation/SkeletonAsset.h"
+#include "Animation/Skinning/TriangulationSkinningResource.h"
 #include "CADacomb/Geometry/Triangle/Triangulation.h"
 #include "CADacomb/Scene/Asset/UndoSnapshot.h"
 #include "Geometry/Cad/CadAsset.h"
-#include "Region/BoxRegionAsset.h"
 #include "Geometry/Curve/CurveAsset.h"
+#include "Geometry/Curve/SplitCurveAsset.h"
 #include "Geometry/Sdf/CurveSdfAsset.h"
 #include "Geometry/Sdf/SdfAsset.h"
-#include "Geometry/Curve/SplitCurveAsset.h"
+#include "Geometry/Triangulation/Attributes/FaceValuesResource.h"
+#include "Geometry/Triangulation/Attributes/UVResource.h"
 #include "Geometry/Triangulation/TriangulationAsset.h"
 #include "Geometry/Voxel/VoxelAsset1Bit.h"
 #include "Geometry/Voxel/VoxelAsset8Bit.h"
-#include "Resources/Gradient/GradientAsset.h"
+#include "Physics/CollisionShape/CollisionShapeResource.h"
 #include "Physics/Joint/JointAsset.h"
 #include "Physics/Joint/JointBreakResource.h"
 #include "Physics/Joint/JointLimitResource.h"
 #include "Physics/Joint/JointMotorResource.h"
-#include "Workspace/SceneGraph/NodeAsset.h"
-#include "Resources/Number/ConstantNumberAsset.h"
-#include "Resources/Number/TimeNumberAsset.h"
-#include "Animation/AnimationResource.h"
-#include "Resources/ColorTable/ColorTableResource.h"
-#include "Resources/Material/MaterialResource.h"
-#include "Geometry/Triangulation/Attributes/FaceValuesResource.h"
-#include "Physics/CollisionShape/CollisionShapeResource.h"
 #include "Physics/RigidBody/RigidBodyAsset.h"
 #include "Physics/SoftBody/SoftBodyResource.h"
-#include "Resources/Texture/TextureResource.h"
-#include "Animation/Skinning/TriangulationSkinningResource.h"
-#include "Geometry/Triangulation/Attributes/UVResource.h"
-#include "Animation/SkeletonAsset.h"
+#include "Region/BoxRegionAsset.h"
+#include "Resources/ColorTable/ColorTableResource.h"
+#include "Resources/Gradient/ColorGradientAsset.h"
+#include "Resources/Gradient/GradientAsset.h"
+#include "Resources/Material/MaterialResource.h"
+#include "Resources/Number/ConstantNumberAsset.h"
+#include "Resources/Number/TimeNumberAsset.h"
 #include "Resources/TextNote/TextNoteAsset.h"
 #include "Resources/Texture/TextureAsset.h"
+#include "Resources/Texture/TextureResource.h"
 #include "Resources/VectorGraphics/VectorGraphicsAsset.h"
+#include "Workspace/SceneGraph/NodeAsset.h"
 
 #include <mutex>
 
@@ -87,11 +87,11 @@ void CadaverAssetFactory::registerAssets()
 #include "CADacomb/Core/Binary/Storage/MemoryResourceStore.h"
 #include "CADacomb/Geometry/CAD/Interface/Topology/Solid.h"
 #include "CADacomb/Geometry/CAD/Sm/Kernel/KernelSm.h"
+#include "CADacomb/Geometry/VectorGraphics/Svg/SvgReader.h"
+#include "CADacomb/Geometry/Volume/MergeStrategy/MostPrevalentExceptMergeStrategy.h"
 #include "CADacomb/Scene/Asset/AssetRegistry.h"
 #include "CADacomb/Scene/SceneGraph/Port/PortFactory.h"
 #include "CADacomb/Scene/SceneGraph/SceneGraph.h"
-#include "CADacomb/Geometry/VectorGraphics/Svg/SvgReader.h"
-#include "CADacomb/Geometry/Volume/MergeStrategy/MostPrevalentExceptMergeStrategy.h"
 #include "Core/Database/CadaverPorts.h"
 #include "Core/Database/Project.h"
 
@@ -268,7 +268,7 @@ TEST_CASE("CadaverAssetFactory/UndoSnapshotZeroOneAndAllAssets")
     glm::dmat4 initialTriTf = glm::translate(glm::dmat4(1.0), glm::dvec3(1.0, 0.0, 0.0));
     REQUIRE(project.setAssetTransformation(triAsset->getId(), initialTriTf));
 
-    CADacomb::Scene::AssetRegistry&                  registry = project.getAssetRegistry();
+    CADacomb::Scene::AssetRegistry&                   registry = project.getAssetRegistry();
     std::shared_ptr<CADacomb::SceneGraph::SceneGraph> graph    = project.getSceneGraph().lock();
     CadaverAssetFactory::registerAssets();
     CadaverPorts::registerPorts();
@@ -302,5 +302,124 @@ TEST_CASE("CadaverAssetFactory/UndoSnapshotZeroOneAndAllAssets")
     project.bindSceneGraphToAssets();
     CHECK(project.getAssetCount() == 2);
     CHECK(project.hasAsset(cadAsset->getId()));
+}
+
+TEST_CASE("CadaverAssetFactory/AllRegisteredAssetTypesToAPIAndInspect")
+{
+    CadaverAssetFactory::registerAssets();
+
+    const std::vector<std::string> allTypes = {
+        "AnimationResource",
+        "BoxRegion",
+        "Cad",
+        "ColorGradient",
+        "CollisionShapeResource",
+        "ColorTableResource",
+        "ConstantNumber",
+        "Curve",
+        "FaceValuesResource",
+        "Gradient",
+        "Joint",
+        "JointBreakResource",
+        "JointLimitResource",
+        "JointMotorResource",
+        "MaterialResource",
+        "Node",
+        "RigidBody",
+        "Sdf",
+        "CurveSdf",
+        "Skeleton",
+        "SoftBodyResource",
+        "SplitCurve",
+        "TextNote",
+        "Texture",
+        "TextureResource",
+        "TimeNumber",
+        "Triangulation",
+        "TriangulationSkinningResource",
+        "UVResource",
+        "VectorGraphics",
+        "Voxel1Bit",
+        "Voxel8Bit",
+    };
+
+    for (const std::string& typeName : allTypes)
+    {
+        CAPTURE(typeName);
+        std::shared_ptr<CADacomb::Scene::Asset> baseAsset(CADacomb::Scene::AssetFactory::instance().create(typeName));
+        REQUIRE(baseAsset != nullptr);
+
+        auto asset = std::dynamic_pointer_cast<Asset>(baseAsset);
+        REQUIRE(asset != nullptr);
+
+        const std::string initialName = "Test_" + typeName;
+        asset->setName(initialName);
+
+        Polyglot::Node api = asset->toAPI();
+        REQUIRE(api.isMap());
+        REQUIRE(api.contains("getId"));
+        REQUIRE(api.contains("getName"));
+        REQUIRE(api.contains("getType"));
+        REQUIRE(api.contains("getDescription"));
+        REQUIRE(api.contains("getVisible"));
+        REQUIRE(api.contains("getRevision"));
+        REQUIRE(api.contains("getSizeInBytes"));
+        REQUIRE(api.contains("hasVisualRepresentation"));
+        REQUIRE(api.contains("getWorldTransform"));
+        REQUIRE(api.contains("getPorts"));
+
+        CHECK(api["getId"].asFunction()(Polyglot::Node()).asString() == asset->getId().toString());
+        CHECK(api["getName"].asFunction()(Polyglot::Node()).asString() == initialName);
+        CHECK(api["getType"].asFunction()(Polyglot::Node()).asString() == asset->getType());
+        CHECK(api["getVisible"].asFunction()(Polyglot::Node()).asBool() == true);
+        CHECK(api["getSizeInBytes"].asFunction()(Polyglot::Node()).asInt64() >= 0);
+
+        REQUIRE_NOTHROW(api.toJson().dump());
+
+        Polyglot::Node ports = api["getPorts"].asFunction()(Polyglot::Node());
+        REQUIRE(ports.isArray());
+        for (const Polyglot::Node& portApi : ports.asArray())
+        {
+            REQUIRE(portApi.contains("inspect"));
+            Polyglot::Node inspectedPort = portApi["inspect"].asFunction()(Polyglot::Node());
+            REQUIRE(inspectedPort.isMap());
+            REQUIRE_NOTHROW(inspectedPort.toJson().dump());
+        }
+
+        const std::string updatedName = "Updated_" + typeName;
+        asset->setName(updatedName);
+        CHECK(api["getName"].asFunction()(Polyglot::Node()).asString() == updatedName);
+    }
+
+    auto numAsset = std::make_shared<ConstantNumberAsset>();
+    numAsset->setValue(3.25);
+    Polyglot::Node numApi = numAsset->toAPI();
+    REQUIRE(numApi.contains("getValue"));
+    CHECK(numApi["getValue"].asFunction()(Polyglot::Node()).asDouble() == Catch::Approx(3.25));
+
+    auto matAsset = std::make_shared<MaterialResource>();
+    matAsset->setIndex(12u);
+    Polyglot::Node matApi = matAsset->toAPI();
+    REQUIRE(matApi.contains("getIndex"));
+    CHECK(matApi["getIndex"].asFunction()(Polyglot::Node()).asInt64() == 12);
+
+    auto noteAsset = std::make_shared<TextNoteAsset>();
+    noteAsset->setText("Hello API");
+    Polyglot::Node noteApi = noteAsset->toAPI();
+    REQUIRE(noteApi.contains("getText"));
+    CHECK(noteApi["getText"].asFunction()(Polyglot::Node()).asString() == "Hello API");
+
+    auto boxAsset = std::make_shared<BoxRegionAsset>();
+    boxAsset->setBounds(CADacomb::AABB3(glm::dvec3(-2.0, -3.0, -4.0), glm::dvec3(2.0, 3.0, 4.0)));
+    Polyglot::Node boxApi = boxAsset->toAPI();
+    REQUIRE(boxApi.contains("getBounds"));
+    Polyglot::Node bounds = boxApi["getBounds"].asFunction()(Polyglot::Node());
+    CHECK(bounds["min"].asArray()[0].asDouble() == Catch::Approx(-2.0));
+    CHECK(bounds["max"].asArray()[2].asDouble() == Catch::Approx(4.0));
+
+    auto           rbAsset = std::make_shared<RigidBodyAsset>(true);
+    Polyglot::Node rbApi   = rbAsset->toAPI();
+    REQUIRE(rbApi.contains("isStatic"));
+    CHECK(rbApi["isStatic"].asFunction()(Polyglot::Node()).asBool() == true);
 }
 #endif

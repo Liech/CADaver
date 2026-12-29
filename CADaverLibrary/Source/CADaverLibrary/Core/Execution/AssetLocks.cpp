@@ -111,6 +111,7 @@ const std::map<CADacomb::GUID, LockedAssetMetadata>& AssetLocks::getExclusiveLoc
 #include "Core/Execution/GatedDatabase.h"
 #include "Core/Execution/ProjectReadView.h"
 
+#include "Geometry/Triangulation/TriangulationAsset.h"
 #include <catch2/catch_test_macros.hpp>
 #include <future>
 #include <mutex>
@@ -287,5 +288,48 @@ TEST_CASE("AssetLocks/SharedReadAndExclusiveWriteAsyncLocks")
         REQUIRE(viewAfter->tryGetAsset(cubeId) != nullptr);
         CHECK(viewAfter->tryGetAsset(cubeId)->getName() == "MutatedInPlace");
     }
+}
+
+TEST_CASE("AssetLocks/ConflictMatrixSharedAndExclusive")
+{
+    Project project;
+    auto    asset = std::make_shared<TriangulationAsset>();
+    asset->setName("MatrixMesh");
+    project.addAsset(asset);
+    const CADacomb::GUID id = asset->getId();
+
+    AssetLocks     locks;
+    CADacomb::GUID conflict;
+
+    // 1. SharedRead + SharedRead allowed; SharedRead + ExclusiveWrite blocked.
+    std::vector<CADacomb::GUID> shared1;
+    std::vector<CADacomb::GUID> excl1;
+    locks.acquire({ AssetAccessRequest(id, AssetAccessMode::SharedRead) }, project, shared1, excl1);
+    CHECK_FALSE(locks.hasConflict({ AssetAccessRequest(id, AssetAccessMode::SharedRead) }, conflict));
+    CHECK(locks.hasConflict({ AssetAccessRequest(id, AssetAccessMode::ExclusiveWrite) }, conflict));
+    CHECK(conflict == id);
+
+    std::vector<CADacomb::GUID> shared2;
+    std::vector<CADacomb::GUID> excl2;
+    locks.acquire({ AssetAccessRequest(id, AssetAccessMode::SharedRead) }, project, shared2, excl2);
+    locks.release(shared1, excl1);
+    CHECK(locks.hasConflict({ AssetAccessRequest(id, AssetAccessMode::ExclusiveWrite) }, conflict));
+    locks.release(shared2, excl2);
+    CHECK_FALSE(locks.hasConflict({ AssetAccessRequest(id, AssetAccessMode::ExclusiveWrite) }, conflict));
+
+    // 2. ExclusiveWrite blocks both SharedRead and ExclusiveWrite.
+    std::vector<CADacomb::GUID> shared3;
+    std::vector<CADacomb::GUID> excl3;
+    locks.acquire({ AssetAccessRequest(id, AssetAccessMode::ExclusiveWrite) }, project, shared3, excl3);
+    conflict = CADacomb::GUID();
+    CHECK(locks.hasConflict({ AssetAccessRequest(id, AssetAccessMode::SharedRead) }, conflict));
+    CHECK(conflict == id);
+    conflict = CADacomb::GUID();
+    CHECK(locks.hasConflict({ AssetAccessRequest(id, AssetAccessMode::ExclusiveWrite) }, conflict));
+    CHECK(conflict == id);
+
+    locks.release(shared3, excl3);
+    CHECK_FALSE(locks.hasConflict({ AssetAccessRequest(id, AssetAccessMode::SharedRead) }, conflict));
+    CHECK_FALSE(locks.hasConflict({ AssetAccessRequest(id, AssetAccessMode::ExclusiveWrite) }, conflict));
 }
 #endif
