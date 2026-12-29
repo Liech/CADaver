@@ -10,7 +10,7 @@
 class TriangulationAsset;
 
 // Generates a parametric L-bracket triangulation asset.
-class GenerateLBracketCommand : public Command
+class GenerateLBracketCommand final : public Command
 {
   public:
     GenerateLBracketCommand();

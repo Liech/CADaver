@@ -3,7 +3,7 @@
 #include "Core/IO/AssetSaver.h"
 
 // Saves a TriangulationAsset to an STL file or byte stream callback.
-class TriangulationAssetSaver : public AssetSaver
+class TriangulationAssetSaver final : public AssetSaver
 {
   public:
     TriangulationAssetSaver();

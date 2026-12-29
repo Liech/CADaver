@@ -8,7 +8,7 @@
 #include <vector>
 
 // Headless resource defining force and torque break thresholds for a linked JointAsset.
-class JointBreakResource : public Asset
+class JointBreakResource final : public Asset
 {
   public:
     JointBreakResource();

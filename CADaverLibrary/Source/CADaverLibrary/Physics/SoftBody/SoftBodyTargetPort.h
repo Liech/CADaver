@@ -3,7 +3,7 @@
 #include "CADacomb/Scene/SceneGraph/Port/Port.h"
 
 // Female zero-dimensional SoftBody port accepting a single Link connection from a SoftBodyResource.
-class SoftBodyTargetPort : public CADacomb::SceneGraph::Port
+class SoftBodyTargetPort final : public CADacomb::SceneGraph::Port
 {
   public:
     SoftBodyTargetPort();

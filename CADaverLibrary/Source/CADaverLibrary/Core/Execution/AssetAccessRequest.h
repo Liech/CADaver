@@ -4,7 +4,7 @@
 #include "Core/Execution/AssetAccessMode.h"
 
 // Associates a required asset GUID with the lock/access mode needed by a command.
-class AssetAccessRequest
+class AssetAccessRequest final
 {
   public:
     AssetAccessRequest();

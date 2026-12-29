@@ -11,7 +11,7 @@ class McpServer;
 #include "Core/MCP/McpPipeStream.h"
 
 // Runner managing an interactive UI session driven concurrently by an MCP server.
-class InteractiveMcpRunner
+class InteractiveMcpRunner final
 {
   public:
     InteractiveMcpRunner();

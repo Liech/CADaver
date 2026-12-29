@@ -5,7 +5,7 @@
 #include <string>
 
 // Window for configuring and generating parametric base triangulation shapes.
-class BaseShapeGeneratorWindow : public Window
+class BaseShapeGeneratorWindow final : public Window
 {
   public:
     BaseShapeGeneratorWindow();

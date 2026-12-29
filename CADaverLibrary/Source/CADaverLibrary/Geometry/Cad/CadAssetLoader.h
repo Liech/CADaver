@@ -3,7 +3,7 @@
 #include "Core/IO/AssetLoader.h"
 
 // Loads STEP CAD files or byte streams into a CadAsset.
-class CadAssetLoader : public AssetLoader
+class CadAssetLoader final : public AssetLoader
 {
   public:
     CadAssetLoader();

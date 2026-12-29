@@ -7,7 +7,7 @@
 #include <nlohmann/json.hpp>
 
 // Holds sphere-tracing and shading preferences for SDF rendering.
-class SdfPreferences
+class SdfPreferences final
 {
   public:
     SdfPreferences();

@@ -8,7 +8,7 @@
 class AssetContextMenu;
 
 // Factory for creating asset context menus based on asset type.
-class AssetContextMenuFactory
+class AssetContextMenuFactory final
 {
   public:
     AssetContextMenuFactory();

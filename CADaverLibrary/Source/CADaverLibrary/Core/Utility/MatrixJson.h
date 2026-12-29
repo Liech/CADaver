@@ -4,7 +4,7 @@
 #include <nlohmann/json.hpp>
 
 // Converts a glm::dmat4 to and from a flat column-major array of 16 doubles.
-class MatrixJson
+class MatrixJson final
 {
   public:
     MatrixJson();

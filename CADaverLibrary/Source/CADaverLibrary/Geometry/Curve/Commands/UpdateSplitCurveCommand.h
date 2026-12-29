@@ -8,7 +8,7 @@
 #include <string>
 
 // Command to update the split mode, count, and distance parameters of a SplitCurveAsset.
-class UpdateSplitCurveCommand : public Command
+class UpdateSplitCurveCommand final : public Command
 {
   public:
     UpdateSplitCurveCommand();

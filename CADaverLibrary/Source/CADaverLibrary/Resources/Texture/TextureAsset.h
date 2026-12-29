@@ -8,7 +8,7 @@
 #include <vector>
 
 // Headless 3D quad asset in world space that links to a TextureResource via TextureTargetPort.
-class TextureAsset : public Asset
+class TextureAsset final : public Asset
 {
   public:
     TextureAsset();

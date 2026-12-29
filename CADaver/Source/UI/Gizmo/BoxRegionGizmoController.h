@@ -12,7 +12,7 @@ class ProjectReadView;
 class UndoStack;
 
 // Pure 3D viewport gizmo for BoxRegionAsset, shown in Move mode with 6 direct-drag face handles alongside the standard transform gizmo.
-class BoxRegionGizmoController
+class BoxRegionGizmoController final
 {
   public:
     BoxRegionGizmoController();

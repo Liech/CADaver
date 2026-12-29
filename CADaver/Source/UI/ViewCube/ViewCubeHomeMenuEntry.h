@@ -5,7 +5,7 @@
 class ViewController;
 
 // Menu leaf entry for resetting camera view to fit the project geometry.
-class ViewCubeHomeMenuEntry : public MenuEntry
+class ViewCubeHomeMenuEntry final : public MenuEntry
 {
   public:
     ViewCubeHomeMenuEntry(ViewController& viewController, GatedDatabase& gatedDatabase, UndoStack& undoStack, Windows& windows);

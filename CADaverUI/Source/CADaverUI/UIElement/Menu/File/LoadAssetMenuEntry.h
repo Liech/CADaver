@@ -3,7 +3,7 @@
 #include "UIElement/Menu/MenuEntry.h"
 
 // Menu leaf entry for loading CAD, mesh, or voxel assets.
-class LoadAssetMenuEntry : public MenuEntry
+class LoadAssetMenuEntry final : public MenuEntry
 {
   public:
     LoadAssetMenuEntry(GatedDatabase& gatedDatabase, UndoStack& undoStack, Windows& windows);

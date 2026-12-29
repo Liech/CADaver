@@ -7,7 +7,7 @@
 #include <vector>
 
 // Headless text note asset with Base attachment ports (Origin/Children) and a Text Link port.
-class TextNoteAsset : public Asset
+class TextNoteAsset final : public Asset
 {
   public:
     TextNoteAsset();

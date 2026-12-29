@@ -11,7 +11,7 @@ namespace CADacomb::SceneGraph
 }
 
 // Configurable Link-mode PortTag holding icon and description metadata.
-class LinkPortTag : public PortTag
+class LinkPortTag final : public PortTag
 {
   public:
     LinkPortTag(const std::shared_ptr<CADacomb::SceneGraph::Port>& port, const std::string& iconName, const std::string& description, GatedDatabase& gatedDatabase, const ProjectReadView& readView);

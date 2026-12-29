@@ -5,7 +5,7 @@
 #include <string>
 
 // Project Explorer card for TimeNumberAsset showing live scene time.
-class TimeNumberAssetCard : public AssetCard
+class TimeNumberAssetCard final : public AssetCard
 {
   public:
     TimeNumberAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase);

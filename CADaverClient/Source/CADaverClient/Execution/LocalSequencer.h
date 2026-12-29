@@ -10,7 +10,7 @@
 class GatedDatabase;
 
 // Single-process CommandSequencer assigning monotonic sequence numbers and deterministic seeds locally.
-class LocalSequencer : public CommandSequencer
+class LocalSequencer final : public CommandSequencer
 {
   public:
     explicit LocalSequencer(GatedDatabase& gatedDatabase);

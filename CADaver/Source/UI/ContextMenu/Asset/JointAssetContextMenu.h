@@ -3,7 +3,7 @@
 #include "UI/ContextMenu/AssetContextMenu.h"
 
 // Context menu for JointAsset in the 3D viewport and asset menus.
-class JointAssetContextMenu : public AssetContextMenu
+class JointAssetContextMenu final : public AssetContextMenu
 {
   public:
     JointAssetContextMenu();

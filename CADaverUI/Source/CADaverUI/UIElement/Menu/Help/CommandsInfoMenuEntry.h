@@ -3,7 +3,7 @@
 #include "UIElement/Menu/MenuEntry.h"
 
 // Menu leaf entry for opening the commands info browser.
-class CommandsInfoMenuEntry : public MenuEntry
+class CommandsInfoMenuEntry final : public MenuEntry
 {
   public:
     CommandsInfoMenuEntry(GatedDatabase& gatedDatabase, UndoStack& undoStack, Windows& windows);

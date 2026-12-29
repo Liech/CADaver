@@ -10,7 +10,7 @@ namespace CADacomb::SceneGraph
 }
 
 // PortTag specialization for OriginPort male attach connectors used to mount an asset onto a parent Base port.
-class OriginPortTag : public PortTag
+class OriginPortTag final : public PortTag
 {
   public:
     explicit OriginPortTag(const std::shared_ptr<CADacomb::SceneGraph::OriginPort>& port, GatedDatabase& gatedDatabase, const ProjectReadView& readView);

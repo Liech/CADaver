@@ -12,7 +12,7 @@ class ProjectReadView;
 class UndoStack;
 
 // Drives clickable 3D control-point handles and an ImGuizmo translate handle for editing CurveAsset points freely in 3D space.
-class CurvePointGizmoController
+class CurvePointGizmoController final
 {
   public:
     CurvePointGizmoController();

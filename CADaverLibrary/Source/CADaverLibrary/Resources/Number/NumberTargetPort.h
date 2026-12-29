@@ -3,7 +3,7 @@
 #include "CADacomb/Scene/SceneGraph/Port/Port.h"
 
 // Male zero-dimensional Number port consuming one or more Number assets via Link connections.
-class NumberTargetPort : public CADacomb::SceneGraph::Port
+class NumberTargetPort final : public CADacomb::SceneGraph::Port
 {
   public:
     NumberTargetPort();

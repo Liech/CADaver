@@ -12,7 +12,7 @@ namespace CADacomb::SceneGraph
 }
 
 // Command to duplicate an asset and its attached subtree as a free node subtree in the SceneGraph.
-class DuplicateAssetCommand : public Command
+class DuplicateAssetCommand final : public Command
 {
   public:
     DuplicateAssetCommand();

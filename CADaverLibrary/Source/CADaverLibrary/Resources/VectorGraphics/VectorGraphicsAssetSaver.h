@@ -3,7 +3,7 @@
 #include "Core/IO/AssetSaver.h"
 
 // Saves VectorGraphicsAsset instances to SVG files or memory destinations.
-class VectorGraphicsAssetSaver : public AssetSaver
+class VectorGraphicsAssetSaver final : public AssetSaver
 {
   public:
     VectorGraphicsAssetSaver();

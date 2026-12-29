@@ -14,7 +14,7 @@ namespace CADacomb::CAD
 }
 
 // Command that extrudes one or more selected B-Rep faces of a CadAsset along their outward normals.
-class ExtrudeCadFacesCommand : public Command
+class ExtrudeCadFacesCommand final : public Command
 {
   public:
     ExtrudeCadFacesCommand();

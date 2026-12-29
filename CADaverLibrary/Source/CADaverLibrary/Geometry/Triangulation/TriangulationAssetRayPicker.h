@@ -1,10 +1,10 @@
 ﻿#pragma once
 
-#include "Workspace/Selection/Picking/AssetRayPicker.h"
 #include "Geometry/Triangulation/TriangulationRayPicker.h"
+#include "Workspace/Selection/Picking/AssetRayPicker.h"
 
 // Ray picker for TriangulationAsset.
-class TriangulationAssetRayPicker : public AssetRayPicker
+class TriangulationAssetRayPicker final : public AssetRayPicker
 {
   public:
     TriangulationAssetRayPicker();

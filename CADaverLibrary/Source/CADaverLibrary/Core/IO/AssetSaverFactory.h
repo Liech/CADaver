@@ -8,7 +8,7 @@
 class AssetSaver;
 
 // Factory creating AssetSaver instances by asset type.
-class AssetSaverFactory
+class AssetSaverFactory final
 {
   public:
     AssetSaverFactory();

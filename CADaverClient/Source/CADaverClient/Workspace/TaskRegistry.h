@@ -13,7 +13,7 @@
 #include <vector>
 
 // Local client registry tracking active background tasks and hosting client-side async work independent of Project.
-class TaskRegistry
+class TaskRegistry final
 {
   public:
     TaskRegistry();

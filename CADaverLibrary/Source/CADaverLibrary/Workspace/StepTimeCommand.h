@@ -10,7 +10,7 @@
 class Project;
 
 // Command to step the project time forward, updating time-dependent systems with undo and command merging support.
-class StepTimeCommand : public Command
+class StepTimeCommand final : public Command
 {
   public:
     StepTimeCommand();

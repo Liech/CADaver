@@ -15,7 +15,7 @@ namespace CADacomb::SceneGraph
 }
 
 // Command to remove an asset and its attached subtree from the project.
-class RemoveAssetCommand : public Command
+class RemoveAssetCommand final : public Command
 {
   public:
     RemoveAssetCommand();

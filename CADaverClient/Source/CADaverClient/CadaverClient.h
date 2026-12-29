@@ -12,7 +12,7 @@
 #include <thread>
 
 // Owns the headless frontend client session state shared across UI and rendering modules.
-class CadaverClient
+class CadaverClient final
 {
   public:
     CadaverClient();

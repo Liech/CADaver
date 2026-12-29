@@ -3,7 +3,7 @@
 #include <string>
 
 // Executes Cadaver scripts headlessly and checks process results.
-class IntegrationTestRunner
+class IntegrationTestRunner final
 {
   public:
     IntegrationTestRunner();

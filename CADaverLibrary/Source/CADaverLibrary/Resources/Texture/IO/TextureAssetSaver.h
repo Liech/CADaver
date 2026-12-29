@@ -3,7 +3,7 @@
 #include "Core/IO/AssetSaver.h"
 
 // Saves a TextureAsset to a PNG destination.
-class TextureAssetSaver : public AssetSaver
+class TextureAssetSaver final : public AssetSaver
 {
   public:
     TextureAssetSaver();

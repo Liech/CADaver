@@ -6,7 +6,7 @@
 #include <string>
 
 // Headless physics resource providing 1:1 soft body properties via a SoftBodySourcePort.
-class SoftBodyResource : public Asset
+class SoftBodyResource final : public Asset
 {
   public:
     SoftBodyResource();

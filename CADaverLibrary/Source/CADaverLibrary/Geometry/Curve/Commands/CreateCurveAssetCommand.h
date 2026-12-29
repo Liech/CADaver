@@ -12,7 +12,7 @@
 class CurveAsset;
 
 // Command that creates a new CurveAsset in the project with full undo/redo support.
-class CreateCurveAssetCommand : public Command
+class CreateCurveAssetCommand final : public Command
 {
   public:
     CreateCurveAssetCommand();

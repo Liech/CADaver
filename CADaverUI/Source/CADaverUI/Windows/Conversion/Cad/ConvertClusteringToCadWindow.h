@@ -7,7 +7,7 @@
 #include <string>
 
 // Non-modal window for converting a clustered Triangulation asset into a CAD asset.
-class ConvertClusteringToCadWindow : public Window
+class ConvertClusteringToCadWindow final : public Window
 {
   public:
     ConvertClusteringToCadWindow();

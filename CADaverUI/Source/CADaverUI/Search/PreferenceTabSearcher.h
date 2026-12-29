@@ -6,7 +6,7 @@
 class Windows;
 
 // Searcher querying preference tabs and their settings descriptions.
-class PreferenceTabSearcher : public Searcher
+class PreferenceTabSearcher final : public Searcher
 {
   public:
     explicit PreferenceTabSearcher(Windows& windows);

@@ -3,7 +3,7 @@
 #include "CADacomb/Scene/SceneGraph/Port/Port.h"
 
 // Male zero-dimensional Skeleton port providing unlimited Link connections from a SkeletonAsset.
-class SkeletonSourcePort : public CADacomb::SceneGraph::Port
+class SkeletonSourcePort final : public CADacomb::SceneGraph::Port
 {
   public:
     SkeletonSourcePort();

@@ -3,7 +3,7 @@
 #include "UIElement/Radio/RadioUIElement.h"
 
 // Radio button UI element for selecting camera control mode (Arcball, Freecam).
-class CameraModeRadioElement : public RadioUIElement
+class CameraModeRadioElement final : public RadioUIElement
 {
   public:
     CameraModeRadioElement(int targetMode, GatedDatabase& gatedDatabase, UndoStack& undoStack, Windows& windows);

@@ -10,7 +10,7 @@
 class ColorGradientAsset;
 
 // Command to create a new ColorGradientAsset in the project.
-class CreateColorGradientCommand : public Command
+class CreateColorGradientCommand final : public Command
 {
   public:
     CreateColorGradientCommand();

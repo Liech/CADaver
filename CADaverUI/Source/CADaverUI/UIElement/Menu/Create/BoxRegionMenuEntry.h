@@ -3,7 +3,7 @@
 #include "UIElement/Menu/MenuEntry.h"
 
 // Menu entry under Create that creates a new BoxRegionAsset and opens the Box Region Editor.
-class BoxRegionMenuEntry : public MenuEntry
+class BoxRegionMenuEntry final : public MenuEntry
 {
   public:
     BoxRegionMenuEntry(GatedDatabase& gatedDatabase, UndoStack& undoStack, Windows& windows);

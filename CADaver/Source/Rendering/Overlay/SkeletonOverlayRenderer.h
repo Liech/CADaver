@@ -27,7 +27,7 @@ namespace Vulcant
 class Renderer;
 
 // Renders an X-ray 3D bone and joint overlay for a selected SkeletonAsset.
-class SkeletonOverlayRenderer
+class SkeletonOverlayRenderer final
 {
   public:
     SkeletonOverlayRenderer();

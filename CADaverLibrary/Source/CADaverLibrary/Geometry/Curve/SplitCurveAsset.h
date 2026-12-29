@@ -14,7 +14,7 @@ class GradientAsset;
 class Project;
 
 // Link-only asset that consumes one or more curves (and an optional spacing Gradient) and outputs split sub-curves.
-class SplitCurveAsset : public Asset
+class SplitCurveAsset final : public Asset
 {
   public:
     SplitCurveAsset();

@@ -3,7 +3,7 @@
 #include "UIElement/Radio/RadioUIElement.h"
 
 // Radio button UI element for selecting camera projection mode (Perspective, Orthogonal).
-class ProjectionRadioElement : public RadioUIElement
+class ProjectionRadioElement final : public RadioUIElement
 {
   public:
     ProjectionRadioElement(bool orthographic, GatedDatabase& gatedDatabase, UndoStack& undoStack, Windows& windows);

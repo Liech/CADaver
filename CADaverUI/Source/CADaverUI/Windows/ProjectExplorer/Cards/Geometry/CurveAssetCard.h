@@ -3,7 +3,7 @@
 #include "Windows/ProjectExplorer/Cards/AssetCard.h"
 
 // Specialized AssetCard for Curve assets.
-class CurveAssetCard : public AssetCard
+class CurveAssetCard final : public AssetCard
 {
   public:
     CurveAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase);

@@ -11,7 +11,7 @@
 class Asset;
 
 // Command to generate a volumetric landscape SVO asset.
-class GenerateLandscapeCommand : public Command
+class GenerateLandscapeCommand final : public Command
 {
   public:
     GenerateLandscapeCommand();

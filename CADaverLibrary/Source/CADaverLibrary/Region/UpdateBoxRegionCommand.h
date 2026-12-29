@@ -7,7 +7,7 @@
 #include <string>
 
 // Command to update the local min and max bounds of an existing BoxRegionAsset.
-class UpdateBoxRegionCommand : public Command
+class UpdateBoxRegionCommand final : public Command
 {
   public:
     UpdateBoxRegionCommand();

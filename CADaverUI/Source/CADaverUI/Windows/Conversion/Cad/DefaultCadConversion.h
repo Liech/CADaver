@@ -11,7 +11,7 @@ class Defer;
 class GatedDatabase;
 
 // Chains a default ClusterByNormal and ConvertClusteringToCad run on one triangulation asset. Must be owned by a shared_ptr; keeps itself alive until finished.
-class DefaultCadConversion : public std::enable_shared_from_this<DefaultCadConversion>
+class DefaultCadConversion final : public std::enable_shared_from_this<DefaultCadConversion>
 {
   public:
     DefaultCadConversion(GatedDatabase& gatedDatabase, CommandSequencer& sequencer, Defer& defer, const CADacomb::GUID& assetGuid);

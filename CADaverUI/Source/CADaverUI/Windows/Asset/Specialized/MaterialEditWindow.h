@@ -10,7 +10,7 @@
 #include <string>
 
 // Interactive window for creating and editing MaterialResource color and table index.
-class MaterialEditWindow : public Window
+class MaterialEditWindow final : public Window
 {
   public:
     MaterialEditWindow();

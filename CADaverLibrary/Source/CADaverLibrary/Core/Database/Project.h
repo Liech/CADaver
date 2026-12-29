@@ -18,7 +18,7 @@ class Asset;
 class TextureResource;
 
 // Headless project model managing assets through CADacomb::Scene::AssetRegistry without rendering dependencies.
-class Project
+class Project final
 {
   public:
     Project();

@@ -12,7 +12,7 @@ class ProjectReadView;
 class UndoStack;
 
 // Drives an ImGuizmo transform handle for a single asset with drag-merged undo steps.
-class AssetGizmoController
+class AssetGizmoController final
 {
   public:
     AssetGizmoController();

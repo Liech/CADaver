@@ -14,7 +14,7 @@ class Project;
 class ProjectReadView;
 
 // Queries the SceneGraph via ProjectReadView and exposes node GUIDs and connections.
-class SceneGraphViewModel
+class SceneGraphViewModel final
 {
   public:
     SceneGraphViewModel();

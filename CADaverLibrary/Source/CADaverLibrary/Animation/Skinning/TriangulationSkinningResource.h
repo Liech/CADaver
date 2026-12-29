@@ -6,7 +6,7 @@
 #include <string>
 
 // Headless resource bridging per-vertex skinning weights between a TriangulationAsset and a SkeletonAsset.
-class TriangulationSkinningResource : public Asset
+class TriangulationSkinningResource final : public Asset
 {
   public:
     TriangulationSkinningResource();

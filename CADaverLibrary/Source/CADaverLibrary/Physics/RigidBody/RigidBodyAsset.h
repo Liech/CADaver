@@ -5,7 +5,7 @@
 #include <string>
 
 // SceneGraph node representing a physical rigid body that collects CollisionShape-linked assets in its attached subtree.
-class RigidBodyAsset : public Asset
+class RigidBodyAsset final : public Asset
 {
   public:
     RigidBodyAsset();

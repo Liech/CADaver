@@ -4,7 +4,7 @@
 #include "Workspace/Search/Searcher.h"
 
 // Searcher querying the registered asset classes (types) by name and description.
-class AssetClassSearcher : public Searcher
+class AssetClassSearcher final : public Searcher
 {
   public:
     AssetClassSearcher();

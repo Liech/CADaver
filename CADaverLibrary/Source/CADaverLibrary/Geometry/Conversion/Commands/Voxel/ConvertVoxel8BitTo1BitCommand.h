@@ -9,7 +9,7 @@
 class Asset;
 
 // Command to convert an 8-bit indexed VoxelAsset8Bit to a 1-bit binary VoxelAsset1Bit.
-class ConvertVoxel8BitTo1BitCommand : public Command
+class ConvertVoxel8BitTo1BitCommand final : public Command
 {
   public:
     ConvertVoxel8BitTo1BitCommand();

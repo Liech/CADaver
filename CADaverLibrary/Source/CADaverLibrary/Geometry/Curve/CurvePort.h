@@ -4,7 +4,7 @@
 #include "CADacomb/Scene/SceneGraph/Port/Port.h"
 
 // Female 2-dimensional Base port evaluating a twist-free transform along its SplineSampler from [progress, twistRadians].
-class CurvePort : public CADacomb::SceneGraph::Port
+class CurvePort final : public CADacomb::SceneGraph::Port
 {
   public:
     CurvePort();

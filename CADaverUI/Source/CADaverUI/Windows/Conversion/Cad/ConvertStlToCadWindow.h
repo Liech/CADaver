@@ -7,7 +7,7 @@
 #include <string>
 
 // Non-modal window for converting a Triangulation asset naively into a CAD asset.
-class ConvertStlToCadWindow : public Window
+class ConvertStlToCadWindow final : public Window
 {
   public:
     ConvertStlToCadWindow();

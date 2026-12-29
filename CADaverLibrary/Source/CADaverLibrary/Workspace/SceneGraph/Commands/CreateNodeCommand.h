@@ -9,7 +9,7 @@
 class NodeAsset;
 
 // Creates a new NodeAsset in the project and optionally attaches it under a parent node's Base port.
-class CreateNodeCommand : public Command
+class CreateNodeCommand final : public Command
 {
   public:
     CreateNodeCommand();

@@ -4,7 +4,7 @@
 #include "Core/IO/AssetSaver.h"
 
 // Saves a VoxelAsset (bool or uint8_t SVO) with an optional ColorTable into MagicaVoxel (.vox) format.
-class VoxAssetSaver : public AssetSaver
+class VoxAssetSaver final : public AssetSaver
 {
   public:
     VoxAssetSaver();

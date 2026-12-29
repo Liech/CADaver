@@ -6,7 +6,7 @@
 #include <string>
 
 // Represents a standardized error response for failed command executions.
-class ErrorResult
+class ErrorResult final
 {
   public:
     ErrorResult();

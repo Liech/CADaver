@@ -6,7 +6,7 @@
 #include <string>
 
 // Headless resource storing a CADacomb::Interpolation::ColorTable for multi-colored volumetric assets.
-class ColorTableResource : public Asset
+class ColorTableResource final : public Asset
 {
   public:
     ColorTableResource();

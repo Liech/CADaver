@@ -3,7 +3,7 @@
 #include "Windows/ProjectExplorer/Cards/AssetCard.h"
 
 // Specialized AssetCard providing the Edit Joint Break menu item.
-class JointBreakAssetCard : public AssetCard
+class JointBreakAssetCard final : public AssetCard
 {
   public:
     JointBreakAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase);

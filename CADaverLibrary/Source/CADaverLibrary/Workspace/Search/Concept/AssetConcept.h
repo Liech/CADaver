@@ -3,7 +3,7 @@
 #include "Workspace/Search/Concept/Concept.h"
 
 // Concept explaining Project Assets, domain entity lifecycles, and headless decoupling.
-class AssetConcept : public Concept
+class AssetConcept final : public Concept
 {
   public:
     AssetConcept();

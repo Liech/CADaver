@@ -8,7 +8,7 @@
 #include <string>
 
 // Interactive window for creating and editing ConstantNumberAsset scalar values.
-class ConstantNumberEditWindow : public Window
+class ConstantNumberEditWindow final : public Window
 {
   public:
     ConstantNumberEditWindow();

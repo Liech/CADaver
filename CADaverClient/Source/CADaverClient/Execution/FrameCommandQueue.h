@@ -15,7 +15,7 @@ class CommandSequencer;
 class GatedDatabase;
 
 // Thread-safe per-frame command queue that merges consecutive commands with matching mergeGuid before execution at frame start.
-class FrameCommandQueue
+class FrameCommandQueue final
 {
   public:
     FrameCommandQueue();

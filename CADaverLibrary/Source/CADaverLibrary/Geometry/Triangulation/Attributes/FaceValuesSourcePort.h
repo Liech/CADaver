@@ -3,7 +3,7 @@
 #include "CADacomb/Scene/SceneGraph/Port/Port.h"
 
 // Male zero-dimensional FaceValues port providing a 1:1 Link connection from a FaceValuesResource.
-class FaceValuesSourcePort : public CADacomb::SceneGraph::Port
+class FaceValuesSourcePort final : public CADacomb::SceneGraph::Port
 {
   public:
     FaceValuesSourcePort();

@@ -8,7 +8,7 @@
 #include <cstddef>
 
 // Local client workspace owning user-specific Selection and Preferences independent of the shared Project document.
-class Workspace
+class Workspace final
 {
   public:
     Workspace();

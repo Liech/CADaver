@@ -3,7 +3,7 @@
 #include "UIElement/Radio/RadioUIElement.h"
 
 // Radio button UI element for selecting UI color theme (Dark, Light, Classic).
-class ColorThemeRadioElement : public RadioUIElement
+class ColorThemeRadioElement final : public RadioUIElement
 {
   public:
     ColorThemeRadioElement(int targetTheme, GatedDatabase& gatedDatabase, UndoStack& undoStack, Windows& windows);

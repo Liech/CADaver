@@ -11,7 +11,7 @@
 class TriangulationAsset;
 
 // Generates a parametric cylinder triangulation asset.
-class GenerateCylinderCommand : public Command
+class GenerateCylinderCommand final : public Command
 {
   public:
     GenerateCylinderCommand();

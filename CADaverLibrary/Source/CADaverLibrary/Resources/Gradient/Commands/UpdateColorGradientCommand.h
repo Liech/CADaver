@@ -7,7 +7,7 @@
 #include <string>
 
 // Command to update the stops, interpolation curve, and color space of a ColorGradientAsset.
-class UpdateColorGradientCommand : public Command
+class UpdateColorGradientCommand final : public Command
 {
   public:
     UpdateColorGradientCommand();

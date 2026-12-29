@@ -3,7 +3,7 @@
 #include "CADacomb/Scene/SceneGraph/Port/Port.h"
 
 // Female zero-dimensional Number port providing a scalar value via Link connections.
-class NumberSourcePort : public CADacomb::SceneGraph::Port
+class NumberSourcePort final : public CADacomb::SceneGraph::Port
 {
   public:
     NumberSourcePort();

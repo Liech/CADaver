@@ -9,7 +9,7 @@
 class Asset;
 
 // Command to convert a volumetric SVO asset to a Marching Cubes triangulation STL asset.
-class ConvertSvoToStlMarchingCubesCommand : public Command
+class ConvertSvoToStlMarchingCubesCommand final : public Command
 {
   public:
     ConvertSvoToStlMarchingCubesCommand();

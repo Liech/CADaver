@@ -10,7 +10,7 @@ namespace CADacomb::SceneGraph
 }
 
 // PortTag specialization for JointMotor ports providing JointMotor creation action.
-class JointMotorPortTag : public PortTag
+class JointMotorPortTag final : public PortTag
 {
   public:
     explicit JointMotorPortTag(const std::shared_ptr<CADacomb::SceneGraph::Port>& port, GatedDatabase& gatedDatabase, const ProjectReadView& readView);

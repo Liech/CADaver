@@ -7,7 +7,7 @@
 #include <vector>
 
 // UI window presenting available commands and their syntax documentation.
-class CommandsInfoWindow : public Window
+class CommandsInfoWindow final : public Window
 {
   public:
     CommandsInfoWindow();

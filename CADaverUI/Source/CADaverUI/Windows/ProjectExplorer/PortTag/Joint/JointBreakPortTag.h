@@ -10,7 +10,7 @@ namespace CADacomb::SceneGraph
 }
 
 // PortTag specialization for JointBreak ports providing JointBreak creation action.
-class JointBreakPortTag : public PortTag
+class JointBreakPortTag final : public PortTag
 {
   public:
     explicit JointBreakPortTag(const std::shared_ptr<CADacomb::SceneGraph::Port>& port, GatedDatabase& gatedDatabase, const ProjectReadView& readView);

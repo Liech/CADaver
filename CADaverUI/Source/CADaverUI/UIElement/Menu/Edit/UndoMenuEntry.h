@@ -3,7 +3,7 @@
 #include "UIElement/Menu/MenuEntry.h"
 
 // Menu leaf entry for undoing the last command.
-class UndoMenuEntry : public MenuEntry
+class UndoMenuEntry final : public MenuEntry
 {
   public:
     UndoMenuEntry(GatedDatabase& gatedDatabase, UndoStack& undoStack, Windows& windows);

@@ -8,7 +8,7 @@
 #include <string>
 
 // Dialog window for converting a CAD asset to a volumetric SVO asset.
-class CadToSvoConversionModal : public Window
+class CadToSvoConversionModal final : public Window
 {
   public:
     CadToSvoConversionModal();

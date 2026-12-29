@@ -10,7 +10,7 @@ namespace CADacomb::SceneGraph
 }
 
 // Default fallback PortTag implementation for unregistered port types.
-class DefaultPortTag : public PortTag
+class DefaultPortTag final : public PortTag
 {
   public:
     explicit DefaultPortTag(const std::shared_ptr<CADacomb::SceneGraph::Port>& port, GatedDatabase& gatedDatabase, const ProjectReadView& readView);

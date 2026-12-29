@@ -3,7 +3,7 @@
 #include "Rendering/Triangulation/TriangulationSurfaceModule.h"
 
 // Default surface module rendering base triangulation color without Set 1 resources.
-class DefaultSurfaceModule : public TriangulationSurfaceModule
+class DefaultSurfaceModule final : public TriangulationSurfaceModule
 {
   public:
     DefaultSurfaceModule();

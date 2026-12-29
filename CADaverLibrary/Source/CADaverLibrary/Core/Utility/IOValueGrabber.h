@@ -7,7 +7,7 @@
 #include <vector>
 
 // Utility for grabbing and delivering binary or file-based asset data.
-class IOValueGrabber
+class IOValueGrabber final
 {
   public:
     IOValueGrabber();

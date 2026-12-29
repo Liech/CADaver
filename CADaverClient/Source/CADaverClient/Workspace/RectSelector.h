@@ -11,7 +11,7 @@ class Project;
 class Selection;
 
 // Performs 2D screen-space rectangle picking against a Project and applies the result to a Selection.
-class RectSelector
+class RectSelector final
 {
   public:
     RectSelector();

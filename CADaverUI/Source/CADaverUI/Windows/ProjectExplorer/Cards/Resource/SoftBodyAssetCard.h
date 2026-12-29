@@ -3,7 +3,7 @@
 #include "Windows/ProjectExplorer/Cards/AssetCard.h"
 
 // Specialized AssetCard providing the Edit SoftBody menu item.
-class SoftBodyAssetCard : public AssetCard
+class SoftBodyAssetCard final : public AssetCard
 {
   public:
     SoftBodyAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase);

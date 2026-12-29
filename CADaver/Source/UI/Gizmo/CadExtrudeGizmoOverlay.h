@@ -5,7 +5,7 @@
 #include <cstddef>
 
 // Compact viewport overlay for controlling CAD face extrusion distance and confirming or cancelling.
-class CadExtrudeGizmoOverlay
+class CadExtrudeGizmoOverlay final
 {
   public:
     CadExtrudeGizmoOverlay();

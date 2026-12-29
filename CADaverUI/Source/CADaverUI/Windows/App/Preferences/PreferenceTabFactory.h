@@ -1,6 +1,5 @@
 ﻿#pragma once
 
-
 #include <functional>
 #include <memory>
 #include <string>
@@ -9,7 +8,7 @@
 class PreferenceTab;
 
 // Factory registering and creating preference tabs for PreferencesWindow.
-class PreferenceTabFactory
+class PreferenceTabFactory final
 {
   public:
     PreferenceTabFactory();

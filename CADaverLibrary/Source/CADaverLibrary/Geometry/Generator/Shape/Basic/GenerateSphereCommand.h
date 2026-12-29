@@ -11,7 +11,7 @@
 class TriangulationAsset;
 
 // Generates a parametric sphere triangulation asset.
-class GenerateSphereCommand : public Command
+class GenerateSphereCommand final : public Command
 {
   public:
     GenerateSphereCommand();

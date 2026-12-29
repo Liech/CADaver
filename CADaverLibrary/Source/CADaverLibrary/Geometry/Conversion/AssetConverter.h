@@ -10,7 +10,7 @@ class VoxelAsset1Bit;
 class VoxelAsset8Bit;
 
 // Converts between CAD, SDF, Triangulation, and Voxel assets.
-class AssetConverter
+class AssetConverter final
 {
   public:
     AssetConverter();

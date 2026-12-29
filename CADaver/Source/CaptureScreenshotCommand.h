@@ -11,7 +11,7 @@ class TextureAsset;
 class TextureResource;
 
 // Captures the current rendered viewport image and adds it as a TextureAsset to the project.
-class CaptureScreenshotCommand : public Command
+class CaptureScreenshotCommand final : public Command
 {
   public:
     CaptureScreenshotCommand(Renderer& renderer);

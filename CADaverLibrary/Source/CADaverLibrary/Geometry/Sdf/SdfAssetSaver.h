@@ -3,7 +3,7 @@
 #include "Core/IO/AssetSaver.h"
 
 // Saves an SdfAsset to a versioned JSON file or byte stream callback, exporting its standalone Slang formula.
-class SdfAssetSaver : public AssetSaver
+class SdfAssetSaver final : public AssetSaver
 {
   public:
     SdfAssetSaver();

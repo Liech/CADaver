@@ -3,7 +3,7 @@
 #include "Windows/ProjectExplorer/Cards/AssetCard.h"
 
 // AssetCard displaying a sparkline curve preview for a GradientAsset.
-class GradientAssetCard : public AssetCard
+class GradientAssetCard final : public AssetCard
 {
   public:
     GradientAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase);

@@ -3,7 +3,7 @@
 #include "UIElement/Menu/MenuEntry.h"
 
 // Menu entry under Create that creates a new RigidBodyAsset SceneGraph node and opens the RigidBody Editor.
-class RigidBodyMenuEntry : public MenuEntry
+class RigidBodyMenuEntry final : public MenuEntry
 {
   public:
     RigidBodyMenuEntry(GatedDatabase& gatedDatabase, UndoStack& undoStack, Windows& windows);

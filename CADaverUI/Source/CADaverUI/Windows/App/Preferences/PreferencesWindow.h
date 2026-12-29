@@ -12,7 +12,7 @@ class Preferences;
 class Workspace;
 
 // Window managing preference tabs and saving and loading persistent preferences.
-class PreferencesWindow : public Window
+class PreferencesWindow final : public Window
 {
   public:
     PreferencesWindow();

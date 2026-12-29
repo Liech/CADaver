@@ -11,7 +11,7 @@
 class TriangulationAsset;
 
 // Generates a cube with a cylindrical hole triangulation asset.
-class GenerateCubeWithHoleCommand : public Command
+class GenerateCubeWithHoleCommand final : public Command
 {
   public:
     GenerateCubeWithHoleCommand();

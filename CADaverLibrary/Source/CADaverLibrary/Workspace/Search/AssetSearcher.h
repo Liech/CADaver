@@ -11,7 +11,7 @@ class Database;
 class Project;
 
 // Searcher querying project assets, metadata, geometry stats, and note attachments.
-class AssetSearcher : public Searcher
+class AssetSearcher final : public Searcher
 {
   public:
     explicit AssetSearcher(const Database& database);

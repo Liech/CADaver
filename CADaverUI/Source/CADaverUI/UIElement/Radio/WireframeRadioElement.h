@@ -3,7 +3,7 @@
 #include "UIElement/Radio/RadioUIElement.h"
 
 // Radio button UI element for selecting wireframe rendering mode (Off, Overlay, Only).
-class WireframeRadioElement : public RadioUIElement
+class WireframeRadioElement final : public RadioUIElement
 {
   public:
     WireframeRadioElement(int targetMode, GatedDatabase& gatedDatabase, UndoStack& undoStack, Windows& windows);

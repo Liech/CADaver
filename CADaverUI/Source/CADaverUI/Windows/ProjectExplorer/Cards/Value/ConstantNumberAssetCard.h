@@ -3,7 +3,7 @@
 #include "Windows/ProjectExplorer/Cards/AssetCard.h"
 
 // Project Explorer card for ConstantNumberAsset showing its current scalar value.
-class ConstantNumberAssetCard : public AssetCard
+class ConstantNumberAssetCard final : public AssetCard
 {
   public:
     ConstantNumberAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase);

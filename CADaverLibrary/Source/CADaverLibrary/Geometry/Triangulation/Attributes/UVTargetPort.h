@@ -3,7 +3,7 @@
 #include "CADacomb/Scene/SceneGraph/Port/Port.h"
 
 // Female zero-dimensional UV port accepting a single 1:1 Link connection from a UVResource.
-class UVTargetPort : public CADacomb::SceneGraph::Port
+class UVTargetPort final : public CADacomb::SceneGraph::Port
 {
   public:
     UVTargetPort();

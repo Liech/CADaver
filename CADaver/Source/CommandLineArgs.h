@@ -3,7 +3,7 @@
 #include <string>
 
 // Parser for application command line startup arguments.
-class CommandLineArgs
+class CommandLineArgs final
 {
   public:
     CommandLineArgs();

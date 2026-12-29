@@ -5,7 +5,7 @@
 #include <memory>
 
 // PortTag specialization for CollisionShape link ports with context menu action to create and link a CollisionShapeResource.
-class CollisionShapePortTag : public PortTag
+class CollisionShapePortTag final : public PortTag
 {
   public:
     explicit CollisionShapePortTag(const std::shared_ptr<CADacomb::SceneGraph::Port>& port, GatedDatabase& gatedDatabase, const ProjectReadView& readView);

@@ -3,7 +3,7 @@
 #include "CADacomb/Scene/SceneGraph/Port/Port.h"
 
 // Male zero-dimensional Gradient port consuming one or more GradientAssets via Link connections.
-class GradientTargetPort : public CADacomb::SceneGraph::Port
+class GradientTargetPort final : public CADacomb::SceneGraph::Port
 {
   public:
     GradientTargetPort();

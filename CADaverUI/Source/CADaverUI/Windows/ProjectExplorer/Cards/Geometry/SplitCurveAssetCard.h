@@ -3,7 +3,7 @@
 #include "Windows/ProjectExplorer/Cards/AssetCard.h"
 
 // AssetCard displaying mode and evaluated sub-curve count for a SplitCurveAsset.
-class SplitCurveAssetCard : public AssetCard
+class SplitCurveAssetCard final : public AssetCard
 {
   public:
     SplitCurveAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase);

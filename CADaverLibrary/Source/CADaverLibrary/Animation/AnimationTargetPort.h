@@ -3,7 +3,7 @@
 #include "CADacomb/Scene/SceneGraph/Port/Port.h"
 
 // Female zero-dimensional Animation port accepting a single Link connection from an AnimationResource.
-class AnimationTargetPort : public CADacomb::SceneGraph::Port
+class AnimationTargetPort final : public CADacomb::SceneGraph::Port
 {
   public:
     AnimationTargetPort();

@@ -3,7 +3,7 @@
 #include "Windows/App/Preferences/PreferenceTab.h"
 
 // Tab for configuring camera navigation mode, projection, sensitivity, and clipping planes.
-class CameraPreferencesTab : public PreferenceTab
+class CameraPreferencesTab final : public PreferenceTab
 {
   public:
     CameraPreferencesTab();

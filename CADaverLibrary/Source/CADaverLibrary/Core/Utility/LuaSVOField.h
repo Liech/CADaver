@@ -9,7 +9,7 @@
 struct lua_State;
 
 // Evaluates a user-provided Lua script (sdf or eval + optional classifyBox) in parallel to generate a boolean SVO.
-class LuaSVOField
+class LuaSVOField final
 {
   public:
     LuaSVOField();

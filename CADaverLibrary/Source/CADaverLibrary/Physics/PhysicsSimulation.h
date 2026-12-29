@@ -25,7 +25,7 @@ class RigidBodyAsset;
 class SoftBodyResource;
 
 // Manages the active physics engine session for stepping rigid bodies, soft bodies, and articulated joints.
-class PhysicsSimulation
+class PhysicsSimulation final
 {
   public:
     PhysicsSimulation();
@@ -40,10 +40,10 @@ class PhysicsSimulation
     bool                                          isZeroGuid(const CADacomb::GUID& guid) const;
     void                                          rebuildWorld(Project& project);
     void                                          rebuildJoints(Project& project);
-    void                                          collectCollisionShapes(const Project& project,
-                                                                         const RigidBodyAsset& rigidBodyAsset,
+    void                                          collectCollisionShapes(const Project&                                                   project,
+                                                                         const RigidBodyAsset&                                            rigidBodyAsset,
                                                                          std::vector<std::shared_ptr<CADacomb::Physics::CollisionShape>>& outShapes,
-                                                                         std::vector<CADacomb::GUID>& outShapeAssetIds) const;
+                                                                         std::vector<CADacomb::GUID>&                                     outShapeAssetIds) const;
     void                                          syncJointResources(const Project& project, const JointAsset& jointAsset, CADacomb::Physics::Joint& liveJoint);
     bool                                          hasJointOrResourceChanged(const Project& project, const JointAsset& jointAsset) const;
     void                                          resolveJointEndpoints(const Project& project, const CADacomb::GUID& jointAssetId, CADacomb::GUID& outBodyAId, CADacomb::GUID& outBodyBId) const;

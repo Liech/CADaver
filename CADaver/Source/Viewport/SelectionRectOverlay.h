@@ -10,7 +10,7 @@
 struct ImDrawList;
 
 // Renders the 2D marquee selection rectangle with mode-specific color, border style, and header label.
-class SelectionRectOverlay
+class SelectionRectOverlay final
 {
   public:
     SelectionRectOverlay();

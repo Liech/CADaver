@@ -3,7 +3,7 @@
 #include "Windows/ProjectExplorer/Cards/AssetCard.h"
 
 // Specialized AssetCard for Node assets.
-class NodeAssetCard : public AssetCard
+class NodeAssetCard final : public AssetCard
 {
   public:
     NodeAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase);

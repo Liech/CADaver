@@ -3,7 +3,7 @@
 #include "Workspace/Search/Concept/Concept.h"
 
 // Concept explaining SubAssets and subordinate components owned by Assets.
-class SubAssetConcept : public Concept
+class SubAssetConcept final : public Concept
 {
   public:
     SubAssetConcept();

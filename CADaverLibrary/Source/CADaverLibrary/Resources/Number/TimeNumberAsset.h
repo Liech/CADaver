@@ -5,7 +5,7 @@
 #include <string>
 
 // Link-only asset exposing the database's current simulation/animation time via a NumberSourcePort.
-class TimeNumberAsset : public Asset
+class TimeNumberAsset final : public Asset
 {
   public:
     TimeNumberAsset();

@@ -8,7 +8,7 @@
 #include <string>
 
 // Dialog window for converting an SdfAsset to a volumetric SVO VoxelAsset.
-class SdfToSvoConversionModal : public Window
+class SdfToSvoConversionModal final : public Window
 {
   public:
     SdfToSvoConversionModal();

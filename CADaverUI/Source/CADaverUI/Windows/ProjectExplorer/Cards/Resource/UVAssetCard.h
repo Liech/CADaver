@@ -3,7 +3,7 @@
 #include "Windows/ProjectExplorer/Cards/AssetCard.h"
 
 // Specialized AssetCard for UVResource assets.
-class UVAssetCard : public AssetCard
+class UVAssetCard final : public AssetCard
 {
   public:
     UVAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase);

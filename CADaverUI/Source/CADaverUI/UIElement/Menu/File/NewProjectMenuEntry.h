@@ -3,7 +3,7 @@
 #include "UIElement/Menu/MenuEntry.h"
 
 // Menu leaf entry for clearing the current project.
-class NewProjectMenuEntry : public MenuEntry
+class NewProjectMenuEntry final : public MenuEntry
 {
   public:
     NewProjectMenuEntry(GatedDatabase& gatedDatabase, UndoStack& undoStack, Windows& windows);

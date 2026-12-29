@@ -10,7 +10,7 @@ class Command;
 class Database;
 
 // Encapsulates an executed command for undo and redo operations without exposing the command instance.
-class UndoContainer
+class UndoContainer final
 {
   public:
     UndoContainer(std::unique_ptr<Command> command);

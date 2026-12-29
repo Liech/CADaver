@@ -5,7 +5,7 @@
 #include <memory>
 
 // PortTag specialization for Curve link ports with context menu action to create and link a SplitCurveAsset.
-class CurveLinkPortTag : public PortTag
+class CurveLinkPortTag final : public PortTag
 {
   public:
     explicit CurveLinkPortTag(const std::shared_ptr<CADacomb::SceneGraph::Port>& port, GatedDatabase& gatedDatabase, const ProjectReadView& readView);

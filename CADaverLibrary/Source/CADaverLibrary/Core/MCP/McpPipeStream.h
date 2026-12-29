@@ -3,7 +3,7 @@
 #include <string>
 
 // Cross-platform standard IO stream handler supporting Windows pipe handles.
-class McpPipeStream
+class McpPipeStream final
 {
   public:
     McpPipeStream();

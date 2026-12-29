@@ -7,7 +7,7 @@
 #include <string>
 
 // Window for configuring and generating volumetric landscapes asynchronously.
-class LandscapeGeneratorWindow : public Window
+class LandscapeGeneratorWindow final : public Window
 {
   public:
     LandscapeGeneratorWindow();

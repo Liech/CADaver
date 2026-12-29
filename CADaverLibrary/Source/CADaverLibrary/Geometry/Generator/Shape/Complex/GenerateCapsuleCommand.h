@@ -11,7 +11,7 @@
 class TriangulationAsset;
 
 // Generates a parametric capsule triangulation asset.
-class GenerateCapsuleCommand : public Command
+class GenerateCapsuleCommand final : public Command
 {
   public:
     GenerateCapsuleCommand();

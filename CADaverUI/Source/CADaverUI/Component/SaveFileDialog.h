@@ -5,7 +5,7 @@
 #include <vector>
 
 // Native OS file dialog wrapper for selecting a destination file path to save.
-class SaveFileDialog
+class SaveFileDialog final
 {
   public:
     SaveFileDialog();

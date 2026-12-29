@@ -3,7 +3,7 @@
 #include "Workspace/Selection/Picking/AssetRayPicker.h"
 
 // Sphere-tracing ray picker for SdfAsset.
-class SdfAssetRayPicker : public AssetRayPicker
+class SdfAssetRayPicker final : public AssetRayPicker
 {
   public:
     SdfAssetRayPicker();

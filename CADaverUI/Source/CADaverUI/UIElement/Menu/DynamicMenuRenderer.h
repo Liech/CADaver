@@ -9,7 +9,7 @@ class UIElement;
 class UIElementFactory;
 
 // Dynamically constructs and renders hierarchical top menu bars from registered MenuEntry items.
-class DynamicMenuRenderer
+class DynamicMenuRenderer final
 {
   public:
     DynamicMenuRenderer();

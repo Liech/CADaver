@@ -13,7 +13,7 @@ class UIElementFactory;
 class Windows;
 
 // Renders the sleek top-menu search bar with interactive dropdown results.
-class SearchBar
+class SearchBar final
 {
   public:
     SearchBar();

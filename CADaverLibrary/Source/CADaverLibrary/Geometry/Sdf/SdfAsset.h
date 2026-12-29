@@ -15,7 +15,7 @@ namespace CADacomb
 class Project;
 
 // Headless data asset wrapping CADacomb::Sdf with optional linked Number and Gradient uniform ports.
-class SdfAsset : public Asset
+class SdfAsset final : public Asset
 {
   public:
     SdfAsset();

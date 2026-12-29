@@ -6,7 +6,7 @@
 #include <string>
 
 // Dialog window for configuring a JointLimitResource (axis, hard limit, soft limit, friction).
-class JointLimitEditWindow : public Window
+class JointLimitEditWindow final : public Window
 {
   public:
     JointLimitEditWindow();

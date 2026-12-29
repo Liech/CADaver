@@ -8,7 +8,7 @@
 class ConstantNumberAsset;
 
 // Command to create a new ConstantNumberAsset in the project.
-class CreateConstantNumberCommand : public Command
+class CreateConstantNumberCommand final : public Command
 {
   public:
     CreateConstantNumberCommand();

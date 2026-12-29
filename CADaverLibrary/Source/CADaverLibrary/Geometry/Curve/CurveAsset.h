@@ -16,7 +16,7 @@ namespace CADacomb::CAD
 }
 
 // Headless asset storing an editable 3D curve or wire (line, polyline, rectangle, circle, or freeform 3D spline) backed by CADacomb::CAD::CurveBuilder.
-class CurveAsset : public Asset
+class CurveAsset final : public Asset
 {
   public:
     CurveAsset();

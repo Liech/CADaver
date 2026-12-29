@@ -5,7 +5,7 @@
 #include <vector>
 
 // Reads local files into memory in chunks with CADacomb::ProgressBar reporting and cancellation support.
-class FileReader
+class FileReader final
 {
   public:
     FileReader();

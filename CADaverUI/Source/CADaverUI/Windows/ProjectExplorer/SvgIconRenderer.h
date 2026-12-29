@@ -7,7 +7,7 @@
 #include <unordered_map>
 
 // Loads regular SVG icon files via CADacomb::VectorGraphics::SvgReader and draws them onto ImDrawList.
-class SvgIconRenderer
+class SvgIconRenderer final
 {
   public:
     SvgIconRenderer();

@@ -14,7 +14,7 @@ class AssetCard;
 class GatedDatabase;
 
 // Factory returning specialized AssetCard widgets per asset type, falling back to the base AssetCard.
-class AssetCardFactory
+class AssetCardFactory final
 {
   public:
     AssetCardFactory();

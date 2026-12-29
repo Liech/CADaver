@@ -7,7 +7,7 @@
 #include <string>
 
 // Dialog window for exporting a project asset to disk.
-class SaveAssetWindow : public Window
+class SaveAssetWindow final : public Window
 {
   public:
     SaveAssetWindow();

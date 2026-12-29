@@ -9,7 +9,7 @@
 #include <string>
 
 // Headless data asset representing 8-bit indexed volumetric voxel geometry (SVO<uint8_t>).
-class VoxelAsset8Bit : public Asset
+class VoxelAsset8Bit final : public Asset
 {
   public:
     VoxelAsset8Bit();

@@ -7,7 +7,7 @@
 #include <string>
 
 // Dialog window for converting a volumetric SVO asset to a SurfaceNets triangulation STL asset.
-class SvoToStlSurfaceNetsConversionModal : public Window
+class SvoToStlSurfaceNetsConversionModal final : public Window
 {
   public:
     SvoToStlSurfaceNetsConversionModal();

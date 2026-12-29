@@ -6,7 +6,7 @@ class GatedDatabase;
 class Windows;
 
 // Context menu for SDF assets providing live editing, saving, and SVO/STL conversion operations.
-class SdfAssetContextMenu : public AssetContextMenu
+class SdfAssetContextMenu final : public AssetContextMenu
 {
   public:
     SdfAssetContextMenu();

@@ -6,7 +6,7 @@
 class UIElementFactory;
 
 // Searcher querying registered UI elements and executing their activation callbacks.
-class UIElementSearcher : public Searcher
+class UIElementSearcher final : public Searcher
 {
   public:
     explicit UIElementSearcher(UIElementFactory& factory);

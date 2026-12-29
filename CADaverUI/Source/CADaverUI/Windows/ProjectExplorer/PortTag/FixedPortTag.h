@@ -10,7 +10,7 @@ namespace CADacomb::SceneGraph
 }
 
 // PortTag specialization for FixedPort immutable transform connectors without local offset preservation.
-class FixedPortTag : public PortTag
+class FixedPortTag final : public PortTag
 {
   public:
     explicit FixedPortTag(const std::shared_ptr<CADacomb::SceneGraph::FixedPort>& port, GatedDatabase& gatedDatabase, const ProjectReadView& readView);

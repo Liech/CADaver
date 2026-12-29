@@ -5,7 +5,7 @@
 #include <string>
 
 // Lightweight cached asset metadata exposed while an asset is locked exclusively by an async worker.
-class LockedAssetMetadata
+class LockedAssetMetadata final
 {
   public:
     LockedAssetMetadata();

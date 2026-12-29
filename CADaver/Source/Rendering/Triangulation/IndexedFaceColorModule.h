@@ -17,7 +17,7 @@ namespace Vulcant
 class FaceValuesResource;
 
 // Surface module evaluating FaceValuesResource via Lua and uploading Set 1 buffers.
-class IndexedFaceColorModule : public TriangulationSurfaceModule
+class IndexedFaceColorModule final : public TriangulationSurfaceModule
 {
   public:
     IndexedFaceColorModule();

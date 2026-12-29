@@ -3,7 +3,7 @@
 #include "Core/IO/AssetLoader.h"
 
 // Loads a PNG image source into a TextureAsset.
-class TextureAssetLoader : public AssetLoader
+class TextureAssetLoader final : public AssetLoader
 {
   public:
     TextureAssetLoader();

@@ -6,7 +6,7 @@ class FrameCommandQueue;
 class GatedDatabase;
 
 // Renders a compact Play/Pause toggle button for stepping project time via mergeable StepTime commands.
-class TimeControls
+class TimeControls final
 {
   public:
     TimeControls();

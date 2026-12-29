@@ -9,7 +9,7 @@
 #include <vector>
 
 // Window for generating SDF or SVO assets from Slang-dialect Formula presets and custom expressions.
-class FunctionAssetGeneratorWindow : public Window
+class FunctionAssetGeneratorWindow final : public Window
 {
   public:
     FunctionAssetGeneratorWindow();

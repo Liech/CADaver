@@ -13,7 +13,7 @@
 #include <string>
 
 // Headless root container for application preferences, managing serialization to/from JSON.
-class Preferences
+class Preferences final
 {
   public:
     Preferences();

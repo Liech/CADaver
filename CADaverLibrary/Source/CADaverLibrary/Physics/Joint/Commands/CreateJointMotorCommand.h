@@ -11,7 +11,7 @@
 class JointMotorResource;
 
 // Creates a JointMotorResource and optionally links it to a target JointAsset.
-class CreateJointMotorCommand : public Command
+class CreateJointMotorCommand final : public Command
 {
   public:
     CreateJointMotorCommand();

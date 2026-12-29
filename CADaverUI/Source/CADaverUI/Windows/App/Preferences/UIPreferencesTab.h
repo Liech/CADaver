@@ -5,7 +5,7 @@
 class UIPreferences;
 
 // Tab for configuring user interface scale, color theme, and viewport background color.
-class UIPreferencesTab : public PreferenceTab
+class UIPreferencesTab final : public PreferenceTab
 {
   public:
     UIPreferencesTab();

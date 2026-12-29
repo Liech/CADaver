@@ -3,7 +3,7 @@
 #include "UIElement/Menu/MenuEntry.h"
 
 // Menu leaf entry for creating procedural terrain.
-class LandscapeMenuEntry : public MenuEntry
+class LandscapeMenuEntry final : public MenuEntry
 {
   public:
     LandscapeMenuEntry(GatedDatabase& gatedDatabase, UndoStack& undoStack, Windows& windows);

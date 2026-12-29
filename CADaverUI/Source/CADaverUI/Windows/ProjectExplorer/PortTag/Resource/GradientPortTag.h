@@ -5,7 +5,7 @@
 #include <memory>
 
 // PortTag specialization for Gradient link ports with context menu action to create and link a GradientAsset.
-class GradientPortTag : public PortTag
+class GradientPortTag final : public PortTag
 {
   public:
     explicit GradientPortTag(const std::shared_ptr<CADacomb::SceneGraph::Port>& port, GatedDatabase& gatedDatabase, const ProjectReadView& readView);

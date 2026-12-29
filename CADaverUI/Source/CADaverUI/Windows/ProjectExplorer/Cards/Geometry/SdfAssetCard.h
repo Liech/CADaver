@@ -3,7 +3,7 @@
 #include "Windows/ProjectExplorer/Cards/AssetCard.h"
 
 // Specialized AssetCard providing SDF edit, save, and converter menu items.
-class SdfAssetCard : public AssetCard
+class SdfAssetCard final : public AssetCard
 {
   public:
     SdfAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase);

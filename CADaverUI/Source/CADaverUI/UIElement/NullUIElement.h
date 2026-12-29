@@ -1,12 +1,12 @@
 ﻿#pragma once
 
-#include "Core/Execution/GatedDatabase.h"
 #include "CADaverClient/Execution/UndoStack.h"
+#include "Core/Execution/GatedDatabase.h"
 #include "UIElement/UIElement.h"
 #include "Windows/Windows.h"
 
 // Safe null-object fallback for unknown or missing UI elements.
-class NullUIElement : public UIElement
+class NullUIElement final : public UIElement
 {
   public:
     NullUIElement();

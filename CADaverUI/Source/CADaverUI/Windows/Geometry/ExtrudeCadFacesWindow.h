@@ -8,7 +8,7 @@
 #include <string>
 
 // Dialog window for extruding selected B-Rep faces of a CadAsset along their outward normals.
-class ExtrudeCadFacesWindow : public Window
+class ExtrudeCadFacesWindow final : public Window
 {
   public:
     ExtrudeCadFacesWindow();

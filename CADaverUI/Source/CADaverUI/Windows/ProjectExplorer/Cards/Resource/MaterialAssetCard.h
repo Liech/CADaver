@@ -3,7 +3,7 @@
 #include "Windows/ProjectExplorer/Cards/AssetCard.h"
 
 // AssetCard displaying a color swatch and table index for a MaterialResource.
-class MaterialAssetCard : public AssetCard
+class MaterialAssetCard final : public AssetCard
 {
   public:
     MaterialAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase);

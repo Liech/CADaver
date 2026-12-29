@@ -8,7 +8,7 @@
 #include <string>
 
 // Headless data model managing camera controls, sensitivity, and frustum clipping preferences.
-class CameraPreferences
+class CameraPreferences final
 {
   public:
     CameraPreferences();

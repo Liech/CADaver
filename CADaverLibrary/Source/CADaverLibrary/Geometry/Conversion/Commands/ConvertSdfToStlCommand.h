@@ -10,7 +10,7 @@
 class Asset;
 
 // Command to convert an SdfAsset to a TriangulationAsset via SurfaceNets.
-class ConvertSdfToStlCommand : public Command
+class ConvertSdfToStlCommand final : public Command
 {
   public:
     ConvertSdfToStlCommand();

@@ -5,7 +5,7 @@
 #include <string>
 
 // Dialog window displaying task completion, cancellation, or error notifications.
-class TaskNotificationModal : public Window
+class TaskNotificationModal final : public Window
 {
   public:
     TaskNotificationModal();

@@ -3,7 +3,7 @@
 #include "UI/ContextMenu/AssetContextMenu.h"
 
 // Context menu actions for VectorGraphicsAsset entries in the Project window.
-class VectorGraphicsAssetContextMenu : public AssetContextMenu
+class VectorGraphicsAssetContextMenu final : public AssetContextMenu
 {
   public:
     VectorGraphicsAssetContextMenu();

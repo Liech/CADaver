@@ -6,7 +6,7 @@
 #include <string>
 
 // Command to update the text content of an existing TextNoteAsset.
-class UpdateTextNoteCommand : public Command
+class UpdateTextNoteCommand final : public Command
 {
   public:
     UpdateTextNoteCommand();

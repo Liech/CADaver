@@ -5,7 +5,7 @@
 class ViewController;
 
 // Menu leaf entry for toggling between perspective and orthographic camera projection.
-class ViewCubeToggleOrthographicMenuEntry : public MenuEntry
+class ViewCubeToggleOrthographicMenuEntry final : public MenuEntry
 {
   public:
     ViewCubeToggleOrthographicMenuEntry(ViewController& viewController, GatedDatabase& gatedDatabase, UndoStack& undoStack, Windows& windows);

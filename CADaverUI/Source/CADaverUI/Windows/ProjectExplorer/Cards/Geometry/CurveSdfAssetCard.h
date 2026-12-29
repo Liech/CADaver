@@ -2,7 +2,7 @@
 
 #include "Windows/ProjectExplorer/Cards/AssetCard.h"
 
-class CurveSdfAssetCard : public AssetCard
+class CurveSdfAssetCard final : public AssetCard
 {
   public:
     CurveSdfAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase);

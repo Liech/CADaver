@@ -3,7 +3,7 @@
 #include "Windows/ProjectExplorer/Cards/AssetCard.h"
 
 // Specialized AssetCard providing the Edit Joint Limit menu item.
-class JointLimitAssetCard : public AssetCard
+class JointLimitAssetCard final : public AssetCard
 {
   public:
     JointLimitAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase);

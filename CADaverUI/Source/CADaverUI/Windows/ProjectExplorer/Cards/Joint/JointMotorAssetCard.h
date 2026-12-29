@@ -3,7 +3,7 @@
 #include "Windows/ProjectExplorer/Cards/AssetCard.h"
 
 // Specialized AssetCard providing the Edit Joint Motor menu item.
-class JointMotorAssetCard : public AssetCard
+class JointMotorAssetCard final : public AssetCard
 {
   public:
     JointMotorAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase);

@@ -3,7 +3,7 @@
 #include "Workspace/Selection/Picking/AssetRayPicker.h"
 
 // Ray picker and local AABB provider for TextureAsset quads in the local XY plane.
-class TextureAssetRayPicker : public AssetRayPicker
+class TextureAssetRayPicker final : public AssetRayPicker
 {
   public:
     TextureAssetRayPicker();

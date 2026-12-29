@@ -24,7 +24,7 @@ class Renderer;
 class VoxelAsset1Bit;
 
 // Renders 1-bit binary VoxelAsset1Bit instances using GPU SVO raycasting.
-class VoxelAsset1BitRenderer : public AssetRenderer
+class VoxelAsset1BitRenderer final : public AssetRenderer
 {
   public:
     VoxelAsset1BitRenderer();

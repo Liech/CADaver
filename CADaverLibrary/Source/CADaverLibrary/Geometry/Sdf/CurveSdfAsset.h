@@ -17,7 +17,7 @@ namespace CADacomb
 class Project;
 
 // Formula-driven SDF asset evaluated in the local frame of one or more linked curves (CurveAsset or SplitCurveAsset).
-class CurveSdfAsset : public Asset
+class CurveSdfAsset final : public Asset
 {
   public:
     CurveSdfAsset();

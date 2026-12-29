@@ -21,7 +21,7 @@ class ProjectReadView;
 class UndoContainer;
 
 // Guards access to the Database with a Polyglot::Node-based command boundary.
-class GatedDatabase
+class GatedDatabase final
 {
   public:
     GatedDatabase();

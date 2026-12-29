@@ -10,7 +10,7 @@
 class MaterialResource;
 
 // Command to create a new MaterialResource in the project.
-class CreateMaterialCommand : public Command
+class CreateMaterialCommand final : public Command
 {
   public:
     CreateMaterialCommand();

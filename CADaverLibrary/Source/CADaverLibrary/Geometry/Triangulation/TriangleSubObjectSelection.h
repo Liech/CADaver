@@ -9,7 +9,7 @@
 #include <unordered_set>
 
 // Subobject selection storing selected triangle indices for mesh-based assets.
-class TriangleSubObjectSelection : public SubObjectSelection
+class TriangleSubObjectSelection final : public SubObjectSelection
 {
   public:
     TriangleSubObjectSelection();

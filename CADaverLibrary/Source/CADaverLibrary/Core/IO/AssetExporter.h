@@ -8,7 +8,7 @@
 class Project;
 
 // Exports any supported asset from a Project directly to a file path or callback destination.
-class AssetExporter
+class AssetExporter final
 {
   public:
     AssetExporter();

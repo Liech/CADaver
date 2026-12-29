@@ -8,7 +8,7 @@
 #include <vector>
 
 // Headless resource assigning indexed JSON values to triangulation faces with a Lua color mapping script.
-class FaceValuesResource : public Asset
+class FaceValuesResource final : public Asset
 {
   public:
     FaceValuesResource();

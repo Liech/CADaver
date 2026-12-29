@@ -3,7 +3,7 @@
 #include "Windows/ProjectExplorer/Cards/AssetCard.h"
 
 // Specialized AssetCard providing the Edit RigidBody menu item.
-class RigidBodyAssetCard : public AssetCard
+class RigidBodyAssetCard final : public AssetCard
 {
   public:
     RigidBodyAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase);

@@ -6,7 +6,7 @@
 #include <string>
 
 // Headless scene asset representing a skeletal joint hierarchy with Base, Skeleton, and Animation ports.
-class SkeletonAsset : public Asset
+class SkeletonAsset final : public Asset
 {
   public:
     SkeletonAsset();

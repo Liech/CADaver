@@ -5,7 +5,7 @@
 #include <string>
 
 // Headless linkable resource defining per-shape surface physics (friction and restitution) for collision shapes.
-class CollisionShapeResource : public Asset
+class CollisionShapeResource final : public Asset
 {
   public:
     CollisionShapeResource();

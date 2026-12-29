@@ -12,6 +12,7 @@ class MenuEntry : public UIElement
     virtual ~MenuEntry();
 
     virtual bool render() override;
+    void         click() override = 0;
 
     const std::string& getLabel() const;
     void               setLabel(const std::string& newLabel);

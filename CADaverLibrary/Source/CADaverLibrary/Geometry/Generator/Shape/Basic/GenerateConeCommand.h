@@ -11,7 +11,7 @@
 class TriangulationAsset;
 
 // Generates a parametric cone triangulation asset.
-class GenerateConeCommand : public Command
+class GenerateConeCommand final : public Command
 {
   public:
     GenerateConeCommand();

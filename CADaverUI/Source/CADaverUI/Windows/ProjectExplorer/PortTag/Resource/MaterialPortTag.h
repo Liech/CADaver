@@ -5,7 +5,7 @@
 #include <memory>
 
 // PortTag specialization for Material link ports with context menu action to create and link a MaterialResource.
-class MaterialPortTag : public PortTag
+class MaterialPortTag final : public PortTag
 {
   public:
     explicit MaterialPortTag(const std::shared_ptr<CADacomb::SceneGraph::Port>& port, GatedDatabase& gatedDatabase, const ProjectReadView& readView);

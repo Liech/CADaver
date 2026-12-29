@@ -9,7 +9,7 @@
 #include <string>
 
 // Interactive window for creating, inspecting, and editing SplitCurveAsset parameters.
-class SplitCurveEditWindow : public Window
+class SplitCurveEditWindow final : public Window
 {
   public:
     SplitCurveEditWindow();

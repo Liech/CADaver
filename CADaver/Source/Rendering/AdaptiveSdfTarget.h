@@ -20,7 +20,7 @@ namespace Vulcant
 }
 
 // FPS-driven adaptive SDF quality controller with shared low-resolution offscreen targets and depth-aware upscaling.
-class AdaptiveSdfTarget
+class AdaptiveSdfTarget final
 {
   public:
     explicit AdaptiveSdfTarget(Vulcant::VulcantDevice& device);

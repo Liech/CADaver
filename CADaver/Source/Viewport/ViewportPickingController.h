@@ -26,7 +26,7 @@ class UndoStack;
 class Windows;
 
 // Handles 3D viewport mouse picking, selection updates, and viewport asset context menus via commands.
-class ViewportPickingController
+class ViewportPickingController final
 {
   public:
     ViewportPickingController();

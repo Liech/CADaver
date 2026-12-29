@@ -14,7 +14,7 @@ namespace CADacomb::SceneGraph
 }
 
 // View-model data describing a single SceneNode port for ProjectWindow.
-class SceneGraphPortItem
+class SceneGraphPortItem final
 {
   public:
     SceneGraphPortItem();

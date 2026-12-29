@@ -9,7 +9,7 @@
 #include <string>
 
 // Interactive window for creating and editing BoxRegionAsset local min/max bounds.
-class BoxRegionEditWindow : public Window
+class BoxRegionEditWindow final : public Window
 {
   public:
     BoxRegionEditWindow();

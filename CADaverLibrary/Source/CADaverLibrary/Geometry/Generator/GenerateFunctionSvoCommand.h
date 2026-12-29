@@ -11,7 +11,7 @@
 class Asset;
 
 // Command to generate a volumetric SVO asset from a Slang-dialect Formula.
-class GenerateFunctionSvoCommand : public Command
+class GenerateFunctionSvoCommand final : public Command
 {
   public:
     GenerateFunctionSvoCommand();

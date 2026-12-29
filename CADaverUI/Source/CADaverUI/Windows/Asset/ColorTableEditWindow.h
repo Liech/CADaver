@@ -1,7 +1,7 @@
 ﻿#pragma once
 
-#include "CADacomb/Math/Interpolation/Color.h"
 #include "CADacomb/Core/Util/GUID.h"
+#include "CADacomb/Math/Interpolation/Color.h"
 #include "Windows/Window.h"
 
 #include <cstddef>
@@ -10,7 +10,7 @@
 #include <vector>
 
 // Window for creating, inspecting, and editing ColorTableResource palettes.
-class ColorTableEditWindow : public Window
+class ColorTableEditWindow final : public Window
 {
   public:
     ColorTableEditWindow();

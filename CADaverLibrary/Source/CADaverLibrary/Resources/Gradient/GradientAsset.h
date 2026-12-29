@@ -6,7 +6,7 @@
 #include <string>
 
 // Headless asset wrapping a CADacomb::Interpolation::Gradient scalar curve.
-class GradientAsset : public Asset
+class GradientAsset final : public Asset
 {
   public:
     GradientAsset();

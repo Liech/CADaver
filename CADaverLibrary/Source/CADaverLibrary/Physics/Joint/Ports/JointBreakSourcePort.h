@@ -3,7 +3,7 @@
 #include "CADacomb/Scene/SceneGraph/Port/Port.h"
 
 // Link-only Male source port on JointBreakResource providing failure thresholds to joints.
-class JointBreakSourcePort : public CADacomb::SceneGraph::Port
+class JointBreakSourcePort final : public CADacomb::SceneGraph::Port
 {
   public:
     JointBreakSourcePort();

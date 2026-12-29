@@ -3,7 +3,7 @@
 #include "Core/IO/AssetSaver.h"
 
 // Saves a CadAsset to a STEP file or byte stream callback.
-class CadAssetSaver : public AssetSaver
+class CadAssetSaver final : public AssetSaver
 {
   public:
     CadAssetSaver();

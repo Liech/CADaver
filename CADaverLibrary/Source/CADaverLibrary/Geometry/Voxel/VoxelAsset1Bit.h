@@ -9,7 +9,7 @@
 #include <string>
 
 // Headless data asset representing 1-bit binary volumetric voxel geometry (SVO<bool>).
-class VoxelAsset1Bit : public Asset
+class VoxelAsset1Bit final : public Asset
 {
   public:
     VoxelAsset1Bit();

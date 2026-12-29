@@ -3,7 +3,7 @@
 #include "Windows/ProjectExplorer/Cards/AssetCard.h"
 
 // Specialized AssetCard for TriangulationSkinningResource assets.
-class TriangulationSkinningAssetCard : public AssetCard
+class TriangulationSkinningAssetCard final : public AssetCard
 {
   public:
     TriangulationSkinningAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase);

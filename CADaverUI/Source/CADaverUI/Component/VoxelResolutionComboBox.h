@@ -4,7 +4,7 @@
 #include <cstdint>
 
 // Combo box component for selecting a voxel resolution.
-class VoxelResolutionComboBox
+class VoxelResolutionComboBox final
 {
   public:
     VoxelResolutionComboBox();
@@ -16,6 +16,6 @@ class VoxelResolutionComboBox
     void     setResolution(uint32_t resolution);
 
   private:
-    int                                  selectedResolutionIndex = 2;
+    int                                   selectedResolutionIndex = 2;
     static const std::array<uint32_t, 11> availableResolutions;
 };

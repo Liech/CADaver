@@ -5,7 +5,7 @@
 #include <vector>
 
 // Thread-safe queue for deferring lambda execution to the onLogic frame phase.
-class Defer
+class Defer final
 {
   public:
     Defer();

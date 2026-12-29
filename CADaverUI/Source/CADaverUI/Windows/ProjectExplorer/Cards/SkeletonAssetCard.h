@@ -3,7 +3,7 @@
 #include "Windows/ProjectExplorer/Cards/AssetCard.h"
 
 // Specialized AssetCard for Skeleton assets.
-class SkeletonAssetCard : public AssetCard
+class SkeletonAssetCard final : public AssetCard
 {
   public:
     SkeletonAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase);

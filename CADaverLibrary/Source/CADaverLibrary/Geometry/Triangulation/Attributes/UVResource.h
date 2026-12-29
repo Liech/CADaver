@@ -6,7 +6,7 @@
 #include <string>
 
 // Headless resource providing per-face-corner UV coordinates to a matching TriangulationAsset via UVSourcePort.
-class UVResource : public Asset
+class UVResource final : public Asset
 {
   public:
     UVResource();

@@ -3,7 +3,7 @@
 #include "Workspace/Selection/Picking/AssetRayPicker.h"
 
 // Sphere-tracing ray picker for CurveSdfAsset. Needs the Project to resolve linked curves into an evaluable formula.
-class CurveSdfAssetRayPicker : public AssetRayPicker
+class CurveSdfAssetRayPicker final : public AssetRayPicker
 {
   public:
     CurveSdfAssetRayPicker();

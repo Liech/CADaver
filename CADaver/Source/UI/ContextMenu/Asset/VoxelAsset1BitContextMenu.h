@@ -3,7 +3,7 @@
 #include "UI/ContextMenu/AssetContextMenu.h"
 
 // Context menu for 1-bit VoxelAsset1Bit viewport interactions.
-class VoxelAsset1BitContextMenu : public AssetContextMenu
+class VoxelAsset1BitContextMenu final : public AssetContextMenu
 {
   public:
     VoxelAsset1BitContextMenu();

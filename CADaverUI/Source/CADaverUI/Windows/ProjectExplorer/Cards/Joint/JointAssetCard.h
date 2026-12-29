@@ -3,7 +3,7 @@
 #include "Windows/ProjectExplorer/Cards/AssetCard.h"
 
 // Specialized AssetCard providing Edit Joint and Add Limit/Motor/Break menu items.
-class JointAssetCard : public AssetCard
+class JointAssetCard final : public AssetCard
 {
   public:
     JointAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase);

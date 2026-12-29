@@ -5,7 +5,7 @@
 #include <glm/glm.hpp>
 
 // Edge-only ray picker for BoxRegionAsset so objects inside the region remain clickable.
-class BoxRegionAssetRayPicker : public AssetRayPicker
+class BoxRegionAssetRayPicker final : public AssetRayPicker
 {
   public:
     BoxRegionAssetRayPicker();

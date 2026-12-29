@@ -9,7 +9,7 @@
 #include <vector>
 
 // Command to create a PortConnection between a parent port and a child port in the SceneGraph.
-class ConnectPortsCommand : public Command
+class ConnectPortsCommand final : public Command
 {
   public:
     ConnectPortsCommand();

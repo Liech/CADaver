@@ -10,7 +10,7 @@
 #include <vector>
 
 // Headless resource defining per-axis HardLimit, SoftLimit, and friction for a linked JointAsset.
-class JointLimitResource : public Asset
+class JointLimitResource final : public Asset
 {
   public:
     JointLimitResource();

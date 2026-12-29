@@ -8,7 +8,7 @@
 #include <string>
 
 // Dialog window for converting an SdfAsset to a TriangulationAsset using SurfaceNets.
-class SdfToStlConversionModal : public Window
+class SdfToStlConversionModal final : public Window
 {
   public:
     SdfToStlConversionModal();

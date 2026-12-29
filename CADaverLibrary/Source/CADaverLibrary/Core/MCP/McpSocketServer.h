@@ -11,7 +11,7 @@
 class McpServer;
 
 // Localhost TCP socket server exposing McpServer communication over a local port.
-class McpSocketServer
+class McpSocketServer final
 {
   public:
     McpSocketServer(McpServer& server);

@@ -6,7 +6,7 @@
 class SubObjectContextMenu;
 
 // Factory creating type-specific SubObjectContextMenu instances by sub-object selection type.
-class SubObjectContextMenuFactory
+class SubObjectContextMenuFactory final
 {
   public:
     SubObjectContextMenuFactory();

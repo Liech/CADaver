@@ -10,7 +10,7 @@
 class TriangulationAsset;
 
 // Generates a unit pyramid triangulation asset.
-class GeneratePyramidCommand : public Command
+class GeneratePyramidCommand final : public Command
 {
   public:
     GeneratePyramidCommand();

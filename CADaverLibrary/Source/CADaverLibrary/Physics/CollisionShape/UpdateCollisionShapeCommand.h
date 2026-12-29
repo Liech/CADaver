@@ -6,7 +6,7 @@
 #include <string>
 
 // Command to update friction and restitution of an existing CollisionShapeResource.
-class UpdateCollisionShapeCommand : public Command
+class UpdateCollisionShapeCommand final : public Command
 {
   public:
     UpdateCollisionShapeCommand();

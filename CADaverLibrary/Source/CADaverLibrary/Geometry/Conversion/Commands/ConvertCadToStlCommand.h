@@ -9,7 +9,7 @@
 class Asset;
 
 // Command to convert a CAD asset to a triangulation STL asset.
-class ConvertCadToStlCommand : public Command
+class ConvertCadToStlCommand final : public Command
 {
   public:
     ConvertCadToStlCommand();

@@ -9,7 +9,7 @@
 class TaskRegistry;
 
 // Left-docked SceneGraph project explorer displaying the Scene hierarchy, unattached nodes, ports, and links.
-class ProjectWindow : public Window
+class ProjectWindow final : public Window
 {
   public:
     ProjectWindow();

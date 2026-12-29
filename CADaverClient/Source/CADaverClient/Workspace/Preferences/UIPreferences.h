@@ -9,7 +9,7 @@
 #include <string>
 
 // Headless data model managing UI theme, scale, background color, and system console visibility preferences.
-class UIPreferences
+class UIPreferences final
 {
   public:
     UIPreferences();

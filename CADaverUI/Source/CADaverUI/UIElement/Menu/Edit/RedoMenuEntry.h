@@ -3,7 +3,7 @@
 #include "UIElement/Menu/MenuEntry.h"
 
 // Menu leaf entry for redoing the previously reverted command.
-class RedoMenuEntry : public MenuEntry
+class RedoMenuEntry final : public MenuEntry
 {
   public:
     RedoMenuEntry(GatedDatabase& gatedDatabase, UndoStack& undoStack, Windows& windows);

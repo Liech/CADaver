@@ -11,7 +11,7 @@ namespace CADacomb
 }
 
 // Headless data asset containing triangulation geometry and visual properties.
-class TriangulationAsset : public Asset
+class TriangulationAsset final : public Asset
 {
   public:
     TriangulationAsset();

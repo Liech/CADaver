@@ -8,7 +8,7 @@
 #include <string>
 
 // Headless data asset holding a 2D VectorGraphics document placed in 3D space via its Asset transformation.
-class VectorGraphicsAsset : public Asset
+class VectorGraphicsAsset final : public Asset
 {
   public:
     VectorGraphicsAsset();

@@ -18,7 +18,7 @@ class Window;
 class Workspace;
 
 // Container managing active Window instances by type name.
-class Windows
+class Windows final
 {
   public:
     Windows();

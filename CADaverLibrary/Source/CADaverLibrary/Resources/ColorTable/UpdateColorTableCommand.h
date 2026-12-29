@@ -8,7 +8,7 @@
 #include <vector>
 
 // Command to replace the colors of an existing ColorTableResource.
-class UpdateColorTableCommand : public Command
+class UpdateColorTableCommand final : public Command
 {
   public:
     UpdateColorTableCommand();

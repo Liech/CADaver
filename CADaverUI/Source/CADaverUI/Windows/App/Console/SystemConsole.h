@@ -1,7 +1,7 @@
 ﻿#pragma once
 
 // Platform abstraction managing host operating system console window allocation and visibility.
-class SystemConsole
+class SystemConsole final
 {
   public:
     SystemConsole();

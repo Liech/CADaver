@@ -3,7 +3,7 @@
 #include "CADacomb/Scene/SceneGraph/Port/Port.h"
 
 // Female roadblock SDF port combining attached child SDF assets via CSG Intersect.
-class SdfIntersectPort : public CADacomb::SceneGraph::Port
+class SdfIntersectPort final : public CADacomb::SceneGraph::Port
 {
   public:
     SdfIntersectPort();

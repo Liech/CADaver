@@ -9,7 +9,7 @@
 class SelectionFrustum;
 
 // Headless CPU depth and ID rasterization buffer for visible-surface rectangular selection.
-class SelectionVisibilityBuffer
+class SelectionVisibilityBuffer final
 {
   public:
     SelectionVisibilityBuffer(int resolutionInput = 256);

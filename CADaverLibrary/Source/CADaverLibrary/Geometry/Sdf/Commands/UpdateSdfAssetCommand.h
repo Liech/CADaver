@@ -5,7 +5,7 @@
 #include "Core/Execution/Command.h"
 
 // Updates an existing SdfAsset's Formula and AABB with undo/redo support.
-class UpdateSdfAssetCommand : public Command
+class UpdateSdfAssetCommand final : public Command
 {
   public:
     UpdateSdfAssetCommand();

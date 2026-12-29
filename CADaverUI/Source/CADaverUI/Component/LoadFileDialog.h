@@ -5,7 +5,7 @@
 #include <vector>
 
 // Native OS file dialog wrapper for selecting a file to load.
-class LoadFileDialog
+class LoadFileDialog final
 {
   public:
     LoadFileDialog();

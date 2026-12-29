@@ -3,7 +3,7 @@
 #include "UIElement/Menu/MenuEntry.h"
 
 // Menu leaf entry for opening the windows and workspace overview dialog.
-class WindowsInfoMenuEntry : public MenuEntry
+class WindowsInfoMenuEntry final : public MenuEntry
 {
   public:
     WindowsInfoMenuEntry(GatedDatabase& gatedDatabase, UndoStack& undoStack, Windows& windows);

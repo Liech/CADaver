@@ -10,7 +10,7 @@
 class SplitCurveAsset;
 
 // Command to create a new SplitCurveAsset in the project.
-class CreateSplitCurveCommand : public Command
+class CreateSplitCurveCommand final : public Command
 {
   public:
     CreateSplitCurveCommand();

@@ -10,7 +10,7 @@
 class Asset;
 
 // Command to convert an SdfAsset to a volumetric VoxelAsset (SVO).
-class ConvertSdfToSvoCommand : public Command
+class ConvertSdfToSvoCommand final : public Command
 {
   public:
     ConvertSdfToSvoCommand();

@@ -5,7 +5,7 @@
 #include <vector>
 
 // Evaluates query matching using delimiter space-mapping, CamelCase splitting, and Damerau-Levenshtein distance.
-class SearchMatcher
+class SearchMatcher final
 {
   public:
     SearchMatcher();

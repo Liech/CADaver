@@ -3,7 +3,7 @@
 #include "CADacomb/Scene/SceneGraph/Port/Port.h"
 
 // Link-only Male source port on JointMotorResource providing per-axis actuator config to joints.
-class JointMotorSourcePort : public CADacomb::SceneGraph::Port
+class JointMotorSourcePort final : public CADacomb::SceneGraph::Port
 {
   public:
     JointMotorSourcePort();

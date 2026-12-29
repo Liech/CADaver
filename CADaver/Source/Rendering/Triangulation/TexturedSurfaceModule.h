@@ -16,7 +16,7 @@ class TextureResource;
 class UVResource;
 
 // Surface module uploading per-face-corner UVs and diffuse Texture from linked UVResource and TextureResource.
-class TexturedSurfaceModule : public TriangulationSurfaceModule
+class TexturedSurfaceModule final : public TriangulationSurfaceModule
 {
   public:
     TexturedSurfaceModule();

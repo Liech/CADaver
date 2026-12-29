@@ -6,7 +6,7 @@
 class CommandFactory;
 
 // Searcher querying command types and descriptions from CommandFactory.
-class CommandSearcher : public Searcher
+class CommandSearcher final : public Searcher
 {
   public:
     explicit CommandSearcher(const CommandFactory& commandFactory);

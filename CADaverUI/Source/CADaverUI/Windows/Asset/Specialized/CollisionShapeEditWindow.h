@@ -8,7 +8,7 @@
 #include <string>
 
 // Interactive window for creating and editing CollisionShapeResource friction and restitution.
-class CollisionShapeEditWindow : public Window
+class CollisionShapeEditWindow final : public Window
 {
   public:
     CollisionShapeEditWindow();

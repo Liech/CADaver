@@ -3,7 +3,7 @@
 #include "Core/IO/AssetLoader.h"
 
 // Loads STL mesh files or byte streams into a TriangulationAsset.
-class TriangulationAssetLoader : public AssetLoader
+class TriangulationAssetLoader final : public AssetLoader
 {
   public:
     TriangulationAssetLoader();

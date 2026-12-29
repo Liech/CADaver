@@ -3,7 +3,7 @@
 #include "CADacomb/Scene/SceneGraph/Port/Port.h"
 
 // Female zero-dimensional Texture port accepting a single Link connection from a TextureResource.
-class TextureTargetPort : public CADacomb::SceneGraph::Port
+class TextureTargetPort final : public CADacomb::SceneGraph::Port
 {
   public:
     TextureTargetPort();

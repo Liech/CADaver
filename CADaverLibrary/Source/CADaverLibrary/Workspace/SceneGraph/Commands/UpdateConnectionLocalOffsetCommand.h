@@ -6,7 +6,7 @@
 #include <glm/glm.hpp>
 
 // Updates the localOffset matrix of an existing PortConnection with undo/redo and drag-merge support.
-class UpdateConnectionLocalOffsetCommand : public Command
+class UpdateConnectionLocalOffsetCommand final : public Command
 {
   public:
     UpdateConnectionLocalOffsetCommand();

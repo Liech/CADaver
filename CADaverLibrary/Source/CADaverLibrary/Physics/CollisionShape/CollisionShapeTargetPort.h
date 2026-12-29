@@ -3,7 +3,7 @@
 #include "CADacomb/Scene/SceneGraph/Port/Port.h"
 
 // Female zero-dimensional CollisionShape port accepting a single Link connection from a CollisionShapeResource.
-class CollisionShapeTargetPort : public CADacomb::SceneGraph::Port
+class CollisionShapeTargetPort final : public CADacomb::SceneGraph::Port
 {
   public:
     CollisionShapeTargetPort();

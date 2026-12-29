@@ -6,7 +6,7 @@
 #include <cstddef>
 
 // View-model data describing a PortConnection resolved to GraphEditor node and slot indices.
-class SceneGraphConnectionItem
+class SceneGraphConnectionItem final
 {
   public:
     SceneGraphConnectionItem();

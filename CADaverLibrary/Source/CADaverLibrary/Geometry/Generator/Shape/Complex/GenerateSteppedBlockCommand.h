@@ -10,7 +10,7 @@
 class TriangulationAsset;
 
 // Generates a parametric stepped block triangulation asset.
-class GenerateSteppedBlockCommand : public Command
+class GenerateSteppedBlockCommand final : public Command
 {
   public:
     GenerateSteppedBlockCommand();

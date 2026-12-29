@@ -3,7 +3,7 @@
 #include "Windows/ProjectExplorer/Cards/AssetCard.h"
 
 // AssetCard displaying a color ramp bar preview for a ColorGradientAsset.
-class ColorGradientAssetCard : public AssetCard
+class ColorGradientAssetCard final : public AssetCard
 {
   public:
     ColorGradientAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase);

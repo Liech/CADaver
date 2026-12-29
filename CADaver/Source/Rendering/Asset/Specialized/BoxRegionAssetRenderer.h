@@ -23,7 +23,7 @@ namespace Vulcant
 class Renderer;
 
 // Renders the 12 wireframe edges of a BoxRegionAsset using screen-space outline quads.
-class BoxRegionAssetRenderer : public AssetRenderer
+class BoxRegionAssetRenderer final : public AssetRenderer
 {
   public:
     BoxRegionAssetRenderer();

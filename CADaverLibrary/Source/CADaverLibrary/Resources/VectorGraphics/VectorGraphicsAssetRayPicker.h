@@ -3,7 +3,7 @@
 #include "Workspace/Selection/Picking/AssetRayPicker.h"
 
 // Ray picker and AABB provider for VectorGraphicsAsset instances on their local XY plane.
-class VectorGraphicsAssetRayPicker : public AssetRayPicker
+class VectorGraphicsAssetRayPicker final : public AssetRayPicker
 {
   public:
     VectorGraphicsAssetRayPicker();

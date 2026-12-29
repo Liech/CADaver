@@ -6,7 +6,7 @@
 #include <string>
 
 // Command to rename an asset in the project.
-class RenameAssetCommand : public Command
+class RenameAssetCommand final : public Command
 {
   public:
     RenameAssetCommand();

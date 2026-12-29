@@ -38,7 +38,7 @@ class TriangulationSkinningResource;
 class TriangulationSurfaceModule;
 
 // Renders TriangulationAsset instances using modular Slang surface modifiers.
-class TriangulationAssetRenderer : public AssetRenderer
+class TriangulationAssetRenderer final : public AssetRenderer
 {
   public:
     TriangulationAssetRenderer();

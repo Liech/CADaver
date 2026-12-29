@@ -3,7 +3,7 @@
 #include "CADacomb/Scene/SceneGraph/Port/Port.h"
 
 // Male zero-dimensional ColorGradient port providing Link connections from a ColorGradientAsset.
-class ColorGradientSourcePort : public CADacomb::SceneGraph::Port
+class ColorGradientSourcePort final : public CADacomb::SceneGraph::Port
 {
   public:
     ColorGradientSourcePort();

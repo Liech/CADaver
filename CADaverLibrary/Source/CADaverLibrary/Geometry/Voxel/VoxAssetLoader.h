@@ -7,7 +7,7 @@
 #include <vector>
 
 // Loads MagicaVoxel (.vox) files into a VoxelAsset (UInt8 SVO) bundled with its ColorTableResource.
-class VoxAssetLoader : public AssetLoader
+class VoxAssetLoader final : public AssetLoader
 {
   public:
     VoxAssetLoader();

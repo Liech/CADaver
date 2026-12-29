@@ -1,6 +1,5 @@
 ﻿#pragma once
 
-
 #include <memory>
 #include <string>
 #include <vector>
@@ -8,7 +7,7 @@
 class Concept;
 
 // Factory providing access to all registered conceptual documentation items.
-class ConceptFactory
+class ConceptFactory final
 {
   public:
     ConceptFactory();

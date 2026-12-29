@@ -11,7 +11,7 @@
 class CadAsset;
 
 // Converts a TriangulationAsset naively (one planar CAD face per triangle) into a CadAsset.
-class ConvertStlToCadCommand : public Command
+class ConvertStlToCadCommand final : public Command
 {
   public:
     ConvertStlToCadCommand();

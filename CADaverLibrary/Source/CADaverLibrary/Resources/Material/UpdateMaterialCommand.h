@@ -8,7 +8,7 @@
 #include <string>
 
 // Command to update the color and table index of an existing MaterialResource.
-class UpdateMaterialCommand : public Command
+class UpdateMaterialCommand final : public Command
 {
   public:
     UpdateMaterialCommand();

@@ -3,7 +3,7 @@
 #include "UI/ContextMenu/AssetContextMenu.h"
 
 // Context menu actions for TextureAsset entries in the project window.
-class TextureAssetContextMenu : public AssetContextMenu
+class TextureAssetContextMenu final : public AssetContextMenu
 {
   public:
     TextureAssetContextMenu();

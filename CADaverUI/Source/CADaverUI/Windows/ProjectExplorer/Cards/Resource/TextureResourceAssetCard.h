@@ -3,7 +3,7 @@
 #include "Windows/ProjectExplorer/Cards/AssetCard.h"
 
 // Specialized AssetCard for TextureResource assets.
-class TextureResourceAssetCard : public AssetCard
+class TextureResourceAssetCard final : public AssetCard
 {
   public:
     TextureResourceAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase);

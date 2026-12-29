@@ -7,7 +7,7 @@
 class CurvePort;
 
 // PortTag specialization for CurvePort with closest-curve-progress attach binding and parameter tooltip details.
-class CurvePortTag : public PortTag
+class CurvePortTag final : public PortTag
 {
   public:
     explicit CurvePortTag(const std::shared_ptr<CurvePort>& port, GatedDatabase& gatedDatabase, const ProjectReadView& readView);

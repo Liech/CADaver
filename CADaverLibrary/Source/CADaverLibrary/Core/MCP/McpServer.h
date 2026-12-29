@@ -8,7 +8,7 @@
 class GatedDatabase;
 
 // Server implementing Model Context Protocol (MCP) JSON-RPC 2.0 communication for GatedDatabase.
-class McpServer
+class McpServer final
 {
   public:
     McpServer(GatedDatabase& database);

@@ -11,7 +11,7 @@
 class TriangulationAsset;
 
 // Generates a parametric plate with holes triangulation asset.
-class GeneratePlateWithHolesCommand : public Command
+class GeneratePlateWithHolesCommand final : public Command
 {
   public:
     GeneratePlateWithHolesCommand();

@@ -3,7 +3,7 @@
 #include "Windows/App/Preferences/PreferenceTab.h"
 
 // Preference tab for configuring SDF sphere-tracing and shading parameters.
-class SdfPreferencesTab : public PreferenceTab
+class SdfPreferencesTab final : public PreferenceTab
 {
   public:
     SdfPreferencesTab();

@@ -8,7 +8,7 @@
 class CollisionShapeResource;
 
 // Command to create a new CollisionShapeResource in the project.
-class CreateCollisionShapeCommand : public Command
+class CreateCollisionShapeCommand final : public Command
 {
   public:
     CreateCollisionShapeCommand();

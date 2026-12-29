@@ -7,7 +7,7 @@
 #include <string>
 
 // Headless resource storing a visual RGB color and an 8-bit table index for renderable assets and baking.
-class MaterialResource : public Asset
+class MaterialResource final : public Asset
 {
   public:
     MaterialResource();

@@ -9,7 +9,7 @@
 class RigidBodyAsset;
 
 // Command to create a new RigidBodyAsset SceneGraph node in the project.
-class CreateRigidBodyCommand : public Command
+class CreateRigidBodyCommand final : public Command
 {
   public:
     CreateRigidBodyCommand();

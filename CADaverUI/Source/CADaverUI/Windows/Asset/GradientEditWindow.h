@@ -1,7 +1,7 @@
 ﻿#pragma once
 
-#include "CADacomb/Math/Interpolation/Gradient.h"
 #include "CADacomb/Core/Util/GUID.h"
+#include "CADacomb/Math/Interpolation/Gradient.h"
 #include "Windows/Window.h"
 
 #include <cstddef>
@@ -9,7 +9,7 @@
 #include <string>
 
 // Interactive window for creating, inspecting, and editing GradientAsset scalar curves.
-class GradientEditWindow : public Window
+class GradientEditWindow final : public Window
 {
   public:
     GradientEditWindow();

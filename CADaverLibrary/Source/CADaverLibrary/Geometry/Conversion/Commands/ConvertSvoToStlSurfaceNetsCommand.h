@@ -9,7 +9,7 @@
 class Asset;
 
 // Command to convert a volumetric SVO asset to a SurfaceNets triangulation STL asset.
-class ConvertSvoToStlSurfaceNetsCommand : public Command
+class ConvertSvoToStlSurfaceNetsCommand final : public Command
 {
   public:
     ConvertSvoToStlSurfaceNetsCommand();

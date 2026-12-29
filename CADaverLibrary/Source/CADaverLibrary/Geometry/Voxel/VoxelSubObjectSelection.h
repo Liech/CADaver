@@ -10,7 +10,7 @@
 #include <string>
 
 // Subobject selection storing selected voxels in a sparse voxel octree for scalable selection up to high resolutions.
-class VoxelSubObjectSelection : public SubObjectSelection
+class VoxelSubObjectSelection final : public SubObjectSelection
 {
   public:
     VoxelSubObjectSelection();

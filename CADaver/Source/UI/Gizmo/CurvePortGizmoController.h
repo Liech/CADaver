@@ -12,7 +12,7 @@ class ProjectReadView;
 class UndoStack;
 
 // Pure 3D viewport gizmo for assets attached to a CurvePort, shown in Move mode with a draggable curve-slide handle and 3D tangent twist ring.
-class CurvePortGizmoController
+class CurvePortGizmoController final
 {
   public:
     CurvePortGizmoController();

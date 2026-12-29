@@ -1,10 +1,10 @@
 ﻿#pragma once
 
-#include "Workspace/Selection/Picking/AssetRayPicker.h"
 #include "Geometry/Triangulation/TriangulationRayPicker.h"
+#include "Workspace/Selection/Picking/AssetRayPicker.h"
 
 // Ray and frustum picker for CadAsset selecting B-Rep faces.
-class CadAssetRayPicker : public AssetRayPicker
+class CadAssetRayPicker final : public AssetRayPicker
 {
   public:
     CadAssetRayPicker();

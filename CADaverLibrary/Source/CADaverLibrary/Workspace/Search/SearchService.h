@@ -9,7 +9,7 @@
 class Searcher;
 
 // Coordinates modular search sources and executes aggregated queries.
-class SearchService
+class SearchService final
 {
   public:
     SearchService();

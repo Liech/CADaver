@@ -8,7 +8,7 @@
 
 class CurveSdfAsset;
 
-class CreateCurveSdfCommand : public Command
+class CreateCurveSdfCommand final : public Command
 {
   public:
     CreateCurveSdfCommand();

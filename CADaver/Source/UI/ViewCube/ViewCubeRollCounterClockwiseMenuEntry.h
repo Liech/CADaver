@@ -5,7 +5,7 @@
 class ViewController;
 
 // Menu leaf entry for rolling the camera 90 degrees counter-clockwise.
-class ViewCubeRollCounterClockwiseMenuEntry : public MenuEntry
+class ViewCubeRollCounterClockwiseMenuEntry final : public MenuEntry
 {
   public:
     ViewCubeRollCounterClockwiseMenuEntry(ViewController& viewController, GatedDatabase& gatedDatabase, UndoStack& undoStack, Windows& windows);

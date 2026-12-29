@@ -6,7 +6,7 @@
 #include <string>
 
 // Dialog window for configuring a JointAsset (preset, swing type, enabled state).
-class JointEditWindow : public Window
+class JointEditWindow final : public Window
 {
   public:
     JointEditWindow();

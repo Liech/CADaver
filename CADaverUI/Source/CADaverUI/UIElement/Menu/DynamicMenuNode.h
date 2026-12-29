@@ -7,7 +7,7 @@
 class MenuEntry;
 
 // Represents a node in the hierarchical main menu tree structure.
-class DynamicMenuNode
+class DynamicMenuNode final
 {
   public:
     explicit DynamicMenuNode(const std::string& name);

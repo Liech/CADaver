@@ -3,7 +3,7 @@
 #include "CADacomb/Scene/SceneGraph/Port/Port.h"
 
 // Female zero-dimensional BoxRegion port accepting a single Link connection from a BoxRegionAsset.
-class BoxRegionTargetPort : public CADacomb::SceneGraph::Port
+class BoxRegionTargetPort final : public CADacomb::SceneGraph::Port
 {
   public:
     BoxRegionTargetPort();

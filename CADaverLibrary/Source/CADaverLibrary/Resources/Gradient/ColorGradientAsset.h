@@ -6,7 +6,7 @@
 #include <string>
 
 // Headless asset wrapping a CADacomb::Interpolation::ColorGradient color ramp.
-class ColorGradientAsset : public Asset
+class ColorGradientAsset final : public Asset
 {
   public:
     ColorGradientAsset();

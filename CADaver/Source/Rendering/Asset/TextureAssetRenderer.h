@@ -26,7 +26,7 @@ class TextureAsset;
 class TextureResource;
 
 // Renders TextureAsset instances as double-sided textured quads in 3D space.
-class TextureAssetRenderer : public AssetRenderer
+class TextureAssetRenderer final : public AssetRenderer
 {
   public:
     TextureAssetRenderer();

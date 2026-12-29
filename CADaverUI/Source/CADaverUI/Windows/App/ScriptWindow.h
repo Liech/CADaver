@@ -8,7 +8,7 @@
 #include <string>
 
 // UI window providing a multi-language script editor and runner for commands.
-class ScriptWindow : public Window
+class ScriptWindow final : public Window
 {
   public:
     ScriptWindow();

@@ -23,7 +23,7 @@ class CurveAsset;
 class Renderer;
 
 // Renders CurveAsset 3D curves and wires using screen-space thickness outline quads.
-class CurveAssetRenderer : public AssetRenderer
+class CurveAssetRenderer final : public AssetRenderer
 {
   public:
     CurveAssetRenderer();

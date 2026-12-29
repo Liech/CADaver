@@ -3,7 +3,7 @@
 #include "Workspace/Search/Concept/Concept.h"
 
 // Concept explaining the STEP (ISO 10303) CAD file format and B-Rep modeling.
-class StepFileConcept : public Concept
+class StepFileConcept final : public Concept
 {
   public:
     StepFileConcept();

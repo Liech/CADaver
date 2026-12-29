@@ -9,7 +9,7 @@ class Database;
 class Project;
 
 // Serializes and deserializes full project state to and from a ZipResourceStore archive.
-class ProjectArchive
+class ProjectArchive final
 {
   public:
     ProjectArchive();

@@ -7,7 +7,7 @@
 #include <vector>
 
 // UI window presenting architectural, volumetric, and file format concepts.
-class ConceptsInfoWindow : public Window
+class ConceptsInfoWindow final : public Window
 {
   public:
     ConceptsInfoWindow();

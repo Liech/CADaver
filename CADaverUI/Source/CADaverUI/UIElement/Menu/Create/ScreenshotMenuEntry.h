@@ -3,7 +3,7 @@
 #include "UIElement/Menu/MenuEntry.h"
 
 // Menu leaf entry that captures the current viewport as a TextureAsset.
-class ScreenshotMenuEntry : public MenuEntry
+class ScreenshotMenuEntry final : public MenuEntry
 {
   public:
     ScreenshotMenuEntry(GatedDatabase& gatedDatabase, UndoStack& undoStack, Windows& windows);

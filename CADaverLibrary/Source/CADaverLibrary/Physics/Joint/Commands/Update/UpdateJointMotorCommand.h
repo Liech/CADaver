@@ -8,7 +8,7 @@
 #include <string>
 
 // Updates axis and motor parameters of a JointMotorResource.
-class UpdateJointMotorCommand : public Command
+class UpdateJointMotorCommand final : public Command
 {
   public:
     UpdateJointMotorCommand();

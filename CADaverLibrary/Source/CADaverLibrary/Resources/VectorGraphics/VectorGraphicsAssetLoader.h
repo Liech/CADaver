@@ -3,7 +3,7 @@
 #include "Core/IO/AssetLoader.h"
 
 // Loads SVG vector graphics assets from file paths, strings, or binary memory buffers.
-class VectorGraphicsAssetLoader : public AssetLoader
+class VectorGraphicsAssetLoader final : public AssetLoader
 {
   public:
     VectorGraphicsAssetLoader();

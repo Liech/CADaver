@@ -1,7 +1,7 @@
 ﻿#pragma once
 
-#include "CADacomb/Geometry/SDF/Sdf.h"
 #include "CADacomb/Core/Util/GUID.h"
+#include "CADacomb/Geometry/SDF/Sdf.h"
 #include "Component/AssetComboBox.h"
 #include "Windows/Window.h"
 
@@ -9,7 +9,7 @@
 #include <vector>
 
 // Live inspector and editor window for modifying an SdfAsset's formula and AABB bounds.
-class SdfEditWindow : public Window
+class SdfEditWindow final : public Window
 {
   public:
     SdfEditWindow();

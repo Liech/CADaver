@@ -10,7 +10,7 @@
 class Asset;
 
 // Command to simplify a triangulation mesh asset by percentage or target triangle count.
-class SimplifyMeshCommand : public Command
+class SimplifyMeshCommand final : public Command
 {
   public:
     SimplifyMeshCommand();

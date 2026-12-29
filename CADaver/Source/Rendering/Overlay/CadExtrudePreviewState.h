@@ -6,7 +6,7 @@
 #include <set>
 
 // Shared live-preview state between CadExtrudeGizmoController (UI) and CadExtrudePreviewRenderer (3D rendering).
-class CadExtrudePreviewState
+class CadExtrudePreviewState final
 {
   public:
     CadExtrudePreviewState();

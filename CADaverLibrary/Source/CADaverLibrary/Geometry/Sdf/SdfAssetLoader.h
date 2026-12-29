@@ -3,7 +3,7 @@
 #include "Core/IO/AssetLoader.h"
 
 // Loads versioned JSON SDF files or byte streams into an SdfAsset.
-class SdfAssetLoader : public AssetLoader
+class SdfAssetLoader final : public AssetLoader
 {
   public:
     SdfAssetLoader();

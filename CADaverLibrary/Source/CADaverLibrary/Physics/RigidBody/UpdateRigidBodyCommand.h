@@ -4,7 +4,7 @@
 #include "Core/Execution/Command.h"
 
 // Command to update properties of a RigidBodyAsset.
-class UpdateRigidBodyCommand : public Command
+class UpdateRigidBodyCommand final : public Command
 {
   public:
     UpdateRigidBodyCommand();

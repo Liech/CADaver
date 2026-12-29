@@ -3,7 +3,7 @@
 #include "Workspace/Search/Concept/Concept.h"
 
 // Concept explaining the Command pattern, headless execution, and transactionality.
-class CommandConcept : public Concept
+class CommandConcept final : public Concept
 {
   public:
     CommandConcept();

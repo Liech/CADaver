@@ -10,7 +10,7 @@ namespace Vulcant::Toolkit
 }
 
 // Interactive ViewCube, 90 degree rotation controls, and Home button for viewport navigation.
-class ViewCubeWidget
+class ViewCubeWidget final
 {
   public:
     ViewCubeWidget();

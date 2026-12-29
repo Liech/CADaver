@@ -12,7 +12,7 @@ namespace CADacomb::SceneGraph
 }
 
 // Command to set the visibility state of an asset and optionally its attached subtree.
-class SetAssetVisibilityCommand : public Command
+class SetAssetVisibilityCommand final : public Command
 {
   public:
     SetAssetVisibilityCommand();

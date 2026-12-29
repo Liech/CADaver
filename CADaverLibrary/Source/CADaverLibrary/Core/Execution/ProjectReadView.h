@@ -13,7 +13,7 @@ class LockedAssetMetadata;
 class Project;
 
 // Scoped read-only view exposing GatedDatabase directly to UI and renderers while enforcing per-asset async write locks.
-class ProjectReadView
+class ProjectReadView final
 {
   public:
     ProjectReadView(const Project&                                       project,

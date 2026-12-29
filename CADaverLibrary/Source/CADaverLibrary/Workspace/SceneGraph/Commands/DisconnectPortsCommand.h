@@ -5,7 +5,7 @@
 #include "Core/Execution/Command.h"
 
 // Command to disconnect an existing PortConnection in the SceneGraph.
-class DisconnectPortsCommand : public Command
+class DisconnectPortsCommand final : public Command
 {
   public:
     DisconnectPortsCommand();

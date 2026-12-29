@@ -11,7 +11,7 @@
 class TriangulationAsset;
 
 // Generates a parametric torus triangulation asset.
-class GenerateTorusCommand : public Command
+class GenerateTorusCommand final : public Command
 {
   public:
     GenerateTorusCommand();

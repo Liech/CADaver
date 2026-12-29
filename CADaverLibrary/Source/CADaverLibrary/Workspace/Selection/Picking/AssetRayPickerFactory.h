@@ -8,7 +8,7 @@
 class AssetRayPicker;
 
 // Factory for creating type-specific AssetRayPicker instances.
-class AssetRayPickerFactory
+class AssetRayPickerFactory final
 {
   public:
     AssetRayPickerFactory();

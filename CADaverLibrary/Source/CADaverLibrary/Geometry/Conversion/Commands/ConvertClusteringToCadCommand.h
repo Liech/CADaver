@@ -11,7 +11,7 @@
 class CadAsset;
 
 // Converts a TriangulationAsset's FaceValuesComponent clustering into a CadAsset.
-class ConvertClusteringToCadCommand : public Command
+class ConvertClusteringToCadCommand final : public Command
 {
   public:
     ConvertClusteringToCadCommand();

@@ -6,7 +6,7 @@
 #include <string>
 
 // Window for configuring a SoftBodyResource in the project.
-class SoftBodyEditWindow : public Window
+class SoftBodyEditWindow final : public Window
 {
   public:
     SoftBodyEditWindow();

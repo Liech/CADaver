@@ -5,7 +5,7 @@
 class ViewController;
 
 // Menu leaf entry for rotating the camera 90 degrees left.
-class ViewCubeRotateLeftMenuEntry : public MenuEntry
+class ViewCubeRotateLeftMenuEntry final : public MenuEntry
 {
   public:
     ViewCubeRotateLeftMenuEntry(ViewController& viewController, GatedDatabase& gatedDatabase, UndoStack& undoStack, Windows& windows);

@@ -1,7 +1,7 @@
 ﻿#pragma once
 
-#include "CADacomb/Math/Interpolation/ColorGradient.h"
 #include "CADacomb/Core/Util/GUID.h"
+#include "CADacomb/Math/Interpolation/ColorGradient.h"
 #include "Windows/Window.h"
 
 #include <cstddef>
@@ -9,7 +9,7 @@
 #include <string>
 
 // Interactive window for creating, inspecting, and editing ColorGradientAsset color ramps.
-class ColorGradientEditWindow : public Window
+class ColorGradientEditWindow final : public Window
 {
   public:
     ColorGradientEditWindow();

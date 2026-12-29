@@ -3,7 +3,7 @@
 #include "Windows/ProjectExplorer/Cards/AssetCard.h"
 
 // Specialized AssetCard for VectorGraphics assets.
-class VectorGraphicsAssetCard : public AssetCard
+class VectorGraphicsAssetCard final : public AssetCard
 {
   public:
     VectorGraphicsAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase);

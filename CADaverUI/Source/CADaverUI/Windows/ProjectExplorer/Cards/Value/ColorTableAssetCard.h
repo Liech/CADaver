@@ -3,7 +3,7 @@
 #include "Windows/ProjectExplorer/Cards/AssetCard.h"
 
 // AssetCard displaying a swatch preview for a ColorTableResource.
-class ColorTableAssetCard : public AssetCard
+class ColorTableAssetCard final : public AssetCard
 {
   public:
     ColorTableAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase);

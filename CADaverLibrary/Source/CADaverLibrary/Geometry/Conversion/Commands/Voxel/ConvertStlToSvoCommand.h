@@ -9,7 +9,7 @@
 class Asset;
 
 // Command to convert a triangulation STL asset to a volumetric SVO asset.
-class ConvertStlToSvoCommand : public Command
+class ConvertStlToSvoCommand final : public Command
 {
   public:
     ConvertStlToSvoCommand();

@@ -11,7 +11,7 @@
 class JointAsset;
 
 // Creates a new JointAsset in the project.
-class CreateJointCommand : public Command
+class CreateJointCommand final : public Command
 {
   public:
     CreateJointCommand();

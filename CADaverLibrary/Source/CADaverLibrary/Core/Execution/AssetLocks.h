@@ -11,7 +11,7 @@
 class Project;
 
 // Tracks active SharedRead and ExclusiveWrite per-asset async locks for GatedDatabase.
-class AssetLocks
+class AssetLocks final
 {
   public:
     AssetLocks();

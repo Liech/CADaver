@@ -9,7 +9,7 @@
 class Asset;
 
 // Command to clear all assets from the project.
-class ClearProjectCommand : public Command
+class ClearProjectCommand final : public Command
 {
   public:
     ClearProjectCommand();

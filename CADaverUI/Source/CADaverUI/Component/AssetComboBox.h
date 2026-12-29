@@ -9,7 +9,7 @@ class GatedDatabase;
 class ProjectReadView;
 
 // Combo box component for selecting an asset from the project, optionally filtered by one or more types.
-class AssetComboBox
+class AssetComboBox final
 {
   public:
     AssetComboBox();

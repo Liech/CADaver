@@ -10,7 +10,7 @@
 class AssetLoader;
 
 // Factory creating AssetLoader instances by asset type or file extension.
-class AssetLoaderFactory
+class AssetLoaderFactory final
 {
   public:
     AssetLoaderFactory();

@@ -23,7 +23,7 @@ class NodeAsset;
 class Renderer;
 
 // Renders a minimal 3D origin axis cross and diamond for NodeAsset using outline quads.
-class NodeAssetRenderer : public AssetRenderer
+class NodeAssetRenderer final : public AssetRenderer
 {
   public:
     NodeAssetRenderer();

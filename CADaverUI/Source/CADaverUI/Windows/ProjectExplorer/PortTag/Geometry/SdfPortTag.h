@@ -5,7 +5,7 @@
 #include <memory>
 
 // PortTag specialization for Sdf attach ports used to compose child SdfAssets into a parent SdfAsset via CSG.
-class SdfPortTag : public PortTag
+class SdfPortTag final : public PortTag
 {
   public:
     explicit SdfPortTag(const std::shared_ptr<CADacomb::SceneGraph::Port>& port, GatedDatabase& gatedDatabase, const ProjectReadView& readView);

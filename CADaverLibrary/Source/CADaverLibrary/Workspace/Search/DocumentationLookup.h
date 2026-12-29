@@ -5,7 +5,7 @@
 class Project;
 
 // Retrieves full documentation text for commands, concepts, assets, and notes directly from a Project.
-class DocumentationLookup
+class DocumentationLookup final
 {
   public:
     DocumentationLookup();

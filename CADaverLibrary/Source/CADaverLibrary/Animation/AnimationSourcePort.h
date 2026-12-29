@@ -3,7 +3,7 @@
 #include "CADacomb/Scene/SceneGraph/Port/Port.h"
 
 // Male zero-dimensional Animation port providing unlimited Link connections from an AnimationResource.
-class AnimationSourcePort : public CADacomb::SceneGraph::Port
+class AnimationSourcePort final : public CADacomb::SceneGraph::Port
 {
   public:
     AnimationSourcePort();

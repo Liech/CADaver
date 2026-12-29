@@ -3,7 +3,7 @@
 #include "Workspace/Selection/Picking/AssetRayPicker.h"
 
 // Ray picker for NodeAsset intersecting a small spherical handle around its origin.
-class NodeAssetRayPicker : public AssetRayPicker
+class NodeAssetRayPicker final : public AssetRayPicker
 {
   public:
     NodeAssetRayPicker();

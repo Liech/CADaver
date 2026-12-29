@@ -9,7 +9,7 @@
 class SubObjectSelection;
 
 // Result of a 3D viewport pick query against project assets.
-class PickResult
+class PickResult final
 {
   public:
     PickResult();

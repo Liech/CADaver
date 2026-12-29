@@ -5,7 +5,7 @@
 #include <memory>
 
 // PortTag specialization for Number link ports with context menu actions to create and link ConstantNumber or TimeNumber assets.
-class NumberPortTag : public PortTag
+class NumberPortTag final : public PortTag
 {
   public:
     explicit NumberPortTag(const std::shared_ptr<CADacomb::SceneGraph::Port>& port, GatedDatabase& gatedDatabase, const ProjectReadView& readView);

@@ -16,7 +16,7 @@ class GatedDatabase;
 class Windows;
 
 // Renders port pills and modular tooltip parts while managing all internal layout factors and cursor positioning.
-class PortPillRenderer
+class PortPillRenderer final
 {
   public:
     PortPillRenderer(ImDrawList* draw, const ImVec2& startPos);

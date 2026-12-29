@@ -11,7 +11,7 @@ namespace CADacomb
 }
 
 // Represents a 3D sub-frustum defined by a view-projection matrix and an NDC screen rectangle.
-class SelectionFrustum
+class SelectionFrustum final
 {
   public:
     SelectionFrustum();

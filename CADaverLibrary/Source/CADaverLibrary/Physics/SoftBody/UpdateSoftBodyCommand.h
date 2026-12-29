@@ -5,7 +5,7 @@
 #include "Core/Execution/Command.h"
 
 // Command to update properties of an existing SoftBodyResource.
-class UpdateSoftBodyCommand : public Command
+class UpdateSoftBodyCommand final : public Command
 {
   public:
     UpdateSoftBodyCommand();

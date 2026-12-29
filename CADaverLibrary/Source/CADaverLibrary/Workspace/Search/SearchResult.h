@@ -4,7 +4,7 @@
 #include <string>
 
 // Holds data and activation callback for an individual search result item.
-class SearchResult
+class SearchResult final
 {
   public:
     SearchResult();

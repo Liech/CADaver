@@ -33,7 +33,7 @@ namespace Vulcant
 }
 
 // Coordinates rendering pipelines, offscreen target images, scene data, and ImGui UI rendering.
-class Renderer
+class Renderer final
 {
   public:
     Renderer(Vulcant::VulcantDevice& device, Vulcant::VulcantWindow& window, const glm::ivec2& resolution);

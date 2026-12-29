@@ -3,7 +3,7 @@
 #include "CADacomb/Scene/SceneGraph/Port/Port.h"
 
 // Male zero-dimensional Text port providing unlimited Link connections from a TextNoteAsset.
-class TextSourcePort : public CADacomb::SceneGraph::Port
+class TextSourcePort final : public CADacomb::SceneGraph::Port
 {
   public:
     TextSourcePort();

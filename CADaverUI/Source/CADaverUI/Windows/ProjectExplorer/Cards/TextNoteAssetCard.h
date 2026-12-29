@@ -3,7 +3,7 @@
 #include "Windows/ProjectExplorer/Cards/AssetCard.h"
 
 // Specialized AssetCard providing the Edit Note menu item for TextNote assets.
-class TextNoteAssetCard : public AssetCard
+class TextNoteAssetCard final : public AssetCard
 {
   public:
     TextNoteAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase);

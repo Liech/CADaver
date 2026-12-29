@@ -5,7 +5,7 @@
 #include <string>
 
 // Link-only asset storing a constant scalar number exposed via a NumberSourcePort.
-class ConstantNumberAsset : public Asset
+class ConstantNumberAsset final : public Asset
 {
   public:
     ConstantNumberAsset();

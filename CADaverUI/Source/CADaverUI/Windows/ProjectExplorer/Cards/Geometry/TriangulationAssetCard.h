@@ -3,7 +3,7 @@
 #include "Windows/ProjectExplorer/Cards/AssetCard.h"
 
 // Specialized AssetCard providing Triangulation save, mesh simplification, and converter menu items.
-class TriangulationAssetCard : public AssetCard
+class TriangulationAssetCard final : public AssetCard
 {
   public:
     TriangulationAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase);

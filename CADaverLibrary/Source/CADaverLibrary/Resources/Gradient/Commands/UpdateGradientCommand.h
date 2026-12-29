@@ -7,7 +7,7 @@
 #include <string>
 
 // Command to update the stops and interpolation curve of a GradientAsset.
-class UpdateGradientCommand : public Command
+class UpdateGradientCommand final : public Command
 {
   public:
     UpdateGradientCommand();

@@ -26,7 +26,7 @@ class ProjectReadView;
 class Renderer;
 
 // Renders a real-time 3D mesh and wireframe preview for interactive CAD face extrusion.
-class CadExtrudePreviewRenderer
+class CadExtrudePreviewRenderer final
 {
   public:
     CadExtrudePreviewRenderer();

@@ -6,7 +6,7 @@ class GatedDatabase;
 class Windows;
 
 // Context menu for CAD assets providing STEP save and conversion operations.
-class CadAssetContextMenu : public AssetContextMenu
+class CadAssetContextMenu final : public AssetContextMenu
 {
   public:
     CadAssetContextMenu();

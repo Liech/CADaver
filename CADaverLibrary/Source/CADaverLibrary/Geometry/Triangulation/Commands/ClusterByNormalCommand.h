@@ -10,7 +10,7 @@
 class FaceValuesResource;
 
 // Clusters triangulation faces by normal angle threshold and links a FaceValuesResource.
-class ClusterByNormalCommand : public Command
+class ClusterByNormalCommand final : public Command
 {
   public:
     ClusterByNormalCommand();

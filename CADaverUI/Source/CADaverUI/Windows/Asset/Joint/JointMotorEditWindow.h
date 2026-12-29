@@ -6,7 +6,7 @@
 #include <string>
 
 // Dialog window for configuring a JointMotorResource (axis, mode, target, PD gains, max force).
-class JointMotorEditWindow : public Window
+class JointMotorEditWindow final : public Window
 {
   public:
     JointMotorEditWindow();

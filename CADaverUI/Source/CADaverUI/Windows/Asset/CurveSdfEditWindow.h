@@ -8,7 +8,7 @@
 #include <string>
 #include <vector>
 
-class CurveSdfEditWindow : public Window
+class CurveSdfEditWindow final : public Window
 {
   public:
     CurveSdfEditWindow();

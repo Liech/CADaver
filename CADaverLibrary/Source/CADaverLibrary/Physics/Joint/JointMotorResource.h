@@ -9,7 +9,7 @@
 #include <vector>
 
 // Headless resource defining a per-axis actuator motor for a linked JointAsset.
-class JointMotorResource : public Asset
+class JointMotorResource final : public Asset
 {
   public:
     JointMotorResource();

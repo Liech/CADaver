@@ -5,7 +5,7 @@
 #include <string>
 
 // Dialog window for loading a CAD (STEP), mesh (STL), or voxel (SVO) file into the project.
-class LoadAssetWindow : public Window
+class LoadAssetWindow final : public Window
 {
   public:
     LoadAssetWindow();

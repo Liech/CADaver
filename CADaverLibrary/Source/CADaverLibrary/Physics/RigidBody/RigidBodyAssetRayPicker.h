@@ -3,7 +3,7 @@
 #include "Workspace/Selection/Picking/AssetRayPicker.h"
 
 // Ray picker for RigidBodyAsset intersecting a small spherical handle around its origin.
-class RigidBodyAssetRayPicker : public AssetRayPicker
+class RigidBodyAssetRayPicker final : public AssetRayPicker
 {
   public:
     RigidBodyAssetRayPicker();

@@ -3,7 +3,7 @@
 #include "Windows/ProjectExplorer/Cards/AssetCard.h"
 
 // AssetCard displaying friction and restitution for a CollisionShapeResource.
-class CollisionShapeAssetCard : public AssetCard
+class CollisionShapeAssetCard final : public AssetCard
 {
   public:
     CollisionShapeAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase);

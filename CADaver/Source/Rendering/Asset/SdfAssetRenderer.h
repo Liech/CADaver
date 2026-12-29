@@ -26,7 +26,7 @@ namespace Vulcant::Toolkit
 class Renderer;
 
 // Renders SdfAsset and CurveSdfAsset instances using GPU sphere-tracing via CADacomb::Render::SdfRaycastRenderer.
-class SdfAssetRenderer : public AssetRenderer
+class SdfAssetRenderer final : public AssetRenderer
 {
   public:
     SdfAssetRenderer();

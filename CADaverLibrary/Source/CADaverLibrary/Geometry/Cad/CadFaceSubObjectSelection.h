@@ -9,7 +9,7 @@
 #include <unordered_set>
 
 // Subobject selection storing selected B-Rep face indices for CAD assets.
-class CadFaceSubObjectSelection : public SubObjectSelection
+class CadFaceSubObjectSelection final : public SubObjectSelection
 {
   public:
     CadFaceSubObjectSelection();

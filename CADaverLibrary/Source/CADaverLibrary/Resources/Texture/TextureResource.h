@@ -8,7 +8,7 @@
 #include <vector>
 
 // Headless 2D texture resource without spatial Attach ports, linked to 3D assets via TextureSourcePort.
-class TextureResource : public Asset
+class TextureResource final : public Asset
 {
   public:
     TextureResource();

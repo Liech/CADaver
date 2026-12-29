@@ -7,7 +7,7 @@
 #include <string>
 
 // Non-modal window for clustering triangulation faces by normal angle threshold.
-class ClusterByNormalWindow : public Window
+class ClusterByNormalWindow final : public Window
 {
   public:
     ClusterByNormalWindow();

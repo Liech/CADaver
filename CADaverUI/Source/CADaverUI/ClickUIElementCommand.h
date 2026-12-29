@@ -5,7 +5,7 @@
 class UIElementFactory;
 
 // Command to trigger clicking on a registered UIElement or MenuEntry by its type, path, or label.
-class ClickUIElementCommand : public Command
+class ClickUIElementCommand final : public Command
 {
   public:
     explicit ClickUIElementCommand(UIElementFactory& factory);

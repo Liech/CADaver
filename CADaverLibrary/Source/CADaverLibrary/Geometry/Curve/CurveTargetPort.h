@@ -3,7 +3,7 @@
 #include "CADacomb/Scene/SceneGraph/Port/Port.h"
 
 // Male zero-dimensional Curve port consuming one or more curves via a Link connection.
-class CurveTargetPort : public CADacomb::SceneGraph::Port
+class CurveTargetPort final : public CADacomb::SceneGraph::Port
 {
   public:
     CurveTargetPort();

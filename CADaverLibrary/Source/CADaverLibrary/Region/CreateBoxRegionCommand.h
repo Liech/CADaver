@@ -10,7 +10,7 @@
 class BoxRegionAsset;
 
 // Command to create a new BoxRegionAsset in the project.
-class CreateBoxRegionCommand : public Command
+class CreateBoxRegionCommand final : public Command
 {
   public:
     CreateBoxRegionCommand();

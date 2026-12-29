@@ -3,7 +3,7 @@
 #include "UIElement/Menu/MenuEntry.h"
 
 // Menu leaf entry for opening the application about dialog.
-class AboutMenuEntry : public MenuEntry
+class AboutMenuEntry final : public MenuEntry
 {
   public:
     AboutMenuEntry(GatedDatabase& gatedDatabase, UndoStack& undoStack, Windows& windows);

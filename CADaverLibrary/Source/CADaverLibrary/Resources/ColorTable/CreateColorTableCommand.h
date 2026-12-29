@@ -11,7 +11,7 @@
 class ColorTableResource;
 
 // Command to create a new ColorTableResource in the project.
-class CreateColorTableCommand : public Command
+class CreateColorTableCommand final : public Command
 {
   public:
     CreateColorTableCommand();

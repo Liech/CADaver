@@ -10,7 +10,7 @@
 class TriangulationAsset;
 
 // Generates a parametric box triangulation asset.
-class GenerateBoxCommand : public Command
+class GenerateBoxCommand final : public Command
 {
   public:
     GenerateBoxCommand();

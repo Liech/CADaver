@@ -6,7 +6,7 @@
 #include <string>
 
 // Headless scene asset representing an orientable 3D box region (local AABB3 + SceneGraph world transform).
-class BoxRegionAsset : public Asset
+class BoxRegionAsset final : public Asset
 {
   public:
     BoxRegionAsset();

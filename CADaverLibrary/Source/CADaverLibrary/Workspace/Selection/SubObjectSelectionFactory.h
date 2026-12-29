@@ -6,7 +6,7 @@
 class SubObjectSelection;
 
 // Factory for deserializing SubObjectSelection instances from JSON.
-class SubObjectSelectionFactory
+class SubObjectSelectionFactory final
 {
   public:
     SubObjectSelectionFactory();

@@ -13,7 +13,7 @@ namespace Vulcant
 }
 
 // Manages the offscreen selection mask image and draws screen-space outlines for selected objects.
-class SelectionOutlineRenderer
+class SelectionOutlineRenderer final
 {
   public:
     SelectionOutlineRenderer(Vulcant::VulcantDevice& device);

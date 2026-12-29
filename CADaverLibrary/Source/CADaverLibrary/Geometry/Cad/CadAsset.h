@@ -16,7 +16,7 @@ namespace CADacomb::CAD
 }
 
 // Headless data asset representing CAD model geometry and its tessellated mesh.
-class CadAsset : public Asset
+class CadAsset final : public Asset
 {
   public:
     CadAsset();

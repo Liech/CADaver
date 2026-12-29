@@ -3,7 +3,7 @@
 #include "UIElement/Radio/RadioUIElement.h"
 
 // Radio button UI element for selecting geometry face culling mode (None, Front, Back).
-class CullModeRadioElement : public RadioUIElement
+class CullModeRadioElement final : public RadioUIElement
 {
   public:
     CullModeRadioElement(int targetMode, GatedDatabase& gatedDatabase, UndoStack& undoStack, Windows& windows);

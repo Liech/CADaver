@@ -9,7 +9,7 @@
 class FaceValuesResource;
 
 // Calculates connected components on a TriangulationAsset and links a FaceValuesResource.
-class CalculateConnectedComponentsCommand : public Command
+class CalculateConnectedComponentsCommand final : public Command
 {
   public:
     CalculateConnectedComponentsCommand();

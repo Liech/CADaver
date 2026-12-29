@@ -3,7 +3,7 @@
 #include "CADacomb/Scene/SceneGraph/Port/Port.h"
 
 // Male zero-dimensional ColorTable port providing Link connections from a ColorTableResource.
-class ColorTableSourcePort : public CADacomb::SceneGraph::Port
+class ColorTableSourcePort final : public CADacomb::SceneGraph::Port
 {
   public:
     ColorTableSourcePort();

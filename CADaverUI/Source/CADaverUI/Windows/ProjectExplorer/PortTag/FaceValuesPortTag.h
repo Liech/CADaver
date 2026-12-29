@@ -10,7 +10,7 @@ namespace CADacomb::SceneGraph
 }
 
 // PortTag specialization for FaceValues ports providing connected-component and normal-clustering actions.
-class FaceValuesPortTag : public PortTag
+class FaceValuesPortTag final : public PortTag
 {
   public:
     explicit FaceValuesPortTag(const std::shared_ptr<CADacomb::SceneGraph::Port>& port, GatedDatabase& gatedDatabase, const ProjectReadView& readView);

@@ -3,7 +3,7 @@
 #include "UIElement/Menu/MenuEntry.h"
 
 // Menu leaf entry for opening application preferences.
-class PreferencesMenuEntry : public MenuEntry
+class PreferencesMenuEntry final : public MenuEntry
 {
   public:
     PreferencesMenuEntry(GatedDatabase& gatedDatabase, UndoStack& undoStack, Windows& windows);

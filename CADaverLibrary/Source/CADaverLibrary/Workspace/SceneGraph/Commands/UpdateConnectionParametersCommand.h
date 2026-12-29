@@ -6,7 +6,7 @@
 #include <vector>
 
 // Command to update the parent and child parameters of an existing PortConnection.
-class UpdateConnectionParametersCommand : public Command
+class UpdateConnectionParametersCommand final : public Command
 {
   public:
     UpdateConnectionParametersCommand();

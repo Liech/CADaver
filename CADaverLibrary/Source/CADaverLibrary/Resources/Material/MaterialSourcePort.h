@@ -3,7 +3,7 @@
 #include "CADacomb/Scene/SceneGraph/Port/Port.h"
 
 // Male zero-dimensional Material port providing Link connections from a MaterialResource.
-class MaterialSourcePort : public CADacomb::SceneGraph::Port
+class MaterialSourcePort final : public CADacomb::SceneGraph::Port
 {
   public:
     MaterialSourcePort();

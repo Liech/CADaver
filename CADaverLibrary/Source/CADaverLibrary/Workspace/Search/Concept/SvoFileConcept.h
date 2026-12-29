@@ -3,7 +3,7 @@
 #include "Workspace/Search/Concept/Concept.h"
 
 // Concept explaining Sparse Voxel Octrees (SVO) and volumetric spatial hierarchies.
-class SvoFileConcept : public Concept
+class SvoFileConcept final : public Concept
 {
   public:
     SvoFileConcept();

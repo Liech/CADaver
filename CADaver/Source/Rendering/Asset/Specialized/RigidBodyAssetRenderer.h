@@ -23,7 +23,7 @@ class Renderer;
 class RigidBodyAsset;
 
 // Renders a 3D pivot axis cross and wireframe octahedron for RigidBodyAsset using outline quads.
-class RigidBodyAssetRenderer : public AssetRenderer
+class RigidBodyAssetRenderer final : public AssetRenderer
 {
   public:
     RigidBodyAssetRenderer();

@@ -3,7 +3,7 @@
 #include "UIElement/Menu/MenuEntry.h"
 
 // Menu leaf entry for quitting the application.
-class QuitMenuEntry : public MenuEntry
+class QuitMenuEntry final : public MenuEntry
 {
   public:
     QuitMenuEntry(GatedDatabase& gatedDatabase, UndoStack& undoStack, Windows& windows, bool& quitRequested);

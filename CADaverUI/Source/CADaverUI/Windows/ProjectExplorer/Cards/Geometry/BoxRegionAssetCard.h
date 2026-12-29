@@ -3,7 +3,7 @@
 #include "Windows/ProjectExplorer/Cards/AssetCard.h"
 
 // AssetCard displaying local box dimensions for a BoxRegionAsset.
-class BoxRegionAssetCard : public AssetCard
+class BoxRegionAssetCard final : public AssetCard
 {
   public:
     BoxRegionAssetCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase);

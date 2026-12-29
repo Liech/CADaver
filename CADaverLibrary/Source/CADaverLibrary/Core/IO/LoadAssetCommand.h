@@ -11,7 +11,7 @@
 class Asset;
 
 // Loads any supported asset (Cad, Triangulation, Voxel) into the project.
-class LoadAssetCommand : public Command
+class LoadAssetCommand final : public Command
 {
   public:
     LoadAssetCommand();

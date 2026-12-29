@@ -11,7 +11,7 @@
 #include <vector>
 
 // Ray and frustum picker for VoxelAsset1Bit and VoxelAsset8Bit.
-class VoxelAssetRayPicker : public AssetRayPicker
+class VoxelAssetRayPicker final : public AssetRayPicker
 {
   public:
     VoxelAssetRayPicker();

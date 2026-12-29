@@ -3,7 +3,7 @@
 #include "CADacomb/Scene/SceneGraph/Port/Port.h"
 
 // Male zero-dimensional SDF port mounting this SdfAsset as a CSG child of another SdfAsset via Attach connections.
-class SdfSourcePort : public CADacomb::SceneGraph::Port
+class SdfSourcePort final : public CADacomb::SceneGraph::Port
 {
   public:
     SdfSourcePort();

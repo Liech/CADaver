@@ -7,7 +7,7 @@
 #include <vector>
 
 // UI window presenting available windows from WindowFactory and their descriptions.
-class WindowsInfoWindow : public Window
+class WindowsInfoWindow final : public Window
 {
   public:
     WindowsInfoWindow();

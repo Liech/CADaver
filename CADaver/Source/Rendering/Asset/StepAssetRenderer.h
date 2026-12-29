@@ -34,7 +34,7 @@ class CadFaceSubObjectSelection;
 class Renderer;
 
 // Renders CadAsset surfaces and CAD segment edge outlines using custom Slang pipelines.
-class StepAssetRenderer : public AssetRenderer
+class StepAssetRenderer final : public AssetRenderer
 {
   public:
     StepAssetRenderer();

@@ -10,7 +10,7 @@ namespace CADacomb::SceneGraph
 }
 
 // PortTag specialization for JointLimit ports providing JointLimit creation action.
-class JointLimitPortTag : public PortTag
+class JointLimitPortTag final : public PortTag
 {
   public:
     explicit JointLimitPortTag(const std::shared_ptr<CADacomb::SceneGraph::Port>& port, GatedDatabase& gatedDatabase, const ProjectReadView& readView);

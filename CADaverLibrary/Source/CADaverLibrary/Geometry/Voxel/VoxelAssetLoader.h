@@ -3,7 +3,7 @@
 #include "Core/IO/AssetLoader.h"
 
 // Loads SVO voxel files or byte streams into a VoxelAsset.
-class VoxelAssetLoader : public AssetLoader
+class VoxelAssetLoader final : public AssetLoader
 {
   public:
     VoxelAssetLoader();

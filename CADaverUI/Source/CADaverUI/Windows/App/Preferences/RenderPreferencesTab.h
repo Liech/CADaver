@@ -3,7 +3,7 @@
 #include "Windows/App/Preferences/PreferenceTab.h"
 
 // Tab for configuring mesh display colors, wireframe overlay, and backface culling options.
-class RenderPreferencesTab : public PreferenceTab
+class RenderPreferencesTab final : public PreferenceTab
 {
   public:
     RenderPreferencesTab();

@@ -15,7 +15,7 @@ class UndoContainer;
 class GatedDatabase;
 
 // Manages undo and redo command history stacks with step and memory capacity limits.
-class UndoStack
+class UndoStack final
 {
   public:
     UndoStack(GatedDatabase& gatedDatabase);

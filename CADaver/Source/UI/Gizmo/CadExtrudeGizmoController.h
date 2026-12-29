@@ -11,7 +11,7 @@ class CadExtrudePreviewState;
 class FrameCommandQueue;
 
 // Drives a 1-axis ImGuizmo arrow handle and live preview for interactive CAD B-Rep face extrusion.
-class CadExtrudeGizmoController
+class CadExtrudeGizmoController final
 {
   public:
     CadExtrudeGizmoController();

@@ -9,7 +9,7 @@
 class Window;
 
 // Factory responsible for instantiating registered Window objects by type name.
-class WindowFactory
+class WindowFactory final
 {
   public:
     WindowFactory();

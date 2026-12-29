@@ -11,7 +11,7 @@
 class ConsoleStreamBuffer;
 
 // UI window displaying console output, logs, and error messages.
-class ConsoleWindow : public Window
+class ConsoleWindow final : public Window
 {
   public:
     ConsoleWindow(bool autoAttach = true);

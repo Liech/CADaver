@@ -3,7 +3,7 @@
 #include "CADacomb/Scene/SceneGraph/Port/Port.h"
 
 // Link-only Male source port on JointLimitResource providing per-axis hard/soft limit data to joints.
-class JointLimitSourcePort : public CADacomb::SceneGraph::Port
+class JointLimitSourcePort final : public CADacomb::SceneGraph::Port
 {
   public:
     JointLimitSourcePort();

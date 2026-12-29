@@ -3,7 +3,7 @@
 class CommandLineArgs;
 
 // Headless executor running the Model Context Protocol (MCP) server over standard input and output.
-class HeadlessMcpRunner
+class HeadlessMcpRunner final
 {
   public:
     HeadlessMcpRunner();

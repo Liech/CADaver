@@ -10,7 +10,7 @@
 #include <vector>
 
 // Headless selection storage managing selected asset or subasset entries and subobject details.
-class Selection
+class Selection final
 {
   public:
     Selection();

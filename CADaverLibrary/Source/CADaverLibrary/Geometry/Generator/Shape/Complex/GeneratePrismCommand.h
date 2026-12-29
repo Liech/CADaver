@@ -11,7 +11,7 @@
 class TriangulationAsset;
 
 // Generates a parametric prism triangulation asset.
-class GeneratePrismCommand : public Command
+class GeneratePrismCommand final : public Command
 {
   public:
     GeneratePrismCommand();

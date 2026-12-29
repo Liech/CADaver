@@ -1,9 +1,9 @@
 ﻿#pragma once
 
-#include "Workspace/Selection/SelectionEntry.h"
 #include "Workspace/Selection/Picking/AssetRayPickerFactory.h"
 #include "Workspace/Selection/Picking/RectSelectionContainment.h"
 #include "Workspace/Selection/Picking/RectSelectionVisibility.h"
+#include "Workspace/Selection/SelectionEntry.h"
 
 #include <vector>
 
@@ -18,7 +18,7 @@ class Project;
 class SelectionFrustum;
 
 // Performs CPU raycasting and frustum picking against project assets using coarse AABB culling and type-specific pickers.
-class AssetPicker
+class AssetPicker final
 {
   public:
     AssetPicker();

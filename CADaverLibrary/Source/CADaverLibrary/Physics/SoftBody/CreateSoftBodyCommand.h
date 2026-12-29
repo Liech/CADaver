@@ -10,7 +10,7 @@
 class SoftBodyResource;
 
 // Command to create a new SoftBodyResource and optionally link it 1:1 to a target geometry asset.
-class CreateSoftBodyCommand : public Command
+class CreateSoftBodyCommand final : public Command
 {
   public:
     CreateSoftBodyCommand();

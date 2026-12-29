@@ -11,7 +11,7 @@
 class TriangulationAsset;
 
 // Generates a parametric frustum triangulation asset.
-class GenerateFrustumCommand : public Command
+class GenerateFrustumCommand final : public Command
 {
   public:
     GenerateFrustumCommand();

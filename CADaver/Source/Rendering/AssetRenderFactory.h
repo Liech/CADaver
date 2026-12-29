@@ -8,7 +8,7 @@
 class AssetRenderer;
 
 // Factory responsible for instantiating concrete AssetRenderer objects.
-class AssetRenderFactory
+class AssetRenderFactory final
 {
   public:
     AssetRenderFactory();

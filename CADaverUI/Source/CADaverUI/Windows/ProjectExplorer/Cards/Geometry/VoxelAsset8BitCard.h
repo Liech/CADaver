@@ -3,7 +3,7 @@
 #include "Windows/ProjectExplorer/Cards/AssetCard.h"
 
 // Project explorer card for 8-bit indexed VoxelAsset8Bit.
-class VoxelAsset8BitCard : public AssetCard
+class VoxelAsset8BitCard final : public AssetCard
 {
   public:
     VoxelAsset8BitCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase);

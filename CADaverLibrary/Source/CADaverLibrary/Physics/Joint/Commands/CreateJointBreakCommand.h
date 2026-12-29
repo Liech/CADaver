@@ -10,7 +10,7 @@
 class JointBreakResource;
 
 // Creates a JointBreakResource and optionally links it to a target JointAsset.
-class CreateJointBreakCommand : public Command
+class CreateJointBreakCommand final : public Command
 {
   public:
     CreateJointBreakCommand();

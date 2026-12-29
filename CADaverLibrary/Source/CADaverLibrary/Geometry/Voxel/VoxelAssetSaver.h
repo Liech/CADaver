@@ -3,7 +3,7 @@
 #include "Core/IO/AssetSaver.h"
 
 // Saves a VoxelAsset to an SVO file or byte stream callback.
-class VoxelAssetSaver : public AssetSaver
+class VoxelAssetSaver final : public AssetSaver
 {
   public:
     VoxelAssetSaver();

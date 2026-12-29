@@ -3,7 +3,7 @@
 #include "UIElement/Menu/MenuEntry.h"
 
 // Menu leaf entry for opening the asset classes viewer.
-class AssetsInfoMenuEntry : public MenuEntry
+class AssetsInfoMenuEntry final : public MenuEntry
 {
   public:
     AssetsInfoMenuEntry(GatedDatabase& gatedDatabase, UndoStack& undoStack, Windows& windows);

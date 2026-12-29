@@ -23,7 +23,7 @@ class Renderer;
 class SplitCurveAsset;
 
 // Renders SplitCurveAsset sub-curves in alternating colors with split boundary tick marks.
-class SplitCurveAssetRenderer : public AssetRenderer
+class SplitCurveAssetRenderer final : public AssetRenderer
 {
   public:
     SplitCurveAssetRenderer();

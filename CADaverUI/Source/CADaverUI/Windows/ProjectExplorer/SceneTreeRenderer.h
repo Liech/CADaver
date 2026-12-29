@@ -19,7 +19,7 @@ class SceneGraphViewModel;
 class Windows;
 
 // Renders the SceneGraph forest (Scene hierarchy and Unattached nodes) using AssetCard widgets and flow-layout port tags.
-class SceneTreeRenderer
+class SceneTreeRenderer final
 {
   public:
     SceneTreeRenderer();

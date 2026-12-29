@@ -28,7 +28,7 @@ class JointAsset;
 class Renderer;
 
 // Renders a centered 3D wireframe glyph for a JointAsset that conveys preset, swing type, limits, motors, breakable, and enabled state.
-class JointAssetRenderer : public AssetRenderer
+class JointAssetRenderer final : public AssetRenderer
 {
   public:
     JointAssetRenderer();

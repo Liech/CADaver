@@ -1,6 +1,5 @@
 ﻿#pragma once
 
-
 #include <functional>
 #include <map>
 #include <memory>
@@ -14,7 +13,7 @@ class UndoStack;
 class Windows;
 
 // Factory registering and producing interactive UI elements and menu entries.
-class UIElementFactory
+class UIElementFactory final
 {
   public:
     UIElementFactory();

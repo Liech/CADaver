@@ -9,7 +9,7 @@
 class Asset;
 
 // Command to convert a CAD asset to a volumetric SVO asset via triangulation.
-class ConvertCadToSvoCommand : public Command
+class ConvertCadToSvoCommand final : public Command
 {
   public:
     ConvertCadToSvoCommand();

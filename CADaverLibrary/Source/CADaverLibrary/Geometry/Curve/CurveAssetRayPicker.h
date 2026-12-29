@@ -5,7 +5,7 @@
 #include <glm/glm.hpp>
 
 // Ray picker for CurveAsset using closest ray-to-polyline-segment distance against sampled curve points.
-class CurveAssetRayPicker : public AssetRayPicker
+class CurveAssetRayPicker final : public AssetRayPicker
 {
   public:
     CurveAssetRayPicker();

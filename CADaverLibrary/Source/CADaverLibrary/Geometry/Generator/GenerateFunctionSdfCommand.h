@@ -10,7 +10,7 @@
 class Asset;
 
 // Command to generate a headless SdfAsset from a Slang-dialect Formula.
-class GenerateFunctionSdfCommand : public Command
+class GenerateFunctionSdfCommand final : public Command
 {
   public:
     GenerateFunctionSdfCommand();

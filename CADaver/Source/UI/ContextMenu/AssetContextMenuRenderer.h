@@ -15,7 +15,7 @@ class SubObjectContextMenuFactory;
 class Windows;
 
 // Renders viewport asset context menus as named popups using AssetContextMenuFactory.
-class AssetContextMenuRenderer
+class AssetContextMenuRenderer final
 {
   public:
     AssetContextMenuRenderer();

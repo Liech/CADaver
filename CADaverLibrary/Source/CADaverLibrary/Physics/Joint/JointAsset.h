@@ -9,7 +9,7 @@
 #include <vector>
 
 // Spatial asset representing an articulated joint connected via Base ports (Attach or Link) with linkable limit, motor, and break resources.
-class JointAsset : public Asset
+class JointAsset final : public Asset
 {
   public:
     JointAsset();

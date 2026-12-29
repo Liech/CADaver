@@ -5,10 +5,16 @@
 #include <string>
 
 // Menu leaf entry under File/New for generating a base shape or opening the generator dialog.
-class BaseShapeMenuEntry : public MenuEntry
+class BaseShapeMenuEntry final : public MenuEntry
 {
   public:
-    BaseShapeMenuEntry(const std::string& shapeId, const std::string& typeName, const std::string& label, const std::string& menuPath, GatedDatabase& gatedDatabase, UndoStack& undoStack, Windows& windows);
+    BaseShapeMenuEntry(const std::string& shapeId,
+                       const std::string& typeName,
+                       const std::string& label,
+                       const std::string& menuPath,
+                       GatedDatabase&     gatedDatabase,
+                       UndoStack&         undoStack,
+                       Windows&           windows);
     virtual ~BaseShapeMenuEntry();
 
     virtual std::string getType() const override;

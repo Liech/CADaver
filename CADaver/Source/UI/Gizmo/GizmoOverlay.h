@@ -3,7 +3,7 @@
 #include "UI/Gizmo/GizmoMode.h"
 
 // Small viewport overlay window for choosing gizmo mode, space and pivot. Owns those settings.
-class GizmoOverlay
+class GizmoOverlay final
 {
   public:
     GizmoOverlay();

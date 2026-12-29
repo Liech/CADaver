@@ -7,7 +7,7 @@
 #include <vector>
 
 // UI window presenting project information, credits, and crawled third-party dependency licenses.
-class AboutWindow : public Window
+class AboutWindow final : public Window
 {
   public:
     AboutWindow();

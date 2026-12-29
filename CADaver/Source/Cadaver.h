@@ -21,7 +21,7 @@ class ViewController;
 class ViewportPickingController;
 
 // Main application class coordinating windowing, UI, renderer, project, and asset rendering.
-class Cadaver
+class Cadaver final
 {
   public:
     Cadaver(Vulcant::VulcantDevice& device, const glm::ivec2& resolution = glm::ivec2(1280, 720));

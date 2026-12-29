@@ -6,7 +6,7 @@
 #include <string>
 
 // Loads the full project state from a .zip.cadaver archive path or callback.
-class LoadProjectCommand : public Command
+class LoadProjectCommand final : public Command
 {
   public:
     LoadProjectCommand();

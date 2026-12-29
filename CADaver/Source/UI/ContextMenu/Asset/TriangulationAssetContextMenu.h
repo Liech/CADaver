@@ -6,7 +6,7 @@ class GatedDatabase;
 class Windows;
 
 // Context menu for triangulation assets providing STL save and conversion operations.
-class TriangulationAssetContextMenu : public AssetContextMenu
+class TriangulationAssetContextMenu final : public AssetContextMenu
 {
   public:
     TriangulationAssetContextMenu();

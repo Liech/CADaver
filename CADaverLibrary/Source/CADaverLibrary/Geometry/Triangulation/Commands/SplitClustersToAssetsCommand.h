@@ -11,7 +11,7 @@
 class TriangulationAsset;
 
 // Splits a TriangulationAsset's FaceValuesComponent clustering into separate TriangulationAssets.
-class SplitClustersToAssetsCommand : public Command
+class SplitClustersToAssetsCommand final : public Command
 {
   public:
     SplitClustersToAssetsCommand();

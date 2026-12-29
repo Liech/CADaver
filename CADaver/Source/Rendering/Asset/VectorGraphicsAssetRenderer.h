@@ -24,7 +24,7 @@ class Renderer;
 class VectorGraphicsAsset;
 
 // Renders VectorGraphicsAsset instances as rasterized double-sided quads in 3D space.
-class VectorGraphicsAssetRenderer : public AssetRenderer
+class VectorGraphicsAssetRenderer final : public AssetRenderer
 {
   public:
     VectorGraphicsAssetRenderer();

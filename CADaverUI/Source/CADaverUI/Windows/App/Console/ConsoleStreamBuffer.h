@@ -7,7 +7,7 @@
 #include <string>
 
 // Stream buffer teeing characters to the original stream buffer and dispatching complete lines.
-class ConsoleStreamBuffer : public std::streambuf
+class ConsoleStreamBuffer final : public std::streambuf
 {
   public:
     ConsoleStreamBuffer(std::ostream& targetStream, std::function<void(const std::string&)> onLine);

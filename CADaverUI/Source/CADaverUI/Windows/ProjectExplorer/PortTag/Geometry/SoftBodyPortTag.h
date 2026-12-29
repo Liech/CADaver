@@ -5,7 +5,7 @@
 #include <memory>
 
 // PortTag specialization for SoftBody link ports with context menu action to create and link a SoftBodyResource.
-class SoftBodyPortTag : public PortTag
+class SoftBodyPortTag final : public PortTag
 {
   public:
     explicit SoftBodyPortTag(const std::shared_ptr<CADacomb::SceneGraph::Port>& port, GatedDatabase& gatedDatabase, const ProjectReadView& readView);

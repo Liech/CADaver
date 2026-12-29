@@ -3,7 +3,7 @@
 #include "CADacomb/Scene/SceneGraph/Port/Port.h"
 
 // Female zero-dimensional Skinning port accepting a single 1:1 Link connection from a TriangulationSkinningResource.
-class SkinningTargetPort : public CADacomb::SceneGraph::Port
+class SkinningTargetPort final : public CADacomb::SceneGraph::Port
 {
   public:
     SkinningTargetPort();

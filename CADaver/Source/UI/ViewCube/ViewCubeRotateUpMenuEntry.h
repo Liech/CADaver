@@ -5,7 +5,7 @@
 class ViewController;
 
 // Menu leaf entry for rotating the camera 90 degrees upward.
-class ViewCubeRotateUpMenuEntry : public MenuEntry
+class ViewCubeRotateUpMenuEntry final : public MenuEntry
 {
   public:
     ViewCubeRotateUpMenuEntry(ViewController& viewController, GatedDatabase& gatedDatabase, UndoStack& undoStack, Windows& windows);

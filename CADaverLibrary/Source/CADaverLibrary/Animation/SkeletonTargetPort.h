@@ -3,7 +3,7 @@
 #include "CADacomb/Scene/SceneGraph/Port/Port.h"
 
 // Female zero-dimensional Skeleton port accepting a single Link connection from a SkeletonAsset.
-class SkeletonTargetPort : public CADacomb::SceneGraph::Port
+class SkeletonTargetPort final : public CADacomb::SceneGraph::Port
 {
   public:
     SkeletonTargetPort();

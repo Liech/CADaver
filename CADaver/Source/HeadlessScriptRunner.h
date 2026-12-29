@@ -5,7 +5,7 @@
 class CommandLineArgs;
 
 // Headless executor running Python or Lua scripts from command line arguments.
-class HeadlessScriptRunner
+class HeadlessScriptRunner final
 {
   public:
     HeadlessScriptRunner();

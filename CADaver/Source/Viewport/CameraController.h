@@ -20,7 +20,7 @@ class CameraPreferences;
 class GatedDatabase;
 
 // Manages viewport camera lifecycle, mode switching, input events, and scene framing.
-class CameraController
+class CameraController final
 {
   public:
     CameraController();

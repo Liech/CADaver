@@ -6,7 +6,7 @@
 class Windows;
 
 // Searcher querying window types and purpose descriptions from WindowFactory.
-class WindowSearcher : public Searcher
+class WindowSearcher final : public Searcher
 {
   public:
     explicit WindowSearcher(Windows& windows);

@@ -6,7 +6,7 @@
 #include <string>
 
 // Window for viewing, creating, and editing TextNoteAsset instances in the project.
-class TextNoteEditWindow : public Window
+class TextNoteEditWindow final : public Window
 {
   public:
     TextNoteEditWindow();

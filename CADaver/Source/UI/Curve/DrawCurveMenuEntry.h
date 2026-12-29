@@ -5,7 +5,7 @@
 class ViewportPickingController;
 
 // Menu entry for activating interactive 3D curve drawing in the viewport.
-class DrawCurveMenuEntry : public MenuEntry
+class DrawCurveMenuEntry final : public MenuEntry
 {
   public:
     DrawCurveMenuEntry(ViewportPickingController& pickingController, GatedDatabase& gatedDatabase, UndoStack& undoStack, Windows& windows);

@@ -13,7 +13,7 @@ namespace CADacomb::SceneGraph
 }
 
 // Command to connect a dragged SceneNode to a specific target port, resolving the compatible counterpart port and preserving world transform for Attach.
-class ConnectNodeToPortCommand : public Command
+class ConnectNodeToPortCommand final : public Command
 {
   public:
     ConnectNodeToPortCommand();

@@ -7,7 +7,7 @@
 #include <string>
 
 // Dialog window for simplifying a triangulation mesh asset by percentage or target triangle count.
-class SimplifyMeshWindow : public Window
+class SimplifyMeshWindow final : public Window
 {
   public:
     SimplifyMeshWindow();

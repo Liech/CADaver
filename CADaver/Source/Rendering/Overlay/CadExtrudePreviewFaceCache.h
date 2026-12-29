@@ -5,7 +5,7 @@
 #include <vector>
 
 // Cached local-space geometry for a single selected CAD B-Rep face used to generate fast extrusion previews.
-class CadExtrudePreviewFaceCache
+class CadExtrudePreviewFaceCache final
 {
   public:
     CadExtrudePreviewFaceCache();

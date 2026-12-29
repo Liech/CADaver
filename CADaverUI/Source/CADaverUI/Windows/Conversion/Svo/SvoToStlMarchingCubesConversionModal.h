@@ -7,7 +7,7 @@
 #include <string>
 
 // Dialog window for converting a volumetric SVO asset to a Marching Cubes triangulation STL asset.
-class SvoToStlMarchingCubesConversionModal : public Window
+class SvoToStlMarchingCubesConversionModal final : public Window
 {
   public:
     SvoToStlMarchingCubesConversionModal();

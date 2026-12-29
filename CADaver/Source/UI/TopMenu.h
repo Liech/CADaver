@@ -11,7 +11,7 @@ class UndoStack;
 class Windows;
 
 // Coordinates the main top menu bar by dynamically rendering MenuEntry hierarchies alongside the search bar.
-class TopMenu
+class TopMenu final
 {
   public:
     TopMenu();

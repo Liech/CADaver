@@ -9,7 +9,7 @@
 #include <string>
 
 // Headless data model managing mesh color, wireframe styling, and face culling preferences.
-class RenderPreferences
+class RenderPreferences final
 {
   public:
     RenderPreferences();

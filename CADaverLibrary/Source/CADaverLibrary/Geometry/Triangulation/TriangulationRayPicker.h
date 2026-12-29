@@ -23,7 +23,7 @@ class SelectionVisibilityBuffer;
 class SubObjectSelection;
 
 // Performs ray and frustum intersection queries against a CADacomb::Triangulation.
-class TriangulationRayPicker
+class TriangulationRayPicker final
 {
   public:
     TriangulationRayPicker();

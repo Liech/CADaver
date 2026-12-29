@@ -3,7 +3,7 @@
 #include "UIElement/Menu/MenuEntry.h"
 
 // Menu leaf entry for loading a full project state from a .zip.cadaver archive.
-class LoadProjectMenuEntry : public MenuEntry
+class LoadProjectMenuEntry final : public MenuEntry
 {
   public:
     LoadProjectMenuEntry(GatedDatabase& gatedDatabase, UndoStack& undoStack, Windows& windows);

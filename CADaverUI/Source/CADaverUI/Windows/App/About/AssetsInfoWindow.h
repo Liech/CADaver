@@ -7,7 +7,7 @@
 #include <vector>
 
 // UI window presenting all registered asset classes and their descriptions.
-class AssetsInfoWindow : public Window
+class AssetsInfoWindow final : public Window
 {
   public:
     AssetsInfoWindow();

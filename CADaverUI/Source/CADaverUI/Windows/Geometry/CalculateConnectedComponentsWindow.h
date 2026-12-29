@@ -9,7 +9,7 @@
 #include <string>
 
 // Non-modal window for calculating connected components on a Triangulation asset.
-class CalculateConnectedComponentsWindow : public Window
+class CalculateConnectedComponentsWindow final : public Window
 {
   public:
     CalculateConnectedComponentsWindow();

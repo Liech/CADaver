@@ -3,7 +3,7 @@
 #include "Core/IO/AssetLoader.h"
 
 // Loads an FBX source into a TriangulationAsset using CADacomb::IO::FbxReader.
-class FbxAssetLoader : public AssetLoader
+class FbxAssetLoader final : public AssetLoader
 {
   public:
     FbxAssetLoader();

@@ -6,7 +6,7 @@
 #include <string>
 
 // Dialog window for configuring a JointBreakResource (enabled, maxForce, maxTorque).
-class JointBreakEditWindow : public Window
+class JointBreakEditWindow final : public Window
 {
   public:
     JointBreakEditWindow();

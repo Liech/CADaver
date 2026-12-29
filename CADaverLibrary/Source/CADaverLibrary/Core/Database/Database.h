@@ -4,7 +4,7 @@
 #include "Physics/PhysicsSimulation.h"
 
 // Headless database holding project and physics simulation, guarded by GatedDatabase.
-class Database
+class Database final
 {
   public:
     Database();

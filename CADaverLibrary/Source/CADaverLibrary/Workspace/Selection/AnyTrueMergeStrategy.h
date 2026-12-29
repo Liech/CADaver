@@ -5,7 +5,7 @@
 #include <array>
 
 // Merge strategy for boolean SVOs returning true if any child node is true.
-class AnyTrueMergeStrategy : public CADacomb::MergeStrategy<bool>
+class AnyTrueMergeStrategy final : public CADacomb::MergeStrategy<bool>
 {
   public:
     AnyTrueMergeStrategy();

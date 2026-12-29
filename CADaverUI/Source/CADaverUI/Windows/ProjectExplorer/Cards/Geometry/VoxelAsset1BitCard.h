@@ -3,7 +3,7 @@
 #include "Windows/ProjectExplorer/Cards/AssetCard.h"
 
 // Project explorer card for 1-bit binary VoxelAsset1Bit.
-class VoxelAsset1BitCard : public AssetCard
+class VoxelAsset1BitCard final : public AssetCard
 {
   public:
     VoxelAsset1BitCard(const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase);

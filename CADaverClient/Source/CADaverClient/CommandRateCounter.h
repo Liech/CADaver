@@ -7,7 +7,7 @@
 class GatedDatabase;
 
 // Tracks the executed command rate (commands per second) on a GatedDatabase via its execution callback.
-class CommandRateCounter
+class CommandRateCounter final
 {
   public:
     CommandRateCounter();

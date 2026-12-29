@@ -7,7 +7,7 @@
 #include <string>
 
 // Updates force and torque break thresholds of a JointBreakResource.
-class UpdateJointBreakCommand : public Command
+class UpdateJointBreakCommand final : public Command
 {
   public:
     UpdateJointBreakCommand();

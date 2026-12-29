@@ -7,7 +7,7 @@
 #include <nlohmann/json.hpp>
 
 // Holds settings for GPU SVO raycasting.
-class SVOPreferences
+class SVOPreferences final
 {
   public:
     SVOPreferences();

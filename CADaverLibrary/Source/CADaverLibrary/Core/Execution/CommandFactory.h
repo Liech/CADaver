@@ -1,6 +1,5 @@
 ﻿#pragma once
 
-
 #include <functional>
 #include <memory>
 #include <string>
@@ -10,7 +9,7 @@
 class Command;
 
 // Factory responsible for instantiating registered Command objects by type name.
-class CommandFactory
+class CommandFactory final
 {
   public:
     CommandFactory();

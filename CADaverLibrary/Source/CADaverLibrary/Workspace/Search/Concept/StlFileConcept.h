@@ -3,7 +3,7 @@
 #include "Workspace/Search/Concept/Concept.h"
 
 // Concept explaining the Stereolithography (STL) triangle surface format.
-class StlFileConcept : public Concept
+class StlFileConcept final : public Concept
 {
   public:
     StlFileConcept();

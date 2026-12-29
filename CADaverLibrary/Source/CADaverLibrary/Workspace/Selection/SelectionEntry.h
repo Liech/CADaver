@@ -9,7 +9,7 @@
 class SubObjectSelection;
 
 // Represents a selected asset or subasset GUID and all subobject selections within it.
-class SelectionEntry
+class SelectionEntry final
 {
   public:
     SelectionEntry();

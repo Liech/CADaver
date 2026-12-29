@@ -7,7 +7,7 @@
 #include <cstddef>
 
 // Compact viewport overlay for selecting curve primitive type, work plane, and finishing/cancelling drawing.
-class CurveDrawOverlay
+class CurveDrawOverlay final
 {
   public:
     CurveDrawOverlay();

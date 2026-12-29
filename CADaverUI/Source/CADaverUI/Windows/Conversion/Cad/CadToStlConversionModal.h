@@ -7,7 +7,7 @@
 #include <string>
 
 // Dialog window for converting a CAD asset to an STL triangulation asset.
-class CadToStlConversionModal : public Window
+class CadToStlConversionModal final : public Window
 {
   public:
     CadToStlConversionModal();

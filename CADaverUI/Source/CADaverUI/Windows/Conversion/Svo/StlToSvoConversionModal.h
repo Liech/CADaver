@@ -8,7 +8,7 @@
 #include <string>
 
 // Dialog window for converting a triangulation STL asset to a volumetric SVO asset.
-class StlToSvoConversionModal : public Window
+class StlToSvoConversionModal final : public Window
 {
   public:
     StlToSvoConversionModal();

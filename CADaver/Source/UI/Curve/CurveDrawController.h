@@ -13,7 +13,7 @@ class FrameCommandQueue;
 class Workspace;
 
 // Interactive viewport controller for drawing 3D lines, polylines, rectangles, circles, and splines on work planes or CAD faces.
-class CurveDrawController
+class CurveDrawController final
 {
   public:
     CurveDrawController();

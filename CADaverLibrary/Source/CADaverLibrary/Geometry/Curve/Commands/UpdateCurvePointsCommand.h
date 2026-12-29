@@ -9,7 +9,7 @@
 class CurveAsset;
 
 // Mergeable command that updates the control points and flags of a CurveAsset with single-step drag undo.
-class UpdateCurvePointsCommand : public Command
+class UpdateCurvePointsCommand final : public Command
 {
   public:
     UpdateCurvePointsCommand();

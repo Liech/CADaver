@@ -16,7 +16,7 @@ namespace Polyglot
 class CadaverClient;
 
 // Bridges command enqueueing and read-only toAPI() access to Polyglot engines under a single 'cadaver' root object.
-class ScriptBridge
+class ScriptBridge final
 {
   public:
     ScriptBridge();

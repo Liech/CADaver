@@ -3,7 +3,7 @@
 #include "Workspace/Search/Concept/Concept.h"
 
 // Concept explaining Model Context Protocol (MCP) server modes, transports, and exposed tools.
-class McpConcept : public Concept
+class McpConcept final : public Concept
 {
   public:
     McpConcept();

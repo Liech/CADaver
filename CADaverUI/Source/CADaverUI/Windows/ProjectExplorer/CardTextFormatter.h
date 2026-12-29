@@ -4,7 +4,7 @@
 #include <string>
 
 // Stateless helper formatting compact counts and single-line text previews for Project Explorer cards.
-class CardTextFormatter
+class CardTextFormatter final
 {
   public:
     CardTextFormatter();

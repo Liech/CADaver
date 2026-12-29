@@ -9,7 +9,7 @@
 class GradientAsset;
 
 // Command to create a new GradientAsset in the project.
-class CreateGradientCommand : public Command
+class CreateGradientCommand final : public Command
 {
   public:
     CreateGradientCommand();

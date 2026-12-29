@@ -10,7 +10,7 @@
 class TriangulationAsset;
 
 // Generates a unit cube triangulation asset.
-class GenerateCubeCommand : public Command
+class GenerateCubeCommand final : public Command
 {
   public:
     GenerateCubeCommand();

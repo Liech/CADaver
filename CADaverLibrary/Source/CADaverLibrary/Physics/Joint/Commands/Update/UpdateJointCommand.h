@@ -8,7 +8,7 @@
 #include <string>
 
 // Updates preset, swingType, and enabled state of a JointAsset.
-class UpdateJointCommand : public Command
+class UpdateJointCommand final : public Command
 {
   public:
     UpdateJointCommand();

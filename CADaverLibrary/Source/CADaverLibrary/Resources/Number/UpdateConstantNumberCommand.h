@@ -4,7 +4,7 @@
 #include "Core/Execution/Command.h"
 
 // Command to update the scalar value of a ConstantNumberAsset.
-class UpdateConstantNumberCommand : public Command
+class UpdateConstantNumberCommand final : public Command
 {
   public:
     UpdateConstantNumberCommand();

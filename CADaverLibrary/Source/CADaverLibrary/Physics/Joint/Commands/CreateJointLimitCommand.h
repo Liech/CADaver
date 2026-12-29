@@ -12,7 +12,7 @@
 class JointLimitResource;
 
 // Creates a JointLimitResource and optionally links it to a target JointAsset.
-class CreateJointLimitCommand : public Command
+class CreateJointLimitCommand final : public Command
 {
   public:
     CreateJointLimitCommand();

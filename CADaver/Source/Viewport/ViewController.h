@@ -26,7 +26,7 @@ class ViewCubeWidget;
 class Windows;
 
 // Coordinates camera navigation, projection updates, user input events, and the ViewCube widget.
-class ViewController
+class ViewController final
 {
   public:
     ViewController();

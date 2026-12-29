@@ -5,7 +5,7 @@
 #include "Workspace/Search/Searcher.h"
 
 // Searcher querying conceptual documentation and file format specifications.
-class ConceptSearcher : public Searcher
+class ConceptSearcher final : public Searcher
 {
   public:
     ConceptSearcher();

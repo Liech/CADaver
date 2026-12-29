@@ -9,7 +9,7 @@
 #include <string>
 
 // Updates axis, hard/soft limits, and friction of a JointLimitResource.
-class UpdateJointLimitCommand : public Command
+class UpdateJointLimitCommand final : public Command
 {
   public:
     UpdateJointLimitCommand();

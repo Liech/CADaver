@@ -6,7 +6,7 @@
 #include <string>
 
 // Headless resource providing a reusable keyframe AnimationClip via AnimationSourcePort.
-class AnimationResource : public Asset
+class AnimationResource final : public Asset
 {
   public:
     AnimationResource();

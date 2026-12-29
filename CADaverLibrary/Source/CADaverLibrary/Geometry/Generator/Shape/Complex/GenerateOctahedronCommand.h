@@ -10,7 +10,7 @@
 class TriangulationAsset;
 
 // Generates a parametric octahedron triangulation asset.
-class GenerateOctahedronCommand : public Command
+class GenerateOctahedronCommand final : public Command
 {
   public:
     GenerateOctahedronCommand();

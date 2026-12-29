@@ -3,7 +3,7 @@
 #include "UIElement/Menu/MenuEntry.h"
 
 // Menu leaf entry for saving the full project state to a .zip.cadaver archive.
-class SaveProjectMenuEntry : public MenuEntry
+class SaveProjectMenuEntry final : public MenuEntry
 {
   public:
     SaveProjectMenuEntry(GatedDatabase& gatedDatabase, UndoStack& undoStack, Windows& windows);

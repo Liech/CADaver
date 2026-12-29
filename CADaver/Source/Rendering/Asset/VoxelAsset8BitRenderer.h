@@ -24,7 +24,7 @@ class Renderer;
 class VoxelAsset8Bit;
 
 // Renders 8-bit indexed VoxelAsset8Bit instances using GPU SVO raycasting with optional ColorTable palette.
-class VoxelAsset8BitRenderer : public AssetRenderer
+class VoxelAsset8BitRenderer final : public AssetRenderer
 {
   public:
     VoxelAsset8BitRenderer();

@@ -8,7 +8,7 @@
 class TimeNumberAsset;
 
 // Command to create a new TimeNumberAsset in the project.
-class CreateTimeNumberCommand : public Command
+class CreateTimeNumberCommand final : public Command
 {
   public:
     CreateTimeNumberCommand();

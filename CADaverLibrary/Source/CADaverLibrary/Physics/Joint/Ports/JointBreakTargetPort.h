@@ -3,7 +3,7 @@
 #include "CADacomb/Scene/SceneGraph/Port/Port.h"
 
 // Link-only Female target port on JointAsset accepting a JointBreakResource link.
-class JointBreakTargetPort : public CADacomb::SceneGraph::Port
+class JointBreakTargetPort final : public CADacomb::SceneGraph::Port
 {
   public:
     JointBreakTargetPort();

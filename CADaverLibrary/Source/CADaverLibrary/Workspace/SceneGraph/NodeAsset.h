@@ -3,7 +3,7 @@
 #include "Core/Database/Asset.h"
 
 // Empty spatial transform node providing an Origin and Children BasePort for grouping and anchoring.
-class NodeAsset : public Asset
+class NodeAsset final : public Asset
 {
   public:
     NodeAsset();

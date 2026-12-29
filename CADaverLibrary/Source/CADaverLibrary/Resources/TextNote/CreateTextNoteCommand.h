@@ -9,7 +9,7 @@
 class TextNoteAsset;
 
 // Command to create a new TextNoteAsset in the project, optionally attached to a parent node.
-class CreateTextNoteCommand : public Command
+class CreateTextNoteCommand final : public Command
 {
   public:
     CreateTextNoteCommand();

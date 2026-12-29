@@ -6,7 +6,7 @@
 #include <cstddef>
 #include <string>
 
-class UpdateCurveSdfCommand : public Command
+class UpdateCurveSdfCommand final : public Command
 {
   public:
     UpdateCurveSdfCommand();

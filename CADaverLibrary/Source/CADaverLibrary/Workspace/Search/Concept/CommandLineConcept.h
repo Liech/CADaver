@@ -3,7 +3,7 @@
 #include "Workspace/Search/Concept/Concept.h"
 
 // Concept documenting command line arguments for scripting, headless execution, and MCP server startup.
-class CommandLineConcept : public Concept
+class CommandLineConcept final : public Concept
 {
   public:
     CommandLineConcept();

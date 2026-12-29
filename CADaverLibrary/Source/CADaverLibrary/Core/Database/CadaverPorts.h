@@ -4,7 +4,7 @@
 #include "CADacomb/Scene/SceneGraph/Port/PortFactory.h"
 
 // Configures CADacomb PortFactory and PortColorRegistry with CADaver-specific ports and Blender-standard colors.
-class CadaverPorts
+class CadaverPorts final
 {
   public:
     CadaverPorts();
