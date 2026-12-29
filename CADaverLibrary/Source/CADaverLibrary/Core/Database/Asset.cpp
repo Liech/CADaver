@@ -117,7 +117,26 @@ Polyglot::Node Asset::toAPI() const
           {
               if (port)
               {
-                  portApis.push_back(port->toAPI());
+                  std::map<std::string, Polyglot::Node> portApi;
+                  portApi["getId"]        = std::function<Polyglot::Node(const Polyglot::Node&)>([port](const Polyglot::Node&) -> Polyglot::Node { return Polyglot::Node(port->getId().toString()); });
+                  portApi["getName"]      = std::function<Polyglot::Node(const Polyglot::Node&)>([port](const Polyglot::Node&) -> Polyglot::Node { return Polyglot::Node(port->getName()); });
+                  portApi["getType"]      = std::function<Polyglot::Node(const Polyglot::Node&)>([port](const Polyglot::Node&) -> Polyglot::Node { return Polyglot::Node(port->getType()); });
+                  portApi["getClassName"] = std::function<Polyglot::Node(const Polyglot::Node&)>([port](const Polyglot::Node&) -> Polyglot::Node { return Polyglot::Node(port->getClassName()); });
+                  portApi["getGender"]    = std::function<Polyglot::Node(const Polyglot::Node&)>(
+                    [port](const Polyglot::Node&) -> Polyglot::Node
+                    {
+                        const CADacomb::SceneGraph::PortGender gender = port->getGender();
+                        return Polyglot::Node(gender == CADacomb::SceneGraph::PortGender::Male ? "Male" : (gender == CADacomb::SceneGraph::PortGender::Female ? "Female" : "Neutral"));
+                    });
+                  portApi["getDimensionCount"] =
+                    std::function<Polyglot::Node(const Polyglot::Node&)>([port](const Polyglot::Node&) -> Polyglot::Node { return Polyglot::Node(static_cast<int64_t>(port->getDimensionCount())); });
+                  portApi["getMaxAttachments"] =
+                    std::function<Polyglot::Node(const Polyglot::Node&)>([port](const Polyglot::Node&) -> Polyglot::Node { return Polyglot::Node(static_cast<int64_t>(port->getMaxAttachments())); });
+                  portApi["getMaxLinks"] =
+                    std::function<Polyglot::Node(const Polyglot::Node&)>([port](const Polyglot::Node&) -> Polyglot::Node { return Polyglot::Node(static_cast<int64_t>(port->getMaxLinks())); });
+                  portApi["isRoadblock"] = std::function<Polyglot::Node(const Polyglot::Node&)>([port](const Polyglot::Node&) -> Polyglot::Node { return Polyglot::Node(port->isRoadblock()); });
+                  portApi["inspect"]     = std::function<Polyglot::Node(const Polyglot::Node&)>([port](const Polyglot::Node&) -> Polyglot::Node { return Polyglot::Node(port->toJson()); });
+                  portApis.push_back(Polyglot::Node(portApi));
               }
           }
           return Polyglot::Node(portApis);
