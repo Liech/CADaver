@@ -43,6 +43,7 @@ void VoxelAsset1BitCard::renderContextMenuItems(GatedDatabase& gatedDatabase, Wi
               {         "version",                                   1 },
               { "resultAssetGuid", CADacomb::GUID::random().toString() },
               {       "assetGuid",                assetGuid.toString() },
+              {       "fillIndex",                                   1 },
               {    "deleteOrigin",                               false }
             });
         }
