@@ -19,11 +19,13 @@ class SdfToStlConversionModal final : public Window
     virtual void        render() override;
 
     void setTargetAsset(const CADacomb::GUID& assetGuid);
+    void setContextRegion(const CADacomb::GUID& newContextRegionGuid);
 
   private:
     void executeConversion();
 
     AssetComboBox           assetComboBox;
+    CADacomb::GUID          contextRegionGuid;
     VoxelResolutionComboBox resolutionComboBox;
     bool                    deleteOrigin = false;
 };

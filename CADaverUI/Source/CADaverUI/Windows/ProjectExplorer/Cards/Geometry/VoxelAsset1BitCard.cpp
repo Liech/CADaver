@@ -31,6 +31,7 @@ void VoxelAsset1BitCard::renderContextMenuItems(GatedDatabase& gatedDatabase, Wi
         if (window)
         {
             window->setTargetAsset(assetGuid);
+            window->setContextRegion(getContextRegion());
         }
     }
 
@@ -55,6 +56,7 @@ void VoxelAsset1BitCard::renderContextMenuItems(GatedDatabase& gatedDatabase, Wi
             if (modal)
             {
                 modal->setTargetAsset(assetGuid);
+                modal->setContextRegion(getContextRegion());
             }
         }
         if (ImGui::MenuItem("STL (SurfaceNets)..."))
@@ -64,6 +66,7 @@ void VoxelAsset1BitCard::renderContextMenuItems(GatedDatabase& gatedDatabase, Wi
             if (modal)
             {
                 modal->setTargetAsset(assetGuid);
+                modal->setContextRegion(getContextRegion());
             }
         }
         if (ImGui::MenuItem("STL (Marching Cubes)..."))
@@ -73,6 +76,7 @@ void VoxelAsset1BitCard::renderContextMenuItems(GatedDatabase& gatedDatabase, Wi
             if (modal)
             {
                 modal->setTargetAsset(assetGuid);
+                modal->setContextRegion(getContextRegion());
             }
         }
         ImGui::EndMenu();

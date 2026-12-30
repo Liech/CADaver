@@ -510,8 +510,9 @@ Polyglot::Node Project::toAPI() const
       {
           const double         currentTime = input.contains("currentTime") ? input["currentTime"].asDouble() : 0.0;
           const CADacomb::GUID assetGuid(input["assetGuid"].asString());
+          const CADacomb::GUID regionGuid(input["regionGuid"].asString());
           std::string          error;
-          if (!AssetExporter::save(*this, currentTime, assetGuid, input["destination"], error))
+          if (!AssetExporter::save(*this, currentTime, assetGuid, regionGuid, input["destination"], error))
           {
               throw std::runtime_error(error);
           }

@@ -41,6 +41,7 @@ void CurveSdfAssetCard::renderContextMenuItems(GatedDatabase&, Windows& windows)
         if (window)
         {
             window->setTargetAsset(assetGuid);
+            window->setContextRegion(getContextRegion());
         }
     }
 
@@ -53,6 +54,7 @@ void CurveSdfAssetCard::renderContextMenuItems(GatedDatabase&, Windows& windows)
             if (modal)
             {
                 modal->setTargetAsset(assetGuid);
+                modal->setContextRegion(getContextRegion());
             }
         }
         if (ImGui::MenuItem("STL (SurfaceNets)..."))
@@ -62,6 +64,7 @@ void CurveSdfAssetCard::renderContextMenuItems(GatedDatabase&, Windows& windows)
             if (modal)
             {
                 modal->setTargetAsset(assetGuid);
+                modal->setContextRegion(getContextRegion());
             }
         }
         ImGui::EndMenu();

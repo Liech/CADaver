@@ -98,6 +98,7 @@ void AssetContextMenuRenderer::renderMenuContents(GatedDatabase&             gat
     std::unique_ptr<AssetCard> card = cardFactory->getCard(assetType, assetGuid, gatedDatabase);
     if (card)
     {
+        card->setContextRegion(contextRegionGuid);
         card->renderContextMenuItems(gatedDatabase, windows);
     }
 

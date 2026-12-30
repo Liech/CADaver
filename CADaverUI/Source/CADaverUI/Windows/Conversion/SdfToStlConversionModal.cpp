@@ -33,6 +33,12 @@ std::string SdfToStlConversionModal::getDescription() const
 void SdfToStlConversionModal::setTargetAsset(const CADacomb::GUID& assetGuid)
 {
     assetComboBox.setSelectedGuid(assetGuid);
+    contextRegionGuid = CADacomb::GUID();
+}
+
+void SdfToStlConversionModal::setContextRegion(const CADacomb::GUID& newContextRegionGuid)
+{
+    contextRegionGuid = newContextRegionGuid;
 }
 
 void SdfToStlConversionModal::render()
@@ -82,17 +88,19 @@ void SdfToStlConversionModal::executeConversion()
 
     Windows*       win        = &getWindows();
     CADacomb::GUID guid       = assetComboBox.getSelectedGuid();
+    CADacomb::GUID regionId   = contextRegionGuid;
     uint32_t       resolution = static_cast<uint32_t>(resolutionComboBox.getResolution());
     bool           delOrigin  = deleteOrigin;
 
     getDefer().defer(
-      [win, guid, resolution, delOrigin]()
+      [win, guid, regionId, resolution, delOrigin]()
       {
           Polyglot::Node command = {
               {            "type",                   "ConvertSdfToStl" },
               {         "version",                                   1 },
               { "resultAssetGuid", CADacomb::GUID::random().toString() },
               {       "assetGuid",                     guid.toString() },
+              {      "regionGuid",                 regionId.toString() },
               {      "resolution",                          resolution },
               {    "deleteOrigin",                           delOrigin }
           };

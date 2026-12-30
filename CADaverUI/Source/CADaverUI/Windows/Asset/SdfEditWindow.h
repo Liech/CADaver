@@ -20,6 +20,7 @@ class SdfEditWindow final : public Window
     virtual void        render() override;
 
     void setTargetAsset(const CADacomb::GUID& assetGuid);
+    void setContextRegion(const CADacomb::GUID& newContextRegionGuid);
 
   private:
     void loadFromAsset();
@@ -28,6 +29,7 @@ class SdfEditWindow final : public Window
     void syncSdfFromBuffers();
 
     AssetComboBox     assetComboBox;
+    CADacomb::GUID    contextRegionGuid;
     CADacomb::GUID    loadedAssetGuid;
     CADacomb::Sdf     sdf;
     std::vector<char> helperBuffer;

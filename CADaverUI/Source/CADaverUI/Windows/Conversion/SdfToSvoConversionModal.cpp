@@ -33,6 +33,12 @@ std::string SdfToSvoConversionModal::getDescription() const
 void SdfToSvoConversionModal::setTargetAsset(const CADacomb::GUID& assetGuid)
 {
     assetComboBox.setSelectedGuid(assetGuid);
+    contextRegionGuid = CADacomb::GUID();
+}
+
+void SdfToSvoConversionModal::setContextRegion(const CADacomb::GUID& newContextRegionGuid)
+{
+    contextRegionGuid = newContextRegionGuid;
 }
 
 void SdfToSvoConversionModal::render()
@@ -82,17 +88,19 @@ void SdfToSvoConversionModal::executeConversion()
 
     Windows*       win       = &getWindows();
     CADacomb::GUID guid      = assetComboBox.getSelectedGuid();
+    CADacomb::GUID regionId  = contextRegionGuid;
     uint32_t       dim       = static_cast<uint32_t>(resolutionComboBox.getResolution());
     bool           delOrigin = deleteOrigin;
 
     getDefer().defer(
-      [win, guid, dim, delOrigin]()
+      [win, guid, regionId, dim, delOrigin]()
       {
           Polyglot::Node command = {
               {            "type",                   "ConvertSdfToSvo" },
               {         "version",                                   1 },
               { "resultAssetGuid", CADacomb::GUID::random().toString() },
               {       "assetGuid",                     guid.toString() },
+              {      "regionGuid",                 regionId.toString() },
               {       "dimension",                                 dim },
               {    "deleteOrigin",                           delOrigin }
           };

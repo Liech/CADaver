@@ -827,7 +827,7 @@ TEST_CASE("GatedDatabase/ExecuteAsyncSaveVoxPreservesLinkedColorTable")
         REQUIRE(voxelAsset != nullptr);
         CHECK(voxelAsset->getType() == "Voxel8Bit");
         std::string error;
-        REQUIRE(AssetExporter::save(view->getProject(), view->getCurrentTime(), voxelAsset->getId(), Polyglot::Node(tempPath.string()), error));
+        REQUIRE(AssetExporter::save(view->getProject(), view->getCurrentTime(), voxelAsset->getId(), CADacomb::GUID(regionGuid), Polyglot::Node(tempPath.string()), error));
     }
     REQUIRE(std::filesystem::exists(tempPath));
 

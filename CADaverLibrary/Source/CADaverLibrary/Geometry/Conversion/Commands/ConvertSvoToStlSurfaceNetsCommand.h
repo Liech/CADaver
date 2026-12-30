@@ -31,6 +31,7 @@ class ConvertSvoToStlSurfaceNetsCommand final : public Command
 
   private:
     CADacomb::GUID              assetGuid;
+    CADacomb::GUID              regionGuid;
     CADacomb::GUID              resultAssetGuid;
     std::shared_ptr<Asset>      originAsset;
     std::shared_ptr<Asset>      createdAsset;

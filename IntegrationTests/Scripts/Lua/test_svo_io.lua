@@ -45,6 +45,7 @@ end
 
 local save_ok = cadaver.project.saveAsset({
     assetGuid = voxel_guid,
+    regionGuid = "",
     destination = save_dest
 })
 assert(save_ok, "saveAsset with callback failed in Lua")
@@ -72,6 +73,7 @@ assert(cb_voxel_guid ~= nil, "Voxel1Bit missing after LoadAsset (buffer) in Lua"
 -- 6. Save SVO with filepath in destination
 local save_file_ok = cadaver.project.saveAsset({
     assetGuid = cb_voxel_guid,
+    regionGuid = "",
     destination = temp_out_path
 })
 assert(save_file_ok, "saveAsset with filepath failed in Lua")

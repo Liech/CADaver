@@ -39,9 +39,15 @@ std::string SdfEditWindow::getDescription() const
 void SdfEditWindow::setTargetAsset(const CADacomb::GUID& assetGuid)
 {
     assetComboBox.setSelectedGuid(assetGuid);
-    loadedAssetGuid = CADacomb::GUID();
-    hasLoaded       = false;
+    contextRegionGuid = CADacomb::GUID();
+    loadedAssetGuid   = CADacomb::GUID();
+    hasLoaded         = false;
     errorMessage.clear();
+}
+
+void SdfEditWindow::setContextRegion(const CADacomb::GUID& newContextRegionGuid)
+{
+    contextRegionGuid = newContextRegionGuid;
 }
 
 void SdfEditWindow::render()
@@ -150,10 +156,11 @@ void SdfEditWindow::applyUpdate()
     errorMessage.clear();
 
     enqueueCommand({
-      {      "type",             "UpdateSdfAsset" },
-      {   "version",                            1 },
-      { "assetGuid",   loadedAssetGuid.toString() },
-      {       "sdf", Polyglot::Node(sdf.toJson()) }
+      {       "type",             "UpdateSdfAsset" },
+      {    "version",                            1 },
+      {  "assetGuid",   loadedAssetGuid.toString() },
+      { "regionGuid", contextRegionGuid.toString() },
+      {        "sdf", Polyglot::Node(sdf.toJson()) }
     });
 }
 

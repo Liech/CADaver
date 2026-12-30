@@ -21,6 +21,8 @@ class AssetCard
     virtual ~AssetCard();
 
     const CADacomb::GUID&                 getId() const;
+    const CADacomb::GUID&                 getContextRegion() const;
+    void                                  setContextRegion(const CADacomb::GUID& newContextRegionGuid);
     std::string                           getName(const ProjectReadView& readView) const;
     std::vector<std::unique_ptr<PortTag>> getPortTags(const ProjectReadView& readView) const;
 
@@ -49,6 +51,7 @@ class AssetCard
     void  renderTooltip(const ProjectReadView& readView, Windows& windows) const;
 
     CADacomb::GUID assetGuid;
+    CADacomb::GUID contextRegionGuid;
     GatedDatabase& gatedDatabase;
     Windows*       activeWindows    = nullptr;
     bool           isRenaming       = false;

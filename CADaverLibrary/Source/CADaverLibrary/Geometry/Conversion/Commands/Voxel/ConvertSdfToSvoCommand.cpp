@@ -70,9 +70,16 @@ std::vector<AssetAccessRequest> ConvertSdfToSvoCommand::getRequiredAssets(const 
         requests.emplace_back(guid, mode);
     }
 
-    for (const CADacomb::GUID& hostId : RegionContentResolver::getHostRegionIds(project, assetGuid))
+    if (!regionGuid.isEmpty())
     {
-        requests.emplace_back(hostId, AssetAccessMode::ExclusiveWrite);
+        requests.emplace_back(regionGuid, AssetAccessMode::ExclusiveWrite);
+    }
+    else
+    {
+        for (const CADacomb::GUID& hostId : RegionContentResolver::getHostRegionIds(project, assetGuid))
+        {
+            requests.emplace_back(hostId, AssetAccessMode::ExclusiveWrite);
+        }
     }
     return requests;
 }
@@ -80,6 +87,7 @@ std::vector<AssetAccessRequest> ConvertSdfToSvoCommand::getRequiredAssets(const 
 void ConvertSdfToSvoCommand::setInput(const Polyglot::Node& node)
 {
     assetGuid       = node["assetGuid"].asString();
+    regionGuid      = CADacomb::GUID(node["regionGuid"].asString());
     resultAssetGuid = CADacomb::GUID(node["resultAssetGuid"].asString());
     dimension       = static_cast<uint32_t>(node["dimension"].asInt());
     deleteOrigin    = node["deleteOrigin"].asBool();
@@ -103,7 +111,14 @@ void ConvertSdfToSvoCommand::execute(Database& database)
         throw std::runtime_error(std::string("NotSdfAsset") + ": " + ("Asset is not an SdfResource or CurveSdfResource"));
     }
 
-    hostRegionIds               = RegionContentResolver::getHostRegionIds(project, assetGuid);
+    if (!regionGuid.isEmpty())
+    {
+        hostRegionIds = { regionGuid };
+    }
+    else
+    {
+        hostRegionIds = RegionContentResolver::getHostRegionIds(project, assetGuid);
+    }
     CADacomb::GUID hostRegionId = hostRegionIds.empty() ? CADacomb::GUID() : hostRegionIds.front();
     CADacomb::Sdf  resolvedSdf =
       sdfResource ? sdfResource->resolveSdf(project, database.getCurrentTime(), hostRegionId) : curveSdfResource->resolveSdf(project, database.getCurrentTime(), hostRegionId);
@@ -199,6 +214,7 @@ TEST_CASE("ConvertSdfToSvoCommand/ConvertInSameBoxAndUndoRedo")
       {            "type",               "ConvertSdfToSvo" },
       {         "version",                               1 },
       {       "assetGuid", sdfResource->getId().toString() },
+      {      "regionGuid",         box->getId().toString() },
       { "resultAssetGuid",              svoGuid.toString() },
       {       "dimension",                              16 },
       {    "deleteOrigin",                           false }

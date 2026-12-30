@@ -44,6 +44,7 @@ def save_dest(data):
 
 save_ok = cadaver["project"]["saveAsset"]({
     "assetGuid": voxel_guid,
+    "regionGuid": "",
     "destination": save_dest
 })
 assert save_ok, "saveAsset with callback failed"
@@ -70,6 +71,7 @@ assert cb_voxel_guid is not None, "Voxel1Bit missing after LoadAsset (binary)"
 # 6. Save SVO with filepath in destination
 save_file_ok = cadaver["project"]["saveAsset"]({
     "assetGuid": cb_voxel_guid,
+    "regionGuid": "",
     "destination": temp_out_path
 })
 assert save_file_ok, "saveAsset with filepath failed"

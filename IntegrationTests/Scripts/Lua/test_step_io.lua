@@ -28,6 +28,7 @@ end
 
 local save_ok = cadaver.project.saveAsset({
     assetGuid = asset_guid,
+    regionGuid = "",
     destination = save_dest
 })
 assert(save_ok, "saveAsset with callback failed in Lua")
@@ -53,6 +54,7 @@ assert(cadaver.project.hasAsset({assetGuid = cb_asset_guid}), "LoadAsset with bi
 -- 6. Save STEP with filepath in destination
 local save_file_ok = cadaver.project.saveAsset({
     assetGuid = cb_asset_guid,
+    regionGuid = "",
     destination = temp_out_path
 })
 assert(save_file_ok, "saveAsset with filepath failed in Lua")

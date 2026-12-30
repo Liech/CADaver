@@ -47,8 +47,9 @@ std::vector<AssetAccessRequest> UpdateSdfAssetCommand::getRequiredAssets(const D
 
 void UpdateSdfAssetCommand::setInput(const Polyglot::Node& node)
 {
-    assetGuid = node["assetGuid"].asString();
-    newSdf    = CADacomb::Sdf::fromJson(node["sdf"].toJson());
+    assetGuid  = node["assetGuid"].asString();
+    regionGuid = CADacomb::GUID(node["regionGuid"].asString());
+    newSdf     = CADacomb::Sdf::fromJson(node["sdf"].toJson());
 }
 
 void UpdateSdfAssetCommand::execute(Database& database)
@@ -67,7 +68,7 @@ void UpdateSdfAssetCommand::execute(Database& database)
     }
 
     std::vector<CADacomb::GUID> hosts        = RegionContentResolver::getHostRegionIds(project, assetGuid);
-    CADacomb::GUID              hostRegionId = hosts.empty() ? CADacomb::GUID() : hosts.front();
+    CADacomb::GUID              hostRegionId = !regionGuid.isEmpty() ? regionGuid : (hosts.empty() ? CADacomb::GUID() : hosts.front());
     CADacomb::Sdf               candidateSdf = sdfResource->resolveSdf(project, database.getCurrentTime(), hostRegionId);
     candidateSdf.setFormula(newSdf.getFormula());
     candidateSdf.setSmoothness(newSdf.getSmoothness());
@@ -146,10 +147,11 @@ TEST_CASE("UpdateSdfAssetCommand/UpdateAndUndoRedo")
 
     UpdateSdfAssetCommand cmd;
     cmd.setInput({
-      {      "type",                 "UpdateSdfAsset" },
-      {   "version",                                1 },
-      { "assetGuid",  sdfResource->getId().toString() },
-      {       "sdf", Polyglot::Node(updated.toJson()) }
+      {       "type",                 "UpdateSdfAsset" },
+      {    "version",                                1 },
+      {  "assetGuid",  sdfResource->getId().toString() },
+      { "regionGuid",                               "" },
+      {        "sdf", Polyglot::Node(updated.toJson()) }
     });
     REQUIRE_NOTHROW(cmd.execute(database));
     CHECK(sdfResource->getSmoothness() == Catch::Approx(0.25));

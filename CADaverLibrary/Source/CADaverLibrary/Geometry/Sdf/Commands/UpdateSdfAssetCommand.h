@@ -26,6 +26,7 @@ class UpdateSdfAssetCommand final : public Command
 
   private:
     CADacomb::GUID assetGuid;
+    CADacomb::GUID regionGuid;
     CADacomb::Sdf  previousSdf;
     CADacomb::Sdf  newSdf;
     bool           executed = false;

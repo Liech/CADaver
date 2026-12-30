@@ -70,10 +70,17 @@ std::vector<AssetAccessRequest> ConvertSdfToStlCommand::getRequiredAssets(const 
         requests.emplace_back(guid, mode);
     }
 
-    std::vector<CADacomb::GUID> hosts = RegionContentResolver::getHostRegionIds(project, assetGuid);
-    if (!hosts.empty())
+    if (!regionGuid.isEmpty())
     {
-        requests.emplace_back(hosts.front(), AssetAccessMode::SharedRead);
+        requests.emplace_back(regionGuid, AssetAccessMode::SharedRead);
+    }
+    else
+    {
+        std::vector<CADacomb::GUID> hosts = RegionContentResolver::getHostRegionIds(project, assetGuid);
+        if (!hosts.empty())
+        {
+            requests.emplace_back(hosts.front(), AssetAccessMode::SharedRead);
+        }
     }
     return requests;
 }
@@ -81,6 +88,7 @@ std::vector<AssetAccessRequest> ConvertSdfToStlCommand::getRequiredAssets(const 
 void ConvertSdfToStlCommand::setInput(const Polyglot::Node& node)
 {
     assetGuid       = node["assetGuid"].asString();
+    regionGuid      = CADacomb::GUID(node["regionGuid"].asString());
     resultAssetGuid = CADacomb::GUID(node["resultAssetGuid"].asString());
     resolution      = static_cast<uint32_t>(node["resolution"].asInt());
     deleteOrigin    = node["deleteOrigin"].asBool();
@@ -105,7 +113,7 @@ void ConvertSdfToStlCommand::execute(Database& database)
     }
 
     hostRegionIds               = RegionContentResolver::getHostRegionIds(project, assetGuid);
-    CADacomb::GUID hostRegionId = hostRegionIds.empty() ? CADacomb::GUID() : hostRegionIds.front();
+    CADacomb::GUID hostRegionId = !regionGuid.isEmpty() ? regionGuid : (hostRegionIds.empty() ? CADacomb::GUID() : hostRegionIds.front());
     assetTransformation         = glm::dmat4(1.0);
     if (!hostRegionId.isEmpty())
     {
@@ -201,6 +209,7 @@ TEST_CASE("ConvertSdfToStlCommand/ConvertAndUndoRedo")
       {            "type",               "ConvertSdfToStl" },
       {         "version",                               1 },
       {       "assetGuid", sdfResource->getId().toString() },
+      {      "regionGuid",         box->getId().toString() },
       { "resultAssetGuid",              stlGuid.toString() },
       {      "resolution",                              16 },
       {    "deleteOrigin",                           false }

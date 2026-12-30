@@ -18,13 +18,15 @@ class SaveAssetWindow final : public Window
     virtual void        render() override;
 
     void setTargetAsset(const CADacomb::GUID& assetGuid);
+    void setContextRegion(const CADacomb::GUID& newContextRegionGuid);
 
   private:
     void        browseFile();
     void        executeSave();
     std::string getDefaultExtension(const std::string& assetType) const;
 
-    AssetComboBox assetComboBox;
-    std::string   filePath;
-    bool          browseOnOpen = true;
+    AssetComboBox  assetComboBox;
+    CADacomb::GUID contextRegionGuid;
+    std::string    filePath;
+    bool           browseOnOpen = true;
 };

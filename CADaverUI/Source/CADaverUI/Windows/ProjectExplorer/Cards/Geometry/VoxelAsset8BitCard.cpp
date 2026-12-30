@@ -28,6 +28,7 @@ void VoxelAsset8BitCard::renderContextMenuItems(GatedDatabase& gatedDatabase, Wi
         if (window)
         {
             window->setTargetAsset(assetGuid);
+            window->setContextRegion(getContextRegion());
         }
     }
 

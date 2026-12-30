@@ -49,10 +49,17 @@ std::string ConvertSvoToStlMarchingCubesCommand::getDescription() const
 std::vector<AssetAccessRequest> ConvertSvoToStlMarchingCubesCommand::getRequiredAssets(const Database& database) const
 {
     std::vector<AssetAccessRequest> requests = { AssetAccessRequest(assetGuid, deleteOrigin ? AssetAccessMode::ExclusiveWrite : AssetAccessMode::SharedRead) };
-    std::vector<CADacomb::GUID>     hosts    = RegionContentResolver::getHostRegionIds(database.getProject(), assetGuid);
-    if (!hosts.empty())
+    if (!regionGuid.isEmpty())
     {
-        requests.emplace_back(hosts.front(), AssetAccessMode::SharedRead);
+        requests.emplace_back(regionGuid, AssetAccessMode::SharedRead);
+    }
+    else
+    {
+        std::vector<CADacomb::GUID> hosts = RegionContentResolver::getHostRegionIds(database.getProject(), assetGuid);
+        if (!hosts.empty())
+        {
+            requests.emplace_back(hosts.front(), AssetAccessMode::SharedRead);
+        }
     }
     return requests;
 }
@@ -60,6 +67,7 @@ std::vector<AssetAccessRequest> ConvertSvoToStlMarchingCubesCommand::getRequired
 void ConvertSvoToStlMarchingCubesCommand::setInput(const Polyglot::Node& node)
 {
     assetGuid       = node["assetGuid"].asString();
+    regionGuid      = CADacomb::GUID(node["regionGuid"].asString());
     resultAssetGuid = CADacomb::GUID(node["resultAssetGuid"].asString());
     targetDepth     = node["targetDepth"].asInt();
     deleteOrigin    = node["deleteOrigin"].asBool();
@@ -82,12 +90,13 @@ void ConvertSvoToStlMarchingCubesCommand::execute(Database& database)
         throw std::runtime_error(std::string("NotVoxelAsset") + ": " + ("Asset is not a Voxel1BitResource"));
     }
 
-    hostRegionIds = RegionContentResolver::getHostRegionIds(project, assetGuid);
+    hostRegionIds                = RegionContentResolver::getHostRegionIds(project, assetGuid);
+    CADacomb::GUID  targetHostId = !regionGuid.isEmpty() ? regionGuid : (hostRegionIds.empty() ? CADacomb::GUID() : hostRegionIds.front());
     CADacomb::AABB3 bounds(glm::dvec3(0.0), glm::dvec3(static_cast<double>(voxelAsset->getDimension())));
     assetTransformation = glm::dmat4(1.0);
-    if (!hostRegionIds.empty())
+    if (!targetHostId.isEmpty())
     {
-        if (auto box = std::dynamic_pointer_cast<const BoxRegionAsset>(project.getAsset(hostRegionIds.front())))
+        if (auto box = std::dynamic_pointer_cast<const BoxRegionAsset>(project.getAsset(targetHostId)))
         {
             bounds              = box->getBounds();
             assetTransformation = box->getWorldTransform();
@@ -199,6 +208,7 @@ TEST_CASE("ConvertSvoToStlMarchingCubesCommand/ConvertsAndUndoes")
     ConvertSvoToStlMarchingCubesCommand cmd;
     cmd.setInput(Polyglot::Node({
       {       "assetGuid", voxel->getId().toString() },
+      {      "regionGuid",   box->getId().toString() },
       { "resultAssetGuid",    createdGuid.toString() },
       {     "targetDepth",                        -1 },
       {    "deleteOrigin",                     false }

@@ -18,12 +18,14 @@ class SvoToStlConversionModal final : public Window
     virtual void        render() override;
 
     void setTargetAsset(const CADacomb::GUID& assetGuid);
+    void setContextRegion(const CADacomb::GUID& newContextRegionGuid);
 
   private:
     void executeConversion();
     void updateMaxDepthFromSelectedAsset(bool resetTargetToMax);
 
     AssetComboBox  assetComboBox;
+    CADacomb::GUID contextRegionGuid;
     CADacomb::GUID lastTrackedGuid;
     int            targetDepth  = 6;
     int            maxTreeDepth = 6;

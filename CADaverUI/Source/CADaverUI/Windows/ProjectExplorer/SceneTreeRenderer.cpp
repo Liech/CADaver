@@ -244,6 +244,18 @@ void SceneTreeRenderer::renderNodeCard(const ProjectReadView&      readView,
     }
 
     AssetCard& card = getOrCreateCard(readView, gatedDatabase, nodeId);
+    card.setContextRegion(CADacomb::GUID());
+    if (!disconnectLinkId.isEmpty())
+    {
+        for (const SceneGraphConnectionItem& conn : model.getConnections())
+        {
+            if (conn.getConnection() == disconnectLinkId)
+            {
+                card.setContextRegion(conn.getParent());
+                break;
+            }
+        }
+    }
     card.render(readView, windows);
 
     ImVec2 cardMin = ImGui::GetItemRectMin();

@@ -32,6 +32,7 @@ void SdfAssetCard::renderContextMenuItems(GatedDatabase&, Windows& windows) cons
         if (window)
         {
             window->setTargetAsset(assetGuid);
+            window->setContextRegion(getContextRegion());
         }
     }
 
@@ -42,6 +43,7 @@ void SdfAssetCard::renderContextMenuItems(GatedDatabase&, Windows& windows) cons
         if (window)
         {
             window->setTargetAsset(assetGuid);
+            window->setContextRegion(getContextRegion());
         }
     }
 
@@ -54,6 +56,7 @@ void SdfAssetCard::renderContextMenuItems(GatedDatabase&, Windows& windows) cons
             if (modal)
             {
                 modal->setTargetAsset(assetGuid);
+                modal->setContextRegion(getContextRegion());
             }
         }
         if (ImGui::MenuItem("STL (SurfaceNets)..."))
@@ -63,6 +66,7 @@ void SdfAssetCard::renderContextMenuItems(GatedDatabase&, Windows& windows) cons
             if (modal)
             {
                 modal->setTargetAsset(assetGuid);
+                modal->setContextRegion(getContextRegion());
             }
         }
         ImGui::EndMenu();
@@ -78,6 +82,7 @@ void SdfAssetCard::onDoubleClick(GatedDatabase&, Windows& windows) const
     if (window)
     {
         window->setTargetAsset(getId());
+        window->setContextRegion(getContextRegion());
     }
 }
 

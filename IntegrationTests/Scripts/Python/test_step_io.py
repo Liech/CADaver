@@ -32,6 +32,7 @@ def save_dest(data):
 
 save_ok = cadaver["project"]["saveAsset"]({
     "assetGuid": asset_guid,
+    "regionGuid": "",
     "destination": save_dest
 })
 assert save_ok, "saveAsset with callback failed"
@@ -56,6 +57,7 @@ assert cadaver["project"]["hasAsset"]({"assetGuid": cb_asset_guid}), "LoadAsset 
 # 6. Save STEP with filepath in destination
 save_file_ok = cadaver["project"]["saveAsset"]({
     "assetGuid": cb_asset_guid,
+    "regionGuid": "",
     "destination": temp_out_path
 })
 assert save_file_ok, "saveAsset with filepath failed"

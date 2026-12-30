@@ -34,6 +34,7 @@ class ConvertSdfToSvoCommand final : public Command
     std::shared_ptr<Asset>      originAsset;
     std::vector<CADacomb::GUID> hostRegionIds;
     CADacomb::GUID              assetGuid;
+    CADacomb::GUID              regionGuid;
     CADacomb::GUID              resultAssetGuid;
     uint32_t                    dimension    = 64;
     bool                        deleteOrigin = false;

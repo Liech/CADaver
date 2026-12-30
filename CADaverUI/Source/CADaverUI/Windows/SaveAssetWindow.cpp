@@ -98,6 +98,12 @@ void SaveAssetWindow::render()
 void SaveAssetWindow::setTargetAsset(const CADacomb::GUID& assetGuid)
 {
     assetComboBox.setSelectedGuid(assetGuid);
+    contextRegionGuid = CADacomb::GUID();
+}
+
+void SaveAssetWindow::setContextRegion(const CADacomb::GUID& newContextRegionGuid)
+{
+    contextRegionGuid = newContextRegionGuid;
 }
 
 void SaveAssetWindow::browseFile()
@@ -195,14 +201,15 @@ void SaveAssetWindow::executeSave()
         }
     }
 
-    GatedDatabase* db  = &getGatedDatabase();
-    Windows*       win = &getWindows();
+    GatedDatabase* db       = &getGatedDatabase();
+    Windows*       win      = &getWindows();
+    CADacomb::GUID regionId = contextRegionGuid;
     getDefer().defer(
-      [db, win, selectedGuid, savePath]()
+      [db, win, selectedGuid, regionId, savePath]()
       {
           std::unique_ptr<ProjectReadView> view = db->getReadView();
           std::string                      error;
-          if (!AssetExporter::save(view->getProject(), view->getCurrentTime(), selectedGuid, Polyglot::Node(savePath), error))
+          if (!AssetExporter::save(view->getProject(), view->getCurrentTime(), selectedGuid, regionId, Polyglot::Node(savePath), error))
           {
               win->open("TaskNotification");
               if (std::shared_ptr<TaskNotificationModal> modal = std::dynamic_pointer_cast<TaskNotificationModal>(win->get("TaskNotification")))

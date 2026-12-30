@@ -23,7 +23,7 @@ AssetExporter::AssetExporter() {}
 
 AssetExporter::~AssetExporter() {}
 
-bool AssetExporter::save(const Project& project, double currentTime, const CADacomb::GUID& assetGuid, const Polyglot::Node& destination, std::string& outError)
+bool AssetExporter::save(const Project& project, double currentTime, const CADacomb::GUID& assetGuid, const CADacomb::GUID& contextRegionId, const Polyglot::Node& destination, std::string& outError)
 {
     std::shared_ptr<const Asset> baseAsset = project.getAsset(assetGuid);
     if (!baseAsset)
@@ -36,14 +36,17 @@ bool AssetExporter::save(const Project& project, double currentTime, const CADac
 
     if (assetToSave->getType() == "Sdf" || assetToSave->getType() == "CurveSdf")
     {
-        CADacomb::GUID              hostRegionId;
-        std::vector<CADacomb::GUID> hostIds = RegionContentResolver::getHostRegionIds(project, assetGuid);
-        for (const CADacomb::GUID& hostId : hostIds)
+        CADacomb::GUID hostRegionId = contextRegionId;
+        if (hostRegionId.isEmpty())
         {
-            if (std::dynamic_pointer_cast<const BoxRegionAsset>(project.getAsset(hostId)))
+            std::vector<CADacomb::GUID> hostIds = RegionContentResolver::getHostRegionIds(project, assetGuid);
+            for (const CADacomb::GUID& hostId : hostIds)
             {
-                hostRegionId = hostId;
-                break;
+                if (std::dynamic_pointer_cast<const BoxRegionAsset>(project.getAsset(hostId)))
+                {
+                    hostRegionId = hostId;
+                    break;
+                }
             }
         }
 
@@ -89,13 +92,20 @@ bool AssetExporter::save(const Project& project, double currentTime, const CADac
     if (assetToSave->getType() == "Voxel1Bit" || assetToSave->getType() == "Voxel8Bit")
     {
         std::shared_ptr<const BoxRegionAsset> hostBox;
-        std::vector<CADacomb::GUID>           hostIds = RegionContentResolver::getHostRegionIds(project, assetGuid);
-        for (const CADacomb::GUID& hostId : hostIds)
+        if (!contextRegionId.isEmpty())
         {
-            if (auto box = std::dynamic_pointer_cast<const BoxRegionAsset>(project.getAsset(hostId)))
+            hostBox = std::dynamic_pointer_cast<const BoxRegionAsset>(project.getAsset(contextRegionId));
+        }
+        else
+        {
+            std::vector<CADacomb::GUID> hostIds = RegionContentResolver::getHostRegionIds(project, assetGuid);
+            for (const CADacomb::GUID& hostId : hostIds)
             {
-                hostBox = box;
-                break;
+                if (auto box = std::dynamic_pointer_cast<const BoxRegionAsset>(project.getAsset(hostId)))
+                {
+                    hostBox = box;
+                    break;
+                }
             }
         }
 
@@ -151,12 +161,12 @@ TEST_CASE("AssetExporter/ExportsTriangulationAndHandlesMissingAsset")
     };
 
     std::string error;
-    REQUIRE(AssetExporter::save(project, 0.0, asset->getId(), Polyglot::Node(dest), error));
+    REQUIRE(AssetExporter::save(project, 0.0, asset->getId(), CADacomb::GUID(), Polyglot::Node(dest), error));
     CHECK_FALSE(captured.empty());
     CHECK(error.empty());
 
     std::string missingError;
-    CHECK_FALSE(AssetExporter::save(project, 0.0, CADacomb::GUID::random(), Polyglot::Node(dest), missingError));
+    CHECK_FALSE(AssetExporter::save(project, 0.0, CADacomb::GUID::random(), CADacomb::GUID(), Polyglot::Node(dest), missingError));
     CHECK_FALSE(missingError.empty());
 }
 #endif

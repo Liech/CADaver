@@ -37,6 +37,12 @@ std::string SvoToStlConversionModal::getDescription() const
 void SvoToStlConversionModal::setTargetAsset(const CADacomb::GUID& assetGuid)
 {
     assetComboBox.setSelectedGuid(assetGuid);
+    contextRegionGuid = CADacomb::GUID();
+}
+
+void SvoToStlConversionModal::setContextRegion(const CADacomb::GUID& newContextRegionGuid)
+{
+    contextRegionGuid = newContextRegionGuid;
 }
 
 void SvoToStlConversionModal::render()
@@ -95,17 +101,19 @@ void SvoToStlConversionModal::executeConversion()
 
     Windows*       win       = &getWindows();
     CADacomb::GUID guid      = assetComboBox.getSelectedGuid();
+    CADacomb::GUID regionId  = contextRegionGuid;
     int            depth     = targetDepth;
     bool           delOrigin = deleteOrigin;
 
     getDefer().defer(
-      [win, guid, depth, delOrigin]()
+      [win, guid, regionId, depth, delOrigin]()
       {
           Polyglot::Node command = {
               {            "type",                   "ConvertSvoToStl" },
               {         "version",                                   1 },
               { "resultAssetGuid", CADacomb::GUID::random().toString() },
               {       "assetGuid",                     guid.toString() },
+              {      "regionGuid",                 regionId.toString() },
               {     "targetDepth",                               depth },
               {    "deleteOrigin",                           delOrigin }
           };

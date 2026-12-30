@@ -39,6 +39,16 @@ const CADacomb::GUID& AssetCard::getId() const
     return assetGuid;
 }
 
+const CADacomb::GUID& AssetCard::getContextRegion() const
+{
+    return contextRegionGuid;
+}
+
+void AssetCard::setContextRegion(const CADacomb::GUID& newContextRegionGuid)
+{
+    contextRegionGuid = newContextRegionGuid;
+}
+
 std::string AssetCard::getName(const ProjectReadView& readView) const
 {
     if (const Asset* asset = readView.tryGetAsset(assetGuid))
@@ -592,7 +602,7 @@ void AssetCard::renderCardContextMenu(const ProjectReadView& readView, Windows& 
     {
         if (ImGui::MenuItem("Move"))
         {
-            windows.requestMoveAsset(assetGuid, CADacomb::GUID());
+            windows.requestMoveAsset(assetGuid, contextRegionGuid);
         }
         ImGui::Separator();
     }
