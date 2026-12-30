@@ -1,7 +1,7 @@
 ﻿#include "Geometry/Sdf/Commands/CreateCurveSdfCommand.h"
 
 #include "Core/Database/Database.h"
-#include "Geometry/Sdf/CurveSdfAsset.h"
+#include "Geometry/Sdf/CurveSdfResource.h"
 
 CreateCurveSdfCommand::CreateCurveSdfCommand() {}
 
@@ -21,7 +21,7 @@ std::string CreateCurveSdfCommand::getDescription() const
 {
     return "Command: CreateCurveSdf\n"
            "Version: 1\n"
-           "Purpose: Creates a new formula-driven CurveSdfAsset evaluated in the local frame of linked curves.\n\n"
+           "Purpose: Creates a new link-only formula-driven CurveSdfResource evaluated in the local frame of linked curves.\n\n"
            "Input Syntax (JSON):\n"
            "{\n"
            "  \"type\": \"CreateCurveSdf\",\n"
@@ -55,7 +55,7 @@ void CreateCurveSdfCommand::setInput(const Polyglot::Node& input)
 
 void CreateCurveSdfCommand::execute(Database& database)
 {
-    createdAsset = std::make_shared<CurveSdfAsset>();
+    createdAsset = std::make_shared<CurveSdfResource>();
     createdAsset->setId(assetGuid);
     createdAsset->setName(name);
     CADacomb::Formula formula = createdAsset->getFormula();

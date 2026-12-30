@@ -4,7 +4,7 @@
 #include "CADacomb/Geometry/SDF/Sdf.h"
 #include "Core/Execution/Command.h"
 
-// Updates an existing SdfAsset's Formula and AABB with undo/redo support.
+// Updates an existing SdfResource's Formula and smoothness with undo/redo support.
 class UpdateSdfAssetCommand final : public Command
 {
   public:

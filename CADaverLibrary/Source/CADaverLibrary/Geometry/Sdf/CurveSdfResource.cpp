@@ -1,13 +1,9 @@
-﻿#include "Geometry/Sdf/CurveSdfAsset.h"
-#include <functional>
-#include <map>
+﻿#include "Geometry/Sdf/CurveSdfResource.h"
 
 #include "CADacomb/Core/Util/AABB3.h"
 #include "CADacomb/Geometry/CAD/SplineSampler.h"
 #include "CADacomb/Math/Formula/Formula.h"
 #include "CADacomb/Scene/SceneGraph/ConnectionMode.h"
-#include "CADacomb/Scene/SceneGraph/Port/BasePort.h"
-#include "CADacomb/Scene/SceneGraph/Port/OriginPort.h"
 #include "CADacomb/Scene/SceneGraph/Port/Port.h"
 #include "CADacomb/Scene/SceneGraph/PortConnection.h"
 #include "CADacomb/Scene/SceneGraph/SceneGraph.h"
@@ -19,7 +15,9 @@
 #include "Geometry/Sdf/Ports/SdfIntersectPort.h"
 #include "Geometry/Sdf/Ports/SdfSourcePort.h"
 #include "Geometry/Sdf/Ports/SdfSubtractPort.h"
-#include "Geometry/Sdf/SdfAsset.h"
+#include "Geometry/Sdf/SdfResource.h"
+#include "Region/BoxRegionAsset.h"
+#include "Region/Ports/VolumeSourcePort.h"
 #include "Resources/Gradient/GradientAsset.h"
 #include "Resources/Gradient/GradientTargetPort.h"
 #include "Resources/Number/ConstantNumberAsset.h"
@@ -30,8 +28,10 @@
 #include <cassert>
 #include <cctype>
 #include <cmath>
+#include <functional>
 #include <glm/gtc/matrix_inverse.hpp>
 #include <iomanip>
+#include <map>
 #include <sstream>
 #include <utility>
 
@@ -52,7 +52,7 @@ namespace
         double                         globalStart = 0.0;
     };
 
-    std::vector<std::pair<CADacomb::CAD::SplineSampler, glm::dmat4>> collectLinkedCurves(const CurveSdfAsset& asset, const Project& project)
+    std::vector<std::pair<CADacomb::CAD::SplineSampler, glm::dmat4>> collectLinkedCurves(const CurveSdfResource& asset, const Project& project)
     {
         std::vector<std::pair<CADacomb::CAD::SplineSampler, glm::dmat4>> curves;
         std::shared_ptr<const CADacomb::SceneGraph::SceneGraph>          graph = project.getSceneGraph().lock();
@@ -213,16 +213,9 @@ namespace
     }
 }
 
-CurveSdfAsset::CurveSdfAsset()
+CurveSdfResource::CurveSdfResource()
 {
-    auto origin = std::make_shared<CADacomb::SceneGraph::OriginPort>();
-    origin->setName("Origin");
-    addPort(origin);
-
-    auto children = std::make_shared<CADacomb::SceneGraph::BasePort>();
-    children->setName("Children");
-    addPort(children);
-
+    addPort(std::make_unique<VolumeSourcePort>());
     addPort(std::make_unique<SdfSourcePort>());
     addPort(std::make_unique<SdfAddPort>());
     addPort(std::make_unique<SdfSubtractPort>());
@@ -239,116 +232,145 @@ CurveSdfAsset::CurveSdfAsset()
     sdf.setFormula(formula);
 }
 
-CurveSdfAsset::~CurveSdfAsset() {}
+CurveSdfResource::~CurveSdfResource() {}
 
-std::string CurveSdfAsset::getType() const
+std::string CurveSdfResource::getType() const
 {
     return "CurveSdf";
 }
 
-std::string CurveSdfAsset::getDescription() const
+std::string CurveSdfResource::getDescription() const
 {
-    return "Asset: CurveSdf\nPurpose: Formula-driven SDF along curves. SDF evaluated in the local frame of one or more linked curves (CurveAsset or SplitCurveAsset) using a formula, with optional "
-           "Number and Gradient inputs.";
+    return "Asset: CurveSdf\nPurpose: Link-only formula-driven SDF along curves. Placed in 3D space by a host BoxRegionAsset via the Volume port and evaluated in the local frame of linked curves "
+           "(CurveAsset or SplitCurveAsset).";
 }
 
-size_t CurveSdfAsset::getSizeInBytes() const
+size_t CurveSdfResource::getSizeInBytes() const
 {
     const CADacomb::Formula& formula = sdf.getFormula();
-    return sizeof(CurveSdfAsset) + formula.getName().size() + formula.getExpression().size() + formula.getHelper().size();
+    return sizeof(CurveSdfResource) + formula.getName().size() + formula.getExpression().size() + formula.getHelper().size();
 }
 
-const CADacomb::Sdf& CurveSdfAsset::getSdf() const
+const CADacomb::Sdf& CurveSdfResource::getSdf() const
 {
     return sdf;
 }
 
-void CurveSdfAsset::setSdf(const CADacomb::Sdf& newSdf)
+void CurveSdfResource::setSdf(const CADacomb::Sdf& newSdf)
 {
     sdf = newSdf;
     markModified();
 }
 
-const CADacomb::Formula& CurveSdfAsset::getFormula() const
+const CADacomb::Formula& CurveSdfResource::getFormula() const
 {
     return sdf.getFormula();
 }
 
-void CurveSdfAsset::setFormula(const CADacomb::Formula& newFormula)
+void CurveSdfResource::setFormula(const CADacomb::Formula& newFormula)
 {
     sdf.setFormula(newFormula);
     markModified();
 }
 
-const CADacomb::AABB3& CurveSdfAsset::getAABB() const
-{
-    return sdf.getAABB();
-}
-
-void CurveSdfAsset::setAABB(const CADacomb::AABB3& newAabb)
-{
-    sdf.setAABB(newAabb);
-    markModified();
-}
-
-size_t CurveSdfAsset::getSamplesPerCurve() const
+size_t CurveSdfResource::getSamplesPerCurve() const
 {
     return samplesPerCurve;
 }
 
-void CurveSdfAsset::setSamplesPerCurve(size_t count)
+void CurveSdfResource::setSamplesPerCurve(size_t count)
 {
     samplesPerCurve = std::clamp<size_t>(count, 2, 64);
     markModified();
 }
 
-double CurveSdfAsset::getSmoothBlend() const
+double CurveSdfResource::getSmoothBlend() const
 {
     return smoothBlend;
 }
 
-void CurveSdfAsset::setSmoothBlend(double blend)
+void CurveSdfResource::setSmoothBlend(double blend)
 {
     smoothBlend = std::max(blend, 0.0);
     markModified();
 }
 
-double CurveSdfAsset::getPadding() const
+double CurveSdfResource::getPadding() const
 {
     return padding;
 }
 
-void CurveSdfAsset::setPadding(double value)
+void CurveSdfResource::setPadding(double value)
 {
     padding = std::max(value, 0.01);
     markModified();
 }
 
-double CurveSdfAsset::getSmoothness() const
+double CurveSdfResource::getSmoothness() const
 {
     return sdf.getSmoothness();
 }
 
-void CurveSdfAsset::setSmoothness(double newSmoothness)
+void CurveSdfResource::setSmoothness(double newSmoothness)
 {
     sdf.setSmoothness(newSmoothness);
     markModified();
 }
 
-size_t CurveSdfAsset::countLinkedCurves(const Project& project) const
+size_t CurveSdfResource::countLinkedCurves(const Project& project) const
 {
     return collectLinkedCurves(*this, project).size();
 }
 
-CADacomb::Sdf CurveSdfAsset::resolveSdf(const Project& project, double currentTime) const
+CADacomb::Sdf CurveSdfResource::resolveSdf(const Project& project, double currentTime, const CADacomb::GUID& regionId) const
 {
+    std::shared_ptr<const BoxRegionAsset> hostBox;
+    if (!regionId.isEmpty())
+    {
+        hostBox = std::dynamic_pointer_cast<const BoxRegionAsset>(project.getAsset(regionId));
+    }
+
+    glm::dmat4                      contextTransform = hostBox ? (hostBox->getWorldTransform() * glm::inverse(getWorldTransform())) : glm::dmat4(1.0);
     std::unordered_set<std::string> visited;
-    CADacomb::Sdf                   resolved = resolveSdfInternal(project, currentTime, visited);
-    resolved.setAABB(resolveCombinedAABB(project));
+    CADacomb::Sdf                   resolved = resolveSdfInContext(project, currentTime, contextTransform, visited);
+    if (hostBox)
+    {
+        resolved.setAABB(hostBox->getBounds());
+        return resolved;
+    }
+
+    auto       linkedCurves   = collectLinkedCurves(*this, project);
+    glm::dmat4 effectiveWorld = contextTransform * getWorldTransform();
+    glm::dmat4 invMyWorld     = glm::inverse(effectiveWorld);
+    glm::dvec3 bMin(1e30);
+    glm::dvec3 bMax(-1e30);
+    bool       hasPoints = false;
+    for (const auto& [sampler, curveWorld] : linkedCurves)
+    {
+        glm::dmat4 toLocal = invMyWorld * curveWorld;
+        if (sampler.getLength() <= 1e-9)
+        {
+            continue;
+        }
+        for (size_t i = 0; i < samplesPerCurve; i++)
+        {
+            double     progress = static_cast<double>(i) / static_cast<double>(samplesPerCurve - 1);
+            glm::dvec3 p        = glm::dvec3(toLocal * sampler.getTransform(progress)[3]);
+            bMin                = glm::min(bMin, p);
+            bMax                = glm::max(bMax, p);
+            hasPoints           = true;
+        }
+    }
+
+    if (hasPoints)
+    {
+        glm::dvec3 pad(padding);
+        resolved.setAABB(CADacomb::AABB3(bMin - pad, bMax + pad));
+    }
     return resolved;
 }
 
-CADacomb::Sdf CurveSdfAsset::resolveSdfInternal(const Project& project, double currentTime, std::unordered_set<std::string>& visited) const
+CADacomb::Sdf CurveSdfResource::resolveSdfInContext(const Project& project, double currentTime, const glm::dmat4& contextTransform, std::unordered_set<std::string>& visited) const
 {
     CADacomb::Sdf resolved(sdf.getFormula(), sdf.getAABB());
     std::string   myIdStr = getId().toString();
@@ -382,7 +404,7 @@ CADacomb::Sdf CurveSdfAsset::resolveSdfInternal(const Project& project, double c
                     if (parentPort && parentPort->getType() == "Sdf")
                     {
                         std::shared_ptr<const Asset> childAsset = project.getAsset(conn->getChildNodeId());
-                        if (childAsset && (std::dynamic_pointer_cast<const SdfAsset>(childAsset) || std::dynamic_pointer_cast<const CurveSdfAsset>(childAsset)))
+                        if (childAsset && (std::dynamic_pointer_cast<const SdfResource>(childAsset) || std::dynamic_pointer_cast<const CurveSdfResource>(childAsset)))
                         {
                             if (parentPort->getClassName() == "SdfSubtractPort")
                             {
@@ -466,16 +488,16 @@ CADacomb::Sdf CurveSdfAsset::resolveSdfInternal(const Project& project, double c
             {
                 return false;
             }
-            if (auto childSdf = std::dynamic_pointer_cast<const SdfAsset>(childAsset))
+            if (auto childSdf = std::dynamic_pointer_cast<const SdfResource>(childAsset))
             {
-                outChildSdf = childSdf->resolveSdf(project, currentTime);
+                outChildSdf = childSdf->resolveSdfInContext(project, currentTime, contextTransform, visited);
                 outChildSdf.setSmoothness(childSdf->getSmoothness());
                 outChildSdf.setEnabled(childSdf->getVisible());
                 return true;
             }
-            if (auto childCurveSdf = std::dynamic_pointer_cast<const CurveSdfAsset>(childAsset))
+            if (auto childCurveSdf = std::dynamic_pointer_cast<const CurveSdfResource>(childAsset))
             {
-                outChildSdf = childCurveSdf->resolveSdfInternal(project, currentTime, visited);
+                outChildSdf = childCurveSdf->resolveSdfInContext(project, currentTime, contextTransform, visited);
                 outChildSdf.setSmoothness(childCurveSdf->getSmoothness());
                 outChildSdf.setEnabled(childCurveSdf->getVisible());
                 return true;
@@ -509,8 +531,9 @@ CADacomb::Sdf CurveSdfAsset::resolveSdfInternal(const Project& project, double c
         }
     }
 
-    auto       linkedCurves = collectLinkedCurves(*this, project);
-    glm::dmat4 invMyWorld   = glm::inverse(getWorldTransform());
+    auto       linkedCurves   = collectLinkedCurves(*this, project);
+    glm::dmat4 effectiveWorld = contextTransform * getWorldTransform();
+    glm::dmat4 invMyWorld     = glm::inverse(effectiveWorld);
 
     std::vector<CADacomb::SdfCurveEntry> sampledCurves;
     sampledCurves.reserve(linkedCurves.size());
@@ -552,124 +575,7 @@ CADacomb::Sdf CurveSdfAsset::resolveSdfInternal(const Project& project, double c
     return resolved;
 }
 
-CADacomb::AABB3 CurveSdfAsset::resolveCombinedAABB(const Project& project) const
-{
-    std::unordered_set<std::string> visited;
-    return resolveCombinedAABBInternal(project, visited);
-}
-
-CADacomb::AABB3 CurveSdfAsset::resolveCombinedAABBInternal(const Project& project, std::unordered_set<std::string>& visited) const
-{
-    CADacomb::AABB3 childBounds = sdf.getAABB();
-    std::string     myIdStr     = getId().toString();
-    bool            inserted    = visited.insert(myIdStr).second;
-
-    std::shared_ptr<const CADacomb::SceneGraph::SceneGraph> graph          = project.getSceneGraph().lock();
-    bool                                                    hasSdfChildren = false;
-    if (inserted && graph)
-    {
-        glm::dmat4 invMyWorld = glm::inverse(getWorldTransform());
-        for (const std::weak_ptr<const CADacomb::SceneGraph::PortConnection>& weakConn : graph->getConnections(getId()))
-        {
-            std::shared_ptr<const CADacomb::SceneGraph::PortConnection> conn = weakConn.lock();
-            if (!conn || conn->getMode() != CADacomb::SceneGraph::ConnectionMode::Attach || conn->getParentNodeId() != getId())
-            {
-                continue;
-            }
-
-            std::shared_ptr<const CADacomb::SceneGraph::Port> parentPort = getPort(conn->getParentPortId()).lock();
-            if (!parentPort || parentPort->getClassName() != "SdfAddPort")
-            {
-                continue;
-            }
-
-            std::shared_ptr<const Asset> childAsset = project.getAsset(conn->getChildNodeId());
-            if (!childAsset || !childAsset->getVisible() || visited.count(childAsset->getId().toString()) > 0)
-            {
-                continue;
-            }
-
-            CADacomb::AABB3 cBounds;
-            if (auto childSdf = std::dynamic_pointer_cast<const SdfAsset>(childAsset))
-            {
-                cBounds = childSdf->resolveCombinedAABB(project);
-            }
-            else if (auto childCurveSdf = std::dynamic_pointer_cast<const CurveSdfAsset>(childAsset))
-            {
-                cBounds = childCurveSdf->resolveCombinedAABBInternal(project, visited);
-            }
-            else
-            {
-                continue;
-            }
-
-            hasSdfChildren  = true;
-            glm::dmat4 toMe = invMyWorld * childAsset->getWorldTransform();
-            glm::dvec3 cmin = cBounds.getMin();
-            glm::dvec3 cmax = cBounds.getMax();
-            for (int xi = 0; xi < 2; xi++)
-            {
-                for (int yi = 0; yi < 2; yi++)
-                {
-                    for (int zi = 0; zi < 2; zi++)
-                    {
-                        glm::dvec3 corner(xi == 0 ? cmin.x : cmax.x, yi == 0 ? cmin.y : cmax.y, zi == 0 ? cmin.z : cmax.z);
-                        childBounds.expand(glm::dvec3(toMe * glm::dvec4(corner, 1.0)));
-                    }
-                }
-            }
-        }
-    }
-
-    if (inserted)
-    {
-        visited.erase(myIdStr);
-    }
-
-    auto linkedCurves = collectLinkedCurves(*this, project);
-    if (linkedCurves.empty())
-    {
-        return childBounds;
-    }
-
-    glm::dmat4 invMyWorld = glm::inverse(getWorldTransform());
-    glm::dvec3 bMin(1e30);
-    glm::dvec3 bMax(-1e30);
-    bool       hasPoints = false;
-
-    for (const auto& [sampler, curveWorld] : linkedCurves)
-    {
-        glm::dmat4 toLocal = invMyWorld * curveWorld;
-        double     len     = sampler.getLength();
-        if (len <= 1e-9)
-        {
-            continue;
-        }
-        for (size_t i = 0; i < samplesPerCurve; i++)
-        {
-            double     progress = static_cast<double>(i) / static_cast<double>(samplesPerCurve - 1);
-            glm::dvec3 p        = glm::dvec3(toLocal * sampler.getTransform(progress)[3]);
-            bMin                = glm::min(bMin, p);
-            bMax                = glm::max(bMax, p);
-            hasPoints           = true;
-        }
-    }
-
-    if (!hasPoints)
-    {
-        return childBounds;
-    }
-
-    glm::dvec3      pad(padding);
-    CADacomb::AABB3 curveBounds(bMin - pad, bMax + pad);
-    if (hasSdfChildren)
-    {
-        curveBounds.expand(childBounds);
-    }
-    return curveBounds;
-}
-
-std::vector<CADacomb::GUID> CurveSdfAsset::getLinkedInputAssetIds(const Project& project) const
+std::vector<CADacomb::GUID> CurveSdfResource::getLinkedInputAssetIds(const Project& project) const
 {
     std::unordered_set<std::string> visited;
     std::vector<CADacomb::GUID>     ids;
@@ -677,7 +583,7 @@ std::vector<CADacomb::GUID> CurveSdfAsset::getLinkedInputAssetIds(const Project&
     return ids;
 }
 
-void CurveSdfAsset::collectLinkedInputAssetIds(const Project& project, std::unordered_set<std::string>& visited, std::vector<CADacomb::GUID>& outIds) const
+void CurveSdfResource::collectLinkedInputAssetIds(const Project& project, std::unordered_set<std::string>& visited, std::vector<CADacomb::GUID>& outIds) const
 {
     std::string myIdStr = getId().toString();
     if (!visited.insert(myIdStr).second)
@@ -710,7 +616,7 @@ void CurveSdfAsset::collectLinkedInputAssetIds(const Project& project, std::unor
                     if (childAsset && visited.count(childAsset->getId().toString()) == 0)
                     {
                         outIds.push_back(childAsset->getId());
-                        if (auto childSdf = std::dynamic_pointer_cast<const SdfAsset>(childAsset))
+                        if (auto childSdf = std::dynamic_pointer_cast<const SdfResource>(childAsset))
                         {
                             for (const CADacomb::GUID& nested : childSdf->getLinkedInputAssetIds(project))
                             {
@@ -720,7 +626,7 @@ void CurveSdfAsset::collectLinkedInputAssetIds(const Project& project, std::unor
                                 }
                             }
                         }
-                        else if (auto childCurveSdf = std::dynamic_pointer_cast<const CurveSdfAsset>(childAsset))
+                        else if (auto childCurveSdf = std::dynamic_pointer_cast<const CurveSdfResource>(childAsset))
                         {
                             childCurveSdf->collectLinkedInputAssetIds(project, visited, outIds);
                         }
@@ -778,25 +684,22 @@ void CurveSdfAsset::collectLinkedInputAssetIds(const Project& project, std::unor
     }
 }
 
-nlohmann::json CurveSdfAsset::toJson(CADacomb::ResourceStore& resourceStore) const
+nlohmann::json CurveSdfResource::toJson(CADacomb::ResourceStore& resourceStore) const
 {
-    nlohmann::json         json   = Asset::toJson(resourceStore);
-    const CADacomb::AABB3& bounds = sdf.getAABB();
+    nlohmann::json json = Asset::toJson(resourceStore);
 
     json["AssetData"] = {
-        {         "Version",                                                           1 },
-        {         "Formula",                                   sdf.getFormula().toJson() },
-        {       "BoundsMin", { bounds.getMin().x, bounds.getMin().y, bounds.getMin().z } },
-        {       "BoundsMax", { bounds.getMax().x, bounds.getMax().y, bounds.getMax().z } },
-        { "SamplesPerCurve",                                             samplesPerCurve },
-        {     "SmoothBlend",                                                 smoothBlend },
-        {         "Padding",                                                     padding },
-        {      "Smoothness",                                         sdf.getSmoothness() }
+        {         "Version",                         1 },
+        {         "Formula", sdf.getFormula().toJson() },
+        { "SamplesPerCurve",           samplesPerCurve },
+        {     "SmoothBlend",               smoothBlend },
+        {         "Padding",                   padding },
+        {      "Smoothness",       sdf.getSmoothness() }
     };
     return json;
 }
 
-void CurveSdfAsset::fromJson(const nlohmann::json& json, const CADacomb::ResourceStore& resourceStore)
+void CurveSdfResource::fromJson(const nlohmann::json& json, const CADacomb::ResourceStore& resourceStore)
 {
     Asset::fromJson(json, resourceStore);
 
@@ -805,11 +708,6 @@ void CurveSdfAsset::fromJson(const nlohmann::json& json, const CADacomb::Resourc
 
     sdf.setFormula(CADacomb::Formula::fromJson(assetData.at("Formula")));
 
-    const nlohmann::json& minJson = assetData.at("BoundsMin");
-    const nlohmann::json& maxJson = assetData.at("BoundsMax");
-    sdf.setAABB(CADacomb::AABB3(glm::dvec3(minJson.at(0).get<double>(), minJson.at(1).get<double>(), minJson.at(2).get<double>()),
-                                glm::dvec3(maxJson.at(0).get<double>(), maxJson.at(1).get<double>(), maxJson.at(2).get<double>())));
-
     samplesPerCurve = std::clamp<size_t>(assetData.at("SamplesPerCurve").get<size_t>(), 2, 64);
     smoothBlend     = std::max(assetData.at("SmoothBlend").get<double>(), 0.0);
     padding         = std::max(assetData.at("Padding").get<double>(), 0.01);
@@ -817,19 +715,10 @@ void CurveSdfAsset::fromJson(const nlohmann::json& json, const CADacomb::Resourc
     markModified();
 }
 
-Polyglot::Node CurveSdfAsset::toAPI() const
+Polyglot::Node CurveSdfResource::toAPI() const
 {
     std::map<std::string, Polyglot::Node> api = Asset::toAPI().asMap();
-    api["getFormula"] = std::function<Polyglot::Node(const Polyglot::Node&)>([this](const Polyglot::Node&) -> Polyglot::Node { return Polyglot::Node(sdf.getFormula().toJson()); });
-    api["getAABB"]    = std::function<Polyglot::Node(const Polyglot::Node&)>(
-      [this](const Polyglot::Node&) -> Polyglot::Node
-      {
-          const CADacomb::AABB3&                bounds = sdf.getAABB();
-          std::map<std::string, Polyglot::Node> result;
-          result["min"] = Polyglot::Node(nlohmann::json::array({ bounds.getMin().x, bounds.getMin().y, bounds.getMin().z }));
-          result["max"] = Polyglot::Node(nlohmann::json::array({ bounds.getMax().x, bounds.getMax().y, bounds.getMax().z }));
-          return Polyglot::Node(result);
-      });
+    api["getFormula"]         = std::function<Polyglot::Node(const Polyglot::Node&)>([this](const Polyglot::Node&) -> Polyglot::Node { return Polyglot::Node(sdf.getFormula().toJson()); });
     api["getSamplesPerCurve"] = std::function<Polyglot::Node(const Polyglot::Node&)>([this](const Polyglot::Node&) -> Polyglot::Node { return Polyglot::Node(static_cast<int64_t>(samplesPerCurve)); });
     api["getSmoothBlend"]     = std::function<Polyglot::Node(const Polyglot::Node&)>([this](const Polyglot::Node&) -> Polyglot::Node { return Polyglot::Node(smoothBlend); });
     api["getPadding"]         = std::function<Polyglot::Node(const Polyglot::Node&)>([this](const Polyglot::Node&) -> Polyglot::Node { return Polyglot::Node(padding); });
@@ -847,8 +736,9 @@ Polyglot::Node CurveSdfAsset::toAPI() const
 
 #include <catch2/catch_approx.hpp>
 #include <catch2/catch_test_macros.hpp>
+#include <glm/gtc/matrix_transform.hpp>
 
-TEST_CASE("CurveSdfAsset/EvaluatesCustomFormulaWithSplitCurveAndGradient")
+TEST_CASE("CurveSdfResource/EvaluatesCustomFormulaWithSplitCurveAndGradient")
 {
     Project project;
     auto    graph = project.getSceneGraph().lock();
@@ -873,7 +763,7 @@ TEST_CASE("CurveSdfAsset/EvaluatesCustomFormulaWithSplitCurveAndGradient")
     gradAsset->setGradient(grad);
     project.addAsset(gradAsset);
 
-    auto curveSdf = std::make_shared<CurveSdfAsset>();
+    auto curveSdf = std::make_shared<CurveSdfResource>();
     curveSdf->setName("Vertebrae");
     curveSdf->setSamplesPerCurve(4);
     curveSdf->setSmoothBlend(0.0);
@@ -902,10 +792,42 @@ TEST_CASE("CurveSdfAsset/EvaluatesCustomFormulaWithSplitCurveAndGradient")
     CHECK(eval.evaluateSingle3D(3.0, 0.0, 0.0) < -0.15);
 }
 
-TEST_CASE("CurveSdfAsset/JsonRoundTrip")
+TEST_CASE("CurveSdfResource/EvaluatesWorldCurveInTranslatedBoxRegion")
+{
+    Project project;
+
+    auto curveAsset = std::make_shared<CurveAsset>();
+    curveAsset->setName("WorldLine");
+    curveAsset->setCurveData(CurveKind::Polyline, { glm::dvec3(10.0, 0.0, 0.0), glm::dvec3(14.0, 0.0, 0.0) }, false, false);
+    project.addAsset(curveAsset);
+
+    auto box = std::make_shared<BoxRegionAsset>();
+    box->setBounds(CADacomb::AABB3(glm::dvec3(-1.0), glm::dvec3(5.0, 1.0, 1.0)));
+    project.addAsset(box);
+    REQUIRE(project.setAssetTransformation(box->getId(), glm::translate(glm::dmat4(1.0), glm::dvec3(10.0, 0.0, 0.0))));
+
+    auto curveSdf = std::make_shared<CurveSdfResource>();
+    curveSdf->setName("Tube");
+    curveSdf->setSamplesPerCurve(4);
+    project.addAsset(curveSdf);
+    REQUIRE(project.linkResource(box->getId(), curveSdf->getId(), "Volume"));
+    REQUIRE(project.linkResource(curveAsset->getId(), curveSdf->getId(), "Curve"));
+
+    CADacomb::Sdf                 resolved = curveSdf->resolveSdf(project, 0.0, box->getId());
+    CADacomb::FormulaLuaEvaluator eval;
+    std::string                   compileErr;
+    REQUIRE(eval.compile(resolved.toStandaloneFormula(), compileErr));
+
+    // In BoxRegion local space, the world curve [10..14] sits at local [0..4].
+    CHECK(eval.evaluateSingle3D(2.0, 0.0, 0.0) < -0.1);
+    CHECK(eval.evaluateSingle3D(2.0, 0.4, 0.0) == Catch::Approx(0.25).margin(0.02));
+    CHECK(eval.evaluateSingle3D(2.0, 0.6, 0.0) > 0.05);
+}
+
+TEST_CASE("CurveSdfResource/JsonRoundTrip")
 {
     CADacomb::MemoryResourceStore store;
-    CurveSdfAsset                 original;
+    CurveSdfResource              original;
     original.setName("CustomCurveSdf");
     original.setSamplesPerCurve(12);
     original.setSmoothBlend(0.08);
@@ -914,8 +836,8 @@ TEST_CASE("CurveSdfAsset/JsonRoundTrip")
     f.setExpression("output[0] = curveDistance - 0.25;");
     original.setFormula(f);
 
-    nlohmann::json json = original.toJson(store);
-    CurveSdfAsset  loaded;
+    nlohmann::json   json = original.toJson(store);
+    CurveSdfResource loaded;
     loaded.fromJson(json, store);
 
     CHECK(loaded.getName() == "CustomCurveSdf");

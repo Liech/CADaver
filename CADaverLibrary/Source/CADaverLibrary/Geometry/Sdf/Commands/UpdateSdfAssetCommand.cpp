@@ -2,7 +2,8 @@
 
 #include "CADacomb/Math/Formula/FormulaLuaEvaluator.h"
 #include "Core/Database/Database.h"
-#include "Geometry/Sdf/SdfAsset.h"
+#include "Geometry/Sdf/SdfResource.h"
+#include "Region/RegionContentResolver.h"
 #include <stdexcept>
 
 UpdateSdfAssetCommand::UpdateSdfAssetCommand() {}
@@ -23,7 +24,7 @@ std::string UpdateSdfAssetCommand::getDescription() const
 {
     return "Command: UpdateSdfAsset\n"
            "Version: 1\n"
-           "Purpose: Updates an existing SdfAsset's Formula and AABB bounds.\n\n"
+           "Purpose: Updates an existing SdfResource's Formula and smoothness.\n\n"
            "Input Syntax (JSON):\n"
            "{\n"
            "  \"type\": \"UpdateSdfAsset\",\n"
@@ -52,21 +53,24 @@ void UpdateSdfAssetCommand::setInput(const Polyglot::Node& node)
 
 void UpdateSdfAssetCommand::execute(Database& database)
 {
-    auto baseAsset = database.getProject().getAsset(assetGuid);
+    Project& project   = database.getProject();
+    auto     baseAsset = project.getAsset(assetGuid);
     if (!baseAsset)
     {
         throw std::runtime_error(std::string("AssetNotFound") + ": " + ("Asset not found: " + assetGuid.toString()));
     }
 
-    auto sdfAsset = std::dynamic_pointer_cast<SdfAsset>(baseAsset);
-    if (!sdfAsset)
+    auto sdfResource = std::dynamic_pointer_cast<SdfResource>(baseAsset);
+    if (!sdfResource)
     {
-        throw std::runtime_error(std::string("NotSdfAsset") + ": " + ("Asset is not an SdfAsset"));
+        throw std::runtime_error(std::string("NotSdfAsset") + ": " + ("Asset is not an SdfResource"));
     }
 
-    CADacomb::Sdf candidateSdf = sdfAsset->resolveSdf(database.getProject(), database.getCurrentTime());
+    std::vector<CADacomb::GUID> hosts        = RegionContentResolver::getHostRegionIds(project, assetGuid);
+    CADacomb::GUID              hostRegionId = hosts.empty() ? CADacomb::GUID() : hosts.front();
+    CADacomb::Sdf               candidateSdf = sdfResource->resolveSdf(project, database.getCurrentTime(), hostRegionId);
     candidateSdf.setFormula(newSdf.getFormula());
-    candidateSdf.setAABB(newSdf.getAABB());
+    candidateSdf.setSmoothness(newSdf.getSmoothness());
     CADacomb::FormulaLuaEvaluator evaluator;
     std::string                   error;
     if (!evaluator.compile(candidateSdf.toStandaloneFormula(), error))
@@ -76,7 +80,7 @@ void UpdateSdfAssetCommand::execute(Database& database)
 
     try
     {
-        glm::dvec3         center = (newSdf.getAABB().getMin() + newSdf.getAABB().getMax()) * 0.5;
+        glm::dvec3         center = (candidateSdf.getAABB().getMin() + candidateSdf.getAABB().getMax()) * 0.5;
         std::vector<float> sample = evaluator.evaluate({ static_cast<float>(center.x), static_cast<float>(center.y), static_cast<float>(center.z) });
         if (sample.empty())
         {
@@ -88,8 +92,9 @@ void UpdateSdfAssetCommand::execute(Database& database)
         throw std::runtime_error(std::string("InvalidFormula") + ": " + (std::string("SDF formula evaluation failed: ") + e.what()));
     }
 
-    previousSdf = sdfAsset->getSdf();
-    sdfAsset->setSdf(newSdf);
+    previousSdf = sdfResource->getSdf();
+    sdfResource->setFormula(newSdf.getFormula());
+    sdfResource->setSmoothness(newSdf.getSmoothness());
     executed = true;
 
     return;
@@ -102,19 +107,21 @@ bool UpdateSdfAssetCommand::isUndoable() const
 
 void UpdateSdfAssetCommand::undo(Database& database)
 {
-    auto sdfAsset = std::dynamic_pointer_cast<SdfAsset>(database.getProject().getAsset(assetGuid));
-    if (sdfAsset)
+    auto sdfResource = std::dynamic_pointer_cast<SdfResource>(database.getProject().getAsset(assetGuid));
+    if (sdfResource)
     {
-        sdfAsset->setSdf(previousSdf);
+        sdfResource->setFormula(previousSdf.getFormula());
+        sdfResource->setSmoothness(previousSdf.getSmoothness());
     }
 }
 
 void UpdateSdfAssetCommand::redo(Database& database)
 {
-    auto sdfAsset = std::dynamic_pointer_cast<SdfAsset>(database.getProject().getAsset(assetGuid));
-    if (sdfAsset)
+    auto sdfResource = std::dynamic_pointer_cast<SdfResource>(database.getProject().getAsset(assetGuid));
+    if (sdfResource)
     {
-        sdfAsset->setSdf(newSdf);
+        sdfResource->setFormula(newSdf.getFormula());
+        sdfResource->setSmoothness(newSdf.getSmoothness());
     }
 }
 
@@ -130,26 +137,28 @@ size_t UpdateSdfAssetCommand::getUndoSize() const
 TEST_CASE("UpdateSdfAssetCommand/UpdateAndUndoRedo")
 {
     Database database;
-    auto     sdfAsset = std::make_shared<SdfAsset>();
-    sdfAsset->setName("EditableSdf");
-    database.getProject().addAsset(sdfAsset);
+    auto     sdfResource = std::make_shared<SdfResource>();
+    sdfResource->setName("EditableSdf");
+    database.getProject().addAsset(sdfResource);
 
     CADacomb::Sdf updated("output[0] = length(float3(input[0], input[1], input[2])) - 0.8;", CADacomb::AABB3(glm::dvec3(-2.0), glm::dvec3(2.0)));
+    updated.setSmoothness(0.25);
 
     UpdateSdfAssetCommand cmd;
     cmd.setInput({
       {      "type",                 "UpdateSdfAsset" },
       {   "version",                                1 },
-      { "assetGuid",     sdfAsset->getId().toString() },
+      { "assetGuid",  sdfResource->getId().toString() },
       {       "sdf", Polyglot::Node(updated.toJson()) }
     });
     REQUIRE_NOTHROW(cmd.execute(database));
-    CHECK(sdfAsset->getAABB().getMax().x == Catch::Approx(2.0));
+    CHECK(sdfResource->getSmoothness() == Catch::Approx(0.25));
+    CHECK(sdfResource->getFormula().getExpression() == updated.getFormula().getExpression());
 
     cmd.undo(database);
-    CHECK(sdfAsset->getAABB().getMax().x == Catch::Approx(1.0));
+    CHECK(sdfResource->getSmoothness() == Catch::Approx(0.0));
 
     cmd.redo(database);
-    CHECK(sdfAsset->getAABB().getMax().x == Catch::Approx(2.0));
+    CHECK(sdfResource->getSmoothness() == Catch::Approx(0.25));
 }
 #endif

@@ -2,7 +2,7 @@
 
 #include "Core/Execution/GatedDatabase.h"
 #include "Core/Execution/ProjectReadView.h"
-#include "Geometry/Sdf/SdfAsset.h"
+#include "Geometry/Sdf/SdfResource.h"
 #include "Windows/Asset/SdfEditWindow.h"
 #include "Windows/Conversion/SdfToStlConversionModal.h"
 #include "Windows/Conversion/SdfToSvoConversionModal.h"
@@ -88,7 +88,7 @@ std::string SdfAssetCard::getIcon() const
 
 void SdfAssetCard::renderCustomBody(const ProjectReadView& readView)
 {
-    const auto* sdfAsset = dynamic_cast<const SdfAsset*>(readView.tryGetAsset(getId()));
+    const auto* sdfAsset = dynamic_cast<const SdfResource*>(readView.tryGetAsset(getId()));
     if (!sdfAsset)
     {
         return;

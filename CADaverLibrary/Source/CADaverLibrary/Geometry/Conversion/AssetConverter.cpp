@@ -4,6 +4,7 @@
 #include "CADacomb/Core/Util/ProgressBar.h"
 #include "CADacomb/Geometry/CAD/Interface/Kernel/TessellationOptions.h"
 #include "CADacomb/Geometry/CAD/Sm/Kernel/KernelSm.h"
+#include "CADacomb/Geometry/SDF/Sdf.h"
 #include "CADacomb/Geometry/SDF/SdfToSVOConverter.h"
 #include "CADacomb/Geometry/SDF/SdfToTriangulationConverter.h"
 #include "CADacomb/Geometry/Triangle/MeshSimplifier.h"
@@ -15,7 +16,6 @@
 #include "CADacomb/Geometry/Volume/SVO/SVO.h"
 #include "CADacomb/Geometry/Volume/SVO/SVOBlockyTriangulation.h"
 #include "Geometry/Cad/CadAsset.h"
-#include "Geometry/Sdf/SdfAsset.h"
 #include "Geometry/Triangulation/TriangulationAsset.h"
 #include "Geometry/Voxel/Voxel1BitResource.h"
 #include "Geometry/Voxel/Voxel8BitResource.h"
@@ -34,45 +34,44 @@ AssetConverter::AssetConverter() {}
 
 AssetConverter::~AssetConverter() {}
 
-std::shared_ptr<Voxel1BitResource> AssetConverter::sdfToSvo(const SdfAsset& asset, CADacomb::AABB3& outBounds, uint32_t dimension)
+std::shared_ptr<Voxel1BitResource> AssetConverter::sdfToSvo(const CADacomb::Sdf& resolvedSdf, const std::string& name, uint32_t dimension)
 {
     std::string error;
     auto        converter = CADacomb::SdfToSVOConverter::create();
-    auto        svo       = converter->convert(asset.getSdf(), dimension, error);
+    auto        svo       = converter->convert(resolvedSdf, dimension, error);
     if (!svo)
     {
         return nullptr;
     }
 
-    std::filesystem::path p(asset.getName());
+    std::filesystem::path p(name);
     std::string           baseName = p.stem().string();
     if (baseName.empty())
     {
-        baseName = asset.getName();
+        baseName = name;
     }
 
-    outBounds        = asset.getAABB();
     auto resultAsset = std::make_shared<Voxel1BitResource>();
     resultAsset->setName(baseName + ".cadacombsvo");
     resultAsset->setSVO(std::move(svo));
     return resultAsset;
 }
 
-std::shared_ptr<TriangulationAsset> AssetConverter::sdfToStl(const SdfAsset& asset, uint32_t resolution)
+std::shared_ptr<TriangulationAsset> AssetConverter::sdfToStl(const CADacomb::Sdf& resolvedSdf, const std::string& name, uint32_t resolution)
 {
     std::string error;
     auto        converter     = CADacomb::SdfToTriangulationConverter::create();
-    auto        triangulation = converter->convert(asset.getSdf(), resolution, error);
+    auto        triangulation = converter->convert(resolvedSdf, resolution, error);
     if (!triangulation || triangulation->vertices.empty())
     {
         return nullptr;
     }
 
-    std::filesystem::path p(asset.getName());
+    std::filesystem::path p(name);
     std::string           baseName = p.stem().string();
     if (baseName.empty())
     {
-        baseName = asset.getName();
+        baseName = name;
     }
 
     auto resultAsset = std::make_shared<TriangulationAsset>();

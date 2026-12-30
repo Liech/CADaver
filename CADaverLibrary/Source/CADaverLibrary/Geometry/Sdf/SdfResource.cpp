@@ -1,43 +1,37 @@
-﻿#include "Geometry/Sdf/SdfAsset.h"
+﻿#include "Geometry/Sdf/SdfResource.h"
+
 #include "CADacomb/Core/Util/AABB3.h"
 #include "CADacomb/Math/Formula/Formula.h"
 #include "CADacomb/Scene/SceneGraph/ConnectionMode.h"
-#include "CADacomb/Scene/SceneGraph/Port/BasePort.h"
-#include "CADacomb/Scene/SceneGraph/Port/OriginPort.h"
 #include "CADacomb/Scene/SceneGraph/Port/Port.h"
 #include "CADacomb/Scene/SceneGraph/PortConnection.h"
 #include "CADacomb/Scene/SceneGraph/SceneGraph.h"
 #include "Core/Database/Project.h"
-#include "Geometry/Sdf/CurveSdfAsset.h"
+#include "Geometry/Sdf/CurveSdfResource.h"
 #include "Geometry/Sdf/Ports/SdfAddPort.h"
 #include "Geometry/Sdf/Ports/SdfIntersectPort.h"
 #include "Geometry/Sdf/Ports/SdfSourcePort.h"
 #include "Geometry/Sdf/Ports/SdfSubtractPort.h"
+#include "Region/BoxRegionAsset.h"
+#include "Region/Ports/VolumeSourcePort.h"
 #include "Resources/Gradient/GradientAsset.h"
 #include "Resources/Gradient/GradientTargetPort.h"
 #include "Resources/Material/MaterialTargetPort.h"
 #include "Resources/Number/ConstantNumberAsset.h"
 #include "Resources/Number/NumberTargetPort.h"
 #include "Resources/Number/TimeNumberAsset.h"
-#include <functional>
-#include <map>
 
 #include <algorithm>
 #include <cassert>
+#include <functional>
 #include <glm/gtc/matrix_inverse.hpp>
+#include <map>
 #include <stdexcept>
 #include <utility>
 
-SdfAsset::SdfAsset()
+SdfResource::SdfResource()
 {
-    auto origin = std::make_shared<CADacomb::SceneGraph::OriginPort>();
-    origin->setName("Origin");
-    addPort(origin);
-
-    auto children = std::make_shared<CADacomb::SceneGraph::BasePort>();
-    children->setName("Children");
-    addPort(children);
-
+    addPort(std::make_unique<VolumeSourcePort>());
     addPort(std::make_unique<MaterialTargetPort>());
     addPort(std::make_unique<SdfSourcePort>());
     addPort(std::make_unique<SdfAddPort>());
@@ -47,78 +41,75 @@ SdfAsset::SdfAsset()
     addPort(std::make_unique<GradientTargetPort>());
 }
 
-SdfAsset::~SdfAsset() {}
+SdfResource::~SdfResource() {}
 
-std::string SdfAsset::getType() const
+std::string SdfResource::getType() const
 {
     return "Sdf";
 }
 
-std::string SdfAsset::getDescription() const
+std::string SdfResource::getDescription() const
 {
-    return "Asset: Sdf\nPurpose: Signed distance field defined by a formula. Wraps a signed distance function with optional linked Number and Gradient uniform ports. Can be converted to meshes (STL) "
-           "or voxels (SVO).";
+    return "Asset: Sdf\nPurpose: Link-only signed distance field defined by a formula. Placed in 3D space by a host BoxRegionAsset via the Volume port, with CSG attach ports and optional linked "
+           "Number "
+           "and Gradient uniform ports.";
 }
 
-size_t SdfAsset::getSizeInBytes() const
+size_t SdfResource::getSizeInBytes() const
 {
     const CADacomb::Formula& formula = sdf.getFormula();
-    return sizeof(SdfAsset) + formula.getName().size() + formula.getExpression().size() + formula.getHelper().size();
+    return sizeof(SdfResource) + formula.getName().size() + formula.getExpression().size() + formula.getHelper().size();
 }
 
-const CADacomb::Sdf& SdfAsset::getSdf() const
+const CADacomb::Sdf& SdfResource::getSdf() const
 {
     return sdf;
 }
 
-void SdfAsset::setSdf(const CADacomb::Sdf& newSdf)
+void SdfResource::setSdf(const CADacomb::Sdf& newSdf)
 {
     sdf = newSdf;
     markModified();
 }
 
-const CADacomb::Formula& SdfAsset::getFormula() const
+const CADacomb::Formula& SdfResource::getFormula() const
 {
     return sdf.getFormula();
 }
 
-void SdfAsset::setFormula(const CADacomb::Formula& newFormula)
+void SdfResource::setFormula(const CADacomb::Formula& newFormula)
 {
     sdf.setFormula(newFormula);
     markModified();
 }
 
-const CADacomb::AABB3& SdfAsset::getAABB() const
-{
-    return sdf.getAABB();
-}
-
-void SdfAsset::setAABB(const CADacomb::AABB3& newAabb)
-{
-    sdf.setAABB(newAabb);
-    markModified();
-}
-
-double SdfAsset::getSmoothness() const
+double SdfResource::getSmoothness() const
 {
     return sdf.getSmoothness();
 }
 
-void SdfAsset::setSmoothness(double newSmoothness)
+void SdfResource::setSmoothness(double newSmoothness)
 {
     sdf.setSmoothness(newSmoothness);
     markModified();
 }
 
-CADacomb::Sdf SdfAsset::resolveSdf(const Project& project, double currentTime) const
+CADacomb::Sdf SdfResource::resolveSdf(const Project& project, double currentTime, const CADacomb::GUID& regionId) const
 {
+    std::shared_ptr<const BoxRegionAsset> hostBox;
+    if (!regionId.isEmpty())
+    {
+        hostBox = std::dynamic_pointer_cast<const BoxRegionAsset>(project.getAsset(regionId));
+    }
+
+    glm::dmat4                      contextTransform = hostBox ? (hostBox->getWorldTransform() * glm::inverse(getWorldTransform())) : glm::dmat4(1.0);
     std::unordered_set<std::string> visited;
-    CADacomb::Sdf                   resolved = resolveSdfInternal(project, currentTime, visited);
-    resolved.setAABB(resolveCombinedAABB(project));
+    CADacomb::Sdf                   resolved = resolveSdfInContext(project, currentTime, contextTransform, visited);
+    resolved.setAABB(hostBox ? hostBox->getBounds() : CADacomb::AABB3(glm::dvec3(-1.0), glm::dvec3(1.0)));
     return resolved;
 }
 
-CADacomb::Sdf SdfAsset::resolveSdfInternal(const Project& project, double currentTime, std::unordered_set<std::string>& visited) const
+CADacomb::Sdf SdfResource::resolveSdfInContext(const Project& project, double currentTime, const glm::dmat4& contextTransform, std::unordered_set<std::string>& visited) const
 {
     CADacomb::Sdf resolved(sdf.getFormula(), sdf.getAABB());
     std::string   myIdStr = getId().toString();
@@ -156,7 +147,7 @@ CADacomb::Sdf SdfAsset::resolveSdfInternal(const Project& project, double curren
                 if (parentPort && parentPort->getType() == "Sdf")
                 {
                     std::shared_ptr<const Asset> childAsset = project.getAsset(conn->getChildNodeId());
-                    if (childAsset && (std::dynamic_pointer_cast<const SdfAsset>(childAsset) || std::dynamic_pointer_cast<const CurveSdfAsset>(childAsset)))
+                    if (childAsset && (std::dynamic_pointer_cast<const SdfResource>(childAsset) || std::dynamic_pointer_cast<const CurveSdfResource>(childAsset)))
                     {
                         if (parentPort->getClassName() == "SdfSubtractPort")
                         {
@@ -254,16 +245,16 @@ CADacomb::Sdf SdfAsset::resolveSdfInternal(const Project& project, double curren
         {
             return false;
         }
-        if (auto childSdf = std::dynamic_pointer_cast<const SdfAsset>(childAsset))
+        if (auto childSdf = std::dynamic_pointer_cast<const SdfResource>(childAsset))
         {
-            outChildSdf = childSdf->resolveSdfInternal(project, currentTime, visited);
+            outChildSdf = childSdf->resolveSdfInContext(project, currentTime, contextTransform, visited);
             outChildSdf.setSmoothness(childSdf->getSmoothness());
             outChildSdf.setEnabled(childSdf->getVisible());
             return true;
         }
-        if (auto childCurveSdf = std::dynamic_pointer_cast<const CurveSdfAsset>(childAsset))
+        if (auto childCurveSdf = std::dynamic_pointer_cast<const CurveSdfResource>(childAsset))
         {
-            outChildSdf = childCurveSdf->resolveSdf(project, currentTime);
+            outChildSdf = childCurveSdf->resolveSdfInContext(project, currentTime, contextTransform, visited);
             outChildSdf.setSmoothness(childCurveSdf->getSmoothness());
             outChildSdf.setEnabled(childCurveSdf->getVisible());
             return true;
@@ -300,85 +291,7 @@ CADacomb::Sdf SdfAsset::resolveSdfInternal(const Project& project, double curren
     return resolved;
 }
 
-CADacomb::AABB3 SdfAsset::resolveCombinedAABB(const Project& project) const
-{
-    std::unordered_set<std::string> visited;
-    return resolveCombinedAABBInternal(project, visited);
-}
-
-CADacomb::AABB3 SdfAsset::resolveCombinedAABBInternal(const Project& project, std::unordered_set<std::string>& visited) const
-{
-    CADacomb::AABB3 combined = sdf.getAABB();
-    std::string     myIdStr  = getId().toString();
-    if (!visited.insert(myIdStr).second)
-    {
-        return combined;
-    }
-
-    std::shared_ptr<const CADacomb::SceneGraph::SceneGraph> graph = project.getSceneGraph().lock();
-    if (!graph)
-    {
-        visited.erase(myIdStr);
-        return combined;
-    }
-
-    glm::dmat4 invMyWorld = glm::inverse(getWorldTransform());
-    for (const std::weak_ptr<const CADacomb::SceneGraph::PortConnection>& weakConn : graph->getConnections(getId()))
-    {
-        std::shared_ptr<const CADacomb::SceneGraph::PortConnection> conn = weakConn.lock();
-        if (!conn || conn->getMode() != CADacomb::SceneGraph::ConnectionMode::Attach || conn->getParentNodeId() != getId())
-        {
-            continue;
-        }
-
-        std::shared_ptr<const CADacomb::SceneGraph::Port> parentPort = getPort(conn->getParentPortId()).lock();
-        if (!parentPort || parentPort->getClassName() != "SdfAddPort")
-        {
-            continue;
-        }
-
-        std::shared_ptr<const Asset> childAsset = project.getAsset(conn->getChildNodeId());
-        if (!childAsset || !childAsset->getVisible() || visited.count(childAsset->getId().toString()) > 0)
-        {
-            continue;
-        }
-
-        CADacomb::AABB3 childBounds;
-        if (auto childSdf = std::dynamic_pointer_cast<const SdfAsset>(childAsset))
-        {
-            childBounds = childSdf->resolveCombinedAABBInternal(project, visited);
-        }
-        else if (auto childCurveSdf = std::dynamic_pointer_cast<const CurveSdfAsset>(childAsset))
-        {
-            childBounds = childCurveSdf->resolveCombinedAABB(project);
-        }
-        else
-        {
-            continue;
-        }
-
-        glm::dmat4 childToMe = invMyWorld * childAsset->getWorldTransform();
-        glm::dvec3 cmin      = childBounds.getMin();
-        glm::dvec3 cmax      = childBounds.getMax();
-        for (int xi = 0; xi < 2; xi++)
-        {
-            for (int yi = 0; yi < 2; yi++)
-            {
-                for (int zi = 0; zi < 2; zi++)
-                {
-                    glm::dvec3 corner(xi == 0 ? cmin.x : cmax.x, yi == 0 ? cmin.y : cmax.y, zi == 0 ? cmin.z : cmax.z);
-                    glm::dvec3 transformed = glm::dvec3(childToMe * glm::dvec4(corner, 1.0));
-                    combined.expand(transformed);
-                }
-            }
-        }
-    }
-
-    visited.erase(myIdStr);
-    return combined;
-}
-
-std::vector<CADacomb::GUID> SdfAsset::getLinkedInputAssetIds(const Project& project) const
+std::vector<CADacomb::GUID> SdfResource::getLinkedInputAssetIds(const Project& project) const
 {
     std::unordered_set<std::string> visited;
     std::vector<CADacomb::GUID>     linkedIds;
@@ -386,7 +299,7 @@ std::vector<CADacomb::GUID> SdfAsset::getLinkedInputAssetIds(const Project& proj
     return linkedIds;
 }
 
-void SdfAsset::collectLinkedInputAssetIds(const Project& project, std::unordered_set<std::string>& visited, std::vector<CADacomb::GUID>& outIds) const
+void SdfResource::collectLinkedInputAssetIds(const Project& project, std::unordered_set<std::string>& visited, std::vector<CADacomb::GUID>& outIds) const
 {
     std::string myIdStr = getId().toString();
     if (!visited.insert(myIdStr).second)
@@ -418,12 +331,12 @@ void SdfAsset::collectLinkedInputAssetIds(const Project& project, std::unordered
                     std::shared_ptr<const Asset> childAsset = project.getAsset(conn->getChildNodeId());
                     if (childAsset && visited.count(childAsset->getId().toString()) == 0)
                     {
-                        if (auto childSdf = std::dynamic_pointer_cast<const SdfAsset>(childAsset))
+                        if (auto childSdf = std::dynamic_pointer_cast<const SdfResource>(childAsset))
                         {
                             outIds.push_back(childSdf->getId());
                             childSdf->collectLinkedInputAssetIds(project, visited, outIds);
                         }
-                        else if (auto childCurveSdf = std::dynamic_pointer_cast<const CurveSdfAsset>(childAsset))
+                        else if (auto childCurveSdf = std::dynamic_pointer_cast<const CurveSdfResource>(childAsset))
                         {
                             outIds.push_back(childCurveSdf->getId());
                             for (const CADacomb::GUID& nested : childCurveSdf->getLinkedInputAssetIds(project))
@@ -473,22 +386,19 @@ void SdfAsset::collectLinkedInputAssetIds(const Project& project, std::unordered
     }
 }
 
-nlohmann::json SdfAsset::toJson(CADacomb::ResourceStore& resourceStore) const
+nlohmann::json SdfResource::toJson(CADacomb::ResourceStore& resourceStore) const
 {
-    nlohmann::json         json   = Asset::toJson(resourceStore);
-    const CADacomb::AABB3& bounds = sdf.getAABB();
+    nlohmann::json json = Asset::toJson(resourceStore);
 
     json["AssetData"] = {
-        {    "Version",                                                           1 },
-        {    "Formula",                                   sdf.getFormula().toJson() },
-        {  "BoundsMin", { bounds.getMin().x, bounds.getMin().y, bounds.getMin().z } },
-        {  "BoundsMax", { bounds.getMax().x, bounds.getMax().y, bounds.getMax().z } },
-        { "Smoothness",                                         sdf.getSmoothness() }
+        {    "Version",                         1 },
+        {    "Formula", sdf.getFormula().toJson() },
+        { "Smoothness",       sdf.getSmoothness() }
     };
     return json;
 }
 
-void SdfAsset::fromJson(const nlohmann::json& json, const CADacomb::ResourceStore& resourceStore)
+void SdfResource::fromJson(const nlohmann::json& json, const CADacomb::ResourceStore& resourceStore)
 {
     Asset::fromJson(json, resourceStore);
 
@@ -496,48 +406,62 @@ void SdfAsset::fromJson(const nlohmann::json& json, const CADacomb::ResourceStor
     assert(assetData.at("Version").get<int>() == 1);
 
     sdf.setFormula(CADacomb::Formula::fromJson(assetData.at("Formula")));
-
-    const nlohmann::json& minJson = assetData.at("BoundsMin");
-    const nlohmann::json& maxJson = assetData.at("BoundsMax");
-    sdf.setAABB(CADacomb::AABB3(glm::dvec3(minJson.at(0).get<double>(), minJson.at(1).get<double>(), minJson.at(2).get<double>()),
-                                glm::dvec3(maxJson.at(0).get<double>(), maxJson.at(1).get<double>(), maxJson.at(2).get<double>())));
     sdf.setSmoothness(assetData.at("Smoothness").get<double>());
 
     markModified();
 }
 
-Polyglot::Node SdfAsset::toAPI() const
+Polyglot::Node SdfResource::toAPI() const
 {
     std::map<std::string, Polyglot::Node> api = Asset::toAPI().asMap();
-    api["getFormula"] = std::function<Polyglot::Node(const Polyglot::Node&)>([this](const Polyglot::Node&) -> Polyglot::Node { return Polyglot::Node(sdf.getFormula().toJson()); });
-    api["getAABB"]    = std::function<Polyglot::Node(const Polyglot::Node&)>(
-      [this](const Polyglot::Node&) -> Polyglot::Node
-      {
-          const CADacomb::AABB3&                bounds = sdf.getAABB();
-          std::map<std::string, Polyglot::Node> result;
-          result["min"] = Polyglot::Node(nlohmann::json::array({ bounds.getMin().x, bounds.getMin().y, bounds.getMin().z }));
-          result["max"] = Polyglot::Node(nlohmann::json::array({ bounds.getMax().x, bounds.getMax().y, bounds.getMax().z }));
-          return Polyglot::Node(result);
-      });
+    api["getFormula"]    = std::function<Polyglot::Node(const Polyglot::Node&)>([this](const Polyglot::Node&) -> Polyglot::Node { return Polyglot::Node(sdf.getFormula().toJson()); });
     api["getSmoothness"] = std::function<Polyglot::Node(const Polyglot::Node&)>([this](const Polyglot::Node&) -> Polyglot::Node { return Polyglot::Node(sdf.getSmoothness()); });
     return Polyglot::Node(api);
 }
 
 #ifdef ISTESTPROJECT
 #include "CADacomb/Core/Binary/Storage/MemoryResourceStore.h"
-#include <cassert>
+#include "CADacomb/Math/Formula/FormulaLuaEvaluator.h"
 
-#include <cassert>
 #include <catch2/catch_approx.hpp>
 #include <catch2/catch_test_macros.hpp>
+#include <glm/gtc/matrix_transform.hpp>
 
-TEST_CASE("SdfAsset/DefaultStateAndModificationRevision")
+TEST_CASE("SdfResource/PortsDefaultStateAndRevision")
 {
-    SdfAsset asset;
+    SdfResource asset;
     CHECK(asset.getType() == "Sdf");
-    CHECK(asset.getSizeInBytes() >= sizeof(SdfAsset));
+    CHECK(asset.getSizeInBytes() >= sizeof(SdfResource));
     CHECK(asset.getFormula().getInputCount() == 3);
     CHECK(asset.getFormula().getOutputCount() == 1);
+
+    bool hasVolume   = false;
+    bool hasSdfPort  = false;
+    bool hasOrigin   = false;
+    bool hasChildren = false;
+    for (const auto& port : asset.getPorts())
+    {
+        if (port->getType() == "Volume")
+        {
+            hasVolume = true;
+        }
+        if (port->getType() == "Sdf")
+        {
+            hasSdfPort = true;
+        }
+        if (port->getName() == "Origin")
+        {
+            hasOrigin = true;
+        }
+        if (port->getName() == "Children")
+        {
+            hasChildren = true;
+        }
+    }
+    CHECK(hasVolume);
+    CHECK(hasSdfPort);
+    CHECK_FALSE(hasOrigin);
+    CHECK_FALSE(hasChildren);
 
     size_t            rev0 = asset.getRevision();
     CADacomb::Formula f;
@@ -549,13 +473,13 @@ TEST_CASE("SdfAsset/DefaultStateAndModificationRevision")
     CHECK(asset.getRevision() > rev0);
 
     size_t rev1 = asset.getRevision();
-    asset.setAABB(CADacomb::AABB3(glm::dvec3(-2.0), glm::dvec3(2.0)));
+    asset.setSmoothness(0.15);
     CHECK(asset.getRevision() > rev1);
 }
 
-TEST_CASE("SdfAsset/JsonRoundTrip")
+TEST_CASE("SdfResource/JsonRoundTrip")
 {
-    SdfAsset original;
+    SdfResource original;
     original.setName("TorusField");
 
     CADacomb::Formula f;
@@ -565,12 +489,12 @@ TEST_CASE("SdfAsset/JsonRoundTrip")
     f.setHelper("float radius() { return 0.5; }");
     f.setExpression("output[0] = length(float3(input[0], input[1], input[2])) - radius();");
     original.setFormula(f);
-    original.setAABB(CADacomb::AABB3(glm::dvec3(-2.5, -1.5, -3.5), glm::dvec3(2.5, 1.5, 3.5)));
+    original.setSmoothness(0.2);
 
     CADacomb::MemoryResourceStore store;
     nlohmann::json                json = original.toJson(store);
 
-    SdfAsset restored;
+    SdfResource restored;
     restored.fromJson(json, store);
 
     CHECK(restored.getId() == original.getId());
@@ -578,7 +502,103 @@ TEST_CASE("SdfAsset/JsonRoundTrip")
     CHECK(restored.getFormula().getName() == "sphereSdf");
     CHECK(restored.getFormula().getHelper() == "float radius() { return 0.5; }");
     CHECK(restored.getFormula().getExpression() == f.getExpression());
-    CHECK(restored.getAABB().getMin().x == Catch::Approx(-2.5));
-    CHECK(restored.getAABB().getMax().z == Catch::Approx(3.5));
+    CHECK(restored.getSmoothness() == Catch::Approx(0.2));
+}
+
+TEST_CASE("SdfResource/ResolvesCsgChildrenInTranslatedBoxRegion")
+{
+    Project project;
+    auto    graph = project.getSceneGraph().lock();
+    REQUIRE(graph != nullptr);
+
+    auto box = std::make_shared<BoxRegionAsset>();
+    box->setBounds(CADacomb::AABB3(glm::dvec3(-2.0), glm::dvec3(2.0)));
+    project.addAsset(box);
+    REQUIRE(project.setAssetTransformation(box->getId(), glm::translate(glm::dmat4(1.0), glm::dvec3(10.0, 0.0, 0.0))));
+
+    auto base = std::make_shared<SdfResource>();
+    base->setName("Base");
+    CADacomb::Formula fBase = base->getFormula();
+    fBase.setExpression("output[0] = length(float3(input[0], input[1], input[2])) - 0.5;");
+    base->setFormula(fBase);
+    project.addAsset(base);
+
+    auto bump = std::make_shared<SdfResource>();
+    bump->setName("Bump");
+    CADacomb::Formula fBump = bump->getFormula();
+    fBump.setExpression("output[0] = length(float3(input[0], input[1], input[2])) - 0.3;");
+    bump->setFormula(fBump);
+    project.addAsset(bump);
+
+    auto notch = std::make_shared<SdfResource>();
+    notch->setName("Notch");
+    CADacomb::Formula fNotch = notch->getFormula();
+    fNotch.setExpression("output[0] = length(float3(input[0], input[1], input[2])) - 0.25;");
+    notch->setFormula(fNotch);
+    project.addAsset(notch);
+
+    REQUIRE(project.linkResource(box->getId(), base->getId(), "Volume"));
+
+    CADacomb::GUID addPortId;
+    CADacomb::GUID subPortId;
+    CADacomb::GUID bumpSrcId;
+    CADacomb::GUID notchSrcId;
+    for (const auto& port : base->getPorts())
+    {
+        if (port->getClassName() == "SdfAddPort")
+        {
+            addPortId = port->getId();
+        }
+        if (port->getClassName() == "SdfSubtractPort")
+        {
+            subPortId = port->getId();
+        }
+    }
+    for (const auto& port : bump->getPorts())
+    {
+        if (port->getClassName() == "SdfSourcePort")
+        {
+            bumpSrcId = port->getId();
+        }
+    }
+    for (const auto& port : notch->getPorts())
+    {
+        if (port->getClassName() == "SdfSourcePort")
+        {
+            notchSrcId = port->getId();
+        }
+    }
+
+    CADacomb::SceneGraph::PortConnection addConn;
+    addConn.setMode(CADacomb::SceneGraph::ConnectionMode::Attach);
+    addConn.setParentNodeId(base->getId());
+    addConn.setParentPortId(addPortId);
+    addConn.setChildNodeId(bump->getId());
+    addConn.setChildPortId(bumpSrcId);
+    addConn.setLocalOffset(glm::translate(glm::dmat4(1.0), glm::dvec3(1.2, 0.0, 0.0)));
+    REQUIRE(graph->connect(addConn));
+
+    CADacomb::SceneGraph::PortConnection subConn;
+    subConn.setMode(CADacomb::SceneGraph::ConnectionMode::Attach);
+    subConn.setParentNodeId(base->getId());
+    subConn.setParentPortId(subPortId);
+    subConn.setChildNodeId(notch->getId());
+    subConn.setChildPortId(notchSrcId);
+    subConn.setLocalOffset(glm::translate(glm::dmat4(1.0), glm::dvec3(-0.5, 0.0, 0.0)));
+    REQUIRE(graph->connect(subConn));
+
+    CADacomb::Sdf resolved = base->resolveSdf(project, 0.0, box->getId());
+    CHECK(resolved.getAABB().getMax().x == Catch::Approx(2.0));
+
+    CADacomb::FormulaLuaEvaluator eval;
+    std::string                   err;
+    REQUIRE(eval.compile(resolved.toStandaloneFormula(), err));
+
+    // Inside base sphere center (box local origin).
+    CHECK(eval.evaluateSingle3D(0.0, 0.0, 0.0) < -0.2);
+    // Inside added bump at local x = +1.2.
+    CHECK(eval.evaluateSingle3D(1.2, 0.0, 0.0) < -0.2);
+    // Carved outside by subtracted notch at local x = -0.5.
+    CHECK(eval.evaluateSingle3D(-0.5, 0.0, 0.0) > 0.2);
 }
 #endif

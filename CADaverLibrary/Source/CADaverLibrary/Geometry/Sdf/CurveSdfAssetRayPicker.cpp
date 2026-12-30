@@ -1,10 +1,11 @@
 ﻿#include "Geometry/Sdf/CurveSdfAssetRayPicker.h"
 
-#include "CADacomb/Math/Formula/FormulaLuaEvaluator.h"
 #include "CADacomb/Core/Util/Ray.h"
-#include "Workspace/Selection/Picking/PickResult.h"
+#include "CADacomb/Math/Formula/FormulaLuaEvaluator.h"
 #include "Core/Database/Project.h"
-#include "Geometry/Sdf/CurveSdfAsset.h"
+#include "Geometry/Sdf/CurveSdfResource.h"
+#include "Region/BoxRegionAsset.h"
+#include "Workspace/Selection/Picking/PickResult.h"
 
 #include <algorithm>
 #include <cmath>
@@ -63,6 +64,11 @@ void CurveSdfAssetRayPicker::setProject(const Project* newProject)
     project = newProject;
 }
 
+void CurveSdfAssetRayPicker::setRegion(const CADacomb::GUID& newRegionId)
+{
+    regionId = newRegionId;
+}
+
 bool CurveSdfAssetRayPicker::intersectAABBInterval(const CADacomb::Ray& ray, const CADacomb::AABB3& aabb, double& outNear, double& outFar)
 {
     const glm::dvec3& origin = ray.getOrigin();
@@ -110,26 +116,29 @@ bool CurveSdfAssetRayPicker::intersectAABBInterval(const CADacomb::Ray& ray, con
     return true;
 }
 
-CADacomb::AABB3 CurveSdfAssetRayPicker::getAABB(const Asset& asset) const
+CADacomb::AABB3 CurveSdfAssetRayPicker::getAABB(const Asset&) const
 {
-    const auto& curveSdf = static_cast<const CurveSdfAsset&>(asset);
-    if (!project)
+    if (!project || regionId.isEmpty())
     {
-        return curveSdf.getAABB();
+        return CADacomb::AABB3();
     }
-    return curveSdf.resolveCombinedAABB(*project);
+    if (auto box = std::dynamic_pointer_cast<const BoxRegionAsset>(project->getAsset(regionId)))
+    {
+        return box->getBounds();
+    }
+    return CADacomb::AABB3();
 }
 
 PickResult CurveSdfAssetRayPicker::pick(const CADacomb::Ray& ray, const Asset& asset) const
 {
     PickResult result;
-    if (!project)
+    if (!project || regionId.isEmpty())
     {
         return result;
     }
 
-    const auto&   curveSdf = static_cast<const CurveSdfAsset&>(asset);
-    CADacomb::Sdf resolved = curveSdf.resolveSdf(*project, 0.0);
+    const auto&   curveSdf = static_cast<const CurveSdfResource&>(asset);
+    CADacomb::Sdf resolved = curveSdf.resolveSdf(*project, 0.0, regionId);
 
     double tNear = 0.0;
     double tFar  = 0.0;
@@ -186,12 +195,18 @@ TEST_CASE("CurveSdfAssetRayPicker/HitsTubeAlongLinkedCurve")
     curveAsset->setCurveData(CurveKind::Polyline, { glm::dvec3(0.0, 0.0, 0.0), glm::dvec3(4.0, 0.0, 0.0) }, false, false);
     project.addAsset(curveAsset);
 
-    auto curveSdf = std::make_shared<CurveSdfAsset>();
+    auto box = std::make_shared<BoxRegionAsset>();
+    box->setBounds(CADacomb::AABB3(glm::dvec3(-1.0, -1.0, -1.0), glm::dvec3(5.0, 1.0, 1.0)));
+    project.addAsset(box);
+
+    auto curveSdf = std::make_shared<CurveSdfResource>();
     project.addAsset(curveSdf);
+    REQUIRE(project.linkResource(box->getId(), curveSdf->getId(), "Volume"));
     REQUIRE(project.linkResource(curveAsset->getId(), curveSdf->getId(), "Curve"));
 
     CurveSdfAssetRayPicker picker;
     picker.setProject(&project);
+    picker.setRegion(box->getId());
 
     CADacomb::AABB3 aabb = picker.getAABB(*curveSdf);
     CHECK(aabb.getMax().x > 3.9);

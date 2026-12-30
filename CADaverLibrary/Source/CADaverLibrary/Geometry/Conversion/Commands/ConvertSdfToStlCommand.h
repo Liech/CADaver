@@ -6,10 +6,11 @@
 #include <cstdint>
 #include <glm/glm.hpp>
 #include <memory>
+#include <vector>
 
 class Asset;
 
-// Command to convert an SdfAsset to a TriangulationAsset via SurfaceNets.
+// Command to convert an SdfResource or CurveSdfResource to a TriangulationAsset via SurfaceNets.
 class ConvertSdfToStlCommand final : public Command
 {
   public:
@@ -30,11 +31,12 @@ class ConvertSdfToStlCommand final : public Command
     virtual size_t getUndoSize() const override;
 
   private:
-    std::shared_ptr<Asset> createdAsset;
-    std::shared_ptr<Asset> originAsset;
-    CADacomb::GUID         assetGuid;
-    CADacomb::GUID         resultAssetGuid;
-    glm::dmat4             assetTransformation{ 1.0 };
-    uint32_t               resolution   = 64;
-    bool                   deleteOrigin = false;
+    std::shared_ptr<Asset>      createdAsset;
+    std::shared_ptr<Asset>      originAsset;
+    std::vector<CADacomb::GUID> hostRegionIds;
+    CADacomb::GUID              assetGuid;
+    CADacomb::GUID              resultAssetGuid;
+    glm::dmat4                  assetTransformation{ 1.0 };
+    uint32_t                    resolution   = 64;
+    bool                        deleteOrigin = false;
 };

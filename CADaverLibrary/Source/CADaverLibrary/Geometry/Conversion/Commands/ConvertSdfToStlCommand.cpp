@@ -3,9 +3,11 @@
 #include "CADacomb/Core/Util/ProgressBar.h"
 #include "Core/Database/Database.h"
 #include "Geometry/Conversion/AssetConverter.h"
-#include "Geometry/Sdf/CurveSdfAsset.h"
-#include "Geometry/Sdf/SdfAsset.h"
+#include "Geometry/Sdf/CurveSdfResource.h"
+#include "Geometry/Sdf/SdfResource.h"
 #include "Geometry/Triangulation/TriangulationAsset.h"
+#include "Region/BoxRegionAsset.h"
+#include "Region/RegionContentResolver.h"
 #include <stdexcept>
 
 ConvertSdfToStlCommand::ConvertSdfToStlCommand() {}
@@ -26,7 +28,7 @@ std::string ConvertSdfToStlCommand::getDescription() const
 {
     return "Command: ConvertSdfToStl\n"
            "Version: 1\n"
-           "Purpose: Converts an SdfAsset to a TriangulationAsset using SurfaceNets.\n\n"
+           "Purpose: Converts an SdfResource or CurveSdfResource to a TriangulationAsset using SurfaceNets.\n\n"
            "Input Syntax (JSON):\n"
            "{\n"
            "  \"type\": \"ConvertSdfToStl\",\n"
@@ -46,25 +48,32 @@ std::string ConvertSdfToStlCommand::getDescription() const
 
 std::vector<AssetAccessRequest> ConvertSdfToStlCommand::getRequiredAssets(const Database& database) const
 {
+    const Project&               project  = database.getProject();
     std::vector<CADacomb::GUID>  required = { assetGuid };
-    std::shared_ptr<const Asset> base     = database.getProject().getAsset(assetGuid);
-    if (auto sdfAsset = std::dynamic_pointer_cast<const SdfAsset>(base))
+    std::shared_ptr<const Asset> base     = project.getAsset(assetGuid);
+    if (auto sdfResource = std::dynamic_pointer_cast<const SdfResource>(base))
     {
-        std::vector<CADacomb::GUID> linked = sdfAsset->getLinkedInputAssetIds(database.getProject());
+        std::vector<CADacomb::GUID> linked = sdfResource->getLinkedInputAssetIds(project);
         required.insert(required.end(), linked.begin(), linked.end());
     }
-    else if (auto curveSdfAsset = std::dynamic_pointer_cast<const CurveSdfAsset>(base))
+    else if (auto curveSdfResource = std::dynamic_pointer_cast<const CurveSdfResource>(base))
     {
-        std::vector<CADacomb::GUID> linked = curveSdfAsset->getLinkedInputAssetIds(database.getProject());
+        std::vector<CADacomb::GUID> linked = curveSdfResource->getLinkedInputAssetIds(project);
         required.insert(required.end(), linked.begin(), linked.end());
     }
 
     std::vector<AssetAccessRequest> requests;
-    requests.reserve(required.size());
+    requests.reserve(required.size() + 1);
     for (const CADacomb::GUID& guid : required)
     {
         AssetAccessMode mode = (deleteOrigin && guid == assetGuid) ? AssetAccessMode::ExclusiveWrite : AssetAccessMode::SnapshotCopy;
         requests.emplace_back(guid, mode);
+    }
+
+    std::vector<CADacomb::GUID> hosts = RegionContentResolver::getHostRegionIds(project, assetGuid);
+    if (!hosts.empty())
+    {
+        requests.emplace_back(hosts.front(), AssetAccessMode::SharedRead);
     }
     return requests;
 }
@@ -81,25 +90,34 @@ void ConvertSdfToStlCommand::execute(Database& database)
 {
     CADacomb::ProgressBar bar(1, "Converting SDF to STL");
 
-    auto baseAsset = database.getProject().getAsset(assetGuid);
+    Project& project   = database.getProject();
+    auto     baseAsset = project.getAsset(assetGuid);
     if (!baseAsset || bar.isCanceled())
     {
         throw std::runtime_error(std::string("AssetNotFound") + ": " + ("Asset not found: " + assetGuid.toString()));
     }
 
-    auto sdfAsset      = std::dynamic_pointer_cast<SdfAsset>(baseAsset);
-    auto curveSdfAsset = std::dynamic_pointer_cast<CurveSdfAsset>(baseAsset);
-    if ((!sdfAsset && !curveSdfAsset) || bar.isCanceled())
+    auto sdfResource      = std::dynamic_pointer_cast<SdfResource>(baseAsset);
+    auto curveSdfResource = std::dynamic_pointer_cast<CurveSdfResource>(baseAsset);
+    if ((!sdfResource && !curveSdfResource) || bar.isCanceled())
     {
-        throw std::runtime_error(std::string("NotSdfAsset") + ": " + ("Asset is not an SdfAsset"));
+        throw std::runtime_error(std::string("NotSdfAsset") + ": " + ("Asset is not an SdfResource or CurveSdfResource"));
     }
 
-    assetTransformation = baseAsset->getWorldTransform();
+    hostRegionIds               = RegionContentResolver::getHostRegionIds(project, assetGuid);
+    CADacomb::GUID hostRegionId = hostRegionIds.empty() ? CADacomb::GUID() : hostRegionIds.front();
+    assetTransformation         = glm::dmat4(1.0);
+    if (!hostRegionId.isEmpty())
+    {
+        if (auto box = std::dynamic_pointer_cast<const BoxRegionAsset>(project.getAsset(hostRegionId)))
+        {
+            assetTransformation = box->getWorldTransform();
+        }
+    }
 
-    SdfAsset evalAsset;
-    evalAsset.setName(baseAsset->getName());
-    evalAsset.setSdf(sdfAsset ? sdfAsset->resolveSdf(database.getProject(), database.getCurrentTime()) : curveSdfAsset->resolveSdf(database.getProject(), database.getCurrentTime()));
-    auto stlAsset = AssetConverter::sdfToStl(evalAsset, resolution);
+    CADacomb::Sdf resolvedSdf =
+      sdfResource ? sdfResource->resolveSdf(project, database.getCurrentTime(), hostRegionId) : curveSdfResource->resolveSdf(project, database.getCurrentTime(), hostRegionId);
+    auto stlAsset = AssetConverter::sdfToStl(resolvedSdf, baseAsset->getName(), resolution);
     if (!stlAsset || bar.isCanceled())
     {
         throw std::runtime_error(std::string("ConversionFailed") + ": " + ("Failed to convert SDF asset to STL"));
@@ -108,14 +126,14 @@ void ConvertSdfToStlCommand::execute(Database& database)
     bar.addProgress(1);
 
     stlAsset->setId(resultAssetGuid);
-    database.getProject().addAsset(stlAsset);
-    database.getProject().setAssetTransformation(stlAsset->getId(), assetTransformation);
+    project.addAsset(stlAsset);
+    project.setAssetTransformation(stlAsset->getId(), assetTransformation);
     createdAsset = stlAsset;
 
     if (deleteOrigin)
     {
         originAsset = baseAsset;
-        database.getProject().removeAsset(assetGuid);
+        project.removeAsset(assetGuid);
     }
 
     return;
@@ -128,27 +146,32 @@ bool ConvertSdfToStlCommand::isUndoable() const
 
 void ConvertSdfToStlCommand::undo(Database& database)
 {
+    Project& project = database.getProject();
     if (createdAsset)
     {
-        database.getProject().removeAsset(createdAsset->getId());
+        project.removeAsset(createdAsset->getId());
     }
     if (originAsset)
     {
-        database.getProject().addAsset(originAsset);
-        database.getProject().setAssetTransformation(originAsset->getId(), assetTransformation);
+        project.addAsset(originAsset);
+        for (const CADacomb::GUID& hostId : hostRegionIds)
+        {
+            project.linkResource(hostId, originAsset->getId(), "Volume");
+        }
     }
 }
 
 void ConvertSdfToStlCommand::redo(Database& database)
 {
+    Project& project = database.getProject();
     if (createdAsset)
     {
-        database.getProject().addAsset(createdAsset);
-        database.getProject().setAssetTransformation(createdAsset->getId(), assetTransformation);
+        project.addAsset(createdAsset);
+        project.setAssetTransformation(createdAsset->getId(), assetTransformation);
     }
     if (originAsset)
     {
-        database.getProject().removeAsset(originAsset->getId());
+        project.removeAsset(originAsset->getId());
     }
 }
 
@@ -163,19 +186,24 @@ size_t ConvertSdfToStlCommand::getUndoSize() const
 TEST_CASE("ConvertSdfToStlCommand/ConvertAndUndoRedo")
 {
     Database database;
-    auto     sdfAsset = std::make_shared<SdfAsset>();
-    sdfAsset->setName("SphereSdf");
-    database.getProject().addAsset(sdfAsset);
+    auto     box = std::make_shared<BoxRegionAsset>();
+    box->setBounds(CADacomb::AABB3(glm::dvec3(-1.0), glm::dvec3(1.0)));
+    database.getProject().addAsset(box);
+
+    auto sdfResource = std::make_shared<SdfResource>();
+    sdfResource->setName("SphereSdf");
+    database.getProject().addAsset(sdfResource);
+    REQUIRE(database.getProject().linkResource(box->getId(), sdfResource->getId(), "Volume"));
 
     CADacomb::GUID         stlGuid = CADacomb::GUID::random();
     ConvertSdfToStlCommand cmd;
     cmd.setInput({
-      {            "type",            "ConvertSdfToStl" },
-      {         "version",                            1 },
-      {       "assetGuid", sdfAsset->getId().toString() },
-      { "resultAssetGuid",           stlGuid.toString() },
-      {      "resolution",                           16 },
-      {    "deleteOrigin",                        false }
+      {            "type",               "ConvertSdfToStl" },
+      {         "version",                               1 },
+      {       "assetGuid", sdfResource->getId().toString() },
+      { "resultAssetGuid",              stlGuid.toString() },
+      {      "resolution",                              16 },
+      {    "deleteOrigin",                           false }
     });
     REQUIRE_NOTHROW(cmd.execute(database));
     REQUIRE(database.getProject().hasAsset(stlGuid));

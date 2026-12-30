@@ -28,7 +28,8 @@ std::string FunctionAssetGeneratorWindow::getDescription() const
 {
     return "Window: FunctionAssetGenerator\n"
            "Title: Function Asset Generator\n"
-           "Purpose: Generates an SdfAsset or volumetric VoxelAsset (SVO) from a Slang-dialect Formula mapping input[0..2] in [-1, 1]^3 to signed distance output[0] (< 0 inside).\n\n"
+           "Purpose: Generates an SdfResource or Voxel1BitResource (linked into a BoxRegionAsset) from a Slang-dialect Formula mapping input[0..2] in [-1, 1]^3 to signed distance output[0] (< 0 "
+           "inside).\n\n"
            "Parameters:\n"
            "  - Asset Name: Name of the generated asset (default: \"FunctionAsset\")\n"
            "  - Asset Type: Target asset type (SDF or SVO)\n"

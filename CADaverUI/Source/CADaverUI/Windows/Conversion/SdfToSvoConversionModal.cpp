@@ -22,7 +22,7 @@ std::string SdfToSvoConversionModal::getDescription() const
 {
     return "Window: SdfToSvoConversion\n"
            "Title: Convert SDF to SVO\n"
-           "Purpose: Dialog for voxelizing an SdfAsset into a Sparse Voxel Octree (SVO) volumetric asset.\n\n"
+           "Purpose: Dialog for voxelizing an SdfResource or CurveSdfResource into a Sparse Voxel Octree (SVO) resource.\n\n"
            "Parameters:\n"
            "  - Target Asset: SDF asset from the project to voxelize\n"
            "  - Voxel Resolution: Cubic SVO grid resolution (16, 32, 64, 128, 256, 512, default: 64)\n"

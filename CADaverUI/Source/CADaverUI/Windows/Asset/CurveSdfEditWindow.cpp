@@ -2,7 +2,7 @@
 
 #include "Core/Execution/GatedDatabase.h"
 #include "Core/Execution/ProjectReadView.h"
-#include "Geometry/Sdf/CurveSdfAsset.h"
+#include "Geometry/Sdf/CurveSdfResource.h"
 #include "Windows/Windows.h"
 
 #include <algorithm>
@@ -27,7 +27,7 @@ std::string CurveSdfEditWindow::getDescription() const
 {
     return "Window: CurveSdfEdit\n"
            "Title: Edit Curve SDF\n"
-           "Purpose: Live inspector and formula editor for a CurveSdfAsset.\n\n"
+           "Purpose: Live inspector and formula editor for a CurveSdfResource.\n\n"
            "Parameters:\n"
            "  - Target Asset: CurveSdf asset to edit\n"
            "  - Samples Per Curve: Polyline sampling resolution along each linked curve\n"
@@ -148,7 +148,7 @@ void CurveSdfEditWindow::loadFromAsset()
         return;
     }
 
-    const auto* curveSdfAsset = dynamic_cast<const CurveSdfAsset*>(readView->tryGetAsset(selectedGuid));
+    const auto* curveSdfAsset = dynamic_cast<const CurveSdfResource*>(readView->tryGetAsset(selectedGuid));
     if (curveSdfAsset)
     {
         samplesPerCurve  = static_cast<int>(curveSdfAsset->getSamplesPerCurve());

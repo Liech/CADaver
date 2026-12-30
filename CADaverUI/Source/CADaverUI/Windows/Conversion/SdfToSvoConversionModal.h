@@ -7,7 +7,7 @@
 
 #include <string>
 
-// Dialog window for converting an SdfAsset to a volumetric SVO VoxelAsset.
+// Dialog window for converting an SdfResource or CurveSdfResource to a Voxel1BitResource.
 class SdfToSvoConversionModal final : public Window
 {
   public:

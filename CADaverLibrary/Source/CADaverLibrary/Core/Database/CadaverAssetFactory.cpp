@@ -8,8 +8,8 @@
 #include "Geometry/Cad/CadAsset.h"
 #include "Geometry/Curve/CurveAsset.h"
 #include "Geometry/Curve/SplitCurveAsset.h"
-#include "Geometry/Sdf/CurveSdfAsset.h"
-#include "Geometry/Sdf/SdfAsset.h"
+#include "Geometry/Sdf/CurveSdfResource.h"
+#include "Geometry/Sdf/SdfResource.h"
 #include "Geometry/Triangulation/Attributes/FaceValuesResource.h"
 #include "Geometry/Triangulation/Attributes/UVResource.h"
 #include "Geometry/Triangulation/TriangulationAsset.h"
@@ -66,8 +66,8 @@ void CadaverAssetFactory::registerAssets()
                        factory.registerAsset("Node", []() { return std::make_unique<NodeAsset>(); });
                        factory.registerAsset("RectRegion", []() { return std::make_unique<RectRegionAsset>(); });
                        factory.registerAsset("RigidBody", []() { return std::make_unique<RigidBodyAsset>(); });
-                       factory.registerAsset("Sdf", []() { return std::make_unique<SdfAsset>(); });
-                       factory.registerAsset("CurveSdf", []() { return std::make_unique<CurveSdfAsset>(); });
+                       factory.registerAsset("Sdf", []() { return std::make_unique<SdfResource>(); });
+                       factory.registerAsset("CurveSdf", []() { return std::make_unique<CurveSdfResource>(); });
                        factory.registerAsset("Skeleton", []() { return std::make_unique<SkeletonAsset>(); });
                        factory.registerAsset("SoftBody", []() { return std::make_unique<SoftBodyResource>(); });
                        factory.registerAsset("SplitCurve", []() { return std::make_unique<SplitCurveAsset>(); });
@@ -143,7 +143,7 @@ TEST_CASE("CadaverAssetFactory/RegistryRoundTripAllAssetTypes")
     voxel8Asset->setSVO(std::move(svo8));
     project.addAsset(voxel8Asset);
 
-    auto              sdfAsset = std::make_shared<SdfAsset>();
+    auto              sdfAsset = std::make_shared<SdfResource>();
     CADacomb::Formula formula;
     formula.setName("sphereField");
     formula.setInputCount(3);
@@ -151,7 +151,6 @@ TEST_CASE("CadaverAssetFactory/RegistryRoundTripAllAssetTypes")
     formula.setExpression("output[0] = length(float3(input[0], input[1], input[2])) - 0.5;");
     sdfAsset->setName("SdfPart");
     sdfAsset->setFormula(formula);
-    sdfAsset->setAABB(CADacomb::AABB3(glm::dvec3(-2.0), glm::dvec3(2.0)));
     project.addAsset(sdfAsset);
 
     auto rectTex = std::make_shared<RectRegionAsset>();
@@ -234,7 +233,7 @@ TEST_CASE("CadaverAssetFactory/RegistryRoundTripAllAssetTypes")
     REQUIRE(restoredVoxel8 != nullptr);
     CHECK(restoredVoxel8->getSVO().getVoxel(glm::ivec3(2, 1, 0)) == 7u);
 
-    auto restoredSdf = std::dynamic_pointer_cast<SdfAsset>(restoredRegistry.getAsset(sdfAsset->getId()).lock());
+    auto restoredSdf = std::dynamic_pointer_cast<SdfResource>(restoredRegistry.getAsset(sdfAsset->getId()).lock());
     REQUIRE(restoredSdf != nullptr);
     CHECK(restoredSdf->getFormula().getName() == "sphereField");
 

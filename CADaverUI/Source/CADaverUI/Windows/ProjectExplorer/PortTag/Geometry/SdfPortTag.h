@@ -4,7 +4,7 @@
 
 #include <memory>
 
-// PortTag specialization for Sdf attach ports used to compose child SdfAssets into a parent SdfAsset via CSG.
+// PortTag specialization for Sdf attach ports used to compose child SdfResources into a parent SdfResource via CSG.
 class SdfPortTag final : public PortTag
 {
   public:

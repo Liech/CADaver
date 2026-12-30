@@ -4,12 +4,12 @@
 #include "Core/Execution/Command.h"
 
 #include <cstdint>
-#include <glm/glm.hpp>
 #include <memory>
+#include <vector>
 
 class Asset;
 
-// Command to convert an SdfAsset to a volumetric VoxelAsset (SVO).
+// Command to convert an SdfResource or CurveSdfResource into a Voxel1BitResource linked into the same host BoxRegionAsset(s).
 class ConvertSdfToSvoCommand final : public Command
 {
   public:
@@ -30,12 +30,11 @@ class ConvertSdfToSvoCommand final : public Command
     virtual size_t getUndoSize() const override;
 
   private:
-    std::shared_ptr<Asset> createdRegion;
-    std::shared_ptr<Asset> createdResource;
-    std::shared_ptr<Asset> originAsset;
-    CADacomb::GUID         assetGuid;
-    CADacomb::GUID         resultAssetGuid;
-    glm::dmat4             assetTransformation{ 1.0 };
-    uint32_t               dimension    = 64;
-    bool                   deleteOrigin = false;
+    std::shared_ptr<Asset>      createdResource;
+    std::shared_ptr<Asset>      originAsset;
+    std::vector<CADacomb::GUID> hostRegionIds;
+    CADacomb::GUID              assetGuid;
+    CADacomb::GUID              resultAssetGuid;
+    uint32_t                    dimension    = 64;
+    bool                        deleteOrigin = false;
 };

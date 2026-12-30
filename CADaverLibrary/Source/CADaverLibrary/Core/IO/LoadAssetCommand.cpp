@@ -7,6 +7,8 @@
 #include "Core/Database/Database.h"
 #include "Core/IO/AssetLoader.h"
 #include "Core/IO/AssetLoaderFactory.h"
+#include "Geometry/Sdf/CurveSdfResource.h"
+#include "Geometry/Sdf/SdfResource.h"
 #include "Geometry/Triangulation/Attributes/UVResource.h"
 #include "Geometry/Voxel/Voxel1BitResource.h"
 #include "Geometry/Voxel/Voxel8BitResource.h"
@@ -156,6 +158,10 @@ void LoadAssetCommand::linkBundle(Database& database) const
         {
             project.linkResource(primary->getId(), asset->getId(), "Volume");
             voxel8BitAsset = asset;
+        }
+        else if (std::dynamic_pointer_cast<SdfResource>(asset) || std::dynamic_pointer_cast<CurveSdfResource>(asset))
+        {
+            project.linkResource(primary->getId(), asset->getId(), "Volume");
         }
         else if (std::dynamic_pointer_cast<UVResource>(asset))
         {

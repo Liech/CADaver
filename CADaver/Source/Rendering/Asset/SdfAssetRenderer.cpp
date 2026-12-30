@@ -6,8 +6,9 @@
 #include "CADaverClient/Workspace/Preferences/SdfPreferences.h"
 #include "Core/Database/Project.h"
 #include "Core/Execution/ProjectReadView.h"
-#include "Geometry/Sdf/CurveSdfAsset.h"
-#include "Geometry/Sdf/SdfAsset.h"
+#include "Geometry/Sdf/CurveSdfResource.h"
+#include "Geometry/Sdf/SdfResource.h"
+#include "Region/BoxRegionAsset.h"
 #include "Rendering/AdaptiveSdfTarget.h"
 #include "Rendering/Renderer.h"
 #include "Resources/Material/MaterialResource.h"
@@ -32,9 +33,18 @@ void SdfAssetRenderer::setAsset(const CADacomb::GUID& assetIdInput)
     }
 }
 
+void SdfAssetRenderer::setRegion(const CADacomb::GUID& regionIdInput)
+{
+    if (regionIdInput != regionId)
+    {
+        regionId          = regionIdInput;
+        lastStateRevision = std::numeric_limits<size_t>::max();
+    }
+}
+
 void SdfAssetRenderer::render(Renderer& renderer, const ProjectReadView& readView, const Selection&, const Preferences& preferences, const Vulcant::Toolkit::SceneData& sceneData)
 {
-    if (assetId.isEmpty())
+    if (assetId.isEmpty() || regionId.isEmpty())
     {
         return;
     }
@@ -42,26 +52,32 @@ void SdfAssetRenderer::render(Renderer& renderer, const ProjectReadView& readVie
     size_t currentRevision = readView.getStateRevision();
     if (currentRevision != lastStateRevision || !raycastRenderer)
     {
-        const Asset*  asset = readView.tryGetAsset(assetId);
+        const Asset*          asset     = readView.tryGetAsset(assetId);
+        const BoxRegionAsset* boxRegion = dynamic_cast<const BoxRegionAsset*>(readView.tryGetAsset(regionId));
+        if (!asset || !boxRegion)
+        {
+            return;
+        }
+
         CADacomb::Sdf resolvedSdf;
         bool          resolved = false;
 
-        if (const auto* sdfAsset = dynamic_cast<const SdfAsset*>(asset))
+        if (const auto* sdfResource = dynamic_cast<const SdfResource*>(asset))
         {
-            resolvedSdf            = sdfAsset->resolveSdf(readView.getProject(), readView.getCurrentTime());
-            uploadedWorldTransform = sdfAsset->getWorldTransform();
+            resolvedSdf            = sdfResource->resolveSdf(readView.getProject(), readView.getCurrentTime(), regionId);
+            uploadedWorldTransform = boxRegion->getWorldTransform();
             resolved               = true;
         }
-        else if (const auto* curveSdfAsset = dynamic_cast<const CurveSdfAsset*>(asset))
+        else if (const auto* curveSdfResource = dynamic_cast<const CurveSdfResource*>(asset))
         {
-            resolvedSdf            = curveSdfAsset->resolveSdf(readView.getProject(), readView.getCurrentTime());
-            uploadedWorldTransform = curveSdfAsset->getWorldTransform();
+            resolvedSdf            = curveSdfResource->resolveSdf(readView.getProject(), readView.getCurrentTime(), regionId);
+            uploadedWorldTransform = boxRegion->getWorldTransform();
             resolved               = true;
         }
 
         if (resolved)
         {
-            cachedBounds = resolvedSdf.getAABB();
+            cachedBounds = boxRegion->getBounds();
 
             if (!raycastRenderer)
             {

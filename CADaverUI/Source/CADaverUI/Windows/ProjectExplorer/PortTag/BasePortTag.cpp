@@ -165,7 +165,7 @@ void BasePortTag::renderContextMenu(Windows& windows) const
     {
         std::string newAssetId = CADacomb::GUID::random().toString();
         windows.enqueue({
-          {            "type",                    "CreateCurveSdf" },
+          {            "type",                  "GenerateCurveSdf" },
           {         "version",                                   1 },
           {       "assetGuid",                          newAssetId },
           {            "name",                          "CurveSdf" },

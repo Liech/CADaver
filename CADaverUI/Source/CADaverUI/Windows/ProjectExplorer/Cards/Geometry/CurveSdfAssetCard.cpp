@@ -2,7 +2,7 @@
 
 #include "Core/Execution/GatedDatabase.h"
 #include "Core/Execution/ProjectReadView.h"
-#include "Geometry/Sdf/CurveSdfAsset.h"
+#include "Geometry/Sdf/CurveSdfResource.h"
 #include "Windows/Asset/CurveSdfEditWindow.h"
 #include "Windows/Conversion/SdfToStlConversionModal.h"
 #include "Windows/Conversion/SdfToSvoConversionModal.h"
@@ -87,7 +87,7 @@ std::string CurveSdfAssetCard::getIcon() const
 
 void CurveSdfAssetCard::renderCustomBody(const ProjectReadView& readView)
 {
-    const auto* curveSdf = dynamic_cast<const CurveSdfAsset*>(readView.tryGetAsset(getId()));
+    const auto* curveSdf = dynamic_cast<const CurveSdfResource*>(readView.tryGetAsset(getId()));
     if (!curveSdf)
     {
         return;
@@ -100,7 +100,7 @@ void CurveSdfAssetCard::renderCustomBody(const ProjectReadView& readView)
 
 void CurveSdfAssetCard::renderTooltipDetailRows(const ProjectReadView& readView) const
 {
-    const auto* curveSdf = dynamic_cast<const CurveSdfAsset*>(readView.tryGetAsset(getId()));
+    const auto* curveSdf = dynamic_cast<const CurveSdfResource*>(readView.tryGetAsset(getId()));
     if (!curveSdf)
     {
         return;

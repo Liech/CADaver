@@ -1,7 +1,7 @@
 ﻿#include "Geometry/Sdf/Commands/UpdateCurveSdfCommand.h"
 
 #include "Core/Database/Database.h"
-#include "Geometry/Sdf/CurveSdfAsset.h"
+#include "Geometry/Sdf/CurveSdfResource.h"
 #include <stdexcept>
 
 UpdateCurveSdfCommand::UpdateCurveSdfCommand() {}
@@ -22,7 +22,7 @@ std::string UpdateCurveSdfCommand::getDescription() const
 {
     return "Command: UpdateCurveSdf\n"
            "Version: 1\n"
-           "Purpose: Updates formula and parameters of a CurveSdfAsset.\n\n"
+           "Purpose: Updates formula and parameters of a CurveSdfResource.\n\n"
            "Input Syntax (JSON):\n"
            "{\n"
            "  \"type\": \"UpdateCurveSdf\",\n"
@@ -55,10 +55,10 @@ void UpdateCurveSdfCommand::setInput(const Polyglot::Node& input)
 
 void UpdateCurveSdfCommand::execute(Database& database)
 {
-    auto curveSdf = std::dynamic_pointer_cast<CurveSdfAsset>(database.getProject().getAsset(assetGuid));
+    auto curveSdf = std::dynamic_pointer_cast<CurveSdfResource>(database.getProject().getAsset(assetGuid));
     if (!curveSdf)
     {
-        throw std::runtime_error(std::string("AssetNotFound") + ": " + ("CurveSdfAsset not found"));
+        throw std::runtime_error(std::string("AssetNotFound") + ": " + ("CurveSdfResource not found"));
     }
 
     prevExpression      = curveSdf->getFormula().getExpression();
@@ -88,7 +88,7 @@ bool UpdateCurveSdfCommand::isUndoable() const
 
 void UpdateCurveSdfCommand::undo(Database& database)
 {
-    auto curveSdf = std::dynamic_pointer_cast<CurveSdfAsset>(database.getProject().getAsset(assetGuid));
+    auto curveSdf = std::dynamic_pointer_cast<CurveSdfResource>(database.getProject().getAsset(assetGuid));
     if (curveSdf)
     {
         CADacomb::Formula formula = curveSdf->getFormula();
@@ -104,7 +104,7 @@ void UpdateCurveSdfCommand::undo(Database& database)
 
 void UpdateCurveSdfCommand::redo(Database& database)
 {
-    auto curveSdf = std::dynamic_pointer_cast<CurveSdfAsset>(database.getProject().getAsset(assetGuid));
+    auto curveSdf = std::dynamic_pointer_cast<CurveSdfResource>(database.getProject().getAsset(assetGuid));
     if (curveSdf)
     {
         CADacomb::Formula formula = curveSdf->getFormula();

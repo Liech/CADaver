@@ -22,7 +22,7 @@ std::string SdfToStlConversionModal::getDescription() const
 {
     return "Window: SdfToStlConversion\n"
            "Title: Convert SDF to STL (SurfaceNets)\n"
-           "Purpose: Dialog for meshing an SdfAsset into a TriangulationAsset using SurfaceNets.\n\n"
+           "Purpose: Dialog for meshing an SdfResource or CurveSdfResource into a TriangulationAsset using SurfaceNets.\n\n"
            "Parameters:\n"
            "  - Target Asset: SDF asset from the project to mesh\n"
            "  - Grid Resolution: Sampling grid resolution (16, 32, 64, 128, 256, 512, default: 64)\n"

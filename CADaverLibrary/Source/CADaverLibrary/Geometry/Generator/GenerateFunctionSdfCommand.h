@@ -9,7 +9,7 @@
 
 class Asset;
 
-// Command to generate a headless SdfAsset from a Slang-dialect Formula.
+// Command to generate a BoxRegionAsset with a linked SdfResource from a Slang-dialect Formula.
 class GenerateFunctionSdfCommand final : public Command
 {
   public:
@@ -29,7 +29,8 @@ class GenerateFunctionSdfCommand final : public Command
     virtual size_t getUndoSize() const override;
 
   private:
-    std::shared_ptr<Asset> createdAsset;
+    std::shared_ptr<Asset> createdRegion;
+    std::shared_ptr<Asset> createdResource;
     CADacomb::GUID         assetGuid;
     CADacomb::Formula      formula;
     CADacomb::AABB3        bounds{ glm::dvec3(-1.0), glm::dvec3(1.0) };

@@ -7,7 +7,7 @@
 
 #include <string>
 
-// Dialog window for converting an SdfAsset to a TriangulationAsset using SurfaceNets.
+// Dialog window for converting an SdfResource or CurveSdfResource to a TriangulationAsset using SurfaceNets.
 class SdfToStlConversionModal final : public Window
 {
   public:

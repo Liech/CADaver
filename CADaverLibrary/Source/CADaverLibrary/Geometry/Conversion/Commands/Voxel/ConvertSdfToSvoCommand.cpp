@@ -3,10 +3,11 @@
 #include "CADacomb/Core/Util/ProgressBar.h"
 #include "Core/Database/Database.h"
 #include "Geometry/Conversion/AssetConverter.h"
-#include "Geometry/Sdf/CurveSdfAsset.h"
-#include "Geometry/Sdf/SdfAsset.h"
+#include "Geometry/Sdf/CurveSdfResource.h"
+#include "Geometry/Sdf/SdfResource.h"
 #include "Geometry/Voxel/Voxel1BitResource.h"
 #include "Region/BoxRegionAsset.h"
+#include "Region/RegionContentResolver.h"
 #include <stdexcept>
 
 ConvertSdfToSvoCommand::ConvertSdfToSvoCommand() {}
@@ -27,7 +28,7 @@ std::string ConvertSdfToSvoCommand::getDescription() const
 {
     return "Command: ConvertSdfToSvo\n"
            "Version: 1\n"
-           "Purpose: Converts an SdfAsset to a volumetric VoxelAsset (SVO).\n\n"
+           "Purpose: Converts an SdfResource or CurveSdfResource to a Voxel1BitResource linked into the same host BoxRegionAsset(s).\n\n"
            "Input Syntax (JSON):\n"
            "{\n"
            "  \"type\": \"ConvertSdfToSvo\",\n"
@@ -47,25 +48,31 @@ std::string ConvertSdfToSvoCommand::getDescription() const
 
 std::vector<AssetAccessRequest> ConvertSdfToSvoCommand::getRequiredAssets(const Database& database) const
 {
+    const Project&               project  = database.getProject();
     std::vector<CADacomb::GUID>  required = { assetGuid };
-    std::shared_ptr<const Asset> base     = database.getProject().getAsset(assetGuid);
-    if (auto sdfAsset = std::dynamic_pointer_cast<const SdfAsset>(base))
+    std::shared_ptr<const Asset> base     = project.getAsset(assetGuid);
+    if (auto sdfResource = std::dynamic_pointer_cast<const SdfResource>(base))
     {
-        std::vector<CADacomb::GUID> linked = sdfAsset->getLinkedInputAssetIds(database.getProject());
+        std::vector<CADacomb::GUID> linked = sdfResource->getLinkedInputAssetIds(project);
         required.insert(required.end(), linked.begin(), linked.end());
     }
-    else if (auto curveSdfAsset = std::dynamic_pointer_cast<const CurveSdfAsset>(base))
+    else if (auto curveSdfResource = std::dynamic_pointer_cast<const CurveSdfResource>(base))
     {
-        std::vector<CADacomb::GUID> linked = curveSdfAsset->getLinkedInputAssetIds(database.getProject());
+        std::vector<CADacomb::GUID> linked = curveSdfResource->getLinkedInputAssetIds(project);
         required.insert(required.end(), linked.begin(), linked.end());
     }
 
     std::vector<AssetAccessRequest> requests;
-    requests.reserve(required.size());
+    requests.reserve(required.size() + 2);
     for (const CADacomb::GUID& guid : required)
     {
         AssetAccessMode mode = (deleteOrigin && guid == assetGuid) ? AssetAccessMode::ExclusiveWrite : AssetAccessMode::SnapshotCopy;
         requests.emplace_back(guid, mode);
+    }
+
+    for (const CADacomb::GUID& hostId : RegionContentResolver::getHostRegionIds(project, assetGuid))
+    {
+        requests.emplace_back(hostId, AssetAccessMode::ExclusiveWrite);
     }
     return requests;
 }
@@ -82,26 +89,26 @@ void ConvertSdfToSvoCommand::execute(Database& database)
 {
     CADacomb::ProgressBar bar(1, "Converting SDF to SVO");
 
-    auto baseAsset = database.getProject().getAsset(assetGuid);
+    Project& project   = database.getProject();
+    auto     baseAsset = project.getAsset(assetGuid);
     if (!baseAsset || bar.isCanceled())
     {
         throw std::runtime_error(std::string("AssetNotFound") + ": " + ("Asset not found: " + assetGuid.toString()));
     }
 
-    auto sdfAsset      = std::dynamic_pointer_cast<SdfAsset>(baseAsset);
-    auto curveSdfAsset = std::dynamic_pointer_cast<CurveSdfAsset>(baseAsset);
-    if ((!sdfAsset && !curveSdfAsset) || bar.isCanceled())
+    auto sdfResource      = std::dynamic_pointer_cast<SdfResource>(baseAsset);
+    auto curveSdfResource = std::dynamic_pointer_cast<CurveSdfResource>(baseAsset);
+    if ((!sdfResource && !curveSdfResource) || bar.isCanceled())
     {
-        throw std::runtime_error(std::string("NotSdfAsset") + ": " + ("Asset is not an SdfAsset"));
+        throw std::runtime_error(std::string("NotSdfAsset") + ": " + ("Asset is not an SdfResource or CurveSdfResource"));
     }
 
-    assetTransformation = baseAsset->getWorldTransform();
+    hostRegionIds               = RegionContentResolver::getHostRegionIds(project, assetGuid);
+    CADacomb::GUID hostRegionId = hostRegionIds.empty() ? CADacomb::GUID() : hostRegionIds.front();
+    CADacomb::Sdf  resolvedSdf =
+      sdfResource ? sdfResource->resolveSdf(project, database.getCurrentTime(), hostRegionId) : curveSdfResource->resolveSdf(project, database.getCurrentTime(), hostRegionId);
 
-    SdfAsset evalAsset;
-    evalAsset.setName(baseAsset->getName());
-    evalAsset.setSdf(sdfAsset ? sdfAsset->resolveSdf(database.getProject(), database.getCurrentTime()) : curveSdfAsset->resolveSdf(database.getProject(), database.getCurrentTime()));
-    CADacomb::AABB3 outBounds;
-    auto            svoResource = AssetConverter::sdfToSvo(evalAsset, outBounds, dimension);
+    auto svoResource = AssetConverter::sdfToSvo(resolvedSdf, baseAsset->getName(), dimension);
     if (!svoResource || bar.isCanceled())
     {
         throw std::runtime_error(std::string("ConversionFailed") + ": " + ("Failed to convert SDF asset to SVO"));
@@ -109,18 +116,13 @@ void ConvertSdfToSvoCommand::execute(Database& database)
 
     bar.addProgress(1);
 
-    auto boxRegion = std::make_shared<BoxRegionAsset>();
-    boxRegion->setId(resultAssetGuid);
-    boxRegion->setName(svoResource->getName());
-    boxRegion->setBounds(outBounds);
-
-    Project& project = database.getProject();
-    project.addAsset(boxRegion);
+    svoResource->setId(resultAssetGuid);
     project.addAsset(svoResource);
-    project.setAssetTransformation(boxRegion->getId(), assetTransformation);
-    project.linkResource(boxRegion->getId(), svoResource->getId(), "Volume");
+    for (const CADacomb::GUID& hostId : hostRegionIds)
+    {
+        project.linkResource(hostId, svoResource->getId(), "Volume");
+    }
 
-    createdRegion   = boxRegion;
     createdResource = svoResource;
 
     if (deleteOrigin)
@@ -134,81 +136,85 @@ void ConvertSdfToSvoCommand::execute(Database& database)
 
 bool ConvertSdfToSvoCommand::isUndoable() const
 {
-    return createdRegion != nullptr && createdResource != nullptr;
+    return createdResource != nullptr;
 }
 
 void ConvertSdfToSvoCommand::undo(Database& database)
 {
+    Project& project = database.getProject();
     if (createdResource)
     {
-        database.getProject().removeAsset(createdResource->getId());
-    }
-    if (createdRegion)
-    {
-        database.getProject().removeAsset(createdRegion->getId());
+        project.removeAsset(createdResource->getId());
     }
     if (originAsset)
     {
-        database.getProject().addAsset(originAsset);
-        database.getProject().setAssetTransformation(originAsset->getId(), assetTransformation);
+        project.addAsset(originAsset);
+        for (const CADacomb::GUID& hostId : hostRegionIds)
+        {
+            project.linkResource(hostId, originAsset->getId(), "Volume");
+        }
     }
 }
 
 void ConvertSdfToSvoCommand::redo(Database& database)
 {
-    if (createdRegion && createdResource)
+    Project& project = database.getProject();
+    if (createdResource)
     {
-        Project& project = database.getProject();
-        project.addAsset(createdRegion);
         project.addAsset(createdResource);
-        project.setAssetTransformation(createdRegion->getId(), assetTransformation);
-        project.linkResource(createdRegion->getId(), createdResource->getId(), "Volume");
+        for (const CADacomb::GUID& hostId : hostRegionIds)
+        {
+            project.linkResource(hostId, createdResource->getId(), "Volume");
+        }
     }
     if (originAsset)
     {
-        database.getProject().removeAsset(originAsset->getId());
+        project.removeAsset(originAsset->getId());
     }
 }
 
 size_t ConvertSdfToSvoCommand::getUndoSize() const
 {
-    return sizeof(ConvertSdfToSvoCommand) + (createdRegion ? createdRegion->getSizeInBytes() : 0) + (createdResource ? createdResource->getSizeInBytes() : 0) +
-           (originAsset ? originAsset->getSizeInBytes() : 0);
+    return sizeof(ConvertSdfToSvoCommand) + (createdResource ? createdResource->getSizeInBytes() : 0) + (originAsset ? originAsset->getSizeInBytes() : 0);
 }
 
 #ifdef ISTESTPROJECT
 #include <catch2/catch_test_macros.hpp>
 
-TEST_CASE("ConvertSdfToSvoCommand/ConvertAndUndoRedo")
+TEST_CASE("ConvertSdfToSvoCommand/ConvertInSameBoxAndUndoRedo")
 {
     Database database;
-    auto     sdfAsset = std::make_shared<SdfAsset>();
-    sdfAsset->setName("SphereSdf");
-    database.getProject().addAsset(sdfAsset);
+    auto     box = std::make_shared<BoxRegionAsset>();
+    box->setBounds(CADacomb::AABB3(glm::dvec3(-1.0), glm::dvec3(1.0)));
+    database.getProject().addAsset(box);
+
+    auto sdfResource = std::make_shared<SdfResource>();
+    sdfResource->setName("SphereSdf");
+    database.getProject().addAsset(sdfResource);
+    REQUIRE(database.getProject().linkResource(box->getId(), sdfResource->getId(), "Volume"));
 
     CADacomb::GUID         svoGuid = CADacomb::GUID::random();
     ConvertSdfToSvoCommand cmd;
     cmd.setInput({
-      {            "type",            "ConvertSdfToSvo" },
-      {         "version",                            1 },
-      {       "assetGuid", sdfAsset->getId().toString() },
-      { "resultAssetGuid",           svoGuid.toString() },
-      {       "dimension",                           16 },
-      {    "deleteOrigin",                        false }
+      {            "type",               "ConvertSdfToSvo" },
+      {         "version",                               1 },
+      {       "assetGuid", sdfResource->getId().toString() },
+      { "resultAssetGuid",              svoGuid.toString() },
+      {       "dimension",                              16 },
+      {    "deleteOrigin",                           false }
     });
     REQUIRE_NOTHROW(cmd.execute(database));
     REQUIRE(database.getProject().hasAsset(svoGuid));
-    CHECK(database.getProject().getAsset(svoGuid)->getType() == "BoxRegion");
-    auto linkedVoxel = database.getProject().getLinkedAsset(svoGuid, "Volume");
-    REQUIRE(linkedVoxel != nullptr);
-    CHECK(linkedVoxel->getType() == "Voxel1Bit");
+    CHECK(database.getProject().getAsset(svoGuid)->getType() == "Voxel1Bit");
+    std::vector<CADacomb::GUID> hosts = RegionContentResolver::getHostRegionIds(database.getProject(), svoGuid);
+    REQUIRE(hosts.size() == 1);
+    CHECK(hosts[0] == box->getId());
 
     cmd.undo(database);
     CHECK_FALSE(database.getProject().hasAsset(svoGuid));
-    CHECK_FALSE(database.getProject().hasAsset(linkedVoxel->getId()));
 
     cmd.redo(database);
     CHECK(database.getProject().hasAsset(svoGuid));
-    CHECK(database.getProject().getLinkedAsset(svoGuid, "Volume") != nullptr);
+    CHECK(RegionContentResolver::getHostRegionIds(database.getProject(), svoGuid).size() == 1);
 }
 #endif

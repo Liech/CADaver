@@ -1,20 +1,26 @@
 ﻿#include "Geometry/Sdf/SdfAssetSaver.h"
 
-#include "Geometry/Sdf/SdfAsset.h"
 #include "Core/Utility/IOValueGrabber.h"
+#include "Geometry/Sdf/SdfResource.h"
 
 #include <nlohmann/json.hpp>
 #include <vector>
 
 SdfAssetSaver::SdfAssetSaver() {}
 
+SdfAssetSaver::SdfAssetSaver(const CADacomb::AABB3& bounds)
+  : explicitBounds(bounds)
+  , hasExplicitBounds(true)
+{
+}
+
 SdfAssetSaver::~SdfAssetSaver() {}
 
 bool SdfAssetSaver::save(const Asset& asset, const Polyglot::Node& destination) const
 {
-    const auto&       sdfAsset        = static_cast<const SdfAsset&>(asset);
-    const auto&       bounds          = sdfAsset.getAABB();
-    CADacomb::Formula exportedFormula = sdfAsset.getSdf().toStandaloneFormula();
+    const auto&       sdfResource     = static_cast<const SdfResource&>(asset);
+    CADacomb::AABB3   bounds          = hasExplicitBounds ? explicitBounds : CADacomb::AABB3(glm::dvec3(-1.0), glm::dvec3(1.0));
+    CADacomb::Formula exportedFormula = sdfResource.getSdf().toStandaloneFormula();
 
     nlohmann::json json;
     json["Version"]   = 1;
@@ -28,14 +34,16 @@ bool SdfAssetSaver::save(const Asset& asset, const Polyglot::Node& destination) 
 }
 
 #ifdef ISTESTPROJECT
+#include "CADacomb/Math/Formula/FormulaLuaEvaluator.h"
 #include "Geometry/Sdf/SdfAssetLoader.h"
+#include "Region/BoxRegionAsset.h"
 
 #include <catch2/catch_approx.hpp>
 #include <catch2/catch_test_macros.hpp>
 
 TEST_CASE("SdfAssetSaver/RoundTripFormulaAndBounds")
 {
-    SdfAsset          asset;
+    SdfResource       asset;
     CADacomb::Formula formula;
     formula.setName("torusSdf");
     formula.setInputCount(3);
@@ -43,8 +51,8 @@ TEST_CASE("SdfAssetSaver/RoundTripFormulaAndBounds")
     formula.setHelper("float sdSphere(float3 p, float r) { return length(p) - r; }");
     formula.setExpression("output[0] = sdSphere(float3(input[0], input[1], input[2]), 0.4);");
     asset.setFormula(formula);
-    asset.setAABB(CADacomb::AABB3(glm::dvec3(-2.0, -1.0, -3.0), glm::dvec3(2.0, 1.0, 3.0)));
 
+    CADacomb::AABB3      bounds(glm::dvec3(-2.0, -1.0, -3.0), glm::dvec3(2.0, 1.0, 3.0));
     std::vector<uint8_t> savedBytes;
     Polyglot::Node       writer(
       [&savedBytes](const Polyglot::Node& data) -> Polyglot::Node
@@ -53,25 +61,25 @@ TEST_CASE("SdfAssetSaver/RoundTripFormulaAndBounds")
           return Polyglot::Node(true);
       });
 
-    SdfAssetSaver saver;
+    SdfAssetSaver saver(bounds);
     REQUIRE(saver.save(asset, writer));
     REQUIRE_FALSE(savedBytes.empty());
 
     SdfAssetLoader loader;
-    auto           loadedBase = loader.load("LoadedSdf", Polyglot::Node(savedBytes));
-    REQUIRE(loadedBase != nullptr);
+    auto           bundle = loader.loadBundle("LoadedSdf", Polyglot::Node(savedBytes));
+    REQUIRE(bundle.size() == 2);
 
-    auto loaded = std::dynamic_pointer_cast<SdfAsset>(loadedBase);
+    auto loadedBox = std::dynamic_pointer_cast<BoxRegionAsset>(bundle[0]);
+    auto loaded    = std::dynamic_pointer_cast<SdfResource>(bundle[1]);
+    REQUIRE(loadedBox != nullptr);
     REQUIRE(loaded != nullptr);
     CHECK(loaded->getName() == "LoadedSdf");
     CHECK(loaded->getFormula().getName() == "torusSdf");
     CHECK(loaded->getFormula().getHelper() == formula.getHelper());
     CHECK(loaded->getFormula().getExpression() == formula.getExpression());
-    CHECK(loaded->getAABB().getMin().x == Catch::Approx(-2.0));
-    CHECK(loaded->getAABB().getMax().z == Catch::Approx(3.0));
+    CHECK(loadedBox->getBounds().getMin().x == Catch::Approx(-2.0));
+    CHECK(loadedBox->getBounds().getMax().z == Catch::Approx(3.0));
 }
-
-#include "CADacomb/Math/Formula/FormulaLuaEvaluator.h"
 
 TEST_CASE("SdfAssetSaver/BakesInputsIntoStandaloneSdf")
 {
@@ -89,7 +97,7 @@ TEST_CASE("SdfAssetSaver/BakesInputsIntoStandaloneSdf")
     grad.addStop(1.0, 0.4);
     sdf.addGradient("prof", grad);
 
-    SdfAsset asset;
+    SdfResource asset;
     asset.setSdf(sdf);
 
     std::vector<uint8_t> savedBytes;
@@ -104,7 +112,9 @@ TEST_CASE("SdfAssetSaver/BakesInputsIntoStandaloneSdf")
     REQUIRE(saver.save(asset, writer));
 
     SdfAssetLoader loader;
-    auto           loaded = std::dynamic_pointer_cast<SdfAsset>(loader.load("BakedSdf", Polyglot::Node(savedBytes)));
+    auto           bundle = loader.loadBundle("BakedSdf", Polyglot::Node(savedBytes));
+    REQUIRE(bundle.size() == 2);
+    auto loaded = std::dynamic_pointer_cast<SdfResource>(bundle[1]);
     REQUIRE(loaded != nullptr);
 
     CADacomb::FormulaLuaEvaluator evaluator;

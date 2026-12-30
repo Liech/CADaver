@@ -126,7 +126,7 @@ void SdfPortTag::renderContextMenu(Windows& windows) const
             {  "Expression", "float3 p = float3(input[0], input[1], input[2]);\noutput[0] = length(p) - 0.5;" }
         };
         windows.enqueue({
-          {      "type",       "GenerateFunctionSdf" },
+          {      "type",                 "CreateSdf" },
           {   "version",                           1 },
           { "assetGuid",                  newAssetId },
           { "assetName",                  "ChildSdf" },

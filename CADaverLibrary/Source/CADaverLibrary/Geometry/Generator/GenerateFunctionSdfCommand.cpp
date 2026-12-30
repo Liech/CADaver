@@ -3,7 +3,8 @@
 #include "CADacomb/Core/Util/AABB3.h"
 #include "CADacomb/Math/Formula/FormulaLuaEvaluator.h"
 #include "Core/Database/Database.h"
-#include "Geometry/Sdf/SdfAsset.h"
+#include "Geometry/Sdf/SdfResource.h"
+#include "Region/BoxRegionAsset.h"
 #include <stdexcept>
 
 GenerateFunctionSdfCommand::GenerateFunctionSdfCommand() {}
@@ -24,7 +25,7 @@ std::string GenerateFunctionSdfCommand::getDescription() const
 {
     return "Command: GenerateFunctionSdf\n"
            "Version: 1\n"
-           "Purpose: Generates an SdfAsset from a Slang-dialect Formula mapping input[0..2] to signed distance output[0] (< 0 inside).\n\n"
+           "Purpose: Generates a BoxRegionAsset with a linked SdfResource from a Slang-dialect Formula mapping input[0..2] to signed distance output[0] (< 0 inside).\n\n"
            "Input Syntax (JSON):\n"
            "{\n"
            "  \"type\": \"GenerateFunctionSdf\",\n"
@@ -71,42 +72,57 @@ void GenerateFunctionSdfCommand::execute(Database& database)
         throw std::runtime_error(std::string("GenerationFailed") + ": " + (std::string("SDF formula evaluation failed: ") + e.what()));
     }
 
-    auto sdfAsset = std::make_shared<SdfAsset>();
-    sdfAsset->setId(assetGuid);
-    sdfAsset->setName(assetName);
-    sdfAsset->setFormula(formula);
-    sdfAsset->setAABB(bounds);
+    auto boxRegion = std::make_shared<BoxRegionAsset>();
+    boxRegion->setId(assetGuid);
+    boxRegion->setName(assetName);
+    boxRegion->setBounds(bounds);
 
-    database.getProject().addAsset(sdfAsset);
-    createdAsset = sdfAsset;
+    auto sdfResource = std::make_shared<SdfResource>();
+    sdfResource->setName(assetName);
+    sdfResource->setFormula(formula);
+
+    Project& project = database.getProject();
+    project.addAsset(boxRegion);
+    project.addAsset(sdfResource);
+    project.linkResource(boxRegion->getId(), sdfResource->getId(), "Volume");
+
+    createdRegion   = boxRegion;
+    createdResource = sdfResource;
 
     return;
 }
 
 bool GenerateFunctionSdfCommand::isUndoable() const
 {
-    return createdAsset != nullptr;
+    return createdRegion != nullptr && createdResource != nullptr;
 }
 
 void GenerateFunctionSdfCommand::undo(Database& database)
 {
-    if (createdAsset)
+    if (createdResource)
     {
-        database.getProject().removeAsset(createdAsset->getId());
+        database.getProject().removeAsset(createdResource->getId());
+    }
+    if (createdRegion)
+    {
+        database.getProject().removeAsset(createdRegion->getId());
     }
 }
 
 void GenerateFunctionSdfCommand::redo(Database& database)
 {
-    if (createdAsset)
+    if (createdRegion && createdResource)
     {
-        database.getProject().addAsset(createdAsset);
+        Project& project = database.getProject();
+        project.addAsset(createdRegion);
+        project.addAsset(createdResource);
+        project.linkResource(createdRegion->getId(), createdResource->getId(), "Volume");
     }
 }
 
 size_t GenerateFunctionSdfCommand::getUndoSize() const
 {
-    return sizeof(GenerateFunctionSdfCommand) + (createdAsset ? createdAsset->getSizeInBytes() : 0);
+    return sizeof(GenerateFunctionSdfCommand) + (createdRegion ? createdRegion->getSizeInBytes() : 0) + (createdResource ? createdResource->getSizeInBytes() : 0);
 }
 
 #ifdef ISTESTPROJECT
@@ -140,13 +156,18 @@ TEST_CASE("GenerateFunctionSdfCommand/ExecuteFormulaAndUndoRedo")
     });
     REQUIRE_NOTHROW(cmd.execute(database));
     REQUIRE(database.getProject().hasAsset(guid));
-    CHECK(database.getProject().getAsset(guid)->getType() == "Sdf");
+    CHECK(database.getProject().getAsset(guid)->getType() == "BoxRegion");
+    auto linkedSdf = database.getProject().getLinkedAsset(guid, "Volume");
+    REQUIRE(linkedSdf != nullptr);
+    CHECK(linkedSdf->getType() == "Sdf");
     CHECK(cmd.isUndoable());
 
     cmd.undo(database);
     CHECK_FALSE(database.getProject().hasAsset(guid));
+    CHECK_FALSE(database.getProject().hasAsset(linkedSdf->getId()));
 
     cmd.redo(database);
     CHECK(database.getProject().hasAsset(guid));
+    CHECK(database.getProject().getLinkedAsset(guid, "Volume") != nullptr);
 }
 #endif

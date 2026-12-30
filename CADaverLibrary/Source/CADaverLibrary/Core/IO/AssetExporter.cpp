@@ -5,9 +5,9 @@
 #include "Core/IO/AssetSaver.h"
 #include "Core/IO/AssetSaverFactory.h"
 #include "Core/Utility/IOValueGrabber.h"
-#include "Geometry/Sdf/CurveSdfAsset.h"
-#include "Geometry/Sdf/SdfAsset.h"
+#include "Geometry/Sdf/CurveSdfResource.h"
 #include "Geometry/Sdf/SdfAssetSaver.h"
+#include "Geometry/Sdf/SdfResource.h"
 #include "Geometry/Voxel/VoxAssetSaver.h"
 #include "Geometry/Voxel/VoxelAssetSaver.h"
 #include "Region/BoxRegionAsset.h"
@@ -36,17 +36,30 @@ bool AssetExporter::save(const Project& project, double currentTime, const CADac
 
     if (assetToSave->getType() == "Sdf" || assetToSave->getType() == "CurveSdf")
     {
-        SdfAsset resolvedAsset;
+        CADacomb::GUID              hostRegionId;
+        std::vector<CADacomb::GUID> hostIds = RegionContentResolver::getHostRegionIds(project, assetGuid);
+        for (const CADacomb::GUID& hostId : hostIds)
+        {
+            if (std::dynamic_pointer_cast<const BoxRegionAsset>(project.getAsset(hostId)))
+            {
+                hostRegionId = hostId;
+                break;
+            }
+        }
+
+        SdfResource   resolvedAsset;
+        CADacomb::Sdf resolvedSdf;
         resolvedAsset.setName(assetToSave->getName());
-        if (std::shared_ptr<const SdfAsset> sdfAsset = std::dynamic_pointer_cast<const SdfAsset>(assetToSave))
+        if (std::shared_ptr<const SdfResource> sdfResource = std::dynamic_pointer_cast<const SdfResource>(assetToSave))
         {
-            resolvedAsset.setSdf(sdfAsset->resolveSdf(project, currentTime));
+            resolvedSdf = sdfResource->resolveSdf(project, currentTime, hostRegionId);
         }
-        else if (std::shared_ptr<const CurveSdfAsset> curveSdfAsset = std::dynamic_pointer_cast<const CurveSdfAsset>(assetToSave))
+        else if (std::shared_ptr<const CurveSdfResource> curveSdfResource = std::dynamic_pointer_cast<const CurveSdfResource>(assetToSave))
         {
-            resolvedAsset.setSdf(curveSdfAsset->resolveSdf(project, currentTime));
+            resolvedSdf = curveSdfResource->resolveSdf(project, currentTime, hostRegionId);
         }
-        SdfAssetSaver sdfSaver;
+        resolvedAsset.setSdf(resolvedSdf);
+        SdfAssetSaver sdfSaver(resolvedSdf.getAABB());
         if (!sdfSaver.save(resolvedAsset, destination))
         {
             outError = "Failed to save SDF asset: " + baseAsset->getName();

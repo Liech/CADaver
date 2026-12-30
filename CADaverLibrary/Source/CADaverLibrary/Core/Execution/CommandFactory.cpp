@@ -19,6 +19,7 @@
 #include "Geometry/Curve/Commands/CreateSplitCurveCommand.h"
 #include "Geometry/Curve/Commands/UpdateCurvePointsCommand.h"
 #include "Geometry/Curve/Commands/UpdateSplitCurveCommand.h"
+#include "Geometry/Generator/GenerateCurveSdfCommand.h"
 #include "Geometry/Generator/GenerateFunctionSdfCommand.h"
 #include "Geometry/Generator/GenerateFunctionSvoCommand.h"
 #include "Geometry/Generator/GenerateLandscapeCommand.h"
@@ -38,6 +39,7 @@
 #include "Geometry/Generator/Shape/Complex/GeneratePrismCommand.h"
 #include "Geometry/Generator/Shape/Complex/GenerateSteppedBlockCommand.h"
 #include "Geometry/Sdf/Commands/CreateCurveSdfCommand.h"
+#include "Geometry/Sdf/Commands/CreateSdfCommand.h"
 #include "Geometry/Sdf/Commands/UpdateCurveSdfCommand.h"
 #include "Geometry/Sdf/Commands/UpdateSdfAssetCommand.h"
 #include "Geometry/Triangulation/Commands/CalculateConnectedComponentsCommand.h"
@@ -168,6 +170,7 @@ void CommandFactory::registerCommands()
     registerCommand("GenerateLBracket", []() { return std::make_unique<GenerateLBracketCommand>(); });
     registerCommand("GenerateSteppedBlock", []() { return std::make_unique<GenerateSteppedBlockCommand>(); });
     registerCommand("GeneratePlateWithHoles", []() { return std::make_unique<GeneratePlateWithHolesCommand>(); });
+    registerCommand("GenerateCurveSdf", []() { return std::make_unique<GenerateCurveSdfCommand>(); });
     registerCommand("GenerateFunctionSdf", []() { return std::make_unique<GenerateFunctionSdfCommand>(); });
     registerCommand("GenerateFunctionSvo", []() { return std::make_unique<GenerateFunctionSvoCommand>(); });
     registerCommand("GenerateLandscape", []() { return std::make_unique<GenerateLandscapeCommand>(); });
@@ -197,6 +200,7 @@ void CommandFactory::registerCommands()
     registerCommand("UpdateConstantNumber", []() { return std::make_unique<UpdateConstantNumberCommand>(); });
     registerCommand("CreateTimeNumber", []() { return std::make_unique<CreateTimeNumberCommand>(); });
     registerCommand("CreateCurveSdf", []() { return std::make_unique<CreateCurveSdfCommand>(); });
+    registerCommand("CreateSdf", []() { return std::make_unique<CreateSdfCommand>(); });
     registerCommand("UpdateCurveSdf", []() { return std::make_unique<UpdateCurveSdfCommand>(); });
     registerCommand("CreateRigidBody", []() { return std::make_unique<CreateRigidBodyCommand>(); });
     registerCommand("UpdateRigidBody", []() { return std::make_unique<UpdateRigidBodyCommand>(); });
@@ -261,6 +265,7 @@ TEST_CASE("CommandFactory/DefaultRegisteredCommands")
     CHECK(factory.create("GenerateCube") != nullptr);
     CHECK(factory.create("GenerateBox") != nullptr);
     CHECK(factory.create("GenerateSphere") != nullptr);
+    CHECK(factory.create("GenerateCurveSdf") != nullptr);
     CHECK(factory.create("GenerateFunctionSdf") != nullptr);
     CHECK(factory.create("GenerateFunctionSvo") != nullptr);
     CHECK(factory.create("UpdateSdfAsset") != nullptr);
@@ -310,7 +315,8 @@ TEST_CASE("CommandFactory/DefaultRegisteredCommands")
     CHECK(factory.create("UpdateConstantNumber") != nullptr);
     CHECK(factory.create("CreateTimeNumber") != nullptr);
     CHECK(factory.create("CreateCurveSdf") != nullptr);
+    CHECK(factory.create("CreateSdf") != nullptr);
     CHECK(factory.create("UpdateCurveSdf") != nullptr);
-    CHECK(factory.getAllCommands().size() == 87);
+    CHECK(factory.getAllCommands().size() == 89);
 }
 #endif

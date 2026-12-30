@@ -2,7 +2,7 @@
 
 #include "Core/Execution/GatedDatabase.h"
 #include "Core/Execution/ProjectReadView.h"
-#include "Geometry/Sdf/SdfAsset.h"
+#include "Geometry/Sdf/SdfResource.h"
 #include "Windows/Windows.h"
 
 #include <algorithm>
@@ -27,10 +27,10 @@ std::string SdfEditWindow::getDescription() const
 {
     return "Window: SdfEdit\n"
            "Title: Edit SDF\n"
-           "Purpose: Live inspector and editor for modifying an existing SdfAsset's Slang formula and AABB bounds.\n\n"
+           "Purpose: Live inspector and editor for modifying an existing SdfResource's Slang formula and CSG smoothness.\n\n"
            "Parameters:\n"
-           "  - Target Asset: SDF asset from the project to inspect and edit\n"
-           "  - Bounds Min / Bounds Max: AABB extents updated live on drag\n"
+           "  - Target Asset: SDF resource from the project to inspect and edit\n"
+           "  - CSG Smoothness: Smooth blending radius for CSG composition\n"
            "  - Helper (Slang): Transpilable helper functions\n"
            "  - Expression (Slang): SDF evaluation body computing output[0] from input[0..2]\n\n"
            "Dispatched Commands: GetSdfData, UpdateSdfAsset";
@@ -73,21 +73,7 @@ void SdfEditWindow::render()
         }
         else
         {
-            ImGui::Text("AABB Bounds (Live)");
-            bool boundsChanged = false;
-            if (ImGui::DragFloat3("Bounds Min", boundsMin, 0.05f))
-            {
-                boundsChanged = true;
-            }
-            if (ImGui::DragFloat3("Bounds Max", boundsMax, 0.05f))
-            {
-                boundsChanged = true;
-            }
             if (ImGui::DragFloat("CSG Smoothness", &smoothness, 0.005f, 0.0f, 5.0f, "%.3f"))
-            {
-                boundsChanged = true;
-            }
-            if (boundsChanged)
             {
                 applyUpdate();
             }
@@ -136,11 +122,11 @@ void SdfEditWindow::loadFromAsset()
         return;
     }
 
-    const auto* sdfAsset = dynamic_cast<const SdfAsset*>(readView->tryGetAsset(selectedGuid));
-    if (sdfAsset)
+    const auto* sdfResource = dynamic_cast<const SdfResource*>(readView->tryGetAsset(selectedGuid));
+    if (sdfResource)
     {
-        sdf             = sdfAsset->getSdf();
-        smoothness      = static_cast<float>(sdfAsset->getSmoothness());
+        sdf             = sdfResource->getSdf();
+        smoothness      = static_cast<float>(sdfResource->getSmoothness());
         loadedAssetGuid = selectedGuid;
         hasLoaded       = true;
         errorMessage.clear();
@@ -173,14 +159,6 @@ void SdfEditWindow::applyUpdate()
 
 void SdfEditWindow::syncBuffersFromSdf()
 {
-    const CADacomb::AABB3& aabb = sdf.getAABB();
-    boundsMin[0]                = static_cast<float>(aabb.getMin().x);
-    boundsMin[1]                = static_cast<float>(aabb.getMin().y);
-    boundsMin[2]                = static_cast<float>(aabb.getMin().z);
-    boundsMax[0]                = static_cast<float>(aabb.getMax().x);
-    boundsMax[1]                = static_cast<float>(aabb.getMax().y);
-    boundsMax[2]                = static_cast<float>(aabb.getMax().z);
-
     std::string helper     = sdf.getFormula().getHelper();
     std::string expression = sdf.getFormula().getExpression();
 
@@ -205,10 +183,6 @@ void SdfEditWindow::syncSdfFromBuffers()
     updatedFormula.setHelper(std::string(helperBuffer.data()));
     updatedFormula.setExpression(std::string(expressionBuffer.data()));
     sdf.setFormula(updatedFormula);
-
-    glm::dvec3 minPt(std::min(boundsMin[0], boundsMax[0]), std::min(boundsMin[1], boundsMax[1]), std::min(boundsMin[2], boundsMax[2]));
-    glm::dvec3 maxPt(std::max(boundsMin[0], boundsMax[0]), std::max(boundsMin[1], boundsMax[1]), std::max(boundsMin[2], boundsMax[2]));
-    sdf.setAABB(CADacomb::AABB3(minPt, maxPt));
     sdf.setSmoothness(static_cast<double>(std::max(smoothness, 0.0f)));
 }
 

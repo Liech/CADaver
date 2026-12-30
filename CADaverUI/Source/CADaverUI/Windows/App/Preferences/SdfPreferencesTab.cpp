@@ -17,7 +17,7 @@ std::string SdfPreferencesTab::getTitle() const
 std::string SdfPreferencesTab::getDescription() const
 {
     return "Preference Tab: SDF\n"
-           "Purpose: Configures GPU sphere-tracing and shading parameters (max steps, hit epsilon, step scale, normal epsilon, ambient strength) for SdfAsset rendering.";
+           "Purpose: Configures GPU sphere-tracing and shading parameters (max steps, hit epsilon, step scale, normal epsilon, ambient strength) for SdfResource rendering.";
 }
 
 bool SdfPreferencesTab::render(Workspace& workspace)

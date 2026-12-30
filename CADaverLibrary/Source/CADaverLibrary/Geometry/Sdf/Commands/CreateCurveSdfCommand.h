@@ -6,7 +6,7 @@
 #include <memory>
 #include <string>
 
-class CurveSdfAsset;
+class CurveSdfResource;
 
 class CreateCurveSdfCommand final : public Command
 {
@@ -27,12 +27,12 @@ class CreateCurveSdfCommand final : public Command
     size_t getUndoSize() const override;
 
   private:
-    CADacomb::GUID                 assetGuid;
-    std::string                    name;
-    std::string                    expression;
-    std::string                    helper;
-    size_t                         samplesPerCurve = 8;
-    double                         smoothBlend     = 0.0;
-    double                         padding         = 0.5;
-    std::shared_ptr<CurveSdfAsset> createdAsset;
+    CADacomb::GUID                    assetGuid;
+    std::string                       name;
+    std::string                       expression;
+    std::string                       helper;
+    size_t                            samplesPerCurve = 8;
+    double                            smoothBlend     = 0.0;
+    double                            padding         = 0.5;
+    std::shared_ptr<CurveSdfResource> createdAsset;
 };
