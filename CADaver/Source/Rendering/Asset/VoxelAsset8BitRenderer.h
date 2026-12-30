@@ -56,6 +56,8 @@ class VoxelAsset8BitRenderer final : public AssetRenderer
     size_t         lastRebuildCounter      = 0;
     size_t         lastSelectionRevision   = std::numeric_limits<size_t>::max();
     size_t         lastColorTableRevision  = std::numeric_limits<size_t>::max();
+    float          lastPixelLodScale       = 1.0f;
+    uint32_t       lastMaxDepth            = 0;
     bool           lastColorTableActive    = false;
     bool           hasSelectionRaycastData = false;
     bool           dirty                   = true;

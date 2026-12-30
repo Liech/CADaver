@@ -114,6 +114,10 @@ void SdfAssetRenderer::render(Renderer& renderer, const ProjectReadView& readVie
 
     uint32_t effectiveMaxSteps = std::max(16u, static_cast<uint32_t>(std::lround(static_cast<float>(sdfPrefs.getMaxSteps()) * adaptiveTarget.getStepScaleFactor())));
     float    effectiveHitEps   = static_cast<float>(sdfPrefs.getHitEpsilon()) * adaptiveTarget.getEpsilonFactor();
+    lastMaxSteps               = effectiveMaxSteps;
+    lastHitEpsilon             = effectiveHitEps;
+    lastStepScale              = static_cast<float>(sdfPrefs.getStepScale());
+    lastNormalEpsilon          = static_cast<float>(sdfPrefs.getNormalEpsilon());
 
     if (adaptiveTarget.isLowResActive())
     {
@@ -150,4 +154,14 @@ void SdfAssetRenderer::render(Renderer& renderer, const ProjectReadView& readVie
                                 static_cast<float>(sdfPrefs.getNormalEpsilon()),
                                 static_cast<float>(sdfPrefs.getAmbientStrength()));
     }
+}
+
+void SdfAssetRenderer::renderSelectionMask(Renderer&, Vulcant::VulcantImage& maskImage, const Vulcant::Toolkit::SceneData& sceneData)
+{
+    if (assetId.isEmpty() || regionId.isEmpty() || !raycastRenderer || !raycastRenderer->isReady())
+    {
+        return;
+    }
+
+    raycastRenderer->renderSelectionMask(maskImage, sceneData, cachedBounds, uploadedWorldTransform, lastMaxSteps, lastHitEpsilon, lastStepScale, lastNormalEpsilon);
 }

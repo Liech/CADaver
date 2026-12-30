@@ -163,8 +163,10 @@ void VoxelAsset8BitRenderer::render(Renderer& renderer, const ProjectReadView& r
     }
 
     const glm::vec3 baseMeshColor(0.6f, 0.75f, 0.9f);
-    uint32_t        maxDepth            = (svoPrefs.getMaxDepth() > 0) ? static_cast<uint32_t>(svoPrefs.getMaxDepth()) : 0u;
-    size_t          currentTransformRev = readView.getTransformRevision();
+    uint32_t        maxDepth   = (svoPrefs.getMaxDepth() > 0) ? static_cast<uint32_t>(svoPrefs.getMaxDepth()) : 0u;
+    lastMaxDepth               = maxDepth;
+    lastPixelLodScale          = static_cast<float>(svoPrefs.getMinPixelSize());
+    size_t currentTransformRev = readView.getTransformRevision();
 
     if (renderMode == 1)
     {
@@ -294,4 +296,21 @@ void VoxelAsset8BitRenderer::render(Renderer& renderer, const ProjectReadView& r
       renderer.getColor(), renderer.getNormal(), renderer.getDepth(), worldSceneData, uploadedAABB, uploadedWorldTransform, baseMeshColor, static_cast<float>(svoPrefs.getMinPixelSize()), maxDepth);
 }
 
-void VoxelAsset8BitRenderer::renderSelectionMask(Renderer&, Vulcant::VulcantImage&, const Vulcant::Toolkit::SceneData&) {}
+void VoxelAsset8BitRenderer::renderSelectionMask(Renderer&, Vulcant::VulcantImage& maskImage, const Vulcant::Toolkit::SceneData& sceneData)
+{
+    if (assetId.isEmpty() || regionId.isEmpty() || !hasUploadedSvo)
+    {
+        return;
+    }
+
+    if (lastRenderMode == 1 && tetraRaycastRenderer)
+    {
+        tetraRaycastRenderer->renderSelectionMask(maskImage, sceneData, uploadedAABB, uploadedWorldTransform, lastPixelLodScale, lastMaxDepth);
+        return;
+    }
+
+    if (raycastRenderer)
+    {
+        raycastRenderer->renderSelectionMask(maskImage, sceneData, uploadedAABB, uploadedWorldTransform, lastPixelLodScale, lastMaxDepth);
+    }
+}

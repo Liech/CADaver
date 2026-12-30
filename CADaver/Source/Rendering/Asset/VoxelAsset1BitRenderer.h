@@ -48,11 +48,13 @@ class VoxelAsset1BitRenderer final : public AssetRenderer
     std::unique_ptr<CADacomb::Render::SVOTetraRaycastRenderer> tetraRaycastRenderer;
     std::chrono::steady_clock::time_point                      wobbleStartTime = std::chrono::steady_clock::now();
 
-    int    lastRenderMode          = -1;
-    size_t lastRevision            = 0;
-    size_t lastRegionRevision      = 0;
-    size_t lastRebuildCounter      = 0;
-    size_t lastSelectionRevision   = std::numeric_limits<size_t>::max();
-    bool   hasSelectionRaycastData = false;
-    bool   dirty                   = true;
+    int      lastRenderMode          = -1;
+    size_t   lastRevision            = 0;
+    size_t   lastRegionRevision      = 0;
+    size_t   lastRebuildCounter      = 0;
+    size_t   lastSelectionRevision   = std::numeric_limits<size_t>::max();
+    float    lastPixelLodScale       = 1.0f;
+    uint32_t lastMaxDepth            = 0;
+    bool     hasSelectionRaycastData = false;
+    bool     dirty                   = true;
 };
