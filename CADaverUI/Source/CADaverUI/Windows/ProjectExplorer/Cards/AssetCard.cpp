@@ -588,6 +588,15 @@ void AssetCard::renderCardContextMenu(const ProjectReadView& readView, Windows& 
         return;
     }
 
+    if (windows.canMoveAsset())
+    {
+        if (ImGui::MenuItem("Move"))
+        {
+            windows.requestMoveAsset(assetGuid, CADacomb::GUID());
+        }
+        ImGui::Separator();
+    }
+
     renderContextMenuItems(gatedDatabase, windows);
 
     if (ImGui::MenuItem("Rename..."))

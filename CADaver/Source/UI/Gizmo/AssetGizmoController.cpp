@@ -18,6 +18,7 @@
 #include <imgui.h>
 
 #include <ImGuizmo.h>
+#include <algorithm>
 #include <nlohmann/json.hpp>
 
 AssetGizmoController::AssetGizmoController() {}
@@ -202,8 +203,18 @@ void AssetGizmoController::refresh(const ProjectReadView& readView, UndoStack& u
         return;
     }
 
+    bool isDirectlyLinkedInContext = false;
+    if (!contextRegionGuid.isEmpty())
+    {
+        if (const Asset* contextRegion = readView.tryGetAsset(contextRegionGuid))
+        {
+            std::vector<CADacomb::GUID> linkedIds = RegionContentResolver::getLinkedContentIds(*graph, *contextRegion);
+            isDirectlyLinkedInContext             = std::find(linkedIds.begin(), linkedIds.end(), assetGuid) != linkedIds.end();
+        }
+    }
+
     std::shared_ptr<const CADacomb::SceneGraph::PortConnection> parentAttachment = graph->getParentAttachment(assetGuid).lock();
-    if (!parentAttachment)
+    if (!parentAttachment || isDirectlyLinkedInContext)
     {
         CADacomb::GUID effectiveRegionId = contextRegionGuid;
         if (effectiveRegionId.isEmpty())
@@ -264,6 +275,7 @@ void AssetGizmoController::refresh(const ProjectReadView& readView, UndoStack& u
     if (picker)
     {
         picker->setProject(&readView.getProject());
+        picker->setRegion(contextRegionGuid);
         CADacomb::AABB3 localBounds = picker->getAABB(*asset);
         if (localBounds.getMin().x <= localBounds.getMax().x)
         {

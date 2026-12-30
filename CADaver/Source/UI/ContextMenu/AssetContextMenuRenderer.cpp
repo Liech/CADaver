@@ -3,14 +3,14 @@
 #include "CADaverClient/Workspace/Selection.h"
 #include "CADaverClient/Workspace/Workspace.h"
 #include "Core/Execution/GatedDatabase.h"
-#include "UI/ContextMenu/AssetContextMenu.h"
-#include "UI/ContextMenu/AssetContextMenuFactory.h"
 #include "UI/ContextMenu/SubObject/SubObjectContextMenu.h"
 #include "UI/ContextMenu/SubObject/SubObjectContextMenuFactory.h"
 #include "UI/Gizmo/AssetGizmoController.h"
 #include "UI/Gizmo/CadExtrudeGizmoController.h"
 #include "UI/Gizmo/CurvePointGizmoController.h"
 #include "Windows/Asset/TextNoteEditWindow.h"
+#include "Windows/ProjectExplorer/Cards/AssetCard.h"
+#include "Windows/ProjectExplorer/Cards/AssetCardFactory.h"
 #include "Windows/Windows.h"
 #include "Workspace/Selection/SubObjectSelection.h"
 #include "Workspace/Selection/SubObjectSelectionFactory.h"
@@ -18,7 +18,7 @@
 #include <imgui.h>
 
 AssetContextMenuRenderer::AssetContextMenuRenderer()
-  : factory(std::make_unique<AssetContextMenuFactory>())
+  : cardFactory(std::make_unique<AssetCardFactory>())
   , subObjectFactory(std::make_unique<SubObjectContextMenuFactory>())
 {
 }
@@ -95,10 +95,10 @@ void AssetContextMenuRenderer::renderMenuContents(GatedDatabase&             gat
         ImGui::Separator();
     }
 
-    auto menu = factory->create(assetType);
-    if (menu)
+    std::unique_ptr<AssetCard> card = cardFactory->getCard(assetType, assetGuid, gatedDatabase);
+    if (card)
     {
-        menu->render(gatedDatabase, windows, assetGuid);
+        card->renderContextMenuItems(gatedDatabase, windows);
     }
 
     if (assetType == "Curve" && ImGui::MenuItem("Edit Points"))

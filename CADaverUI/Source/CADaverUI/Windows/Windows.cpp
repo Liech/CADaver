@@ -45,6 +45,24 @@ void Windows::setWorkspace(Workspace& workspaceInput)
     workspace = &workspaceInput;
 }
 
+void Windows::setMoveAssetHandler(const std::function<void(const CADacomb::GUID&, const CADacomb::GUID&)>& handler)
+{
+    moveAssetHandler = handler;
+}
+
+bool Windows::canMoveAsset() const
+{
+    return static_cast<bool>(moveAssetHandler);
+}
+
+void Windows::requestMoveAsset(const CADacomb::GUID& assetGuid, const CADacomb::GUID& contextRegionGuid) const
+{
+    if (moveAssetHandler)
+    {
+        moveAssetHandler(assetGuid, contextRegionGuid);
+    }
+}
+
 void Windows::open(const std::string& type)
 {
     auto it = windowMap.find(type);

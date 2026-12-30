@@ -60,6 +60,13 @@ void ViewportPickingController::startCurveDraw(CurveKind kind)
 
 void ViewportPickingController::registerUIElements(UIElementFactory& factory, GatedDatabase& gatedDatabase, UndoStack& undoStack, Windows& windows)
 {
+    windows.setMoveAssetHandler(
+      [this](const CADacomb::GUID& assetGuid, const CADacomb::GUID& contextRegionGuid)
+      {
+          extrudeGizmoController->deactivate();
+          curvePointGizmoController->deactivate();
+          gizmoController->activate(assetGuid, contextRegionGuid, glm::dvec3(0.0), GizmoMode::Translate);
+      });
     factory.registerElement("CreateDrawCurve", [this, &gatedDatabase, &undoStack, &windows]() { return std::make_shared<DrawCurveMenuEntry>(*this, gatedDatabase, undoStack, windows); });
 }
 

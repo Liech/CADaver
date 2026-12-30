@@ -1,7 +1,9 @@
 ﻿#pragma once
 
+#include "CADacomb/Core/Util/GUID.h"
 #include "Polyglot/Node.h"
 
+#include <functional>
 #include <future>
 #include <map>
 #include <memory>
@@ -28,6 +30,7 @@ class Windows final
     void setClient(CadaverClient& clientInput);
     void setCommandQueue(FrameCommandQueue& commandQueueInput);
     void setWorkspace(Workspace& workspaceInput);
+    void setMoveAssetHandler(const std::function<void(const CADacomb::GUID&, const CADacomb::GUID&)>& handler);
 
     void                    open(const std::string& type);
     void                    remove(const std::string& type);
@@ -42,15 +45,18 @@ class Windows final
     Workspace*             getWorkspace() const;
     void                   enqueue(const Polyglot::Node& command) const;
     std::future<void>      executeAsync(const Polyglot::Node& command) const;
+    bool                   canMoveAsset() const;
+    void                   requestMoveAsset(const CADacomb::GUID& assetGuid, const CADacomb::GUID& contextRegionGuid) const;
 
     std::set<std::string> getOpen() const;
 
   private:
-    std::map<std::string, std::shared_ptr<Window>> windowMap;
-    CadaverClient*                                 client         = nullptr;
-    GatedDatabase*                                 gatedDatabase  = nullptr;
-    Defer*                                         defer          = nullptr;
-    FrameCommandQueue*                             commandQueue   = nullptr;
-    Workspace*                                     workspace      = nullptr;
-    const ProjectReadView*                         activeReadView = nullptr;
+    std::map<std::string, std::shared_ptr<Window>>                    windowMap;
+    CadaverClient*                                                    client         = nullptr;
+    GatedDatabase*                                                    gatedDatabase  = nullptr;
+    Defer*                                                            defer          = nullptr;
+    FrameCommandQueue*                                                commandQueue   = nullptr;
+    Workspace*                                                        workspace      = nullptr;
+    const ProjectReadView*                                            activeReadView = nullptr;
+    std::function<void(const CADacomb::GUID&, const CADacomb::GUID&)> moveAssetHandler;
 };

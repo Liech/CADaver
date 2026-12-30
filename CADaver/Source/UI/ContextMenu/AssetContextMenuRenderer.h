@@ -6,7 +6,7 @@
 #include <memory>
 #include <string>
 
-class AssetContextMenuFactory;
+class AssetCardFactory;
 class AssetGizmoController;
 class CadExtrudeGizmoController;
 class CurvePointGizmoController;
@@ -14,7 +14,7 @@ class GatedDatabase;
 class SubObjectContextMenuFactory;
 class Windows;
 
-// Renders viewport asset context menus as named popups using AssetContextMenuFactory.
+// Renders viewport asset context menus as named popups reusing AssetCardFactory.
 class AssetContextMenuRenderer final
 {
   public:
@@ -43,6 +43,6 @@ class AssetContextMenuRenderer final
                             CurvePointGizmoController& curvePointGizmoController,
                             const glm::dvec3&          hitPoint);
 
-    std::unique_ptr<AssetContextMenuFactory>     factory;
+    std::unique_ptr<AssetCardFactory>            cardFactory;
     std::unique_ptr<SubObjectContextMenuFactory> subObjectFactory;
 };
