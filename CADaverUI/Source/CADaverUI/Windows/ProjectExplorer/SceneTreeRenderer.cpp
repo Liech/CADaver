@@ -226,7 +226,21 @@ void SceneTreeRenderer::renderNodeCard(const ProjectReadView&      readView,
             }
             isExpanded = !isExpanded;
         }
-        ImGui::SameLine(0.0f, 4.0f);
+        ImGui::SameLine(0.0f, !disconnectLinkId.isEmpty() ? 2.0f : 4.0f);
+
+        if (!disconnectLinkId.isEmpty())
+        {
+            if (SvgIconRenderer::getInstance().renderUnlinkButton("##Unlink_" + disconnectLinkId.toString()))
+            {
+                Polyglot::Node disconnectCmd = {
+                    {       "type",           "DisconnectPorts" },
+                    {    "version",                           1 },
+                    { "connection", disconnectLinkId.toString() }
+                };
+                windows.enqueue(disconnectCmd);
+            }
+            ImGui::SameLine(0.0f, 4.0f);
+        }
     }
 
     AssetCard& card = getOrCreateCard(readView, gatedDatabase, nodeId);
