@@ -39,11 +39,6 @@ size_t TextureSourcePort::getMaxLinks() const
     return std::numeric_limits<size_t>::max();
 }
 
-bool TextureSourcePort::isRoadblock() const
-{
-    return false;
-}
-
 glm::dmat4 TextureSourcePort::portToMatrix(const std::vector<double>&) const
 {
     return glm::dmat4(1.0);

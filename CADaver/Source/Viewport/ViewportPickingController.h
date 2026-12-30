@@ -57,6 +57,7 @@ class ViewportPickingController final
     std::unique_ptr<CurvePortGizmoController>  curvePortGizmoController;
     std::unique_ptr<SelectionRectOverlay>      rectOverlay;
     CADacomb::GUID                             contextMenuGuid;
+    CADacomb::GUID                             contextMenuRegionGuid;
     std::string                                contextMenuType;
     glm::dvec3                                 contextMenuHitPoint = glm::dvec3(0.0);
     glm::vec2                                  rectDragStart       = glm::vec2(0.0f);

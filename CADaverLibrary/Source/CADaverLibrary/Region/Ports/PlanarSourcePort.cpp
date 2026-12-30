@@ -39,11 +39,6 @@ size_t PlanarSourcePort::getMaxLinks() const
     return std::numeric_limits<size_t>::max();
 }
 
-bool PlanarSourcePort::isRoadblock() const
-{
-    return false;
-}
-
 glm::dmat4 PlanarSourcePort::portToMatrix(const std::vector<double>&) const
 {
     return glm::dmat4(1.0);

@@ -37,11 +37,6 @@ size_t SoftBodySourcePort::getMaxLinks() const
     return 1;
 }
 
-bool SoftBodySourcePort::isRoadblock() const
-{
-    return false;
-}
-
 glm::dmat4 SoftBodySourcePort::portToMatrix(const std::vector<double>&) const
 {
     return glm::dmat4(1.0);

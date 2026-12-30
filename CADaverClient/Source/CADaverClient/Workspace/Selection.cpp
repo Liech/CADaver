@@ -10,27 +10,29 @@ Selection::~Selection() {}
 void Selection::select(const SelectionEntry& entry)
 {
     entries.clear();
-    entries.emplace(entry.getTargetGuid(), entry);
+    entries.emplace(std::make_pair(entry.getContextRegionGuid(), entry.getTargetGuid()), entry);
     revision++;
 }
 
 void Selection::addSelection(const SelectionEntry& entry)
 {
-    auto it = entries.find(entry.getTargetGuid());
+    std::pair<CADacomb::GUID, CADacomb::GUID> key(entry.getContextRegionGuid(), entry.getTargetGuid());
+    auto                                      it = entries.find(key);
     if (it != entries.end())
     {
         it->second.merge(entry);
     }
     else
     {
-        entries.emplace(entry.getTargetGuid(), entry);
+        entries.emplace(key, entry);
     }
     revision++;
 }
 
 void Selection::removeSelection(const SelectionEntry& entry)
 {
-    auto it = entries.find(entry.getTargetGuid());
+    std::pair<CADacomb::GUID, CADacomb::GUID> key(entry.getContextRegionGuid(), entry.getTargetGuid());
+    auto                                      it = entries.find(key);
     if (it == entries.end())
     {
         return;
@@ -95,7 +97,28 @@ void Selection::apply(const std::vector<SelectionEntry>& newEntries, SelectionMo
 
 void Selection::deselect(const CADacomb::GUID& targetGuid)
 {
-    if (entries.erase(targetGuid) > 0)
+    bool erased = false;
+    for (auto it = entries.begin(); it != entries.end();)
+    {
+        if (it->first.second == targetGuid)
+        {
+            it     = entries.erase(it);
+            erased = true;
+        }
+        else
+        {
+            it++;
+        }
+    }
+    if (erased)
+    {
+        revision++;
+    }
+}
+
+void Selection::deselect(const CADacomb::GUID& targetGuid, const CADacomb::GUID& contextRegionGuid)
+{
+    if (entries.erase(std::make_pair(contextRegionGuid, targetGuid)) > 0)
     {
         revision++;
     }
@@ -112,12 +135,42 @@ void Selection::clear()
 
 bool Selection::isSelected(const CADacomb::GUID& targetGuid) const
 {
-    return entries.find(targetGuid) != entries.end();
+    for (const auto& pair : entries)
+    {
+        if (pair.first.second == targetGuid)
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
+bool Selection::isSelected(const CADacomb::GUID& targetGuid, const CADacomb::GUID& contextRegionGuid) const
+{
+    return entries.find(std::make_pair(contextRegionGuid, targetGuid)) != entries.end();
 }
 
 const SelectionEntry* Selection::findEntry(const CADacomb::GUID& targetGuid) const
 {
-    auto it = entries.find(targetGuid);
+    auto exactIt = entries.find(std::make_pair(CADacomb::GUID(), targetGuid));
+    if (exactIt != entries.end())
+    {
+        return &exactIt->second;
+    }
+
+    for (const auto& pair : entries)
+    {
+        if (pair.first.second == targetGuid)
+        {
+            return &pair.second;
+        }
+    }
+    return nullptr;
+}
+
+const SelectionEntry* Selection::findEntry(const CADacomb::GUID& targetGuid, const CADacomb::GUID& contextRegionGuid) const
+{
+    auto it = entries.find(std::make_pair(contextRegionGuid, targetGuid));
     if (it == entries.end())
     {
         return nullptr;
@@ -174,7 +227,8 @@ void Selection::fromJson(const nlohmann::json& jsonObject)
     {
         SelectionEntry entry;
         entry.fromJson(item);
-        entries.emplace(entry.getTargetGuid(), std::move(entry));
+        std::pair<CADacomb::GUID, CADacomb::GUID> key(entry.getContextRegionGuid(), entry.getTargetGuid());
+        entries.emplace(key, std::move(entry));
     }
     revision++;
 }
@@ -310,5 +364,47 @@ TEST_CASE("Selection/ApplyReplaceAddRemoveModes")
     selection.apply(entryA, SelectionMode::Remove);
     CHECK_FALSE(selection.isSelected(guidA));
     CHECK(selection.isSelected(guidB));
+}
+
+TEST_CASE("Selection/MultipleInstancesByContextRegion")
+{
+    Selection      selection;
+    CADacomb::GUID contentGuid = CADacomb::GUID::random();
+    CADacomb::GUID regionA     = CADacomb::GUID::random();
+    CADacomb::GUID regionB     = CADacomb::GUID::random();
+
+    SelectionEntry entryA;
+    entryA.setTargetGuid(contentGuid);
+    entryA.setContextRegionGuid(regionA);
+
+    SelectionEntry entryB;
+    entryB.setTargetGuid(contentGuid);
+    entryB.setContextRegionGuid(regionB);
+
+    selection.addSelection(entryA);
+    selection.addSelection(entryB);
+
+    REQUIRE(selection.getEntries().size() == 2);
+    CHECK(selection.isSelected(contentGuid));
+    CHECK(selection.isSelected(contentGuid, regionA));
+    CHECK(selection.isSelected(contentGuid, regionB));
+    CHECK(selection.findEntry(contentGuid, regionA) != nullptr);
+    CHECK(selection.findEntry(contentGuid, regionB) != nullptr);
+
+    nlohmann::json serialized = selection.toJson();
+    Selection      restored;
+    restored.fromJson(serialized);
+    REQUIRE(restored.getEntries().size() == 2);
+    CHECK(restored.isSelected(contentGuid, regionA));
+    CHECK(restored.isSelected(contentGuid, regionB));
+
+    restored.deselect(contentGuid, regionA);
+    CHECK_FALSE(restored.isSelected(contentGuid, regionA));
+    CHECK(restored.isSelected(contentGuid, regionB));
+    CHECK(restored.isSelected(contentGuid));
+
+    restored.deselect(contentGuid);
+    CHECK_FALSE(restored.isSelected(contentGuid));
+    CHECK(restored.getEntries().empty());
 }
 #endif

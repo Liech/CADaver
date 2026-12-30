@@ -39,17 +39,13 @@ size_t VolumeTargetPort::getMaxLinks() const
     return std::numeric_limits<size_t>::max();
 }
 
-bool VolumeTargetPort::isRoadblock() const
-{
-    return false;
-}
-
 glm::dmat4 VolumeTargetPort::portToMatrix(const std::vector<double>&) const
 {
     return glm::dmat4(1.0);
 }
 
 #ifdef ISTESTPROJECT
+#include "CADacomb/Scene/SceneGraph/Port/Roadblock.h"
 #include "Region/Ports/VolumeSourcePort.h"
 
 #include <catch2/catch_test_macros.hpp>
@@ -64,14 +60,17 @@ TEST_CASE("VolumePorts/CompatibilityAndProperties")
     CHECK(source.getGender() == CADacomb::SceneGraph::PortGender::Male);
     CHECK(source.getMaxAttachments() == 0);
     CHECK(source.getMaxLinks() == std::numeric_limits<size_t>::max());
-    CHECK_FALSE(source.isRoadblock());
+    CHECK(dynamic_cast<const CADacomb::SceneGraph::Roadblock*>(&source) == nullptr);
+    CHECK(dynamic_cast<const ContentHost*>(&source) == nullptr);
 
     CHECK(target.getClassName() == "VolumeTargetPort");
     CHECK(target.getType() == "Volume");
     CHECK(target.getGender() == CADacomb::SceneGraph::PortGender::Female);
     CHECK(target.getMaxAttachments() == 0);
     CHECK(target.getMaxLinks() == std::numeric_limits<size_t>::max());
-    CHECK_FALSE(target.isRoadblock());
+    CHECK(dynamic_cast<const CADacomb::SceneGraph::Roadblock*>(&target) == nullptr);
+    CHECK(dynamic_cast<const ContentHost*>(&target) != nullptr);
+    CHECK(target.isContentHost());
 
     CHECK(source.isCompatibleWith(target));
     CHECK(target.isCompatibleWith(source));

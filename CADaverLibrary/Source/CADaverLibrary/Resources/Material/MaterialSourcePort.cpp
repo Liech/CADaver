@@ -39,11 +39,6 @@ size_t MaterialSourcePort::getMaxLinks() const
     return std::numeric_limits<size_t>::max();
 }
 
-bool MaterialSourcePort::isRoadblock() const
-{
-    return false;
-}
-
 glm::dmat4 MaterialSourcePort::portToMatrix(const std::vector<double>&) const
 {
     return glm::dmat4(1.0);

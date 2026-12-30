@@ -9,6 +9,7 @@
 #include "Core/Database/Project.h"
 #include "Core/Execution/ProjectReadView.h"
 #include "Core/Utility/MatrixJson.h"
+#include "Region/RegionContentResolver.h"
 #include "Workspace/Selection/Picking/AssetRayPicker.h"
 #include "Workspace/Selection/Picking/AssetRayPickerFactory.h"
 
@@ -25,13 +26,20 @@ AssetGizmoController::~AssetGizmoController() {}
 
 void AssetGizmoController::activate(const CADacomb::GUID& guid, const glm::dvec3& hitPoint, GizmoMode mode)
 {
-    assetGuid       = guid;
-    dragMergeGuid   = CADacomb::GUID::random();
-    hitPointWorld   = hitPoint;
-    active          = true;
-    needsRefresh    = true;
-    localHitPending = true;
-    dragging        = false;
+    activate(guid, CADacomb::GUID(), hitPoint, mode);
+}
+
+void AssetGizmoController::activate(const CADacomb::GUID& guid, const CADacomb::GUID& newContextRegionGuid, const glm::dvec3& hitPoint, GizmoMode mode)
+{
+    assetGuid          = guid;
+    contextRegionGuid  = newContextRegionGuid;
+    resolvedTargetGuid = guid;
+    dragMergeGuid      = CADacomb::GUID::random();
+    hitPointWorld      = hitPoint;
+    active             = true;
+    needsRefresh       = true;
+    localHitPending    = true;
+    dragging           = false;
     overlay.setMode(mode);
 }
 
@@ -54,6 +62,11 @@ bool AssetGizmoController::isActive() const
 const CADacomb::GUID& AssetGizmoController::getActiveAssetGuid() const
 {
     return assetGuid;
+}
+
+const CADacomb::GUID& AssetGizmoController::getActiveTransformTargetGuid() const
+{
+    return resolvedTargetGuid;
 }
 
 void AssetGizmoController::render(const ProjectReadView& readView, FrameCommandQueue& commandQueue, UndoStack& undoStack, const Vulcant::Toolkit::SceneData& sceneData)
@@ -192,16 +205,60 @@ void AssetGizmoController::refresh(const ProjectReadView& readView, UndoStack& u
     std::shared_ptr<const CADacomb::SceneGraph::PortConnection> parentAttachment = graph->getParentAttachment(assetGuid).lock();
     if (!parentAttachment)
     {
-        active = false;
+        CADacomb::GUID effectiveRegionId = contextRegionGuid;
+        if (effectiveRegionId.isEmpty())
+        {
+            std::vector<CADacomb::GUID> hosts = RegionContentResolver::getHostRegionIds(readView.getProject(), assetGuid);
+            if (!hosts.empty())
+            {
+                effectiveRegionId = hosts.front();
+            }
+        }
+
+        const Asset*                                                regionAsset      = effectiveRegionId.isEmpty() ? nullptr : readView.tryGetAsset(effectiveRegionId);
+        std::shared_ptr<const CADacomb::SceneGraph::PortConnection> regionAttachment = regionAsset ? graph->getParentAttachment(effectiveRegionId).lock() : nullptr;
+        if (!regionAsset || !regionAttachment)
+        {
+            active = false;
+            return;
+        }
+
+        resolvedTargetGuid       = effectiveRegionId;
+        contextFrameTransform    = glm::dmat4(1.0);
+        assetTransform           = regionAsset->getWorldTransform();
+        parentAttachmentGuid     = regionAttachment->getId();
+        connectionLocalOffset    = regionAttachment->getLocalOffset();
+        parentPortWorldTransform = assetTransform * glm::inverse(connectionLocalOffset);
+
+        CADacomb::AABB3       worldBounds;
+        AssetRayPickerFactory pickerFactory;
+        auto                  picker = pickerFactory.create(regionAsset->getType());
+        if (picker)
+        {
+            picker->setProject(&readView.getProject());
+            CADacomb::AABB3 localBounds = picker->getAABB(*regionAsset);
+            if (localBounds.getMin().x <= localBounds.getMax().x)
+            {
+                worldBounds = localBounds.transformed(assetTransform);
+            }
+        }
+
+        aabbCenter        = (worldBounds.getMin() + worldBounds.getMax()) * 0.5;
+        needsRefresh      = false;
+        lastStateRevision = readView.getStateRevision();
+        recordUndoSizes(undoStack);
         return;
     }
 
-    assetTransform           = asset->getWorldTransform();
+    resolvedTargetGuid       = assetGuid;
+    contextFrameTransform    = RegionContentResolver::resolveContentWorldFrame(readView.getProject(), assetGuid, contextRegionGuid);
+    assetTransform           = contextFrameTransform * asset->getWorldTransform();
     parentAttachmentGuid     = parentAttachment->getId();
     connectionLocalOffset    = parentAttachment->getLocalOffset();
     parentPortWorldTransform = assetTransform * glm::inverse(connectionLocalOffset);
 
     CADacomb::AABB3       worldBounds;
+    bool                  hasBounds = false;
     AssetRayPickerFactory pickerFactory;
     auto                  picker = pickerFactory.create(asset->getType());
     if (picker)
@@ -211,10 +268,11 @@ void AssetGizmoController::refresh(const ProjectReadView& readView, UndoStack& u
         if (localBounds.getMin().x <= localBounds.getMax().x)
         {
             worldBounds = localBounds.transformed(assetTransform);
+            hasBounds   = true;
         }
     }
 
-    aabbCenter        = (worldBounds.getMin() + worldBounds.getMax()) * 0.5;
+    aabbCenter        = hasBounds ? (worldBounds.getMin() + worldBounds.getMax()) * 0.5 : glm::dvec3(assetTransform[3]);
     needsRefresh      = false;
     lastStateRevision = readView.getStateRevision();
     recordUndoSizes(undoStack);

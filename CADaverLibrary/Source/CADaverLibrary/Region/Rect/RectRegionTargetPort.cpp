@@ -37,11 +37,6 @@ size_t RectRegionTargetPort::getMaxLinks() const
     return 1;
 }
 
-bool RectRegionTargetPort::isRoadblock() const
-{
-    return false;
-}
-
 glm::dmat4 RectRegionTargetPort::portToMatrix(const std::vector<double>&) const
 {
     return glm::dmat4(1.0);

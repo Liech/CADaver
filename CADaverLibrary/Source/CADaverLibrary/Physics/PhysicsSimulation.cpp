@@ -3,6 +3,7 @@
 #include "CADacomb/Geometry/Triangle/Triangulation.h"
 #include "CADacomb/Scene/SceneGraph/ConnectionMode.h"
 #include "CADacomb/Scene/SceneGraph/Port/Port.h"
+#include "CADacomb/Scene/SceneGraph/Port/Roadblock.h"
 #include "CADacomb/Scene/SceneGraph/PortConnection.h"
 #include "CADacomb/Scene/SceneGraph/SceneGraph.h"
 #include "CADacomb/Simulation/Physics/Interface/CollisionShape.h"
@@ -23,6 +24,8 @@
 #include "Physics/Joint/JointMotorResource.h"
 #include "Physics/RigidBody/RigidBodyAsset.h"
 #include "Physics/SoftBody/SoftBodyResource.h"
+#include "Region/BoxRegionAsset.h"
+#include "Region/RegionContentResolver.h"
 
 #include <algorithm>
 #include <glm/gtc/matrix_inverse.hpp>
@@ -256,8 +259,9 @@ void PhysicsSimulation::collectCollisionShapes(const Project&                   
                 continue;
             }
 
-            std::shared_ptr<const CADacomb::SceneGraph::Port> parentPort = currentAsset->getPort(conn->getParentPortId()).lock();
-            if (parentPort && parentPort->isRoadblock())
+            std::shared_ptr<const CADacomb::SceneGraph::Port> parentPort      = currentAsset->getPort(conn->getParentPortId()).lock();
+            const auto*                                       parentRoadblock = dynamic_cast<const CADacomb::SceneGraph::Roadblock*>(parentPort.get());
+            if (parentRoadblock != nullptr && parentRoadblock->isRoadblock())
             {
                 continue;
             }
@@ -305,6 +309,44 @@ void PhysicsSimulation::collectCollisionShapes(const Project&                   
                 if (builtShape)
                 {
                     outShapes.push_back(builtShape);
+                    outShapeAssetIds.push_back(childId);
+                }
+            }
+
+            for (const CADacomb::GUID& contentId : RegionContentResolver::getLinkedContentIds(*graph, *childAsset))
+            {
+                std::shared_ptr<const Asset>                  contentAsset    = project.getAsset(contentId);
+                std::shared_ptr<const CollisionShapeResource> contentShapeRes = getLinkedCollisionShapeResource(project, contentId);
+                if (!contentAsset || !contentShapeRes)
+                {
+                    continue;
+                }
+
+                glm::dmat4                                         contentLocalTransform = invBodyWorld * childAsset->getWorldTransform();
+                double                                             contentFriction       = contentShapeRes->getFriction();
+                double                                             contentRestitution    = contentShapeRes->getRestitution();
+                std::shared_ptr<CADacomb::Physics::CollisionShape> builtContentShape;
+
+                if (auto voxelAsset = std::dynamic_pointer_cast<const VoxelAsset1Bit>(contentAsset))
+                {
+                    if (auto boxRegion = std::dynamic_pointer_cast<const BoxRegionAsset>(childAsset))
+                    {
+                        builtContentShape = shapeFactory.createSVO(voxelAsset->getSVO(), boxRegion->getBounds(), contentLocalTransform, contentFriction, contentRestitution);
+                    }
+                }
+                else if (auto triAsset = std::dynamic_pointer_cast<const TriangulationAsset>(contentAsset))
+                {
+                    builtContentShape = shapeFactory.createMesh(triAsset->getTriangulation(), isStatic, contentLocalTransform, contentFriction, contentRestitution);
+                }
+                else if (auto cadAsset = std::dynamic_pointer_cast<const CadAsset>(contentAsset))
+                {
+                    builtContentShape = shapeFactory.createMesh(cadAsset->getTriangulation(), isStatic, contentLocalTransform, contentFriction, contentRestitution);
+                }
+
+                if (builtContentShape)
+                {
+                    outShapes.push_back(builtContentShape);
+                    outShapeAssetIds.push_back(contentId);
                     outShapeAssetIds.push_back(childId);
                 }
             }
@@ -593,6 +635,7 @@ std::shared_ptr<const CollisionShapeResource> PhysicsSimulation::getLinkedCollis
 #ifdef ISTESTPROJECT
 #include "CADacomb/Geometry/Triangle/BaseShapeGenerator.h"
 #include "CADacomb/Scene/SceneGraph/Port/BasePort.h"
+#include "Region/Ports/VolumeSourcePort.h"
 
 #include <catch2/catch_approx.hpp>
 #include <catch2/catch_test_macros.hpp>
@@ -820,5 +863,71 @@ TEST_CASE("PhysicsSimulation/CompoundRigidBodyCollectsMeshesRegardlessOfVisibili
     double restingY = dynBody->getWorldTransform()[3].y;
     CHECK(restingY > 1.2);
     CHECK(restingY < 1.9);
+}
+
+TEST_CASE("PhysicsSimulation/RigidBodyCollectsLinkedVoxelContentInsideBoxRegion")
+{
+    Project project;
+    auto    graph    = project.getSceneGraph().lock();
+    auto    shapeRes = std::make_shared<CollisionShapeResource>();
+    shapeRes->setFriction(0.6);
+    shapeRes->setRestitution(0.0);
+    project.addAsset(shapeRes);
+
+    auto floorBody = std::make_shared<RigidBodyAsset>(true);
+    project.addAsset(floorBody);
+    project.setAssetTransformation(floorBody->getId(), glm::translate(glm::dmat4(1.0), glm::dvec3(0.0, -0.5, 0.0)));
+
+    auto floorMeshData = std::make_unique<CADacomb::Triangulation>(CADacomb::BaseShapeGenerator::cube());
+    for (glm::dvec3& vertex : floorMeshData->vertices)
+    {
+        vertex = (vertex - glm::dvec3(0.5)) * glm::dvec3(20.0, 1.0, 20.0);
+    }
+    auto floorMesh = std::make_shared<TriangulationAsset>();
+    floorMesh->setTriangulation(std::move(floorMeshData));
+    project.addAsset(floorMesh);
+    REQUIRE(project.linkResource(floorMesh->getId(), shapeRes->getId(), "CollisionShape"));
+    graph->disconnect(graph->getParentAttachment(floorMesh->getId()).lock()->getId());
+    CADacomb::SceneGraph::PortConnection floorAttach;
+    floorAttach.setMode(CADacomb::SceneGraph::ConnectionMode::Attach);
+    floorAttach.setParentNodeId(floorBody->getId());
+    floorAttach.setParentPortId(floorBody->getPorts()[1]->getId());
+    floorAttach.setChildNodeId(floorMesh->getId());
+    floorAttach.setChildPortId(floorMesh->getPorts()[0]->getId());
+    REQUIRE(graph->connect(floorAttach));
+
+    auto dynBody = std::make_shared<RigidBodyAsset>(false);
+    project.addAsset(dynBody);
+    project.setAssetTransformation(dynBody->getId(), glm::translate(glm::dmat4(1.0), glm::dvec3(0.0, 4.0, 0.0)));
+
+    auto boxRegion = std::make_shared<BoxRegionAsset>();
+    boxRegion->setBounds(CADacomb::AABB3(glm::dvec3(-0.5, -0.5, -0.5), glm::dvec3(0.5, 0.5, 0.5)));
+    boxRegion->setVisible(false);
+    project.addAsset(boxRegion);
+    graph->disconnect(graph->getParentAttachment(boxRegion->getId()).lock()->getId());
+    CADacomb::SceneGraph::PortConnection boxAttach;
+    boxAttach.setMode(CADacomb::SceneGraph::ConnectionMode::Attach);
+    boxAttach.setParentNodeId(dynBody->getId());
+    boxAttach.setParentPortId(dynBody->getPorts()[1]->getId());
+    boxAttach.setChildNodeId(boxRegion->getId());
+    boxAttach.setChildPortId(boxRegion->getPorts()[0]->getId());
+    REQUIRE(graph->connect(boxAttach));
+
+    auto voxel = std::make_shared<VoxelAsset1Bit>();
+    voxel->addPort(std::make_shared<VolumeSourcePort>());
+    auto svo = std::make_unique<CADacomb::SVO<bool>>(4, true);
+    voxel->setSVO(std::move(svo));
+    project.addAsset(voxel);
+    graph->disconnect(graph->getParentAttachment(voxel->getId()).lock()->getId());
+    REQUIRE(project.linkResource(boxRegion->getId(), voxel->getId(), "Volume"));
+    REQUIRE(project.linkResource(voxel->getId(), shapeRes->getId(), "CollisionShape"));
+
+    PhysicsSimulation sim;
+    CADacomb::GUID    session = CADacomb::GUID::random();
+    sim.step(project, 1.5, session);
+
+    double restingY = dynBody->getWorldTransform()[3].y;
+    CHECK(restingY > 0.3);
+    CHECK(restingY < 0.9);
 }
 #endif

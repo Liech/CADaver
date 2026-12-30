@@ -18,6 +18,16 @@ const CADacomb::GUID& PickResult::getAssetGuid() const
     return assetGuid;
 }
 
+const CADacomb::GUID& PickResult::getContextRegionGuid() const
+{
+    return contextRegionGuid;
+}
+
+bool PickResult::hasContextRegion() const
+{
+    return !contextRegionGuid.isEmpty();
+}
+
 const std::string& PickResult::getAssetType() const
 {
     return assetType;
@@ -50,6 +60,11 @@ void PickResult::setHit(const CADacomb::GUID& guid, const std::string& type, dou
     assetType = type;
     distance  = dist;
     hitPoint  = point;
+}
+
+void PickResult::setContextRegionGuid(const CADacomb::GUID& guid)
+{
+    contextRegionGuid = guid;
 }
 
 void PickResult::setSubObject(std::shared_ptr<SubObjectSelection> selection)

@@ -10,6 +10,7 @@
 #include "Core/Database/Project.h"
 #include "Core/Execution/LockedAssetMetadata.h"
 #include "Core/Execution/ProjectReadView.h"
+#include "Region/RegionContentResolver.h"
 #include "Rendering/Overlay/CadExtrudePreviewRenderer.h"
 #include "Rendering/Overlay/CadExtrudePreviewState.h"
 #include "Rendering/Overlay/SelectionOutlineRenderer.h"
@@ -21,6 +22,7 @@
 #include "Vulcant/Toolkit/Renderer/MeshRenderer.h"
 #include "Vulcant/Toolkit/SceneData.h"
 
+#include <algorithm>
 #include <cassert>
 #include <imgui.h>
 
@@ -115,18 +117,37 @@ void Renderer::render(const Vulcant::Toolkit::SceneData& sceneData, const Projec
     {
         for (const CADacomb::GUID& assetId : graph->getAssets(project.getRootAssetId(), true))
         {
-            if (const Asset* asset = readView.tryGetAsset(assetId))
+            const Asset* asset = readView.tryGetAsset(assetId);
+            if (asset)
             {
                 if (asset->getVisible())
                 {
-                    renderAsset(assetId, asset->getType(), readView, selection, preferences, sceneData);
+                    renderAsset(CADacomb::GUID(), assetId, asset->getType(), readView, selection, preferences, sceneData);
+                }
+
+                for (const CADacomb::GUID& contentId : RegionContentResolver::getLinkedContentIds(*graph, *asset))
+                {
+                    if (const Asset* content = readView.tryGetAsset(contentId))
+                    {
+                        if (content->getVisible())
+                        {
+                            renderAsset(assetId, contentId, content->getType(), readView, selection, preferences, sceneData);
+                        }
+                    }
+                    else if (const LockedAssetMetadata* contentMeta = readView.findLockedMetadata(contentId))
+                    {
+                        if (contentMeta->isVisible())
+                        {
+                            renderAsset(assetId, contentId, contentMeta->getType(), readView, selection, preferences, sceneData);
+                        }
+                    }
                 }
             }
             else if (const LockedAssetMetadata* meta = readView.findLockedMetadata(assetId))
             {
                 if (meta->isVisible())
                 {
-                    renderAsset(assetId, meta->getType(), readView, selection, preferences, sceneData);
+                    renderAsset(CADacomb::GUID(), assetId, meta->getType(), readView, selection, preferences, sceneData);
                 }
             }
         }
@@ -177,10 +198,21 @@ void Renderer::renderSelectionOutlines(const ProjectReadView& readView, const Se
         {
             continue;
         }
-        auto it = renderers.find(assetId);
+        std::pair<CADacomb::GUID, CADacomb::GUID> key(entry.getContextRegionGuid(), assetId);
+        auto                                      it = renderers.find(key);
         if (it != renderers.end() && it->second)
         {
             selectedRenderers.push_back(it->second);
+        }
+        else if (entry.getContextRegionGuid().isEmpty())
+        {
+            for (const auto& pair : renderers)
+            {
+                if (pair.first.second == assetId && pair.second)
+                {
+                    selectedRenderers.push_back(pair.second);
+                }
+            }
         }
     }
 
@@ -206,22 +238,25 @@ void Renderer::clear(const Preferences& preferences)
     recordClearPass(preferences);
 }
 
-void Renderer::renderAsset(const CADacomb::GUID&              assetId,
+void Renderer::renderAsset(const CADacomb::GUID&              regionId,
+                           const CADacomb::GUID&              assetId,
                            const std::string&                 assetType,
                            const ProjectReadView&             readView,
                            const Selection&                   selection,
                            const Preferences&                 preferences,
                            const Vulcant::Toolkit::SceneData& sceneData)
 {
-    auto it = renderers.find(assetId);
+    std::pair<CADacomb::GUID, CADacomb::GUID> key(regionId, assetId);
+    auto                                      it = renderers.find(key);
     if (it == renderers.end())
     {
         auto newRenderer = AssetRenderFactory::getInstance().create(assetType);
         if (newRenderer)
         {
             newRenderer->setAsset(assetId);
-            it                     = renderers.emplace(assetId, std::move(newRenderer)).first;
-            rendererTypes[assetId] = assetType;
+            newRenderer->setRegion(regionId);
+            it                 = renderers.emplace(key, std::move(newRenderer)).first;
+            rendererTypes[key] = assetType;
         }
     }
 
@@ -233,20 +268,43 @@ void Renderer::renderAsset(const CADacomb::GUID&              assetId,
 
 void Renderer::pruneRenderers(const ProjectReadView& readView)
 {
+    const Project&                                          project = readView.getProject();
+    std::shared_ptr<const CADacomb::SceneGraph::SceneGraph> graph   = project.getSceneGraph().lock();
+
     for (auto it = renderers.begin(); it != renderers.end();)
     {
+        const CADacomb::GUID& regionId  = it->first.first;
+        const CADacomb::GUID& contentId = it->first.second;
+
         std::string activeType;
-        if (const Asset* asset = readView.tryGetAsset(it->first))
+        if (const Asset* asset = readView.tryGetAsset(contentId))
         {
             activeType = asset->getType();
         }
-        else if (const LockedAssetMetadata* meta = readView.findLockedMetadata(it->first))
+        else if (const LockedAssetMetadata* meta = readView.findLockedMetadata(contentId))
         {
             activeType = meta->getType();
         }
 
+        bool validRegion = true;
+        if (!regionId.isEmpty())
+        {
+            if (const Asset* regionAsset = readView.tryGetAsset(regionId))
+            {
+                if (graph)
+                {
+                    std::vector<CADacomb::GUID> linkedIds = RegionContentResolver::getLinkedContentIds(*graph, *regionAsset);
+                    validRegion                           = (std::find(linkedIds.begin(), linkedIds.end(), contentId) != linkedIds.end());
+                }
+            }
+            else if (readView.findLockedMetadata(regionId) == nullptr)
+            {
+                validRegion = false;
+            }
+        }
+
         auto cachedIt  = rendererTypes.find(it->first);
-        bool sameAsset = !activeType.empty() && cachedIt != rendererTypes.end() && cachedIt->second == activeType;
+        bool sameAsset = validRegion && !activeType.empty() && cachedIt != rendererTypes.end() && cachedIt->second == activeType;
         if (!sameAsset)
         {
             rendererTypes.erase(it->first);

@@ -1,5 +1,6 @@
 ﻿#include "Core/Database/Asset.h"
 #include "CADacomb/Scene/SceneGraph/Port/Port.h"
+#include "CADacomb/Scene/SceneGraph/Port/Roadblock.h"
 #include "Core/Database/CadaverPorts.h"
 #include "Core/Utility/MatrixJson.h"
 
@@ -109,8 +110,13 @@ Polyglot::Node Asset::toAPI() const
                     std::function<Polyglot::Node(const Polyglot::Node&)>([port](const Polyglot::Node&) -> Polyglot::Node { return Polyglot::Node(static_cast<int64_t>(port->getMaxAttachments())); });
                   portApi["getMaxLinks"] =
                     std::function<Polyglot::Node(const Polyglot::Node&)>([port](const Polyglot::Node&) -> Polyglot::Node { return Polyglot::Node(static_cast<int64_t>(port->getMaxLinks())); });
-                  portApi["isRoadblock"] = std::function<Polyglot::Node(const Polyglot::Node&)>([port](const Polyglot::Node&) -> Polyglot::Node { return Polyglot::Node(port->isRoadblock()); });
-                  portApi["inspect"]     = std::function<Polyglot::Node(const Polyglot::Node&)>([port](const Polyglot::Node&) -> Polyglot::Node { return Polyglot::Node(port->toJson()); });
+                  portApi["isRoadblock"] = std::function<Polyglot::Node(const Polyglot::Node&)>(
+                    [port](const Polyglot::Node&) -> Polyglot::Node
+                    {
+                        const auto* roadblock = dynamic_cast<const CADacomb::SceneGraph::Roadblock*>(port.get());
+                        return Polyglot::Node(roadblock != nullptr && roadblock->isRoadblock());
+                    });
+                  portApi["inspect"] = std::function<Polyglot::Node(const Polyglot::Node&)>([port](const Polyglot::Node&) -> Polyglot::Node { return Polyglot::Node(port->toJson()); });
                   portApis.push_back(Polyglot::Node(portApi));
               }
           }

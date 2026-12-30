@@ -39,11 +39,6 @@ size_t CollisionShapeSourcePort::getMaxLinks() const
     return std::numeric_limits<size_t>::max();
 }
 
-bool CollisionShapeSourcePort::isRoadblock() const
-{
-    return false;
-}
-
 glm::dmat4 CollisionShapeSourcePort::portToMatrix(const std::vector<double>&) const
 {
     return glm::dmat4(1.0);

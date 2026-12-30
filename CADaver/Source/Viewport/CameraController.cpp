@@ -7,6 +7,7 @@
 #include "Core/Database/Project.h"
 #include "Core/Execution/GatedDatabase.h"
 #include "Core/Execution/ProjectReadView.h"
+#include "Region/RegionContentResolver.h"
 #include "Vulcant/Interface/VulcantInputValue.h"
 #include "Vulcant/Interface/VulcantWindow.h"
 #include "Vulcant/Toolkit/Camera/ArcCam.h"
@@ -97,30 +98,87 @@ void CameraController::frameOnProject(GatedDatabase& gatedDatabase)
     for (const CADacomb::GUID& id : ids)
     {
         const Asset* asset = readView->tryGetAsset(id);
-        if (!asset || !asset->getVisible())
+        if (!asset)
         {
             continue;
         }
 
-        auto picker = pickerFactory.create(asset->getType());
-        if (!picker)
+        if (asset->getVisible())
         {
-            continue;
-        }
-
-        picker->setProject(&project);
-        CADacomb::AABB3 localBounds = picker->getAABB(*asset);
-        if (localBounds.getMin().x <= localBounds.getMax().x)
-        {
-            CADacomb::AABB3 worldBounds = localBounds.transformed(asset->getWorldTransform());
-            if (!foundValidBounds)
+            auto picker = pickerFactory.create(asset->getType());
+            if (picker)
             {
-                overallBounds    = worldBounds;
-                foundValidBounds = true;
+                picker->setProject(&project);
+                CADacomb::AABB3 localBounds = picker->getAABB(*asset);
+                if (localBounds.getMin().x <= localBounds.getMax().x)
+                {
+                    CADacomb::AABB3 worldBounds = localBounds.transformed(asset->getWorldTransform());
+                    if (!foundValidBounds)
+                    {
+                        overallBounds    = worldBounds;
+                        foundValidBounds = true;
+                    }
+                    else
+                    {
+                        overallBounds.expand(worldBounds);
+                    }
+                }
             }
-            else
+        }
+
+        if (graph)
+        {
+            for (const CADacomb::GUID& contentId : RegionContentResolver::getLinkedContentIds(*graph, *asset))
             {
-                overallBounds.expand(worldBounds);
+                const Asset* content = readView->tryGetAsset(contentId);
+                if (!content || !content->getVisible())
+                {
+                    continue;
+                }
+
+                CADacomb::AABB3 contentLocalBounds;
+                bool            hasContentBounds = false;
+                auto            contentPicker    = pickerFactory.create(content->getType());
+                if (contentPicker)
+                {
+                    contentPicker->setProject(&project);
+                    contentPicker->setRegion(asset->getId());
+                    CADacomb::AABB3 pickedBounds = contentPicker->getAABB(*content);
+                    if (pickedBounds.getMin().x <= pickedBounds.getMax().x)
+                    {
+                        contentLocalBounds = pickedBounds;
+                        hasContentBounds   = true;
+                    }
+                }
+
+                if (!hasContentBounds)
+                {
+                    auto hostPicker = pickerFactory.create(asset->getType());
+                    if (hostPicker)
+                    {
+                        hostPicker->setProject(&project);
+                        CADacomb::AABB3 hostBounds = hostPicker->getAABB(*asset);
+                        if (hostBounds.getMin().x <= hostBounds.getMax().x)
+                        {
+                            contentLocalBounds = hostBounds;
+                            hasContentBounds   = true;
+                        }
+                    }
+                }
+
+                if (hasContentBounds)
+                {
+                    CADacomb::AABB3 worldBounds = contentLocalBounds.transformed(asset->getWorldTransform());
+                    if (!foundValidBounds)
+                    {
+                        overallBounds    = worldBounds;
+                        foundValidBounds = true;
+                    }
+                    else
+                    {
+                        overallBounds.expand(worldBounds);
+                    }
+                }
             }
         }
     }

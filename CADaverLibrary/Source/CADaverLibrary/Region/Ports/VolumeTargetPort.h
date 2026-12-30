@@ -1,9 +1,12 @@
 ﻿#pragma once
 
 #include "CADacomb/Scene/SceneGraph/Port/Port.h"
+#include "Region/Ports/ContentHost.h"
 
 // Female zero-dimensional Volume port accepting Link connections from 3D volume resources.
-class VolumeTargetPort final : public CADacomb::SceneGraph::Port
+class VolumeTargetPort final
+  : public CADacomb::SceneGraph::Port
+  , public ContentHost
 {
   public:
     VolumeTargetPort();
@@ -15,6 +18,5 @@ class VolumeTargetPort final : public CADacomb::SceneGraph::Port
     CADacomb::SceneGraph::PortGender getGender() const override;
     size_t                           getMaxAttachments() const override;
     size_t                           getMaxLinks() const override;
-    bool                             isRoadblock() const override;
     glm::dmat4                       portToMatrix(const std::vector<double>& parameters) const override;
 };

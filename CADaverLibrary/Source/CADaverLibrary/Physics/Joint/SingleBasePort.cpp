@@ -44,11 +44,6 @@ size_t SingleBasePort::getMaxConnections() const
     return 1;
 }
 
-bool SingleBasePort::isRoadblock() const
-{
-    return false;
-}
-
 glm::dmat4 SingleBasePort::portToMatrix(const std::vector<double>& parameters) const
 {
     if (!parameters.empty())

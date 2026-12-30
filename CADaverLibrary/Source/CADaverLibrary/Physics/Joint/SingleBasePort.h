@@ -16,6 +16,5 @@ class SingleBasePort final : public CADacomb::SceneGraph::Port
     size_t                           getMaxAttachments() const override;
     size_t                           getMaxLinks() const override;
     size_t                           getMaxConnections() const override;
-    bool                             isRoadblock() const override;
     glm::dmat4                       portToMatrix(const std::vector<double>& parameters) const override;
 };

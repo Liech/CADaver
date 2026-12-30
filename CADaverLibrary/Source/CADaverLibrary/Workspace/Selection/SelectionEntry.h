@@ -17,6 +17,9 @@ class SelectionEntry final
 
     const CADacomb::GUID&                                  getTargetGuid() const;
     void                                                   setTargetGuid(const CADacomb::GUID& guid);
+    const CADacomb::GUID&                                  getContextRegionGuid() const;
+    void                                                   setContextRegionGuid(const CADacomb::GUID& guid);
+    bool                                                   hasContextRegion() const;
     std::vector<std::shared_ptr<const SubObjectSelection>> getSubObjects() const;
     bool                                                   hasSubObjects() const;
     void                                                   addSubObject(std::shared_ptr<SubObjectSelection> subObject);
@@ -30,5 +33,6 @@ class SelectionEntry final
 
   private:
     CADacomb::GUID                                   targetGuid;
+    CADacomb::GUID                                   contextRegionGuid;
     std::vector<std::shared_ptr<SubObjectSelection>> subObjects;
 };

@@ -39,11 +39,6 @@ size_t SdfIntersectPort::getMaxLinks() const
     return 0;
 }
 
-bool SdfIntersectPort::isRoadblock() const
-{
-    return true;
-}
-
 glm::dmat4 SdfIntersectPort::portToMatrix(const std::vector<double>&) const
 {
     return glm::dmat4(1.0);

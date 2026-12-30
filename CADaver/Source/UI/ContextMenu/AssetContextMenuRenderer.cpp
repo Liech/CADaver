@@ -28,6 +28,7 @@ AssetContextMenuRenderer::~AssetContextMenuRenderer() {}
 void AssetContextMenuRenderer::renderPopup(GatedDatabase&             gatedDatabase,
                                            Windows&                   windows,
                                            const CADacomb::GUID&      assetGuid,
+                                           const CADacomb::GUID&      contextRegionGuid,
                                            const std::string&         assetType,
                                            const std::string&         popupId,
                                            AssetGizmoController&      gizmoController,
@@ -37,7 +38,7 @@ void AssetContextMenuRenderer::renderPopup(GatedDatabase&             gatedDatab
 {
     if (ImGui::BeginPopup(popupId.c_str()))
     {
-        renderMenuContents(gatedDatabase, windows, assetGuid, assetType, &gizmoController, extrudeGizmoController, curvePointGizmoController, hitPoint);
+        renderMenuContents(gatedDatabase, windows, assetGuid, contextRegionGuid, assetType, &gizmoController, extrudeGizmoController, curvePointGizmoController, hitPoint);
         ImGui::EndPopup();
     }
 }
@@ -45,6 +46,7 @@ void AssetContextMenuRenderer::renderPopup(GatedDatabase&             gatedDatab
 void AssetContextMenuRenderer::renderMenuContents(GatedDatabase&             gatedDatabase,
                                                   Windows&                   windows,
                                                   const CADacomb::GUID&      assetGuid,
+                                                  const CADacomb::GUID&      contextRegionGuid,
                                                   const std::string&         assetType,
                                                   AssetGizmoController*      gizmoController,
                                                   CadExtrudeGizmoController& extrudeGizmoController,
@@ -57,13 +59,13 @@ void AssetContextMenuRenderer::renderMenuContents(GatedDatabase&             gat
         {
             extrudeGizmoController.deactivate();
             curvePointGizmoController.deactivate();
-            gizmoController->activate(assetGuid, hitPoint, GizmoMode::Translate);
+            gizmoController->activate(assetGuid, contextRegionGuid, hitPoint, GizmoMode::Translate);
         }
         ImGui::Separator();
     }
 
     bool renderedSubObjectMenu = false;
-    if (const SelectionEntry* entry = windows.getWorkspace()->getSelection().findEntry(assetGuid))
+    if (const SelectionEntry* entry = windows.getWorkspace()->getSelection().findEntry(assetGuid, contextRegionGuid))
     {
         for (const std::shared_ptr<const SubObjectSelection>& subObj : entry->getSubObjects())
         {

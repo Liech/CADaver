@@ -1,7 +1,7 @@
 ﻿#include "Geometry/Curve/CurvePort.h"
 
-#include <limits>
 #include "CADacomb/Geometry/CAD/Interface/Topology/Edge.h"
+#include <limits>
 #include <stdexcept>
 
 CurvePort::CurvePort()
@@ -39,11 +39,6 @@ size_t CurvePort::getMaxAttachments() const
 size_t CurvePort::getMaxLinks() const
 {
     return std::numeric_limits<size_t>::max();
-}
-
-bool CurvePort::isRoadblock() const
-{
-    return false;
 }
 
 std::vector<double> CurvePort::getDefaultParameters() const

@@ -39,11 +39,6 @@ size_t JointMotorSourcePort::getMaxLinks() const
     return std::numeric_limits<size_t>::max();
 }
 
-bool JointMotorSourcePort::isRoadblock() const
-{
-    return false;
-}
-
 glm::dmat4 JointMotorSourcePort::portToMatrix(const std::vector<double>&) const
 {
     return glm::dmat4(1.0);

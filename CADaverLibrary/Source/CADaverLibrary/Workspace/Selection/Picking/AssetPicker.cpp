@@ -4,12 +4,13 @@
 #include "CADacomb/Core/Util/Ray.h"
 #include "CADacomb/Scene/SceneGraph/SceneGraph.h"
 #include "Core/Database/Asset.h"
-#include "Workspace/Selection/Picking/PickResult.h"
 #include "Core/Database/Project.h"
-#include "Workspace/Selection/SubObjectSelection.h"
+#include "Region/RegionContentResolver.h"
 #include "Workspace/Selection/Picking/AssetRayPicker.h"
+#include "Workspace/Selection/Picking/PickResult.h"
 #include "Workspace/Selection/Picking/SelectionFrustum.h"
 #include "Workspace/Selection/Picking/SelectionVisibilityBuffer.h"
+#include "Workspace/Selection/SubObjectSelection.h"
 
 #include <glm/gtc/matrix_inverse.hpp>
 
@@ -30,50 +31,101 @@ PickResult AssetPicker::pickRay(const CADacomb::Ray& ray, const Project& project
     for (const CADacomb::GUID& assetId : assetIds)
     {
         std::shared_ptr<const Asset> asset = project.getAsset(assetId);
-        if (!asset || !asset->getVisible())
+        if (!asset)
         {
             continue;
         }
 
-        auto typePicker = factory.create(asset->getType());
-        if (!typePicker)
+        if (asset->getVisible())
         {
-            continue;
+            auto typePicker = factory.create(asset->getType());
+            if (typePicker)
+            {
+                typePicker->setProject(&project);
+
+                glm::dmat4    model        = asset->getWorldTransform();
+                glm::dmat4    inverseModel = glm::inverse(model);
+                glm::dvec3    localOrigin  = glm::dvec3(inverseModel * glm::dvec4(ray.getOrigin(), 1.0));
+                glm::dvec3    localDir     = glm::dvec3(inverseModel * glm::dvec4(ray.getDirection(), 0.0));
+                CADacomb::Ray localRay(localOrigin, localDir);
+
+                CADacomb::AABB3 aabb     = typePicker->getAABB(*asset);
+                double          aabbDist = 0.0;
+                if (intersectAABB(localRay, aabb, aabbDist))
+                {
+                    glm::dvec3 worldEntry = glm::dvec3(model * glm::dvec4(localRay.getOrigin() + localRay.getDirection() * aabbDist, 1.0));
+                    if (glm::length(worldEntry - ray.getOrigin()) < closestDistance)
+                    {
+                        PickResult candidate = typePicker->pick(localRay, *asset);
+                        if (candidate.isHit())
+                        {
+                            glm::dvec3 worldHit      = glm::dvec3(model * glm::dvec4(candidate.getHitPoint(), 1.0));
+                            double     worldDistance = glm::length(worldHit - ray.getOrigin());
+                            if (worldDistance < closestDistance)
+                            {
+                                candidate.setHit(candidate.getAssetGuid(), candidate.getAssetType(), worldDistance, worldHit);
+                                closestDistance = worldDistance;
+                                bestResult      = candidate;
+                            }
+                        }
+                    }
+                }
+            }
         }
-        typePicker->setProject(&project);
 
-        glm::dmat4    model        = asset->getWorldTransform();
-        glm::dmat4    inverseModel = glm::inverse(model);
-        glm::dvec3    localOrigin  = glm::dvec3(inverseModel * glm::dvec4(ray.getOrigin(), 1.0));
-        glm::dvec3    localDir     = glm::dvec3(inverseModel * glm::dvec4(ray.getDirection(), 0.0));
-        CADacomb::Ray localRay(localOrigin, localDir);
-
-        CADacomb::AABB3 aabb     = typePicker->getAABB(*asset);
-        double          aabbDist = 0.0;
-        if (!intersectAABB(localRay, aabb, aabbDist))
+        if (graph)
         {
-            continue;
-        }
+            for (const CADacomb::GUID& contentId : RegionContentResolver::getLinkedContentIds(*graph, *asset))
+            {
+                std::shared_ptr<const Asset> content = project.getAsset(contentId);
+                if (!content || !content->getVisible())
+                {
+                    continue;
+                }
 
-        glm::dvec3 worldEntry = glm::dvec3(model * glm::dvec4(localRay.getOrigin() + localRay.getDirection() * aabbDist, 1.0));
-        if (glm::length(worldEntry - ray.getOrigin()) >= closestDistance)
-        {
-            continue;
-        }
+                auto contentPicker = factory.create(content->getType());
+                if (!contentPicker)
+                {
+                    continue;
+                }
+                contentPicker->setProject(&project);
+                contentPicker->setRegion(asset->getId());
 
-        PickResult candidate = typePicker->pick(localRay, *asset);
-        if (!candidate.isHit())
-        {
-            continue;
-        }
+                glm::dmat4    model        = asset->getWorldTransform();
+                glm::dmat4    inverseModel = glm::inverse(model);
+                glm::dvec3    localOrigin  = glm::dvec3(inverseModel * glm::dvec4(ray.getOrigin(), 1.0));
+                glm::dvec3    localDir     = glm::dvec3(inverseModel * glm::dvec4(ray.getDirection(), 0.0));
+                CADacomb::Ray localRay(localOrigin, localDir);
 
-        glm::dvec3 worldHit      = glm::dvec3(model * glm::dvec4(candidate.getHitPoint(), 1.0));
-        double     worldDistance = glm::length(worldHit - ray.getOrigin());
-        if (worldDistance < closestDistance)
-        {
-            candidate.setHit(candidate.getAssetGuid(), candidate.getAssetType(), worldDistance, worldHit);
-            closestDistance = worldDistance;
-            bestResult      = candidate;
+                CADacomb::AABB3 aabb     = contentPicker->getAABB(*content);
+                double          aabbDist = 0.0;
+                if (!intersectAABB(localRay, aabb, aabbDist))
+                {
+                    continue;
+                }
+
+                glm::dvec3 worldEntry = glm::dvec3(model * glm::dvec4(localRay.getOrigin() + localRay.getDirection() * aabbDist, 1.0));
+                if (glm::length(worldEntry - ray.getOrigin()) >= closestDistance)
+                {
+                    continue;
+                }
+
+                PickResult candidate = contentPicker->pick(localRay, *content);
+                if (!candidate.isHit())
+                {
+                    continue;
+                }
+
+                glm::dvec3 worldHit      = glm::dvec3(model * glm::dvec4(candidate.getHitPoint(), 1.0));
+                double     worldDistance = glm::length(worldHit - ray.getOrigin());
+                if (worldDistance < closestDistance)
+                {
+                    candidate.setHit(candidate.getAssetGuid(), candidate.getAssetType(), worldDistance, worldHit);
+                    candidate.setContextRegionGuid(asset->getId());
+                    closestDistance = worldDistance;
+                    bestResult      = candidate;
+                }
+            }
         }
     }
 
@@ -86,24 +138,51 @@ std::vector<SelectionEntry> AssetPicker::pickFrustum(const SelectionFrustum& wor
     std::shared_ptr<const CADacomb::SceneGraph::SceneGraph> graph    = project.getSceneGraph().lock();
     std::vector<CADacomb::GUID>                             assetIds = graph ? graph->getAssets(project.getRootAssetId(), true) : std::vector<CADacomb::GUID>();
 
+    std::vector<std::pair<std::shared_ptr<const Asset>, std::shared_ptr<const Asset>>> targets;
+    for (const CADacomb::GUID& assetId : assetIds)
+    {
+        std::shared_ptr<const Asset> asset = project.getAsset(assetId);
+        if (!asset)
+        {
+            continue;
+        }
+
+        if (asset->getVisible())
+        {
+            targets.emplace_back(asset, nullptr);
+        }
+
+        if (graph)
+        {
+            for (const CADacomb::GUID& contentId : RegionContentResolver::getLinkedContentIds(*graph, *asset))
+            {
+                std::shared_ptr<const Asset> content = project.getAsset(contentId);
+                if (content && content->getVisible())
+                {
+                    targets.emplace_back(content, asset);
+                }
+            }
+        }
+    }
+
     if (visibility == RectSelectionVisibility::XRay)
     {
-        for (const CADacomb::GUID& assetId : assetIds)
+        for (const auto& targetPair : targets)
         {
-            std::shared_ptr<const Asset> asset = project.getAsset(assetId);
-            if (!asset || !asset->getVisible())
-            {
-                continue;
-            }
+            const std::shared_ptr<const Asset>& asset      = targetPair.first;
+            const std::shared_ptr<const Asset>& hostRegion = targetPair.second;
+            CADacomb::GUID                      regionId   = hostRegion ? hostRegion->getId() : CADacomb::GUID();
 
             auto typePicker = factory.create(asset->getType());
             if (!typePicker)
             {
                 continue;
             }
-        typePicker->setProject(&project);
+            typePicker->setProject(&project);
+            typePicker->setRegion(regionId);
 
-            SelectionFrustum   localFrustum = worldFrustum.transformed(asset->getWorldTransform());
+            glm::dmat4         model        = hostRegion ? hostRegion->getWorldTransform() : asset->getWorldTransform();
+            SelectionFrustum   localFrustum = worldFrustum.transformed(model);
             CADacomb::AABB3    aabb         = typePicker->getAABB(*asset);
             FrustumContainment aabbClass    = localFrustum.classifyAABB(aabb);
             if (aabbClass == FrustumContainment::Outside)
@@ -118,6 +197,7 @@ std::vector<SelectionEntry> AssetPicker::pickFrustum(const SelectionFrustum& wor
                 {
                     SelectionEntry entry;
                     entry.setTargetGuid(asset->getId());
+                    entry.setContextRegionGuid(regionId);
                     entry.addSubObject(subSelection);
                     result.push_back(std::move(entry));
                 }
@@ -126,6 +206,7 @@ std::vector<SelectionEntry> AssetPicker::pickFrustum(const SelectionFrustum& wor
             {
                 SelectionEntry entry;
                 entry.setTargetGuid(asset->getId());
+                entry.setContextRegionGuid(regionId);
                 result.push_back(std::move(entry));
             }
         }
@@ -134,18 +215,17 @@ std::vector<SelectionEntry> AssetPicker::pickFrustum(const SelectionFrustum& wor
     }
 
     std::vector<std::shared_ptr<const Asset>>    candidateAssets;
+    std::vector<CADacomb::GUID>                  candidateRegionIds;
     std::vector<std::unique_ptr<AssetRayPicker>> candidatePickers;
     std::vector<SelectionFrustum>                candidateFrustums;
     std::vector<FrustumContainment>              candidateContainment;
     SelectionVisibilityBuffer                    visibilityBuffer(256);
 
-    for (const CADacomb::GUID& assetId : assetIds)
+    for (const auto& targetPair : targets)
     {
-        std::shared_ptr<const Asset> asset = project.getAsset(assetId);
-        if (!asset || !asset->getVisible())
-        {
-            continue;
-        }
+        const std::shared_ptr<const Asset>& asset      = targetPair.first;
+        const std::shared_ptr<const Asset>& hostRegion = targetPair.second;
+        CADacomb::GUID                      regionId   = hostRegion ? hostRegion->getId() : CADacomb::GUID();
 
         auto typePicker = factory.create(asset->getType());
         if (!typePicker)
@@ -153,8 +233,10 @@ std::vector<SelectionEntry> AssetPicker::pickFrustum(const SelectionFrustum& wor
             continue;
         }
         typePicker->setProject(&project);
+        typePicker->setRegion(regionId);
 
-        SelectionFrustum   localFrustum = worldFrustum.transformed(asset->getWorldTransform());
+        glm::dmat4         model        = hostRegion ? hostRegion->getWorldTransform() : asset->getWorldTransform();
+        SelectionFrustum   localFrustum = worldFrustum.transformed(model);
         CADacomb::AABB3    aabb         = typePicker->getAABB(*asset);
         FrustumContainment aabbClass    = localFrustum.classifyAABB(aabb);
         if (aabbClass == FrustumContainment::Outside)
@@ -169,6 +251,7 @@ std::vector<SelectionEntry> AssetPicker::pickFrustum(const SelectionFrustum& wor
         }
 
         candidateAssets.push_back(asset);
+        candidateRegionIds.push_back(regionId);
         candidatePickers.push_back(std::move(typePicker));
         candidateFrustums.push_back(localFrustum);
         candidateContainment.push_back(aabbClass);
@@ -177,6 +260,7 @@ std::vector<SelectionEntry> AssetPicker::pickFrustum(const SelectionFrustum& wor
     for (size_t i = 0; i < candidateAssets.size(); i++)
     {
         const auto& asset      = candidateAssets[i];
+        const auto& regionId   = candidateRegionIds[i];
         const auto& typePicker = candidatePickers[i];
 
         if (typePicker->supportsSubObjectFrustumPicking())
@@ -192,6 +276,7 @@ std::vector<SelectionEntry> AssetPicker::pickFrustum(const SelectionFrustum& wor
             {
                 SelectionEntry entry;
                 entry.setTargetGuid(asset->getId());
+                entry.setContextRegionGuid(regionId);
                 entry.addSubObject(subSelection);
                 result.push_back(std::move(entry));
             }
@@ -200,6 +285,7 @@ std::vector<SelectionEntry> AssetPicker::pickFrustum(const SelectionFrustum& wor
         {
             SelectionEntry entry;
             entry.setTargetGuid(asset->getId());
+            entry.setContextRegionGuid(regionId);
             result.push_back(std::move(entry));
         }
     }
@@ -249,7 +335,10 @@ bool AssetPicker::intersectAABB(const CADacomb::Ray& ray, const CADacomb::AABB3&
 }
 
 #ifdef ISTESTPROJECT
+#include "CADacomb/Scene/SceneGraph/PortConnection.h"
 #include "Geometry/Voxel/VoxelAsset1Bit.h"
+#include "Region/BoxRegionAsset.h"
+#include "Region/Ports/VolumeSourcePort.h"
 
 #include <catch2/catch_approx.hpp>
 #include <catch2/catch_test_macros.hpp>
@@ -295,5 +384,42 @@ TEST_CASE("AssetPicker/SkipsHiddenAssets")
 
     asset->setVisible(false);
     CHECK_FALSE(picker.pickRay(ray, project).isHit());
+}
+
+TEST_CASE("AssetPicker/PicksLinkedContentInHiddenBoxRegionAndSetsContextGuid")
+{
+    Project project;
+    auto    graph = project.getSceneGraph().lock();
+
+    auto box = std::make_shared<BoxRegionAsset>();
+    box->setBounds(CADacomb::AABB3(glm::dvec3(0.0), glm::dvec3(8.0)));
+    box->setVisible(false);
+    project.addAsset(box);
+    REQUIRE(project.setAssetTransformation(box->getId(), glm::translate(glm::dmat4(1.0), glm::dvec3(10.0, 0.0, 0.0))));
+
+    auto voxel = std::make_shared<VoxelAsset1Bit>();
+    voxel->addPort(std::make_shared<VolumeSourcePort>());
+    auto svo = std::make_unique<CADacomb::SVO<bool>>(8, false);
+    svo->setVoxel(glm::ivec3(4, 4, 4), true);
+    voxel->setSVO(std::move(svo));
+    voxel->setAABB(CADacomb::AABB3(glm::dvec3(0.0), glm::dvec3(8.0)));
+    project.addAsset(voxel);
+    graph->disconnect(graph->getParentAttachment(voxel->getId()).lock()->getId());
+    REQUIRE(project.linkResource(box->getId(), voxel->getId(), "Volume"));
+
+    AssetPicker   picker;
+    CADacomb::Ray ray(glm::dvec3(14.5, 20.0, 4.5), glm::dvec3(0.0, -1.0, 0.0));
+    PickResult    hit = picker.pickRay(ray, project);
+    REQUIRE(hit.isHit());
+    CHECK(hit.getAssetGuid() == voxel->getId());
+    CHECK(hit.getContextRegionGuid() == box->getId());
+
+    glm::dmat4       view = glm::lookAt(glm::dvec3(14.5, 20.0, 4.5), glm::dvec3(14.5, 4.5, 4.5), glm::dvec3(0.0, 0.0, -1.0));
+    glm::dmat4       proj = glm::ortho(-6.0, 6.0, -6.0, 6.0, 0.1, 40.0);
+    SelectionFrustum frustum(proj * view, glm::dvec2(-1.0, -1.0), glm::dvec2(1.0, 1.0));
+    auto             frustumHits = picker.pickFrustum(frustum, project, RectSelectionContainment::Touch, RectSelectionVisibility::XRay);
+    REQUIRE(frustumHits.size() == 1);
+    CHECK(frustumHits[0].getTargetGuid() == voxel->getId());
+    CHECK(frustumHits[0].getContextRegionGuid() == box->getId());
 }
 #endif

@@ -19,10 +19,12 @@ class AssetGizmoController final
     virtual ~AssetGizmoController();
 
     void                  activate(const CADacomb::GUID& assetGuid, const glm::dvec3& hitPoint, GizmoMode mode);
+    void                  activate(const CADacomb::GUID& assetGuid, const CADacomb::GUID& contextRegionGuid, const glm::dvec3& hitPoint, GizmoMode mode);
     void                  deactivate();
     void                  requestRefresh();
     bool                  isActive() const;
     const CADacomb::GUID& getActiveAssetGuid() const;
+    const CADacomb::GUID& getActiveTransformTargetGuid() const;
     void                  render(const ProjectReadView& readView, FrameCommandQueue& commandQueue, UndoStack& undoStack, const Vulcant::Toolkit::SceneData& sceneData);
 
     static glm::dmat4 BuildGizmoMatrix(const glm::dvec3& pivot, const glm::dmat4& assetTransform, bool localSpace);
@@ -34,12 +36,15 @@ class AssetGizmoController final
 
     GizmoOverlay   overlay;
     CADacomb::GUID assetGuid;
+    CADacomb::GUID contextRegionGuid;
+    CADacomb::GUID resolvedTargetGuid;
     CADacomb::GUID parentAttachmentGuid;
     CADacomb::GUID dragMergeGuid;
     glm::dvec3     hitPointWorld            = glm::dvec3(0.0);
     glm::dvec3     localHitPoint            = glm::dvec3(0.0);
     glm::dvec3     aabbCenter               = glm::dvec3(0.0);
     glm::dmat4     assetTransform           = glm::dmat4(1.0);
+    glm::dmat4     contextFrameTransform    = glm::dmat4(1.0);
     glm::dmat4     parentPortWorldTransform = glm::dmat4(1.0);
     glm::dmat4     connectionLocalOffset    = glm::dmat4(1.0);
     glm::dmat4     gizmoStart               = glm::dmat4(1.0);

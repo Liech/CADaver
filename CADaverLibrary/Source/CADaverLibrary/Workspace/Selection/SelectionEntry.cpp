@@ -21,6 +21,21 @@ void SelectionEntry::setTargetGuid(const CADacomb::GUID& guid)
     targetGuid = guid;
 }
 
+const CADacomb::GUID& SelectionEntry::getContextRegionGuid() const
+{
+    return contextRegionGuid;
+}
+
+void SelectionEntry::setContextRegionGuid(const CADacomb::GUID& guid)
+{
+    contextRegionGuid = guid;
+}
+
+bool SelectionEntry::hasContextRegion() const
+{
+    return !contextRegionGuid.isEmpty();
+}
+
 std::vector<std::shared_ptr<const SubObjectSelection>> SelectionEntry::getSubObjects() const
 {
     std::vector<std::shared_ptr<const SubObjectSelection>> result;
@@ -140,9 +155,10 @@ nlohmann::json SelectionEntry::toJson() const
     }
 
     nlohmann::json jsonObject;
-    jsonObject["Version"]    = 1;
-    jsonObject["targetGuid"] = targetGuid.toString();
-    jsonObject["subObjects"] = subObjectsJson;
+    jsonObject["Version"]           = 1;
+    jsonObject["targetGuid"]        = targetGuid.toString();
+    jsonObject["contextRegionGuid"] = contextRegionGuid.toString();
+    jsonObject["subObjects"]        = subObjectsJson;
     return jsonObject;
 }
 
@@ -150,7 +166,8 @@ void SelectionEntry::fromJson(const nlohmann::json& jsonObject)
 {
     assert(jsonObject.at("Version").get<int>() == 1);
     subObjects.clear();
-    targetGuid = CADacomb::GUID(jsonObject.at("targetGuid").get<std::string>());
+    targetGuid        = CADacomb::GUID(jsonObject.at("targetGuid").get<std::string>());
+    contextRegionGuid = CADacomb::GUID(jsonObject.at("contextRegionGuid").get<std::string>());
     for (const auto& item : jsonObject.at("subObjects"))
     {
         subObjects.push_back(SubObjectSelectionFactory::fromJson(item));
@@ -165,9 +182,11 @@ void SelectionEntry::fromJson(const nlohmann::json& jsonObject)
 
 TEST_CASE("SelectionEntry/JsonRoundTripAndMultipleSubObjects")
 {
-    CADacomb::GUID guid = CADacomb::GUID::random();
+    CADacomb::GUID guid       = CADacomb::GUID::random();
+    CADacomb::GUID regionGuid = CADacomb::GUID::random();
     SelectionEntry entry;
     entry.setTargetGuid(guid);
+    entry.setContextRegionGuid(regionGuid);
 
     auto triSub = std::make_shared<TriangleSubObjectSelection>();
     triSub->add(5);
@@ -183,6 +202,8 @@ TEST_CASE("SelectionEntry/JsonRoundTripAndMultipleSubObjects")
     SelectionEntry restored;
     restored.fromJson(serialized);
     CHECK(restored.getTargetGuid() == guid);
+    CHECK(restored.getContextRegionGuid() == regionGuid);
+    CHECK(restored.hasContextRegion());
     REQUIRE(restored.getSubObjects().size() == 2);
     CHECK(restored.getSubObjects()[0]->getType() == "Triangle");
     CHECK(restored.getSubObjects()[1]->getType() == "Voxel");

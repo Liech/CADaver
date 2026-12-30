@@ -1,9 +1,12 @@
 ﻿#pragma once
 
 #include "CADacomb/Scene/SceneGraph/Port/Port.h"
+#include "Region/Ports/ContentHost.h"
 
 // Female zero-dimensional Planar port accepting Link connections from 2D planar resources.
-class PlanarTargetPort final : public CADacomb::SceneGraph::Port
+class PlanarTargetPort final
+  : public CADacomb::SceneGraph::Port
+  , public ContentHost
 {
   public:
     PlanarTargetPort();
@@ -15,6 +18,5 @@ class PlanarTargetPort final : public CADacomb::SceneGraph::Port
     CADacomb::SceneGraph::PortGender getGender() const override;
     size_t                           getMaxAttachments() const override;
     size_t                           getMaxLinks() const override;
-    bool                             isRoadblock() const override;
     glm::dmat4                       portToMatrix(const std::vector<double>& parameters) const override;
 };

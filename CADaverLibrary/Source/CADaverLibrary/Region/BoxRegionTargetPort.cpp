@@ -37,11 +37,6 @@ size_t BoxRegionTargetPort::getMaxLinks() const
     return 1;
 }
 
-bool BoxRegionTargetPort::isRoadblock() const
-{
-    return false;
-}
-
 glm::dmat4 BoxRegionTargetPort::portToMatrix(const std::vector<double>&) const
 {
     return glm::dmat4(1.0);

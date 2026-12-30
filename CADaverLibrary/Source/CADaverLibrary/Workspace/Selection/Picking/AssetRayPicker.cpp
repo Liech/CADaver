@@ -6,6 +6,8 @@ AssetRayPicker::~AssetRayPicker() {}
 
 void AssetRayPicker::setProject(const Project*) {}
 
+void AssetRayPicker::setRegion(const CADacomb::GUID&) {}
+
 bool AssetRayPicker::supportsSubObjectFrustumPicking() const
 {
     return false;

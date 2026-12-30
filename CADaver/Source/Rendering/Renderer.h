@@ -6,6 +6,7 @@
 #include <map>
 #include <memory>
 #include <string>
+#include <utility>
 #include <vector>
 
 namespace Vulcant::Toolkit
@@ -54,7 +55,8 @@ class Renderer final
 
   private:
     void clear(const Preferences& preferences);
-    void renderAsset(const CADacomb::GUID&              assetId,
+    void renderAsset(const CADacomb::GUID&              regionId,
+                     const CADacomb::GUID&              assetId,
                      const std::string&                 assetType,
                      const ProjectReadView&             readView,
                      const Selection&                   selection,
@@ -66,20 +68,20 @@ class Renderer final
     void recordClearPass(const Preferences& preferences);
     void recordUiCommand();
 
-    Vulcant::VulcantDevice&                                  device;
-    Vulcant::VulcantWindow&                                  window;
-    glm::ivec2                                               resolution;
-    std::unique_ptr<Vulcant::VulcantGraphicCommand>          drawCmd;
-    std::unique_ptr<Vulcant::VulcantGraphicCommand>          uiCmdG;
-    std::unique_ptr<Vulcant::VulcantUi>                      ui;
-    std::unique_ptr<Vulcant::VulcantImage>                   colorImage;
-    std::unique_ptr<Vulcant::VulcantImage>                   depthImage;
-    std::unique_ptr<Vulcant::VulcantImage>                   normalImage;
-    std::unique_ptr<Vulcant::Toolkit::MeshRenderer>          clearRenderer;
-    std::unique_ptr<SelectionOutlineRenderer>                selectionOutlineRenderer;
-    std::unique_ptr<AdaptiveSdfTarget>                       adaptiveSdfTarget;
-    std::unique_ptr<CadExtrudePreviewState>                  cadExtrudePreviewState;
-    std::unique_ptr<CadExtrudePreviewRenderer>               cadExtrudePreviewRenderer;
-    std::map<CADacomb::GUID, std::shared_ptr<AssetRenderer>> renderers;
-    std::map<CADacomb::GUID, std::string>                    rendererTypes;
+    Vulcant::VulcantDevice&                                                             device;
+    Vulcant::VulcantWindow&                                                             window;
+    glm::ivec2                                                                          resolution;
+    std::unique_ptr<Vulcant::VulcantGraphicCommand>                                     drawCmd;
+    std::unique_ptr<Vulcant::VulcantGraphicCommand>                                     uiCmdG;
+    std::unique_ptr<Vulcant::VulcantUi>                                                 ui;
+    std::unique_ptr<Vulcant::VulcantImage>                                              colorImage;
+    std::unique_ptr<Vulcant::VulcantImage>                                              depthImage;
+    std::unique_ptr<Vulcant::VulcantImage>                                              normalImage;
+    std::unique_ptr<Vulcant::Toolkit::MeshRenderer>                                     clearRenderer;
+    std::unique_ptr<SelectionOutlineRenderer>                                           selectionOutlineRenderer;
+    std::unique_ptr<AdaptiveSdfTarget>                                                  adaptiveSdfTarget;
+    std::unique_ptr<CadExtrudePreviewState>                                             cadExtrudePreviewState;
+    std::unique_ptr<CadExtrudePreviewRenderer>                                          cadExtrudePreviewRenderer;
+    std::map<std::pair<CADacomb::GUID, CADacomb::GUID>, std::shared_ptr<AssetRenderer>> renderers;
+    std::map<std::pair<CADacomb::GUID, CADacomb::GUID>, std::string>                    rendererTypes;
 };

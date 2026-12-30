@@ -111,15 +111,17 @@ void ViewportPickingController::update(GatedDatabase&                     gatedD
 
                     if (pick.isHit())
                     {
-                        contextMenuGuid     = pick.getAssetGuid();
-                        contextMenuType     = pick.getAssetType();
-                        contextMenuHitPoint = pick.getHitPoint();
+                        contextMenuGuid       = pick.getAssetGuid();
+                        contextMenuRegionGuid = pick.getContextRegionGuid();
+                        contextMenuType       = pick.getAssetType();
+                        contextMenuHitPoint   = pick.getHitPoint();
 
                         Selection& selection = windows.getWorkspace()->getSelection();
-                        if (!selection.isSelected(contextMenuGuid))
+                        if (!selection.isSelected(contextMenuGuid, contextMenuRegionGuid))
                         {
                             SelectionEntry entry;
                             entry.setTargetGuid(contextMenuGuid);
+                            entry.setContextRegionGuid(contextMenuRegionGuid);
                             if (pick.hasSubObject())
                             {
                                 entry.addSubObject(pick.getSubObject()->clone());
@@ -181,6 +183,7 @@ void ViewportPickingController::update(GatedDatabase&                     gatedD
                     {
                         SelectionEntry entry;
                         entry.setTargetGuid(pick.getAssetGuid());
+                        entry.setContextRegionGuid(pick.getContextRegionGuid());
                         if (pick.hasSubObject())
                         {
                             entry.addSubObject(pick.getSubObject()->clone());
@@ -203,22 +206,31 @@ void ViewportPickingController::update(GatedDatabase&                     gatedD
 
     if (!contextMenuGuid.isEmpty())
     {
-        contextMenuRenderer->renderPopup(
-          gatedDatabase, windows, contextMenuGuid, contextMenuType, "ViewportAssetContextMenu", *gizmoController, *extrudeGizmoController, *curvePointGizmoController, contextMenuHitPoint);
+        contextMenuRenderer->renderPopup(gatedDatabase,
+                                         windows,
+                                         contextMenuGuid,
+                                         contextMenuRegionGuid,
+                                         contextMenuType,
+                                         "ViewportAssetContextMenu",
+                                         *gizmoController,
+                                         *extrudeGizmoController,
+                                         *curvePointGizmoController,
+                                         contextMenuHitPoint);
     }
 
     {
-        std::unique_ptr<ProjectReadView> readView         = gatedDatabase.getReadView();
-        CADacomb::GUID                   activeGizmoAsset = gizmoController->isActive() ? gizmoController->getActiveAssetGuid() : CADacomb::GUID();
+        std::unique_ptr<ProjectReadView> readView          = gatedDatabase.getReadView();
+        CADacomb::GUID                   activeGizmoAsset  = gizmoController->isActive() ? gizmoController->getActiveAssetGuid() : CADacomb::GUID();
+        CADacomb::GUID                   activeGizmoTarget = gizmoController->isActive() ? gizmoController->getActiveTransformTargetGuid() : CADacomb::GUID();
         if (curvePortGizmoController->render(*readView, commandQueue, undoStack, sceneData, activeGizmoAsset))
         {
             gizmoController->requestRefresh();
         }
-        if (boxRegionGizmoController->render(*readView, commandQueue, undoStack, sceneData, activeGizmoAsset))
+        if (boxRegionGizmoController->render(*readView, commandQueue, undoStack, sceneData, activeGizmoTarget))
         {
             gizmoController->requestRefresh();
         }
-        if (rectRegionGizmoController->render(*readView, commandQueue, undoStack, sceneData, activeGizmoAsset))
+        if (rectRegionGizmoController->render(*readView, commandQueue, undoStack, sceneData, activeGizmoTarget))
         {
             gizmoController->requestRefresh();
         }
