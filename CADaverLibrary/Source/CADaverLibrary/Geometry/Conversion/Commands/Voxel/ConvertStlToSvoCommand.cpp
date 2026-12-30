@@ -4,7 +4,8 @@
 #include "Core/Database/Database.h"
 #include "Geometry/Conversion/AssetConverter.h"
 #include "Geometry/Triangulation/TriangulationAsset.h"
-#include "Geometry/Voxel/VoxelAsset1Bit.h"
+#include "Geometry/Voxel/Voxel1BitResource.h"
+#include "Region/BoxRegionAsset.h"
 #include <stdexcept>
 
 ConvertStlToSvoCommand::ConvertStlToSvoCommand() {}
@@ -75,23 +76,33 @@ void ConvertStlToSvoCommand::execute(Database& database)
 
     assetTransformation = baseAsset->getWorldTransform();
 
-    auto svoAsset = AssetConverter::stlToSvo(*triAsset, dimension);
-    if (!svoAsset || bar.isCanceled())
+    CADacomb::AABB3 outBounds;
+    auto            svoResource = AssetConverter::stlToSvo(*triAsset, outBounds, dimension);
+    if (!svoResource || bar.isCanceled())
     {
         throw std::runtime_error(std::string("ConversionFailed") + ": " + ("Failed to convert STL asset to SVO"));
     }
 
     bar.addProgress(1);
 
-    svoAsset->setId(resultAssetGuid);
-    database.getProject().addAsset(svoAsset);
-    database.getProject().setAssetTransformation(svoAsset->getId(), assetTransformation);
-    createdAsset = svoAsset;
+    auto boxRegion = std::make_shared<BoxRegionAsset>();
+    boxRegion->setId(resultAssetGuid);
+    boxRegion->setName(svoResource->getName());
+    boxRegion->setBounds(outBounds);
+
+    Project& project = database.getProject();
+    project.addAsset(boxRegion);
+    project.addAsset(svoResource);
+    project.setAssetTransformation(boxRegion->getId(), assetTransformation);
+    project.linkResource(boxRegion->getId(), svoResource->getId(), "Volume");
+
+    createdRegion   = boxRegion;
+    createdResource = svoResource;
 
     if (deleteOrigin)
     {
         originAsset = baseAsset;
-        database.getProject().removeAsset(assetGuid);
+        project.removeAsset(assetGuid);
     }
 
     return;
@@ -99,14 +110,18 @@ void ConvertStlToSvoCommand::execute(Database& database)
 
 bool ConvertStlToSvoCommand::isUndoable() const
 {
-    return createdAsset != nullptr;
+    return createdRegion != nullptr && createdResource != nullptr;
 }
 
 void ConvertStlToSvoCommand::undo(Database& database)
 {
-    if (createdAsset)
+    if (createdResource)
     {
-        database.getProject().removeAsset(createdAsset->getId());
+        database.getProject().removeAsset(createdResource->getId());
+    }
+    if (createdRegion)
+    {
+        database.getProject().removeAsset(createdRegion->getId());
     }
     if (deleteOrigin && originAsset)
     {
@@ -121,10 +136,13 @@ void ConvertStlToSvoCommand::redo(Database& database)
     {
         database.getProject().removeAsset(originAsset->getId());
     }
-    if (createdAsset)
+    if (createdRegion && createdResource)
     {
-        database.getProject().addAsset(createdAsset);
-        database.getProject().setAssetTransformation(createdAsset->getId(), assetTransformation);
+        Project& project = database.getProject();
+        project.addAsset(createdRegion);
+        project.addAsset(createdResource);
+        project.setAssetTransformation(createdRegion->getId(), assetTransformation);
+        project.linkResource(createdRegion->getId(), createdResource->getId(), "Volume");
     }
 }
 
@@ -135,9 +153,13 @@ size_t ConvertStlToSvoCommand::getUndoSize() const
     {
         size += originAsset->getSizeInBytes();
     }
-    if (createdAsset)
+    if (createdRegion)
     {
-        size += createdAsset->getSizeInBytes();
+        size += createdRegion->getSizeInBytes();
+    }
+    if (createdResource)
+    {
+        size += createdResource->getSizeInBytes();
     }
     return size;
 }

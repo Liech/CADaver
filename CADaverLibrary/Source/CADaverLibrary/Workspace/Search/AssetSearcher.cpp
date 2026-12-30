@@ -6,8 +6,8 @@
 #include "Core/Database/Project.h"
 #include "Geometry/Cad/CadAsset.h"
 #include "Geometry/Triangulation/TriangulationAsset.h"
-#include "Geometry/Voxel/VoxelAsset1Bit.h"
-#include "Geometry/Voxel/VoxelAsset8Bit.h"
+#include "Geometry/Voxel/Voxel1BitResource.h"
+#include "Geometry/Voxel/Voxel8BitResource.h"
 #include "Resources/TextNote/TextNoteAsset.h"
 
 AssetSearcher::AssetSearcher(const Database& database)
@@ -68,12 +68,12 @@ std::string AssetSearcher::buildAssetSummary(const std::shared_ptr<const Asset>&
 {
     std::string summary = "Name: " + asset->getName() + "\nType: " + asset->getType() + "\nRevision: " + std::to_string(asset->getRevision());
 
-    if (auto voxel1 = std::dynamic_pointer_cast<const VoxelAsset1Bit>(asset))
+    if (auto voxel1 = std::dynamic_pointer_cast<const Voxel1BitResource>(asset))
     {
         uint32_t dim = voxel1->getDimension();
         summary += "\nResolution: " + std::to_string(dim) + "x" + std::to_string(dim) + "x" + std::to_string(dim);
     }
-    else if (auto voxel8 = std::dynamic_pointer_cast<const VoxelAsset8Bit>(asset))
+    else if (auto voxel8 = std::dynamic_pointer_cast<const Voxel8BitResource>(asset))
     {
         uint32_t dim = voxel8->getDimension();
         summary += "\nResolution: " + std::to_string(dim) + "x" + std::to_string(dim) + "x" + std::to_string(dim);

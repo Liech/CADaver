@@ -3,12 +3,12 @@
 #include "CADacomb/Core/Util/GUID.h"
 #include "Core/Execution/Command.h"
 
-#include <glm/glm.hpp>
 #include <memory>
+#include <vector>
 
 class Asset;
 
-// Command to convert an 8-bit indexed VoxelAsset8Bit to a 1-bit binary VoxelAsset1Bit.
+// Command to convert an 8-bit indexed Voxel8BitResource to a 1-bit binary Voxel1BitResource in the same host region(s).
 class ConvertVoxel8BitTo1BitCommand final : public Command
 {
   public:
@@ -30,10 +30,10 @@ class ConvertVoxel8BitTo1BitCommand final : public Command
     virtual size_t getUndoSize() const override;
 
   private:
-    CADacomb::GUID         assetGuid;
-    CADacomb::GUID         resultAssetGuid;
-    std::shared_ptr<Asset> originAsset;
-    std::shared_ptr<Asset> createdAsset;
-    glm::dmat4             assetTransformation{ 1.0 };
-    bool                   deleteOrigin = false;
+    CADacomb::GUID              assetGuid;
+    CADacomb::GUID              resultAssetGuid;
+    std::shared_ptr<Asset>      originAsset;
+    std::shared_ptr<Asset>      createdAsset;
+    std::vector<CADacomb::GUID> hostRegionIds;
+    bool                        deleteOrigin = false;
 };

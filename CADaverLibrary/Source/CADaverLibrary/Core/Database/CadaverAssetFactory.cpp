@@ -13,8 +13,8 @@
 #include "Geometry/Triangulation/Attributes/FaceValuesResource.h"
 #include "Geometry/Triangulation/Attributes/UVResource.h"
 #include "Geometry/Triangulation/TriangulationAsset.h"
-#include "Geometry/Voxel/VoxelAsset1Bit.h"
-#include "Geometry/Voxel/VoxelAsset8Bit.h"
+#include "Geometry/Voxel/Voxel1BitResource.h"
+#include "Geometry/Voxel/Voxel8BitResource.h"
 #include "Physics/CollisionShape/CollisionShapeResource.h"
 #include "Physics/Joint/JointAsset.h"
 #include "Physics/Joint/JointBreakResource.h"
@@ -48,38 +48,38 @@ void CadaverAssetFactory::registerAssets()
                    []()
                    {
                        CADacomb::Scene::AssetFactory& factory = CADacomb::Scene::AssetFactory::instance();
-                       factory.registerAsset("AnimationResource", []() { return std::make_unique<AnimationResource>(); });
+                       factory.registerAsset("Animation", []() { return std::make_unique<AnimationResource>(); });
                        factory.registerAsset("BoxRegion", []() { return std::make_unique<BoxRegionAsset>(); });
                        factory.registerAsset("Cad", []() { return std::make_unique<CadAsset>(); });
                        factory.registerAsset("ColorGradient", []() { return std::make_unique<ColorGradientAsset>(); });
-                       factory.registerAsset("CollisionShapeResource", []() { return std::make_unique<CollisionShapeResource>(); });
-                       factory.registerAsset("ColorTableResource", []() { return std::make_unique<ColorTableResource>(); });
+                       factory.registerAsset("CollisionShape", []() { return std::make_unique<CollisionShapeResource>(); });
+                       factory.registerAsset("ColorTable", []() { return std::make_unique<ColorTableResource>(); });
                        factory.registerAsset("ConstantNumber", []() { return std::make_unique<ConstantNumberAsset>(); });
                        factory.registerAsset("Curve", []() { return std::make_unique<CurveAsset>(); });
-                       factory.registerAsset("FaceValuesResource", []() { return std::make_unique<FaceValuesResource>(); });
+                       factory.registerAsset("FaceValues", []() { return std::make_unique<FaceValuesResource>(); });
                        factory.registerAsset("Gradient", []() { return std::make_unique<GradientAsset>(); });
                        factory.registerAsset("Joint", []() { return std::make_unique<JointAsset>(); });
-                       factory.registerAsset("JointBreakResource", []() { return std::make_unique<JointBreakResource>(); });
-                       factory.registerAsset("JointLimitResource", []() { return std::make_unique<JointLimitResource>(); });
-                       factory.registerAsset("JointMotorResource", []() { return std::make_unique<JointMotorResource>(); });
-                       factory.registerAsset("MaterialResource", []() { return std::make_unique<MaterialResource>(); });
+                       factory.registerAsset("JointBreak", []() { return std::make_unique<JointBreakResource>(); });
+                       factory.registerAsset("JointLimit", []() { return std::make_unique<JointLimitResource>(); });
+                       factory.registerAsset("JointMotor", []() { return std::make_unique<JointMotorResource>(); });
+                       factory.registerAsset("Material", []() { return std::make_unique<MaterialResource>(); });
                        factory.registerAsset("Node", []() { return std::make_unique<NodeAsset>(); });
                        factory.registerAsset("RectRegion", []() { return std::make_unique<RectRegionAsset>(); });
                        factory.registerAsset("RigidBody", []() { return std::make_unique<RigidBodyAsset>(); });
                        factory.registerAsset("Sdf", []() { return std::make_unique<SdfAsset>(); });
                        factory.registerAsset("CurveSdf", []() { return std::make_unique<CurveSdfAsset>(); });
                        factory.registerAsset("Skeleton", []() { return std::make_unique<SkeletonAsset>(); });
-                       factory.registerAsset("SoftBodyResource", []() { return std::make_unique<SoftBodyResource>(); });
+                       factory.registerAsset("SoftBody", []() { return std::make_unique<SoftBodyResource>(); });
                        factory.registerAsset("SplitCurve", []() { return std::make_unique<SplitCurveAsset>(); });
                        factory.registerAsset("TextNote", []() { return std::make_unique<TextNoteAsset>(); });
-                       factory.registerAsset("TextureResource", []() { return std::make_unique<TextureResource>(); });
+                       factory.registerAsset("Texture", []() { return std::make_unique<TextureResource>(); });
                        factory.registerAsset("TimeNumber", []() { return std::make_unique<TimeNumberAsset>(); });
                        factory.registerAsset("Triangulation", []() { return std::make_unique<TriangulationAsset>(); });
-                       factory.registerAsset("TriangulationSkinningResource", []() { return std::make_unique<TriangulationSkinningResource>(); });
-                       factory.registerAsset("UVResource", []() { return std::make_unique<UVResource>(); });
-                       factory.registerAsset("VectorGraphicsResource", []() { return std::make_unique<VectorGraphicsResource>(); });
-                       factory.registerAsset("Voxel1Bit", []() { return std::make_unique<VoxelAsset1Bit>(); });
-                       factory.registerAsset("Voxel8Bit", []() { return std::make_unique<VoxelAsset8Bit>(); });
+                       factory.registerAsset("TriangulationSkinning", []() { return std::make_unique<TriangulationSkinningResource>(); });
+                       factory.registerAsset("UV", []() { return std::make_unique<UVResource>(); });
+                       factory.registerAsset("VectorGraphics", []() { return std::make_unique<VectorGraphicsResource>(); });
+                       factory.registerAsset("Voxel1Bit", []() { return std::make_unique<Voxel1BitResource>(); });
+                       factory.registerAsset("Voxel8Bit", []() { return std::make_unique<Voxel8BitResource>(); });
                    });
 }
 
@@ -131,18 +131,16 @@ TEST_CASE("CadaverAssetFactory/RegistryRoundTripAllAssetTypes")
 
     auto svo = std::make_unique<CADacomb::SVO<bool>>(8, false);
     svo->setVoxel(glm::ivec3(1, 2, 3), true);
-    auto voxelAsset = std::make_shared<VoxelAsset1Bit>();
+    auto voxelAsset = std::make_shared<Voxel1BitResource>();
     voxelAsset->setName("VoxelPart");
     voxelAsset->setSVO(std::move(svo));
-    voxelAsset->setAABB(CADacomb::AABB3(glm::dvec3(0.0), glm::dvec3(8.0)));
     project.addAsset(voxelAsset);
 
     auto svo8 = std::make_unique<CADacomb::SVO<uint8_t>>(8, static_cast<uint8_t>(0), CADacomb::MostPrevalentExceptMergeStrategy<uint8_t, 0>::instance());
     svo8->setVoxel(glm::ivec3(2, 1, 0), static_cast<uint8_t>(7));
-    auto voxel8Asset = std::make_shared<VoxelAsset8Bit>();
+    auto voxel8Asset = std::make_shared<Voxel8BitResource>();
     voxel8Asset->setName("Voxel8Part");
     voxel8Asset->setSVO(std::move(svo8));
-    voxel8Asset->setAABB(CADacomb::AABB3(glm::dvec3(0.0), glm::dvec3(8.0)));
     project.addAsset(voxel8Asset);
 
     auto              sdfAsset = std::make_shared<SdfAsset>();
@@ -228,11 +226,11 @@ TEST_CASE("CadaverAssetFactory/RegistryRoundTripAllAssetTypes")
     CHECK(restoredCad->getWorldTransform() == cadTransform);
     CHECK(restoredCad->getCadShape().getAABB().getMax().z == Catch::Approx(3.0).margin(1e-4));
 
-    auto restoredVoxel = std::dynamic_pointer_cast<VoxelAsset1Bit>(restoredRegistry.getAsset(voxelAsset->getId()).lock());
+    auto restoredVoxel = std::dynamic_pointer_cast<Voxel1BitResource>(restoredRegistry.getAsset(voxelAsset->getId()).lock());
     REQUIRE(restoredVoxel != nullptr);
     CHECK(restoredVoxel->getSVO().getVoxel(glm::ivec3(1, 2, 3)));
 
-    auto restoredVoxel8 = std::dynamic_pointer_cast<VoxelAsset8Bit>(restoredRegistry.getAsset(voxel8Asset->getId()).lock());
+    auto restoredVoxel8 = std::dynamic_pointer_cast<Voxel8BitResource>(restoredRegistry.getAsset(voxel8Asset->getId()).lock());
     REQUIRE(restoredVoxel8 != nullptr);
     CHECK(restoredVoxel8->getSVO().getVoxel(glm::ivec3(2, 1, 0)) == 7u);
 
@@ -315,36 +313,36 @@ TEST_CASE("CadaverAssetFactory/AllRegisteredAssetTypesToAPIAndInspect")
     CadaverAssetFactory::registerAssets();
 
     const std::vector<std::string> allTypes = {
-        "AnimationResource",
+        "Animation",
         "BoxRegion",
         "Cad",
         "ColorGradient",
-        "CollisionShapeResource",
-        "ColorTableResource",
+        "CollisionShape",
+        "ColorTable",
         "ConstantNumber",
         "Curve",
-        "FaceValuesResource",
+        "FaceValues",
         "Gradient",
         "Joint",
-        "JointBreakResource",
-        "JointLimitResource",
-        "JointMotorResource",
-        "MaterialResource",
+        "JointBreak",
+        "JointLimit",
+        "JointMotor",
+        "Material",
         "Node",
         "RectRegion",
         "RigidBody",
         "Sdf",
         "CurveSdf",
         "Skeleton",
-        "SoftBodyResource",
+        "SoftBody",
         "SplitCurve",
         "TextNote",
-        "TextureResource",
+        "Texture",
         "TimeNumber",
         "Triangulation",
-        "TriangulationSkinningResource",
-        "UVResource",
-        "VectorGraphicsResource",
+        "TriangulationSkinning",
+        "UV",
+        "VectorGraphics",
         "Voxel1Bit",
         "Voxel8Bit",
     };

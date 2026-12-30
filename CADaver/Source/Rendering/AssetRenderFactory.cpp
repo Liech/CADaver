@@ -57,8 +57,8 @@ void AssetRenderFactory::registerRenderers()
     registerRenderer("RigidBody", []() { return std::make_shared<RigidBodyAssetRenderer>(); });
     registerRenderer("Sdf", []() { return std::make_shared<SdfAssetRenderer>(); });
     registerRenderer("CurveSdf", []() { return std::make_shared<SdfAssetRenderer>(); });
-    registerRenderer("TextureResource", []() { return std::make_shared<TextureAssetRenderer>(); });
-    registerRenderer("VectorGraphicsResource", []() { return std::make_shared<VectorGraphicsAssetRenderer>(); });
+    registerRenderer("Texture", []() { return std::make_shared<TextureAssetRenderer>(); });
+    registerRenderer("VectorGraphics", []() { return std::make_shared<VectorGraphicsAssetRenderer>(); });
     registerRenderer("Voxel1Bit", []() { return std::make_shared<VoxelAsset1BitRenderer>(); });
     registerRenderer("Voxel8Bit", []() { return std::make_shared<VoxelAsset8BitRenderer>(); });
 }

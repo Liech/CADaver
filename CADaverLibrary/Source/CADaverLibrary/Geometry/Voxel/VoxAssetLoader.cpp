@@ -4,7 +4,8 @@
 #include "CADacomb/Geometry/Volume/VoxIO.h"
 #include "CADacomb/Geometry/Volume/VoxSceneData.h"
 #include "Core/Utility/IOValueGrabber.h"
-#include "Geometry/Voxel/VoxelAsset8Bit.h"
+#include "Geometry/Voxel/Voxel8BitResource.h"
+#include "Region/BoxRegionAsset.h"
 #include "Resources/ColorTable/ColorTableResource.h"
 
 #include <vector>
@@ -41,13 +42,17 @@ std::vector<std::shared_ptr<Asset>> VoxAssetLoader::loadBundle(const std::string
         return {};
     }
 
-    auto voxelAsset = std::make_shared<VoxelAsset8Bit>();
-    voxelAsset->setName(name);
-    voxelAsset->setSVO(std::move(sceneData.svo));
-    voxelAsset->setAABB(sceneData.aabb);
+    auto boxRegion = std::make_shared<BoxRegionAsset>();
+    boxRegion->setName(name);
+    boxRegion->setBounds(sceneData.aabb);
+
+    auto voxelResource = std::make_shared<Voxel8BitResource>();
+    voxelResource->setName(name);
+    voxelResource->setSVO(std::move(sceneData.svo));
 
     std::vector<std::shared_ptr<Asset>> bundle;
-    bundle.push_back(voxelAsset);
+    bundle.push_back(boxRegion);
+    bundle.push_back(voxelResource);
 
     if (!sceneData.colorTable.isEmpty())
     {

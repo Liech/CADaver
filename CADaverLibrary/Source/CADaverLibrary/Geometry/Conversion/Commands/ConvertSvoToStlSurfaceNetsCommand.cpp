@@ -5,7 +5,9 @@
 #include "Core/Database/Database.h"
 #include "Geometry/Conversion/AssetConverter.h"
 #include "Geometry/Triangulation/TriangulationAsset.h"
-#include "Geometry/Voxel/VoxelAsset1Bit.h"
+#include "Geometry/Voxel/Voxel1BitResource.h"
+#include "Region/BoxRegionAsset.h"
+#include "Region/RegionContentResolver.h"
 #include <stdexcept>
 
 ConvertSvoToStlSurfaceNetsCommand::ConvertSvoToStlSurfaceNetsCommand() {}
@@ -44,9 +46,15 @@ std::string ConvertSvoToStlSurfaceNetsCommand::getDescription() const
            "}";
 }
 
-std::vector<AssetAccessRequest> ConvertSvoToStlSurfaceNetsCommand::getRequiredAssets(const Database&) const
+std::vector<AssetAccessRequest> ConvertSvoToStlSurfaceNetsCommand::getRequiredAssets(const Database& database) const
 {
-    return { AssetAccessRequest(assetGuid, deleteOrigin ? AssetAccessMode::ExclusiveWrite : AssetAccessMode::SharedRead) };
+    std::vector<AssetAccessRequest> requests = { AssetAccessRequest(assetGuid, deleteOrigin ? AssetAccessMode::ExclusiveWrite : AssetAccessMode::SharedRead) };
+    std::vector<CADacomb::GUID>     hosts    = RegionContentResolver::getHostRegionIds(database.getProject(), assetGuid);
+    if (!hosts.empty())
+    {
+        requests.emplace_back(hosts.front(), AssetAccessMode::SharedRead);
+    }
+    return requests;
 }
 
 void ConvertSvoToStlSurfaceNetsCommand::setInput(const Polyglot::Node& node)
@@ -61,21 +69,32 @@ void ConvertSvoToStlSurfaceNetsCommand::execute(Database& database)
 {
     CADacomb::ProgressBar bar(1, "Converting SVO to STL (SurfaceNets)");
 
-    auto baseAsset = database.getProject().getAsset(assetGuid);
+    Project& project   = database.getProject();
+    auto     baseAsset = project.getAsset(assetGuid);
     if (!baseAsset || bar.isCanceled())
     {
         throw std::runtime_error(std::string("AssetNotFound") + ": " + ("Asset not found: " + assetGuid.toString()));
     }
 
-    auto voxelAsset = std::dynamic_pointer_cast<VoxelAsset1Bit>(baseAsset);
+    auto voxelAsset = std::dynamic_pointer_cast<Voxel1BitResource>(baseAsset);
     if (!voxelAsset || bar.isCanceled())
     {
-        throw std::runtime_error(std::string("NotVoxelAsset") + ": " + ("Asset is not a VoxelAsset"));
+        throw std::runtime_error(std::string("NotVoxelAsset") + ": " + ("Asset is not a Voxel1BitResource"));
     }
 
-    assetTransformation = baseAsset->getWorldTransform();
+    hostRegionIds = RegionContentResolver::getHostRegionIds(project, assetGuid);
+    CADacomb::AABB3 bounds(glm::dvec3(0.0), glm::dvec3(static_cast<double>(voxelAsset->getDimension())));
+    assetTransformation = glm::dmat4(1.0);
+    if (!hostRegionIds.empty())
+    {
+        if (auto box = std::dynamic_pointer_cast<const BoxRegionAsset>(project.getAsset(hostRegionIds.front())))
+        {
+            bounds              = box->getBounds();
+            assetTransformation = box->getWorldTransform();
+        }
+    }
 
-    auto stlAsset = AssetConverter::svoToStlSurfaceNets(*voxelAsset, targetDepth);
+    auto stlAsset = AssetConverter::svoToStlSurfaceNets(*voxelAsset, bounds, targetDepth);
     if (!stlAsset || bar.isCanceled())
     {
         throw std::runtime_error(std::string("ConversionFailed") + ": " + ("Failed to convert SVO asset to STL using SurfaceNets"));
@@ -84,14 +103,14 @@ void ConvertSvoToStlSurfaceNetsCommand::execute(Database& database)
     bar.addProgress(1);
 
     stlAsset->setId(resultAssetGuid);
-    database.getProject().addAsset(stlAsset);
-    database.getProject().setAssetTransformation(stlAsset->getId(), assetTransformation);
+    project.addAsset(stlAsset);
+    project.setAssetTransformation(stlAsset->getId(), assetTransformation);
     createdAsset = stlAsset;
 
     if (deleteOrigin)
     {
         originAsset = baseAsset;
-        database.getProject().removeAsset(assetGuid);
+        project.removeAsset(assetGuid);
     }
 
     return;
@@ -104,14 +123,18 @@ bool ConvertSvoToStlSurfaceNetsCommand::isUndoable() const
 
 void ConvertSvoToStlSurfaceNetsCommand::undo(Database& database)
 {
+    Project& project = database.getProject();
     if (createdAsset)
     {
-        database.getProject().removeAsset(createdAsset->getId());
+        project.removeAsset(createdAsset->getId());
     }
     if (deleteOrigin && originAsset)
     {
-        database.getProject().addAsset(originAsset);
-        database.getProject().setAssetTransformation(originAsset->getId(), assetTransformation);
+        project.addAsset(originAsset);
+        for (const CADacomb::GUID& hostId : hostRegionIds)
+        {
+            project.linkResource(hostId, originAsset->getId(), "Volume");
+        }
     }
 }
 
@@ -151,7 +174,11 @@ size_t ConvertSvoToStlSurfaceNetsCommand::getUndoSize() const
 TEST_CASE("ConvertSvoToStlSurfaceNetsCommand/ConvertsAndUndoes")
 {
     Database database;
-    auto     voxel = std::make_shared<VoxelAsset1Bit>();
+    auto     box = std::make_shared<BoxRegionAsset>();
+    box->setBounds(CADacomb::AABB3(glm::dvec3(0.0), glm::dvec3(8.0)));
+    database.getProject().addAsset(box);
+
+    auto voxel = std::make_shared<Voxel1BitResource>();
     voxel->setName("Box.cadacombsvo");
     auto svo = std::make_unique<CADacomb::SVO<bool>>(8, false);
     for (int z = 2; z < 6; z++)
@@ -165,8 +192,8 @@ TEST_CASE("ConvertSvoToStlSurfaceNetsCommand/ConvertsAndUndoes")
         }
     }
     voxel->setSVO(std::move(svo));
-    voxel->setAABB(CADacomb::AABB3(glm::dvec3(0.0), glm::dvec3(8.0)));
     database.getProject().addAsset(voxel);
+    REQUIRE(database.getProject().linkResource(box->getId(), voxel->getId(), "Volume"));
 
     CADacomb::GUID                    createdGuid = CADacomb::GUID::random();
     ConvertSvoToStlSurfaceNetsCommand cmd;

@@ -24,12 +24,12 @@ JointBreakResource::~JointBreakResource() {}
 
 std::string JointBreakResource::getType() const
 {
-    return "JointBreakResource";
+    return "JointBreak";
 }
 
 std::string JointBreakResource::getDescription() const
 {
-    return "Asset: JointBreakResource\nPurpose: Joint break thresholds. Defines force and torque thresholds at which the linked JointAsset breaks.";
+    return "Asset: JointBreak\nPurpose: Joint break thresholds. Defines force and torque thresholds at which the linked JointAsset breaks.";
 }
 
 size_t JointBreakResource::getSizeInBytes() const

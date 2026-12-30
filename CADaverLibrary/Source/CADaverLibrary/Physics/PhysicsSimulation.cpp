@@ -16,7 +16,7 @@
 #include "Core/Database/Project.h"
 #include "Geometry/Cad/CadAsset.h"
 #include "Geometry/Triangulation/TriangulationAsset.h"
-#include "Geometry/Voxel/VoxelAsset1Bit.h"
+#include "Geometry/Voxel/Voxel1BitResource.h"
 #include "Physics/CollisionShape/CollisionShapeResource.h"
 #include "Physics/Joint/JointAsset.h"
 #include "Physics/Joint/JointBreakResource.h"
@@ -293,11 +293,7 @@ void PhysicsSimulation::collectCollisionShapes(const Project&                   
                 double                                             restitution    = shapeRes->getRestitution();
                 std::shared_ptr<CADacomb::Physics::CollisionShape> builtShape;
 
-                if (auto voxelAsset = std::dynamic_pointer_cast<const VoxelAsset1Bit>(childAsset))
-                {
-                    builtShape = shapeFactory.createSVO(voxelAsset->getSVO(), voxelAsset->getAABB(), localTransform, friction, restitution);
-                }
-                else if (auto triAsset = std::dynamic_pointer_cast<const TriangulationAsset>(childAsset))
+                if (auto triAsset = std::dynamic_pointer_cast<const TriangulationAsset>(childAsset))
                 {
                     builtShape = shapeFactory.createMesh(triAsset->getTriangulation(), isStatic, localTransform, friction, restitution);
                 }
@@ -327,7 +323,7 @@ void PhysicsSimulation::collectCollisionShapes(const Project&                   
                 double                                             contentRestitution    = contentShapeRes->getRestitution();
                 std::shared_ptr<CADacomb::Physics::CollisionShape> builtContentShape;
 
-                if (auto voxelAsset = std::dynamic_pointer_cast<const VoxelAsset1Bit>(contentAsset))
+                if (auto voxelAsset = std::dynamic_pointer_cast<const Voxel1BitResource>(contentAsset))
                 {
                     if (auto boxRegion = std::dynamic_pointer_cast<const BoxRegionAsset>(childAsset))
                     {
@@ -913,12 +909,10 @@ TEST_CASE("PhysicsSimulation/RigidBodyCollectsLinkedVoxelContentInsideBoxRegion"
     boxAttach.setChildPortId(boxRegion->getPorts()[0]->getId());
     REQUIRE(graph->connect(boxAttach));
 
-    auto voxel = std::make_shared<VoxelAsset1Bit>();
-    voxel->addPort(std::make_shared<VolumeSourcePort>());
-    auto svo = std::make_unique<CADacomb::SVO<bool>>(4, true);
+    auto voxel = std::make_shared<Voxel1BitResource>();
+    auto svo   = std::make_unique<CADacomb::SVO<bool>>(4, true);
     voxel->setSVO(std::move(svo));
     project.addAsset(voxel);
-    graph->disconnect(graph->getParentAttachment(voxel->getId()).lock()->getId());
     REQUIRE(project.linkResource(boxRegion->getId(), voxel->getId(), "Volume"));
     REQUIRE(project.linkResource(voxel->getId(), shapeRes->getId(), "CollisionShape"));
 

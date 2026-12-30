@@ -1,6 +1,12 @@
 ﻿import os
 import uuid
 
+def find_voxel_guid():
+    for a in cadaver["project"]["getAssets"]():
+        if a["getType"]() == "Voxel1Bit":
+            return a["getId"]()
+    return None
+
 temp_out_path = os.path.abspath("temp_python_svo_test.svo")
 
 # 1. Clear project
@@ -27,6 +33,8 @@ cadaver["execute"]({
     "solidThreshold": 0.0
 })
 assert cadaver["project"]["hasAsset"]({"assetGuid": asset_guid}), "GenerateLandscape failed"
+voxel_guid = find_voxel_guid()
+assert voxel_guid is not None, "Voxel1Bit missing after GenerateLandscape"
 
 # 3. Save Voxel asset using destination callback
 saved_data = None
@@ -35,7 +43,7 @@ def save_dest(data):
     saved_data = data
 
 save_ok = cadaver["project"]["saveAsset"]({
-    "assetGuid": asset_guid,
+    "assetGuid": voxel_guid,
     "destination": save_dest
 })
 assert save_ok, "saveAsset with callback failed"
@@ -56,10 +64,12 @@ cadaver["execute"]({
     "source": saved_data
 })
 assert cadaver["project"]["hasAsset"]({"assetGuid": cb_asset_guid}), "LoadAsset with binary data failed"
+cb_voxel_guid = find_voxel_guid()
+assert cb_voxel_guid is not None, "Voxel1Bit missing after LoadAsset (binary)"
 
 # 6. Save SVO with filepath in destination
 save_file_ok = cadaver["project"]["saveAsset"]({
-    "assetGuid": cb_asset_guid,
+    "assetGuid": cb_voxel_guid,
     "destination": temp_out_path
 })
 assert save_file_ok, "saveAsset with filepath failed"
@@ -83,6 +93,7 @@ cadaver["execute"]({
     "source": svo_bytes
 })
 assert cadaver["project"]["hasAsset"]({"assetGuid": file_asset_guid}), "LoadAsset with file bytes failed"
+assert find_voxel_guid() is not None, "Voxel1Bit missing after LoadAsset (file)"
 
 # 8. Clean up
 if os.path.exists(temp_out_path):

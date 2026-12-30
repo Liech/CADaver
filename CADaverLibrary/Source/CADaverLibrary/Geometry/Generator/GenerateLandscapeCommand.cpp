@@ -3,7 +3,8 @@
 #include "CADacomb/Geometry/Volume/MergeStrategy/MostPrevalentExceptMergeStrategy.h"
 #include "CADacomb/Geometry/Volume/SVO/Generator/SVOLandscapeGenerator.h"
 #include "Core/Database/Database.h"
-#include "Geometry/Voxel/VoxelAsset1Bit.h"
+#include "Geometry/Voxel/Voxel1BitResource.h"
+#include "Region/BoxRegionAsset.h"
 #include <stdexcept>
 
 GenerateLandscapeCommand::GenerateLandscapeCommand() {}
@@ -79,42 +80,57 @@ void GenerateLandscapeCommand::execute(Database& database)
         throw std::runtime_error(std::string("GenerationFailed") + ": " + ("Failed to generate landscape SVO"));
     }
 
-    auto voxelAsset = std::make_shared<VoxelAsset1Bit>();
-    voxelAsset->setId(assetGuid);
-    voxelAsset->setName(assetName);
-    voxelAsset->setSVO(std::move(svo));
-    voxelAsset->setAABB(CADacomb::AABB3(glm::dvec3(0.0), glm::dvec3(static_cast<double>(dimension))));
+    auto boxRegion = std::make_shared<BoxRegionAsset>();
+    boxRegion->setId(assetGuid);
+    boxRegion->setName(assetName);
+    boxRegion->setBounds(CADacomb::AABB3(glm::dvec3(0.0), glm::dvec3(static_cast<double>(dimension))));
 
-    database.getProject().addAsset(voxelAsset);
-    createdAsset = voxelAsset;
+    auto voxelResource = std::make_shared<Voxel1BitResource>();
+    voxelResource->setName(assetName);
+    voxelResource->setSVO(std::move(svo));
+
+    Project& project = database.getProject();
+    project.addAsset(boxRegion);
+    project.addAsset(voxelResource);
+    project.linkResource(boxRegion->getId(), voxelResource->getId(), "Volume");
+
+    createdRegion   = boxRegion;
+    createdResource = voxelResource;
 
     return;
 }
 
 bool GenerateLandscapeCommand::isUndoable() const
 {
-    return createdAsset != nullptr;
+    return createdRegion != nullptr && createdResource != nullptr;
 }
 
 void GenerateLandscapeCommand::undo(Database& database)
 {
-    if (createdAsset)
+    if (createdResource)
     {
-        database.getProject().removeAsset(createdAsset->getId());
+        database.getProject().removeAsset(createdResource->getId());
+    }
+    if (createdRegion)
+    {
+        database.getProject().removeAsset(createdRegion->getId());
     }
 }
 
 void GenerateLandscapeCommand::redo(Database& database)
 {
-    if (createdAsset)
+    if (createdRegion && createdResource)
     {
-        database.getProject().addAsset(createdAsset);
+        Project& project = database.getProject();
+        project.addAsset(createdRegion);
+        project.addAsset(createdResource);
+        project.linkResource(createdRegion->getId(), createdResource->getId(), "Volume");
     }
 }
 
 size_t GenerateLandscapeCommand::getUndoSize() const
 {
-    return sizeof(GenerateLandscapeCommand) + (createdAsset ? createdAsset->getSizeInBytes() : 0);
+    return sizeof(GenerateLandscapeCommand) + (createdRegion ? createdRegion->getSizeInBytes() : 0) + (createdResource ? createdResource->getSizeInBytes() : 0);
 }
 
 #ifdef ISTESTPROJECT

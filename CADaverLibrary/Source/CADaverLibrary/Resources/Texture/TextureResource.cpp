@@ -22,12 +22,12 @@ TextureResource::~TextureResource() {}
 
 std::string TextureResource::getType() const
 {
-    return "TextureResource";
+    return "Texture";
 }
 
 std::string TextureResource::getDescription() const
 {
-    return "Asset: TextureResource\nPurpose: 2D texture image. Spatially independent 2D texture, linked to 3D meshes via TextureSourcePort or placed in 2D via RectRegionAsset (PlanarSourcePort).";
+    return "Asset: Texture\nPurpose: 2D texture image. Spatially independent 2D texture, linked to 3D meshes via TextureSourcePort or placed in 2D via RectRegionAsset (PlanarSourcePort).";
 }
 
 size_t TextureResource::getSizeInBytes() const
@@ -109,7 +109,7 @@ TEST_CASE("TextureResource/PortsAndJsonRoundTrip")
 {
     TextureResource original;
     original.setName("AlbedoMap");
-    CHECK(original.getType() == "TextureResource");
+    CHECK(original.getType() == "Texture");
 
     const std::vector<std::shared_ptr<CADacomb::SceneGraph::Port>>& ports = original.getPorts();
     REQUIRE(ports.size() == 2);

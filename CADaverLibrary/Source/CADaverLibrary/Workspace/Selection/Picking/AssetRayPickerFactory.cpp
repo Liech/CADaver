@@ -49,8 +49,8 @@ void AssetRayPickerFactory::registerPickers()
     registerPicker("Node", []() { return std::make_unique<NodeAssetRayPicker>(); });
     registerPicker("Sdf", []() { return std::make_unique<SdfAssetRayPicker>(); });
     registerPicker("CurveSdf", []() { return std::make_unique<CurveSdfAssetRayPicker>(); });
-    registerPicker("TextureResource", []() { return std::make_unique<TextureAssetRayPicker>(); });
-    registerPicker("VectorGraphicsResource", []() { return std::make_unique<VectorGraphicsAssetRayPicker>(); });
+    registerPicker("Texture", []() { return std::make_unique<TextureAssetRayPicker>(); });
+    registerPicker("VectorGraphics", []() { return std::make_unique<VectorGraphicsAssetRayPicker>(); });
     registerPicker("Voxel1Bit", []() { return std::make_unique<VoxelAssetRayPicker>(); });
     registerPicker("Voxel8Bit", []() { return std::make_unique<VoxelAssetRayPicker>(); });
 }
@@ -69,8 +69,8 @@ TEST_CASE("AssetRayPickerFactory/CreatePickers")
     CHECK(factory.create("Joint") != nullptr);
     CHECK(factory.create("RigidBody") != nullptr);
     CHECK(factory.create("Sdf") != nullptr);
-    CHECK(factory.create("TextureResource") != nullptr);
-    CHECK(factory.create("VectorGraphicsResource") != nullptr);
+    CHECK(factory.create("Texture") != nullptr);
+    CHECK(factory.create("VectorGraphics") != nullptr);
     CHECK(factory.create("Voxel1Bit") != nullptr);
     CHECK(factory.create("Voxel8Bit") != nullptr);
     CHECK(factory.create("Unknown") == nullptr);

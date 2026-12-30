@@ -143,12 +143,12 @@ void SaveAssetWindow::browseFile()
         dialog.addFilter("SVO Voxel File", { "cadacombsvo", "svo" });
         dialog.setSaveFileName(defaultName + ".vox");
     }
-    else if (assetType == "TextureResource")
+    else if (assetType == "Texture")
     {
         dialog.addFilter("PNG Image", { "png" });
         dialog.setSaveFileName(defaultName + ".png");
     }
-    else if (assetType == "VectorGraphicsResource")
+    else if (assetType == "VectorGraphics")
     {
         dialog.addFilter("SVG Vector Graphics", { "svg" });
         dialog.setSaveFileName(defaultName + ".svg");
@@ -231,11 +231,11 @@ std::string SaveAssetWindow::getDefaultExtension(const std::string& assetType) c
     {
         return ".vox";
     }
-    if (assetType == "TextureResource")
+    if (assetType == "Texture")
     {
         return ".png";
     }
-    if (assetType == "VectorGraphicsResource")
+    if (assetType == "VectorGraphics")
     {
         return ".svg";
     }

@@ -1,84 +1,64 @@
-﻿#include "Geometry/Voxel/VoxelAsset8Bit.h"
+﻿#include "Geometry/Voxel/Voxel8BitResource.h"
+
 #include "CADacomb/Core/Binary/Storage/ResourceStore.h"
+#include "CADacomb/Core/Util/AABB3.h"
+#include "CADacomb/Geometry/Volume/SVO/SVOFile.h"
+#include "Region/Ports/VolumeSourcePort.h"
+#include "Resources/ColorTable/ColorTableTargetPort.h"
+
 #include <cassert>
 #include <functional>
 #include <map>
-
-#include "CADacomb/Geometry/Volume/SVO/SVOFile.h"
-#include "CADacomb/Scene/SceneGraph/Port/BasePort.h"
-#include "CADacomb/Scene/SceneGraph/Port/OriginPort.h"
-#include "Resources/ColorTable/ColorTableTargetPort.h"
-#include <cassert>
-
-#include <cassert>
 #include <sstream>
-#include <stdexcept>
 
-VoxelAsset8Bit::VoxelAsset8Bit()
+Voxel8BitResource::Voxel8BitResource()
 {
-    auto origin = std::make_shared<CADacomb::SceneGraph::OriginPort>();
-    origin->setName("Origin");
-    addPort(origin);
-
-    auto children = std::make_shared<CADacomb::SceneGraph::BasePort>();
-    children->setName("Children");
-    addPort(children);
-
+    addPort(std::make_unique<VolumeSourcePort>());
     addPort(std::make_unique<ColorTableTargetPort>());
 }
 
-VoxelAsset8Bit::~VoxelAsset8Bit() {}
+Voxel8BitResource::~Voxel8BitResource() {}
 
-std::string VoxelAsset8Bit::getType() const
+std::string Voxel8BitResource::getType() const
 {
     return "Voxel8Bit";
 }
 
-std::string VoxelAsset8Bit::getDescription() const
+std::string Voxel8BitResource::getDescription() const
 {
-    return "Asset: Voxel8Bit\nPurpose: 8-bit indexed voxel volume. Sparse voxel octree storing an 8-bit value per voxel (SVO of uint8), typically color table indices for multi-colored volumes.";
+    return "Asset: Voxel8Bit\nPurpose: Link-only 8-bit indexed voxel volume. Sparse voxel octree storing an 8-bit value per voxel (SVO of uint8) placed in 3D space by a host BoxRegionAsset "
+           "via the Volume port.";
 }
 
-uint32_t VoxelAsset8Bit::getDimension() const
+uint32_t Voxel8BitResource::getDimension() const
 {
     return svo ? svo->getDimension() : 0u;
 }
 
-bool VoxelAsset8Bit::hasSVO() const
+bool Voxel8BitResource::hasSVO() const
 {
     return svo != nullptr;
 }
 
-const CADacomb::SVO<uint8_t>& VoxelAsset8Bit::getSVO() const
+const CADacomb::SVO<uint8_t>& Voxel8BitResource::getSVO() const
 {
     return *svo;
 }
 
-CADacomb::SVO<uint8_t>& VoxelAsset8Bit::getSVO()
+CADacomb::SVO<uint8_t>& Voxel8BitResource::getSVO()
 {
     return *svo;
 }
 
-void VoxelAsset8Bit::setSVO(std::unique_ptr<CADacomb::SVO<uint8_t>> newSvo)
+void Voxel8BitResource::setSVO(std::unique_ptr<CADacomb::SVO<uint8_t>> newSvo)
 {
     svo = std::move(newSvo);
     markModified();
 }
 
-const CADacomb::AABB3& VoxelAsset8Bit::getAABB() const
+size_t Voxel8BitResource::getSizeInBytes() const
 {
-    return aabb;
-}
-
-void VoxelAsset8Bit::setAABB(const CADacomb::AABB3& newAABB)
-{
-    aabb = newAABB;
-    markModified();
-}
-
-size_t VoxelAsset8Bit::getSizeInBytes() const
-{
-    size_t size = sizeof(VoxelAsset8Bit);
+    size_t size = sizeof(Voxel8BitResource);
     size += getName().capacity();
 
     if (svo)
@@ -91,23 +71,15 @@ size_t VoxelAsset8Bit::getSizeInBytes() const
     return size;
 }
 
-Polyglot::Node VoxelAsset8Bit::toAPI() const
+Polyglot::Node Voxel8BitResource::toAPI() const
 {
     std::map<std::string, Polyglot::Node> api = Asset::toAPI().asMap();
     api["getDimension"] = std::function<Polyglot::Node(const Polyglot::Node&)>([this](const Polyglot::Node&) -> Polyglot::Node { return Polyglot::Node(static_cast<int64_t>(getDimension())); });
     api["hasSVO"]       = std::function<Polyglot::Node(const Polyglot::Node&)>([this](const Polyglot::Node&) -> Polyglot::Node { return Polyglot::Node(hasSVO()); });
-    api["getAABB"]      = std::function<Polyglot::Node(const Polyglot::Node&)>(
-      [this](const Polyglot::Node&) -> Polyglot::Node
-      {
-          std::map<std::string, Polyglot::Node> result;
-          result["min"] = Polyglot::Node(nlohmann::json::array({ aabb.getMin().x, aabb.getMin().y, aabb.getMin().z }));
-          result["max"] = Polyglot::Node(nlohmann::json::array({ aabb.getMax().x, aabb.getMax().y, aabb.getMax().z }));
-          return Polyglot::Node(result);
-      });
     return Polyglot::Node(api);
 }
 
-nlohmann::json VoxelAsset8Bit::toJson(CADacomb::ResourceStore& resourceStore) const
+nlohmann::json Voxel8BitResource::toJson(CADacomb::ResourceStore& resourceStore) const
 {
     nlohmann::json json = Asset::toJson(resourceStore);
 
@@ -115,32 +87,26 @@ nlohmann::json VoxelAsset8Bit::toJson(CADacomb::ResourceStore& resourceStore) co
     if (svo != nullptr)
     {
         std::ostringstream stream(std::ios::binary);
-        CADacomb::SVOFile::save(stream, *svo, aabb);
+        CADacomb::AABB3    unitBounds(glm::dvec3(0.0), glm::dvec3(static_cast<double>(getDimension())));
+        CADacomb::SVOFile::save(stream, *svo, unitBounds);
         std::string          str = stream.str();
         std::vector<uint8_t> bytes(str.begin(), str.end());
         resourceKey = resourceStore.write(getId().toString() + ".cadacombsvo", bytes);
     }
 
     json["AssetData"] = {
-        {     "Version",                                                     1 },
-        { "ResourceKey",                                           resourceKey },
-        {   "BoundsMin", { aabb.getMin().x, aabb.getMin().y, aabb.getMin().z } },
-        {   "BoundsMax", { aabb.getMax().x, aabb.getMax().y, aabb.getMax().z } }
+        {     "Version",           1 },
+        { "ResourceKey", resourceKey }
     };
     return json;
 }
 
-void VoxelAsset8Bit::fromJson(const nlohmann::json& json, const CADacomb::ResourceStore& resourceStore)
+void Voxel8BitResource::fromJson(const nlohmann::json& json, const CADacomb::ResourceStore& resourceStore)
 {
     Asset::fromJson(json, resourceStore);
 
     const nlohmann::json& assetData = json.at("AssetData");
     assert(assetData.at("Version").get<int>() == 1);
-
-    const nlohmann::json& minJson = assetData.at("BoundsMin");
-    const nlohmann::json& maxJson = assetData.at("BoundsMax");
-    aabb                          = CADacomb::AABB3(glm::dvec3(minJson.at(0).get<double>(), minJson.at(1).get<double>(), minJson.at(2).get<double>()),
-                                                    glm::dvec3(maxJson.at(0).get<double>(), maxJson.at(1).get<double>(), maxJson.at(2).get<double>()));
 
     std::string                       resourceKey = assetData.at("ResourceKey").get<std::string>();
     std::vector<uint8_t>              bytes       = resourceStore.read(resourceKey);
@@ -156,37 +122,55 @@ void VoxelAsset8Bit::fromJson(const nlohmann::json& json, const CADacomb::Resour
 #ifdef ISTESTPROJECT
 #include "CADacomb/Core/Binary/Storage/MemoryResourceStore.h"
 #include "CADacomb/Geometry/Volume/MergeStrategy/MostPrevalentExceptMergeStrategy.h"
-#include <cassert>
 
-#include <cassert>
 #include <catch2/catch_test_macros.hpp>
 
-TEST_CASE("VoxelAsset8Bit/getSizeInBytes")
+TEST_CASE("Voxel8BitResource/PortsAndSizeInBytes")
 {
-    VoxelAsset8Bit asset;
+    Voxel8BitResource asset;
     asset.setName("TestVoxel8Bit");
     CHECK(asset.getType() == "Voxel8Bit");
-    REQUIRE(asset.getSizeInBytes() >= sizeof(VoxelAsset8Bit));
+    bool hasVolume   = false;
+    bool hasOrigin   = false;
+    bool hasChildren = false;
+    for (const auto& port : asset.getPorts())
+    {
+        if (port->getType() == "Volume")
+        {
+            hasVolume = true;
+        }
+        if (port->getName() == "Origin")
+        {
+            hasOrigin = true;
+        }
+        if (port->getName() == "Children")
+        {
+            hasChildren = true;
+        }
+    }
+    CHECK(hasVolume);
+    CHECK_FALSE(hasOrigin);
+    CHECK_FALSE(hasChildren);
+    REQUIRE(asset.getSizeInBytes() >= sizeof(Voxel8BitResource));
 
     auto svo = std::make_unique<CADacomb::SVO<uint8_t>>(16, static_cast<uint8_t>(0), CADacomb::MostPrevalentExceptMergeStrategy<uint8_t, 0>::instance());
     asset.setSVO(std::move(svo));
-    REQUIRE(asset.getSizeInBytes() > sizeof(VoxelAsset8Bit));
+    REQUIRE(asset.getSizeInBytes() > sizeof(Voxel8BitResource));
 }
 
-TEST_CASE("VoxelAsset8Bit/JsonRoundTripWithResourceStore")
+TEST_CASE("Voxel8BitResource/JsonRoundTripWithResourceStore")
 {
-    VoxelAsset8Bit original;
+    Voxel8BitResource original;
     original.setName("ColoredVoxelBlock");
     auto svo = std::make_unique<CADacomb::SVO<uint8_t>>(8, static_cast<uint8_t>(0), CADacomb::MostPrevalentExceptMergeStrategy<uint8_t, 0>::instance());
     svo->setVoxel(glm::ivec3(1, 2, 3), static_cast<uint8_t>(5));
     svo->setVoxel(glm::ivec3(6, 5, 4), static_cast<uint8_t>(42));
     original.setSVO(std::move(svo));
-    original.setAABB(CADacomb::AABB3(glm::dvec3(0.0), glm::dvec3(8.0)));
 
     CADacomb::MemoryResourceStore store;
     nlohmann::json                json = original.toJson(store);
 
-    VoxelAsset8Bit restored;
+    Voxel8BitResource restored;
     restored.fromJson(json, store);
 
     CHECK(restored.getId() == original.getId());

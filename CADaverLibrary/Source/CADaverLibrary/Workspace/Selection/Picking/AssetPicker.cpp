@@ -336,9 +336,8 @@ bool AssetPicker::intersectAABB(const CADacomb::Ray& ray, const CADacomb::AABB3&
 
 #ifdef ISTESTPROJECT
 #include "CADacomb/Scene/SceneGraph/PortConnection.h"
-#include "Geometry/Voxel/VoxelAsset1Bit.h"
+#include "Geometry/Voxel/Voxel1BitResource.h"
 #include "Region/BoxRegionAsset.h"
-#include "Region/Ports/VolumeSourcePort.h"
 
 #include <catch2/catch_approx.hpp>
 #include <catch2/catch_test_macros.hpp>
@@ -346,15 +345,19 @@ bool AssetPicker::intersectAABB(const CADacomb::Ray& ray, const CADacomb::AABB3&
 
 TEST_CASE("AssetPicker/PicksInTransformedAssetSpace")
 {
-    auto asset = std::make_shared<VoxelAsset1Bit>();
+    Project project;
+    auto    box = std::make_shared<BoxRegionAsset>();
+    box->setBounds(CADacomb::AABB3(glm::dvec3(0.0), glm::dvec3(8.0)));
+    project.addAsset(box);
+    project.setAssetTransformation(box->getId(), glm::translate(glm::dmat4(1.0), glm::dvec3(10.0, 0.0, 0.0)) * glm::rotate(glm::dmat4(1.0), glm::radians(90.0), glm::dvec3(0.0, 0.0, 1.0)));
+
+    auto asset = std::make_shared<Voxel1BitResource>();
     auto svo   = std::make_unique<CADacomb::SVO<bool>>(8, false);
     svo->setVoxel(glm::ivec3(6, 4, 4), true);
     asset->setSVO(std::move(svo));
-    asset->setAABB(CADacomb::AABB3(glm::dvec3(0.0), glm::dvec3(8.0)));
-
-    Project project;
     project.addAsset(asset);
-    project.setAssetTransformation(asset->getId(), glm::translate(glm::dmat4(1.0), glm::dvec3(10.0, 0.0, 0.0)) * glm::rotate(glm::dmat4(1.0), glm::radians(90.0), glm::dvec3(0.0, 0.0, 1.0)));
+    REQUIRE(project.linkResource(box->getId(), asset->getId(), "Volume"));
+
     AssetPicker picker;
 
     // Rotated 90 degrees about Z: local (6.5, 4.5, 4.5) maps to world (10 - 4.5, 6.5, 4.5).
@@ -369,14 +372,18 @@ TEST_CASE("AssetPicker/PicksInTransformedAssetSpace")
 
 TEST_CASE("AssetPicker/SkipsHiddenAssets")
 {
-    auto asset = std::make_shared<VoxelAsset1Bit>();
+    Project project;
+    auto    box = std::make_shared<BoxRegionAsset>();
+    box->setBounds(CADacomb::AABB3(glm::dvec3(0.0), glm::dvec3(8.0)));
+    project.addAsset(box);
+
+    auto asset = std::make_shared<Voxel1BitResource>();
     auto svo   = std::make_unique<CADacomb::SVO<bool>>(8, false);
     svo->setVoxel(glm::ivec3(4, 4, 4), true);
     asset->setSVO(std::move(svo));
-    asset->setAABB(CADacomb::AABB3(glm::dvec3(0.0), glm::dvec3(8.0)));
-
-    Project project;
     project.addAsset(asset);
+    REQUIRE(project.linkResource(box->getId(), asset->getId(), "Volume"));
+
     AssetPicker picker;
 
     CADacomb::Ray ray(glm::dvec3(4.5, 20.0, 4.5), glm::dvec3(0.0, -1.0, 0.0));
@@ -389,7 +396,6 @@ TEST_CASE("AssetPicker/SkipsHiddenAssets")
 TEST_CASE("AssetPicker/PicksLinkedContentInHiddenBoxRegionAndSetsContextGuid")
 {
     Project project;
-    auto    graph = project.getSceneGraph().lock();
 
     auto box = std::make_shared<BoxRegionAsset>();
     box->setBounds(CADacomb::AABB3(glm::dvec3(0.0), glm::dvec3(8.0)));
@@ -397,14 +403,11 @@ TEST_CASE("AssetPicker/PicksLinkedContentInHiddenBoxRegionAndSetsContextGuid")
     project.addAsset(box);
     REQUIRE(project.setAssetTransformation(box->getId(), glm::translate(glm::dmat4(1.0), glm::dvec3(10.0, 0.0, 0.0))));
 
-    auto voxel = std::make_shared<VoxelAsset1Bit>();
-    voxel->addPort(std::make_shared<VolumeSourcePort>());
-    auto svo = std::make_unique<CADacomb::SVO<bool>>(8, false);
+    auto voxel = std::make_shared<Voxel1BitResource>();
+    auto svo   = std::make_unique<CADacomb::SVO<bool>>(8, false);
     svo->setVoxel(glm::ivec3(4, 4, 4), true);
     voxel->setSVO(std::move(svo));
-    voxel->setAABB(CADacomb::AABB3(glm::dvec3(0.0), glm::dvec3(8.0)));
     project.addAsset(voxel);
-    graph->disconnect(graph->getParentAttachment(voxel->getId()).lock()->getId());
     REQUIRE(project.linkResource(box->getId(), voxel->getId(), "Volume"));
 
     AssetPicker   picker;

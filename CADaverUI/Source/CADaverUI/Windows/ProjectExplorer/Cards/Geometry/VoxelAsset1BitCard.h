@@ -2,7 +2,7 @@
 
 #include "Windows/ProjectExplorer/Cards/AssetCard.h"
 
-// Project explorer card for 1-bit binary VoxelAsset1Bit.
+// Project explorer card for 1-bit binary Voxel1BitResource.
 class VoxelAsset1BitCard final : public AssetCard
 {
   public:

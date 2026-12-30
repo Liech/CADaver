@@ -32,7 +32,8 @@ class GenerateLandscapeCommand final : public Command
   private:
     CADacomb::GUID            assetGuid;
     CADacomb::LandscapeConfig config;
-    std::shared_ptr<Asset>    createdAsset;
+    std::shared_ptr<Asset>    createdRegion;
+    std::shared_ptr<Asset>    createdResource;
     uint32_t                  dimension = 64;
     std::string               assetName = "Landscape";
 };

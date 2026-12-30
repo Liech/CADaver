@@ -29,7 +29,7 @@ std::vector<uint32_t> IndexedFaceColorModule::getFragmentSpirv() const
 
 bool IndexedFaceColorModule::isCompatible(const std::string& resourceType) const
 {
-    return resourceType == "FaceValuesResource";
+    return resourceType == "FaceValues";
 }
 
 std::vector<glm::vec4> IndexedFaceColorModule::evaluatePalette(const FaceValuesResource& faceValues) const

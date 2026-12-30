@@ -1,5 +1,6 @@
 ﻿#pragma once
 
+#include "CADacomb/Core/Util/GUID.h"
 #include "CADacomb/Core/Util/PagedVector.h"
 #include "CADacomb/Geometry/Volume/SVO/SVO.h"
 #include "CADacomb/Geometry/Volume/SVO/SVONode.h"
@@ -10,13 +11,15 @@
 #include <glm/glm.hpp>
 #include <vector>
 
-// Ray and frustum picker for VoxelAsset1Bit and VoxelAsset8Bit.
+// Ray and frustum picker for Voxel1BitResource and Voxel8BitResource within a host BoxRegionAsset.
 class VoxelAssetRayPicker final : public AssetRayPicker
 {
   public:
     VoxelAssetRayPicker();
     virtual ~VoxelAssetRayPicker();
 
+    virtual void                                setProject(const Project* project) override;
+    virtual void                                setRegion(const CADacomb::GUID& regionId) override;
     virtual CADacomb::AABB3                     getAABB(const Asset& asset) const override;
     virtual PickResult                          pick(const CADacomb::Ray& ray, const Asset& asset) const override;
     virtual bool                                supportsSubObjectFrustumPicking() const override;
@@ -28,9 +31,11 @@ class VoxelAssetRayPicker final : public AssetRayPicker
                                                                       const std::set<size_t>&  visibleSubObjects) const override;
 
   private:
+    bool pickClosestVoxel(const CADacomb::Ray& ray, const Asset& asset, double& outDistance, glm::ivec3& outVoxelCoord) const;
+    bool tryGetRegionBounds(CADacomb::AABB3& outBounds) const;
+
     template<typename T>
     static bool     pickClosestVoxelFromSVO(const CADacomb::Ray& ray, const CADacomb::SVO<T>& svo, const CADacomb::AABB3& aabb, double& outDistance, glm::ivec3& outVoxelCoord);
-    static bool     pickClosestVoxel(const CADacomb::Ray& ray, const Asset& asset, double& outDistance, glm::ivec3& outVoxelCoord);
     static uint32_t getVoxelDimension(const Asset& asset);
     static uint32_t allocateBlock(CADacomb::PagedVector<CADacomb::SVONode<bool>>& dstNodes, std::vector<uint32_t>& freeBlocks);
     static void     releaseBlock(CADacomb::PagedVector<CADacomb::SVONode<bool>>& dstNodes, std::vector<uint32_t>& freeBlocks, uint32_t blockStart);
@@ -63,4 +68,7 @@ class VoxelAssetRayPicker final : public AssetRayPicker
                                        uint32_t                                           dstIndex);
     static size_t     encodeVoxelCoord(const glm::ivec3& coord);
     static glm::ivec3 decodeVoxelCoord(size_t encoded);
+
+    const Project* project = nullptr;
+    CADacomb::GUID regionId;
 };

@@ -15,12 +15,12 @@ MaterialResource::~MaterialResource() {}
 
 std::string MaterialResource::getType() const
 {
-    return "MaterialResource";
+    return "Material";
 }
 
 std::string MaterialResource::getDescription() const
 {
-    return "Asset: MaterialResource\nPurpose: Material resource storing an RGB display color and an 8-bit table index for renderable assets and baking.";
+    return "Asset: Material\nPurpose: Material resource storing an RGB display color and an 8-bit table index for renderable assets and baking.";
 }
 
 size_t MaterialResource::getSizeInBytes() const
@@ -98,7 +98,7 @@ TEST_CASE("MaterialResource/JsonRoundTrip")
     original.setColor(glm::vec3(0.92f, 0.88f, 0.80f));
     original.setIndex(12u);
 
-    CHECK(original.getType() == "MaterialResource");
+    CHECK(original.getType() == "Material");
     CHECK(original.getPorts().size() == 1);
     CHECK(original.getIndex() == 12u);
     CHECK(original.getSizeInBytes() >= sizeof(MaterialResource));

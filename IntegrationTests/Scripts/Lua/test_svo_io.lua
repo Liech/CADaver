@@ -1,4 +1,14 @@
-﻿local temp_out_path = "temp_lua_svo_test.svo"
+﻿local function find_voxel_guid()
+    local assets = cadaver.project.getAssets()
+    for _, a in ipairs(assets) do
+        if a.getType() == "Voxel1Bit" then
+            return a.getId()
+        end
+    end
+    return nil
+end
+
+local temp_out_path = "temp_lua_svo_test.svo"
 
 -- 1. Clear project
 cadaver.execute({type = "ClearProject", version = 1})
@@ -24,6 +34,8 @@ cadaver.execute({
     solidThreshold = 0.0
 })
 assert(cadaver.project.hasAsset({assetGuid = asset_guid}), "GenerateLandscape failed in Lua")
+local voxel_guid = find_voxel_guid()
+assert(voxel_guid ~= nil, "Voxel1Bit missing after GenerateLandscape in Lua")
 
 -- 3. Save Voxel asset using destination callback
 local saved_buf = nil
@@ -32,7 +44,7 @@ local function save_dest(buf)
 end
 
 local save_ok = cadaver.project.saveAsset({
-    assetGuid = asset_guid,
+    assetGuid = voxel_guid,
     destination = save_dest
 })
 assert(save_ok, "saveAsset with callback failed in Lua")
@@ -54,10 +66,12 @@ cadaver.execute({
     source = saved_buf
 })
 assert(cadaver.project.hasAsset({assetGuid = cb_asset_guid}), "LoadAsset with binary buffer failed in Lua")
+local cb_voxel_guid = find_voxel_guid()
+assert(cb_voxel_guid ~= nil, "Voxel1Bit missing after LoadAsset (buffer) in Lua")
 
 -- 6. Save SVO with filepath in destination
 local save_file_ok = cadaver.project.saveAsset({
-    assetGuid = cb_asset_guid,
+    assetGuid = cb_voxel_guid,
     destination = temp_out_path
 })
 assert(save_file_ok, "saveAsset with filepath failed in Lua")
@@ -76,6 +90,7 @@ cadaver.execute({
     source = cadaver.readFile(temp_out_path)
 })
 assert(cadaver.project.hasAsset({assetGuid = file_asset_guid}), "LoadAsset with file bytes failed in Lua")
+assert(find_voxel_guid() ~= nil, "Voxel1Bit missing after LoadAsset (file) in Lua")
 
 -- 8. Clean up
 os.remove(temp_out_path)

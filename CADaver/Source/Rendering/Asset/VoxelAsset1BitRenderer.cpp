@@ -8,8 +8,9 @@
 #include "CADaverClient/Workspace/Selection.h"
 #include "Core/Database/Project.h"
 #include "Core/Execution/ProjectReadView.h"
-#include "Geometry/Voxel/VoxelAsset1Bit.h"
+#include "Geometry/Voxel/Voxel1BitResource.h"
 #include "Geometry/Voxel/VoxelSubObjectSelection.h"
+#include "Region/BoxRegionAsset.h"
 #include "Rendering/Renderer.h"
 #include "Resources/Material/MaterialResource.h"
 #include "Vulcant/Toolkit/SceneData.h"
@@ -34,6 +35,18 @@ void VoxelAsset1BitRenderer::setAsset(const CADacomb::GUID& newAssetId)
     dirty                 = true;
 }
 
+void VoxelAsset1BitRenderer::setRegion(const CADacomb::GUID& newRegionId)
+{
+    if (regionId == newRegionId)
+    {
+        return;
+    }
+    regionId              = newRegionId;
+    lastRegionRevision    = 0;
+    lastTransformStateRev = std::numeric_limits<size_t>::max();
+    dirty                 = true;
+}
+
 void VoxelAsset1BitRenderer::updateSelectionRaycast(Renderer& renderer, const Selection& selection)
 {
     size_t currentSelectionRevision = selection.getRevision();
@@ -46,7 +59,7 @@ void VoxelAsset1BitRenderer::updateSelectionRaycast(Renderer& renderer, const Se
     lastSelectionRevision   = currentSelectionRevision;
     hasSelectionRaycastData = false;
 
-    const SelectionEntry* entry = selection.findEntry(assetId);
+    const SelectionEntry* entry = selection.findEntry(assetId, regionId);
     if (!entry)
     {
         return;
@@ -70,12 +83,12 @@ void VoxelAsset1BitRenderer::updateSelectionRaycast(Renderer& renderer, const Se
 
 void VoxelAsset1BitRenderer::render(Renderer& renderer, const ProjectReadView& readView, const Selection& selection, const Preferences& preferences, const Vulcant::Toolkit::SceneData& worldSceneData)
 {
-    if (assetId.isEmpty())
+    if (assetId.isEmpty() || regionId.isEmpty())
     {
         return;
     }
 
-    const bool lockedExclusive = readView.isLockedExclusive(assetId);
+    const bool lockedExclusive = readView.isLockedExclusive(assetId) || readView.isLockedExclusive(regionId);
 
     const SVOPreferences& svoPrefs = preferences.getSVOPreferences();
 
@@ -121,14 +134,16 @@ void VoxelAsset1BitRenderer::render(Renderer& renderer, const ProjectReadView& r
 
         if (!lockedExclusive)
         {
-            if (const auto* voxelAsset = dynamic_cast<const VoxelAsset1Bit*>(readView.tryGetAsset(assetId)))
+            const auto* voxelAsset = dynamic_cast<const Voxel1BitResource*>(readView.tryGetAsset(assetId));
+            const auto* boxRegion  = dynamic_cast<const BoxRegionAsset*>(readView.tryGetAsset(regionId));
+            if (voxelAsset && boxRegion)
             {
-                bool needsUpload    = dirty || voxelAsset->getRevision() != lastRevision || lastRebuildCounter != svoPrefs.getRebuildCounter();
+                bool needsUpload    = dirty || voxelAsset->getRevision() != lastRevision || boxRegion->getRevision() != lastRegionRevision || lastRebuildCounter != svoPrefs.getRebuildCounter();
                 bool needsTransform = currentTransformRev != lastTransformStateRev;
                 if (needsUpload || needsTransform)
                 {
-                    uploadedWorldTransform = voxelAsset->getWorldTransform();
-                    uploadedAABB           = voxelAsset->getAABB();
+                    uploadedWorldTransform = boxRegion->getWorldTransform();
+                    uploadedAABB           = boxRegion->getBounds();
                     lastTransformStateRev  = currentTransformRev;
                     hasUploadedSvo         = voxelAsset->hasSVO();
                     if (needsUpload)
@@ -139,6 +154,7 @@ void VoxelAsset1BitRenderer::render(Renderer& renderer, const ProjectReadView& r
                         }
                         dirty              = false;
                         lastRevision       = voxelAsset->getRevision();
+                        lastRegionRevision = boxRegion->getRevision();
                         lastRebuildCounter = svoPrefs.getRebuildCounter();
                     }
                 }
@@ -174,14 +190,16 @@ void VoxelAsset1BitRenderer::render(Renderer& renderer, const ProjectReadView& r
     {
         updateSelectionRaycast(renderer, selection);
 
-        if (const auto* voxelAsset = dynamic_cast<const VoxelAsset1Bit*>(readView.tryGetAsset(assetId)))
+        const auto* voxelAsset = dynamic_cast<const Voxel1BitResource*>(readView.tryGetAsset(assetId));
+        const auto* boxRegion  = dynamic_cast<const BoxRegionAsset*>(readView.tryGetAsset(regionId));
+        if (voxelAsset && boxRegion)
         {
-            bool needsUpload    = dirty || voxelAsset->getRevision() != lastRevision || lastRebuildCounter != svoPrefs.getRebuildCounter();
+            bool needsUpload    = dirty || voxelAsset->getRevision() != lastRevision || boxRegion->getRevision() != lastRegionRevision || lastRebuildCounter != svoPrefs.getRebuildCounter();
             bool needsTransform = currentTransformRev != lastTransformStateRev;
             if (needsUpload || needsTransform)
             {
-                uploadedWorldTransform = voxelAsset->getWorldTransform();
-                uploadedAABB           = voxelAsset->getAABB();
+                uploadedWorldTransform = boxRegion->getWorldTransform();
+                uploadedAABB           = boxRegion->getBounds();
                 lastTransformStateRev  = currentTransformRev;
                 hasUploadedSvo         = voxelAsset->hasSVO();
                 if (needsUpload)
@@ -192,6 +210,7 @@ void VoxelAsset1BitRenderer::render(Renderer& renderer, const ProjectReadView& r
                     }
                     dirty              = false;
                     lastRevision       = voxelAsset->getRevision();
+                    lastRegionRevision = boxRegion->getRevision();
                     lastRebuildCounter = svoPrefs.getRebuildCounter();
                 }
             }

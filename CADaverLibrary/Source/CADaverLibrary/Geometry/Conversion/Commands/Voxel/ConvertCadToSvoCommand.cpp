@@ -4,7 +4,8 @@
 #include "Core/Database/Database.h"
 #include "Geometry/Cad/CadAsset.h"
 #include "Geometry/Conversion/AssetConverter.h"
-#include "Geometry/Voxel/VoxelAsset1Bit.h"
+#include "Geometry/Voxel/Voxel1BitResource.h"
+#include "Region/BoxRegionAsset.h"
 #include <stdexcept>
 
 ConvertCadToSvoCommand::ConvertCadToSvoCommand() {}
@@ -77,23 +78,33 @@ void ConvertCadToSvoCommand::execute(Database& database)
 
     assetTransformation = baseAsset->getWorldTransform();
 
-    auto svoAsset = AssetConverter::cadToSvo(*cadAsset, precision, dimension);
-    if (!svoAsset || bar.isCanceled())
+    CADacomb::AABB3 outBounds;
+    auto            svoResource = AssetConverter::cadToSvo(*cadAsset, outBounds, precision, dimension);
+    if (!svoResource || bar.isCanceled())
     {
         throw std::runtime_error(std::string("ConversionFailed") + ": " + ("Failed to convert CAD asset to SVO"));
     }
 
     bar.addProgress(1);
 
-    svoAsset->setId(resultAssetGuid);
-    database.getProject().addAsset(svoAsset);
-    database.getProject().setAssetTransformation(svoAsset->getId(), assetTransformation);
-    createdAsset = svoAsset;
+    auto boxRegion = std::make_shared<BoxRegionAsset>();
+    boxRegion->setId(resultAssetGuid);
+    boxRegion->setName(svoResource->getName());
+    boxRegion->setBounds(outBounds);
+
+    Project& project = database.getProject();
+    project.addAsset(boxRegion);
+    project.addAsset(svoResource);
+    project.setAssetTransformation(boxRegion->getId(), assetTransformation);
+    project.linkResource(boxRegion->getId(), svoResource->getId(), "Volume");
+
+    createdRegion   = boxRegion;
+    createdResource = svoResource;
 
     if (deleteOrigin)
     {
         originAsset = baseAsset;
-        database.getProject().removeAsset(assetGuid);
+        project.removeAsset(assetGuid);
     }
 
     return;
@@ -101,14 +112,18 @@ void ConvertCadToSvoCommand::execute(Database& database)
 
 bool ConvertCadToSvoCommand::isUndoable() const
 {
-    return createdAsset != nullptr;
+    return createdRegion != nullptr && createdResource != nullptr;
 }
 
 void ConvertCadToSvoCommand::undo(Database& database)
 {
-    if (createdAsset)
+    if (createdResource)
     {
-        database.getProject().removeAsset(createdAsset->getId());
+        database.getProject().removeAsset(createdResource->getId());
+    }
+    if (createdRegion)
+    {
+        database.getProject().removeAsset(createdRegion->getId());
     }
     if (deleteOrigin && originAsset)
     {
@@ -123,10 +138,13 @@ void ConvertCadToSvoCommand::redo(Database& database)
     {
         database.getProject().removeAsset(originAsset->getId());
     }
-    if (createdAsset)
+    if (createdRegion && createdResource)
     {
-        database.getProject().addAsset(createdAsset);
-        database.getProject().setAssetTransformation(createdAsset->getId(), assetTransformation);
+        Project& project = database.getProject();
+        project.addAsset(createdRegion);
+        project.addAsset(createdResource);
+        project.setAssetTransformation(createdRegion->getId(), assetTransformation);
+        project.linkResource(createdRegion->getId(), createdResource->getId(), "Volume");
     }
 }
 
@@ -137,9 +155,13 @@ size_t ConvertCadToSvoCommand::getUndoSize() const
     {
         size += originAsset->getSizeInBytes();
     }
-    if (createdAsset)
+    if (createdRegion)
     {
-        size += createdAsset->getSizeInBytes();
+        size += createdRegion->getSizeInBytes();
+    }
+    if (createdResource)
+    {
+        size += createdResource->getSizeInBytes();
     }
     return size;
 }

@@ -2,7 +2,7 @@
 
 #include "Windows/ProjectExplorer/Cards/AssetCard.h"
 
-// Project explorer card for 8-bit indexed VoxelAsset8Bit.
+// Project explorer card for 8-bit indexed Voxel8BitResource.
 class VoxelAsset8BitCard final : public AssetCard
 {
   public:

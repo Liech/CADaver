@@ -1,11 +1,11 @@
 ﻿#include "Animation/Skinning/TriangulationSkinningResource.h"
-#include <cassert>
 #include "CADacomb/Geometry/Triangle/Triangulation.h"
+#include <cassert>
 
-#include "Geometry/Triangulation/TriangulationAsset.h"
 #include "Animation/SkeletonAsset.h"
-#include "Animation/Skinning/SkinningSourcePort.h"
 #include "Animation/SkeletonTargetPort.h"
+#include "Animation/Skinning/SkinningSourcePort.h"
+#include "Geometry/Triangulation/TriangulationAsset.h"
 #include <cassert>
 
 #include <cassert>
@@ -22,12 +22,13 @@ TriangulationSkinningResource::~TriangulationSkinningResource() {}
 
 std::string TriangulationSkinningResource::getType() const
 {
-    return "TriangulationSkinningResource";
+    return "TriangulationSkinning";
 }
 
 std::string TriangulationSkinningResource::getDescription() const
 {
-    return "Asset: TriangulationSkinningResource\nPurpose: Per-vertex skinning weights binding a Triangulation to a Skeleton. Links a TriangulationAsset and a SkeletonAsset and stores per-vertex joint weights so the mesh deforms with the skeleton.";
+    return "Asset: TriangulationSkinning\nPurpose: Per-vertex skinning weights binding a Triangulation to a Skeleton. Links a TriangulationAsset and a SkeletonAsset and stores per-vertex joint "
+           "weights so the mesh deforms with the skeleton.";
 }
 
 void TriangulationSkinningResource::syncPortMetrics()

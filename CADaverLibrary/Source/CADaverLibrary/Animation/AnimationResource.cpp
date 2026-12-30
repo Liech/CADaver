@@ -1,8 +1,8 @@
 ﻿#include "Animation/AnimationResource.h"
 #include <cassert>
 
-#include "CADacomb/Simulation/Animation/KeyframeAnimation/InterpolationMode.h"
 #include "Animation/AnimationSourcePort.h"
+#include "CADacomb/Simulation/Animation/KeyframeAnimation/InterpolationMode.h"
 #include <cassert>
 
 #include <cassert>
@@ -17,12 +17,12 @@ AnimationResource::~AnimationResource() {}
 
 std::string AnimationResource::getType() const
 {
-    return "AnimationResource";
+    return "Animation";
 }
 
 std::string AnimationResource::getDescription() const
 {
-    return "Asset: AnimationResource\nPurpose: Reusable keyframe animation clip. Provides a keyframe AnimationClip via an AnimationSourcePort that can be linked to a SkeletonAsset.";
+    return "Asset: Animation\nPurpose: Reusable keyframe animation clip. Provides a keyframe AnimationClip via an AnimationSourcePort that can be linked to a SkeletonAsset.";
 }
 
 size_t AnimationResource::getSizeInBytes() const

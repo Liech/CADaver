@@ -19,12 +19,12 @@ VectorGraphicsResource::~VectorGraphicsResource() {}
 
 std::string VectorGraphicsResource::getType() const
 {
-    return "VectorGraphicsResource";
+    return "VectorGraphics";
 }
 
 std::string VectorGraphicsResource::getDescription() const
 {
-    return "Asset: VectorGraphicsResource\nPurpose: 2D vector graphics document. Spatially independent resource placed in 2D via RectRegionAsset (PlanarSourcePort).";
+    return "Asset: VectorGraphics\nPurpose: 2D vector graphics document. Spatially independent resource placed in 2D via RectRegionAsset (PlanarSourcePort).";
 }
 
 const CADacomb::VectorGraphics::VectorGraphics& VectorGraphicsResource::getVectorGraphics() const
@@ -102,7 +102,7 @@ TEST_CASE("VectorGraphicsResource/PortsAndJsonRoundTrip")
 {
     VectorGraphicsResource original;
     original.setName("LogoSvg");
-    CHECK(original.getType() == "VectorGraphicsResource");
+    CHECK(original.getType() == "VectorGraphics");
 
     const std::vector<std::shared_ptr<CADacomb::SceneGraph::Port>>& ports = original.getPorts();
     REQUIRE(ports.size() == 1);

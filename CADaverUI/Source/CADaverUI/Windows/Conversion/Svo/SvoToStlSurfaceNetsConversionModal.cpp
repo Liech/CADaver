@@ -3,8 +3,8 @@
 #include "CADaverClient/Execution/Defer.h"
 #include "Core/Execution/GatedDatabase.h"
 #include "Core/Execution/ProjectReadView.h"
-#include "Geometry/Voxel/VoxelAsset1Bit.h"
-#include "Geometry/Voxel/VoxelAsset8Bit.h"
+#include "Geometry/Voxel/Voxel1BitResource.h"
+#include "Geometry/Voxel/Voxel8BitResource.h"
 #include "Windows/Windows.h"
 
 #include <imgui.h>
@@ -134,11 +134,11 @@ void SvoToStlSurfaceNetsConversionModal::updateMaxDepthFromSelectedAsset(bool re
     }
 
     uint32_t dim = 0;
-    if (const auto* v1 = dynamic_cast<const VoxelAsset1Bit*>(asset))
+    if (const auto* v1 = dynamic_cast<const Voxel1BitResource*>(asset))
     {
         dim = static_cast<uint32_t>(v1->getDimension());
     }
-    else if (const auto* v8 = dynamic_cast<const VoxelAsset8Bit*>(asset))
+    else if (const auto* v8 = dynamic_cast<const Voxel8BitResource*>(asset))
     {
         dim = static_cast<uint32_t>(v8->getDimension());
     }

@@ -7,8 +7,8 @@
 #include "Core/Execution/CommandFactory.h"
 #include "Geometry/Cad/CadAsset.h"
 #include "Geometry/Triangulation/TriangulationAsset.h"
-#include "Geometry/Voxel/VoxelAsset1Bit.h"
-#include "Geometry/Voxel/VoxelAsset8Bit.h"
+#include "Geometry/Voxel/Voxel1BitResource.h"
+#include "Geometry/Voxel/Voxel8BitResource.h"
 #include "Resources/TextNote/TextNoteAsset.h"
 #include "Workspace/Search/Concept/Concept.h"
 #include "Workspace/Search/Concept/ConceptFactory.h"
@@ -54,12 +54,12 @@ bool DocumentationLookup::lookup(const Project& project, const std::string& cate
                 std::string content =
                   "Asset Name: " + asset->getName() + "\nType: " + asset->getType() + "\nGUID: " + asset->getId().toString() + "\nRevision: " + std::to_string(asset->getRevision());
 
-                if (std::shared_ptr<const VoxelAsset1Bit> voxel1 = std::dynamic_pointer_cast<const VoxelAsset1Bit>(asset))
+                if (std::shared_ptr<const Voxel1BitResource> voxel1 = std::dynamic_pointer_cast<const Voxel1BitResource>(asset))
                 {
                     uint32_t dim = voxel1->getDimension();
                     content += "\nResolution: " + std::to_string(dim) + "x" + std::to_string(dim) + "x" + std::to_string(dim);
                 }
-                else if (std::shared_ptr<const VoxelAsset8Bit> voxel8 = std::dynamic_pointer_cast<const VoxelAsset8Bit>(asset))
+                else if (std::shared_ptr<const Voxel8BitResource> voxel8 = std::dynamic_pointer_cast<const Voxel8BitResource>(asset))
                 {
                     uint32_t dim = voxel8->getDimension();
                     content += "\nResolution: " + std::to_string(dim) + "x" + std::to_string(dim) + "x" + std::to_string(dim);

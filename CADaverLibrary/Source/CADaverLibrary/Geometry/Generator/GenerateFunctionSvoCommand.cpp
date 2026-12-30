@@ -3,7 +3,8 @@
 #include "CADacomb/Math/Formula/FormulaLuaEmitter.h"
 #include "Core/Database/Database.h"
 #include "Core/Utility/LuaSVOField.h"
-#include "Geometry/Voxel/VoxelAsset1Bit.h"
+#include "Geometry/Voxel/Voxel1BitResource.h"
+#include "Region/BoxRegionAsset.h"
 #include <stdexcept>
 
 GenerateFunctionSvoCommand::GenerateFunctionSvoCommand() {}
@@ -65,42 +66,57 @@ void GenerateFunctionSvoCommand::execute(Database& database)
         throw std::runtime_error(std::string("GenerationFailed") + ": " + (error.empty() ? "Failed to generate function SVO" : error));
     }
 
-    auto voxelAsset = std::make_shared<VoxelAsset1Bit>();
-    voxelAsset->setId(assetGuid);
-    voxelAsset->setName(assetName);
-    voxelAsset->setSVO(std::move(svo));
-    voxelAsset->setAABB(CADacomb::AABB3(glm::dvec3(0.0), glm::dvec3(static_cast<double>(dimension))));
+    auto boxRegion = std::make_shared<BoxRegionAsset>();
+    boxRegion->setId(assetGuid);
+    boxRegion->setName(assetName);
+    boxRegion->setBounds(CADacomb::AABB3(glm::dvec3(0.0), glm::dvec3(static_cast<double>(dimension))));
 
-    database.getProject().addAsset(voxelAsset);
-    createdAsset = voxelAsset;
+    auto voxelResource = std::make_shared<Voxel1BitResource>();
+    voxelResource->setName(assetName);
+    voxelResource->setSVO(std::move(svo));
+
+    Project& project = database.getProject();
+    project.addAsset(boxRegion);
+    project.addAsset(voxelResource);
+    project.linkResource(boxRegion->getId(), voxelResource->getId(), "Volume");
+
+    createdRegion   = boxRegion;
+    createdResource = voxelResource;
 
     return;
 }
 
 bool GenerateFunctionSvoCommand::isUndoable() const
 {
-    return createdAsset != nullptr;
+    return createdRegion != nullptr && createdResource != nullptr;
 }
 
 void GenerateFunctionSvoCommand::undo(Database& database)
 {
-    if (createdAsset)
+    if (createdResource)
     {
-        database.getProject().removeAsset(createdAsset->getId());
+        database.getProject().removeAsset(createdResource->getId());
+    }
+    if (createdRegion)
+    {
+        database.getProject().removeAsset(createdRegion->getId());
     }
 }
 
 void GenerateFunctionSvoCommand::redo(Database& database)
 {
-    if (createdAsset)
+    if (createdRegion && createdResource)
     {
-        database.getProject().addAsset(createdAsset);
+        Project& project = database.getProject();
+        project.addAsset(createdRegion);
+        project.addAsset(createdResource);
+        project.linkResource(createdRegion->getId(), createdResource->getId(), "Volume");
     }
 }
 
 size_t GenerateFunctionSvoCommand::getUndoSize() const
 {
-    return sizeof(GenerateFunctionSvoCommand) + (createdAsset ? createdAsset->getSizeInBytes() : 0);
+    return sizeof(GenerateFunctionSvoCommand) + (createdRegion ? createdRegion->getSizeInBytes() : 0) + (createdResource ? createdResource->getSizeInBytes() : 0);
 }
 
 #ifdef ISTESTPROJECT

@@ -2,7 +2,7 @@
 
 #include "UI/ContextMenu/AssetContextMenu.h"
 
-// Context menu for 8-bit VoxelAsset8Bit viewport interactions.
+// Context menu for 8-bit Voxel8BitResource viewport interactions.
 class VoxelAsset8BitContextMenu final : public AssetContextMenu
 {
   public:

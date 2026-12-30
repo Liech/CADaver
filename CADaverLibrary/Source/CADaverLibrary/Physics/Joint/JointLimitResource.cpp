@@ -25,12 +25,12 @@ JointLimitResource::~JointLimitResource() {}
 
 std::string JointLimitResource::getType() const
 {
-    return "JointLimitResource";
+    return "JointLimit";
 }
 
 std::string JointLimitResource::getDescription() const
 {
-    return "Asset: JointLimitResource\nPurpose: Joint axis limits. Defines per-axis HardLimit, SoftLimit and friction for the linked JointAsset.";
+    return "Asset: JointLimit\nPurpose: Joint axis limits. Defines per-axis HardLimit, SoftLimit and friction for the linked JointAsset.";
 }
 
 size_t JointLimitResource::getSizeInBytes() const

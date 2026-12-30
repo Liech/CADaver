@@ -28,14 +28,14 @@ std::unique_ptr<AssetSaver> AssetSaverFactory::create(const std::string& assetTy
 
 void AssetSaverFactory::registerSavers()
 {
-    creators["Cad"]                    = []() { return std::make_unique<CadAssetSaver>(); };
-    creators["Sdf"]                    = []() { return std::make_unique<SdfAssetSaver>(); };
-    creators["TextureResource"]        = []() { return std::make_unique<TextureAssetSaver>(); };
-    creators["Triangulation"]          = []() { return std::make_unique<TriangulationAssetSaver>(); };
-    creators["VectorGraphicsResource"] = []() { return std::make_unique<VectorGraphicsAssetSaver>(); };
-    creators["Vox"]                    = []() { return std::make_unique<VoxAssetSaver>(); };
-    creators["Voxel1Bit"]              = []() { return std::make_unique<VoxelAssetSaver>(); };
-    creators["Voxel8Bit"]              = []() { return std::make_unique<VoxelAssetSaver>(); };
+    creators["Cad"]            = []() { return std::make_unique<CadAssetSaver>(); };
+    creators["Sdf"]            = []() { return std::make_unique<SdfAssetSaver>(); };
+    creators["Texture"]        = []() { return std::make_unique<TextureAssetSaver>(); };
+    creators["Triangulation"]  = []() { return std::make_unique<TriangulationAssetSaver>(); };
+    creators["VectorGraphics"] = []() { return std::make_unique<VectorGraphicsAssetSaver>(); };
+    creators["Vox"]            = []() { return std::make_unique<VoxAssetSaver>(); };
+    creators["Voxel1Bit"]      = []() { return std::make_unique<VoxelAssetSaver>(); };
+    creators["Voxel8Bit"]      = []() { return std::make_unique<VoxelAssetSaver>(); };
 }
 
 #ifdef ISTESTPROJECT
@@ -46,9 +46,9 @@ TEST_CASE("AssetSaverFactory/CreateSavers")
     AssetSaverFactory factory;
     CHECK(factory.create("Cad") != nullptr);
     CHECK(factory.create("Sdf") != nullptr);
-    CHECK(factory.create("TextureResource") != nullptr);
+    CHECK(factory.create("Texture") != nullptr);
     CHECK(factory.create("Triangulation") != nullptr);
-    CHECK(factory.create("VectorGraphicsResource") != nullptr);
+    CHECK(factory.create("VectorGraphics") != nullptr);
     CHECK(factory.create("Voxel1Bit") != nullptr);
     CHECK(factory.create("Voxel8Bit") != nullptr);
     CHECK(factory.create("Vox") != nullptr);

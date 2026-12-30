@@ -44,12 +44,12 @@ SoftBodyResource::~SoftBodyResource() {}
 
 std::string SoftBodyResource::getType() const
 {
-    return "SoftBodyResource";
+    return "SoftBody";
 }
 
 std::string SoftBodyResource::getDescription() const
 {
-    return "Asset: SoftBodyResource\nPurpose: Soft body physics properties. Provides soft body properties 1:1 to a linked TriangulationAsset via a SoftBodySourcePort.";
+    return "Asset: SoftBody\nPurpose: Soft body physics properties. Provides soft body properties 1:1 to a linked TriangulationAsset via a SoftBodySourcePort.";
 }
 
 void SoftBodyResource::initializePorts()
@@ -286,7 +286,7 @@ TEST_CASE("SoftBodyResource/PortsAndJsonRoundTrip")
 {
     SoftBodyResource original(CADacomb::Physics::SoftBodyMode::Balloon, 2.5, 1500.0, 0.002, 0.003, 0.004, 7, 0.3, 0.5, 0.2, 16);
     original.setName("BalloonSoftBody");
-    CHECK(original.getType() == "SoftBodyResource");
+    CHECK(original.getType() == "SoftBody");
 
     const std::vector<std::shared_ptr<CADacomb::SceneGraph::Port>>& ports = original.getPorts();
     REQUIRE(ports.size() == 1);

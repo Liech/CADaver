@@ -2,7 +2,7 @@
 
 #include "Core/Execution/GatedDatabase.h"
 #include "Core/Execution/ProjectReadView.h"
-#include "Geometry/Voxel/VoxelAsset1Bit.h"
+#include "Geometry/Voxel/Voxel1BitResource.h"
 #include "Windows/Conversion/Svo/SvoToStlConversionModal.h"
 #include "Windows/Conversion/Svo/SvoToStlMarchingCubesConversionModal.h"
 #include "Windows/Conversion/Svo/SvoToStlSurfaceNetsConversionModal.h"
@@ -89,7 +89,7 @@ std::string VoxelAsset1BitCard::getIcon() const
 
 void VoxelAsset1BitCard::renderCustomBody(const ProjectReadView& readView)
 {
-    const auto* voxel = dynamic_cast<const VoxelAsset1Bit*>(readView.tryGetAsset(getId()));
+    const auto* voxel = dynamic_cast<const Voxel1BitResource*>(readView.tryGetAsset(getId()));
     if (!voxel)
     {
         return;

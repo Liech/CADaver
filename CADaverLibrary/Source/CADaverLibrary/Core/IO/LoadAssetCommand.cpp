@@ -8,6 +8,9 @@
 #include "Core/IO/AssetLoader.h"
 #include "Core/IO/AssetLoaderFactory.h"
 #include "Geometry/Triangulation/Attributes/UVResource.h"
+#include "Geometry/Voxel/Voxel1BitResource.h"
+#include "Geometry/Voxel/Voxel8BitResource.h"
+#include "Region/BoxRegionAsset.h"
 #include "Region/Rect/RectRegionAsset.h"
 #include "Resources/ColorTable/ColorTableResource.h"
 #include "Resources/Texture/TextureResource.h"
@@ -130,6 +133,8 @@ void LoadAssetCommand::linkBundle(Database& database) const
     bool                                primaryIsRectRegion = std::dynamic_pointer_cast<RectRegionAsset>(primary) != nullptr;
     std::shared_ptr<Asset>              skinningAsset;
     std::shared_ptr<Asset>              skeletonAsset;
+    std::shared_ptr<Asset>              voxel8BitAsset;
+    std::shared_ptr<Asset>              colorTableAsset;
     std::vector<std::shared_ptr<Asset>> animationAssets;
 
     for (size_t i = 1; i < createdAssets.size(); i++)
@@ -142,6 +147,15 @@ void LoadAssetCommand::linkBundle(Database& database) const
         else if (std::dynamic_pointer_cast<VectorGraphicsResource>(asset))
         {
             project.linkResource(primary->getId(), asset->getId(), "Planar");
+        }
+        else if (std::dynamic_pointer_cast<Voxel1BitResource>(asset))
+        {
+            project.linkResource(primary->getId(), asset->getId(), "Volume");
+        }
+        else if (std::dynamic_pointer_cast<Voxel8BitResource>(asset))
+        {
+            project.linkResource(primary->getId(), asset->getId(), "Volume");
+            voxel8BitAsset = asset;
         }
         else if (std::dynamic_pointer_cast<UVResource>(asset))
         {
@@ -158,12 +172,18 @@ void LoadAssetCommand::linkBundle(Database& database) const
         }
         else if (std::dynamic_pointer_cast<ColorTableResource>(asset))
         {
-            project.linkResource(primary->getId(), asset->getId(), "ColorTable");
+            colorTableAsset = asset;
         }
         else if (std::dynamic_pointer_cast<AnimationResource>(asset))
         {
             animationAssets.push_back(asset);
         }
+    }
+
+    if (colorTableAsset)
+    {
+        CADacomb::GUID colorTableHostId = voxel8BitAsset ? voxel8BitAsset->getId() : primary->getId();
+        project.linkResource(colorTableHostId, colorTableAsset->getId(), "ColorTable");
     }
 
     if (skinningAsset && skeletonAsset)

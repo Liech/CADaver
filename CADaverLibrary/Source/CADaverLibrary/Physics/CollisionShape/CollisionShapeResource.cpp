@@ -16,12 +16,12 @@ CollisionShapeResource::~CollisionShapeResource() {}
 
 std::string CollisionShapeResource::getType() const
 {
-    return "CollisionShapeResource";
+    return "CollisionShape";
 }
 
 std::string CollisionShapeResource::getDescription() const
 {
-    return "Asset: CollisionShapeResource\nPurpose: Linkable physics resource defining per-shape surface friction and restitution for collision geometry.";
+    return "Asset: CollisionShape\nPurpose: Linkable physics resource defining per-shape surface friction and restitution for collision geometry.";
 }
 
 size_t CollisionShapeResource::getSizeInBytes() const
@@ -97,7 +97,7 @@ TEST_CASE("CollisionShapeResource/JsonRoundTrip")
     original.setFriction(0.85);
     original.setRestitution(0.45);
 
-    CHECK(original.getType() == "CollisionShapeResource");
+    CHECK(original.getType() == "CollisionShape");
     CHECK(original.getPorts().size() == 1);
     CHECK(original.getFriction() == Catch::Approx(0.85));
     CHECK(original.getRestitution() == Catch::Approx(0.45));

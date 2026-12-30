@@ -810,11 +810,11 @@ TEST_CASE("GatedDatabase/ExecuteAsyncSaveVoxPreservesLinkedColorTable")
     REQUIRE_FALSE(inputBytes.empty());
 
     GatedDatabase gatedDatabase;
-    std::string   voxelGuid = CADacomb::GUID::random().toString();
+    std::string   regionGuid = CADacomb::GUID::random().toString();
     REQUIRE_NOTHROW(gatedDatabase.execute({
       {      "type", "LoadAsset" },
       {   "version",           1 },
-      { "assetGuid",   voxelGuid },
+      { "assetGuid",  regionGuid },
       {      "name", "TestColor" },
       { "assetType",       "Vox" },
       {    "source",  inputBytes }
@@ -822,9 +822,12 @@ TEST_CASE("GatedDatabase/ExecuteAsyncSaveVoxPreservesLinkedColorTable")
 
     std::filesystem::path tempPath = std::filesystem::temp_directory_path() / "gated_db_vox_palette_test.vox";
     {
-        std::unique_ptr<ProjectReadView> view = gatedDatabase.getReadView();
-        std::string                      error;
-        REQUIRE(AssetExporter::save(view->getProject(), view->getCurrentTime(), CADacomb::GUID(voxelGuid), Polyglot::Node(tempPath.string()), error));
+        std::unique_ptr<ProjectReadView> view       = gatedDatabase.getReadView();
+        std::shared_ptr<const Asset>     voxelAsset = view->getProject().getLinkedAsset(CADacomb::GUID(regionGuid), "Volume");
+        REQUIRE(voxelAsset != nullptr);
+        CHECK(voxelAsset->getType() == "Voxel8Bit");
+        std::string error;
+        REQUIRE(AssetExporter::save(view->getProject(), view->getCurrentTime(), voxelAsset->getId(), Polyglot::Node(tempPath.string()), error));
     }
     REQUIRE(std::filesystem::exists(tempPath));
 

@@ -2,7 +2,7 @@
 
 #include "Core/Execution/GatedDatabase.h"
 #include "Core/Execution/ProjectReadView.h"
-#include "Geometry/Voxel/VoxelAsset8Bit.h"
+#include "Geometry/Voxel/Voxel8BitResource.h"
 #include "Windows/SaveAssetWindow.h"
 #include "Windows/Windows.h"
 
@@ -58,7 +58,7 @@ std::string VoxelAsset8BitCard::getIcon() const
 
 void VoxelAsset8BitCard::renderCustomBody(const ProjectReadView& readView)
 {
-    const auto* voxel = dynamic_cast<const VoxelAsset8Bit*>(readView.tryGetAsset(getId()));
+    const auto* voxel = dynamic_cast<const Voxel8BitResource*>(readView.tryGetAsset(getId()));
     if (!voxel)
     {
         return;

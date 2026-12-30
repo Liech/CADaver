@@ -1,10 +1,10 @@
 ﻿#include "Geometry/Triangulation/Attributes/UVResource.h"
-#include <cassert>
 #include "CADacomb/Geometry/Triangle/Triangulation.h"
 #include "CADacomb/Scene/SceneGraph/PortConnection.h"
+#include <cassert>
 
-#include "Geometry/Triangulation/TriangulationAsset.h"
 #include "Geometry/Triangulation/Attributes/UVSourcePort.h"
+#include "Geometry/Triangulation/TriangulationAsset.h"
 #include <cassert>
 
 #include <cassert>
@@ -20,12 +20,12 @@ UVResource::~UVResource() {}
 
 std::string UVResource::getType() const
 {
-    return "UVResource";
+    return "UV";
 }
 
 std::string UVResource::getDescription() const
 {
-    return "Asset: UVResource\nPurpose: Per-face-corner UV coordinates. Provides texture coordinates for a matching TriangulationAsset via a UVSourcePort.";
+    return "Asset: UV\nPurpose: Per-face-corner UV coordinates. Provides texture coordinates for a matching TriangulationAsset via a UVSourcePort.";
 }
 
 void UVResource::syncPortMetrics()

@@ -18,12 +18,12 @@ ColorTableResource::~ColorTableResource() {}
 
 std::string ColorTableResource::getType() const
 {
-    return "ColorTableResource";
+    return "ColorTable";
 }
 
 std::string ColorTableResource::getDescription() const
 {
-    return "Asset: ColorTableResource\nPurpose: Color table for multi-colored volumes. Stores a color table mapping indices to colors, used e.g. by 8-bit voxel assets.";
+    return "Asset: ColorTable\nPurpose: Color table for multi-colored volumes. Stores a color table mapping indices to colors, used e.g. by 8-bit voxel assets.";
 }
 
 size_t ColorTableResource::getSizeInBytes() const
@@ -88,7 +88,7 @@ TEST_CASE("ColorTableResource/JsonRoundTrip")
     original.setColorTable(CADacomb::Interpolation::ColorTable(
       { CADacomb::Interpolation::Color(0.0f, 0.0f, 0.0f, 0.0f), CADacomb::Interpolation::Color(1.0f, 0.25f, 0.5f, 1.0f), CADacomb::Interpolation::Color::fromHex("#33AAFF") }));
 
-    CHECK(original.getType() == "ColorTableResource");
+    CHECK(original.getType() == "ColorTable");
     CHECK(original.getPorts().size() == 1);
     CHECK(original.getColorTable().getSize() == 3);
     CHECK(original.getSizeInBytes() > sizeof(ColorTableResource));

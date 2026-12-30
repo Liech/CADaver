@@ -5,7 +5,8 @@
 #include "Geometry/Conversion/AssetConverter.h"
 #include "Geometry/Sdf/CurveSdfAsset.h"
 #include "Geometry/Sdf/SdfAsset.h"
-#include "Geometry/Voxel/VoxelAsset1Bit.h"
+#include "Geometry/Voxel/Voxel1BitResource.h"
+#include "Region/BoxRegionAsset.h"
 #include <stdexcept>
 
 ConvertSdfToSvoCommand::ConvertSdfToSvoCommand() {}
@@ -99,23 +100,33 @@ void ConvertSdfToSvoCommand::execute(Database& database)
     SdfAsset evalAsset;
     evalAsset.setName(baseAsset->getName());
     evalAsset.setSdf(sdfAsset ? sdfAsset->resolveSdf(database.getProject(), database.getCurrentTime()) : curveSdfAsset->resolveSdf(database.getProject(), database.getCurrentTime()));
-    auto svoAsset = AssetConverter::sdfToSvo(evalAsset, dimension);
-    if (!svoAsset || bar.isCanceled())
+    CADacomb::AABB3 outBounds;
+    auto            svoResource = AssetConverter::sdfToSvo(evalAsset, outBounds, dimension);
+    if (!svoResource || bar.isCanceled())
     {
         throw std::runtime_error(std::string("ConversionFailed") + ": " + ("Failed to convert SDF asset to SVO"));
     }
 
     bar.addProgress(1);
 
-    svoAsset->setId(resultAssetGuid);
-    database.getProject().addAsset(svoAsset);
-    database.getProject().setAssetTransformation(svoAsset->getId(), assetTransformation);
-    createdAsset = svoAsset;
+    auto boxRegion = std::make_shared<BoxRegionAsset>();
+    boxRegion->setId(resultAssetGuid);
+    boxRegion->setName(svoResource->getName());
+    boxRegion->setBounds(outBounds);
+
+    Project& project = database.getProject();
+    project.addAsset(boxRegion);
+    project.addAsset(svoResource);
+    project.setAssetTransformation(boxRegion->getId(), assetTransformation);
+    project.linkResource(boxRegion->getId(), svoResource->getId(), "Volume");
+
+    createdRegion   = boxRegion;
+    createdResource = svoResource;
 
     if (deleteOrigin)
     {
         originAsset = baseAsset;
-        database.getProject().removeAsset(assetGuid);
+        project.removeAsset(assetGuid);
     }
 
     return;
@@ -123,14 +134,18 @@ void ConvertSdfToSvoCommand::execute(Database& database)
 
 bool ConvertSdfToSvoCommand::isUndoable() const
 {
-    return createdAsset != nullptr;
+    return createdRegion != nullptr && createdResource != nullptr;
 }
 
 void ConvertSdfToSvoCommand::undo(Database& database)
 {
-    if (createdAsset)
+    if (createdResource)
     {
-        database.getProject().removeAsset(createdAsset->getId());
+        database.getProject().removeAsset(createdResource->getId());
+    }
+    if (createdRegion)
+    {
+        database.getProject().removeAsset(createdRegion->getId());
     }
     if (originAsset)
     {
@@ -141,10 +156,13 @@ void ConvertSdfToSvoCommand::undo(Database& database)
 
 void ConvertSdfToSvoCommand::redo(Database& database)
 {
-    if (createdAsset)
+    if (createdRegion && createdResource)
     {
-        database.getProject().addAsset(createdAsset);
-        database.getProject().setAssetTransformation(createdAsset->getId(), assetTransformation);
+        Project& project = database.getProject();
+        project.addAsset(createdRegion);
+        project.addAsset(createdResource);
+        project.setAssetTransformation(createdRegion->getId(), assetTransformation);
+        project.linkResource(createdRegion->getId(), createdResource->getId(), "Volume");
     }
     if (originAsset)
     {
@@ -154,7 +172,8 @@ void ConvertSdfToSvoCommand::redo(Database& database)
 
 size_t ConvertSdfToSvoCommand::getUndoSize() const
 {
-    return sizeof(ConvertSdfToSvoCommand) + (createdAsset ? createdAsset->getSizeInBytes() : 0) + (originAsset ? originAsset->getSizeInBytes() : 0);
+    return sizeof(ConvertSdfToSvoCommand) + (createdRegion ? createdRegion->getSizeInBytes() : 0) + (createdResource ? createdResource->getSizeInBytes() : 0) +
+           (originAsset ? originAsset->getSizeInBytes() : 0);
 }
 
 #ifdef ISTESTPROJECT
@@ -179,12 +198,17 @@ TEST_CASE("ConvertSdfToSvoCommand/ConvertAndUndoRedo")
     });
     REQUIRE_NOTHROW(cmd.execute(database));
     REQUIRE(database.getProject().hasAsset(svoGuid));
-    CHECK(database.getProject().getAsset(svoGuid)->getType() == "Voxel1Bit");
+    CHECK(database.getProject().getAsset(svoGuid)->getType() == "BoxRegion");
+    auto linkedVoxel = database.getProject().getLinkedAsset(svoGuid, "Volume");
+    REQUIRE(linkedVoxel != nullptr);
+    CHECK(linkedVoxel->getType() == "Voxel1Bit");
 
     cmd.undo(database);
     CHECK_FALSE(database.getProject().hasAsset(svoGuid));
+    CHECK_FALSE(database.getProject().hasAsset(linkedVoxel->getId()));
 
     cmd.redo(database);
     CHECK(database.getProject().hasAsset(svoGuid));
+    CHECK(database.getProject().getLinkedAsset(svoGuid, "Volume") != nullptr);
 }
 #endif

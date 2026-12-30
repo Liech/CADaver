@@ -24,12 +24,12 @@ JointMotorResource::~JointMotorResource() {}
 
 std::string JointMotorResource::getType() const
 {
-    return "JointMotorResource";
+    return "JointMotor";
 }
 
 std::string JointMotorResource::getDescription() const
 {
-    return "Asset: JointMotorResource\nPurpose: Joint axis motor. Defines a per-axis actuator motor (target and drive parameters) for the linked JointAsset.";
+    return "Asset: JointMotor\nPurpose: Joint axis motor. Defines a per-axis actuator motor (target and drive parameters) for the linked JointAsset.";
 }
 
 size_t JointMotorResource::getSizeInBytes() const

@@ -1,6 +1,5 @@
 ﻿#pragma once
 
-#include "CADacomb/Core/Util/AABB3.h"
 #include "CADacomb/Geometry/Volume/SVO/SVO.h"
 #include "Core/Database/Asset.h"
 
@@ -8,12 +7,12 @@
 #include <memory>
 #include <string>
 
-// Headless data asset representing 1-bit binary volumetric voxel geometry (SVO<bool>).
-class VoxelAsset1Bit final : public Asset
+// Link-only resource representing 8-bit indexed volumetric voxel geometry (SVO<uint8_t>).
+class Voxel8BitResource final : public Asset
 {
   public:
-    VoxelAsset1Bit();
-    virtual ~VoxelAsset1Bit();
+    Voxel8BitResource();
+    virtual ~Voxel8BitResource();
 
     std::string getType() const override;
     std::string getDescription() const override;
@@ -21,12 +20,9 @@ class VoxelAsset1Bit final : public Asset
     uint32_t getDimension() const;
     bool     hasSVO() const;
 
-    const CADacomb::SVO<bool>& getSVO() const;
-    CADacomb::SVO<bool>&       getSVO();
-    void                       setSVO(std::unique_ptr<CADacomb::SVO<bool>> newSvo);
-
-    const CADacomb::AABB3& getAABB() const;
-    void                   setAABB(const CADacomb::AABB3& newAABB);
+    const CADacomb::SVO<uint8_t>& getSVO() const;
+    CADacomb::SVO<uint8_t>&       getSVO();
+    void                          setSVO(std::unique_ptr<CADacomb::SVO<uint8_t>> newSvo);
 
     size_t getSizeInBytes() const override;
 
@@ -35,6 +31,5 @@ class VoxelAsset1Bit final : public Asset
     Polyglot::Node toAPI() const override;
 
   private:
-    std::unique_ptr<CADacomb::SVO<bool>> svo;
-    CADacomb::AABB3                      aabb;
+    std::unique_ptr<CADacomb::SVO<uint8_t>> svo;
 };

@@ -31,7 +31,8 @@ class GenerateFunctionSvoCommand final : public Command
 
   private:
     CADacomb::GUID         assetGuid;
-    std::shared_ptr<Asset> createdAsset;
+    std::shared_ptr<Asset> createdRegion;
+    std::shared_ptr<Asset> createdResource;
     CADacomb::Formula      formula;
     std::string            assetName = "FunctionSVO";
     uint32_t               dimension = 64;

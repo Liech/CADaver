@@ -17,8 +17,8 @@
 #include "Geometry/Cad/CadAsset.h"
 #include "Geometry/Sdf/SdfAsset.h"
 #include "Geometry/Triangulation/TriangulationAsset.h"
-#include "Geometry/Voxel/VoxelAsset1Bit.h"
-#include "Geometry/Voxel/VoxelAsset8Bit.h"
+#include "Geometry/Voxel/Voxel1BitResource.h"
+#include "Geometry/Voxel/Voxel8BitResource.h"
 
 #include <algorithm>
 #include <cmath>
@@ -34,7 +34,7 @@ AssetConverter::AssetConverter() {}
 
 AssetConverter::~AssetConverter() {}
 
-std::shared_ptr<VoxelAsset1Bit> AssetConverter::sdfToSvo(const SdfAsset& asset, uint32_t dimension)
+std::shared_ptr<Voxel1BitResource> AssetConverter::sdfToSvo(const SdfAsset& asset, CADacomb::AABB3& outBounds, uint32_t dimension)
 {
     std::string error;
     auto        converter = CADacomb::SdfToSVOConverter::create();
@@ -51,10 +51,10 @@ std::shared_ptr<VoxelAsset1Bit> AssetConverter::sdfToSvo(const SdfAsset& asset, 
         baseName = asset.getName();
     }
 
-    auto resultAsset = std::make_shared<VoxelAsset1Bit>();
+    outBounds        = asset.getAABB();
+    auto resultAsset = std::make_shared<Voxel1BitResource>();
     resultAsset->setName(baseName + ".cadacombsvo");
     resultAsset->setSVO(std::move(svo));
-    resultAsset->setAABB(asset.getAABB());
     return resultAsset;
 }
 
@@ -118,7 +118,7 @@ std::shared_ptr<TriangulationAsset> AssetConverter::cadToStl(const CadAsset& ass
     return resultAsset;
 }
 
-std::shared_ptr<VoxelAsset1Bit> AssetConverter::cadToSvo(const CadAsset& asset, double precision, uint32_t dimension)
+std::shared_ptr<Voxel1BitResource> AssetConverter::cadToSvo(const CadAsset& asset, CADacomb::AABB3& outBounds, double precision, uint32_t dimension)
 {
     auto stlAsset = cadToStl(asset, precision);
     if (!stlAsset)
@@ -126,10 +126,10 @@ std::shared_ptr<VoxelAsset1Bit> AssetConverter::cadToSvo(const CadAsset& asset, 
         return nullptr;
     }
 
-    return stlToSvo(*stlAsset, dimension);
+    return stlToSvo(*stlAsset, outBounds, dimension);
 }
 
-std::shared_ptr<VoxelAsset1Bit> AssetConverter::stlToSvo(const TriangulationAsset& asset, uint32_t dimension)
+std::shared_ptr<Voxel1BitResource> AssetConverter::stlToSvo(const TriangulationAsset& asset, CADacomb::AABB3& outBounds, uint32_t dimension)
 {
     CADacomb::ProgressBar bar(1, "Converting STL to SVO");
 
@@ -160,7 +160,7 @@ std::shared_ptr<VoxelAsset1Bit> AssetConverter::stlToSvo(const TriangulationAsse
 
     bar.addProgress(1);
 
-    CADacomb::AABB3 bounds(start, end);
+    outBounds = CADacomb::AABB3(start, end);
 
     std::filesystem::path p(asset.getName());
     std::string           baseName = p.stem().string();
@@ -170,14 +170,13 @@ std::shared_ptr<VoxelAsset1Bit> AssetConverter::stlToSvo(const TriangulationAsse
     }
     std::string newName = baseName + ".cadacombsvo";
 
-    auto resultAsset = std::make_shared<VoxelAsset1Bit>();
+    auto resultAsset = std::make_shared<Voxel1BitResource>();
     resultAsset->setName(newName);
     resultAsset->setSVO(std::move(svo));
-    resultAsset->setAABB(bounds);
     return resultAsset;
 }
 
-std::shared_ptr<TriangulationAsset> AssetConverter::svoToStlBlocky(const VoxelAsset1Bit& asset, int targetDepth)
+std::shared_ptr<TriangulationAsset> AssetConverter::svoToStlBlocky(const Voxel1BitResource& asset, const CADacomb::AABB3& aabb, int targetDepth)
 {
     CADacomb::ProgressBar bar(1, "Extracting blocky mesh from SVO");
 
@@ -188,10 +187,9 @@ std::shared_ptr<TriangulationAsset> AssetConverter::svoToStlBlocky(const VoxelAs
     }
 
     CADacomb::SVOBlockyOptions options;
-    const auto&                aabb = asset.getAABB();
-    options.origin                  = aabb.getMin();
-    options.size                    = aabb.getSize();
-    options.targetDepth             = targetDepth;
+    options.origin      = aabb.getMin();
+    options.size        = aabb.getSize();
+    options.targetDepth = targetDepth;
 
     std::unique_ptr<CADacomb::Triangulation> triangulation = CADacomb::SVOBlockyTriangulation::triangulate(asset.getSVO(), options);
     if (!triangulation || bar.isCanceled())
@@ -215,7 +213,7 @@ std::shared_ptr<TriangulationAsset> AssetConverter::svoToStlBlocky(const VoxelAs
     return resultAsset;
 }
 
-std::shared_ptr<TriangulationAsset> AssetConverter::svoToStlSurfaceNets(const VoxelAsset1Bit& asset, int targetDepth)
+std::shared_ptr<TriangulationAsset> AssetConverter::svoToStlSurfaceNets(const Voxel1BitResource& asset, const CADacomb::AABB3& aabb, int targetDepth)
 {
     CADacomb::ProgressBar bar(2, "Extracting SurfaceNets mesh from SVO");
 
@@ -263,7 +261,6 @@ std::shared_ptr<TriangulationAsset> AssetConverter::svoToStlSurfaceNets(const Vo
         }
     }
 
-    const auto&  aabb      = asset.getAABB();
     glm::dvec3   voxelSize = aabb.getSize() / static_cast<double>(gridDim);
     glm::dvec3   padOrigin = aabb.getMin() - 0.5 * voxelSize;
     glm::u64vec3 padRes(padDim, padDim, padDim);
@@ -289,7 +286,7 @@ std::shared_ptr<TriangulationAsset> AssetConverter::svoToStlSurfaceNets(const Vo
     return resultAsset;
 }
 
-std::shared_ptr<TriangulationAsset> AssetConverter::svoToStlMarchingCubes(const VoxelAsset1Bit& asset, int targetDepth)
+std::shared_ptr<TriangulationAsset> AssetConverter::svoToStlMarchingCubes(const Voxel1BitResource& asset, const CADacomb::AABB3& aabb, int targetDepth)
 {
     CADacomb::ProgressBar bar(2, "Extracting Marching Cubes mesh from SVO");
 
@@ -337,7 +334,6 @@ std::shared_ptr<TriangulationAsset> AssetConverter::svoToStlMarchingCubes(const 
         }
     }
 
-    const auto&             aabb      = asset.getAABB();
     glm::dvec3              voxelSize = aabb.getSize() / static_cast<double>(gridDim);
     glm::dvec3              padOrigin = aabb.getMin() - 0.5 * voxelSize;
     glm::u64vec3            padRes(padDim, padDim, padDim);
@@ -386,7 +382,7 @@ std::shared_ptr<TriangulationAsset> AssetConverter::svoToStlMarchingCubes(const 
     return resultAsset;
 }
 
-std::shared_ptr<VoxelAsset8Bit> AssetConverter::voxel1BitTo8Bit(const VoxelAsset1Bit& asset, uint8_t fillIndex)
+std::shared_ptr<Voxel8BitResource> AssetConverter::voxel1BitTo8Bit(const Voxel1BitResource& asset, uint8_t fillIndex)
 {
     CADacomb::ProgressBar bar(1, "Converting 1-Bit Voxel to 8-Bit Voxel");
     if (!asset.hasSVO() || asset.getDimension() == 0 || bar.isCanceled())
@@ -430,14 +426,13 @@ std::shared_ptr<VoxelAsset8Bit> AssetConverter::voxel1BitTo8Bit(const VoxelAsset
         baseName = asset.getName();
     }
 
-    auto resultAsset = std::make_shared<VoxelAsset8Bit>();
+    auto resultAsset = std::make_shared<Voxel8BitResource>();
     resultAsset->setName(baseName + "_8bit");
     resultAsset->setSVO(std::move(targetSvo));
-    resultAsset->setAABB(asset.getAABB());
     return resultAsset;
 }
 
-std::shared_ptr<VoxelAsset1Bit> AssetConverter::voxel8BitTo1Bit(const VoxelAsset8Bit& asset)
+std::shared_ptr<Voxel1BitResource> AssetConverter::voxel8BitTo1Bit(const Voxel8BitResource& asset)
 {
     CADacomb::ProgressBar bar(1, "Converting 8-Bit Voxel to 1-Bit Voxel");
     if (!asset.hasSVO() || asset.getDimension() == 0 || bar.isCanceled())
@@ -480,10 +475,9 @@ std::shared_ptr<VoxelAsset1Bit> AssetConverter::voxel8BitTo1Bit(const VoxelAsset
         baseName = asset.getName();
     }
 
-    auto resultAsset = std::make_shared<VoxelAsset1Bit>();
+    auto resultAsset = std::make_shared<Voxel1BitResource>();
     resultAsset->setName(baseName + "_1bit");
     resultAsset->setSVO(std::move(targetSvo));
-    resultAsset->setAABB(asset.getAABB());
     return resultAsset;
 }
 

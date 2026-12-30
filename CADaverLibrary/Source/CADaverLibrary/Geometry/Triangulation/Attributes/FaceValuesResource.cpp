@@ -1,10 +1,10 @@
 ﻿#include "Geometry/Triangulation/Attributes/FaceValuesResource.h"
-#include <cassert>
 #include "CADacomb/Geometry/Triangle/Triangulation.h"
 #include "CADacomb/Scene/SceneGraph/PortConnection.h"
+#include <cassert>
 
-#include "Geometry/Triangulation/TriangulationAsset.h"
 #include "Geometry/Triangulation/Attributes/FaceValuesSourcePort.h"
+#include "Geometry/Triangulation/TriangulationAsset.h"
 #include <cassert>
 
 #include <cassert>
@@ -22,12 +22,12 @@ FaceValuesResource::~FaceValuesResource() {}
 
 std::string FaceValuesResource::getType() const
 {
-    return "FaceValuesResource";
+    return "FaceValues";
 }
 
 std::string FaceValuesResource::getDescription() const
 {
-    return "Asset: FaceValuesResource\nPurpose: Per-face values with color mapping. Assigns indexed JSON values to the faces of a triangulation and maps them to colors using a Lua color mapping script.";
+    return "Asset: FaceValues\nPurpose: Per-face values with color mapping. Assigns indexed JSON values to the faces of a triangulation and maps them to colors using a Lua color mapping script.";
 }
 
 void FaceValuesResource::syncPortMetrics()

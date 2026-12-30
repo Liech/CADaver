@@ -21,9 +21,8 @@ namespace Vulcant::Toolkit
 }
 
 class Renderer;
-class VoxelAsset1Bit;
 
-// Renders 1-bit binary VoxelAsset1Bit instances using GPU SVO raycasting.
+// Renders 1-bit binary Voxel1BitResource instances using GPU SVO raycasting within a host BoxRegionAsset.
 class VoxelAsset1BitRenderer final : public AssetRenderer
 {
   public:
@@ -31,6 +30,7 @@ class VoxelAsset1BitRenderer final : public AssetRenderer
     virtual ~VoxelAsset1BitRenderer();
 
     virtual void setAsset(const CADacomb::GUID& assetId) override;
+    virtual void setRegion(const CADacomb::GUID& regionId) override;
     virtual void render(Renderer& renderer, const ProjectReadView& readView, const Selection& selection, const Preferences& preferences, const Vulcant::Toolkit::SceneData& sceneData) override;
     virtual void renderSelectionMask(Renderer& renderer, Vulcant::VulcantImage& maskImage, const Vulcant::Toolkit::SceneData& sceneData) override;
 
@@ -38,6 +38,7 @@ class VoxelAsset1BitRenderer final : public AssetRenderer
     void updateSelectionRaycast(Renderer& renderer, const Selection& selection);
 
     CADacomb::GUID                                             assetId;
+    CADacomb::GUID                                             regionId;
     CADacomb::AABB3                                            uploadedAABB;
     glm::dmat4                                                 uploadedWorldTransform = glm::dmat4(1.0);
     size_t                                                     lastTransformStateRev  = std::numeric_limits<size_t>::max();
@@ -49,6 +50,7 @@ class VoxelAsset1BitRenderer final : public AssetRenderer
 
     int    lastRenderMode          = -1;
     size_t lastRevision            = 0;
+    size_t lastRegionRevision      = 0;
     size_t lastRebuildCounter      = 0;
     size_t lastSelectionRevision   = std::numeric_limits<size_t>::max();
     bool   hasSelectionRaycastData = false;

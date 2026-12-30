@@ -9,6 +9,9 @@
 #include "Geometry/Sdf/SdfAsset.h"
 #include "Geometry/Sdf/SdfAssetSaver.h"
 #include "Geometry/Voxel/VoxAssetSaver.h"
+#include "Geometry/Voxel/VoxelAssetSaver.h"
+#include "Region/BoxRegionAsset.h"
+#include "Region/RegionContentResolver.h"
 #include "Resources/ColorTable/ColorTableResource.h"
 #include "Resources/Texture/TextureResource.h"
 
@@ -68,6 +71,28 @@ bool AssetExporter::save(const Project& project, double currentTime, const CADac
             }
             return true;
         }
+    }
+
+    if (assetToSave->getType() == "Voxel1Bit" || assetToSave->getType() == "Voxel8Bit")
+    {
+        std::shared_ptr<const BoxRegionAsset> hostBox;
+        std::vector<CADacomb::GUID>           hostIds = RegionContentResolver::getHostRegionIds(project, assetGuid);
+        for (const CADacomb::GUID& hostId : hostIds)
+        {
+            if (auto box = std::dynamic_pointer_cast<const BoxRegionAsset>(project.getAsset(hostId)))
+            {
+                hostBox = box;
+                break;
+            }
+        }
+
+        bool saved = hostBox ? VoxelAssetSaver(hostBox->getBounds()).save(*assetToSave, destination) : VoxelAssetSaver().save(*assetToSave, destination);
+        if (!saved)
+        {
+            outError = "Failed to save SVO asset: " + baseAsset->getName();
+            return false;
+        }
+        return true;
     }
 
     AssetSaverFactory           factory;

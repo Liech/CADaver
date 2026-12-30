@@ -32,7 +32,7 @@ std::vector<uint32_t> TexturedSurfaceModule::getFragmentSpirv() const
 
 bool TexturedSurfaceModule::isCompatible(const std::string& resourceType) const
 {
-    return resourceType == "TextureResource";
+    return resourceType == "Texture";
 }
 
 bool TexturedSurfaceModule::consumeResourcesChanged()

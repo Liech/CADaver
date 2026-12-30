@@ -33,7 +33,8 @@ class ConvertStlToSvoCommand final : public Command
     CADacomb::GUID         assetGuid;
     CADacomb::GUID         resultAssetGuid;
     std::shared_ptr<Asset> originAsset;
-    std::shared_ptr<Asset> createdAsset;
+    std::shared_ptr<Asset> createdRegion;
+    std::shared_ptr<Asset> createdResource;
     glm::dmat4             assetTransformation{ 1.0 };
     uint32_t               dimension    = 64;
     bool                   deleteOrigin = false;

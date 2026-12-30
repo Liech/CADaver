@@ -37,7 +37,7 @@ void AssetContextMenuFactory::registerMenus()
     registerMenu("Joint", []() { return std::make_unique<JointAssetContextMenu>(); });
     registerMenu("Sdf", []() { return std::make_unique<SdfAssetContextMenu>(); });
     registerMenu("Triangulation", []() { return std::make_unique<TriangulationAssetContextMenu>(); });
-    registerMenu("VectorGraphicsResource", []() { return std::make_unique<VectorGraphicsAssetContextMenu>(); });
+    registerMenu("VectorGraphics", []() { return std::make_unique<VectorGraphicsAssetContextMenu>(); });
     registerMenu("Voxel1Bit", []() { return std::make_unique<VoxelAsset1BitContextMenu>(); });
     registerMenu("Voxel8Bit", []() { return std::make_unique<VoxelAsset8BitContextMenu>(); });
 }

@@ -3,7 +3,7 @@
 #include "CADacomb/Core/Util/ProgressBar.h"
 #include "CADacomb/Geometry/Volume/VoxIO.h"
 #include "Core/Utility/IOValueGrabber.h"
-#include "Geometry/Voxel/VoxelAsset8Bit.h"
+#include "Geometry/Voxel/Voxel8BitResource.h"
 
 #include <cstdint>
 #include <vector>
@@ -25,7 +25,7 @@ bool VoxAssetSaver::save(const Asset& asset, const Polyglot::Node& destination) 
         return false;
     }
 
-    const auto* voxelAsset = dynamic_cast<const VoxelAsset8Bit*>(&asset);
+    const auto* voxelAsset = dynamic_cast<const Voxel8BitResource*>(&asset);
     if (!voxelAsset || !voxelAsset->hasSVO())
     {
         return false;
@@ -57,6 +57,7 @@ bool VoxAssetSaver::save(const Asset& asset, const Polyglot::Node& destination) 
 #ifdef ISTESTPROJECT
 #include "CADacomb/Geometry/Volume/MergeStrategy/MostPrevalentExceptMergeStrategy.h"
 #include "Geometry/Voxel/VoxAssetLoader.h"
+#include "Region/BoxRegionAsset.h"
 #include "Resources/ColorTable/ColorTableResource.h"
 
 #include <catch2/catch_approx.hpp>
@@ -64,8 +65,8 @@ bool VoxAssetSaver::save(const Asset& asset, const Polyglot::Node& destination) 
 
 TEST_CASE("VoxAssetSaver/RoundTripsVoxelAndColorTable")
 {
-    VoxelAsset8Bit asset;
-    auto           svo = std::make_unique<CADacomb::SVO<uint8_t>>(4u, static_cast<uint8_t>(0), CADacomb::MostPrevalentExceptMergeStrategy<uint8_t, 0>::instance());
+    Voxel8BitResource asset;
+    auto              svo = std::make_unique<CADacomb::SVO<uint8_t>>(4u, static_cast<uint8_t>(0), CADacomb::MostPrevalentExceptMergeStrategy<uint8_t, 0>::instance());
     svo->setVoxel(glm::ivec3(0, 0, 0), static_cast<uint8_t>(1));
     svo->setVoxel(glm::ivec3(1, 2, 1), static_cast<uint8_t>(2));
     asset.setSVO(std::move(svo));
@@ -87,10 +88,12 @@ TEST_CASE("VoxAssetSaver/RoundTripsVoxelAndColorTable")
 
     VoxAssetLoader loader;
     auto           bundle = loader.loadBundle("SavedVox", Polyglot::Node(savedBytes));
-    REQUIRE(bundle.size() == 2);
+    REQUIRE(bundle.size() == 3);
 
-    auto loadedVoxel = std::dynamic_pointer_cast<VoxelAsset8Bit>(bundle[0]);
-    auto loadedTable = std::dynamic_pointer_cast<ColorTableResource>(bundle[1]);
+    auto loadedBox   = std::dynamic_pointer_cast<BoxRegionAsset>(bundle[0]);
+    auto loadedVoxel = std::dynamic_pointer_cast<Voxel8BitResource>(bundle[1]);
+    auto loadedTable = std::dynamic_pointer_cast<ColorTableResource>(bundle[2]);
+    REQUIRE(loadedBox != nullptr);
     REQUIRE(loadedVoxel != nullptr);
     REQUIRE(loadedTable != nullptr);
     CHECK(loadedVoxel->getSVO().getVoxel(glm::ivec3(0, 0, 0)) == 1u);

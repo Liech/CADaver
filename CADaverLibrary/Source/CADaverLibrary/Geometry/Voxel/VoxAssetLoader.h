@@ -6,7 +6,7 @@
 #include <string>
 #include <vector>
 
-// Loads MagicaVoxel (.vox) files into a VoxelAsset (UInt8 SVO) bundled with its ColorTableResource.
+// Loads MagicaVoxel (.vox) files into a BoxRegionAsset bundled with Voxel8BitResource and optional ColorTableResource.
 class VoxAssetLoader final : public AssetLoader
 {
   public:

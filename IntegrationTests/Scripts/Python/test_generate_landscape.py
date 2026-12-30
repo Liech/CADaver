@@ -22,9 +22,11 @@ cadaver["execute"]({
     "solidThreshold": 0.0
 })
 
-assert cadaver["project"]["getAssetCount"]() >= 1, f"Expected at least 1 asset, got: {cadaver['project']['getAssetCount']()}"
+assert cadaver["project"]["getAssetCount"]() >= 2, f"Expected at least 2 assets, got: {cadaver['project']['getAssetCount']()}"
 assert any(a["getName"]() == "IntegrationLandscape" for a in cadaver["project"]["getAssets"]()), "Expected IntegrationLandscape in assets"
 
 asset = cadaver["project"]["getAsset"]({"assetGuid": guid})
+assert asset["getType"]() == "BoxRegion", f"Expected BoxRegion, got: {asset['getType']()}"
 assert asset["getName"]() == "IntegrationLandscape", f"Name mismatch: {asset['getName']()}"
-assert len(asset["getAABB"]()["min"]) == 3, f"Expected 3D min vector: {asset['getAABB']()}"
+assert len(asset["getBounds"]()["min"]) == 3, f"Expected 3D min vector: {asset['getBounds']()}"
+assert any(a["getType"]() == "Voxel1Bit" for a in cadaver["project"]["getAssets"]()), "Expected Voxel1Bit in assets"

@@ -234,13 +234,14 @@ bool StepTimeCommand::hasLinkedSoftBody(const Project& project, const CADacomb::
 #include "Core/Execution/GatedDatabase.h"
 #include "Core/Utility/MatrixJson.h"
 #include "Geometry/Cad/CadAsset.h"
-#include "Geometry/Voxel/VoxelAsset1Bit.h"
+#include "Geometry/Voxel/Voxel1BitResource.h"
 #include "Physics/CollisionShape/CollisionShapeResource.h"
 #include "Physics/Joint/Commands/CreateJointCommand.h"
 #include "Physics/Joint/JointAsset.h"
 #include "Physics/RigidBody/CreateRigidBodyCommand.h"
 #include "Physics/RigidBody/RigidBodyAsset.h"
 #include "Physics/SoftBody/CreateSoftBodyCommand.h"
+#include "Region/BoxRegionAsset.h"
 
 #include <catch2/catch_approx.hpp>
 #include <catch2/catch_test_macros.hpp>
@@ -305,19 +306,21 @@ TEST_CASE("StepTimeCommand/VoxelAssetSVORigidBodyAndDynamicChange")
     auto     shapeRes = std::make_shared<CollisionShapeResource>();
     db.getProject().addAsset(shapeRes);
 
-    auto wrapRigidBody = [&](const std::shared_ptr<Asset>& geomAsset, bool isStatic, const glm::dmat4& worldTf) -> std::shared_ptr<RigidBodyAsset>
+    auto wrapVoxelRigidBody =
+      [&](const std::shared_ptr<BoxRegionAsset>& box, const std::shared_ptr<Voxel1BitResource>& voxel, bool isStatic, const glm::dmat4& worldTf) -> std::shared_ptr<RigidBodyAsset>
     {
         auto rb = std::make_shared<RigidBodyAsset>(isStatic);
         db.getProject().addAsset(rb);
         db.getProject().setAssetTransformation(rb->getId(), worldTf);
-        REQUIRE(db.getProject().linkResource(geomAsset->getId(), shapeRes->getId(), "CollisionShape"));
-        graph->disconnect(graph->getParentAttachment(geomAsset->getId()).lock()->getId());
+        REQUIRE(db.getProject().linkResource(box->getId(), voxel->getId(), "Volume"));
+        REQUIRE(db.getProject().linkResource(voxel->getId(), shapeRes->getId(), "CollisionShape"));
+        graph->disconnect(graph->getParentAttachment(box->getId()).lock()->getId());
         CADacomb::SceneGraph::PortConnection attach;
         attach.setMode(CADacomb::SceneGraph::ConnectionMode::Attach);
         attach.setParentNodeId(rb->getId());
         attach.setParentPortId(rb->getPorts()[1]->getId());
-        attach.setChildNodeId(geomAsset->getId());
-        attach.setChildPortId(geomAsset->getPorts()[0]->getId());
+        attach.setChildNodeId(box->getId());
+        attach.setChildPortId(box->getPorts()[0]->getId());
         REQUIRE(graph->connect(attach));
         return rb;
     };
@@ -330,20 +333,26 @@ TEST_CASE("StepTimeCommand/VoxelAssetSVORigidBodyAndDynamicChange")
             floorSvo->setVoxel(glm::ivec3(x, 7, z), true);
         }
     }
-    auto floorAsset = std::make_shared<VoxelAsset1Bit>();
+    auto floorBox = std::make_shared<BoxRegionAsset>();
+    floorBox->setName("VoxelFloorBox");
+    floorBox->setBounds(CADacomb::AABB3(glm::dvec3(-8.0, -8.0, -8.0), glm::dvec3(8.0, 8.0, 8.0)));
+    db.getProject().addAsset(floorBox);
+    auto floorAsset = std::make_shared<Voxel1BitResource>();
     floorAsset->setName("VoxelFloor");
     floorAsset->setSVO(std::move(floorSvo));
-    floorAsset->setAABB(CADacomb::AABB3(glm::dvec3(-8.0, -8.0, -8.0), glm::dvec3(8.0, 8.0, 8.0)));
     db.getProject().addAsset(floorAsset);
-    wrapRigidBody(floorAsset, true, glm::dmat4(1.0));
+    wrapVoxelRigidBody(floorBox, floorAsset, true, glm::dmat4(1.0));
 
-    auto blockSvo   = std::make_unique<CADacomb::SVO<bool>>(4, true);
-    auto blockAsset = std::make_shared<VoxelAsset1Bit>();
+    auto blockSvo = std::make_unique<CADacomb::SVO<bool>>(4, true);
+    auto blockBox = std::make_shared<BoxRegionAsset>();
+    blockBox->setName("VoxelBlockBox");
+    blockBox->setBounds(CADacomb::AABB3(glm::dvec3(-0.5, -0.5, -0.5), glm::dvec3(0.5, 0.5, 0.5)));
+    db.getProject().addAsset(blockBox);
+    auto blockAsset = std::make_shared<Voxel1BitResource>();
     blockAsset->setName("VoxelBlock");
     blockAsset->setSVO(std::move(blockSvo));
-    blockAsset->setAABB(CADacomb::AABB3(glm::dvec3(-0.5, -0.5, -0.5), glm::dvec3(0.5, 0.5, 0.5)));
     db.getProject().addAsset(blockAsset);
-    wrapRigidBody(blockAsset, false, glm::translate(glm::dmat4(1.0), glm::dvec3(0.0, 2.0, 0.0)));
+    wrapVoxelRigidBody(blockBox, blockAsset, false, glm::translate(glm::dmat4(1.0), glm::dvec3(0.0, 2.0, 0.0)));
 
     CADacomb::GUID sessionGuid = CADacomb::GUID::random();
 
@@ -356,7 +365,7 @@ TEST_CASE("StepTimeCommand/VoxelAssetSVORigidBodyAndDynamicChange")
     });
     step1.execute(db);
 
-    double restingY = blockAsset->getWorldTransform()[3].y;
+    double restingY = blockBox->getWorldTransform()[3].y;
     CHECK(restingY < 1.5);
     CHECK(restingY > -0.2);
 
@@ -367,7 +376,7 @@ TEST_CASE("StepTimeCommand/VoxelAssetSVORigidBodyAndDynamicChange")
             floorAsset->getSVO().setVoxel(glm::ivec3(x, 7, z), false);
         }
     }
-    floorAsset->setAABB(floorAsset->getAABB());
+    floorBox->setBounds(floorBox->getBounds());
 
     StepTimeCommand step2;
     step2.setInput({
@@ -378,7 +387,7 @@ TEST_CASE("StepTimeCommand/VoxelAssetSVORigidBodyAndDynamicChange")
     });
     step2.execute(db);
 
-    CHECK(blockAsset->getWorldTransform()[3].y < -2.0);
+    CHECK(blockBox->getWorldTransform()[3].y < -2.0);
 }
 
 TEST_CASE("StepTimeCommand/SteppedMultiLeafSVOTerrainCollision")
@@ -388,19 +397,21 @@ TEST_CASE("StepTimeCommand/SteppedMultiLeafSVOTerrainCollision")
     auto     shapeRes = std::make_shared<CollisionShapeResource>();
     db.getProject().addAsset(shapeRes);
 
-    auto wrapRigidBody = [&](const std::shared_ptr<Asset>& geomAsset, bool isStatic, const glm::dmat4& worldTf) -> std::shared_ptr<RigidBodyAsset>
+    auto wrapVoxelRigidBody =
+      [&](const std::shared_ptr<BoxRegionAsset>& box, const std::shared_ptr<Voxel1BitResource>& voxel, bool isStatic, const glm::dmat4& worldTf) -> std::shared_ptr<RigidBodyAsset>
     {
         auto rb = std::make_shared<RigidBodyAsset>(isStatic);
         db.getProject().addAsset(rb);
         db.getProject().setAssetTransformation(rb->getId(), worldTf);
-        REQUIRE(db.getProject().linkResource(geomAsset->getId(), shapeRes->getId(), "CollisionShape"));
-        graph->disconnect(graph->getParentAttachment(geomAsset->getId()).lock()->getId());
+        REQUIRE(db.getProject().linkResource(box->getId(), voxel->getId(), "Volume"));
+        REQUIRE(db.getProject().linkResource(voxel->getId(), shapeRes->getId(), "CollisionShape"));
+        graph->disconnect(graph->getParentAttachment(box->getId()).lock()->getId());
         CADacomb::SceneGraph::PortConnection attach;
         attach.setMode(CADacomb::SceneGraph::ConnectionMode::Attach);
         attach.setParentNodeId(rb->getId());
         attach.setParentPortId(rb->getPorts()[1]->getId());
-        attach.setChildNodeId(geomAsset->getId());
-        attach.setChildPortId(geomAsset->getPorts()[0]->getId());
+        attach.setChildNodeId(box->getId());
+        attach.setChildPortId(box->getPorts()[0]->getId());
         REQUIRE(graph->connect(attach));
         return rb;
     };
@@ -417,12 +428,15 @@ TEST_CASE("StepTimeCommand/SteppedMultiLeafSVOTerrainCollision")
             }
         }
     }
-    auto terrainAsset = std::make_shared<VoxelAsset1Bit>();
+    auto terrainBox = std::make_shared<BoxRegionAsset>();
+    terrainBox->setName("SteppedTerrainBox");
+    terrainBox->setBounds(CADacomb::AABB3(glm::dvec3(-16.0, -16.0, -16.0), glm::dvec3(16.0, 16.0, 16.0)));
+    db.getProject().addAsset(terrainBox);
+    auto terrainAsset = std::make_shared<Voxel1BitResource>();
     terrainAsset->setName("SteppedTerrain");
     terrainAsset->setSVO(std::move(terrainSvo));
-    terrainAsset->setAABB(CADacomb::AABB3(glm::dvec3(-16.0, -16.0, -16.0), glm::dvec3(16.0, 16.0, 16.0)));
     db.getProject().addAsset(terrainAsset);
-    wrapRigidBody(terrainAsset, true, glm::dmat4(1.0));
+    wrapVoxelRigidBody(terrainBox, terrainAsset, true, glm::dmat4(1.0));
 
     auto fallingSvo = std::make_unique<CADacomb::SVO<bool>>(8, false);
     for (int x = 1; x < 7; x++)
@@ -438,12 +452,15 @@ TEST_CASE("StepTimeCommand/SteppedMultiLeafSVOTerrainCollision")
             }
         }
     }
-    auto fallingAsset = std::make_shared<VoxelAsset1Bit>();
+    auto fallingBox = std::make_shared<BoxRegionAsset>();
+    fallingBox->setName("MultiLeafFallingBox");
+    fallingBox->setBounds(CADacomb::AABB3(glm::dvec3(-2.0, -2.0, -2.0), glm::dvec3(2.0, 2.0, 2.0)));
+    db.getProject().addAsset(fallingBox);
+    auto fallingAsset = std::make_shared<Voxel1BitResource>();
     fallingAsset->setName("MultiLeafFalling");
     fallingAsset->setSVO(std::move(fallingSvo));
-    fallingAsset->setAABB(CADacomb::AABB3(glm::dvec3(-2.0, -2.0, -2.0), glm::dvec3(2.0, 2.0, 2.0)));
     db.getProject().addAsset(fallingAsset);
-    wrapRigidBody(fallingAsset, false, glm::translate(glm::dmat4(1.0), glm::dvec3(0.0, 2.0, 0.0)));
+    wrapVoxelRigidBody(fallingBox, fallingAsset, false, glm::translate(glm::dmat4(1.0), glm::dvec3(0.0, 2.0, 0.0)));
 
     StepTimeCommand stepCmd;
     stepCmd.setInput({
@@ -453,8 +470,8 @@ TEST_CASE("StepTimeCommand/SteppedMultiLeafSVOTerrainCollision")
       { "mergeGuid",         "" }
     });
     REQUIRE_NOTHROW(stepCmd.execute(db));
-    CHECK(fallingAsset->getWorldTransform()[3].y < 2.0);
-    CHECK(fallingAsset->getWorldTransform()[3].y > -6.0);
+    CHECK(fallingBox->getWorldTransform()[3].y < 2.0);
+    CHECK(fallingBox->getWorldTransform()[3].y > -6.0);
 }
 
 TEST_CASE("StepTimeCommand/SoftBodyDeformationUndoRedoAndMerge")

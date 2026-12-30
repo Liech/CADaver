@@ -30,7 +30,8 @@ class ConvertSdfToSvoCommand final : public Command
     virtual size_t getUndoSize() const override;
 
   private:
-    std::shared_ptr<Asset> createdAsset;
+    std::shared_ptr<Asset> createdRegion;
+    std::shared_ptr<Asset> createdResource;
     std::shared_ptr<Asset> originAsset;
     CADacomb::GUID         assetGuid;
     CADacomb::GUID         resultAssetGuid;

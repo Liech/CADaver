@@ -1,12 +1,14 @@
 ﻿#include "Geometry/Voxel/VoxelAssetRayPicker.h"
 
-#include "Geometry/Voxel/VoxelAsset1Bit.h"
 #include "CADacomb/Core/Util/Ray.h"
-#include "Workspace/Selection/Picking/PickResult.h"
-#include "Geometry/Voxel/VoxelAsset8Bit.h"
-#include "Workspace/Selection/AnyTrueMergeStrategy.h"
+#include "Core/Database/Project.h"
+#include "Geometry/Voxel/Voxel1BitResource.h"
+#include "Geometry/Voxel/Voxel8BitResource.h"
 #include "Geometry/Voxel/VoxelSubObjectSelection.h"
+#include "Region/BoxRegionAsset.h"
+#include "Workspace/Selection/AnyTrueMergeStrategy.h"
 #include "Workspace/Selection/Picking/AssetPicker.h"
+#include "Workspace/Selection/Picking/PickResult.h"
 #include "Workspace/Selection/Picking/SelectionFrustum.h"
 #include "Workspace/Selection/Picking/SelectionVisibilityBuffer.h"
 
@@ -22,26 +24,50 @@ VoxelAssetRayPicker::VoxelAssetRayPicker() {}
 
 VoxelAssetRayPicker::~VoxelAssetRayPicker() {}
 
-CADacomb::AABB3 VoxelAssetRayPicker::getAABB(const Asset& asset) const
+void VoxelAssetRayPicker::setProject(const Project* newProject)
 {
-    if (const auto* voxel1 = dynamic_cast<const VoxelAsset1Bit*>(&asset))
+    project = newProject;
+}
+
+void VoxelAssetRayPicker::setRegion(const CADacomb::GUID& newRegionId)
+{
+    regionId = newRegionId;
+}
+
+bool VoxelAssetRayPicker::tryGetRegionBounds(CADacomb::AABB3& outBounds) const
+{
+    if (!project || regionId.isEmpty())
     {
-        return voxel1->getAABB();
+        return false;
     }
-    if (const auto* voxel8 = dynamic_cast<const VoxelAsset8Bit*>(&asset))
+
+    auto box = std::dynamic_pointer_cast<const BoxRegionAsset>(project->getAsset(regionId));
+    if (!box)
     {
-        return voxel8->getAABB();
+        return false;
+    }
+
+    outBounds = box->getBounds();
+    return true;
+}
+
+CADacomb::AABB3 VoxelAssetRayPicker::getAABB(const Asset&) const
+{
+    CADacomb::AABB3 bounds;
+    if (tryGetRegionBounds(bounds))
+    {
+        return bounds;
     }
     return CADacomb::AABB3();
 }
 
 uint32_t VoxelAssetRayPicker::getVoxelDimension(const Asset& asset)
 {
-    if (const auto* voxel1 = dynamic_cast<const VoxelAsset1Bit*>(&asset))
+    if (const auto* voxel1 = dynamic_cast<const Voxel1BitResource*>(&asset))
     {
         return voxel1->getDimension();
     }
-    if (const auto* voxel8 = dynamic_cast<const VoxelAsset8Bit*>(&asset))
+    if (const auto* voxel8 = dynamic_cast<const Voxel8BitResource*>(&asset))
     {
         return voxel8->getDimension();
     }
@@ -181,23 +207,29 @@ bool VoxelAssetRayPicker::pickClosestVoxelFromSVO(const CADacomb::Ray& ray, cons
     return true;
 }
 
-bool VoxelAssetRayPicker::pickClosestVoxel(const CADacomb::Ray& ray, const Asset& asset, double& outDistance, glm::ivec3& outVoxelCoord)
+bool VoxelAssetRayPicker::pickClosestVoxel(const CADacomb::Ray& ray, const Asset& asset, double& outDistance, glm::ivec3& outVoxelCoord) const
 {
-    if (const auto* voxel8 = dynamic_cast<const VoxelAsset8Bit*>(&asset))
+    CADacomb::AABB3 bounds;
+    if (!tryGetRegionBounds(bounds))
+    {
+        return false;
+    }
+
+    if (const auto* voxel8 = dynamic_cast<const Voxel8BitResource*>(&asset))
     {
         if (!voxel8->hasSVO())
         {
             return false;
         }
-        return pickClosestVoxelFromSVO(ray, voxel8->getSVO(), voxel8->getAABB(), outDistance, outVoxelCoord);
+        return pickClosestVoxelFromSVO(ray, voxel8->getSVO(), bounds, outDistance, outVoxelCoord);
     }
-    if (const auto* voxel1 = dynamic_cast<const VoxelAsset1Bit*>(&asset))
+    if (const auto* voxel1 = dynamic_cast<const Voxel1BitResource*>(&asset))
     {
         if (!voxel1->hasSVO())
         {
             return false;
         }
-        return pickClosestVoxelFromSVO(ray, voxel1->getSVO(), voxel1->getAABB(), outDistance, outVoxelCoord);
+        return pickClosestVoxelFromSVO(ray, voxel1->getSVO(), bounds, outDistance, outVoxelCoord);
     }
     return false;
 }
@@ -479,7 +511,7 @@ std::shared_ptr<SubObjectSelection> VoxelAssetRayPicker::pickFrustum(const Selec
     dstNodes.push_back(CADacomb::SVONode<bool>{ 0xFFFFFFFF, false });
     std::vector<uint32_t> freeBlocks;
 
-    if (const auto* voxel8 = dynamic_cast<const VoxelAsset8Bit*>(&asset))
+    if (const auto* voxel8 = dynamic_cast<const Voxel8BitResource*>(&asset))
     {
         const auto& raw = voxel8->getSVO().getRaw();
         if (raw.empty())
@@ -488,7 +520,7 @@ std::shared_ptr<SubObjectSelection> VoxelAssetRayPicker::pickFrustum(const Selec
         }
         buildFrustumNode(localFrustum, aabb.getMin(), voxelScale, raw, 0, glm::ivec3(0), dimension, containment, dstNodes, freeBlocks, 0);
     }
-    else if (const auto* voxel1 = dynamic_cast<const VoxelAsset1Bit*>(&asset))
+    else if (const auto* voxel1 = dynamic_cast<const Voxel1BitResource*>(&asset))
     {
         const auto& raw = voxel1->getSVO().getRaw();
         if (raw.empty())
@@ -649,15 +681,23 @@ std::shared_ptr<SubObjectSelection> VoxelAssetRayPicker::buildVisibleSelection(c
 
 TEST_CASE("VoxelAssetRayPicker/HitsSolidVoxelNotEmptyAABB")
 {
-    VoxelAsset1Bit asset;
-    auto           svo = std::make_unique<CADacomb::SVO<bool>>(8, false);
+    Project project;
+    auto    box = std::make_shared<BoxRegionAsset>();
+    box->setBounds(CADacomb::AABB3(glm::dvec3(0.0), glm::dvec3(8.0)));
+    project.addAsset(box);
+
+    auto asset = std::make_shared<Voxel1BitResource>();
+    auto svo   = std::make_unique<CADacomb::SVO<bool>>(8, false);
     svo->setVoxel(glm::ivec3(6, 4, 4), true);
-    asset.setSVO(std::move(svo));
-    asset.setAABB(CADacomb::AABB3(glm::dvec3(0.0), glm::dvec3(8.0)));
+    asset->setSVO(std::move(svo));
+    project.addAsset(asset);
+    REQUIRE(project.linkResource(box->getId(), asset->getId(), "Volume"));
 
     VoxelAssetRayPicker picker;
+    picker.setProject(&project);
+    picker.setRegion(box->getId());
 
-    PickResult hit = picker.pick(CADacomb::Ray(glm::dvec3(-2.0, 4.5, 4.5), glm::dvec3(1.0, 0.0, 0.0)), asset);
+    PickResult hit = picker.pick(CADacomb::Ray(glm::dvec3(-2.0, 4.5, 4.5), glm::dvec3(1.0, 0.0, 0.0)), *asset);
     REQUIRE(hit.isHit());
     CHECK(hit.getDistance() == Catch::Approx(8.0).margin(1e-6));
     CHECK(hit.getHitPoint().x == Catch::Approx(6.0).margin(1e-6));
@@ -667,26 +707,34 @@ TEST_CASE("VoxelAssetRayPicker/HitsSolidVoxelNotEmptyAABB")
     CHECK(voxelSub->contains(glm::ivec3(6, 4, 4)));
     CHECK_FALSE(voxelSub->contains(glm::ivec3(5, 4, 4)));
 
-    PickResult miss = picker.pick(CADacomb::Ray(glm::dvec3(-2.0, 1.5, 1.5), glm::dvec3(1.0, 0.0, 0.0)), asset);
+    PickResult miss = picker.pick(CADacomb::Ray(glm::dvec3(-2.0, 1.5, 1.5), glm::dvec3(1.0, 0.0, 0.0)), *asset);
     CHECK_FALSE(miss.isHit());
 
-    PickResult fromAbove = picker.pick(CADacomb::Ray(glm::dvec3(6.5, 20.0, 4.5), glm::dvec3(0.0, -1.0, 0.0)), asset);
+    PickResult fromAbove = picker.pick(CADacomb::Ray(glm::dvec3(6.5, 20.0, 4.5), glm::dvec3(0.0, -1.0, 0.0)), *asset);
     REQUIRE(fromAbove.isHit());
     CHECK(fromAbove.getHitPoint().y == Catch::Approx(5.0).margin(1e-6));
 }
 
 TEST_CASE("VoxelAssetRayPicker/PicksClosestOfMultipleVoxels")
 {
-    VoxelAsset1Bit asset;
-    auto           svo = std::make_unique<CADacomb::SVO<bool>>(8, false);
+    Project project;
+    auto    box = std::make_shared<BoxRegionAsset>();
+    box->setBounds(CADacomb::AABB3(glm::dvec3(0.0), glm::dvec3(8.0)));
+    project.addAsset(box);
+
+    auto asset = std::make_shared<Voxel1BitResource>();
+    auto svo   = std::make_unique<CADacomb::SVO<bool>>(8, false);
     svo->setVoxel(glm::ivec3(2, 4, 4), true);
     svo->setVoxel(glm::ivec3(6, 4, 4), true);
-    asset.setSVO(std::move(svo));
-    asset.setAABB(CADacomb::AABB3(glm::dvec3(0.0), glm::dvec3(8.0)));
+    asset->setSVO(std::move(svo));
+    project.addAsset(asset);
+    REQUIRE(project.linkResource(box->getId(), asset->getId(), "Volume"));
 
     VoxelAssetRayPicker picker;
+    picker.setProject(&project);
+    picker.setRegion(box->getId());
 
-    PickResult hitFromLeft = picker.pick(CADacomb::Ray(glm::dvec3(-2.0, 4.5, 4.5), glm::dvec3(1.0, 0.0, 0.0)), asset);
+    PickResult hitFromLeft = picker.pick(CADacomb::Ray(glm::dvec3(-2.0, 4.5, 4.5), glm::dvec3(1.0, 0.0, 0.0)), *asset);
     REQUIRE(hitFromLeft.isHit());
     CHECK(hitFromLeft.getDistance() == Catch::Approx(4.0).margin(1e-6));
     CHECK(hitFromLeft.getHitPoint().x == Catch::Approx(2.0).margin(1e-6));
@@ -694,7 +742,7 @@ TEST_CASE("VoxelAssetRayPicker/PicksClosestOfMultipleVoxels")
     REQUIRE(leftSub != nullptr);
     CHECK(leftSub->contains(glm::ivec3(2, 4, 4)));
 
-    PickResult hitFromRight = picker.pick(CADacomb::Ray(glm::dvec3(10.0, 4.5, 4.5), glm::dvec3(-1.0, 0.0, 0.0)), asset);
+    PickResult hitFromRight = picker.pick(CADacomb::Ray(glm::dvec3(10.0, 4.5, 4.5), glm::dvec3(-1.0, 0.0, 0.0)), *asset);
     REQUIRE(hitFromRight.isHit());
     CHECK(hitFromRight.getDistance() == Catch::Approx(3.0).margin(1e-6));
     CHECK(hitFromRight.getHitPoint().x == Catch::Approx(7.0).margin(1e-6));
@@ -705,22 +753,36 @@ TEST_CASE("VoxelAssetRayPicker/PicksClosestOfMultipleVoxels")
 
 TEST_CASE("VoxelAssetRayPicker/EmptySVO")
 {
-    VoxelAsset1Bit asset;
-    auto           svo = std::make_unique<CADacomb::SVO<bool>>(8, false);
-    asset.setSVO(std::move(svo));
-    asset.setAABB(CADacomb::AABB3(glm::dvec3(0.0), glm::dvec3(8.0)));
+    Project project;
+    auto    box = std::make_shared<BoxRegionAsset>();
+    box->setBounds(CADacomb::AABB3(glm::dvec3(0.0), glm::dvec3(8.0)));
+    project.addAsset(box);
+
+    auto asset = std::make_shared<Voxel1BitResource>();
+    auto svo   = std::make_unique<CADacomb::SVO<bool>>(8, false);
+    asset->setSVO(std::move(svo));
+    project.addAsset(asset);
+    REQUIRE(project.linkResource(box->getId(), asset->getId(), "Volume"));
 
     VoxelAssetRayPicker picker;
-    PickResult          hit = picker.pick(CADacomb::Ray(glm::dvec3(-2.0, 4.5, 4.5), glm::dvec3(1.0, 0.0, 0.0)), asset);
+    picker.setProject(&project);
+    picker.setRegion(box->getId());
+    PickResult hit = picker.pick(CADacomb::Ray(glm::dvec3(-2.0, 4.5, 4.5), glm::dvec3(1.0, 0.0, 0.0)), *asset);
     CHECK_FALSE(hit.isHit());
 }
 
 TEST_CASE("VoxelAssetRayPicker/FrustumSelectsHalfOf2048SolidSVOFast")
 {
-    VoxelAsset1Bit asset;
-    auto           svo = std::make_unique<CADacomb::SVO<bool>>(2048, true);
-    asset.setSVO(std::move(svo));
-    asset.setAABB(CADacomb::AABB3(glm::dvec3(-1.0, -1.0, -1.0), glm::dvec3(1.0, 1.0, 1.0)));
+    Project project;
+    auto    box = std::make_shared<BoxRegionAsset>();
+    box->setBounds(CADacomb::AABB3(glm::dvec3(-1.0, -1.0, -1.0), glm::dvec3(1.0, 1.0, 1.0)));
+    project.addAsset(box);
+
+    auto asset = std::make_shared<Voxel1BitResource>();
+    auto svo   = std::make_unique<CADacomb::SVO<bool>>(2048, true);
+    asset->setSVO(std::move(svo));
+    project.addAsset(asset);
+    REQUIRE(project.linkResource(box->getId(), asset->getId(), "Volume"));
 
     glm::dmat4 view = glm::lookAt(glm::dvec3(0.0, 0.0, 5.0), glm::dvec3(0.0, 0.0, 0.0), glm::dvec3(0.0, 1.0, 0.0));
     glm::dmat4 proj = glm::ortho(-2.0, 2.0, -2.0, 2.0, 0.1, 20.0);
@@ -730,8 +792,10 @@ TEST_CASE("VoxelAssetRayPicker/FrustumSelectsHalfOf2048SolidSVOFast")
     // Select right half (x in [0, 1] -> NDC x in [0.0, 1.0])
     SelectionFrustum    frustum(proj * view, glm::dvec2(0.0, -1.0), glm::dvec2(1.0, 1.0));
     VoxelAssetRayPicker picker;
+    picker.setProject(&project);
+    picker.setRegion(box->getId());
 
-    auto subObj   = picker.pickFrustum(frustum, asset, RectSelectionContainment::Include);
+    auto subObj   = picker.pickFrustum(frustum, *asset, RectSelectionContainment::Include);
     auto voxelSub = std::dynamic_pointer_cast<VoxelSubObjectSelection>(subObj);
     REQUIRE(voxelSub != nullptr);
     CHECK_FALSE(voxelSub->isEmpty());

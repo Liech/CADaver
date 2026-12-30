@@ -3,7 +3,7 @@
 #include "CADacomb/Math/Interpolation/ColorTable.h"
 #include "Core/IO/AssetSaver.h"
 
-// Saves a VoxelAsset (bool or uint8_t SVO) with an optional ColorTable into MagicaVoxel (.vox) format.
+// Saves a Voxel8BitResource with an optional ColorTable into MagicaVoxel (.vox) format.
 class VoxAssetSaver final : public AssetSaver
 {
   public:
