@@ -4,6 +4,7 @@
 #include <functional>
 #include <map>
 
+#include "Region/Ports/PlanarSourcePort.h"
 #include "Resources/Texture/TextureSourcePort.h"
 #include <cassert>
 
@@ -14,6 +15,7 @@ TextureResource::TextureResource()
   : texture(std::make_shared<CADacomb::Texture::Texture>())
 {
     addPort(std::make_unique<TextureSourcePort>());
+    addPort(std::make_unique<PlanarSourcePort>());
 }
 
 TextureResource::~TextureResource() {}
@@ -25,7 +27,7 @@ std::string TextureResource::getType() const
 
 std::string TextureResource::getDescription() const
 {
-    return "Asset: TextureResource\nPurpose: 2D texture image. Spatially independent 2D texture, linked to 3D assets via a TextureSourcePort.";
+    return "Asset: TextureResource\nPurpose: 2D texture image. Spatially independent 2D texture, linked to 3D meshes via TextureSourcePort or placed in 2D via RectRegionAsset (PlanarSourcePort).";
 }
 
 size_t TextureResource::getSizeInBytes() const
@@ -110,10 +112,13 @@ TEST_CASE("TextureResource/PortsAndJsonRoundTrip")
     CHECK(original.getType() == "TextureResource");
 
     const std::vector<std::shared_ptr<CADacomb::SceneGraph::Port>>& ports = original.getPorts();
-    REQUIRE(ports.size() == 1);
+    REQUIRE(ports.size() == 2);
     CHECK(ports[0]->getClassName() == "TextureSourcePort");
     CHECK(ports[0]->getType() == "Texture");
     CHECK(ports[0]->getMaxAttachments() == 0);
+    CHECK(ports[1]->getClassName() == "PlanarSourcePort");
+    CHECK(ports[1]->getType() == "Planar");
+    CHECK(ports[1]->getMaxAttachments() == 0);
 
     auto tex = std::make_shared<CADacomb::Texture::Texture>(4, 2, glm::u8vec4(10, 20, 30, 255));
     tex->setPixel(3, 1, glm::u8vec4(200, 150, 100, 255));

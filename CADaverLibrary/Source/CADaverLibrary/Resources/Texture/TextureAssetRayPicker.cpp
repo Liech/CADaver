@@ -1,8 +1,10 @@
 ﻿#include "Resources/Texture/TextureAssetRayPicker.h"
 
-#include "Resources/Texture/TextureAsset.h"
 #include "CADacomb/Core/Util/AABB3.h"
 #include "CADacomb/Core/Util/Ray.h"
+#include "Core/Database/Project.h"
+#include "Region/Rect/RectRegionAsset.h"
+#include "Resources/Texture/TextureResource.h"
 #include "Workspace/Selection/Picking/PickResult.h"
 
 #include <cmath>
@@ -12,23 +14,50 @@ TextureAssetRayPicker::TextureAssetRayPicker() {}
 
 TextureAssetRayPicker::~TextureAssetRayPicker() {}
 
-CADacomb::AABB3 TextureAssetRayPicker::getAABB(const Asset& asset) const
+void TextureAssetRayPicker::setProject(const Project* newProject)
 {
-    const auto&       textureAsset = static_cast<const TextureAsset&>(asset);
-    const glm::dvec2& size         = textureAsset.getWorldSize();
-    double            halfW        = size.x * 0.5;
-    double            halfH        = size.y * 0.5;
-    return CADacomb::AABB3(glm::dvec3(-halfW, -halfH, -0.001), glm::dvec3(halfW, halfH, 0.001));
+    project = newProject;
+}
+
+void TextureAssetRayPicker::setRegion(const CADacomb::GUID& newRegionId)
+{
+    regionId = newRegionId;
+}
+
+CADacomb::AABB3 TextureAssetRayPicker::getAABB(const Asset&) const
+{
+    if (!project || regionId.isEmpty())
+    {
+        return CADacomb::AABB3();
+    }
+
+    auto rect = std::dynamic_pointer_cast<const RectRegionAsset>(project->getAsset(regionId));
+    if (!rect)
+    {
+        return CADacomb::AABB3();
+    }
+
+    const AABB2& bounds = rect->getBounds();
+    return CADacomb::AABB3(glm::dvec3(bounds.getMin().x, bounds.getMin().y, -0.001), glm::dvec3(bounds.getMax().x, bounds.getMax().y, 0.001));
 }
 
 PickResult TextureAssetRayPicker::pick(const CADacomb::Ray& ray, const Asset& asset) const
 {
-    PickResult        result;
-    const auto&       textureAsset = static_cast<const TextureAsset&>(asset);
-    const glm::dvec2& size         = textureAsset.getWorldSize();
+    PickResult result;
+    if (!project || regionId.isEmpty())
+    {
+        return result;
+    }
 
-    glm::dvec3 origin    = glm::dvec3(ray.getOrigin());
-    glm::dvec3 direction = glm::dvec3(ray.getDirection());
+    auto rect = std::dynamic_pointer_cast<const RectRegionAsset>(project->getAsset(regionId));
+    if (!rect)
+    {
+        return result;
+    }
+
+    const AABB2& bounds    = rect->getBounds();
+    glm::dvec3   origin    = ray.getOrigin();
+    glm::dvec3   direction = ray.getDirection();
 
     if (std::abs(direction.z) < 1e-9)
     {
@@ -42,40 +71,58 @@ PickResult TextureAssetRayPicker::pick(const CADacomb::Ray& ray, const Asset& as
     }
 
     glm::dvec3 hitPoint = origin + direction * t;
-    double     halfW    = size.x * 0.5;
-    double     halfH    = size.y * 0.5;
-
-    if (hitPoint.x >= -halfW && hitPoint.x <= halfW && hitPoint.y >= -halfH && hitPoint.y <= halfH)
+    if (hitPoint.x >= bounds.getMin().x && hitPoint.x <= bounds.getMax().x && hitPoint.y >= bounds.getMin().y && hitPoint.y <= bounds.getMax().y)
     {
-        result.setHit(textureAsset.getId(), textureAsset.getType(), t, hitPoint);
+        result.setHit(asset.getId(), asset.getType(), t, hitPoint);
     }
 
     return result;
 }
 
 #ifdef ISTESTPROJECT
+#include "CADacomb/Scene/SceneGraph/SceneGraph.h"
+#include "Workspace/Selection/Picking/AssetPicker.h"
+
 #include <catch2/catch_approx.hpp>
 #include <catch2/catch_test_macros.hpp>
+#include <glm/gtc/matrix_transform.hpp>
 
-TEST_CASE("TextureAssetRayPicker/HitAndMiss")
+TEST_CASE("TextureAssetRayPicker/HitAndMissInRectRegion")
 {
-    TextureAsset asset;
-    asset.setWorldSize(glm::dvec2(2.0, 1.0));
+    Project project;
+    auto    rect = std::make_shared<RectRegionAsset>();
+    rect->setBounds(AABB2(glm::dvec2(-0.5, -0.25), glm::dvec2(2.5, 1.25)));
+    project.addAsset(rect);
+
+    auto tex = std::make_shared<TextureResource>();
+    project.addAsset(tex);
+    REQUIRE(project.linkResource(rect->getId(), tex->getId(), "Planar"));
 
     TextureAssetRayPicker picker;
-    CADacomb::AABB3       aabb = picker.getAABB(asset);
-    CHECK(aabb.getMin().x == Catch::Approx(-1.0));
-    CHECK(aabb.getMax().x == Catch::Approx(1.0));
-    CHECK(aabb.getMin().y == Catch::Approx(-0.5));
-    CHECK(aabb.getMax().y == Catch::Approx(0.5));
+    picker.setProject(&project);
+    picker.setRegion(rect->getId());
 
-    CADacomb::Ray hitRay(glm::vec3(0.5f, 0.25f, 5.0f), glm::vec3(0.0f, 0.0f, -1.0f));
-    PickResult    hitRes = picker.pick(hitRay, asset);
+    CADacomb::AABB3 aabb = picker.getAABB(*tex);
+    CHECK(aabb.getMin().x == Catch::Approx(-0.5));
+    CHECK(aabb.getMax().x == Catch::Approx(2.5));
+    CHECK(aabb.getMin().y == Catch::Approx(-0.25));
+    CHECK(aabb.getMax().y == Catch::Approx(1.25));
+
+    CADacomb::Ray hitRay(glm::dvec3(2.0, 1.0, 5.0), glm::dvec3(0.0, 0.0, -1.0));
+    PickResult    hitRes = picker.pick(hitRay, *tex);
     CHECK(hitRes.isHit());
     CHECK(hitRes.getDistance() == Catch::Approx(5.0));
 
-    CADacomb::Ray missRay(glm::vec3(2.0f, 0.0f, 5.0f), glm::vec3(0.0f, 0.0f, -1.0f));
-    PickResult    missRes = picker.pick(missRay, asset);
+    CADacomb::Ray missRay(glm::dvec3(-1.0, 0.0, 5.0), glm::dvec3(0.0, 0.0, -1.0));
+    PickResult    missRes = picker.pick(missRay, *tex);
     CHECK_FALSE(missRes.isHit());
+
+    rect->setVisible(false);
+    REQUIRE(project.setAssetTransformation(rect->getId(), glm::translate(glm::dmat4(1.0), glm::dvec3(10.0, 0.0, 0.0))));
+    AssetPicker scenePicker;
+    PickResult  sceneHit = scenePicker.pickRay(CADacomb::Ray(glm::dvec3(12.0, 1.0, 5.0), glm::dvec3(0.0, 0.0, -1.0)), project);
+    REQUIRE(sceneHit.isHit());
+    CHECK(sceneHit.getAssetGuid() == tex->getId());
+    CHECK(sceneHit.getContextRegionGuid() == rect->getId());
 }
 #endif

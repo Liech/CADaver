@@ -28,7 +28,6 @@
 #include "Windows/ProjectExplorer/Cards/Resource/UVAssetCard.h"
 #include "Windows/ProjectExplorer/Cards/SkeletonAssetCard.h"
 #include "Windows/ProjectExplorer/Cards/TextNoteAssetCard.h"
-#include "Windows/ProjectExplorer/Cards/TextureAssetCard.h"
 #include "Windows/ProjectExplorer/Cards/Value/ColorTableAssetCard.h"
 #include "Windows/ProjectExplorer/Cards/Value/ConstantNumberAssetCard.h"
 #include "Windows/ProjectExplorer/Cards/Value/TimeNumberAssetCard.h"
@@ -62,14 +61,13 @@ AssetCardFactory::AssetCardFactory()
     registerCard("SoftBodyResource", [](const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase) { return std::make_unique<SoftBodyAssetCard>(assetGuid, gatedDatabase); });
     registerCard("SplitCurve", [](const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase) { return std::make_unique<SplitCurveAssetCard>(assetGuid, gatedDatabase); });
     registerCard("TextNote", [](const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase) { return std::make_unique<TextNoteAssetCard>(assetGuid, gatedDatabase); });
-    registerCard("Texture", [](const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase) { return std::make_unique<TextureAssetCard>(assetGuid, gatedDatabase); });
     registerCard("TextureResource", [](const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase) { return std::make_unique<TextureResourceAssetCard>(assetGuid, gatedDatabase); });
     registerCard("TimeNumber", [](const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase) { return std::make_unique<TimeNumberAssetCard>(assetGuid, gatedDatabase); });
     registerCard("Triangulation", [](const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase) { return std::make_unique<TriangulationAssetCard>(assetGuid, gatedDatabase); });
     registerCard("TriangulationSkinningResource",
                  [](const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase) { return std::make_unique<TriangulationSkinningAssetCard>(assetGuid, gatedDatabase); });
     registerCard("UVResource", [](const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase) { return std::make_unique<UVAssetCard>(assetGuid, gatedDatabase); });
-    registerCard("VectorGraphics", [](const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase) { return std::make_unique<VectorGraphicsAssetCard>(assetGuid, gatedDatabase); });
+    registerCard("VectorGraphicsResource", [](const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase) { return std::make_unique<VectorGraphicsAssetCard>(assetGuid, gatedDatabase); });
     registerCard("Voxel1Bit", [](const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase) { return std::make_unique<VoxelAsset1BitCard>(assetGuid, gatedDatabase); });
     registerCard("Voxel8Bit", [](const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase) { return std::make_unique<VoxelAsset8BitCard>(assetGuid, gatedDatabase); });
 }

@@ -30,15 +30,6 @@ bool AssetExporter::save(const Project& project, double currentTime, const CADac
     }
 
     std::shared_ptr<const Asset> assetToSave = baseAsset;
-    if (baseAsset->getType() == "Texture")
-    {
-        assetToSave = project.getLinkedTexture(assetGuid);
-        if (!assetToSave)
-        {
-            outError = "TextureAsset has no linked TextureResource: " + assetGuid.toString();
-            return false;
-        }
-    }
 
     if (assetToSave->getType() == "Sdf" || assetToSave->getType() == "CurveSdf")
     {

@@ -2,8 +2,8 @@
 
 #include "CADacomb/Core/Util/ProgressBar.h"
 #include "CADacomb/Geometry/VectorGraphics/Svg/SvgWriter.h"
-#include "Resources/VectorGraphics/VectorGraphicsAsset.h"
 #include "Core/Utility/IOValueGrabber.h"
+#include "Resources/VectorGraphics/VectorGraphicsResource.h"
 
 #include <string>
 #include <vector>
@@ -20,7 +20,7 @@ bool VectorGraphicsAssetSaver::save(const Asset& asset, const Polyglot::Node& de
         return false;
     }
 
-    const auto&          vectorAsset = static_cast<const VectorGraphicsAsset&>(asset);
+    const auto&          vectorAsset = static_cast<const VectorGraphicsResource&>(asset);
     std::string          svgContent  = CADacomb::VectorGraphics::SvgWriter::saveToString(vectorAsset.getVectorGraphics());
     std::vector<uint8_t> bytes(svgContent.begin(), svgContent.end());
     bar.addProgress(1);
@@ -50,7 +50,7 @@ TEST_CASE("VectorGraphicsAssetSaver/RoundTripSvg")
     auto doc = std::make_shared<CADacomb::VectorGraphics::VectorGraphics>(CADacomb::VectorGraphics::SvgReader::loadFromString(
       R"(<svg viewBox="0 0 100 50"><g id="grp"><rect x="10" y="10" width="30" height="20" fill="#112233"/><text x="5" y="40">Test</text></g></svg>)"));
 
-    VectorGraphicsAsset asset;
+    VectorGraphicsResource asset;
     asset.setVectorGraphics(doc);
 
     std::vector<uint8_t> savedBytes;
@@ -66,7 +66,7 @@ TEST_CASE("VectorGraphicsAssetSaver/RoundTripSvg")
     REQUIRE_FALSE(savedBytes.empty());
 
     VectorGraphicsAssetLoader loader;
-    auto                      loaded = std::dynamic_pointer_cast<VectorGraphicsAsset>(loader.load("TestSvg", Polyglot::Node(savedBytes)));
+    auto                      loaded = std::dynamic_pointer_cast<VectorGraphicsResource>(loader.load("TestSvg", Polyglot::Node(savedBytes)));
     REQUIRE(loaded != nullptr);
     CHECK(loaded->getVectorGraphics().hasViewBox());
     CHECK(loaded->getVectorGraphics().getElements().size() == 1);

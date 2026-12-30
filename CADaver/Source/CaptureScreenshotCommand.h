@@ -6,11 +6,11 @@
 #include <memory>
 #include <string>
 
+class RectRegionAsset;
 class Renderer;
-class TextureAsset;
 class TextureResource;
 
-// Captures the current rendered viewport image and adds it as a TextureAsset to the project.
+// Captures the current rendered viewport image and adds it as a RectRegionAsset + TextureResource pair to the project.
 class CaptureScreenshotCommand final : public Command
 {
   public:
@@ -32,7 +32,7 @@ class CaptureScreenshotCommand final : public Command
   private:
     Renderer&                        renderer;
     std::string                      assetName = "Screenshot";
-    std::shared_ptr<TextureAsset>    createdAsset;
+    std::shared_ptr<RectRegionAsset> createdRegion;
     std::shared_ptr<TextureResource> createdResource;
-    CADacomb::GUID                   createdAssetGuid;
+    CADacomb::GUID                   createdRegionGuid;
 };

@@ -3,16 +3,15 @@
 #include "CADacomb/Geometry/VectorGraphics/Data/VectorGraphics.h"
 #include "Core/Database/Asset.h"
 
-#include <glm/glm.hpp>
 #include <memory>
 #include <string>
 
-// Headless data asset holding a 2D VectorGraphics document placed in 3D space via its Asset transformation.
-class VectorGraphicsAsset final : public Asset
+// Headless link-only 2D vector graphics resource placed in 3D space via RectRegionAsset (PlanarSourcePort).
+class VectorGraphicsResource final : public Asset
 {
   public:
-    VectorGraphicsAsset();
-    virtual ~VectorGraphicsAsset();
+    VectorGraphicsResource();
+    virtual ~VectorGraphicsResource();
 
     std::string getType() const override;
     std::string getDescription() const override;
@@ -20,9 +19,6 @@ class VectorGraphicsAsset final : public Asset
     const CADacomb::VectorGraphics::VectorGraphics& getVectorGraphics() const;
     CADacomb::VectorGraphics::VectorGraphics&       getVectorGraphics();
     void                                            setVectorGraphics(std::shared_ptr<CADacomb::VectorGraphics::VectorGraphics> document);
-
-    const glm::dvec2& getWorldSize() const;
-    void              setWorldSize(const glm::dvec2& size);
 
     size_t getSizeInBytes() const override;
 
@@ -32,5 +28,4 @@ class VectorGraphicsAsset final : public Asset
 
   private:
     std::shared_ptr<CADacomb::VectorGraphics::VectorGraphics> vectorGraphics;
-    glm::dvec2                                                worldSize = glm::dvec2(1.0, 1.0);
 };

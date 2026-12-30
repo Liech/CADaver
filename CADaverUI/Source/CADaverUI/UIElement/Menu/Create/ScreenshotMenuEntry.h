@@ -2,7 +2,7 @@
 
 #include "UIElement/Menu/MenuEntry.h"
 
-// Menu leaf entry that captures the current viewport as a TextureAsset.
+// Menu leaf entry that captures the current viewport as a RectRegionAsset with a linked TextureResource.
 class ScreenshotMenuEntry final : public MenuEntry
 {
   public:

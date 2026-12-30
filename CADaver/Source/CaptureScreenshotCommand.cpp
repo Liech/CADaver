@@ -3,8 +3,9 @@
 #include "CADacombRender/TextureImageConverter.h"
 #include "Core/Database/Database.h"
 #include "Core/Database/Project.h"
+#include "Region/Rect/AABB2.h"
+#include "Region/Rect/RectRegionAsset.h"
 #include "Rendering/Renderer.h"
-#include "Resources/Texture/TextureAsset.h"
 #include "Resources/Texture/TextureResource.h"
 
 CaptureScreenshotCommand::CaptureScreenshotCommand(Renderer& rendererInput)
@@ -28,7 +29,7 @@ std::string CaptureScreenshotCommand::getDescription() const
 {
     return "Command: CaptureScreenshot\n"
            "Version: 1\n"
-           "Purpose: Captures the current viewport image from the renderer and adds it to the project as a TextureAsset.\n\n"
+           "Purpose: Captures the current viewport image from the renderer and adds it to the project as a RectRegionAsset with a linked TextureResource.\n\n"
            "Input Syntax (JSON):\n"
            "{\n"
            "  \"type\": \"CaptureScreenshot\",\n"
@@ -59,30 +60,30 @@ void CaptureScreenshotCommand::execute(Database& database)
     createdResource->setName(assetName);
     createdResource->setTexture(texture);
 
-    createdAsset = std::make_shared<TextureAsset>();
-    createdAsset->setName(assetName);
+    createdRegion = std::make_shared<RectRegionAsset>();
+    createdRegion->setName(assetName);
     if (texture->getHeight() > 0)
     {
         double aspect = static_cast<double>(texture->getWidth()) / static_cast<double>(texture->getHeight());
-        createdAsset->setWorldSize(glm::dvec2(aspect, 1.0));
+        createdRegion->setBounds(AABB2(glm::dvec2(-aspect * 0.5, -0.5), glm::dvec2(aspect * 0.5, 0.5)));
     }
-    createdAssetGuid = createdAsset->getId();
+    createdRegionGuid = createdRegion->getId();
 
-    database.getProject().addAsset(createdAsset);
+    database.getProject().addAsset(createdRegion);
     database.getProject().addAsset(createdResource);
-    database.getProject().linkTexture(createdResource->getId(), createdAsset->getId());
+    database.getProject().linkResource(createdRegion->getId(), createdResource->getId(), "Planar");
 
     return;
 }
 
 bool CaptureScreenshotCommand::isUndoable() const
 {
-    return createdAsset != nullptr;
+    return createdRegion != nullptr;
 }
 
 void CaptureScreenshotCommand::undo(Database& database)
 {
-    database.getProject().removeAsset(createdAssetGuid);
+    database.getProject().removeAsset(createdRegionGuid);
     if (createdResource)
     {
         database.getProject().removeAsset(createdResource->getId());
@@ -91,20 +92,20 @@ void CaptureScreenshotCommand::undo(Database& database)
 
 void CaptureScreenshotCommand::redo(Database& database)
 {
-    if (createdAsset && createdResource)
+    if (createdRegion && createdResource)
     {
-        database.getProject().addAsset(createdAsset);
+        database.getProject().addAsset(createdRegion);
         database.getProject().addAsset(createdResource);
-        database.getProject().linkTexture(createdResource->getId(), createdAsset->getId());
+        database.getProject().linkResource(createdRegion->getId(), createdResource->getId(), "Planar");
     }
 }
 
 size_t CaptureScreenshotCommand::getUndoSize() const
 {
     size_t size = sizeof(CaptureScreenshotCommand);
-    if (createdAsset)
+    if (createdRegion)
     {
-        size += createdAsset->getSizeInBytes();
+        size += createdRegion->getSizeInBytes();
     }
     if (createdResource)
     {

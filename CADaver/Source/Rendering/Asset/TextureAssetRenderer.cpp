@@ -4,8 +4,8 @@
 #include "CADaverClient/Workspace/Selection.h"
 #include "Core/Database/Project.h"
 #include "Core/Execution/ProjectReadView.h"
+#include "Region/Rect/RectRegionAsset.h"
 #include "Rendering/Renderer.h"
-#include "Resources/Texture/TextureAsset.h"
 #include "Resources/Texture/TextureResource.h"
 #include "Texture/TextureQuad_frag.h"
 #include "Texture/TextureQuad_vert.h"
@@ -41,13 +41,22 @@ void TextureAssetRenderer::setAsset(const CADacomb::GUID& newAssetId)
 {
     assetId               = newAssetId;
     lastTransformStateRev = std::numeric_limits<size_t>::max();
+    lastTextureRevision   = std::numeric_limits<size_t>::max();
     hasUploadedTexture    = false;
+    dirty                 = true;
+}
+
+void TextureAssetRenderer::setRegion(const CADacomb::GUID& newRegionId)
+{
+    regionId              = newRegionId;
+    lastTransformStateRev = std::numeric_limits<size_t>::max();
+    lastRegionRevision    = std::numeric_limits<size_t>::max();
     dirty                 = true;
 }
 
 void TextureAssetRenderer::render(Renderer& renderer, const ProjectReadView& readView, const Selection& selection, const Preferences&, const Vulcant::Toolkit::SceneData& sceneData)
 {
-    if (assetId.isEmpty())
+    if (assetId.isEmpty() || regionId.isEmpty())
     {
         return;
     }
@@ -57,41 +66,41 @@ void TextureAssetRenderer::render(Renderer& renderer, const ProjectReadView& rea
         initializeResources(renderer);
     }
 
-    if (const auto* textureAsset = dynamic_cast<const TextureAsset*>(readView.tryGetAsset(assetId)))
+    const auto* texResource = dynamic_cast<const TextureResource*>(readView.tryGetAsset(assetId));
+    const auto* rectRegion  = dynamic_cast<const RectRegionAsset*>(readView.tryGetAsset(regionId));
+    if (texResource && rectRegion)
     {
-        std::shared_ptr<const TextureResource> linkedTex = readView.getProject().getLinkedTexture(assetId);
-        if (!linkedTex)
-        {
-            hasUploadedTexture = false;
-            return;
-        }
-
         size_t currentTransformRev = readView.getTransformRevision();
-        bool   textureChanged      = (linkedTex->getId() != lastTextureGuid) || (linkedTex->getRevision() != lastTextureRevision);
-        bool   needsUpload         = dirty || textureAsset->getRevision() != lastRevision || textureChanged;
-        bool   needsTransform      = currentTransformRev != lastTransformStateRev;
+        bool   regionChanged       = dirty || rectRegion->getRevision() != lastRegionRevision;
+        bool   textureChanged      = dirty || texResource->getId() != lastTextureGuid || texResource->getRevision() != lastTextureRevision;
+        bool   needsTransform      = regionChanged || textureChanged || currentTransformRev != lastTransformStateRev;
 
-        if (needsUpload || needsTransform)
+        if (needsTransform)
         {
-            uploadedWorldTransform = textureAsset->getWorldTransform();
+            uploadedWorldTransform = rectRegion->getWorldTransform();
             lastTransformStateRev  = currentTransformRev;
-
-            if (needsUpload)
-            {
-                if (linkedTex->getTexture().isEmpty())
-                {
-                    hasUploadedTexture = false;
-                    return;
-                }
-                uploadQuadVertices(*textureAsset);
-                uploadTextureImage(renderer, *linkedTex);
-                lastRevision        = textureAsset->getRevision();
-                lastTextureGuid     = linkedTex->getId();
-                lastTextureRevision = linkedTex->getRevision();
-                hasUploadedTexture  = true;
-                dirty               = false;
-            }
         }
+
+        if (regionChanged)
+        {
+            uploadQuadVertices(*rectRegion);
+            lastRegionRevision = rectRegion->getRevision();
+        }
+
+        if (textureChanged)
+        {
+            if (texResource->getTexture().isEmpty())
+            {
+                hasUploadedTexture = false;
+                return;
+            }
+            uploadTextureImage(renderer, *texResource);
+            lastTextureGuid     = texResource->getId();
+            lastTextureRevision = texResource->getRevision();
+            hasUploadedTexture  = true;
+        }
+
+        dirty = false;
     }
 
     if (!hasUploadedTexture)
@@ -114,7 +123,7 @@ void TextureAssetRenderer::render(Renderer& renderer, const ProjectReadView& rea
     sceneDataUbo->uploadToGPU(&sceneData, 1);
 
     quadParams.params.wireframeColor = glm::vec4(1.0f, 0.65f, 0.1f, 1.0f);
-    quadParams.params.wireframeMode  = selection.isSelected(assetId) ? 1 : 0;
+    quadParams.params.wireframeMode  = selection.isSelected(assetId, regionId) ? 1 : 0;
     quadParams.setTransformation(uploadedWorldTransform);
     quadParamsUbo->uploadToGPU(&quadParams, 1);
 
@@ -148,20 +157,22 @@ void TextureAssetRenderer::initializeResources(Renderer& renderer)
     indirectBuffer->uploadToGPU(drawArgs, 1);
 }
 
-void TextureAssetRenderer::uploadQuadVertices(const TextureAsset& textureAsset)
+void TextureAssetRenderer::uploadQuadVertices(const RectRegionAsset& rectRegion)
 {
-    const glm::dvec2& size  = textureAsset.getWorldSize();
-    float             halfW = static_cast<float>(size.x * 0.5);
-    float             halfH = static_cast<float>(size.y * 0.5);
-    glm::vec3         n(0.0f, 0.0f, 1.0f);
+    const AABB2& bounds = rectRegion.getBounds();
+    float        minX   = static_cast<float>(bounds.getMin().x);
+    float        minY   = static_cast<float>(bounds.getMin().y);
+    float        maxX   = static_cast<float>(bounds.getMax().x);
+    float        maxY   = static_cast<float>(bounds.getMax().y);
+    glm::vec3    n(0.0f, 0.0f, 1.0f);
 
     std::vector<Vulcant::Toolkit::MeshVertex> vertices = {
-        { glm::vec3(-halfW, -halfH, 0.0f), n, glm::vec3(0.0f, 1.0f, 0.0f) },
-        {  glm::vec3(halfW, -halfH, 0.0f), n, glm::vec3(1.0f, 1.0f, 0.0f) },
-        {  glm::vec3(halfW,  halfH, 0.0f), n, glm::vec3(1.0f, 0.0f, 0.0f) },
-        { glm::vec3(-halfW, -halfH, 0.0f), n, glm::vec3(0.0f, 1.0f, 0.0f) },
-        {  glm::vec3(halfW,  halfH, 0.0f), n, glm::vec3(1.0f, 0.0f, 0.0f) },
-        { glm::vec3(-halfW,  halfH, 0.0f), n, glm::vec3(0.0f, 0.0f, 0.0f) }
+        { glm::vec3(minX, minY, 0.0f), n, glm::vec3(0.0f, 1.0f, 0.0f) },
+        { glm::vec3(maxX, minY, 0.0f), n, glm::vec3(1.0f, 1.0f, 0.0f) },
+        { glm::vec3(maxX, maxY, 0.0f), n, glm::vec3(1.0f, 0.0f, 0.0f) },
+        { glm::vec3(minX, minY, 0.0f), n, glm::vec3(0.0f, 1.0f, 0.0f) },
+        { glm::vec3(maxX, maxY, 0.0f), n, glm::vec3(1.0f, 0.0f, 0.0f) },
+        { glm::vec3(minX, maxY, 0.0f), n, glm::vec3(0.0f, 0.0f, 0.0f) }
     };
 
     vertexBuffer->uploadToGPU(vertices.data(), vertices.size(), 0);

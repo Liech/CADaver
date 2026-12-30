@@ -20,10 +20,11 @@ namespace Vulcant
     class VulcantShader;
 }
 
+class RectRegionAsset;
 class Renderer;
-class VectorGraphicsAsset;
+class VectorGraphicsResource;
 
-// Renders VectorGraphicsAsset instances as rasterized double-sided quads in 3D space.
+// Renders VectorGraphicsResource instances hosted inside a RectRegionAsset as rasterized double-sided quads.
 class VectorGraphicsAssetRenderer final : public AssetRenderer
 {
   public:
@@ -31,15 +32,17 @@ class VectorGraphicsAssetRenderer final : public AssetRenderer
     virtual ~VectorGraphicsAssetRenderer();
 
     void setAsset(const CADacomb::GUID& assetId) override;
+    void setRegion(const CADacomb::GUID& regionId) override;
     void render(Renderer& renderer, const ProjectReadView& readView, const Selection& selection, const Preferences& preferences, const Vulcant::Toolkit::SceneData& sceneData) override;
 
   private:
     void initializeResources(Renderer& renderer);
-    void uploadQuadVertices(const VectorGraphicsAsset& vectorAsset);
-    void uploadRasterizedImage(Renderer& renderer, const VectorGraphicsAsset& vectorAsset);
+    void uploadQuadVertices(const RectRegionAsset& rectRegion);
+    void uploadRasterizedImage(Renderer& renderer, const VectorGraphicsResource& vectorResource, const RectRegionAsset& rectRegion);
     void rebuildPipeline(Renderer& renderer);
 
     CADacomb::GUID                                   assetId;
+    CADacomb::GUID                                   regionId;
     glm::dmat4                                       uploadedWorldTransform = glm::dmat4(1.0);
     size_t                                           lastTransformStateRev  = std::numeric_limits<size_t>::max();
     bool                                             hasRenderableContent   = false;
@@ -54,7 +57,8 @@ class VectorGraphicsAssetRenderer final : public AssetRenderer
     std::unique_ptr<Vulcant::VulcantImage>           textureImage;
     std::unique_ptr<Vulcant::VulcantGraphicCommand>  drawCmd;
     AssetMeshParams                                  quadParams{};
-    glm::ivec2                                       lastResolution = glm::ivec2(0, 0);
-    size_t                                           lastRevision   = 0;
-    bool                                             dirty          = true;
+    glm::ivec2                                       lastResolution     = glm::ivec2(0, 0);
+    size_t                                           lastRevision       = std::numeric_limits<size_t>::max();
+    size_t                                           lastRegionRevision = std::numeric_limits<size_t>::max();
+    bool                                             dirty              = true;
 };

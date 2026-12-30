@@ -2,7 +2,7 @@
 
 #include "Core/Execution/GatedDatabase.h"
 #include "Core/Execution/ProjectReadView.h"
-#include "Resources/VectorGraphics/VectorGraphicsAsset.h"
+#include "Resources/VectorGraphics/VectorGraphicsResource.h"
 
 #include "Windows/SaveAssetWindow.h"
 #include "Windows/Windows.h"
@@ -43,7 +43,7 @@ std::string VectorGraphicsAssetCard::getIcon() const
 
 void VectorGraphicsAssetCard::renderCustomBody(const ProjectReadView& readView)
 {
-    const auto* vecAsset = dynamic_cast<const VectorGraphicsAsset*>(readView.tryGetAsset(getId()));
+    const auto* vecAsset = dynamic_cast<const VectorGraphicsResource*>(readView.tryGetAsset(getId()));
     if (!vecAsset)
     {
         return;

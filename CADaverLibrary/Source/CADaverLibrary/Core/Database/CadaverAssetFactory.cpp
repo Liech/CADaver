@@ -31,9 +31,8 @@
 #include "Resources/Number/ConstantNumberAsset.h"
 #include "Resources/Number/TimeNumberAsset.h"
 #include "Resources/TextNote/TextNoteAsset.h"
-#include "Resources/Texture/TextureAsset.h"
 #include "Resources/Texture/TextureResource.h"
-#include "Resources/VectorGraphics/VectorGraphicsAsset.h"
+#include "Resources/VectorGraphics/VectorGraphicsResource.h"
 #include "Workspace/SceneGraph/NodeAsset.h"
 
 #include <mutex>
@@ -73,13 +72,12 @@ void CadaverAssetFactory::registerAssets()
                        factory.registerAsset("SoftBodyResource", []() { return std::make_unique<SoftBodyResource>(); });
                        factory.registerAsset("SplitCurve", []() { return std::make_unique<SplitCurveAsset>(); });
                        factory.registerAsset("TextNote", []() { return std::make_unique<TextNoteAsset>(); });
-                       factory.registerAsset("Texture", []() { return std::make_unique<TextureAsset>(); });
                        factory.registerAsset("TextureResource", []() { return std::make_unique<TextureResource>(); });
                        factory.registerAsset("TimeNumber", []() { return std::make_unique<TimeNumberAsset>(); });
                        factory.registerAsset("Triangulation", []() { return std::make_unique<TriangulationAsset>(); });
                        factory.registerAsset("TriangulationSkinningResource", []() { return std::make_unique<TriangulationSkinningResource>(); });
                        factory.registerAsset("UVResource", []() { return std::make_unique<UVResource>(); });
-                       factory.registerAsset("VectorGraphics", []() { return std::make_unique<VectorGraphicsAsset>(); });
+                       factory.registerAsset("VectorGraphicsResource", []() { return std::make_unique<VectorGraphicsResource>(); });
                        factory.registerAsset("Voxel1Bit", []() { return std::make_unique<VoxelAsset1Bit>(); });
                        factory.registerAsset("Voxel8Bit", []() { return std::make_unique<VoxelAsset8Bit>(); });
                    });
@@ -158,10 +156,10 @@ TEST_CASE("CadaverAssetFactory/RegistryRoundTripAllAssetTypes")
     sdfAsset->setAABB(CADacomb::AABB3(glm::dvec3(-2.0), glm::dvec3(2.0)));
     project.addAsset(sdfAsset);
 
-    auto texAsset = std::make_shared<TextureAsset>();
-    texAsset->setName("TexturePart");
-    texAsset->setWorldSize(glm::dvec2(2.0, 1.0));
-    project.addAsset(texAsset);
+    auto rectTex = std::make_shared<RectRegionAsset>();
+    rectTex->setName("TextureRegion");
+    rectTex->setBounds(AABB2(glm::dvec2(-1.0, -0.5), glm::dvec2(1.0, 0.5)));
+    project.addAsset(rectTex);
 
     auto texResource = std::make_shared<TextureResource>();
     texResource->setName("TextureData");
@@ -169,13 +167,19 @@ TEST_CASE("CadaverAssetFactory/RegistryRoundTripAllAssetTypes")
     tex->setPixel(0, 1, glm::u8vec4(255, 0, 128, 255));
     texResource->setTexture(tex);
     project.addAsset(texResource);
-    REQUIRE(project.linkTexture(texResource->getId(), texAsset->getId()));
+    REQUIRE(project.linkResource(rectTex->getId(), texResource->getId(), "Planar"));
 
-    auto svgAsset = std::make_shared<VectorGraphicsAsset>();
-    svgAsset->setName("SvgPart");
-    svgAsset->setVectorGraphics(std::make_shared<CADacomb::VectorGraphics::VectorGraphics>(
+    auto rectSvg = std::make_shared<RectRegionAsset>();
+    rectSvg->setName("SvgRegion");
+    rectSvg->setBounds(AABB2(glm::dvec2(-1.0, -0.5), glm::dvec2(1.0, 0.5)));
+    project.addAsset(rectSvg);
+
+    auto svgResource = std::make_shared<VectorGraphicsResource>();
+    svgResource->setName("SvgPart");
+    svgResource->setVectorGraphics(std::make_shared<CADacomb::VectorGraphics::VectorGraphics>(
       CADacomb::VectorGraphics::SvgReader::loadFromString(R"(<svg viewBox="0 0 100 50"><rect x="0" y="0" width="100" height="50"/></svg>)")));
-    project.addAsset(svgAsset);
+    project.addAsset(svgResource);
+    REQUIRE(project.linkResource(rectSvg->getId(), svgResource->getId(), "Planar"));
 
     auto noteAsset = std::make_shared<TextNoteAsset>();
     noteAsset->setName("ClusterNote");
@@ -191,7 +195,7 @@ TEST_CASE("CadaverAssetFactory/RegistryRoundTripAllAssetTypes")
     CHECK(store.exists(cadAsset->getId().toString() + ".step"));
     CHECK(store.exists(voxelAsset->getId().toString() + ".cadacombsvo"));
     CHECK(store.exists(texResource->getId().toString() + ".png"));
-    CHECK(store.exists(svgAsset->getId().toString() + ".svg"));
+    CHECK(store.exists(svgResource->getId().toString() + ".svg"));
 
     CadaverAssetFactory::registerAssets();
     CadaverPorts::registerPorts();
@@ -204,7 +208,7 @@ TEST_CASE("CadaverAssetFactory/RegistryRoundTripAllAssetTypes")
     }
     CADacomb::Scene::AssetRegistry& restoredRegistry = restoredGraph->getAssets();
 
-    CHECK(restoredRegistry.getAssets().size() == 11);
+    CHECK(restoredRegistry.getAssets().size() == 12);
 
     auto restoredTri = std::dynamic_pointer_cast<TriangulationAsset>(restoredRegistry.getAsset(triAsset->getId()).lock());
     REQUIRE(restoredTri != nullptr);
@@ -236,15 +240,15 @@ TEST_CASE("CadaverAssetFactory/RegistryRoundTripAllAssetTypes")
     REQUIRE(restoredSdf != nullptr);
     CHECK(restoredSdf->getFormula().getName() == "sphereField");
 
-    auto restoredTex = std::dynamic_pointer_cast<TextureAsset>(restoredRegistry.getAsset(texAsset->getId()).lock());
-    REQUIRE(restoredTex != nullptr);
-    CHECK(restoredTex->getWorldSize().x == Catch::Approx(2.0));
+    auto restoredRectTex = std::dynamic_pointer_cast<RectRegionAsset>(restoredRegistry.getAsset(rectTex->getId()).lock());
+    REQUIRE(restoredRectTex != nullptr);
+    CHECK(restoredRectTex->getBounds().getSize().x == Catch::Approx(2.0));
 
     auto restoredTexRes = std::dynamic_pointer_cast<TextureResource>(restoredRegistry.getAsset(texResource->getId()).lock());
     REQUIRE(restoredTexRes != nullptr);
     CHECK(restoredTexRes->getTexture().getPixel(0, 1) == glm::u8vec4(255, 0, 128, 255));
 
-    auto restoredSvg = std::dynamic_pointer_cast<VectorGraphicsAsset>(restoredRegistry.getAsset(svgAsset->getId()).lock());
+    auto restoredSvg = std::dynamic_pointer_cast<VectorGraphicsResource>(restoredRegistry.getAsset(svgResource->getId()).lock());
     REQUIRE(restoredSvg != nullptr);
     CHECK_FALSE(restoredSvg->getVectorGraphics().isEmpty());
 }
@@ -335,13 +339,12 @@ TEST_CASE("CadaverAssetFactory/AllRegisteredAssetTypesToAPIAndInspect")
         "SoftBodyResource",
         "SplitCurve",
         "TextNote",
-        "Texture",
         "TextureResource",
         "TimeNumber",
         "Triangulation",
         "TriangulationSkinningResource",
         "UVResource",
-        "VectorGraphics",
+        "VectorGraphicsResource",
         "Voxel1Bit",
         "Voxel8Bit",
     };

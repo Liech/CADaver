@@ -3,7 +3,8 @@
 #include "CADacomb/Core/Util/ProgressBar.h"
 #include "CADacomb/Texture/Texture.h"
 #include "Core/Utility/IOValueGrabber.h"
-#include "Resources/Texture/TextureAsset.h"
+#include "Region/Rect/AABB2.h"
+#include "Region/Rect/RectRegionAsset.h"
 #include "Resources/Texture/TextureResource.h"
 
 #include <memory>
@@ -49,13 +50,13 @@ std::vector<std::shared_ptr<Asset>> TextureAssetLoader::loadBundle(const std::st
         return {};
     }
 
-    auto plane = std::make_shared<TextureAsset>();
-    plane->setName(name);
+    auto rect = std::make_shared<RectRegionAsset>();
+    rect->setName(name);
     if (resource->getTexture().getHeight() > 0)
     {
         double aspect = static_cast<double>(resource->getTexture().getWidth()) / static_cast<double>(resource->getTexture().getHeight());
-        plane->setWorldSize(glm::dvec2(aspect, 1.0));
+        rect->setBounds(AABB2(glm::dvec2(-aspect * 0.5, -0.5), glm::dvec2(aspect * 0.5, 0.5)));
     }
 
-    return { plane, resource };
+    return { rect, resource };
 }

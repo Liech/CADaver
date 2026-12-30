@@ -5,8 +5,9 @@
 #include "CADacombRender/TextureImageConverter.h"
 #include "CADaverClient/Workspace/Selection.h"
 #include "Core/Execution/ProjectReadView.h"
+#include "Region/Rect/RectRegionAsset.h"
 #include "Rendering/Renderer.h"
-#include "Resources/VectorGraphics/VectorGraphicsAsset.h"
+#include "Resources/VectorGraphics/VectorGraphicsResource.h"
 #include "Texture/TextureQuad_frag.h"
 #include "Texture/TextureQuad_vert.h"
 #include "Vulcant/Interface/Graphic/VulcantCullMode.h"
@@ -44,13 +45,22 @@ void VectorGraphicsAssetRenderer::setAsset(const CADacomb::GUID& newAssetId)
 {
     assetId               = newAssetId;
     lastTransformStateRev = std::numeric_limits<size_t>::max();
+    lastRevision          = std::numeric_limits<size_t>::max();
     hasRenderableContent  = false;
+    dirty                 = true;
+}
+
+void VectorGraphicsAssetRenderer::setRegion(const CADacomb::GUID& newRegionId)
+{
+    regionId              = newRegionId;
+    lastTransformStateRev = std::numeric_limits<size_t>::max();
+    lastRegionRevision    = std::numeric_limits<size_t>::max();
     dirty                 = true;
 }
 
 void VectorGraphicsAssetRenderer::render(Renderer& renderer, const ProjectReadView& readView, const Selection& selection, const Preferences&, const Vulcant::Toolkit::SceneData& sceneData)
 {
-    if (assetId.isEmpty())
+    if (assetId.isEmpty() || regionId.isEmpty())
     {
         return;
     }
@@ -60,27 +70,32 @@ void VectorGraphicsAssetRenderer::render(Renderer& renderer, const ProjectReadVi
         initializeResources(renderer);
     }
 
-    if (const auto* vectorAsset = dynamic_cast<const VectorGraphicsAsset*>(readView.tryGetAsset(assetId)))
+    const auto* vectorResource = dynamic_cast<const VectorGraphicsResource*>(readView.tryGetAsset(assetId));
+    const auto* rectRegion     = dynamic_cast<const RectRegionAsset*>(readView.tryGetAsset(regionId));
+    if (vectorResource && rectRegion)
     {
         size_t currentTransformRev = readView.getTransformRevision();
-        bool   needsUpload         = dirty || vectorAsset->getRevision() != lastRevision;
-        bool   needsTransform      = currentTransformRev != lastTransformStateRev;
-        if (needsUpload || needsTransform)
+        bool   regionChanged       = dirty || rectRegion->getRevision() != lastRegionRevision;
+        bool   contentChanged      = dirty || vectorResource->getRevision() != lastRevision;
+        bool   needsUpload         = regionChanged || contentChanged;
+        bool   needsTransform      = needsUpload || currentTransformRev != lastTransformStateRev;
+        if (needsTransform)
         {
-            uploadedWorldTransform = vectorAsset->getWorldTransform();
+            uploadedWorldTransform = rectRegion->getWorldTransform();
             lastTransformStateRev  = currentTransformRev;
-            hasRenderableContent   = !vectorAsset->getVectorGraphics().isEmpty() || vectorAsset->getVectorGraphics().hasViewBox();
+        }
 
-            if (needsUpload)
+        if (needsUpload)
+        {
+            hasRenderableContent = !vectorResource->getVectorGraphics().isEmpty() || vectorResource->getVectorGraphics().hasViewBox();
+            if (hasRenderableContent)
             {
-                if (hasRenderableContent)
-                {
-                    uploadQuadVertices(*vectorAsset);
-                    uploadRasterizedImage(renderer, *vectorAsset);
-                }
-                lastRevision = vectorAsset->getRevision();
-                dirty        = false;
+                uploadQuadVertices(*rectRegion);
+                uploadRasterizedImage(renderer, *vectorResource, *rectRegion);
             }
+            lastRevision       = vectorResource->getRevision();
+            lastRegionRevision = rectRegion->getRevision();
+            dirty              = false;
         }
     }
 
@@ -104,7 +119,7 @@ void VectorGraphicsAssetRenderer::render(Renderer& renderer, const ProjectReadVi
     sceneDataUbo->uploadToGPU(&sceneData, 1);
 
     quadParams.params.wireframeColor = glm::vec4(1.0f, 0.65f, 0.1f, 1.0f);
-    quadParams.params.wireframeMode  = selection.isSelected(assetId) ? 1 : 0;
+    quadParams.params.wireframeMode  = selection.isSelected(assetId, regionId) ? 1 : 0;
     quadParams.setTransformation(uploadedWorldTransform);
     quadParamsUbo->uploadToGPU(&quadParams, 1);
 
@@ -138,26 +153,28 @@ void VectorGraphicsAssetRenderer::initializeResources(Renderer& renderer)
     indirectBuffer->uploadToGPU(drawArgs, 1);
 }
 
-void VectorGraphicsAssetRenderer::uploadQuadVertices(const VectorGraphicsAsset& vectorAsset)
+void VectorGraphicsAssetRenderer::uploadQuadVertices(const RectRegionAsset& rectRegion)
 {
-    const glm::dvec2& size  = vectorAsset.getWorldSize();
-    float             halfW = static_cast<float>(size.x * 0.5);
-    float             halfH = static_cast<float>(size.y * 0.5);
-    glm::vec3         n(0.0f, 0.0f, 1.0f);
+    const AABB2& bounds = rectRegion.getBounds();
+    float        minX   = static_cast<float>(bounds.getMin().x);
+    float        minY   = static_cast<float>(bounds.getMin().y);
+    float        maxX   = static_cast<float>(bounds.getMax().x);
+    float        maxY   = static_cast<float>(bounds.getMax().y);
+    glm::vec3    n(0.0f, 0.0f, 1.0f);
 
     std::vector<Vulcant::Toolkit::MeshVertex> vertices = {
-        { glm::vec3(-halfW, -halfH, 0.0f), n, glm::vec3(0.0f, 1.0f, 0.0f) },
-        {  glm::vec3(halfW, -halfH, 0.0f), n, glm::vec3(1.0f, 1.0f, 0.0f) },
-        {  glm::vec3(halfW,  halfH, 0.0f), n, glm::vec3(1.0f, 0.0f, 0.0f) },
-        { glm::vec3(-halfW, -halfH, 0.0f), n, glm::vec3(0.0f, 1.0f, 0.0f) },
-        {  glm::vec3(halfW,  halfH, 0.0f), n, glm::vec3(1.0f, 0.0f, 0.0f) },
-        { glm::vec3(-halfW,  halfH, 0.0f), n, glm::vec3(0.0f, 0.0f, 0.0f) }
+        { glm::vec3(minX, minY, 0.0f), n, glm::vec3(0.0f, 1.0f, 0.0f) },
+        { glm::vec3(maxX, minY, 0.0f), n, glm::vec3(1.0f, 1.0f, 0.0f) },
+        { glm::vec3(maxX, maxY, 0.0f), n, glm::vec3(1.0f, 0.0f, 0.0f) },
+        { glm::vec3(minX, minY, 0.0f), n, glm::vec3(0.0f, 1.0f, 0.0f) },
+        { glm::vec3(maxX, maxY, 0.0f), n, glm::vec3(1.0f, 0.0f, 0.0f) },
+        { glm::vec3(minX, maxY, 0.0f), n, glm::vec3(0.0f, 0.0f, 0.0f) }
     };
 
     vertexBuffer->uploadToGPU(vertices.data(), vertices.size(), 0);
 }
 
-void VectorGraphicsAssetRenderer::uploadRasterizedImage(Renderer& renderer, const VectorGraphicsAsset& vectorAsset)
+void VectorGraphicsAssetRenderer::uploadRasterizedImage(Renderer& renderer, const VectorGraphicsResource& vectorResource, const RectRegionAsset& rectRegion)
 {
     auto& device = renderer.getDevice();
     if (drawCmd)
@@ -166,7 +183,7 @@ void VectorGraphicsAssetRenderer::uploadRasterizedImage(Renderer& renderer, cons
     }
 
     constexpr uint32_t maxDimension = 1024;
-    const glm::dvec2&  size         = vectorAsset.getWorldSize();
+    glm::dvec2         size         = rectRegion.getBounds().getSize();
     uint32_t           rasterWidth  = maxDimension;
     uint32_t           rasterHeight = maxDimension;
     if (size.x > 1e-9 && size.y > 1e-9)
@@ -183,7 +200,8 @@ void VectorGraphicsAssetRenderer::uploadRasterizedImage(Renderer& renderer, cons
         }
     }
 
-    CADacomb::Texture::Texture rasterized = CADacomb::VectorGraphics::VectorGraphicsRasterizer::rasterize(vectorAsset.getVectorGraphics(), rasterWidth, rasterHeight, glm::u8vec4(255, 255, 255, 255));
+    CADacomb::Texture::Texture rasterized =
+      CADacomb::VectorGraphics::VectorGraphicsRasterizer::rasterize(vectorResource.getVectorGraphics(), rasterWidth, rasterHeight, glm::u8vec4(255, 255, 255, 255));
 
     descriptorSet.reset();
     textureImage = CADacombRender::TextureImageConverter::toVulcantImage(device, rasterized, Vulcant::VulcantImageUsage::SampleOnly);

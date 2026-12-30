@@ -21,11 +21,11 @@ namespace Vulcant
     class VulcantShader;
 }
 
+class RectRegionAsset;
 class Renderer;
-class TextureAsset;
 class TextureResource;
 
-// Renders TextureAsset instances as double-sided textured quads in 3D space.
+// Renders TextureResource instances hosted inside a RectRegionAsset as double-sided textured quads.
 class TextureAssetRenderer final : public AssetRenderer
 {
   public:
@@ -33,15 +33,17 @@ class TextureAssetRenderer final : public AssetRenderer
     virtual ~TextureAssetRenderer();
 
     void setAsset(const CADacomb::GUID& assetId) override;
+    void setRegion(const CADacomb::GUID& regionId) override;
     void render(Renderer& renderer, const ProjectReadView& readView, const Selection& selection, const Preferences& preferences, const Vulcant::Toolkit::SceneData& sceneData) override;
 
   private:
     void initializeResources(Renderer& renderer);
-    void uploadQuadVertices(const TextureAsset& textureAsset);
+    void uploadQuadVertices(const RectRegionAsset& rectRegion);
     void uploadTextureImage(Renderer& renderer, const TextureResource& resource);
     void rebuildPipeline(Renderer& renderer);
 
     CADacomb::GUID                                   assetId;
+    CADacomb::GUID                                   regionId;
     glm::dmat4                                       uploadedWorldTransform = glm::dmat4(1.0);
     size_t                                           lastTransformStateRev  = std::numeric_limits<size_t>::max();
     bool                                             hasUploadedTexture     = false;
@@ -56,9 +58,9 @@ class TextureAssetRenderer final : public AssetRenderer
     std::unique_ptr<Vulcant::VulcantImage>           textureImage;
     std::unique_ptr<Vulcant::VulcantGraphicCommand>  drawCmd;
     AssetMeshParams                                  quadParams{};
-    glm::ivec2                                       lastResolution = glm::ivec2(0, 0);
-    size_t                                           lastRevision   = 0;
+    glm::ivec2                                       lastResolution     = glm::ivec2(0, 0);
+    size_t                                           lastRegionRevision = std::numeric_limits<size_t>::max();
     CADacomb::GUID                                   lastTextureGuid;
-    size_t                                           lastTextureRevision = 0;
+    size_t                                           lastTextureRevision = std::numeric_limits<size_t>::max();
     bool                                             dirty               = true;
 };

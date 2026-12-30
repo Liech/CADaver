@@ -8,8 +8,10 @@
 #include "Core/IO/AssetLoader.h"
 #include "Core/IO/AssetLoaderFactory.h"
 #include "Geometry/Triangulation/Attributes/UVResource.h"
+#include "Region/Rect/RectRegionAsset.h"
 #include "Resources/ColorTable/ColorTableResource.h"
 #include "Resources/Texture/TextureResource.h"
+#include "Resources/VectorGraphics/VectorGraphicsResource.h"
 #include <stdexcept>
 
 LoadAssetCommand::LoadAssetCommand() {}
@@ -123,8 +125,9 @@ void LoadAssetCommand::linkBundle(Database& database) const
         return;
     }
 
-    Project&                            project = database.getProject();
-    std::shared_ptr<Asset>              primary = createdAssets.front();
+    Project&                            project             = database.getProject();
+    std::shared_ptr<Asset>              primary             = createdAssets.front();
+    bool                                primaryIsRectRegion = std::dynamic_pointer_cast<RectRegionAsset>(primary) != nullptr;
     std::shared_ptr<Asset>              skinningAsset;
     std::shared_ptr<Asset>              skeletonAsset;
     std::vector<std::shared_ptr<Asset>> animationAssets;
@@ -134,7 +137,11 @@ void LoadAssetCommand::linkBundle(Database& database) const
         const std::shared_ptr<Asset>& asset = createdAssets[i];
         if (std::dynamic_pointer_cast<TextureResource>(asset))
         {
-            project.linkResource(primary->getId(), asset->getId(), "Texture");
+            project.linkResource(primary->getId(), asset->getId(), primaryIsRectRegion ? "Planar" : "Texture");
+        }
+        else if (std::dynamic_pointer_cast<VectorGraphicsResource>(asset))
+        {
+            project.linkResource(primary->getId(), asset->getId(), "Planar");
         }
         else if (std::dynamic_pointer_cast<UVResource>(asset))
         {
