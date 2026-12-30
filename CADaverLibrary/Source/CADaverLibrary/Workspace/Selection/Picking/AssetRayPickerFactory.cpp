@@ -1,17 +1,18 @@
 ﻿#include "Workspace/Selection/Picking/AssetRayPickerFactory.h"
 
 #include "Geometry/Cad/CadAssetRayPicker.h"
-#include "Region/BoxRegionAssetRayPicker.h"
 #include "Geometry/Curve/CurveAssetRayPicker.h"
-#include "Physics/Joint/JointAssetRayPicker.h"
-#include "Physics/RigidBody/RigidBodyAssetRayPicker.h"
-#include "Workspace/SceneGraph/NodeAssetRayPicker.h"
 #include "Geometry/Sdf/CurveSdfAssetRayPicker.h"
 #include "Geometry/Sdf/SdfAssetRayPicker.h"
-#include "Resources/Texture/TextureAssetRayPicker.h"
 #include "Geometry/Triangulation/TriangulationAssetRayPicker.h"
-#include "Resources/VectorGraphics/VectorGraphicsAssetRayPicker.h"
 #include "Geometry/Voxel/VoxelAssetRayPicker.h"
+#include "Physics/Joint/JointAssetRayPicker.h"
+#include "Physics/RigidBody/RigidBodyAssetRayPicker.h"
+#include "Region/BoxRegionAssetRayPicker.h"
+#include "Region/Rect/RectRegionAssetRayPicker.h"
+#include "Resources/Texture/TextureAssetRayPicker.h"
+#include "Resources/VectorGraphics/VectorGraphicsAssetRayPicker.h"
+#include "Workspace/SceneGraph/NodeAssetRayPicker.h"
 
 AssetRayPickerFactory::AssetRayPickerFactory()
 {
@@ -39,6 +40,7 @@ void AssetRayPickerFactory::registerPicker(const std::string& assetType, std::fu
 void AssetRayPickerFactory::registerPickers()
 {
     registerPicker("BoxRegion", []() { return std::make_unique<BoxRegionAssetRayPicker>(); });
+    registerPicker("RectRegion", []() { return std::make_unique<RectRegionAssetRayPicker>(); });
     registerPicker("Triangulation", []() { return std::make_unique<TriangulationAssetRayPicker>(); });
     registerPicker("Cad", []() { return std::make_unique<CadAssetRayPicker>(); });
     registerPicker("Curve", []() { return std::make_unique<CurveAssetRayPicker>(); });
@@ -60,6 +62,7 @@ TEST_CASE("AssetRayPickerFactory/CreatePickers")
 {
     AssetRayPickerFactory factory;
     CHECK(factory.create("BoxRegion") != nullptr);
+    CHECK(factory.create("RectRegion") != nullptr);
     CHECK(factory.create("Triangulation") != nullptr);
     CHECK(factory.create("Cad") != nullptr);
     CHECK(factory.create("Curve") != nullptr);

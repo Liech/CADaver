@@ -23,6 +23,7 @@
 #include "Physics/RigidBody/RigidBodyAsset.h"
 #include "Physics/SoftBody/SoftBodyResource.h"
 #include "Region/BoxRegionAsset.h"
+#include "Region/Rect/RectRegionAsset.h"
 #include "Resources/ColorTable/ColorTableResource.h"
 #include "Resources/Gradient/ColorGradientAsset.h"
 #include "Resources/Gradient/GradientAsset.h"
@@ -64,6 +65,7 @@ void CadaverAssetFactory::registerAssets()
                        factory.registerAsset("JointMotorResource", []() { return std::make_unique<JointMotorResource>(); });
                        factory.registerAsset("MaterialResource", []() { return std::make_unique<MaterialResource>(); });
                        factory.registerAsset("Node", []() { return std::make_unique<NodeAsset>(); });
+                       factory.registerAsset("RectRegion", []() { return std::make_unique<RectRegionAsset>(); });
                        factory.registerAsset("RigidBody", []() { return std::make_unique<RigidBodyAsset>(); });
                        factory.registerAsset("Sdf", []() { return std::make_unique<SdfAsset>(); });
                        factory.registerAsset("CurveSdf", []() { return std::make_unique<CurveSdfAsset>(); });
@@ -325,6 +327,7 @@ TEST_CASE("CadaverAssetFactory/AllRegisteredAssetTypesToAPIAndInspect")
         "JointMotorResource",
         "MaterialResource",
         "Node",
+        "RectRegion",
         "RigidBody",
         "Sdf",
         "CurveSdf",
@@ -416,6 +419,14 @@ TEST_CASE("CadaverAssetFactory/AllRegisteredAssetTypesToAPIAndInspect")
     Polyglot::Node bounds = boxApi["getBounds"].asFunction()(Polyglot::Node());
     CHECK(bounds["min"].asArray()[0].asDouble() == Catch::Approx(-2.0));
     CHECK(bounds["max"].asArray()[2].asDouble() == Catch::Approx(4.0));
+
+    auto rectAsset = std::make_shared<RectRegionAsset>();
+    rectAsset->setBounds(AABB2(glm::dvec2(-1.5, -2.5), glm::dvec2(3.5, 4.5)));
+    Polyglot::Node rectApi = rectAsset->toAPI();
+    REQUIRE(rectApi.contains("getBounds"));
+    Polyglot::Node rectBounds = rectApi["getBounds"].asFunction()(Polyglot::Node());
+    CHECK(rectBounds["min"].asArray()[0].asDouble() == Catch::Approx(-1.5));
+    CHECK(rectBounds["max"].asArray()[1].asDouble() == Catch::Approx(4.5));
 
     auto           rbAsset = std::make_shared<RigidBodyAsset>(true);
     Polyglot::Node rbApi   = rbAsset->toAPI();

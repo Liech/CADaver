@@ -4,8 +4,8 @@
 
 #include "CADacomb/Scene/SceneGraph/Port/BasePort.h"
 #include "CADacomb/Scene/SceneGraph/Port/OriginPort.h"
-#include "Physics/CollisionShape/CollisionShapeTargetPort.h"
 #include "Region/BoxRegionSourcePort.h"
+#include "Region/Ports/VolumeTargetPort.h"
 
 #include <cassert>
 #include <glm/glm.hpp>
@@ -22,7 +22,7 @@ BoxRegionAsset::BoxRegionAsset()
     addPort(children);
 
     addPort(std::make_unique<BoxRegionSourcePort>());
-    addPort(std::make_unique<CollisionShapeTargetPort>());
+    addPort(std::make_unique<VolumeTargetPort>());
 }
 
 BoxRegionAsset::~BoxRegionAsset() {}
@@ -114,6 +114,22 @@ TEST_CASE("BoxRegionAsset/JsonRoundTrip")
     CHECK(original.getType() == "BoxRegion");
     CHECK(original.getPorts().size() == 4);
     CHECK(original.getSizeInBytes() >= sizeof(BoxRegionAsset));
+
+    bool hasVolumeTarget         = false;
+    bool hasCollisionShapeTarget = false;
+    for (const std::shared_ptr<CADacomb::SceneGraph::Port>& port : original.getPorts())
+    {
+        if (port->getClassName() == "VolumeTargetPort")
+        {
+            hasVolumeTarget = true;
+        }
+        if (port->getClassName() == "CollisionShapeTargetPort")
+        {
+            hasCollisionShapeTarget = true;
+        }
+    }
+    CHECK(hasVolumeTarget);
+    CHECK_FALSE(hasCollisionShapeTarget);
 
     CADacomb::MemoryResourceStore store;
     nlohmann::json                json = original.toJson(store);

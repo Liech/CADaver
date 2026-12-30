@@ -1,22 +1,40 @@
 ﻿#include "Core/Database/CadaverPorts.h"
 
-#include "Geometry/Curve/CurveSourcePort.h"
 #include "CADacomb/Scene/SceneGraph/Port/PortColorRegistry.h"
 #include "CADacomb/Scene/SceneGraph/Port/PortFactory.h"
+#include "Geometry/Curve/CurvePort.h"
+#include "Geometry/Curve/CurveSourcePort.h"
 #include "Geometry/Curve/CurveTargetPort.h"
+#include "Geometry/Sdf/Ports/SdfAddPort.h"
+#include "Geometry/Sdf/Ports/SdfIntersectPort.h"
+#include "Geometry/Sdf/Ports/SdfSourcePort.h"
+#include "Geometry/Sdf/Ports/SdfSubtractPort.h"
 #include "Region/BoxRegionSourcePort.h"
 #include "Region/BoxRegionTargetPort.h"
-#include "Geometry/Curve/CurvePort.h"
+#include "Region/Ports/PlanarSourcePort.h"
+#include "Region/Ports/PlanarTargetPort.h"
+#include "Region/Ports/VolumeSourcePort.h"
+#include "Region/Ports/VolumeTargetPort.h"
+#include "Region/Rect/RectRegionSourcePort.h"
+#include "Region/Rect/RectRegionTargetPort.h"
 #include "Resources/Gradient/ColorGradientSourcePort.h"
 #include "Resources/Gradient/GradientSourcePort.h"
 #include "Resources/Gradient/GradientTargetPort.h"
 #include "Resources/Number/NumberSourcePort.h"
 #include "Resources/Number/NumberTargetPort.h"
-#include "Geometry/Sdf/Ports/SdfAddPort.h"
-#include "Geometry/Sdf/Ports/SdfIntersectPort.h"
-#include "Geometry/Sdf/Ports/SdfSourcePort.h"
-#include "Geometry/Sdf/Ports/SdfSubtractPort.h"
 
+#include "Animation/AnimationSourcePort.h"
+#include "Animation/AnimationTargetPort.h"
+#include "Animation/SkeletonSourcePort.h"
+#include "Animation/SkeletonTargetPort.h"
+#include "Animation/Skinning/SkinningSourcePort.h"
+#include "Animation/Skinning/SkinningTargetPort.h"
+#include "Geometry/Triangulation/Attributes/FaceValuesSourcePort.h"
+#include "Geometry/Triangulation/Attributes/FaceValuesTargetPort.h"
+#include "Geometry/Triangulation/Attributes/UVSourcePort.h"
+#include "Geometry/Triangulation/Attributes/UVTargetPort.h"
+#include "Physics/CollisionShape/CollisionShapeSourcePort.h"
+#include "Physics/CollisionShape/CollisionShapeTargetPort.h"
 #include "Physics/Joint/Ports/JointBreakSourcePort.h"
 #include "Physics/Joint/Ports/JointBreakTargetPort.h"
 #include "Physics/Joint/Ports/JointLimitSourcePort.h"
@@ -24,27 +42,15 @@
 #include "Physics/Joint/Ports/JointMotorSourcePort.h"
 #include "Physics/Joint/Ports/JointMotorTargetPort.h"
 #include "Physics/Joint/SingleBasePort.h"
-#include "Animation/AnimationSourcePort.h"
-#include "Resources/ColorTable/ColorTableSourcePort.h"
-#include "Resources/Material/MaterialSourcePort.h"
-#include "Geometry/Triangulation/Attributes/FaceValuesSourcePort.h"
-#include "Physics/CollisionShape/CollisionShapeSourcePort.h"
-#include "Physics/CollisionShape/CollisionShapeTargetPort.h"
 #include "Physics/SoftBody/SoftBodySourcePort.h"
 #include "Physics/SoftBody/SoftBodyTargetPort.h"
-#include "Animation/SkeletonSourcePort.h"
-#include "Animation/Skinning/SkinningSourcePort.h"
+#include "Resources/ColorTable/ColorTableSourcePort.h"
+#include "Resources/ColorTable/ColorTableTargetPort.h"
+#include "Resources/Material/MaterialSourcePort.h"
+#include "Resources/Material/MaterialTargetPort.h"
 #include "Resources/TextNote/TextSourcePort.h"
 #include "Resources/Texture/TextureSourcePort.h"
-#include "Geometry/Triangulation/Attributes/UVSourcePort.h"
-#include "Animation/AnimationTargetPort.h"
-#include "Resources/ColorTable/ColorTableTargetPort.h"
-#include "Resources/Material/MaterialTargetPort.h"
-#include "Geometry/Triangulation/Attributes/FaceValuesTargetPort.h"
-#include "Animation/SkeletonTargetPort.h"
-#include "Animation/Skinning/SkinningTargetPort.h"
 #include "Resources/Texture/TextureTargetPort.h"
-#include "Geometry/Triangulation/Attributes/UVTargetPort.h"
 
 #include <mutex>
 
@@ -95,6 +101,12 @@ void CadaverPorts::registerPorts()
                        factory.registerPort("CurveTargetPort", []() { return std::make_unique<CurveTargetPort>(); });
                        factory.registerPort("BoxRegionSourcePort", []() { return std::make_unique<BoxRegionSourcePort>(); });
                        factory.registerPort("BoxRegionTargetPort", []() { return std::make_unique<BoxRegionTargetPort>(); });
+                       factory.registerPort("RectRegionSourcePort", []() { return std::make_unique<RectRegionSourcePort>(); });
+                       factory.registerPort("RectRegionTargetPort", []() { return std::make_unique<RectRegionTargetPort>(); });
+                       factory.registerPort("VolumeSourcePort", []() { return std::make_unique<VolumeSourcePort>(); });
+                       factory.registerPort("VolumeTargetPort", []() { return std::make_unique<VolumeTargetPort>(); });
+                       factory.registerPort("PlanarSourcePort", []() { return std::make_unique<PlanarSourcePort>(); });
+                       factory.registerPort("PlanarTargetPort", []() { return std::make_unique<PlanarTargetPort>(); });
                        factory.registerPort("NumberSourcePort", []() { return std::make_unique<NumberSourcePort>(); });
                        factory.registerPort("NumberTargetPort", []() { return std::make_unique<NumberTargetPort>(); });
                        factory.registerPort("SdfSourcePort", []() { return std::make_unique<SdfSourcePort>(); });
@@ -125,6 +137,9 @@ CADacomb::SceneGraph::PortColorRegistry CadaverPorts::createPortColorRegistry()
     registry.registerColor("ColorGradient", glm::u8vec4(235, 115, 175, 255));
     registry.registerColor("Curve", glm::u8vec4(45, 200, 245, 255));
     registry.registerColor("BoxRegion", glm::u8vec4(76, 210, 242, 255));
+    registry.registerColor("RectRegion", glm::u8vec4(110, 220, 195, 255));
+    registry.registerColor("Volume", glm::u8vec4(96, 195, 245, 255));
+    registry.registerColor("Planar", glm::u8vec4(130, 215, 175, 255));
     registry.registerColor("Number", glm::u8vec4(110, 210, 140, 255));
     registry.registerColor("Sdf", glm::u8vec4(240, 140, 65, 255));
     return registry;
@@ -141,10 +156,19 @@ TEST_CASE("CadaverPorts/RegistersPortsAndBlenderTextureColor")
     CHECK(factory.isRegistered("BasePort"));
     CHECK(factory.isRegistered("TextureSourcePort"));
     CHECK(factory.isRegistered("TextureTargetPort"));
+    CHECK(factory.isRegistered("VolumeSourcePort"));
+    CHECK(factory.isRegistered("VolumeTargetPort"));
+    CHECK(factory.isRegistered("PlanarSourcePort"));
+    CHECK(factory.isRegistered("PlanarTargetPort"));
+    CHECK(factory.isRegistered("RectRegionSourcePort"));
+    CHECK(factory.isRegistered("RectRegionTargetPort"));
 
     CADacomb::SceneGraph::PortColorRegistry registry = CadaverPorts::createPortColorRegistry();
     CHECK(registry.hasColor("Base"));
     CHECK(registry.hasColor("Texture"));
+    CHECK(registry.hasColor("Volume"));
+    CHECK(registry.hasColor("Planar"));
+    CHECK(registry.hasColor("RectRegion"));
     CHECK(registry.getColor("Texture") == glm::u8vec4(199, 199, 41, 255));
 }
 #endif

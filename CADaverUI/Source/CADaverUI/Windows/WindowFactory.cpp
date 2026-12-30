@@ -25,6 +25,7 @@
 #include "Windows/Asset/Specialized/BoxRegionEditWindow.h"
 #include "Windows/Asset/Specialized/CollisionShapeEditWindow.h"
 #include "Windows/Asset/Specialized/MaterialEditWindow.h"
+#include "Windows/Asset/Specialized/RectRegionEditWindow.h"
 #include "Windows/Asset/SplitCurveEditWindow.h"
 #include "Windows/Asset/TextNoteEditWindow.h"
 #include "Windows/Conversion/Cad/CadToStlConversionModal.h"
@@ -130,6 +131,7 @@ void WindowFactory::registerWindows()
     registerWindow("MaterialEdit", []() { return std::make_shared<MaterialEditWindow>(); });
     registerWindow("CollisionShapeEdit", []() { return std::make_shared<CollisionShapeEditWindow>(); });
     registerWindow("BoxRegionEdit", []() { return std::make_shared<BoxRegionEditWindow>(); });
+    registerWindow("RectRegionEdit", []() { return std::make_shared<RectRegionEditWindow>(); });
     registerWindow("GradientEdit", []() { return std::make_shared<GradientEditWindow>(); });
     registerWindow("ColorGradientEdit", []() { return std::make_shared<ColorGradientEditWindow>(); });
     registerWindow("SplitCurveEdit", []() { return std::make_shared<SplitCurveEditWindow>(); });
@@ -182,6 +184,7 @@ TEST_CASE("WindowFactory/DefaultRegisteredWindows")
     CHECK(factory.create("ColorTableEdit") != nullptr);
     CHECK(factory.create("MaterialEdit") != nullptr);
     CHECK(factory.create("BoxRegionEdit") != nullptr);
+    CHECK(factory.create("RectRegionEdit") != nullptr);
     CHECK(factory.create("GradientEdit") != nullptr);
     CHECK(factory.create("ColorGradientEdit") != nullptr);
     CHECK(factory.create("SplitCurveEdit") != nullptr);
@@ -199,6 +202,6 @@ TEST_CASE("WindowFactory/DefaultRegisteredWindows")
     CHECK(factory.create("FunctionAssetGenerator") != nullptr);
     CHECK(factory.create("Console") != nullptr);
     CHECK(factory.create("Project") != nullptr);
-    CHECK(factory.getAllWindows().size() == 47);
+    CHECK(factory.getAllWindows().size() == 48);
 }
 #endif

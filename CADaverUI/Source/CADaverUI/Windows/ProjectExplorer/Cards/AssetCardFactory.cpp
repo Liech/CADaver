@@ -5,6 +5,7 @@
 #include "Windows/ProjectExplorer/Cards/Geometry/CadAssetCard.h"
 #include "Windows/ProjectExplorer/Cards/Geometry/CurveAssetCard.h"
 #include "Windows/ProjectExplorer/Cards/Geometry/CurveSdfAssetCard.h"
+#include "Windows/ProjectExplorer/Cards/Geometry/RectRegionAssetCard.h"
 #include "Windows/ProjectExplorer/Cards/Geometry/SdfAssetCard.h"
 #include "Windows/ProjectExplorer/Cards/Geometry/SplitCurveAssetCard.h"
 #include "Windows/ProjectExplorer/Cards/Geometry/TriangulationAssetCard.h"
@@ -53,6 +54,7 @@ AssetCardFactory::AssetCardFactory()
     registerCard("JointMotorResource", [](const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase) { return std::make_unique<JointMotorAssetCard>(assetGuid, gatedDatabase); });
     registerCard("MaterialResource", [](const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase) { return std::make_unique<MaterialAssetCard>(assetGuid, gatedDatabase); });
     registerCard("Node", [](const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase) { return std::make_unique<NodeAssetCard>(assetGuid, gatedDatabase); });
+    registerCard("RectRegion", [](const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase) { return std::make_unique<RectRegionAssetCard>(assetGuid, gatedDatabase); });
     registerCard("RigidBody", [](const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase) { return std::make_unique<RigidBodyAssetCard>(assetGuid, gatedDatabase); });
     registerCard("Sdf", [](const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase) { return std::make_unique<SdfAssetCard>(assetGuid, gatedDatabase); });
     registerCard("CurveSdf", [](const CADacomb::GUID& assetGuid, GatedDatabase& gatedDatabase) { return std::make_unique<CurveSdfAssetCard>(assetGuid, gatedDatabase); });

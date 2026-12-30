@@ -59,6 +59,8 @@
 #include "Physics/SoftBody/CreateSoftBodyCommand.h"
 #include "Physics/SoftBody/UpdateSoftBodyCommand.h"
 #include "Region/CreateBoxRegionCommand.h"
+#include "Region/Rect/CreateRectRegionCommand.h"
+#include "Region/Rect/UpdateRectRegionCommand.h"
 #include "Region/UpdateBoxRegionCommand.h"
 #include "Resources/ColorTable/CreateColorTableCommand.h"
 #include "Resources/ColorTable/UpdateColorTableCommand.h"
@@ -183,6 +185,8 @@ void CommandFactory::registerCommands()
     registerCommand("UpdateCollisionShape", []() { return std::make_unique<UpdateCollisionShapeCommand>(); });
     registerCommand("CreateBoxRegion", []() { return std::make_unique<CreateBoxRegionCommand>(); });
     registerCommand("UpdateBoxRegion", []() { return std::make_unique<UpdateBoxRegionCommand>(); });
+    registerCommand("CreateRectRegion", []() { return std::make_unique<CreateRectRegionCommand>(); });
+    registerCommand("UpdateRectRegion", []() { return std::make_unique<UpdateRectRegionCommand>(); });
     registerCommand("CreateGradient", []() { return std::make_unique<CreateGradientCommand>(); });
     registerCommand("UpdateGradient", []() { return std::make_unique<UpdateGradientCommand>(); });
     registerCommand("CreateColorGradient", []() { return std::make_unique<CreateColorGradientCommand>(); });
@@ -274,6 +278,8 @@ TEST_CASE("CommandFactory/DefaultRegisteredCommands")
     CHECK(factory.create("UpdateMaterial") != nullptr);
     CHECK(factory.create("CreateBoxRegion") != nullptr);
     CHECK(factory.create("UpdateBoxRegion") != nullptr);
+    CHECK(factory.create("CreateRectRegion") != nullptr);
+    CHECK(factory.create("UpdateRectRegion") != nullptr);
     CHECK(factory.create("CreateGradient") != nullptr);
     CHECK(factory.create("UpdateGradient") != nullptr);
     CHECK(factory.create("CreateColorGradient") != nullptr);
@@ -305,6 +311,6 @@ TEST_CASE("CommandFactory/DefaultRegisteredCommands")
     CHECK(factory.create("CreateTimeNumber") != nullptr);
     CHECK(factory.create("CreateCurveSdf") != nullptr);
     CHECK(factory.create("UpdateCurveSdf") != nullptr);
-    CHECK(factory.getAllCommands().size() == 85);
+    CHECK(factory.getAllCommands().size() == 87);
 }
 #endif

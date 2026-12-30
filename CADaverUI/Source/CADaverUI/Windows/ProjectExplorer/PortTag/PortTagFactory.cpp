@@ -87,6 +87,15 @@ PortTagFactory::PortTagFactory()
     registerTagByType("BoxRegion",
                       [](const std::shared_ptr<CADacomb::SceneGraph::Port>& port, GatedDatabase& gatedDatabase, const ProjectReadView& readView)
                       { return std::make_unique<LinkPortTag>(port, "BoxRegion", "Links an orientable BoxRegion bounding box.", gatedDatabase, readView); });
+    registerTagByType("RectRegion",
+                      [](const std::shared_ptr<CADacomb::SceneGraph::Port>& port, GatedDatabase& gatedDatabase, const ProjectReadView& readView)
+                      { return std::make_unique<LinkPortTag>(port, "RectRegion", "Links an orientable 2D RectRegion bounding rectangle.", gatedDatabase, readView); });
+    registerTagByType("Volume",
+                      [](const std::shared_ptr<CADacomb::SceneGraph::Port>& port, GatedDatabase& gatedDatabase, const ProjectReadView& readView)
+                      { return std::make_unique<LinkPortTag>(port, "Voxel", "Links a 3D volumetric resource (SVO or SDF).", gatedDatabase, readView); });
+    registerTagByType("Planar",
+                      [](const std::shared_ptr<CADacomb::SceneGraph::Port>& port, GatedDatabase& gatedDatabase, const ProjectReadView& readView)
+                      { return std::make_unique<LinkPortTag>(port, "TextureResource", "Links a 2D planar resource (Texture or VectorGraphics).", gatedDatabase, readView); });
     registerTagByType("Gradient",
                       [](const std::shared_ptr<CADacomb::SceneGraph::Port>& port, GatedDatabase& gatedDatabase, const ProjectReadView& readView)
                       { return std::make_unique<GradientPortTag>(port, gatedDatabase, readView); });

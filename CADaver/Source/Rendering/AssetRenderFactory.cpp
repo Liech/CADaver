@@ -5,6 +5,7 @@
 #include "Asset/NodeAssetRenderer.h"
 #include "Asset/SdfAssetRenderer.h"
 #include "Asset/Specialized/BoxRegionAssetRenderer.h"
+#include "Asset/Specialized/RectRegionAssetRenderer.h"
 #include "Asset/Specialized/RigidBodyAssetRenderer.h"
 #include "Asset/Specialized/SplitCurveAssetRenderer.h"
 #include "Asset/StepAssetRenderer.h"
@@ -46,6 +47,7 @@ void AssetRenderFactory::registerRenderer(const std::string& type, std::function
 void AssetRenderFactory::registerRenderers()
 {
     registerRenderer("BoxRegion", []() { return std::make_shared<BoxRegionAssetRenderer>(); });
+    registerRenderer("RectRegion", []() { return std::make_shared<RectRegionAssetRenderer>(); });
     registerRenderer("Triangulation", []() { return std::make_shared<TriangulationAssetRenderer>(); });
     registerRenderer("Cad", []() { return std::make_shared<StepAssetRenderer>(); });
     registerRenderer("Curve", []() { return std::make_shared<CurveAssetRenderer>(); });

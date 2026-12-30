@@ -1,13 +1,13 @@
 ﻿#include "UIElement/UIElementFactory.h"
 
-#include "Core/Execution/GatedDatabase.h"
-#include "UIElement/UIElement.h"
 #include "CADaverClient/Execution/UndoStack.h"
+#include "Core/Execution/GatedDatabase.h"
 #include "UIElement/Menu/Create/BoxRegionMenuEntry.h"
 #include "UIElement/Menu/Create/CollisionShapeMenuEntry.h"
 #include "UIElement/Menu/Create/FunctionAssetMenuEntry.h"
 #include "UIElement/Menu/Create/LandscapeMenuEntry.h"
 #include "UIElement/Menu/Create/MaterialMenuEntry.h"
+#include "UIElement/Menu/Create/RectRegionMenuEntry.h"
 #include "UIElement/Menu/Create/RigidBodyMenuEntry.h"
 #include "UIElement/Menu/Create/ScreenshotMenuEntry.h"
 #include "UIElement/Menu/Edit/PreferencesMenuEntry.h"
@@ -29,6 +29,7 @@
 #include "UIElement/Radio/CullModeRadioElement.h"
 #include "UIElement/Radio/ProjectionRadioElement.h"
 #include "UIElement/Radio/WireframeRadioElement.h"
+#include "UIElement/UIElement.h"
 #include "Windows/Windows.h"
 
 #include <algorithm>
@@ -92,6 +93,7 @@ void UIElementFactory::registerDefaults(GatedDatabase& gatedDatabase, UndoStack&
     registerElement("FunctionAsset", [&gatedDatabase, &undoStack, &windows]() { return std::make_shared<FunctionAssetMenuEntry>(gatedDatabase, undoStack, windows); });
     registerElement("Landscape", [&gatedDatabase, &undoStack, &windows]() { return std::make_shared<LandscapeMenuEntry>(gatedDatabase, undoStack, windows); });
     registerElement("BoxRegion", [&gatedDatabase, &undoStack, &windows]() { return std::make_shared<BoxRegionMenuEntry>(gatedDatabase, undoStack, windows); });
+    registerElement("RectRegion", [&gatedDatabase, &undoStack, &windows]() { return std::make_shared<RectRegionMenuEntry>(gatedDatabase, undoStack, windows); });
     registerElement("CollisionShape", [&gatedDatabase, &undoStack, &windows]() { return std::make_shared<CollisionShapeMenuEntry>(gatedDatabase, undoStack, windows); });
     registerElement("Material", [&gatedDatabase, &undoStack, &windows]() { return std::make_shared<MaterialMenuEntry>(gatedDatabase, undoStack, windows); });
     registerElement("RigidBody", [&gatedDatabase, &undoStack, &windows]() { return std::make_shared<RigidBodyMenuEntry>(gatedDatabase, undoStack, windows); });
@@ -186,6 +188,7 @@ TEST_CASE("UIElementFactory/Defaults")
     REQUIRE(factory.create("FunctionAsset") != nullptr);
     REQUIRE(factory.create("Landscape") != nullptr);
     REQUIRE(factory.create("BoxRegion") != nullptr);
+    REQUIRE(factory.create("RectRegion") != nullptr);
     REQUIRE(factory.create("CollisionShape") != nullptr);
     REQUIRE(factory.create("Material") != nullptr);
     REQUIRE(factory.create("RigidBody") != nullptr);
@@ -203,6 +206,6 @@ TEST_CASE("UIElementFactory/Defaults")
     REQUIRE(factory.create("NewCube") != nullptr);
     REQUIRE(factory.create("NewShapeGenerator") != nullptr);
     REQUIRE(factory.create("Unknown") == nullptr);
-    REQUIRE(factory.getAllElements().size() == 49);
+    REQUIRE(factory.getAllElements().size() == 50);
 }
 #endif
