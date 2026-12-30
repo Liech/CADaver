@@ -35,8 +35,7 @@ std::string ConvertSdfToSvoCommand::getDescription() const
            "  \"version\": 1,\n"
            "  \"assetGuid\": <string>,\n"
            "  \"resultAssetGuid\": <string>,\n"
-           "  \"dimension\": <uint>,\n"
-           "  \"deleteOrigin\": <bool>\n"
+           "  \"dimension\": <uint>\n"
            "}\n\n"
            "Output Syntax (JSON):\n"
            "{\n"
@@ -66,8 +65,7 @@ std::vector<AssetAccessRequest> ConvertSdfToSvoCommand::getRequiredAssets(const 
     requests.reserve(required.size() + 2);
     for (const CADacomb::GUID& guid : required)
     {
-        AssetAccessMode mode = (deleteOrigin && guid == assetGuid) ? AssetAccessMode::ExclusiveWrite : AssetAccessMode::SnapshotCopy;
-        requests.emplace_back(guid, mode);
+        requests.emplace_back(guid, AssetAccessMode::SnapshotCopy);
     }
 
     if (!regionGuid.isEmpty())
@@ -90,7 +88,6 @@ void ConvertSdfToSvoCommand::setInput(const Polyglot::Node& node)
     regionGuid      = CADacomb::GUID(node["regionGuid"].asString());
     resultAssetGuid = CADacomb::GUID(node["resultAssetGuid"].asString());
     dimension       = static_cast<uint32_t>(node["dimension"].asInt());
-    deleteOrigin    = node["deleteOrigin"].asBool();
 }
 
 void ConvertSdfToSvoCommand::execute(Database& database)
@@ -140,12 +137,6 @@ void ConvertSdfToSvoCommand::execute(Database& database)
 
     createdResource = svoResource;
 
-    if (deleteOrigin)
-    {
-        originAsset = baseAsset;
-        project.removeAsset(assetGuid);
-    }
-
     return;
 }
 
@@ -161,14 +152,6 @@ void ConvertSdfToSvoCommand::undo(Database& database)
     {
         project.removeAsset(createdResource->getId());
     }
-    if (originAsset)
-    {
-        project.addAsset(originAsset);
-        for (const CADacomb::GUID& hostId : hostRegionIds)
-        {
-            project.linkResource(hostId, originAsset->getId(), "Volume");
-        }
-    }
 }
 
 void ConvertSdfToSvoCommand::redo(Database& database)
@@ -182,15 +165,11 @@ void ConvertSdfToSvoCommand::redo(Database& database)
             project.linkResource(hostId, createdResource->getId(), "Volume");
         }
     }
-    if (originAsset)
-    {
-        project.removeAsset(originAsset->getId());
-    }
 }
 
 size_t ConvertSdfToSvoCommand::getUndoSize() const
 {
-    return sizeof(ConvertSdfToSvoCommand) + (createdResource ? createdResource->getSizeInBytes() : 0) + (originAsset ? originAsset->getSizeInBytes() : 0);
+    return sizeof(ConvertSdfToSvoCommand) + (createdResource ? createdResource->getSizeInBytes() : 0);
 }
 
 #ifdef ISTESTPROJECT
@@ -216,8 +195,7 @@ TEST_CASE("ConvertSdfToSvoCommand/ConvertInSameBoxAndUndoRedo")
       {       "assetGuid", sdfResource->getId().toString() },
       {      "regionGuid",         box->getId().toString() },
       { "resultAssetGuid",              svoGuid.toString() },
-      {       "dimension",                              16 },
-      {    "deleteOrigin",                           false }
+      {       "dimension",                              16 }
     });
     REQUIRE_NOTHROW(cmd.execute(database));
     REQUIRE(database.getProject().hasAsset(svoGuid));

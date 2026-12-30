@@ -49,7 +49,6 @@ void StlToSvoConversionModal::render()
 
         resolutionComboBox.render();
 
-        ImGui::Checkbox("Delete original STL asset", &deleteOrigin);
         ImGui::Spacing();
         ImGui::Separator();
         ImGui::Spacing();
@@ -80,21 +79,19 @@ void StlToSvoConversionModal::executeConversion()
         return;
     }
 
-    Windows*       win       = &getWindows();
-    CADacomb::GUID guid      = assetComboBox.getSelectedGuid();
-    uint32_t       dim       = static_cast<uint32_t>(resolutionComboBox.getResolution());
-    bool           delOrigin = deleteOrigin;
+    Windows*       win  = &getWindows();
+    CADacomb::GUID guid = assetComboBox.getSelectedGuid();
+    uint32_t       dim  = static_cast<uint32_t>(resolutionComboBox.getResolution());
 
     getDefer().defer(
-      [win, guid, dim, delOrigin]()
+      [win, guid, dim]()
       {
           Polyglot::Node command = {
               {            "type",                   "ConvertStlToSvo" },
               {         "version",                                   1 },
               { "resultAssetGuid", CADacomb::GUID::random().toString() },
               {       "assetGuid",                     guid.toString() },
-              {       "dimension",                                 dim },
-              {    "deleteOrigin",                           delOrigin }
+              {       "dimension",                                 dim }
           };
           win->executeAsync(command);
       });

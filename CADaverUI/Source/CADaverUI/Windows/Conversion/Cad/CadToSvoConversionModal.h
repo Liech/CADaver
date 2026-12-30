@@ -25,6 +25,5 @@ class CadToSvoConversionModal final : public Window
 
     AssetComboBox           assetComboBox;
     VoxelResolutionComboBox resolutionComboBox;
-    double                  precision    = 0.1;
-    bool                    deleteOrigin = false;
+    double                  precision = 0.1;
 };

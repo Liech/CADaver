@@ -27,5 +27,4 @@ class SdfToStlConversionModal final : public Window
     AssetComboBox           assetComboBox;
     CADacomb::GUID          contextRegionGuid;
     VoxelResolutionComboBox resolutionComboBox;
-    bool                    deleteOrigin = false;
 };

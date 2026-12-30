@@ -68,7 +68,6 @@ void SvoToStlConversionModal::render()
 
         ImGui::SliderInt("Target LOD Depth", &targetDepth, 0, maxTreeDepth);
 
-        ImGui::Checkbox("Delete original SVO asset", &deleteOrigin);
         ImGui::Spacing();
         ImGui::Separator();
         ImGui::Spacing();
@@ -99,14 +98,13 @@ void SvoToStlConversionModal::executeConversion()
         return;
     }
 
-    Windows*       win       = &getWindows();
-    CADacomb::GUID guid      = assetComboBox.getSelectedGuid();
-    CADacomb::GUID regionId  = contextRegionGuid;
-    int            depth     = targetDepth;
-    bool           delOrigin = deleteOrigin;
+    Windows*       win      = &getWindows();
+    CADacomb::GUID guid     = assetComboBox.getSelectedGuid();
+    CADacomb::GUID regionId = contextRegionGuid;
+    int            depth    = targetDepth;
 
     getDefer().defer(
-      [win, guid, regionId, depth, delOrigin]()
+      [win, guid, regionId, depth]()
       {
           Polyglot::Node command = {
               {            "type",                   "ConvertSvoToStl" },
@@ -114,8 +112,7 @@ void SvoToStlConversionModal::executeConversion()
               { "resultAssetGuid", CADacomb::GUID::random().toString() },
               {       "assetGuid",                     guid.toString() },
               {      "regionGuid",                 regionId.toString() },
-              {     "targetDepth",                               depth },
-              {    "deleteOrigin",                           delOrigin }
+              {     "targetDepth",                               depth }
           };
           win->executeAsync(command);
       });

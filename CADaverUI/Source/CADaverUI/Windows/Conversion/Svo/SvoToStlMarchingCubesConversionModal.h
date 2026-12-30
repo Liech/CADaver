@@ -29,5 +29,4 @@ class SvoToStlMarchingCubesConversionModal final : public Window
     CADacomb::GUID lastTrackedGuid;
     int            targetDepth  = 6;
     int            maxTreeDepth = 6;
-    bool           deleteOrigin = false;
 };

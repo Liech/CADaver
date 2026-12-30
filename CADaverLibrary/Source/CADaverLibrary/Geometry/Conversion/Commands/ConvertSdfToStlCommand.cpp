@@ -35,8 +35,7 @@ std::string ConvertSdfToStlCommand::getDescription() const
            "  \"version\": 1,\n"
            "  \"assetGuid\": <string>,\n"
            "  \"resultAssetGuid\": <string>,\n"
-           "  \"resolution\": <uint>,\n"
-           "  \"deleteOrigin\": <bool>\n"
+           "  \"resolution\": <uint>\n"
            "}\n\n"
            "Output Syntax (JSON):\n"
            "{\n"
@@ -66,8 +65,7 @@ std::vector<AssetAccessRequest> ConvertSdfToStlCommand::getRequiredAssets(const 
     requests.reserve(required.size() + 1);
     for (const CADacomb::GUID& guid : required)
     {
-        AssetAccessMode mode = (deleteOrigin && guid == assetGuid) ? AssetAccessMode::ExclusiveWrite : AssetAccessMode::SnapshotCopy;
-        requests.emplace_back(guid, mode);
+        requests.emplace_back(guid, AssetAccessMode::SnapshotCopy);
     }
 
     if (!regionGuid.isEmpty())
@@ -91,7 +89,6 @@ void ConvertSdfToStlCommand::setInput(const Polyglot::Node& node)
     regionGuid      = CADacomb::GUID(node["regionGuid"].asString());
     resultAssetGuid = CADacomb::GUID(node["resultAssetGuid"].asString());
     resolution      = static_cast<uint32_t>(node["resolution"].asInt());
-    deleteOrigin    = node["deleteOrigin"].asBool();
 }
 
 void ConvertSdfToStlCommand::execute(Database& database)
@@ -138,12 +135,6 @@ void ConvertSdfToStlCommand::execute(Database& database)
     project.setAssetTransformation(stlAsset->getId(), assetTransformation);
     createdAsset = stlAsset;
 
-    if (deleteOrigin)
-    {
-        originAsset = baseAsset;
-        project.removeAsset(assetGuid);
-    }
-
     return;
 }
 
@@ -159,14 +150,6 @@ void ConvertSdfToStlCommand::undo(Database& database)
     {
         project.removeAsset(createdAsset->getId());
     }
-    if (originAsset)
-    {
-        project.addAsset(originAsset);
-        for (const CADacomb::GUID& hostId : hostRegionIds)
-        {
-            project.linkResource(hostId, originAsset->getId(), "Volume");
-        }
-    }
 }
 
 void ConvertSdfToStlCommand::redo(Database& database)
@@ -177,15 +160,11 @@ void ConvertSdfToStlCommand::redo(Database& database)
         project.addAsset(createdAsset);
         project.setAssetTransformation(createdAsset->getId(), assetTransformation);
     }
-    if (originAsset)
-    {
-        project.removeAsset(originAsset->getId());
-    }
 }
 
 size_t ConvertSdfToStlCommand::getUndoSize() const
 {
-    return sizeof(ConvertSdfToStlCommand) + (createdAsset ? createdAsset->getSizeInBytes() : 0) + (originAsset ? originAsset->getSizeInBytes() : 0);
+    return sizeof(ConvertSdfToStlCommand) + (createdAsset ? createdAsset->getSizeInBytes() : 0);
 }
 
 #ifdef ISTESTPROJECT
@@ -211,8 +190,7 @@ TEST_CASE("ConvertSdfToStlCommand/ConvertAndUndoRedo")
       {       "assetGuid", sdfResource->getId().toString() },
       {      "regionGuid",         box->getId().toString() },
       { "resultAssetGuid",              stlGuid.toString() },
-      {      "resolution",                              16 },
-      {    "deleteOrigin",                           false }
+      {      "resolution",                              16 }
     });
     REQUIRE_NOTHROW(cmd.execute(database));
     REQUIRE(database.getProject().hasAsset(stlGuid));

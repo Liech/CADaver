@@ -55,7 +55,6 @@ void SdfToStlConversionModal::render()
 
         resolutionComboBox.render();
 
-        ImGui::Checkbox("Delete original SDF asset", &deleteOrigin);
         ImGui::Spacing();
         ImGui::Separator();
         ImGui::Spacing();
@@ -90,10 +89,9 @@ void SdfToStlConversionModal::executeConversion()
     CADacomb::GUID guid       = assetComboBox.getSelectedGuid();
     CADacomb::GUID regionId   = contextRegionGuid;
     uint32_t       resolution = static_cast<uint32_t>(resolutionComboBox.getResolution());
-    bool           delOrigin  = deleteOrigin;
 
     getDefer().defer(
-      [win, guid, regionId, resolution, delOrigin]()
+      [win, guid, regionId, resolution]()
       {
           Polyglot::Node command = {
               {            "type",                   "ConvertSdfToStl" },
@@ -101,8 +99,7 @@ void SdfToStlConversionModal::executeConversion()
               { "resultAssetGuid", CADacomb::GUID::random().toString() },
               {       "assetGuid",                     guid.toString() },
               {      "regionGuid",                 regionId.toString() },
-              {      "resolution",                          resolution },
-              {    "deleteOrigin",                           delOrigin }
+              {      "resolution",                          resolution }
           };
           win->executeAsync(command);
       });

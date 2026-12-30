@@ -32,8 +32,7 @@ std::string ConvertCadToStlCommand::getDescription() const
            "  \"version\": 1,\n"
            "  \"assetGuid\": <string>,\n"
            "  \"resultAssetGuid\": <string>,\n"
-           "  \"precision\": <double> (optional, default: 0.1),\n"
-           "  \"deleteOrigin\": <bool> (optional, default: false)\n"
+           "  \"precision\": <double> (optional, default: 0.1)\n"
            "}\n\n"
            "Output Syntax (JSON):\n"
            "{\n"
@@ -46,7 +45,7 @@ std::string ConvertCadToStlCommand::getDescription() const
 
 std::vector<AssetAccessRequest> ConvertCadToStlCommand::getRequiredAssets(const Database&) const
 {
-    return { AssetAccessRequest(assetGuid, deleteOrigin ? AssetAccessMode::ExclusiveWrite : AssetAccessMode::SharedRead) };
+    return { AssetAccessRequest(assetGuid, AssetAccessMode::SharedRead) };
 }
 
 void ConvertCadToStlCommand::setInput(const Polyglot::Node& node)
@@ -54,7 +53,6 @@ void ConvertCadToStlCommand::setInput(const Polyglot::Node& node)
     assetGuid       = node["assetGuid"].asString();
     resultAssetGuid = CADacomb::GUID(node["resultAssetGuid"].asString());
     precision       = node["precision"].asDouble();
-    deleteOrigin    = node["deleteOrigin"].asBool();
 }
 
 void ConvertCadToStlCommand::execute(Database& database)
@@ -88,12 +86,6 @@ void ConvertCadToStlCommand::execute(Database& database)
     database.getProject().setAssetTransformation(stlAsset->getId(), assetTransformation);
     createdAsset = stlAsset;
 
-    if (deleteOrigin)
-    {
-        originAsset = baseAsset;
-        database.getProject().removeAsset(assetGuid);
-    }
-
     return;
 }
 
@@ -108,19 +100,10 @@ void ConvertCadToStlCommand::undo(Database& database)
     {
         database.getProject().removeAsset(createdAsset->getId());
     }
-    if (deleteOrigin && originAsset)
-    {
-        database.getProject().addAsset(originAsset);
-        database.getProject().setAssetTransformation(originAsset->getId(), assetTransformation);
-    }
 }
 
 void ConvertCadToStlCommand::redo(Database& database)
 {
-    if (deleteOrigin && originAsset)
-    {
-        database.getProject().removeAsset(originAsset->getId());
-    }
     if (createdAsset)
     {
         database.getProject().addAsset(createdAsset);
@@ -131,10 +114,6 @@ void ConvertCadToStlCommand::redo(Database& database)
 size_t ConvertCadToStlCommand::getUndoSize() const
 {
     size_t size = sizeof(ConvertCadToStlCommand);
-    if (originAsset)
-    {
-        size += originAsset->getSizeInBytes();
-    }
     if (createdAsset)
     {
         size += createdAsset->getSizeInBytes();

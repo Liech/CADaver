@@ -53,7 +53,6 @@ void CadToStlConversionModal::render()
             precision = static_cast<double>(p);
         }
 
-        ImGui::Checkbox("Delete original CAD asset", &deleteOrigin);
         ImGui::Spacing();
         ImGui::Separator();
         ImGui::Spacing();
@@ -84,21 +83,19 @@ void CadToStlConversionModal::executeConversion()
         return;
     }
 
-    Windows*       win       = &getWindows();
-    CADacomb::GUID guid      = assetComboBox.getSelectedGuid();
-    double         prec      = precision;
-    bool           delOrigin = deleteOrigin;
+    Windows*       win  = &getWindows();
+    CADacomb::GUID guid = assetComboBox.getSelectedGuid();
+    double         prec = precision;
 
     getDefer().defer(
-      [win, guid, prec, delOrigin]()
+      [win, guid, prec]()
       {
           Polyglot::Node command = {
               {            "type",                   "ConvertCadToStl" },
               {         "version",                                   1 },
               { "resultAssetGuid", CADacomb::GUID::random().toString() },
               {       "assetGuid",                     guid.toString() },
-              {       "precision",                                prec },
-              {    "deleteOrigin",                           delOrigin }
+              {       "precision",                                prec }
           };
           win->executeAsync(command);
       });

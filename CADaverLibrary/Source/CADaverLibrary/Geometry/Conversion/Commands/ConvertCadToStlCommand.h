@@ -32,9 +32,7 @@ class ConvertCadToStlCommand final : public Command
   private:
     CADacomb::GUID         assetGuid;
     CADacomb::GUID         resultAssetGuid;
-    std::shared_ptr<Asset> originAsset;
     std::shared_ptr<Asset> createdAsset;
     glm::dmat4             assetTransformation{ 1.0 };
-    double                 precision    = 0.1;
-    bool                   deleteOrigin = false;
+    double                 precision = 0.1;
 };

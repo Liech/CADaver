@@ -55,7 +55,6 @@ void SdfToSvoConversionModal::render()
 
         resolutionComboBox.render();
 
-        ImGui::Checkbox("Delete original SDF asset", &deleteOrigin);
         ImGui::Spacing();
         ImGui::Separator();
         ImGui::Spacing();
@@ -86,14 +85,13 @@ void SdfToSvoConversionModal::executeConversion()
         return;
     }
 
-    Windows*       win       = &getWindows();
-    CADacomb::GUID guid      = assetComboBox.getSelectedGuid();
-    CADacomb::GUID regionId  = contextRegionGuid;
-    uint32_t       dim       = static_cast<uint32_t>(resolutionComboBox.getResolution());
-    bool           delOrigin = deleteOrigin;
+    Windows*       win      = &getWindows();
+    CADacomb::GUID guid     = assetComboBox.getSelectedGuid();
+    CADacomb::GUID regionId = contextRegionGuid;
+    uint32_t       dim      = static_cast<uint32_t>(resolutionComboBox.getResolution());
 
     getDefer().defer(
-      [win, guid, regionId, dim, delOrigin]()
+      [win, guid, regionId, dim]()
       {
           Polyglot::Node command = {
               {            "type",                   "ConvertSdfToSvo" },
@@ -101,8 +99,7 @@ void SdfToSvoConversionModal::executeConversion()
               { "resultAssetGuid", CADacomb::GUID::random().toString() },
               {       "assetGuid",                     guid.toString() },
               {      "regionGuid",                 regionId.toString() },
-              {       "dimension",                                 dim },
-              {    "deleteOrigin",                           delOrigin }
+              {       "dimension",                                 dim }
           };
           win->executeAsync(command);
       });

@@ -33,10 +33,8 @@ class ConvertSvoToStlMarchingCubesCommand final : public Command
     CADacomb::GUID              assetGuid;
     CADacomb::GUID              regionGuid;
     CADacomb::GUID              resultAssetGuid;
-    std::shared_ptr<Asset>      originAsset;
     std::shared_ptr<Asset>      createdAsset;
     std::vector<CADacomb::GUID> hostRegionIds;
     glm::dmat4                  assetTransformation{ 1.0 };
-    int                         targetDepth  = -1;
-    bool                        deleteOrigin = false;
+    int                         targetDepth = -1;
 };

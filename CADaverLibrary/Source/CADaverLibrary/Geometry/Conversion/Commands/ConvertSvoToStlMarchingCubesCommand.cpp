@@ -35,8 +35,7 @@ std::string ConvertSvoToStlMarchingCubesCommand::getDescription() const
            "  \"version\": 1,\n"
            "  \"assetGuid\": <string>,\n"
            "  \"resultAssetGuid\": <string>,\n"
-           "  \"targetDepth\": <int>,\n"
-           "  \"deleteOrigin\": <bool>\n"
+           "  \"targetDepth\": <int>\n"
            "}\n\n"
            "Output Syntax (JSON):\n"
            "{\n"
@@ -48,7 +47,7 @@ std::string ConvertSvoToStlMarchingCubesCommand::getDescription() const
 
 std::vector<AssetAccessRequest> ConvertSvoToStlMarchingCubesCommand::getRequiredAssets(const Database& database) const
 {
-    std::vector<AssetAccessRequest> requests = { AssetAccessRequest(assetGuid, deleteOrigin ? AssetAccessMode::ExclusiveWrite : AssetAccessMode::SharedRead) };
+    std::vector<AssetAccessRequest> requests = { AssetAccessRequest(assetGuid, AssetAccessMode::SharedRead) };
     if (!regionGuid.isEmpty())
     {
         requests.emplace_back(regionGuid, AssetAccessMode::SharedRead);
@@ -70,7 +69,6 @@ void ConvertSvoToStlMarchingCubesCommand::setInput(const Polyglot::Node& node)
     regionGuid      = CADacomb::GUID(node["regionGuid"].asString());
     resultAssetGuid = CADacomb::GUID(node["resultAssetGuid"].asString());
     targetDepth     = node["targetDepth"].asInt();
-    deleteOrigin    = node["deleteOrigin"].asBool();
 }
 
 void ConvertSvoToStlMarchingCubesCommand::execute(Database& database)
@@ -116,12 +114,6 @@ void ConvertSvoToStlMarchingCubesCommand::execute(Database& database)
     project.setAssetTransformation(stlAsset->getId(), assetTransformation);
     createdAsset = stlAsset;
 
-    if (deleteOrigin)
-    {
-        originAsset = baseAsset;
-        project.removeAsset(assetGuid);
-    }
-
     return;
 }
 
@@ -137,22 +129,10 @@ void ConvertSvoToStlMarchingCubesCommand::undo(Database& database)
     {
         project.removeAsset(createdAsset->getId());
     }
-    if (deleteOrigin && originAsset)
-    {
-        project.addAsset(originAsset);
-        for (const CADacomb::GUID& hostId : hostRegionIds)
-        {
-            project.linkResource(hostId, originAsset->getId(), "Volume");
-        }
-    }
 }
 
 void ConvertSvoToStlMarchingCubesCommand::redo(Database& database)
 {
-    if (deleteOrigin && originAsset)
-    {
-        database.getProject().removeAsset(originAsset->getId());
-    }
     if (createdAsset)
     {
         database.getProject().addAsset(createdAsset);
@@ -163,10 +143,6 @@ void ConvertSvoToStlMarchingCubesCommand::redo(Database& database)
 size_t ConvertSvoToStlMarchingCubesCommand::getUndoSize() const
 {
     size_t size = sizeof(ConvertSvoToStlMarchingCubesCommand);
-    if (originAsset)
-    {
-        size += originAsset->getSizeInBytes();
-    }
     if (createdAsset)
     {
         size += createdAsset->getSizeInBytes();
@@ -210,8 +186,7 @@ TEST_CASE("ConvertSvoToStlMarchingCubesCommand/ConvertsAndUndoes")
       {       "assetGuid", voxel->getId().toString() },
       {      "regionGuid",   box->getId().toString() },
       { "resultAssetGuid",    createdGuid.toString() },
-      {     "targetDepth",                        -1 },
-      {    "deleteOrigin",                     false }
+      {     "targetDepth",                        -1 }
     }));
 
     REQUIRE_NOTHROW(cmd.execute(database));

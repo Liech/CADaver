@@ -34,8 +34,7 @@ std::string ConvertSvoToStlCommand::getDescription() const
            "  \"version\": 1,\n"
            "  \"assetGuid\": <string>,\n"
            "  \"resultAssetGuid\": <string>,\n"
-           "  \"targetDepth\": <int> (optional, default: -1 for leaf depth),\n"
-           "  \"deleteOrigin\": <bool> (optional, default: false)\n"
+           "  \"targetDepth\": <int> (optional, default: -1 for leaf depth)\n"
            "}\n\n"
            "Output Syntax (JSON):\n"
            "{\n"
@@ -48,7 +47,7 @@ std::string ConvertSvoToStlCommand::getDescription() const
 
 std::vector<AssetAccessRequest> ConvertSvoToStlCommand::getRequiredAssets(const Database& database) const
 {
-    std::vector<AssetAccessRequest> requests = { AssetAccessRequest(assetGuid, deleteOrigin ? AssetAccessMode::ExclusiveWrite : AssetAccessMode::SharedRead) };
+    std::vector<AssetAccessRequest> requests = { AssetAccessRequest(assetGuid, AssetAccessMode::SharedRead) };
     if (!regionGuid.isEmpty())
     {
         requests.emplace_back(regionGuid, AssetAccessMode::SharedRead);
@@ -70,7 +69,6 @@ void ConvertSvoToStlCommand::setInput(const Polyglot::Node& node)
     regionGuid      = CADacomb::GUID(node["regionGuid"].asString());
     resultAssetGuid = CADacomb::GUID(node["resultAssetGuid"].asString());
     targetDepth     = node["targetDepth"].asInt();
-    deleteOrigin    = node["deleteOrigin"].asBool();
 }
 
 void ConvertSvoToStlCommand::execute(Database& database)
@@ -116,12 +114,6 @@ void ConvertSvoToStlCommand::execute(Database& database)
     project.setAssetTransformation(stlAsset->getId(), assetTransformation);
     createdAsset = stlAsset;
 
-    if (deleteOrigin)
-    {
-        originAsset = baseAsset;
-        project.removeAsset(assetGuid);
-    }
-
     return;
 }
 
@@ -137,22 +129,10 @@ void ConvertSvoToStlCommand::undo(Database& database)
     {
         project.removeAsset(createdAsset->getId());
     }
-    if (deleteOrigin && originAsset)
-    {
-        project.addAsset(originAsset);
-        for (const CADacomb::GUID& hostId : hostRegionIds)
-        {
-            project.linkResource(hostId, originAsset->getId(), "Volume");
-        }
-    }
 }
 
 void ConvertSvoToStlCommand::redo(Database& database)
 {
-    if (deleteOrigin && originAsset)
-    {
-        database.getProject().removeAsset(originAsset->getId());
-    }
     if (createdAsset)
     {
         database.getProject().addAsset(createdAsset);
@@ -163,10 +143,6 @@ void ConvertSvoToStlCommand::redo(Database& database)
 size_t ConvertSvoToStlCommand::getUndoSize() const
 {
     size_t size = sizeof(ConvertSvoToStlCommand);
-    if (originAsset)
-    {
-        size += originAsset->getSizeInBytes();
-    }
     if (createdAsset)
     {
         size += createdAsset->getSizeInBytes();

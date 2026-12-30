@@ -31,8 +31,7 @@ std::string ConvertVoxel8BitTo1BitCommand::getDescription() const
            "  \"type\": \"ConvertVoxel8BitTo1Bit\",\n"
            "  \"version\": 1,\n"
            "  \"assetGuid\": <string>,\n"
-           "  \"resultAssetGuid\": <string>,\n"
-           "  \"deleteOrigin\": <boolean (optional, default: false)>\n"
+           "  \"resultAssetGuid\": <string>\n"
            "}\n\n"
            "Output Syntax (JSON):\n"
            "{\n"
@@ -46,7 +45,7 @@ std::string ConvertVoxel8BitTo1BitCommand::getDescription() const
 
 std::vector<AssetAccessRequest> ConvertVoxel8BitTo1BitCommand::getRequiredAssets(const Database& database) const
 {
-    std::vector<AssetAccessRequest> requests = { AssetAccessRequest(assetGuid, deleteOrigin ? AssetAccessMode::ExclusiveWrite : AssetAccessMode::SharedRead) };
+    std::vector<AssetAccessRequest> requests = { AssetAccessRequest(assetGuid, AssetAccessMode::SharedRead) };
     std::vector<CADacomb::GUID>     hosts    = RegionContentResolver::getHostRegionIds(database.getProject(), assetGuid);
     for (const CADacomb::GUID& hostId : hosts)
     {
@@ -59,7 +58,6 @@ void ConvertVoxel8BitTo1BitCommand::setInput(const Polyglot::Node& node)
 {
     assetGuid       = node["assetGuid"].asString();
     resultAssetGuid = CADacomb::GUID(node["resultAssetGuid"].asString());
-    deleteOrigin    = node["deleteOrigin"].asBool();
 }
 
 void ConvertVoxel8BitTo1BitCommand::execute(Database& database)
@@ -86,16 +84,11 @@ void ConvertVoxel8BitTo1BitCommand::execute(Database& database)
     hostRegionIds = RegionContentResolver::getHostRegionIds(project, assetGuid);
     resultAsset->setId(resultAssetGuid);
     createdAsset = resultAsset;
-    originAsset  = voxelAsset;
 
     project.addAsset(resultAsset);
     for (const CADacomb::GUID& hostId : hostRegionIds)
     {
         project.linkResource(hostId, resultAsset->getId(), "Volume");
-    }
-    if (deleteOrigin)
-    {
-        project.removeAsset(originAsset->getId());
     }
 
     return;
@@ -113,14 +106,6 @@ void ConvertVoxel8BitTo1BitCommand::undo(Database& database)
     {
         project.removeAsset(createdAsset->getId());
     }
-    if (deleteOrigin && originAsset)
-    {
-        project.addAsset(originAsset);
-        for (const CADacomb::GUID& hostId : hostRegionIds)
-        {
-            project.linkResource(hostId, originAsset->getId(), "Volume");
-        }
-    }
 }
 
 void ConvertVoxel8BitTo1BitCommand::redo(Database& database)
@@ -134,10 +119,6 @@ void ConvertVoxel8BitTo1BitCommand::redo(Database& database)
             project.linkResource(hostId, createdAsset->getId(), "Volume");
         }
     }
-    if (deleteOrigin && originAsset)
-    {
-        project.removeAsset(originAsset->getId());
-    }
 }
 
 size_t ConvertVoxel8BitTo1BitCommand::getUndoSize() const
@@ -146,10 +127,6 @@ size_t ConvertVoxel8BitTo1BitCommand::getUndoSize() const
     if (createdAsset)
     {
         total += createdAsset->getSizeInBytes();
-    }
-    if (deleteOrigin && originAsset)
-    {
-        total += originAsset->getSizeInBytes();
     }
     return total;
 }
@@ -179,8 +156,7 @@ TEST_CASE("ConvertVoxel8BitTo1BitCommand/ConvertsAndSupportsUndoRedo")
     ConvertVoxel8BitTo1BitCommand cmd;
     cmd.setInput(Polyglot::Node({
       {       "assetGuid", voxel8->getId().toString() },
-      { "resultAssetGuid",     createdGuid.toString() },
-      {    "deleteOrigin",                      false }
+      { "resultAssetGuid",     createdGuid.toString() }
     }));
 
     REQUIRE_NOTHROW(cmd.execute(database));

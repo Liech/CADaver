@@ -23,6 +23,5 @@ class CadToStlConversionModal final : public Window
     void executeConversion();
 
     AssetComboBox assetComboBox;
-    double        precision    = 0.1;
-    bool          deleteOrigin = false;
+    double        precision = 0.1;
 };

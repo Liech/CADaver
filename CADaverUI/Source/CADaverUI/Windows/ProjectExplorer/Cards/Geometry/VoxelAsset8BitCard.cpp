@@ -40,8 +40,7 @@ void VoxelAsset8BitCard::renderContextMenuItems(GatedDatabase& gatedDatabase, Wi
               {            "type",            "ConvertVoxel8BitTo1Bit" },
               {         "version",                                   1 },
               { "resultAssetGuid", CADacomb::GUID::random().toString() },
-              {       "assetGuid",                assetGuid.toString() },
-              {    "deleteOrigin",                               false }
+              {       "assetGuid",                assetGuid.toString() }
             });
         }
         ImGui::EndMenu();

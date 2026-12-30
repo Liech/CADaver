@@ -34,8 +34,7 @@ std::string ConvertCadToSvoCommand::getDescription() const
            "  \"assetGuid\": <string>,\n"
            "  \"resultAssetGuid\": <string>,\n"
            "  \"precision\": <double> (optional, default: 0.1),\n"
-           "  \"dimension\": <uint> (optional, default: 64),\n"
-           "  \"deleteOrigin\": <bool> (optional, default: false)\n"
+           "  \"dimension\": <uint> (optional, default: 64)\n"
            "}\n\n"
            "Output Syntax (JSON):\n"
            "{\n"
@@ -48,7 +47,7 @@ std::string ConvertCadToSvoCommand::getDescription() const
 
 std::vector<AssetAccessRequest> ConvertCadToSvoCommand::getRequiredAssets(const Database&) const
 {
-    return { AssetAccessRequest(assetGuid, deleteOrigin ? AssetAccessMode::ExclusiveWrite : AssetAccessMode::SharedRead) };
+    return { AssetAccessRequest(assetGuid, AssetAccessMode::SharedRead) };
 }
 
 void ConvertCadToSvoCommand::setInput(const Polyglot::Node& node)
@@ -57,7 +56,6 @@ void ConvertCadToSvoCommand::setInput(const Polyglot::Node& node)
     resultAssetGuid = CADacomb::GUID(node["resultAssetGuid"].asString());
     precision       = node["precision"].asDouble();
     dimension       = static_cast<uint32_t>(node["dimension"].asInt());
-    deleteOrigin    = node["deleteOrigin"].asBool();
 }
 
 void ConvertCadToSvoCommand::execute(Database& database)
@@ -101,12 +99,6 @@ void ConvertCadToSvoCommand::execute(Database& database)
     createdRegion   = boxRegion;
     createdResource = svoResource;
 
-    if (deleteOrigin)
-    {
-        originAsset = baseAsset;
-        project.removeAsset(assetGuid);
-    }
-
     return;
 }
 
@@ -125,19 +117,10 @@ void ConvertCadToSvoCommand::undo(Database& database)
     {
         database.getProject().removeAsset(createdRegion->getId());
     }
-    if (deleteOrigin && originAsset)
-    {
-        database.getProject().addAsset(originAsset);
-        database.getProject().setAssetTransformation(originAsset->getId(), assetTransformation);
-    }
 }
 
 void ConvertCadToSvoCommand::redo(Database& database)
 {
-    if (deleteOrigin && originAsset)
-    {
-        database.getProject().removeAsset(originAsset->getId());
-    }
     if (createdRegion && createdResource)
     {
         Project& project = database.getProject();
@@ -151,10 +134,6 @@ void ConvertCadToSvoCommand::redo(Database& database)
 size_t ConvertCadToSvoCommand::getUndoSize() const
 {
     size_t size = sizeof(ConvertCadToSvoCommand);
-    if (originAsset)
-    {
-        size += originAsset->getSizeInBytes();
-    }
     if (createdRegion)
     {
         size += createdRegion->getSizeInBytes();

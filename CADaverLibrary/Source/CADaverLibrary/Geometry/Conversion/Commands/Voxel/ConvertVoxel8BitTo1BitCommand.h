@@ -32,8 +32,6 @@ class ConvertVoxel8BitTo1BitCommand final : public Command
   private:
     CADacomb::GUID              assetGuid;
     CADacomb::GUID              resultAssetGuid;
-    std::shared_ptr<Asset>      originAsset;
     std::shared_ptr<Asset>      createdAsset;
     std::vector<CADacomb::GUID> hostRegionIds;
-    bool                        deleteOrigin = false;
 };

@@ -25,5 +25,4 @@ class StlToSvoConversionModal final : public Window
 
     AssetComboBox           assetComboBox;
     VoxelResolutionComboBox resolutionComboBox;
-    bool                    deleteOrigin = false;
 };

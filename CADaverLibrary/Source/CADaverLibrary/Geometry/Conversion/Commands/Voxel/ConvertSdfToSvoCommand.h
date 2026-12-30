@@ -31,11 +31,9 @@ class ConvertSdfToSvoCommand final : public Command
 
   private:
     std::shared_ptr<Asset>      createdResource;
-    std::shared_ptr<Asset>      originAsset;
     std::vector<CADacomb::GUID> hostRegionIds;
     CADacomb::GUID              assetGuid;
     CADacomb::GUID              regionGuid;
     CADacomb::GUID              resultAssetGuid;
-    uint32_t                    dimension    = 64;
-    bool                        deleteOrigin = false;
+    uint32_t                    dimension = 64;
 };

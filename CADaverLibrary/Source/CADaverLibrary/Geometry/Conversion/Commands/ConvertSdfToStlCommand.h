@@ -32,12 +32,10 @@ class ConvertSdfToStlCommand final : public Command
 
   private:
     std::shared_ptr<Asset>      createdAsset;
-    std::shared_ptr<Asset>      originAsset;
     std::vector<CADacomb::GUID> hostRegionIds;
     CADacomb::GUID              assetGuid;
     CADacomb::GUID              regionGuid;
     CADacomb::GUID              resultAssetGuid;
     glm::dmat4                  assetTransformation{ 1.0 };
-    uint32_t                    resolution   = 64;
-    bool                        deleteOrigin = false;
+    uint32_t                    resolution = 64;
 };
