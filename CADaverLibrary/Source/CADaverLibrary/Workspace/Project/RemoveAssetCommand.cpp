@@ -7,6 +7,8 @@
 #include "Core/Database/CadaverAssetFactory.h"
 #include "Core/Database/CadaverPorts.h"
 #include "Core/Database/Database.h"
+#include <queue>
+#include <set>
 #include <stdexcept>
 
 RemoveAssetCommand::RemoveAssetCommand() {}
@@ -60,6 +62,71 @@ void RemoveAssetCommand::execute(Database& database)
     removedAssetIds                         = { assetGuid };
     std::vector<CADacomb::GUID> descendants = graph->getAssets(assetGuid, false);
     removedAssetIds.insert(removedAssetIds.end(), descendants.begin(), descendants.end());
+
+    std::set<CADacomb::GUID>   removedSet(removedAssetIds.begin(), removedAssetIds.end());
+    std::queue<CADacomb::GUID> pendingScan;
+    for (const CADacomb::GUID& id : removedAssetIds)
+    {
+        pendingScan.push(id);
+    }
+
+    while (!pendingScan.empty())
+    {
+        CADacomb::GUID currentId = pendingScan.front();
+        pendingScan.pop();
+
+        for (const std::weak_ptr<const CADacomb::SceneGraph::PortConnection>& weakConn : graph->getConnections(currentId))
+        {
+            std::shared_ptr<const CADacomb::SceneGraph::PortConnection> conn = weakConn.lock();
+            if (!conn || conn->getMode() != CADacomb::SceneGraph::ConnectionMode::Link || conn->getParentNodeId() != currentId)
+            {
+                continue;
+            }
+
+            CADacomb::GUID childId = conn->getChildNodeId();
+            if (removedSet.count(childId) > 0 || !database.getProject().hasAsset(childId))
+            {
+                continue;
+            }
+
+            if (!graph->getParentAttachment(childId).expired())
+            {
+                continue;
+            }
+
+            bool hasSurvivingLinkParent = false;
+            for (const std::weak_ptr<const CADacomb::SceneGraph::PortConnection>& weakIncoming : graph->getConnections(childId))
+            {
+                std::shared_ptr<const CADacomb::SceneGraph::PortConnection> incoming = weakIncoming.lock();
+                if (incoming && incoming->getMode() == CADacomb::SceneGraph::ConnectionMode::Link && incoming->getChildNodeId() == childId && removedSet.count(incoming->getParentNodeId()) == 0)
+                {
+                    hasSurvivingLinkParent = true;
+                    break;
+                }
+            }
+
+            if (hasSurvivingLinkParent)
+            {
+                continue;
+            }
+
+            if (removedSet.insert(childId).second)
+            {
+                removedAssetIds.push_back(childId);
+                pendingScan.push(childId);
+
+                for (const CADacomb::GUID& childDescId : graph->getAssets(childId, false))
+                {
+                    if (removedSet.insert(childDescId).second)
+                    {
+                        removedAssetIds.push_back(childDescId);
+                        pendingScan.push(childDescId);
+                    }
+                }
+            }
+        }
+    }
+
     removedAssets.clear();
     undoByteSize = 0;
     for (const CADacomb::GUID& id : removedAssetIds)
@@ -122,6 +189,9 @@ size_t RemoveAssetCommand::getUndoSize() const
 #ifdef ISTESTPROJECT
 #include "CADacomb/Scene/SceneGraph/Port/BasePort.h"
 #include "Geometry/Triangulation/TriangulationAsset.h"
+#include "Geometry/Voxel/Voxel1BitResource.h"
+#include "Region/BoxRegionAsset.h"
+#include "Resources/Material/MaterialResource.h"
 
 #include <catch2/catch_test_macros.hpp>
 #include <glm/gtc/matrix_transform.hpp>
@@ -173,5 +243,72 @@ TEST_CASE("RemoveAssetCommand/UndoRestoresWorldTransformAndSubtree")
     cmd.redo(database);
     CHECK_FALSE(database.getProject().hasAsset(parentAsset->getId()));
     CHECK_FALSE(database.getProject().hasAsset(childAsset->getId()));
+}
+
+TEST_CASE("RemoveAssetCommand/DeletesUnreferencedLinkOnlyChainAndUndoRestores")
+{
+    Database database;
+    Project& project = database.getProject();
+
+    auto box = std::make_shared<BoxRegionAsset>();
+    project.addAsset(box);
+
+    auto voxel = std::make_shared<Voxel1BitResource>();
+    project.addAsset(voxel);
+
+    auto material = std::make_shared<MaterialResource>();
+    project.addAsset(material);
+
+    REQUIRE(project.linkResource(box->getId(), voxel->getId(), "Volume"));
+    REQUIRE(project.linkResource(voxel->getId(), material->getId(), "Material"));
+
+    RemoveAssetCommand cmd;
+    cmd.setInput(Polyglot::Node({
+      {      "type",           "RemoveAsset" },
+      {   "version",                       1 },
+      { "assetGuid", box->getId().toString() }
+    }));
+    REQUIRE_NOTHROW(cmd.execute(database));
+    CHECK_FALSE(project.hasAsset(box->getId()));
+    CHECK_FALSE(project.hasAsset(voxel->getId()));
+    CHECK_FALSE(project.hasAsset(material->getId()));
+
+    cmd.undo(database);
+    CHECK(project.hasAsset(box->getId()));
+    CHECK(project.hasAsset(voxel->getId()));
+    CHECK(project.hasAsset(material->getId()));
+}
+
+TEST_CASE("RemoveAssetCommand/KeepsSharedLinkedResourcesWhenAnotherHostExists")
+{
+    Database database;
+    Project& project = database.getProject();
+
+    auto boxA = std::make_shared<BoxRegionAsset>();
+    project.addAsset(boxA);
+    auto boxB = std::make_shared<BoxRegionAsset>();
+    project.addAsset(boxB);
+
+    auto voxel = std::make_shared<Voxel1BitResource>();
+    project.addAsset(voxel);
+
+    auto material = std::make_shared<MaterialResource>();
+    project.addAsset(material);
+
+    REQUIRE(project.linkResource(boxA->getId(), voxel->getId(), "Volume"));
+    REQUIRE(project.linkResource(boxB->getId(), voxel->getId(), "Volume"));
+    REQUIRE(project.linkResource(voxel->getId(), material->getId(), "Material"));
+
+    RemoveAssetCommand cmd;
+    cmd.setInput(Polyglot::Node({
+      {      "type",            "RemoveAsset" },
+      {   "version",                        1 },
+      { "assetGuid", boxA->getId().toString() }
+    }));
+    REQUIRE_NOTHROW(cmd.execute(database));
+    CHECK_FALSE(project.hasAsset(boxA->getId()));
+    CHECK(project.hasAsset(boxB->getId()));
+    CHECK(project.hasAsset(voxel->getId()));
+    CHECK(project.hasAsset(material->getId()));
 }
 #endif
