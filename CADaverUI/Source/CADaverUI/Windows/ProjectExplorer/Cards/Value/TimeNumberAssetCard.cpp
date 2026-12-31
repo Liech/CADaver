@@ -17,7 +17,7 @@ void TimeNumberAssetCard::onDoubleClick(GatedDatabase&, Windows&) const {}
 
 std::string TimeNumberAssetCard::getIcon() const
 {
-    return "Animation";
+    return "AnimationResource";
 }
 
 void TimeNumberAssetCard::renderCustomBody(const ProjectReadView& readView)
