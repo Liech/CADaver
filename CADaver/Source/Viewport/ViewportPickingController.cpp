@@ -9,6 +9,7 @@
 #include "CADaverClient/Workspace/Workspace.h"
 #include "Core/Execution/GatedDatabase.h"
 #include "Core/Execution/ProjectReadView.h"
+#include "UI/Cad/CadEditController.h"
 #include "UI/ContextMenu/AssetContextMenuRenderer.h"
 #include "UI/Curve/CurveDrawController.h"
 #include "UI/Curve/DrawCurveMenuEntry.h"
@@ -40,6 +41,7 @@ ViewportPickingController::ViewportPickingController()
   , gizmoController(std::make_unique<AssetGizmoController>())
   , boxRegionGizmoController(std::make_unique<BoxRegionGizmoController>())
   , rectRegionGizmoController(std::make_unique<RectRegionGizmoController>())
+  , cadEditController(std::make_unique<CadEditController>())
   , extrudeGizmoController(std::make_unique<CadExtrudeGizmoController>())
   , curveDrawController(std::make_unique<CurveDrawController>())
   , curvePointGizmoController(std::make_unique<CurvePointGizmoController>())
@@ -53,6 +55,7 @@ ViewportPickingController::~ViewportPickingController() {}
 void ViewportPickingController::startCurveDraw(CurveKind kind)
 {
     gizmoController->deactivate();
+    cadEditController->deactivate();
     extrudeGizmoController->deactivate();
     curvePointGizmoController->deactivate();
     curveDrawController->activate(kind);
@@ -88,7 +91,7 @@ void ViewportPickingController::update(GatedDatabase&                     gatedD
         std::unique_ptr<ProjectReadView> readView = gatedDatabase.getReadView();
 
         bool curveToolActive = curveDrawController->isActive() || curvePointGizmoController->isActive() || curvePortGizmoController->isInteracting() || boxRegionGizmoController->isInteracting() ||
-                               rectRegionGizmoController->isInteracting();
+                               rectRegionGizmoController->isInteracting() || cadEditController->isConsumingLeftClick();
         if (!io.WantCaptureMouse && !ImGuizmo::IsOver() && !ImGuizmo::IsUsing() && !curveToolActive)
         {
             if (ImGui::IsMouseClicked(ImGuiMouseButton_Left))
@@ -229,6 +232,7 @@ void ViewportPickingController::update(GatedDatabase&                     gatedD
                                          contextMenuType,
                                          "ViewportAssetContextMenu",
                                          *gizmoController,
+                                         *cadEditController,
                                          *extrudeGizmoController,
                                          *curvePointGizmoController,
                                          contextMenuHitPoint);
@@ -254,6 +258,7 @@ void ViewportPickingController::update(GatedDatabase&                     gatedD
         gizmoController->render(*readView, commandQueue, undoStack, sceneData);
         ImGuizmo::Enable(true);
         extrudeGizmoController->render(commandQueue, sceneData, cadExtrudePreviewState);
+        cadEditController->render(*readView, commandQueue, windows.getWorkspace()->getSelection(), *extrudeGizmoController, sceneData);
         curveDrawController->render(commandQueue, *windows.getWorkspace(), sceneData);
         curvePointGizmoController->render(*readView, commandQueue, undoStack, sceneData);
     }

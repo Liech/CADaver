@@ -53,7 +53,7 @@ class StepAssetRenderer final : public AssetRenderer
     void ensureSelectionMaskPipeline(Renderer& renderer, Vulcant::VulcantImage& maskImage);
     void invalidatePipelines();
     void appendOutlineQuad(std::vector<Vulcant::Toolkit::MeshVertex>& target, const glm::vec3& p0, const glm::vec3& p1);
-    void appendVertexMarkerQuad(const glm::vec3& center);
+    void appendVertexMarkerQuad(std::vector<Vulcant::Toolkit::MeshVertex>& target, const glm::vec3& center);
 
     CADacomb::GUID                                   assetId;
     glm::dmat4                                       uploadedWorldTransform = glm::dmat4(1.0);
@@ -67,6 +67,7 @@ class StepAssetRenderer final : public AssetRenderer
     std::unique_ptr<Vulcant::VulcantGraphicPipeline> outlinePipeline;
     std::unique_ptr<Vulcant::VulcantSet>             outlineDescriptorSet;
     std::unique_ptr<Vulcant::VulcantSet>             highlightOutlineDescriptorSet;
+    std::unique_ptr<Vulcant::VulcantSet>             baseVertexDescriptorSet;
     std::unique_ptr<Vulcant::VulcantSet>             highlightVertexDescriptorSet;
     std::unique_ptr<Vulcant::VulcantShader>          selectionMaskFragShader;
     std::unique_ptr<Vulcant::VulcantGraphicPipeline> selectionMaskPipeline;
@@ -75,6 +76,7 @@ class StepAssetRenderer final : public AssetRenderer
     std::unique_ptr<Vulcant::VulcantBuffer>          meshParamsUbo;
     std::unique_ptr<Vulcant::VulcantBuffer>          outlineParamsUbo;
     std::unique_ptr<Vulcant::VulcantBuffer>          highlightOutlineParamsUbo;
+    std::unique_ptr<Vulcant::VulcantBuffer>          baseVertexParamsUbo;
     std::unique_ptr<Vulcant::VulcantBuffer>          highlightVertexParamsUbo;
     std::unique_ptr<Vulcant::VulcantBuffer>          surfaceVertexBuffer;
     std::unique_ptr<Vulcant::VulcantBuffer>          surfaceIndirectBuffer;
@@ -82,12 +84,15 @@ class StepAssetRenderer final : public AssetRenderer
     std::unique_ptr<Vulcant::VulcantBuffer>          outlineIndirectBuffer;
     std::unique_ptr<Vulcant::VulcantBuffer>          highlightOutlineVertexBuffer;
     std::unique_ptr<Vulcant::VulcantBuffer>          highlightOutlineIndirectBuffer;
+    std::unique_ptr<Vulcant::VulcantBuffer>          baseVertexVertexBuffer;
+    std::unique_ptr<Vulcant::VulcantBuffer>          baseVertexIndirectBuffer;
     std::unique_ptr<Vulcant::VulcantBuffer>          highlightVertexVertexBuffer;
     std::unique_ptr<Vulcant::VulcantBuffer>          highlightVertexIndirectBuffer;
     std::unique_ptr<Vulcant::VulcantGraphicCommand>  drawCmd;
     std::vector<Vulcant::Toolkit::MeshVertex>        cachedSurfaceVertices;
     std::vector<Vulcant::Toolkit::MeshVertex>        cachedOutlineVertices;
     std::vector<Vulcant::Toolkit::MeshVertex>        cachedHighlightOutlineVertices;
+    std::vector<Vulcant::Toolkit::MeshVertex>        cachedBaseVertexVertices;
     std::vector<Vulcant::Toolkit::MeshVertex>        cachedHighlightVertexVertices;
     CADacomb::CAD::ShapeIndex                        cachedShapeIndex;
     AssetMeshParams                                  meshParams{};
@@ -101,6 +106,7 @@ class StepAssetRenderer final : public AssetRenderer
     uint32_t                                         surfaceVertexCount          = 0;
     uint32_t                                         outlineVertexCount          = 0;
     uint32_t                                         highlightOutlineVertexCount = 0;
+    uint32_t                                         baseVertexCount             = 0;
     uint32_t                                         highlightVertexCount        = 0;
     bool                                             dirty                       = true;
 };

@@ -3,6 +3,7 @@
 #include "CADaverClient/Workspace/Selection.h"
 #include "CADaverClient/Workspace/Workspace.h"
 #include "Core/Execution/GatedDatabase.h"
+#include "UI/Cad/CadEditController.h"
 #include "UI/ContextMenu/SubObject/SubObjectContextMenu.h"
 #include "UI/ContextMenu/SubObject/SubObjectContextMenuFactory.h"
 #include "UI/Gizmo/AssetGizmoController.h"
@@ -32,13 +33,14 @@ void AssetContextMenuRenderer::renderPopup(GatedDatabase&             gatedDatab
                                            const std::string&         assetType,
                                            const std::string&         popupId,
                                            AssetGizmoController&      gizmoController,
+                                           CadEditController&         cadEditController,
                                            CadExtrudeGizmoController& extrudeGizmoController,
                                            CurvePointGizmoController& curvePointGizmoController,
                                            const glm::dvec3&          hitPoint)
 {
     if (ImGui::BeginPopup(popupId.c_str()))
     {
-        renderMenuContents(gatedDatabase, windows, assetGuid, contextRegionGuid, assetType, &gizmoController, extrudeGizmoController, curvePointGizmoController, hitPoint);
+        renderMenuContents(gatedDatabase, windows, assetGuid, contextRegionGuid, assetType, &gizmoController, cadEditController, extrudeGizmoController, curvePointGizmoController, hitPoint);
         ImGui::EndPopup();
     }
 }
@@ -49,6 +51,7 @@ void AssetContextMenuRenderer::renderMenuContents(GatedDatabase&             gat
                                                   const CADacomb::GUID&      contextRegionGuid,
                                                   const std::string&         assetType,
                                                   AssetGizmoController*      gizmoController,
+                                                  CadEditController&         cadEditController,
                                                   CadExtrudeGizmoController& extrudeGizmoController,
                                                   CurvePointGizmoController& curvePointGizmoController,
                                                   const glm::dvec3&          hitPoint)
@@ -100,6 +103,17 @@ void AssetContextMenuRenderer::renderMenuContents(GatedDatabase&             gat
     {
         card->setContextRegion(contextRegionGuid);
         card->renderContextMenuItems(gatedDatabase, windows);
+    }
+
+    if (assetType == "Cad" && ImGui::MenuItem("Edit CAD"))
+    {
+        extrudeGizmoController.deactivate();
+        if (gizmoController)
+        {
+            gizmoController->deactivate();
+        }
+        curvePointGizmoController.deactivate();
+        cadEditController.activate(assetGuid);
     }
 
     if (assetType == "Curve" && ImGui::MenuItem("Edit Points"))

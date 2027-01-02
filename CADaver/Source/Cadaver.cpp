@@ -94,7 +94,13 @@ CadaverClient& Cadaver::getClient()
 void Cadaver::onLogic(double delta)
 {
     client.getDefer().process();
-    client.getCommandQueue().process(client.getSequencer());
+    try
+    {
+        client.getCommandQueue().process(client.getSequencer());
+    }
+    catch (const std::exception&)
+    {
+    }
 
     if (viewController)
     {

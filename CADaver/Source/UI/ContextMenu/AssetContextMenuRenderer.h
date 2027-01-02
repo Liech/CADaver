@@ -8,6 +8,7 @@
 
 class AssetCardFactory;
 class AssetGizmoController;
+class CadEditController;
 class CadExtrudeGizmoController;
 class CurvePointGizmoController;
 class GatedDatabase;
@@ -28,6 +29,7 @@ class AssetContextMenuRenderer final
                      const std::string&         assetType,
                      const std::string&         popupId,
                      AssetGizmoController&      gizmoController,
+                     CadEditController&         cadEditController,
                      CadExtrudeGizmoController& extrudeGizmoController,
                      CurvePointGizmoController& curvePointGizmoController,
                      const glm::dvec3&          hitPoint);
@@ -39,6 +41,7 @@ class AssetContextMenuRenderer final
                             const CADacomb::GUID&      contextRegionGuid,
                             const std::string&         assetType,
                             AssetGizmoController*      gizmoController,
+                            CadEditController&         cadEditController,
                             CadExtrudeGizmoController& extrudeGizmoController,
                             CurvePointGizmoController& curvePointGizmoController,
                             const glm::dvec3&          hitPoint);

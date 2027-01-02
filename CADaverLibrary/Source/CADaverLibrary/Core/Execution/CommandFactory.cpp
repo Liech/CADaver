@@ -3,6 +3,8 @@
 #include "Core/IO/LoadAssetCommand.h"
 #include "Core/IO/LoadProjectCommand.h"
 #include "Geometry/Cad/ExtrudeCadFacesCommand.h"
+#include "Geometry/Cad/SplitCadEdgeCommand.h"
+#include "Geometry/Cad/SplitCadFaceCommand.h"
 #include "Geometry/Conversion/Commands/ConvertCadToStlCommand.h"
 #include "Geometry/Conversion/Commands/ConvertClusteringToCadCommand.h"
 #include "Geometry/Conversion/Commands/ConvertSdfToStlCommand.h"
@@ -218,6 +220,8 @@ void CommandFactory::registerCommands()
     registerCommand("ClusterByNormal", []() { return std::make_unique<ClusterByNormalCommand>(); });
     registerCommand("CreateCurveAsset", []() { return std::make_unique<CreateCurveAssetCommand>(); });
     registerCommand("ExtrudeCadFaces", []() { return std::make_unique<ExtrudeCadFacesCommand>(); });
+    registerCommand("SplitCadEdge", []() { return std::make_unique<SplitCadEdgeCommand>(); });
+    registerCommand("SplitCadFace", []() { return std::make_unique<SplitCadFaceCommand>(); });
     registerCommand("UpdateCurvePoints", []() { return std::make_unique<UpdateCurvePointsCommand>(); });
     registerCommand("SimplifyMesh", []() { return std::make_unique<SimplifyMeshCommand>(); });
     registerCommand("SplitClustersToAssets", []() { return std::make_unique<SplitClustersToAssetsCommand>(); });
@@ -307,6 +311,8 @@ TEST_CASE("CommandFactory/DefaultRegisteredCommands")
     CHECK(factory.create("UpdateJointBreak") != nullptr);
     CHECK(factory.create("CreateCurveAsset") != nullptr);
     CHECK(factory.create("ExtrudeCadFaces") != nullptr);
+    CHECK(factory.create("SplitCadEdge") != nullptr);
+    CHECK(factory.create("SplitCadFace") != nullptr);
     CHECK(factory.create("UpdateCurvePoints") != nullptr);
     CHECK(factory.create("CreateNode") != nullptr);
     CHECK(factory.create("UpdateConnectionLocalOffset") != nullptr);
@@ -317,6 +323,6 @@ TEST_CASE("CommandFactory/DefaultRegisteredCommands")
     CHECK(factory.create("CreateCurveSdf") != nullptr);
     CHECK(factory.create("CreateSdf") != nullptr);
     CHECK(factory.create("UpdateCurveSdf") != nullptr);
-    CHECK(factory.getAllCommands().size() == 89);
+    CHECK(factory.getAllCommands().size() == 91);
 }
 #endif

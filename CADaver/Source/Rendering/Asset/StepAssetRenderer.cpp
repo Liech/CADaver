@@ -46,6 +46,7 @@ StepAssetRenderer::~StepAssetRenderer()
     surfacePipeline.reset();
     outlineDescriptorSet.reset();
     highlightOutlineDescriptorSet.reset();
+    baseVertexDescriptorSet.reset();
     highlightVertexDescriptorSet.reset();
     outlinePipeline.reset();
     selectionMaskDescriptorSet.reset();
@@ -68,10 +69,12 @@ void StepAssetRenderer::initializeResources(Renderer& renderer)
     meshParamsUbo                  = device.createUniform(1, sizeof(AssetMeshParams));
     outlineParamsUbo               = device.createUniform(1, sizeof(AssetOutlineParams));
     highlightOutlineParamsUbo      = device.createUniform(1, sizeof(AssetOutlineParams));
+    baseVertexParamsUbo            = device.createUniform(1, sizeof(AssetOutlineParams));
     highlightVertexParamsUbo       = device.createUniform(1, sizeof(AssetOutlineParams));
     surfaceIndirectBuffer          = device.createIndirectBuffer(1, sizeof(uint32_t) * 4);
     outlineIndirectBuffer          = device.createIndirectBuffer(1, sizeof(uint32_t) * 4);
     highlightOutlineIndirectBuffer = device.createIndirectBuffer(1, sizeof(uint32_t) * 4);
+    baseVertexIndirectBuffer       = device.createIndirectBuffer(1, sizeof(uint32_t) * 4);
     highlightVertexIndirectBuffer  = device.createIndirectBuffer(1, sizeof(uint32_t) * 4);
 
     auto sVertSpirv   = std::vector<uint32_t>(Triangulation_vert_spirv, Triangulation_vert_spirv + Triangulation_vert_spirv_sizeInBytes / sizeof(uint32_t));
@@ -93,6 +96,7 @@ void StepAssetRenderer::invalidatePipelines()
     surfacePipeline.reset();
     outlineDescriptorSet.reset();
     highlightOutlineDescriptorSet.reset();
+    baseVertexDescriptorSet.reset();
     highlightVertexDescriptorSet.reset();
     outlinePipeline.reset();
     selectionMaskDescriptorSet.reset();
@@ -181,6 +185,13 @@ void StepAssetRenderer::ensurePipelines(Renderer& renderer)
         highlightOutlineDescriptorSet = device.createSet(sets, *outlineFragShader);
     }
 
+    if (!baseVertexDescriptorSet)
+    {
+        std::vector<std::vector<std::shared_ptr<Vulcant::VulcantResource>>> sets;
+        sets.push_back({ sceneDataUbo->asResource(), baseVertexParamsUbo->asResource() });
+        baseVertexDescriptorSet = device.createSet(sets, *outlineFragShader);
+    }
+
     if (!highlightVertexDescriptorSet)
     {
         std::vector<std::vector<std::shared_ptr<Vulcant::VulcantResource>>> sets;
@@ -210,20 +221,20 @@ void StepAssetRenderer::appendOutlineQuad(std::vector<Vulcant::Toolkit::MeshVert
     target.push_back(v10);
 }
 
-void StepAssetRenderer::appendVertexMarkerQuad(const glm::vec3& center)
+void StepAssetRenderer::appendVertexMarkerQuad(std::vector<Vulcant::Toolkit::MeshVertex>& target, const glm::vec3& center)
 {
     Vulcant::Toolkit::MeshVertex v00{ center, center, glm::vec3(-1.0f, -1.0f, 0.0f) };
     Vulcant::Toolkit::MeshVertex v01{ center, center, glm::vec3(1.0f, -1.0f, 0.0f) };
     Vulcant::Toolkit::MeshVertex v10{ center, center, glm::vec3(1.0f, 1.0f, 0.0f) };
     Vulcant::Toolkit::MeshVertex v11{ center, center, glm::vec3(-1.0f, 1.0f, 0.0f) };
 
-    cachedHighlightVertexVertices.push_back(v00);
-    cachedHighlightVertexVertices.push_back(v01);
-    cachedHighlightVertexVertices.push_back(v10);
+    target.push_back(v00);
+    target.push_back(v01);
+    target.push_back(v10);
 
-    cachedHighlightVertexVertices.push_back(v00);
-    cachedHighlightVertexVertices.push_back(v10);
-    cachedHighlightVertexVertices.push_back(v11);
+    target.push_back(v00);
+    target.push_back(v10);
+    target.push_back(v11);
 }
 
 void StepAssetRenderer::rebuildGeometry(const CadAsset&                    cadAsset,
@@ -234,10 +245,12 @@ void StepAssetRenderer::rebuildGeometry(const CadAsset&                    cadAs
     cachedSurfaceVertices.clear();
     cachedOutlineVertices.clear();
     cachedHighlightOutlineVertices.clear();
+    cachedBaseVertexVertices.clear();
     cachedHighlightVertexVertices.clear();
     surfaceVertexCount          = 0;
     outlineVertexCount          = 0;
     highlightOutlineVertexCount = 0;
+    baseVertexCount             = 0;
     highlightVertexCount        = 0;
 
     if (cadAsset.getRevision() != lastShapeIndexRevision)
@@ -302,20 +315,17 @@ void StepAssetRenderer::rebuildGeometry(const CadAsset&                    cadAs
         }
     }
 
-    if (vertexSelection != nullptr)
+    for (size_t vertexIndex = 0; vertexIndex < cachedShapeIndex.getVertexCount(); vertexIndex++)
     {
-        for (size_t vertexIndex = 0; vertexIndex < cachedShapeIndex.getVertexCount(); vertexIndex++)
-        {
-            if (vertexSelection->contains(cachedShapeIndex.getVertexId(vertexIndex)))
-            {
-                appendVertexMarkerQuad(glm::vec3(cachedShapeIndex.getVertexPosition(vertexIndex)));
-            }
-        }
+        bool                                       isSelected = vertexSelection && vertexSelection->contains(cachedShapeIndex.getVertexId(vertexIndex));
+        std::vector<Vulcant::Toolkit::MeshVertex>& target     = isSelected ? cachedHighlightVertexVertices : cachedBaseVertexVertices;
+        appendVertexMarkerQuad(target, glm::vec3(cachedShapeIndex.getVertexPosition(vertexIndex)));
     }
 
     surfaceVertexCount          = static_cast<uint32_t>(cachedSurfaceVertices.size());
     outlineVertexCount          = static_cast<uint32_t>(cachedOutlineVertices.size());
     highlightOutlineVertexCount = static_cast<uint32_t>(cachedHighlightOutlineVertices.size());
+    baseVertexCount             = static_cast<uint32_t>(cachedBaseVertexVertices.size());
     highlightVertexCount        = static_cast<uint32_t>(cachedHighlightVertexVertices.size());
 }
 
@@ -433,6 +443,18 @@ void StepAssetRenderer::render(Renderer& renderer, const ProjectReadView& readVi
                     highlightOutlineVertexBuffer.reset();
                 }
 
+                if (baseVertexCount > 0)
+                {
+                    baseVertexVertexBuffer = renderer.getDevice().createVertexBuffer(baseVertexCount, sizeof(Vulcant::Toolkit::MeshVertex), false);
+                    baseVertexVertexBuffer->uploadToGPU(cachedBaseVertexVertices.data(), baseVertexCount, 0);
+                    uint32_t indirectCmd[4] = { baseVertexCount, 1u, 0u, 0u };
+                    baseVertexIndirectBuffer->uploadToGPU(indirectCmd, 1);
+                }
+                else
+                {
+                    baseVertexVertexBuffer.reset();
+                }
+
                 if (highlightVertexCount > 0)
                 {
                     highlightVertexVertexBuffer = renderer.getDevice().createVertexBuffer(highlightVertexCount, sizeof(Vulcant::Toolkit::MeshVertex), false);
@@ -471,14 +493,21 @@ void StepAssetRenderer::render(Renderer& renderer, const ProjectReadView& readVi
     highlightParams.setTransformation(uploadedWorldTransform);
     highlightOutlineParamsUbo->uploadToGPU(&highlightParams, 1);
 
+    AssetOutlineParams baseVertexParams;
+    baseVertexParams.lineColor      = glm::vec4(0.22f, 0.72f, 0.95f, 6.5f);
+    baseVertexParams.viewportSize   = glm::vec2(targetRes);
+    baseVertexParams.depthBiasScale = 1.35f;
+    baseVertexParams.setTransformation(uploadedWorldTransform);
+    baseVertexParamsUbo->uploadToGPU(&baseVertexParams, 1);
+
     AssetOutlineParams vertexParams;
-    vertexParams.lineColor      = glm::vec4(1.0f, 0.78f, 0.08f, 8.0f);
+    vertexParams.lineColor      = glm::vec4(1.0f, 0.82f, 0.05f, 10.0f);
     vertexParams.viewportSize   = glm::vec2(targetRes);
     vertexParams.depthBiasScale = 2.0f;
     vertexParams.setTransformation(uploadedWorldTransform);
     highlightVertexParamsUbo->uploadToGPU(&vertexParams, 1);
 
-    if ((surfaceVertexCount == 0 && outlineVertexCount == 0 && highlightOutlineVertexCount == 0 && highlightVertexCount == 0) || !drawCmd)
+    if ((surfaceVertexCount == 0 && outlineVertexCount == 0 && highlightOutlineVertexCount == 0 && baseVertexCount == 0 && highlightVertexCount == 0) || !drawCmd)
     {
         return;
     }
@@ -504,6 +533,18 @@ void StepAssetRenderer::render(Renderer& renderer, const ProjectReadView& readVi
         drawCmd->beginRendering(*outlinePipeline);
         drawCmd->setViewportAndScissor(glm::uvec2(targetRes.x, targetRes.y));
         drawCmd->drawIndirect(*outlineIndirectBuffer, outlineDescriptorSet.get(), outlineVertexBuffer.get());
+        drawCmd->endRendering();
+        drawCmd->endRecord();
+        drawCmd->runAsync();
+        drawCmd->wait();
+    }
+    if (baseVertexCount > 0 && baseVertexVertexBuffer)
+    {
+        drawCmd->wait();
+        drawCmd->startRecord();
+        drawCmd->beginRendering(*outlinePipeline);
+        drawCmd->setViewportAndScissor(glm::uvec2(targetRes.x, targetRes.y));
+        drawCmd->drawIndirect(*baseVertexIndirectBuffer, baseVertexDescriptorSet.get(), baseVertexVertexBuffer.get());
         drawCmd->endRendering();
         drawCmd->endRecord();
         drawCmd->runAsync();
