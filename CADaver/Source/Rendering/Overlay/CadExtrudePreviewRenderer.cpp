@@ -141,16 +141,16 @@ void CadExtrudePreviewRenderer::rebuildFaceCaches(const CadAsset& asset, CadExtr
     faceCaches.clear();
 
     const auto& triangulation = asset.getTriangulation();
-    const auto& faceIndices   = asset.getTriangleFaceIndices();
-    const auto& selectedFaces = state.getFaceIndices();
+    const auto& faceIds       = asset.getTriangleFaceIds();
+    const auto& selectedFaces = state.getFaceIds();
 
-    std::map<size_t, std::vector<size_t>> faceTriangles;
-    for (size_t triIdx = 0; triIdx < faceIndices.size(); triIdx++)
+    std::map<long, std::vector<size_t>> faceTriangles;
+    for (size_t triIdx = 0; triIdx < faceIds.size(); triIdx++)
     {
-        size_t faceIdx = faceIndices[triIdx];
-        if (selectedFaces.count(faceIdx) > 0 && (triIdx * 3 + 2) < triangulation.indices.size())
+        long faceId = faceIds[triIdx];
+        if (selectedFaces.count(faceId) > 0 && (triIdx * 3 + 2) < triangulation.indices.size())
         {
-            faceTriangles[faceIdx].push_back(triIdx);
+            faceTriangles[faceId].push_back(triIdx);
         }
     }
 

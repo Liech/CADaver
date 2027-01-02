@@ -28,10 +28,10 @@ std::string ExtrudeCadFacesWindow::getDescription() const
            "Dispatched Command: ExtrudeCadFaces";
 }
 
-void ExtrudeCadFacesWindow::setTarget(const CADacomb::GUID& assetGuid, const std::set<size_t>& faceIndices)
+void ExtrudeCadFacesWindow::setTarget(const CADacomb::GUID& assetGuid, const std::set<long>& faceIds)
 {
-    targetAssetGuid   = assetGuid;
-    targetFaceIndices = faceIndices;
+    targetAssetGuid = assetGuid;
+    targetFaceIds   = faceIds;
     errorMessage.clear();
 }
 
@@ -44,7 +44,7 @@ void ExtrudeCadFacesWindow::render()
 
     if (beginWindow("Extrude CAD Faces##ExtrudeCadFacesModal", ImGuiWindowFlags_AlwaysAutoResize))
     {
-        ImGui::Text("Selected Faces: %zu", targetFaceIndices.size());
+        ImGui::Text("Selected Faces: %zu", targetFaceIds.size());
         ImGui::Spacing();
 
         ImGui::InputDouble("Distance", &distance, 0.5, 5.0, "%.3f");
@@ -59,7 +59,7 @@ void ExtrudeCadFacesWindow::render()
         ImGui::Separator();
         ImGui::Spacing();
 
-        bool canExtrude = !targetAssetGuid.isEmpty() && !targetFaceIndices.empty() && std::abs(distance) >= 1e-9;
+        bool canExtrude = !targetAssetGuid.isEmpty() && !targetFaceIds.empty() && std::abs(distance) >= 1e-9;
         ImGui::BeginDisabled(!canExtrude);
         if (ImGui::Button("Extrude", ImVec2(120.0f, 0.0f)))
         {
@@ -85,26 +85,26 @@ void ExtrudeCadFacesWindow::executeExtrusion()
         return;
     }
 
-    Windows*         win     = &getWindows();
-    CADacomb::GUID   guid    = targetAssetGuid;
-    std::set<size_t> indices = targetFaceIndices;
-    double           dist    = distance;
+    Windows*       win     = &getWindows();
+    CADacomb::GUID guid    = targetAssetGuid;
+    std::set<long> faceIds = targetFaceIds;
+    double         dist    = distance;
 
     getDefer().defer(
-      [win, guid, indices, dist]()
+      [win, guid, faceIds, dist]()
       {
-          nlohmann::json indicesJson = nlohmann::json::array();
-          for (size_t idx : indices)
+          nlohmann::json faceIdsJson = nlohmann::json::array();
+          for (long faceId : faceIds)
           {
-              indicesJson.push_back(idx);
+              faceIdsJson.push_back(faceId);
           }
 
           Polyglot::Node command(nlohmann::json{
-            {        "type", "ExtrudeCadFaces" },
-            {     "version",                 1 },
-            {   "assetGuid",   guid.toString() },
-            { "faceIndices",       indicesJson },
-            {    "distance",              dist }
+            {      "type", "ExtrudeCadFaces" },
+            {   "version",                 2 },
+            { "assetGuid",   guid.toString() },
+            {   "faceIds",       faceIdsJson },
+            {  "distance",              dist }
           });
           win->executeAsync(command);
       });

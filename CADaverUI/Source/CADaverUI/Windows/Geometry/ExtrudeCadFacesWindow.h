@@ -18,13 +18,13 @@ class ExtrudeCadFacesWindow final : public Window
     virtual std::string getDescription() const override;
     virtual void        render() override;
 
-    void setTarget(const CADacomb::GUID& assetGuid, const std::set<size_t>& faceIndices);
+    void setTarget(const CADacomb::GUID& assetGuid, const std::set<long>& faceIds);
 
   private:
     void executeExtrusion();
 
-    CADacomb::GUID   targetAssetGuid;
-    std::set<size_t> targetFaceIndices;
-    double           distance = 1.0;
-    std::string      errorMessage;
+    CADacomb::GUID targetAssetGuid;
+    std::set<long> targetFaceIds;
+    double         distance = 1.0;
+    std::string    errorMessage;
 };

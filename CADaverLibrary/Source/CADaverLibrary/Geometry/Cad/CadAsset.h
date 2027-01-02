@@ -32,7 +32,7 @@ class CadAsset final : public Asset
     const CADacomb::Triangulation& getTriangulation() const;
     CADacomb::Triangulation&       getTriangulation();
     void                           setTriangulation(std::unique_ptr<CADacomb::Triangulation> tri);
-    const std::vector<size_t>&     getTriangleFaceIndices() const;
+    const std::vector<long>&       getTriangleFaceIds() const;
 
     size_t getSizeInBytes() const override;
 
@@ -45,5 +45,5 @@ class CadAsset final : public Asset
 
     std::shared_ptr<CADacomb::CAD::Shape>    cadShape;
     std::unique_ptr<CADacomb::Triangulation> triangulation;
-    std::vector<size_t>                      triangleFaceIndices;
+    std::vector<long>                        triangleFaceIds;
 };

@@ -21,26 +21,26 @@ std::string ExtrudeCadFacesCommand::getType() const
 
 int ExtrudeCadFacesCommand::getVersion() const
 {
-    return 1;
+    return 2;
 }
 
 std::string ExtrudeCadFacesCommand::getDescription() const
 {
     return "Command: ExtrudeCadFaces\n"
-           "Version: 1\n"
+           "Version: 2\n"
            "Purpose: Extrudes selected B-Rep faces of a CadAsset along their outward normals (positive adds material, negative cuts).\n\n"
            "Input Syntax (JSON):\n"
            "{\n"
            "  \"type\": \"ExtrudeCadFaces\",\n"
-           "  \"version\": 1,\n"
+           "  \"version\": 2,\n"
            "  \"assetGuid\": <string>,\n"
-           "  \"faceIndices\": [<integer>, ...],\n"
+           "  \"faceIds\": [<integer>, ...],\n"
            "  \"distance\": <number>\n"
            "}\n\n"
            "Output Syntax (JSON):\n"
            "{\n"
            "  \"type\": \"ExtrudeCadFaces\",\n"
-           "  \"version\": 1,\n"
+           "  \"version\": 2,\n"
            "  \"assetGuid\": <string>\n"
            "}";
 }
@@ -55,11 +55,11 @@ void ExtrudeCadFacesCommand::setInput(const Polyglot::Node& node)
     assetGuid = CADacomb::GUID(node["assetGuid"].asString());
     distance  = node["distance"].asDouble();
 
-    faceIndices.clear();
-    nlohmann::json indicesJson = node["faceIndices"].toJson();
-    for (const auto& item : indicesJson)
+    faceIds.clear();
+    nlohmann::json faceIdsJson = node["faceIds"].toJson();
+    for (const auto& item : faceIdsJson)
     {
-        faceIndices.push_back(item.get<size_t>());
+        faceIds.push_back(item.get<long>());
     }
 }
 
@@ -76,9 +76,9 @@ void ExtrudeCadFacesCommand::execute(Database& database)
         throw std::runtime_error(std::string("InvalidAssetType") + ": " + ("Asset is not a CadAsset: " + assetGuid.toString()));
     }
 
-    if (faceIndices.empty())
+    if (faceIds.empty())
     {
-        throw std::runtime_error(std::string("InvalidInput") + ": " + ("No face indices provided for extrusion."));
+        throw std::runtime_error(std::string("InvalidInput") + ": " + ("No face IDs provided for extrusion."));
     }
 
     if (std::abs(distance) < 1e-9)
@@ -90,7 +90,7 @@ void ExtrudeCadFacesCommand::execute(Database& database)
     {
         CADacomb::CAD::KernelSm kernel;
         previousShape = std::shared_ptr<CADacomb::CAD::Shape>(kernel.getOperations().extrudeFaces(cadAsset->getCadShape(), {}, 0.0));
-        extrudedShape = std::shared_ptr<CADacomb::CAD::Shape>(kernel.getOperations().extrudeFaces(cadAsset->getCadShape(), faceIndices, distance));
+        extrudedShape = std::shared_ptr<CADacomb::CAD::Shape>(kernel.getOperations().extrudeFaces(cadAsset->getCadShape(), faceIds, distance));
         cadAsset->setCadShape(extrudedShape);
     }
     catch (const std::exception& ex)
@@ -163,9 +163,9 @@ TEST_CASE("ExtrudeCadFacesCommand/ExtrudeBoxFaceAndUndoRedo")
 
     ExtrudeCadFacesCommand cmd;
     cmd.setInput(Polyglot::Node({
-      {   "assetGuid", asset->getId().toString() },
-      { "faceIndices",                     { 0 } },
-      {    "distance",                       3.0 }
+      { "assetGuid", asset->getId().toString() },
+      {   "faceIds",                     { 1 } },
+      {  "distance",                       3.0 }
     }));
 
     REQUIRE_NOTHROW(cmd.execute(database));
@@ -198,9 +198,9 @@ TEST_CASE("ExtrudeCadFacesCommand/CutEntireSolidReturnsErrorAndKeepsAssetIntact"
 
     ExtrudeCadFacesCommand cmd;
     cmd.setInput(Polyglot::Node({
-      {   "assetGuid", asset->getId().toString() },
-      { "faceIndices",                     { 0 } },
-      {    "distance",                      -5.0 }
+      { "assetGuid", asset->getId().toString() },
+      {   "faceIds",                     { 1 } },
+      {  "distance",                      -5.0 }
     }));
 
     CHECK_THROWS_AS(cmd.execute(database), std::runtime_error);

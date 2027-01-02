@@ -20,11 +20,11 @@ void CadFaceSubObjectContextMenu::render(GatedDatabase&, Windows&, const CADacom
         return;
     }
 
-    std::set<size_t> faceIndices = cadFaceSub->getIndices();
-    std::string      label       = (faceIndices.size() == 1) ? "Extrude Face" : ("Extrude (" + std::to_string(faceIndices.size()) + " Faces)");
+    std::set<long> faceIds = cadFaceSub->getIds();
+    std::string    label   = (faceIds.size() == 1) ? "Extrude Face" : ("Extrude (" + std::to_string(faceIds.size()) + " Faces)");
 
     if (ImGui::MenuItem(label.c_str()))
     {
-        extrudeGizmoController.activate(assetGuid, faceIndices);
+        extrudeGizmoController.activate(assetGuid, faceIds);
     }
 }

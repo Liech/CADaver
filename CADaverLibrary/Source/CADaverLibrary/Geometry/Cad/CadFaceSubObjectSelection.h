@@ -2,13 +2,12 @@
 
 #include "Workspace/Selection/SubObjectSelection.h"
 
-#include <cstddef>
 #include <nlohmann/json.hpp>
 #include <set>
 #include <string>
 #include <unordered_set>
 
-// Subobject selection storing selected B-Rep face indices for CAD assets.
+// Subobject selection storing selected B-Rep face IDs for CAD assets.
 class CadFaceSubObjectSelection final : public SubObjectSelection
 {
   public:
@@ -24,12 +23,12 @@ class CadFaceSubObjectSelection final : public SubObjectSelection
     virtual nlohmann::json toJson() const override;
     virtual void           fromJson(const nlohmann::json& jsonObject) override;
 
-    void             add(size_t index);
-    void             remove(size_t index);
-    void             clear();
-    bool             contains(size_t index) const;
-    std::set<size_t> getIndices() const;
+    void           add(long id);
+    void           remove(long id);
+    void           clear();
+    bool           contains(long id) const;
+    std::set<long> getIds() const;
 
   private:
-    std::unordered_set<size_t> faceIndices;
+    std::unordered_set<long> faceIds;
 };

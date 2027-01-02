@@ -238,7 +238,7 @@ void StepAssetRenderer::rebuildGeometry(const CadAsset& cadAsset, const CadFaceS
     outlineVertexCount = 0;
 
     const auto& triangulation  = cadAsset.getTriangulation();
-    const auto& faceIndices    = cadAsset.getTriangleFaceIndices();
+    const auto& faceIds        = cadAsset.getTriangleFaceIds();
     glm::vec3   highlightColor = glm::mix(lastColor, glm::vec3(1.0f, 0.55f, 0.05f), 0.78f);
 
     if (!triangulation.indices.empty())
@@ -272,7 +272,7 @@ void StepAssetRenderer::rebuildGeometry(const CadAsset& cadAsset, const CadFaceS
             }
 
             size_t    triIdx      = i / 3;
-            bool      isSelected  = faceSelection && (triIdx < faceIndices.size()) && faceSelection->contains(faceIndices[triIdx]);
+            bool      isSelected  = faceSelection && (triIdx < faceIds.size()) && faceSelection->contains(faceIds[triIdx]);
             glm::vec3 renderColor = isSelected ? highlightColor : lastColor;
 
             cachedSurfaceVertices.push_back({ p0, normal, renderColor });

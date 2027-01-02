@@ -14,23 +14,23 @@ CadExtrudeGizmoController::CadExtrudeGizmoController() {}
 
 CadExtrudeGizmoController::~CadExtrudeGizmoController() {}
 
-void CadExtrudeGizmoController::activate(const CADacomb::GUID& newAssetGuid, const std::set<size_t>& newFaceIndices)
+void CadExtrudeGizmoController::activate(const CADacomb::GUID& newAssetGuid, const std::set<long>& newFaceIds)
 {
-    if (newAssetGuid.isEmpty() || newFaceIndices.empty())
+    if (newAssetGuid.isEmpty() || newFaceIds.empty())
     {
         return;
     }
 
-    assetGuid   = newAssetGuid;
-    faceIndices = newFaceIndices;
-    distance    = 0.0;
-    active      = true;
+    assetGuid = newAssetGuid;
+    faceIds   = newFaceIds;
+    distance  = 0.0;
+    active    = true;
 }
 
 void CadExtrudeGizmoController::deactivate(CadExtrudePreviewState& previewState)
 {
     active = false;
-    faceIndices.clear();
+    faceIds.clear();
     distance = 0.0;
     previewState.clear();
 }
@@ -38,7 +38,7 @@ void CadExtrudeGizmoController::deactivate(CadExtrudePreviewState& previewState)
 void CadExtrudeGizmoController::deactivate()
 {
     active = false;
-    faceIndices.clear();
+    faceIds.clear();
     distance = 0.0;
 }
 
@@ -58,12 +58,12 @@ void CadExtrudeGizmoController::render(FrameCommandQueue& commandQueue, const Vu
         return;
     }
 
-    if (!previewState.isActive() || previewState.getAssetGuid() != assetGuid || previewState.getFaceIndices() != faceIndices)
+    if (!previewState.isActive() || previewState.getAssetGuid() != assetGuid || previewState.getFaceIds() != faceIds)
     {
-        previewState.setPreview(assetGuid, faceIndices, distance);
+        previewState.setPreview(assetGuid, faceIds, distance);
     }
 
-    CadExtrudeOverlayAction action = overlay.render(faceIndices.size(), distance);
+    CadExtrudeOverlayAction action = overlay.render(faceIds.size(), distance);
     if (action == CadExtrudeOverlayAction::Cancel)
     {
         deactivate(previewState);
@@ -109,23 +109,23 @@ void CadExtrudeGizmoController::render(FrameCommandQueue& commandQueue, const Vu
 
 void CadExtrudeGizmoController::commitExtrusion(FrameCommandQueue& commandQueue)
 {
-    if (std::abs(distance) <= 1e-6 || assetGuid.isEmpty() || faceIndices.empty())
+    if (std::abs(distance) <= 1e-6 || assetGuid.isEmpty() || faceIds.empty())
     {
         return;
     }
 
-    nlohmann::json indicesJson = nlohmann::json::array();
-    for (size_t idx : faceIndices)
+    nlohmann::json faceIdsJson = nlohmann::json::array();
+    for (long id : faceIds)
     {
-        indicesJson.push_back(idx);
+        faceIdsJson.push_back(id);
     }
 
     commandQueue.enqueue({
-      {        "type",    "ExtrudeCadFaces" },
-      {     "version",                    1 },
-      {   "assetGuid", assetGuid.toString() },
-      { "faceIndices",          indicesJson },
-      {    "distance",             distance }
+      {      "type",    "ExtrudeCadFaces" },
+      {   "version",                    2 },
+      { "assetGuid", assetGuid.toString() },
+      {   "faceIds",          faceIdsJson },
+      {  "distance",             distance }
     });
 }
 

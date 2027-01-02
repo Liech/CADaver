@@ -4,11 +4,11 @@ CadExtrudePreviewState::CadExtrudePreviewState() {}
 
 CadExtrudePreviewState::~CadExtrudePreviewState() {}
 
-void CadExtrudePreviewState::setPreview(const CADacomb::GUID& newAssetGuid, const std::set<size_t>& newFaceIndices, double newDistance)
+void CadExtrudePreviewState::setPreview(const CADacomb::GUID& newAssetGuid, const std::set<long>& newFaceIds, double newDistance)
 {
-    bool targetChanged = !active || assetGuid != newAssetGuid || faceIndices != newFaceIndices;
+    bool targetChanged = !active || assetGuid != newAssetGuid || faceIds != newFaceIds;
     assetGuid          = newAssetGuid;
-    faceIndices        = newFaceIndices;
+    faceIds            = newFaceIds;
     distance           = newDistance;
     active             = true;
     revision++;
@@ -45,7 +45,7 @@ void CadExtrudePreviewState::clear()
     active          = false;
     gizmoFrameReady = false;
     assetGuid       = CADacomb::GUID();
-    faceIndices.clear();
+    faceIds.clear();
     distance = 0.0;
     revision++;
     targetRevision++;
@@ -61,9 +61,9 @@ const CADacomb::GUID& CadExtrudePreviewState::getAssetGuid() const
     return assetGuid;
 }
 
-const std::set<size_t>& CadExtrudePreviewState::getFaceIndices() const
+const std::set<long>& CadExtrudePreviewState::getFaceIds() const
 {
-    return faceIndices;
+    return faceIds;
 }
 
 double CadExtrudePreviewState::getDistance() const

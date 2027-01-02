@@ -75,13 +75,13 @@ CADacomb::Triangulation& CadAsset::getTriangulation()
 void CadAsset::setTriangulation(std::unique_ptr<CADacomb::Triangulation> tri)
 {
     triangulation = std::move(tri);
-    triangleFaceIndices.clear();
+    triangleFaceIds.clear();
     markModified();
 }
 
-const std::vector<size_t>& CadAsset::getTriangleFaceIndices() const
+const std::vector<long>& CadAsset::getTriangleFaceIds() const
 {
-    return triangleFaceIndices;
+    return triangleFaceIds;
 }
 
 size_t CadAsset::getSizeInBytes() const
@@ -133,13 +133,13 @@ Polyglot::Node CadAsset::toAPI() const
 
 void CadAsset::triangulateShape()
 {
-    triangleFaceIndices.clear();
+    triangleFaceIds.clear();
     if (cadShape)
     {
         CADacomb::CAD::KernelSm            kernel;
         CADacomb::CAD::TessellationOptions options;
         options.setChordHeightTolerance(0.1);
-        triangulation = kernel.getTessellator().tessellateWithFaceIndices(*cadShape, options, triangleFaceIndices);
+        triangulation = kernel.getTessellator().tessellateWithFaceIds(*cadShape, options, triangleFaceIds);
     }
     else
     {

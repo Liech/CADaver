@@ -78,10 +78,10 @@ void CadAssetCard::renderCustomBody(const ProjectReadView& readView)
         return;
     }
 
-    const std::vector<size_t>& faceIndices = cadAsset->getTriangleFaceIndices();
-    std::unordered_set<size_t> uniqueFaces(faceIndices.begin(), faceIndices.end());
-    size_t                     faceCount     = uniqueFaces.size();
-    size_t                     triangleCount = faceIndices.empty() ? (cadAsset->getTriangulation().indices.size() / 3) : faceIndices.size();
+    const std::vector<long>& faceIds = cadAsset->getTriangleFaceIds();
+    std::unordered_set<long> uniqueFaces(faceIds.begin(), faceIds.end());
+    size_t                   faceCount     = uniqueFaces.size();
+    size_t                   triangleCount = faceIds.empty() ? (cadAsset->getTriangulation().indices.size() / 3) : faceIds.size();
     if (faceCount > 0)
     {
         ImGui::TextDisabled("%s faces | %s tris", CardTextFormatter::formatCount(faceCount).c_str(), CardTextFormatter::formatCount(triangleCount).c_str());

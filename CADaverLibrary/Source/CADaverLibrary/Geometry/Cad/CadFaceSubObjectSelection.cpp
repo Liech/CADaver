@@ -12,14 +12,14 @@ std::string CadFaceSubObjectSelection::getType() const
 
 std::shared_ptr<SubObjectSelection> CadFaceSubObjectSelection::clone() const
 {
-    auto copy         = std::make_shared<CadFaceSubObjectSelection>();
-    copy->faceIndices = faceIndices;
+    auto copy     = std::make_shared<CadFaceSubObjectSelection>();
+    copy->faceIds = faceIds;
     return copy;
 }
 
 bool CadFaceSubObjectSelection::isEmpty() const
 {
-    return faceIndices.empty();
+    return faceIds.empty();
 }
 
 void CadFaceSubObjectSelection::merge(const SubObjectSelection& other)
@@ -30,9 +30,9 @@ void CadFaceSubObjectSelection::merge(const SubObjectSelection& other)
         return;
     }
 
-    for (size_t index : otherFace->faceIndices)
+    for (long id : otherFace->faceIds)
     {
-        faceIndices.insert(index);
+        faceIds.insert(id);
     }
 }
 
@@ -44,60 +44,60 @@ void CadFaceSubObjectSelection::subtract(const SubObjectSelection& other)
         return;
     }
 
-    for (size_t index : otherFace->faceIndices)
+    for (long id : otherFace->faceIds)
     {
-        faceIndices.erase(index);
+        faceIds.erase(id);
     }
 }
 
 nlohmann::json CadFaceSubObjectSelection::toJson() const
 {
-    nlohmann::json indicesJson = nlohmann::json::array();
-    for (size_t index : faceIndices)
+    nlohmann::json idsJson = nlohmann::json::array();
+    for (long id : faceIds)
     {
-        indicesJson.push_back(index);
+        idsJson.push_back(id);
     }
 
     nlohmann::json jsonObject;
-    jsonObject["Version"] = 1;
+    jsonObject["Version"] = 2;
     jsonObject["type"]    = getType();
-    jsonObject["indices"] = indicesJson;
+    jsonObject["faceIds"] = idsJson;
     return jsonObject;
 }
 
 void CadFaceSubObjectSelection::fromJson(const nlohmann::json& jsonObject)
 {
-    faceIndices.clear();
-    assert(jsonObject.at("Version").get<int>() == 1);
-    for (const auto& item : jsonObject.at("indices"))
+    faceIds.clear();
+    assert(jsonObject.at("Version").get<int>() == 2);
+    for (const auto& item : jsonObject.at("faceIds"))
     {
-        faceIndices.insert(item.get<size_t>());
+        faceIds.insert(item.get<long>());
     }
 }
 
-void CadFaceSubObjectSelection::add(size_t index)
+void CadFaceSubObjectSelection::add(long id)
 {
-    faceIndices.insert(index);
+    faceIds.insert(id);
 }
 
-void CadFaceSubObjectSelection::remove(size_t index)
+void CadFaceSubObjectSelection::remove(long id)
 {
-    faceIndices.erase(index);
+    faceIds.erase(id);
 }
 
 void CadFaceSubObjectSelection::clear()
 {
-    faceIndices.clear();
+    faceIds.clear();
 }
 
-bool CadFaceSubObjectSelection::contains(size_t index) const
+bool CadFaceSubObjectSelection::contains(long id) const
 {
-    return faceIndices.find(index) != faceIndices.end();
+    return faceIds.find(id) != faceIds.end();
 }
 
-std::set<size_t> CadFaceSubObjectSelection::getIndices() const
+std::set<long> CadFaceSubObjectSelection::getIds() const
 {
-    return std::set<size_t>(faceIndices.begin(), faceIndices.end());
+    return std::set<long>(faceIds.begin(), faceIds.end());
 }
 
 #ifdef ISTESTPROJECT
@@ -113,21 +113,21 @@ TEST_CASE("CadFaceSubObjectSelection/JsonMergeSubtractRoundTrip")
 
     CHECK(original.getType() == "CadFace");
     CHECK_FALSE(original.isEmpty());
-    CHECK(original.getIndices() == std::set<size_t>{ 1, 4 });
+    CHECK(original.getIds() == std::set<long>{ 1, 4 });
 
     nlohmann::json            serialized = original.toJson();
     CadFaceSubObjectSelection restored;
     restored.fromJson(serialized);
-    CHECK(restored.getIndices() == std::set<size_t>{ 1, 4 });
+    CHECK(restored.getIds() == std::set<long>{ 1, 4 });
 
     CadFaceSubObjectSelection extra;
     extra.add(4);
     extra.add(7);
     restored.merge(extra);
-    CHECK(restored.getIndices() == std::set<size_t>{ 1, 4, 7 });
+    CHECK(restored.getIds() == std::set<long>{ 1, 4, 7 });
 
     restored.subtract(original);
-    CHECK(restored.getIndices() == std::set<size_t>{ 7 });
+    CHECK(restored.getIds() == std::set<long>{ 7 });
 
     restored.clear();
     CHECK(restored.isEmpty());

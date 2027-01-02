@@ -17,7 +17,7 @@ class CadExtrudeGizmoController final
     CadExtrudeGizmoController();
     virtual ~CadExtrudeGizmoController();
 
-    void activate(const CADacomb::GUID& assetGuid, const std::set<size_t>& faceIndices);
+    void activate(const CADacomb::GUID& assetGuid, const std::set<long>& faceIds);
     void deactivate(CadExtrudePreviewState& previewState);
     void deactivate();
     bool isActive() const;
@@ -32,7 +32,7 @@ class CadExtrudeGizmoController final
 
     CadExtrudeGizmoOverlay overlay;
     CADacomb::GUID         assetGuid;
-    std::set<size_t>       faceIndices;
+    std::set<long>         faceIds;
     double                 distance = 0.0;
     bool                   active   = false;
 };

@@ -36,7 +36,7 @@ class ExtrudeCadFacesCommand final : public Command
 
   private:
     CADacomb::GUID                        assetGuid;
-    std::vector<size_t>                   faceIndices;
+    std::vector<long>                     faceIds;
     double                                distance = 1.0;
     std::shared_ptr<CADacomb::CAD::Shape> previousShape;
     std::shared_ptr<CADacomb::CAD::Shape> extrudedShape;
