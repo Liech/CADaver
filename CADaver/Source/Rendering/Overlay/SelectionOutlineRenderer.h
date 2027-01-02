@@ -5,6 +5,7 @@
 
 namespace Vulcant
 {
+    class VulcantBuffer;
     class VulcantComputeCommand;
     class VulcantDevice;
     class VulcantImage;
@@ -22,7 +23,7 @@ class SelectionOutlineRenderer final
     void ensureResources(const glm::ivec2& resolution, Vulcant::VulcantImage& colorImage);
     void invalidateSets();
     void clearMask();
-    void applyOutline(Vulcant::VulcantImage& colorImage);
+    void applyOutline(Vulcant::VulcantImage& colorImage, const glm::vec3& outlineColor);
 
     Vulcant::VulcantImage& getMaskImage() const;
 
@@ -32,6 +33,7 @@ class SelectionOutlineRenderer final
 
     Vulcant::VulcantDevice&                         device;
     std::unique_ptr<Vulcant::VulcantImage>          maskImage;
+    std::unique_ptr<Vulcant::VulcantBuffer>         outlineParamsUbo;
     std::unique_ptr<Vulcant::VulcantShader>         clearShader;
     std::unique_ptr<Vulcant::VulcantShader>         outlineShader;
     std::unique_ptr<Vulcant::VulcantSet>            clearSet;

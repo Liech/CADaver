@@ -31,6 +31,7 @@ class AssetRayPicker
     // Optional context for pickers that must resolve linked assets (e.g. curves). Default ignores it.
     virtual void                                setProject(const Project* project);
     virtual void                                setRegion(const CADacomb::GUID& regionId);
+    virtual void                                setPickPixelScale(double worldUnitsPerPixelAtOrigin, double worldUnitsPerPixelPerDistance);
     virtual CADacomb::AABB3                     getAABB(const Asset& asset) const                        = 0;
     virtual PickResult                          pick(const CADacomb::Ray& ray, const Asset& asset) const = 0;
     virtual bool                                supportsSubObjectFrustumPicking() const;

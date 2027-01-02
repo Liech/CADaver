@@ -1,9 +1,11 @@
 ﻿#include "Workspace/Selection/SubObjectSelectionFactory.h"
 
+#include "Geometry/Cad/CadEdgeSubObjectSelection.h"
 #include "Geometry/Cad/CadFaceSubObjectSelection.h"
-#include "Workspace/Selection/SubObjectSelection.h"
+#include "Geometry/Cad/CadVertexSubObjectSelection.h"
 #include "Geometry/Triangulation/TriangleSubObjectSelection.h"
 #include "Geometry/Voxel/VoxelSubObjectSelection.h"
+#include "Workspace/Selection/SubObjectSelection.h"
 
 #include <functional>
 #include <map>
@@ -16,9 +18,11 @@ SubObjectSelectionFactory::~SubObjectSelectionFactory() {}
 std::shared_ptr<SubObjectSelection> SubObjectSelectionFactory::fromJson(const nlohmann::json& jsonObject)
 {
     static const std::map<std::string, std::function<std::shared_ptr<SubObjectSelection>()>> creators = {
-        { "Triangle", []() { return std::make_shared<TriangleSubObjectSelection>(); } },
-        {    "Voxel",    []() { return std::make_shared<VoxelSubObjectSelection>(); } },
-        {  "CadFace",  []() { return std::make_shared<CadFaceSubObjectSelection>(); } }
+        {  "Triangle",  []() { return std::make_shared<TriangleSubObjectSelection>(); } },
+        {     "Voxel",     []() { return std::make_shared<VoxelSubObjectSelection>(); } },
+        {   "CadFace",   []() { return std::make_shared<CadFaceSubObjectSelection>(); } },
+        {   "CadEdge",   []() { return std::make_shared<CadEdgeSubObjectSelection>(); } },
+        { "CadVertex", []() { return std::make_shared<CadVertexSubObjectSelection>(); } }
     };
 
     std::string                         type     = jsonObject.at("type").get<std::string>();
@@ -46,5 +50,32 @@ TEST_CASE("SubObjectSelectionFactory/Deserialize")
         {    "type", "Unknown" }
     };
     CHECK_THROWS(SubObjectSelectionFactory::fromJson(unknownJson));
+}
+
+TEST_CASE("SubObjectSelectionFactory/DeserializeCadEdgeAndVertex")
+{
+    nlohmann::json edgeJson = {
+        { "Version",         1 },
+        {    "type", "CadEdge" },
+        { "edgeIds", { 7, 12 } }
+    };
+    auto edge = SubObjectSelectionFactory::fromJson(edgeJson);
+    REQUIRE(edge != nullptr);
+    CHECK(edge->getType() == "CadEdge");
+    auto cadEdge = std::dynamic_pointer_cast<CadEdgeSubObjectSelection>(edge);
+    REQUIRE(cadEdge != nullptr);
+    CHECK(cadEdge->getIds() == std::set<long>{ 7, 12 });
+
+    nlohmann::json vertexJson = {
+        {   "Version",           1 },
+        {      "type", "CadVertex" },
+        { "vertexIds",  { 19, 22 } }
+    };
+    auto vertex = SubObjectSelectionFactory::fromJson(vertexJson);
+    REQUIRE(vertex != nullptr);
+    CHECK(vertex->getType() == "CadVertex");
+    auto cadVertex = std::dynamic_pointer_cast<CadVertexSubObjectSelection>(vertex);
+    REQUIRE(cadVertex != nullptr);
+    CHECK(cadVertex->getIds() == std::set<long>{ 19, 22 });
 }
 #endif

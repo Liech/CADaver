@@ -3,6 +3,13 @@
 [[vk::image_format("rgba32f")]]
 [[vk::binding(1, 0)]] RWTexture2D<float4> colorImage;
 
+struct SelectionOutlineParams
+{
+    float4 outlineColor;
+};
+
+[[vk::binding(2, 0)]] ConstantBuffer<SelectionOutlineParams> outlineParams;
+
 [shader("compute")]
 [numthreads(8, 8, 1)]
 void main(uint3 dispatchThreadId : SV_DispatchThreadID)
@@ -59,7 +66,7 @@ void main(uint3 dispatchThreadId : SV_DispatchThreadID)
         float dist  = sqrt(minDistSq);
         float alpha = clamp(float(outlineRadius) + 0.5 - dist, 0.0, 1.0);
         float4 existing = colorImage[coord];
-        float3 outlineColor = float3(1.0, 0.62, 0.08);
+        float3 outlineColor = outlineParams.outlineColor.rgb;
         colorImage[coord] = float4(lerp(existing.rgb, outlineColor, alpha), existing.a);
     }
 }

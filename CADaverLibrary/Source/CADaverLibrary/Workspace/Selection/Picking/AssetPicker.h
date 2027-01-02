@@ -24,7 +24,7 @@ class AssetPicker final
     AssetPicker();
     virtual ~AssetPicker();
 
-    PickResult                  pickRay(const CADacomb::Ray& ray, const Project& project) const;
+    PickResult                  pickRay(const CADacomb::Ray& ray, const Project& project, double pixelSizeAtOrigin = 0.0, double pixelSizeSlope = 0.0) const;
     std::vector<SelectionEntry> pickFrustum(const SelectionFrustum& worldFrustum, const Project& project, RectSelectionContainment containment, RectSelectionVisibility visibility) const;
 
     static bool intersectAABB(const CADacomb::Ray& ray, const CADacomb::AABB3& aabb, double& outDistance);

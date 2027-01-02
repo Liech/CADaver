@@ -75,6 +75,21 @@ bool RenderPreferencesTab::render(Workspace& workspace)
         modified = true;
     }
 
+    ImGui::Spacing();
+    ImGui::Separator();
+    ImGui::Spacing();
+
+    ImGui::Text("Selection");
+    ImGui::Separator();
+    ImGui::Spacing();
+
+    glm::vec3 selColor = preferences.getSelectionOutlineColor();
+    if (ImGui::ColorEdit3("Selection Outline Color", &selColor[0]))
+    {
+        preferences.setSelectionOutlineColor(selColor);
+        modified = true;
+    }
+
     return modified;
 }
 

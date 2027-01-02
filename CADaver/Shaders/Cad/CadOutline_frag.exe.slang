@@ -4,9 +4,10 @@ import Render.Scene;
 
 struct CadOutlineParams
 {
-    float4 lineColor;
-    float2 viewportSize;
-    float2 padding;
+    float4   lineColor;
+    float2   viewportSize;
+    float    depthBiasScale;
+    float    padding;
     float4x4 modelMatrix;
 };
 

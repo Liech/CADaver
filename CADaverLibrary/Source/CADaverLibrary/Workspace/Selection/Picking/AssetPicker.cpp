@@ -21,7 +21,7 @@ AssetPicker::AssetPicker() {}
 
 AssetPicker::~AssetPicker() {}
 
-PickResult AssetPicker::pickRay(const CADacomb::Ray& ray, const Project& project) const
+PickResult AssetPicker::pickRay(const CADacomb::Ray& ray, const Project& project, double pixelSizeAtOrigin, double pixelSizeSlope) const
 {
     PickResult                                              bestResult;
     double                                                  closestDistance = std::numeric_limits<double>::max();
@@ -43,11 +43,13 @@ PickResult AssetPicker::pickRay(const CADacomb::Ray& ray, const Project& project
             {
                 typePicker->setProject(&project);
 
-                glm::dmat4    model        = asset->getWorldTransform();
-                glm::dmat4    inverseModel = glm::inverse(model);
-                glm::dvec3    localOrigin  = glm::dvec3(inverseModel * glm::dvec4(ray.getOrigin(), 1.0));
-                glm::dvec3    localDir     = glm::dvec3(inverseModel * glm::dvec4(ray.getDirection(), 0.0));
+                glm::dmat4    model         = asset->getWorldTransform();
+                glm::dmat4    inverseModel  = glm::inverse(model);
+                glm::dvec3    localOrigin   = glm::dvec3(inverseModel * glm::dvec4(ray.getOrigin(), 1.0));
+                glm::dvec3    localDir      = glm::dvec3(inverseModel * glm::dvec4(ray.getDirection(), 0.0));
+                double        localDirScale = glm::length(localDir);
                 CADacomb::Ray localRay(localOrigin, localDir);
+                typePicker->setPickPixelScale(pixelSizeAtOrigin * localDirScale, pixelSizeSlope);
 
                 CADacomb::AABB3 aabb     = typePicker->getAABB(*asset);
                 double          aabbDist = 0.0;
@@ -91,11 +93,13 @@ PickResult AssetPicker::pickRay(const CADacomb::Ray& ray, const Project& project
                 contentPicker->setProject(&project);
                 contentPicker->setRegion(asset->getId());
 
-                glm::dmat4    model        = asset->getWorldTransform();
-                glm::dmat4    inverseModel = glm::inverse(model);
-                glm::dvec3    localOrigin  = glm::dvec3(inverseModel * glm::dvec4(ray.getOrigin(), 1.0));
-                glm::dvec3    localDir     = glm::dvec3(inverseModel * glm::dvec4(ray.getDirection(), 0.0));
+                glm::dmat4    model         = asset->getWorldTransform();
+                glm::dmat4    inverseModel  = glm::inverse(model);
+                glm::dvec3    localOrigin   = glm::dvec3(inverseModel * glm::dvec4(ray.getOrigin(), 1.0));
+                glm::dvec3    localDir      = glm::dvec3(inverseModel * glm::dvec4(ray.getDirection(), 0.0));
+                double        localDirScale = glm::length(localDir);
                 CADacomb::Ray localRay(localOrigin, localDir);
+                contentPicker->setPickPixelScale(pixelSizeAtOrigin * localDirScale, pixelSizeSlope);
 
                 CADacomb::AABB3 aabb     = contentPicker->getAABB(*content);
                 double          aabbDist = 0.0;

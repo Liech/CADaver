@@ -46,6 +46,8 @@ class ViewportPickingController final
                 CadExtrudePreviewState&            cadExtrudePreviewState);
 
   private:
+    void computePickPixelScale(const glm::vec2& screenPos, const Vulcant::Toolkit::SceneData& sceneData, double& outAtOrigin, double& outSlope) const;
+
     std::unique_ptr<AssetContextMenuRenderer>  contextMenuRenderer;
     std::unique_ptr<AssetPicker>               assetPicker;
     std::unique_ptr<AssetGizmoController>      gizmoController;

@@ -62,7 +62,7 @@ class Renderer final
                      const Selection&                   selection,
                      const Preferences&                 preferences,
                      const Vulcant::Toolkit::SceneData& sceneData);
-    void renderSelectionOutlines(const ProjectReadView& readView, const Selection& selection, const Vulcant::Toolkit::SceneData& sceneData);
+    void renderSelectionOutlines(const ProjectReadView& readView, const Selection& selection, const Preferences& preferences, const Vulcant::Toolkit::SceneData& sceneData);
     void pruneRenderers(const ProjectReadView& readView);
     void renderUi();
     void recordClearPass(const Preferences& preferences);

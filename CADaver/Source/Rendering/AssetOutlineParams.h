@@ -9,6 +9,7 @@ struct AssetOutlineParams
 
     glm::vec4 lineColor{ 0.05f, 0.05f, 0.05f, 2.0f };
     glm::vec2 viewportSize{ 0.0f };
-    glm::vec2 padding{ 0.0f };
+    float     depthBiasScale = 1.0f;
+    float     padding        = 0.0f;
     glm::mat4 modelMatrix{ 1.0f };
 };

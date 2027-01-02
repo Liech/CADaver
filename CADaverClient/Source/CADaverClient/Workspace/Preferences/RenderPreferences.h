@@ -33,16 +33,20 @@ class RenderPreferences final
     int  getCullMode() const;
     void setCullMode(int mode);
 
+    const glm::vec3& getSelectionOutlineColor() const;
+    void             setSelectionOutlineColor(const glm::vec3& color);
+
     size_t getRevision() const;
     void   setOnChanged(std::function<void()> callback);
 
   private:
     void notifyChanged();
 
-    glm::vec3             meshColor      = glm::vec3(0.7f, 0.75f, 0.85f);
-    glm::vec3             wireframeColor = glm::vec3(1.0f, 0.0f, 0.0f);
-    int                   wireframeMode  = 0;
-    int                   cullMode       = 0;
-    size_t                revision       = 0;
+    glm::vec3             meshColor             = glm::vec3(0.7f, 0.75f, 0.85f);
+    glm::vec3             wireframeColor        = glm::vec3(1.0f, 0.0f, 0.0f);
+    glm::vec3             selectionOutlineColor = glm::vec3(0.62f, 0.65f, 0.70f);
+    int                   wireframeMode         = 0;
+    int                   cullMode              = 0;
+    size_t                revision              = 0;
     std::function<void()> onChanged;
 };

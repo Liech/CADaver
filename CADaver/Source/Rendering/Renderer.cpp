@@ -158,7 +158,7 @@ void Renderer::render(const Vulcant::Toolkit::SceneData& sceneData, const Projec
         adaptiveSdfTarget->compositeIfUsed(*colorImage, *normalImage, *depthImage);
     }
 
-    renderSelectionOutlines(readView, selection, sceneData);
+    renderSelectionOutlines(readView, selection, preferences, sceneData);
 
     if (cadExtrudePreviewRenderer && cadExtrudePreviewState)
     {
@@ -168,7 +168,7 @@ void Renderer::render(const Vulcant::Toolkit::SceneData& sceneData, const Projec
     renderUi();
 }
 
-void Renderer::renderSelectionOutlines(const ProjectReadView& readView, const Selection& selection, const Vulcant::Toolkit::SceneData& sceneData)
+void Renderer::renderSelectionOutlines(const ProjectReadView& readView, const Selection& selection, const Preferences& preferences, const Vulcant::Toolkit::SceneData& sceneData)
 {
     if (!selectionOutlineRenderer || !colorImage || resolution.x <= 0 || resolution.y <= 0)
     {
@@ -230,7 +230,12 @@ void Renderer::renderSelectionOutlines(const ProjectReadView& readView, const Se
         assetRenderer->renderSelectionMask(*this, maskImage, sceneData);
     }
 
-    selectionOutlineRenderer->applyOutline(*colorImage);
+    selectionOutlineRenderer->applyOutline(*colorImage, preferences.getRenderPreferences().getSelectionOutlineColor());
+
+    for (const auto& assetRenderer : selectedRenderers)
+    {
+        assetRenderer->renderSubObjectHighlights(*this, sceneData);
+    }
 }
 
 void Renderer::clear(const Preferences& preferences)

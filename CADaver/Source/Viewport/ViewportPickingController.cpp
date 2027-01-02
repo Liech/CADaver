@@ -99,9 +99,12 @@ void ViewportPickingController::update(GatedDatabase&                     gatedD
 
             if (ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left))
             {
-                rectDragActive     = false;
-                CADacomb::Ray ray  = CADacomb::Ray::fromScreen(mousePos, sceneData.resolution, sceneData.invViewMatrix, sceneData.invProjectionMatrix);
-                PickResult    pick = assetPicker->pickRay(ray, readView->getProject());
+                rectDragActive                  = false;
+                CADacomb::Ray ray               = CADacomb::Ray::fromScreen(mousePos, sceneData.resolution, sceneData.invViewMatrix, sceneData.invProjectionMatrix);
+                double        pixelSizeAtOrigin = 0.0;
+                double        pixelSizeSlope    = 0.0;
+                computePickPixelScale(mousePos, sceneData, pixelSizeAtOrigin, pixelSizeSlope);
+                PickResult pick = assetPicker->pickRay(ray, readView->getProject(), pixelSizeAtOrigin, pixelSizeSlope);
                 if (pick.isHit())
                 {
                     cameraController.setFocusPoint(pick.getHitPoint());
@@ -113,8 +116,11 @@ void ViewportPickingController::update(GatedDatabase&                     gatedD
                 ImVec2 delta = ImGui::GetMouseDragDelta(ImGuiMouseButton_Right, 0.0f);
                 if (delta.x * delta.x + delta.y * delta.y <= dragThreshold * dragThreshold)
                 {
-                    CADacomb::Ray ray  = CADacomb::Ray::fromScreen(mousePos, sceneData.resolution, sceneData.invViewMatrix, sceneData.invProjectionMatrix);
-                    PickResult    pick = assetPicker->pickRay(ray, readView->getProject());
+                    CADacomb::Ray ray               = CADacomb::Ray::fromScreen(mousePos, sceneData.resolution, sceneData.invViewMatrix, sceneData.invProjectionMatrix);
+                    double        pixelSizeAtOrigin = 0.0;
+                    double        pixelSizeSlope    = 0.0;
+                    computePickPixelScale(mousePos, sceneData, pixelSizeAtOrigin, pixelSizeSlope);
+                    PickResult pick = assetPicker->pickRay(ray, readView->getProject(), pixelSizeAtOrigin, pixelSizeSlope);
 
                     if (pick.isHit())
                     {
@@ -182,8 +188,11 @@ void ViewportPickingController::update(GatedDatabase&                     gatedD
                 }
                 else if (!io.WantCaptureMouse && !ImGuizmo::IsOver() && !ImGuizmo::IsUsing())
                 {
-                    CADacomb::Ray ray  = CADacomb::Ray::fromScreen(mousePos, sceneData.resolution, sceneData.invViewMatrix, sceneData.invProjectionMatrix);
-                    PickResult    pick = assetPicker->pickRay(ray, readView->getProject());
+                    CADacomb::Ray ray               = CADacomb::Ray::fromScreen(mousePos, sceneData.resolution, sceneData.invViewMatrix, sceneData.invProjectionMatrix);
+                    double        pixelSizeAtOrigin = 0.0;
+                    double        pixelSizeSlope    = 0.0;
+                    computePickPixelScale(mousePos, sceneData, pixelSizeAtOrigin, pixelSizeSlope);
+                    PickResult pick = assetPicker->pickRay(ray, readView->getProject(), pixelSizeAtOrigin, pixelSizeSlope);
 
                     Selection& selection = windows.getWorkspace()->getSelection();
                     if (pick.isHit())
@@ -248,4 +257,41 @@ void ViewportPickingController::update(GatedDatabase&                     gatedD
         curveDrawController->render(commandQueue, *windows.getWorkspace(), sceneData);
         curvePointGizmoController->render(*readView, commandQueue, undoStack, sceneData);
     }
+}
+
+void ViewportPickingController::computePickPixelScale(const glm::vec2& screenPos, const Vulcant::Toolkit::SceneData& sceneData, double& outAtOrigin, double& outSlope) const
+{
+    outAtOrigin = 0.0;
+    outSlope    = 0.0;
+
+    if (sceneData.resolution.x <= 0.0f || sceneData.resolution.y <= 0.0f)
+    {
+        return;
+    }
+
+    double ndcX     = (2.0 * static_cast<double>(screenPos.x)) / static_cast<double>(sceneData.resolution.x) - 1.0;
+    double ndcY     = (2.0 * static_cast<double>(screenPos.y)) / static_cast<double>(sceneData.resolution.y) - 1.0;
+    double ndcXNext = (2.0 * static_cast<double>(screenPos.x + 1.0f)) / static_cast<double>(sceneData.resolution.x) - 1.0;
+
+    glm::dmat4 invViewProj = glm::dmat4(sceneData.invViewMatrix) * glm::dmat4(sceneData.invProjectionMatrix);
+
+    glm::dvec4 near0H = invViewProj * glm::dvec4(ndcX, ndcY, -1.0, 1.0);
+    glm::dvec4 mid0H  = invViewProj * glm::dvec4(ndcX, ndcY, 0.0, 1.0);
+    glm::dvec4 near1H = invViewProj * glm::dvec4(ndcXNext, ndcY, -1.0, 1.0);
+    glm::dvec4 mid1H  = invViewProj * glm::dvec4(ndcXNext, ndcY, 0.0, 1.0);
+
+    if (glm::abs(near0H.w) < 1e-12 || glm::abs(mid0H.w) < 1e-12 || glm::abs(near1H.w) < 1e-12 || glm::abs(mid1H.w) < 1e-12)
+    {
+        return;
+    }
+
+    glm::dvec3 near0 = glm::dvec3(near0H) / near0H.w;
+    glm::dvec3 mid0  = glm::dvec3(mid0H) / mid0H.w;
+    glm::dvec3 near1 = glm::dvec3(near1H) / near1H.w;
+    glm::dvec3 mid1  = glm::dvec3(mid1H) / mid1H.w;
+
+    outAtOrigin    = glm::length(near1 - near0);
+    double midDist = glm::length(mid0 - near0);
+    double atMid   = glm::length(mid1 - mid0);
+    outSlope       = (midDist > 1e-12) ? std::max((atMid - outAtOrigin) / midDist, 0.0) : 0.0;
 }

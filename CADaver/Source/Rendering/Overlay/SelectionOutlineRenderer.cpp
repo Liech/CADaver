@@ -2,6 +2,7 @@
 
 #include "Selection/SelectionMaskClear_comp.h"
 #include "Selection/SelectionOutline_comp.h"
+#include "Vulcant/Interface/Resource/VulcantBuffer.h"
 #include "Vulcant/Interface/Resource/VulcantImage.h"
 #include "Vulcant/Interface/Resource/VulcantImageFormat.h"
 #include "Vulcant/Interface/Resource/VulcantImageUsage.h"
@@ -31,6 +32,7 @@ SelectionOutlineRenderer::~SelectionOutlineRenderer()
     clearSet.reset();
     outlineShader.reset();
     clearShader.reset();
+    outlineParamsUbo.reset();
     maskImage.reset();
 }
 
@@ -52,6 +54,11 @@ void SelectionOutlineRenderer::initializeShaders()
     {
         computeCmd = device.createComputeCommand();
     }
+
+    if (!outlineParamsUbo)
+    {
+        outlineParamsUbo = device.createUniform(1, sizeof(glm::vec4));
+    }
 }
 
 void SelectionOutlineRenderer::rebuildSets(Vulcant::VulcantImage& colorImage)
@@ -69,7 +76,7 @@ void SelectionOutlineRenderer::rebuildSets(Vulcant::VulcantImage& colorImage)
     clearSet = device.createSet(clearSets, *clearShader);
 
     std::vector<std::vector<std::shared_ptr<Vulcant::VulcantResource>>> outlineSets;
-    outlineSets.push_back({ maskImage->asResource(), colorImage.asResource() });
+    outlineSets.push_back({ maskImage->asResource(), colorImage.asResource(), outlineParamsUbo->asResource() });
     outlineSet = device.createSet(outlineSets, *outlineShader);
 
     lastColorImage = &colorImage;
@@ -133,12 +140,15 @@ void SelectionOutlineRenderer::clearMask()
     computeCmd->runSync();
 }
 
-void SelectionOutlineRenderer::applyOutline(Vulcant::VulcantImage& colorImage)
+void SelectionOutlineRenderer::applyOutline(Vulcant::VulcantImage& colorImage, const glm::vec3& outlineColor)
 {
-    if (!maskImage || !computeCmd || !outlineSet || !outlineShader)
+    if (!maskImage || !computeCmd || !outlineSet || !outlineShader || !outlineParamsUbo)
     {
         return;
     }
+
+    glm::vec4 colorData(outlineColor, 1.0f);
+    outlineParamsUbo->uploadToGPU(&colorData, 1);
 
     glm::ivec3 groupCount((lastResolution.x + 7) / 8, (lastResolution.y + 7) / 8, 1);
 
